@@ -56,7 +56,7 @@ export interface CreationOffer {
  * window it was answered inside, so it cannot move mid-game.
  */
 export const SPEED_DEFAULT = 1;
-export const SPEED_MIN = 0.1;
+export const SPEED_MIN = 0.01;
 export const SPEED_MAX = 10;
 
 /**

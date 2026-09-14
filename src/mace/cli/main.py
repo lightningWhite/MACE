@@ -20,7 +20,7 @@ from mace.wizard.share import import_pack
 
 # Mirrors `SPEED_MIN`/`SPEED_MAX` in `web/src/protocol.ts` — a player who
 # read one front-end's bounds should find the other one agrees.
-SPEED_MIN = 0.1
+SPEED_MIN = 0.01
 SPEED_MAX = 10.0
 
 

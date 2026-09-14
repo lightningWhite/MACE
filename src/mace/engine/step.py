@@ -136,7 +136,7 @@ FLED_ROUTE_TICKS = 2
 #: in `mace.cli.main`) and the web client's (`SPEED_MIN`/`SPEED_MAX` in
 #: `web/src/protocol.ts`) — the same dial, checked the same way wherever it
 #: moves, whether that is opening a session or changing one already running.
-SPEED_MIN = 0.1
+SPEED_MIN = 0.01
 SPEED_MAX = 10.0
 
 #: Every combat mode a player may switch to mid-playthrough. `None` is not
