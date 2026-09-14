@@ -467,8 +467,9 @@ h2 {
 .timing-sweet {
   position: absolute;
   inset-block: 0;
-  background: var(--cold);
-  opacity: 0.25;
+  /* Shaded by a gradient set inline (TimingBar.tsx), not flat: `precision_of`
+     scores this whole band on a slope, not as one binary "in or out", and a
+     uniform tint would say otherwise. */
 }
 
 .timing-ideal {
@@ -572,6 +573,7 @@ h2 {
 
 .resources {
   display: flex;
+  flex-wrap: wrap;
   align-items: end;
   gap: 1.25rem;
   font-size: 0.85rem;

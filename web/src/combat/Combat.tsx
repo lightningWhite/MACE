@@ -80,11 +80,14 @@ function VitalBar({
 }
 
 /**
- * The two resources a fight is spent out of.
+ * The resources a fight is spent out of, and what is left of the player.
  *
- * Stamina is a pool and gets a bar; its cap is the character sheet's, because
- * the game's rules name which pool is the effort one and only the projection
- * knows what it tops out at.
+ * Hitpoints and stamina are both pools and both get a bar, side by side, so
+ * a reader deciding whether to press on or flee has both numbers in the same
+ * glance rather than hunting the vital pool back up in the combatant list.
+ * Stamina's cap is the character sheet's, because the game's rules name
+ * which pool is the effort one and only the projection knows what it tops
+ * out at; the vital gauge already carries its own cap from the wire.
  *
  * Momentum is not a pool. `combat.responses` carries the *multiplier* a run
  * of clean reads has earned — 1.0 through 1.5 — so it is shown as one, in
@@ -92,10 +95,12 @@ function VitalBar({
  * one would draw a resource that does not exist.
  */
 function Resources({
+  vital,
   stamina,
   of,
   momentum,
 }: {
+  vital: Gauge | null;
   stamina: number;
   of: number | null;
   momentum: number;
@@ -103,6 +108,33 @@ function Resources({
   const filled = of !== null && of > 0 ? Math.max(0, Math.min(1, stamina / of)) : 0;
   return (
     <div className="resources">
+      {vital && (
+        <div className="resource">
+          <span className="resource-name">
+            {vital.stat} <span className="dim">{Math.round(vital.value)}</span>
+          </span>
+          {vital.maximum !== null && (
+            <div
+              className="bar bar-vital"
+              role="meter"
+              aria-label={vital.stat}
+              aria-valuenow={Math.round(vital.value)}
+              aria-valuemin={0}
+              aria-valuemax={Math.round(vital.maximum)}
+            >
+              <div
+                className="bar-fill"
+                style={{
+                  inlineSize: `${
+                    Math.max(0, Math.min(1, vital.maximum > 0 ? vital.value / vital.maximum : 0)) *
+                    100
+                  }%`,
+                }}
+              />
+            </div>
+          )}
+        </div>
+      )}
       <div className="resource">
         <span className="resource-name">
           stamina <span className="dim">{Math.round(stamina)}</span>
@@ -244,6 +276,8 @@ export function Combat({
 
   const foes = fight.began.combatants.filter((one) => one.side === "enemy");
   const enemies = foes.map((one) => one.name).join(", ");
+  const self = fight.began.combatants.find((one) => one.side === "player") ?? null;
+  const vital = self ? (fight.vitals[self.actor] ?? self.vital) : null;
 
   return (
     <section className="fight" aria-labelledby="fight-heading">
@@ -345,6 +379,7 @@ export function Combat({
       </ul>
 
       <Resources
+        vital={vital}
         stamina={fight.responses.stamina}
         of={staminaOf}
         momentum={fight.responses.momentum}

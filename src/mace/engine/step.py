@@ -2327,7 +2327,14 @@ def _recover(rest: Rest, context: RuleContext, events: list[Event]) -> None:
     shelter = 1.0 if context.weather().sheltered else OPEN_REST_RELIEF
     player.exposure = max(0.0, player.exposure - rest.fraction * shelter)
 
-    wanted = rest.pools or tuple(definition.stats or {})
+    # "Every pool" (the empty-`pools` default) means every stat the author
+    # gave an explicit `max` to — the convention `Stat.max` documents for
+    # telling a pool (hitpoints, stamina) from an ability left at its default
+    # 100 ceiling. An ability sleep was never meant to touch would otherwise
+    # get swept up here and driven straight to that ceiling.
+    wanted = rest.pools or tuple(
+        name for name, stat in (definition.stats or {}).items() if stat.max is not None
+    )
     for name in wanted:
         low, high = pool_bounds(definition, player, name)
         if high is None:

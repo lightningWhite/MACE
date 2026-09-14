@@ -494,6 +494,16 @@ describe("the resources", () => {
     );
   });
 
+  it("shows the player's own vital pool beside stamina", () => {
+    const fight = recorded();
+    const self = fight.began.combatants.find((one) => one.side === "player");
+    expect(self).toBeDefined();
+    show(fight);
+    const meter = screen.getByRole("meter", { name: self!.vital.stat });
+    expect(meter.getAttribute("aria-valuenow")).toBe(String(Math.round(self!.vital.value)));
+    expect(meter.getAttribute("aria-valuemax")).toBe(String(Math.round(self!.vital.maximum!)));
+  });
+
   it("shows momentum as the multiplier the wire carries, not as a bar", () => {
     // `combat.responses` sends 1.0 through 1.5. A bar would need a ceiling
     // the wire does not state.

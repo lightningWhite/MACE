@@ -22,6 +22,17 @@ export const IDEAL = 0.75;
 /** Where an answer starts being worth anything: half a window before ideal. */
 export const OPENS = IDEAL - 0.5;
 
+/**
+ * Where the ideal instant falls *within the sweet band itself* (0 at the
+ * band's own left edge, 100 at its right). `precision_of` scores the band on
+ * a slope that peaks here and falls off to both sides — steeply to nothing at
+ * the left edge, and only to half-strength by the right, since the band's
+ * right edge is the window closing, not the far side of the slope. The
+ * gradient below is shaped from this so the band's brightest point always
+ * lines up with the thin ideal marker drawn on top of it.
+ */
+const SWEET_PEAK_PCT = ((IDEAL - OPENS) / (1 - OPENS)) * 100;
+
 export function reducedMotion(): boolean {
   return (
     typeof window.matchMedia === "function" &&
@@ -92,6 +103,10 @@ export function TimingBar({
         style={{
           insetInlineStart: `${OPENS * 100}%`,
           inlineSize: `${(1 - OPENS) * 100}%`,
+          background: `linear-gradient(to right,
+            color-mix(in srgb, var(--cold) 6%, transparent) 0%,
+            color-mix(in srgb, var(--cold) 60%, transparent) ${SWEET_PEAK_PCT}%,
+            color-mix(in srgb, var(--cold) 30%, transparent) 100%)`,
         }}
       />
       <div className="timing-ideal" style={{ insetInlineStart: `${IDEAL * 100}%` }} />

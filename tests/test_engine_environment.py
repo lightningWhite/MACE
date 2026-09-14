@@ -305,6 +305,31 @@ def test_rest_costs_hours_and_gives_them_back_as_pools(tmp_path: Path) -> None:
     assert result.state.protagonist.pools["stamina"] == 20.0
 
 
+def test_rest_leaves_abilities_with_no_explicit_max_alone(tmp_path: Path) -> None:
+    """Sleep restores pools (hitpoints, stamina), not every stat the hero has.
+
+    `endurance` and `speed` in this fixture carry no `max`, so they read
+    against the ability default of 100 rather than an authored ceiling — an
+    empty `Rest.pools` must not treat that default as "the pool is full at
+    100" and drive them there.
+    """
+    library = weather_pack(tmp_path, condition="clear")
+    result = begin(library, "tiny")
+    result.state.protagonist.pools["endurance"] = 5.0
+
+    sleep = [
+        index
+        for event in result.events
+        if event.kind == "choices"
+        for index, option in enumerate(event.payload()["options"])
+        if option["prompt"] == "Sleep it off"
+    ][0]
+    result = step(result.state, Choose(sleep), library)
+
+    assert result.state.protagonist.pools["endurance"] == 5.0
+    assert result.state.protagonist.pools["stamina"] == 20.0
+
+
 def test_resting_out_in_it_does_not_help_much(tmp_path: Path) -> None:
     """The hours you sleep through are hours you spend in the blizzard."""
     library = weather_pack(tmp_path)
