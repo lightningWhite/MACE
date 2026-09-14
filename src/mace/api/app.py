@@ -95,8 +95,9 @@ class New(Wire):
     combat_mode : str or None
         Override the game's default combat presentation.
     time_pressure : float
-        How hard the clock presses in `reflex` combat. 1.0 is the fight as
-        written; 0.5 gives twice the window.
+        A playback-speed multiplier for `reflex` combat's clock: 1.0 is the
+        fight as written, 2.0 plays it twice as fast (half the window), 0.5
+        plays it at half speed (twice the window).
     character : Made or None
         Who the player is.
     save : mapping or None

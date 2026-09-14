@@ -1,0 +1,89 @@
+/**
+ * Speed and combat mode, adjustable without starting over.
+ *
+ * `speed` and `combatMode` come from `frame.view` rather than being folded
+ * from events locally: both are projections precisely so a client that just
+ * reconnected, or resumed a save that changed either mid-log, starts from
+ * the truth instead of whatever it last remembered (`mace.session.view`'s
+ * `View.time_pressure`/`combat_mode`).
+ *
+ * Both changes take effect from here on, never retroactively, so both are
+ * refused by the engine mid-fight — `locked` mirrors that here so a player
+ * sees a disabled control and a reason rather than a rule-failed line back.
+ * An out-of-range speed is not validated client-side: the engine already
+ * does, and reports it the same way it reports every other refused action,
+ * so there is no second copy of that bound to keep in step with
+ * `mace.engine.step.SPEED_MIN`/`SPEED_MAX`.
+ */
+
+import { useEffect, useState } from "react";
+
+import { COMBAT_MODES } from "../protocol";
+
+export function Settings({
+  speed,
+  combatMode,
+  locked,
+  onChangeSpeed,
+  onChangeCombatMode,
+}: {
+  speed: number;
+  combatMode: string | null;
+  locked: boolean;
+  onChangeSpeed: (speed: number) => void;
+  onChangeCombatMode: (mode: string | null) => void;
+}) {
+  const [speedText, setSpeedText] = useState(String(speed));
+
+  // The view's own number, whenever it moves — a resumed save or a fresh
+  // reconnect lands here, same as the panel's other fields. Never fires
+  // mid-edit on its own: `speed` only changes once a `ChangeSpeed` this
+  // player sent has actually landed.
+  useEffect(() => setSpeedText(String(speed)), [speed]);
+
+  function commit(): void {
+    const value = Number(speedText);
+    if (!Number.isFinite(value)) {
+      setSpeedText(String(speed));
+      return;
+    }
+    if (value !== speed) onChangeSpeed(value);
+  }
+
+  return (
+    <section className="panel" aria-labelledby="settings-heading">
+      <h2 id="settings-heading">Settings</h2>
+      {locked && <p className="dim aside">Changes here wait for the fight to end.</p>}
+      <label className="speed-field">
+        Speed
+        <input
+          type="number"
+          inputMode="decimal"
+          step={0.05}
+          value={speedText}
+          disabled={locked}
+          onChange={(event) => setSpeedText(event.target.value)}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") commit();
+          }}
+        />
+      </label>
+      <ul className="pressures">
+        {COMBAT_MODES.map((option) => (
+          <li key={option.label}>
+            <button
+              type="button"
+              className={option.value === combatMode ? "game chosen" : "game"}
+              aria-pressed={option.value === combatMode}
+              disabled={locked}
+              onClick={() => onChangeCombatMode(option.value)}
+            >
+              <span className="game-name">{option.label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

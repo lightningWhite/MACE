@@ -16,12 +16,14 @@ from __future__ import annotations
 
 from collections.abc import Container
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, get_args
 
 from mace.content import ContentError, Library
 from mace.engine import environment
 from mace.engine.actions import (
     Action,
+    ChangeCombatMode,
+    ChangeSpeed,
     Choose,
     Haggle,
     Interact,
@@ -45,6 +47,7 @@ from mace.engine.events import (
     CharacterCreated,
     ChoiceOffered,
     ChoicesOffered,
+    CombatModeChanged,
     EncounterFired,
     Event,
     FlagChanged,
@@ -57,6 +60,7 @@ from mace.engine.events import (
     QuestUpdated,
     RuleFailed,
     SceneEntered,
+    SpeedChanged,
     StallOpened,
     StatChanged,
     TimePassed,
@@ -85,6 +89,7 @@ from mace.engine.world import events as world_events
 from mace.model import (
     Background,
     Calendar,
+    CombatMode,
     Entity,
     Game,
     Location,
@@ -125,6 +130,19 @@ LOT = 10
 #: said where fleeing puts you. Running is always available and never free, and
 #: on a journey the price is the road you have to walk up again.
 FLED_ROUTE_TICKS = 2
+
+#: Bounds on `ChangeSpeed.time_pressure`. Mirrors `mace.api.app.New`'s own
+#: `Field(gt=0.0, le=10.0)` and the CLI's `--speed` (`SPEED_MIN`/`SPEED_MAX`
+#: in `mace.cli.main`) and the web client's (`SPEED_MIN`/`SPEED_MAX` in
+#: `web/src/protocol.ts`) — the same dial, checked the same way wherever it
+#: moves, whether that is opening a session or changing one already running.
+SPEED_MIN = 0.1
+SPEED_MAX = 10.0
+
+#: Every combat mode a player may switch to mid-playthrough. `None` is not
+#: in here: it is `ChangeCombatMode`'s own way of saying "the game's default"
+#: rather than one of these three.
+COMBAT_MODES: tuple[str, ...] = get_args(CombatMode)
 
 
 @dataclass(frozen=True, slots=True)
@@ -342,6 +360,12 @@ def _perform(action: Action, context: RuleContext, events: list[Event]) -> bool:
         _describe_here(context, events)
         return False
 
+    if isinstance(action, ChangeSpeed):
+        return _change_speed(action, context, events)
+
+    if isinstance(action, ChangeCombatMode):
+        return _change_combat_mode(action, context, events)
+
     if isinstance(action, Wait):
         # Cleared first: `_advance` stops the wait short if something asks the
         # player a question, and last turn's menu is not that question.
@@ -375,6 +399,78 @@ def _perform(action: Action, context: RuleContext, events: list[Event]) -> bool:
         return False
 
     return _choose(action, context, events)
+
+
+def _change_speed(
+    action: ChangeSpeed, context: RuleContext, events: list[Event]
+) -> bool:
+    """Change the reflex clock's speed, from here on.
+
+    Leaves `state.pending` untouched — a settings tweak is not a turn, and
+    the menu the player was just looking at should still be there afterward.
+
+    Parameters
+    ----------
+    action : ChangeSpeed
+        The new speed.
+    context : RuleContext
+        The playthrough.
+    events : list of Event
+        Accumulator.
+
+    Returns
+    -------
+    bool
+        Always False; changing a setting never restarts the game.
+
+    Raises
+    ------
+    RuleError
+        If the speed is outside `[SPEED_MIN, SPEED_MAX]`.
+    """
+    if not SPEED_MIN <= action.time_pressure <= SPEED_MAX:
+        raise RuleError(
+            f"speed has to be between {SPEED_MIN} and {SPEED_MAX}; "
+            f"got {action.time_pressure}"
+        )
+    context.state.time_pressure = action.time_pressure
+    events.append(SpeedChanged(action.time_pressure))
+    return False
+
+
+def _change_combat_mode(
+    action: ChangeCombatMode, context: RuleContext, events: list[Event]
+) -> bool:
+    """Change how combat is played, from the next fight on.
+
+    Leaves `state.pending` untouched, for the same reason `_change_speed`
+    does.
+
+    Parameters
+    ----------
+    action : ChangeCombatMode
+        The new mode, or `None` for the game's own default.
+    context : RuleContext
+        The playthrough.
+    events : list of Event
+        Accumulator.
+
+    Returns
+    -------
+    bool
+        Always False; changing a setting never restarts the game.
+
+    Raises
+    ------
+    RuleError
+        If `combat_mode` names something other than a known mode or `None`.
+    """
+    if action.combat_mode is not None and action.combat_mode not in COMBAT_MODES:
+        known = ", ".join(COMBAT_MODES)
+        raise RuleError(f"`{action.combat_mode}` is not a combat mode; use {known}")
+    context.state.combat_mode = action.combat_mode
+    events.append(CombatModeChanged(action.combat_mode))
+    return False
 
 
 def _choose(action: Choose, context: RuleContext, events: list[Event]) -> bool:

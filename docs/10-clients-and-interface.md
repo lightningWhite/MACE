@@ -284,16 +284,28 @@ Not an afterthought, because the reflex layer in combat is exactly the kind of
 thing that excludes people by default.
 
 - `tactical` combat mode removes all time pressure with no loss of depth.
-- A global "time pressure" multiplier for players who want reflex mode but
-  slower. `--time-pressure` on the CLI, `timePressure` when a session opens,
-  and a row of choices on the web client's opening screen. It divides into the
-  same `ease` that familiarity multiplies, so "give me more time" and "I have
-  fought trolls before" widen the same door rather than two.
+- A speed dial for players who want reflex mode but slower — a playback-speed
+  multiplier, like a video player's, not a duration: 1.0 is the fight as
+  written, 2.0 plays it twice as fast (half the window), 0.5 plays it at half
+  speed (twice the window). `--speed` on the CLI (`--time-pressure` still
+  works, unadvertised, for scripts written against the old name), `timePressure`
+  when a session opens, and a plain number field on the web client's opening
+  screen and in its in-game settings panel. It divides into the same `ease`
+  that familiarity multiplies, so "give me more time" and "I have fought
+  trolls before" widen the same door rather than two.
 
-  It is a **session** setting, kept in the save beside the seed, for the same
-  reason `combatMode` is: a recorded `elapsedMs` only means anything against
-  the window it was answered inside, so it cannot move mid-playthrough. And it
-  scales the window and nothing else — precision is still measured against the
+  It opens as a **session** setting, kept in the save beside the seed, for the
+  same reason `combatMode` is: a recorded `elapsedMs` only means anything
+  against the window it was answered inside, so neither moves *retroactively*.
+  Both can still move **forward**, mid-playthrough, through a `ChangeSpeed` or
+  `ChangeCombatMode` action — the CLI's `speed`/`combat` commands and the web
+  client's settings panel, both reachable outside a fight and refused inside
+  one. Recording the change as an action rather than mutating a fixed session
+  parameter is what keeps replay honest: only what comes after it in the log
+  runs at the new speed, and a resumed save reconstructs the exact same
+  history by replaying the change in its original place rather than assuming
+  the whole log ran at whatever value it opened with. Either way, speed scales
+  the window and nothing else — precision is still measured against the
   window the player was actually given, so a slower clock is a longer door and
   not an easier one to aim at.
 - Full keyboard navigation; the terminal client is inherently screen-reader

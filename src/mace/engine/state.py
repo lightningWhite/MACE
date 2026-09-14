@@ -954,12 +954,14 @@ class GameState:
         seed, in the parameters a save opens with, because changing it midway
         would change what a recorded elapsed time means.
     time_pressure : float
-        How hard the clock presses in `reflex` combat. 1.0 is the fight as
-        authored; 0.5 gives twice the window; 2.0 gives half of it. An
-        accessibility setting (docs/10 § Accessibility) for players who want
-        the reading game without that much of the reaction game, and a session
-        setting for the same reason `combat_mode` is one — it changes what a
-        recorded elapsed time means, so it cannot move mid-playthrough.
+        A playback-speed multiplier for the clock in `reflex` combat, same
+        idea as a video player's speed control: 1.0 is the fight as
+        authored, 2.0 plays it twice as fast (half the window), 0.5 plays it
+        at half speed (twice the window). An accessibility setting (docs/10
+        § Accessibility) for players who want the reading game without that
+        much of the reaction game, and a session setting for the same reason
+        `combat_mode` is one — it changes what a recorded elapsed time
+        means, so it cannot move mid-playthrough.
 
         It scales the window and nothing else. Precision is still measured
         against the window the player was actually given, so a slower window

@@ -474,6 +474,14 @@ class View:
         merchant. A standing fact for exactly as long as they are standing at
         the counter, so a shop panel is a projection like every other panel
         rather than a client accumulating `trade.stall` events.
+    time_pressure : float
+        The reflex clock's speed in effect right now. `ChangeSpeed` moves it
+        mid-log; a front-end that only watched for `settings.speed-changed`
+        would miss whatever changed before it connected — reconnecting, or
+        resuming a save that changed it partway through — so this is a
+        projection rather than something only the event carries.
+    combat_mode : str or None
+        How combat is played right now, for the same reason.
     """
 
     pack: str
@@ -484,6 +492,8 @@ class View:
     carried: tuple[Carried, ...]
     journal: tuple[Entry, ...]
     atlas: Atlas
+    time_pressure: float
+    combat_mode: str | None
     submap: Atlas | None = None
     stall: Stall | None = None
 
@@ -506,6 +516,8 @@ class View:
             "atlas": self.atlas.record(),
             "submap": None if self.submap is None else self.submap.record(),
             "stall": None if self.stall is None else self.stall.record(),
+            "timePressure": self.time_pressure,
+            "combatMode": self.combat_mode,
         }
 
 
@@ -536,6 +548,8 @@ def view(library: Library, state: GameState) -> View:
         atlas=_atlas(context),
         submap=_submap(context),
         stall=_stall(context),
+        time_pressure=state.time_pressure,
+        combat_mode=state.combat_mode,
     )
 
 

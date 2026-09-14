@@ -19,7 +19,7 @@ import type { Service } from "../api";
 import type { Progress } from "../local/engine";
 import { useOffline } from "../offline";
 import type { CreationOffer, GameSummary, Made, SaveRecord } from "../protocol";
-import { COMBAT_MODES, PRESSURES } from "../protocol";
+import { COMBAT_MODES, SPEED_DEFAULT, SPEED_MAX, SPEED_MIN } from "../protocol";
 
 export function Opening({
   service,
@@ -53,8 +53,16 @@ export function Opening({
   // "As written" (1): fantasy.core's own windupMs values (and the schema
   // default new content gets) are tuned to read comfortably at this
   // setting, so there is no separate client-side softening to layer on top
-  // of that any more. "Twice the time" and "Harder" are one click away.
-  const [pressure, setPressure] = useState(1);
+  // of that any more. Kept as text while typing (`"1."`, `""` mid-edit
+  // should not snap back to something else under the player's fingers);
+  // `speed`/`speedValid` below are what everything else reads.
+  const [speedText, setSpeedText] = useState(String(SPEED_DEFAULT));
+  const speed = Number(speedText);
+  const speedValid =
+    speedText.trim() !== "" &&
+    Number.isFinite(speed) &&
+    speed >= SPEED_MIN &&
+    speed <= SPEED_MAX;
   const [combatMode, setCombatMode] = useState<string | null>(null);
   const [trouble, setTrouble] = useState<string | null>(null);
   const offline = useOffline();
@@ -93,13 +101,14 @@ export function Opening({
   function begin(): void {
     if (pack === null) return;
     const asked = offer?.asksAnything ?? false;
-    onBegin(pack, asked ? { background, spend } : null, pressure, combatMode);
+    onBegin(pack, asked ? { background, spend } : null, speed, combatMode);
   }
 
   const chooser = games !== null && games.length > 1;
   const ready =
     pack !== null &&
     offer !== null &&
+    speedValid &&
     (!offer.asksAnything || offer.backgrounds.length === 0 || background !== null);
 
   return (
@@ -269,24 +278,31 @@ export function Opening({
         <section>
           <h2>The clock</h2>
           <p className="dim aside">
-            Fights telegraph, and you answer inside a window. This sets how
-            long that window is — it changes nothing else about the fight,
-            and nothing at all if combat above turns out untimed.
+            Fights telegraph, and you answer inside a window. Speed sets how
+            fast that window runs — like a video player's speed control: 1 is
+            the fight as written, 2 plays it twice as fast (half the window),
+            0.5 plays it at half speed (twice the window). Changes nothing
+            else about the fight, and nothing at all if combat above turns
+            out untimed.
           </p>
-          <ul className="pressures">
-            {PRESSURES.map((option) => (
-              <li key={option.value}>
-                <button
-                  type="button"
-                  className={option.value === pressure ? "game chosen" : "game"}
-                  aria-pressed={option.value === pressure}
-                  onClick={() => setPressure(option.value)}
-                >
-                  <span className="game-name">{option.label}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <label className="speed-field">
+            Speed
+            <input
+              type="number"
+              inputMode="decimal"
+              min={SPEED_MIN}
+              max={SPEED_MAX}
+              step={0.05}
+              value={speedText}
+              onChange={(event) => setSpeedText(event.target.value)}
+              aria-invalid={!speedValid}
+            />
+          </label>
+          {!speedValid && (
+            <p className="trouble">
+              Speed has to be a number between {SPEED_MIN} and {SPEED_MAX}.
+            </p>
+          )}
         </section>
       )}
 

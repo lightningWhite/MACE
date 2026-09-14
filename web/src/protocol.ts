@@ -47,18 +47,17 @@ export interface CreationOffer {
 }
 
 /**
- * How hard the clock presses in `reflex` combat.
- *
- * 1.0 is the fight as written; 0.5 gives twice the window. An accessibility
- * setting, and a session one — a recorded `elapsedMs` only means anything
- * against the window it was answered inside, so it cannot move mid-game.
+ * How fast the clock runs in `reflex` combat — a playback-speed dial, not a
+ * duration: 1.0 is the fight as written, 2.0 plays it twice as fast (half
+ * the window), 0.5 plays it at half speed (twice the window). Read that way,
+ * a bigger number always means "faster," which is the one direction a
+ * player's intuition needs to be reliable in. An accessibility setting, and
+ * a session one — a recorded `elapsedMs` only means anything against the
+ * window it was answered inside, so it cannot move mid-game.
  */
-export const PRESSURES: Array<{ value: number; label: string }> = [
-  { value: 0.5, label: "Twice the time" },
-  { value: 0.75, label: "A little longer" },
-  { value: 1, label: "As written" },
-  { value: 1.5, label: "Harder" },
-];
+export const SPEED_DEFAULT = 1;
+export const SPEED_MIN = 0.1;
+export const SPEED_MAX = 10;
 
 /**
  * How combat is played, overriding what the game itself defaults to.
@@ -83,7 +82,10 @@ export const COMBAT_MODES: Array<{ value: string | null; label: string; help: st
   {
     value: "auto",
     label: "Watch it play out",
-    help: "The game answers both sides — nothing to press.",
+    help:
+      "The game answers both sides from stats alone — nothing to press, " +
+      "and nobody reading a tell or minding a clock. A weak baseline, not " +
+      "an easy mode: it can and often does lose.",
   },
 ];
 
@@ -186,6 +188,16 @@ export interface StatChanged {
   delta: number;
   value: number;
   reason: string | null;
+}
+
+export interface SpeedChanged {
+  kind: "settings.speed-changed";
+  timePressure: number;
+}
+
+export interface CombatModeChanged {
+  kind: "settings.combat-mode-changed";
+  combatMode: string | null;
 }
 
 export interface InventoryChanged {
@@ -355,6 +367,8 @@ export type GameEvent =
   | WeatherChanged
   | Moved
   | StatChanged
+  | SpeedChanged
+  | CombatModeChanged
   | InventoryChanged
   | QuestUpdated
   | NewsHeard
@@ -528,6 +542,15 @@ export interface View {
   submap: Atlas | null;
   /** Prices, while the player is standing at a counter. */
   stall: Stall | null;
+  /**
+   * The reflex clock's speed and how combat is played, right now. A
+   * projection rather than something only `SpeedChanged`/`CombatModeChanged`
+   * carry, so a client that just connected or resumed a save that changed
+   * either mid-log still starts from the truth instead of the opening
+   * request's own numbers.
+   */
+  timePressure: number;
+  combatMode: string | null;
 }
 
 // ── One frame for every reply ────────────────────────────────────────────────
@@ -559,7 +582,9 @@ export type Action =
   | { kind: "wait"; ticks: number }
   | { kind: "trade"; good: string; qty: number; sell: boolean }
   | { kind: "haggle" }
-  | { kind: "look" };
+  | { kind: "look" }
+  | { kind: "settings.speed"; timePressure: number }
+  | { kind: "settings.combat-mode"; combatMode: string | null };
 
 /** A save file: packs, seed, character, and everything the player did. */
 export interface SaveRecord {

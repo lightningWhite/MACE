@@ -122,11 +122,16 @@ h2 {
        longer applies (there is nothing left to divide), so every row sizes
        to its own content instead of inheriting the two-row split's tracks. */
     grid-template-rows: auto auto auto auto;
+    /* `info` (the character's own stats, including hitpoints) sits right
+       after `action` (the choices, or the fight) rather than after `map` —
+       on a small screen a player's hitpoints should be a short scroll from
+       the choices that spend them, not below the map they aren't looking at
+       mid-fight. */
     grid-template-areas:
       "narrative"
       "action"
-      "map"
-      "info";
+      "info"
+      "map";
     block-size: auto;
     overflow: visible;
   }
@@ -622,6 +627,23 @@ h2 {
   color: var(--cold);
 }
 
+/* Same shape as `.line-exchange`, colored by who the blow landed on — a
+   fight moving at reflex speed needs "you were hit" and "you landed one" to
+   be tellable apart at a glance, not just by reading the sentence. */
+.line-exchange-taken {
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--loss);
+}
+
+.line-exchange-dealt {
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--warm);
+}
+
 /* ── The map quadrant ────────────────────────────────────────────────────── */
 
 .map-quadrant {
@@ -710,6 +732,11 @@ h2 {
 .bar-fill {
   block-size: 100%;
   background: var(--warm);
+  /* A hit at reflex speed can come and go inside one render; a bar that
+     snaps to its new width the instant a `stat.changed` event lands can read
+     as if nothing happened at all. Easing it in gives the eye something to
+     catch. */
+  transition: inline-size 250ms ease-out;
 }
 
 .bar-effort .bar-fill {
@@ -1030,6 +1057,29 @@ h2 {
   inline-size: auto;
 }
 
+.speed-field {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+}
+
+.speed-field input {
+  inline-size: 5rem;
+  padding: 0.4rem 0.5rem;
+  background: var(--ground-raised);
+  color: inherit;
+  border: 1px solid var(--edge);
+  border-radius: 0.35rem;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-field input[aria-invalid="true"] {
+  border-color: var(--loss);
+}
+
 .aside {
   margin: 0 0 0.6rem;
   font-size: 0.85rem;
@@ -1122,6 +1172,10 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .transcript {
     scroll-behavior: auto;
+  }
+
+  .bar-fill {
+    transition: none;
   }
 }
 

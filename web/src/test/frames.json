@@ -284,7 +284,9 @@
         "journey": null
       },
       "submap": null,
-      "stall": null
+      "stall": null,
+      "timePressure": 1.0,
+      "combatMode": "tactical"
     }
   },
   "steps": [
@@ -588,7 +590,9 @@
             }
           },
           "submap": null,
-          "stall": null
+          "stall": null,
+          "timePressure": 1.0,
+          "combatMode": "tactical"
         }
       }
     },
@@ -858,7 +862,9 @@
             }
           },
           "submap": null,
-          "stall": null
+          "stall": null,
+          "timePressure": 1.0,
+          "combatMode": "tactical"
         }
       }
     },
@@ -1205,7 +1211,9 @@
             }
           },
           "submap": null,
-          "stall": null
+          "stall": null,
+          "timePressure": 1.0,
+          "combatMode": "tactical"
         }
       }
     }
@@ -1511,7 +1519,9 @@
             }
           },
           "submap": null,
-          "stall": null
+          "stall": null,
+          "timePressure": 1.0,
+          "combatMode": "reflex"
         }
       }
     },
@@ -1781,7 +1791,9 @@
             }
           },
           "submap": null,
-          "stall": null
+          "stall": null,
+          "timePressure": 1.0,
+          "combatMode": "reflex"
         }
       }
     },
@@ -2128,7 +2140,9 @@
             }
           },
           "submap": null,
-          "stall": null
+          "stall": null,
+          "timePressure": 1.0,
+          "combatMode": "reflex"
         }
       }
     },
@@ -2435,7 +2449,9 @@
             }
           },
           "submap": null,
-          "stall": null
+          "stall": null,
+          "timePressure": 1.0,
+          "combatMode": "reflex"
         }
       }
     },
@@ -2742,7 +2758,9 @@
             }
           },
           "submap": null,
-          "stall": null
+          "stall": null,
+          "timePressure": 1.0,
+          "combatMode": "reflex"
         }
       }
     }

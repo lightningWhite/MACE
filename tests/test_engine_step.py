@@ -12,7 +12,17 @@ import pytest
 
 from conftest import game_pack
 from mace.content import Library, load_library
-from mace.engine.actions import Choose, Interact, Look, Respond, Travel, Wait, decode
+from mace.engine.actions import (
+    ChangeCombatMode,
+    ChangeSpeed,
+    Choose,
+    Interact,
+    Look,
+    Respond,
+    Travel,
+    Wait,
+    decode,
+)
 from mace.engine.state import Outcome
 from mace.engine.step import StepResult, begin, step
 
@@ -232,6 +242,16 @@ def test_looking_costs_nothing_and_describes_the_place(tmp_path: Path) -> None:
     result = step(result.state, Look(), library)
     assert "Six houses and a well." in narration(result)
     assert result.state.tick == 0
+
+
+def test_changing_speed_leaves_the_menu_where_it_was(tmp_path: Path) -> None:
+    library = playable(tmp_path)
+    opened = begin(library, "tiny")
+    before = options(opened)
+    result = step(opened.state, ChangeSpeed(2.0), library)
+    assert result.state.time_pressure == 2.0
+    assert "choices" not in offered(result)
+    assert options(result) == before
 
 
 def test_waiting_moves_the_clock(tmp_path: Path) -> None:
@@ -768,6 +788,9 @@ def test_a_different_seed_is_a_different_playthrough(tmp_path: Path) -> None:
         Interact("greet"),
         Travel("castle"),
         Respond("dodge", 800, 2.5),
+        ChangeSpeed(2.0),
+        ChangeCombatMode("tactical"),
+        ChangeCombatMode(None),
     ],
 )
 def test_actions_round_trip_through_their_records(action: Any) -> None:

@@ -24,6 +24,8 @@ from typing import Any, ClassVar
 
 __all__ = [
     "Action",
+    "ChangeCombatMode",
+    "ChangeSpeed",
     "Choose",
     "Haggle",
     "Interact",
@@ -243,12 +245,75 @@ class Respond(BaseAction):
         }
 
 
-Action = Choose | Haggle | Interact | Look | Respond | Trade | Travel | Use | Wait
+@dataclass(frozen=True, slots=True)
+class ChangeSpeed(BaseAction):
+    """Change the reflex clock's speed, from this point in the log on.
+
+    A playback-speed dial, like a video player's, not a duration: 1.0 is the
+    fight as written, 2.0 plays it twice as fast (half the window), 0.5
+    plays it at half speed (twice the window). A **session** setting, the
+    same as opening one with a chosen speed, except recorded mid-log instead
+    of at the top of it — an exchange already resolved keeps the window it
+    was actually answered inside, because only what comes after this action
+    in the replay runs at the new speed (docs/10-clients-and-interface.md §
+    Accessibility). Refused mid-fight, the same as every action but `look`.
+
+    Attributes
+    ----------
+    time_pressure : float
+        The new multiplier.
+    """
+
+    kind: ClassVar[str] = "settings.speed"
+    time_pressure: float
+
+    def payload(self) -> dict[str, Any]:
+        return {"timePressure": self.time_pressure}
+
+
+@dataclass(frozen=True, slots=True)
+class ChangeCombatMode(BaseAction):
+    """Change how combat is played, from the next fight on.
+
+    Never touches a fight already under way: nothing about a mode already in
+    progress — its tell, its response menu, its window shape — is defined
+    for a switch partway through, so this is refused mid-fight like every
+    action but `look`.
+
+    Attributes
+    ----------
+    combat_mode : str or None
+        `reflex`, `tactical`, or `auto`. `None` hands the choice back to the
+        game's own `game.rules.combatMode` default.
+    """
+
+    kind: ClassVar[str] = "settings.combat-mode"
+    combat_mode: str | None
+
+    def payload(self) -> dict[str, Any]:
+        return {"combatMode": self.combat_mode}
+
+
+Action = (
+    ChangeCombatMode
+    | ChangeSpeed
+    | Choose
+    | Haggle
+    | Interact
+    | Look
+    | Respond
+    | Trade
+    | Travel
+    | Use
+    | Wait
+)
 
 #: Every action kind, for decoding a saved log.
 ACTIONS: dict[str, type[BaseAction]] = {
     action.kind: action
     for action in (
+        ChangeCombatMode,
+        ChangeSpeed,
         Choose,
         Haggle,
         Interact,
@@ -263,7 +328,12 @@ ACTIONS: dict[str, type[BaseAction]] = {
 
 #: Fields whose recorded name differs from the constructor's, so an action log
 #: stays camelCase like everything else an author or a tool reads.
-RECORD_FIELDS: dict[str, str] = {"elapsedMs": "elapsed_ms", "moveBy": "move_by"}
+RECORD_FIELDS: dict[str, str] = {
+    "elapsedMs": "elapsed_ms",
+    "moveBy": "move_by",
+    "timePressure": "time_pressure",
+    "combatMode": "combat_mode",
+}
 
 
 def decode(record: dict[str, Any], *, offered: Sequence[str] | None = None) -> Action:
@@ -307,7 +377,17 @@ def decode(record: dict[str, Any], *, offered: Sequence[str] | None = None) -> A
     built = ACTIONS[kind](**fields)
     assert isinstance(
         built,
-        Choose | Haggle | Interact | Look | Respond | Trade | Travel | Use | Wait,
+        ChangeCombatMode
+        | ChangeSpeed
+        | Choose
+        | Haggle
+        | Interact
+        | Look
+        | Respond
+        | Trade
+        | Travel
+        | Use
+        | Wait,
     )
     return built
 

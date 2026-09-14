@@ -28,6 +28,7 @@ import { Journal } from "./panels/Journal";
 import { MapView } from "./map/Map";
 import { Opening } from "./panels/Opening";
 import { Pack } from "./panels/Pack";
+import { Settings } from "./panels/Settings";
 import { StatusLine } from "./panels/StatusLine";
 import type {
   Action,
@@ -299,6 +300,14 @@ export function App({ playtest }: { playtest?: string } = {}) {
     void connection.current?.send(action);
   }
 
+  function changeSpeed(speed: number): void {
+    answer({ kind: "settings.speed", timePressure: speed });
+  }
+
+  function changeCombatMode(mode: string | null): void {
+    answer({ kind: "settings.combat-mode", combatMode: mode });
+  }
+
   /**
    * Step back to the picker without losing the playthrough.
    *
@@ -461,6 +470,16 @@ export function App({ playtest }: { playtest?: string } = {}) {
         <details className="accordion" open>
           <summary>Journal</summary>
           <Journal journal={frame.view.journal} />
+        </details>
+        <details className="accordion">
+          <summary>Settings</summary>
+          <Settings
+            speed={frame.view.timePressure}
+            combatMode={frame.view.combatMode}
+            locked={fight !== null || busy}
+            onChangeSpeed={changeSpeed}
+            onChangeCombatMode={changeCombatMode}
+          />
         </details>
         <p className={`transport transport-${transport}`}>
           {transport === "local"

@@ -17,7 +17,7 @@ import pytest
 
 from conftest import write_pack
 from mace.content import Library, load_library
-from mace.engine.actions import Choose, Respond, Travel
+from mace.engine.actions import ChangeCombatMode, ChangeSpeed, Choose, Respond, Travel
 from mace.engine.combat import fight as combat
 from mace.engine.combat import resolution, roster
 from mace.engine.combat.resolution import Outcome
@@ -701,6 +701,81 @@ def test_leaving_the_clock_alone_changes_nothing(tmp_path: Path) -> None:
     assert [event.record() for event in plain.events] == [
         event.record() for event in asked.events
     ]
+
+
+# ── Changing the pace mid-game ──────────────────────────────────────────────
+
+
+def test_speed_can_change_before_the_next_fight(tmp_path: Path) -> None:
+    library = brawl_pack(tmp_path)
+
+    plain = step(begin(library, "brawl", seed="brawl").state, Choose(0), library)
+    tell = plain.state.combat.tell if plain.state.combat else None
+    assert tell is not None
+    plain_window = tell.window_ms
+
+    opened = begin(library, "brawl", seed="brawl")
+    changed = step(opened.state, ChangeSpeed(2.0), library)
+    assert changed.state.time_pressure == 2.0
+    assert [event.kind for event in changed.events] == [
+        "settings.speed-changed",
+        "world.status",
+    ]
+
+    fought = step(changed.state, Choose(0), library)
+    fought_tell = fought.state.combat.tell if fought.state.combat else None
+    assert fought_tell is not None
+    assert fought_tell.window_ms == pytest.approx(plain_window / 2, rel=0.01)
+
+
+def test_speed_cannot_be_set_outside_its_bounds(tmp_path: Path) -> None:
+    library = brawl_pack(tmp_path)
+    opened = begin(library, "brawl", seed="brawl")
+    refused = step(opened.state, ChangeSpeed(20.0), library)
+    assert any(
+        e.kind == "engine.rule-failed" and "between" in str(e.payload()["message"])
+        for e in refused.events
+    )
+    assert refused.state.time_pressure == 1.0
+
+
+def test_combat_mode_can_change_before_the_next_fight(tmp_path: Path) -> None:
+    library = brawl_pack(tmp_path, mode="reflex")
+    opened = begin(library, "brawl", seed="brawl")
+    changed = step(opened.state, ChangeCombatMode("tactical"), library)
+    assert changed.state.combat_mode == "tactical"
+    assert [event.kind for event in changed.events] == [
+        "settings.combat-mode-changed",
+        "world.status",
+    ]
+
+    fought = step(changed.state, Choose(0), library)
+    began = next(e for e in fought.events if e.kind == "combat.begin")
+    assert began.payload()["mode"] == "tactical"
+
+
+def test_combat_mode_rejects_anything_that_is_not_a_mode(tmp_path: Path) -> None:
+    library = brawl_pack(tmp_path)
+    opened = begin(library, "brawl", seed="brawl")
+    refused = step(opened.state, ChangeCombatMode("berserk"), library)
+    assert any(
+        e.kind == "engine.rule-failed"
+        and "not a combat mode" in str(e.payload()["message"])
+        for e in refused.events
+    )
+    assert refused.state.combat_mode is None
+
+
+def test_settings_cannot_change_mid_fight(tmp_path: Path) -> None:
+    library = brawl_pack(tmp_path)
+    result = start(library)
+    refused = step(result.state, ChangeSpeed(2.0), library)
+    assert any(
+        e.payload().get("message", "").startswith("you are in the middle")
+        for e in refused.events
+        if e.kind == "engine.rule-failed"
+    )
+    assert refused.state.time_pressure == 1.0
 
 
 def test_a_fight_never_moves_the_world_clock(tmp_path: Path) -> None:

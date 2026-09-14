@@ -224,6 +224,61 @@ def test_play_can_be_asked_to_slow_the_clock_down(
     assert json.loads(save.read_text())["timePressure"] == 0.5
 
 
+def test_play_speed_is_a_playback_multiplier_not_a_pressure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`--speed 2` plays twice as fast — no inverse math done by hand."""
+    save = tmp_path / "fast.json"
+    scripted(monkeypatch, ["q"])
+    assert (
+        main(
+            [
+                "play",
+                "packs",
+                "--pack",
+                "peasants-quest",
+                "--speed",
+                "2",
+                "--save",
+                str(save),
+            ]
+        )
+        == 0
+    )
+    assert json.loads(save.read_text())["timePressure"] == 2.0
+
+
+def test_play_still_accepts_the_old_time_pressure_flag_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    save = tmp_path / "old-flag.json"
+    scripted(monkeypatch, ["q"])
+    assert (
+        main(
+            [
+                "play",
+                "packs",
+                "--pack",
+                "peasants-quest",
+                "--time-pressure",
+                "0.5",
+                "--save",
+                str(save),
+            ]
+        )
+        == 0
+    )
+    assert json.loads(save.read_text())["timePressure"] == 0.5
+
+
+def test_play_rejects_a_speed_outside_its_bounds(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit):
+        main(["play", "packs", "--pack", "peasants-quest", "--speed", "20"])
+    assert "between" in capsys.readouterr().err
+
+
 def test_serve_reports_content_it_cannot_load(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -18,6 +18,46 @@ from mace.engine.creation import Character
 from mace.wizard.project import Project
 from mace.wizard.share import import_pack
 
+# Mirrors `SPEED_MIN`/`SPEED_MAX` in `web/src/protocol.ts` — a player who
+# read one front-end's bounds should find the other one agrees.
+SPEED_MIN = 0.1
+SPEED_MAX = 10.0
+
+
+def _speed(value: str) -> float:
+    """Parse `--speed`: a playback-speed multiplier, like a video player's.
+
+    1.0 is the fight as written, 2.0 plays it twice as fast (half the
+    window), 0.5 plays it at half speed (twice the window) — the same number
+    handed straight to the engine's `time_pressure`, just never called
+    "pressure" or "time" to a player, both of which invite guessing the
+    wrong direction.
+
+    Parameters
+    ----------
+    value : str
+        What the player typed.
+
+    Returns
+    -------
+    float
+        The `time_pressure` to hand the engine.
+
+    Raises
+    ------
+    argparse.ArgumentTypeError
+        Not a number, or outside `[SPEED_MIN, SPEED_MAX]`.
+    """
+    try:
+        speed = float(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{value!r} is not a number") from None
+    if not SPEED_MIN <= speed <= SPEED_MAX:
+        raise argparse.ArgumentTypeError(
+            f"{value!r} has to be between {SPEED_MIN} and {SPEED_MAX}"
+        )
+    return speed
+
 
 def build_parser() -> argparse.ArgumentParser:
     """Build the top-level argument parser.
@@ -87,7 +127,11 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "how combat is played: `reflex` runs a timing window, `tactical` "
             "is untimed and loses none of the reading, `auto` plays both "
-            "sides. Overrides the game's own default."
+            "sides from stats alone with no reading and no reflexes behind "
+            "it — a weak baseline (docs/07-combat.md § Where the balance "
+            "actually sits) for testing and spectating, not an easy mode, "
+            "and it can and often does lose. Overrides the game's own "
+            "default."
         ),
     )
     player.add_argument(
@@ -109,14 +153,17 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     player.add_argument(
-        "--time-pressure",
-        type=float,
+        "--speed",
+        "--time-pressure",  # Old name, kept working: same number, same meaning.
+        dest="speed",
+        type=_speed,
         default=1.0,
         metavar="X",
         help=(
-            "how hard the clock presses in reflex combat. 1.0 is the fight as "
-            "written; 0.5 gives twice the window and 2.0 gives half of it. For "
-            "playing the reading game without that much of the reaction game."
+            "how fast the clock runs in reflex combat, like a video "
+            f"player's speed control ({SPEED_MIN}-{SPEED_MAX}): 1.0 is the "
+            "fight as written, 2.0 plays it twice as fast (half the "
+            "window), 0.5 plays it at half speed (twice the window)."
         ),
     )
     player.add_argument(
@@ -576,7 +623,7 @@ def run_play(options: argparse.Namespace) -> int:
         pack_id=options.pack,
         seed=options.seed,
         combat_mode=options.combat,
-        time_pressure=options.time_pressure,
+        time_pressure=options.speed,
         character=character,
         save=options.save,
         resume=options.load,

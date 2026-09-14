@@ -95,13 +95,16 @@ describe("the opening", () => {
 
   it("offers the clock a player wants, and sends it", async () => {
     // docs/10 § Accessibility: reflex mode for people who want it slower.
+    // Half speed — a video player's "0.5x" — is twice the window.
     const user = userEvent.setup();
     const service = fakeService();
     stub(service);
     render(<App />);
 
     await user.click(await screen.findByRole("button", { name: /Farmhand/ }));
-    await user.click(screen.getByRole("button", { name: "Twice the time" }));
+    const speed = screen.getByLabelText("Speed");
+    await user.clear(speed);
+    await user.type(speed, "0.5");
     await user.click(screen.getByRole("button", { name: "Begin" }));
     await screen.findByText(/You are a peasant/);
 
@@ -214,6 +217,27 @@ describe("the game", () => {
 
     const acted = service.calls.filter((call) => call.path.endsWith("/actions"));
     expect(acted[0]?.body).toEqual({ kind: "choose", option: 3 });
+  });
+
+  it("sends a combat mode change from the settings panel", async () => {
+    // The recorded fixture opened `tactical` (docs/07-combat.md's own
+    // untimed baseline), so `Untimed` is already the standing choice —
+    // picking `Timed` is the one that actually asks for something new.
+    const user = userEvent.setup();
+    const service = fakeService();
+    stub(service);
+    render(<App />);
+    await play(user);
+
+    await user.click(screen.getByText("Settings", { selector: "summary" }));
+    await user.click(screen.getByRole("button", { name: "Timed" }));
+    await waitFor(() => expect(service.taken()).toBe(1));
+
+    const acted = service.calls.filter((call) => call.path.endsWith("/actions"));
+    expect(acted[0]?.body).toEqual({
+      kind: "settings.combat-mode",
+      combatMode: "reflex",
+    });
   });
 
   it("shows an unavailable option, and why", async () => {

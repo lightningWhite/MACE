@@ -23,6 +23,7 @@ __all__ = [
     "ChoicesOffered",
     "CombatBegan",
     "CombatEnded",
+    "CombatModeChanged",
     "CombatResolved",
     "CombatTell",
     "EncounterFired",
@@ -47,6 +48,7 @@ __all__ = [
     "TravelLeg",
     "StatChanged",
     "MaxRaised",
+    "SpeedChanged",
     "TimePassed",
     "Unsupported",
     "VariableChanged",
@@ -636,6 +638,51 @@ class MaxRaised(Event):
             "amount": self.amount,
             "max": self.max,
         }
+
+
+@dataclass(frozen=True, slots=True)
+class SpeedChanged(Event):
+    """The reflex clock's playback speed changed, from here on.
+
+    Only what comes after this point in the log runs at the new speed — an
+    exchange already resolved keeps the window it was actually answered
+    inside, the same way a stat change from three ticks ago does not
+    retroactively change what an old choice cost
+    (docs/10-clients-and-interface.md § Accessibility).
+
+    Attributes
+    ----------
+    time_pressure : float
+        The new multiplier. 1.0 is the fight as written, 2.0 plays it twice
+        as fast, 0.5 plays it at half speed.
+    """
+
+    kind: ClassVar[str] = "settings.speed-changed"
+    time_pressure: float
+
+    def payload(self) -> dict[str, Any]:
+        return {"timePressure": self.time_pressure}
+
+
+@dataclass(frozen=True, slots=True)
+class CombatModeChanged(Event):
+    """How combat is played changed, from the next fight on.
+
+    Never touches a fight already under way — `ChangeCombatMode` is refused
+    mid-fight, the same as every action but `look`.
+
+    Attributes
+    ----------
+    combat_mode : str or None
+        `reflex`, `tactical`, or `auto`. `None` hands the choice back to the
+        game's own `game.rules.combatMode` default.
+    """
+
+    kind: ClassVar[str] = "settings.combat-mode-changed"
+    combat_mode: str | None
+
+    def payload(self) -> dict[str, Any]:
+        return {"combatMode": self.combat_mode}
 
 
 @dataclass(frozen=True, slots=True)

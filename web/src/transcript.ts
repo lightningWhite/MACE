@@ -23,6 +23,8 @@ export type Tone =
   | "weather"
   | "aside"
   | "exchange"
+  | "exchange-taken"
+  | "exchange-dealt"
   | "warning"
   | "ending";
 
@@ -82,6 +84,19 @@ function timing(precision: number): string {
 }
 
 /**
+ * Which tone an exchange reads in, so a hit landing on the player and a hit
+ * the player lands don't blur into the same line at reflex speed.
+ *
+ * A player's own hitpoints dropping is the more urgent of the two to catch,
+ * so a trade that does both still reads as "you were hit."
+ */
+function exchangeTone(event: CombatResolved): Tone {
+  if (event.damageTaken > 0) return "exchange-taken";
+  if (event.damageDealt > 0) return "exchange-dealt";
+  return "exchange";
+}
+
+/**
  * Say how one exchange went, and why.
  *
  * Attribution is what turns an outcome into learning: "Clean counter — you
@@ -137,6 +152,18 @@ function describe(event: GameEvent): Line | null {
     const reason = event.reason === null ? "" : ` (${event.reason})`;
     return line("aside", `${signed(event.delta)} ${event.stat}${reason}`);
   }
+  if (isKind(event, "settings.speed-changed")) {
+    const speed = amount(event.timePressure);
+    return event.timePressure === 1
+      ? line("aside", "Speed set to 1 — the fight as written.")
+      : line("aside", `Speed set to ${speed} — ${speed}x from here on.`);
+  }
+  if (isKind(event, "settings.combat-mode-changed")) {
+    return line(
+      "aside",
+      `Combat mode set to ${event.combatMode ?? "as the game sets it"}, from the next fight on.`,
+    );
+  }
   if (isKind(event, "inventory.changed")) {
     return line("aside", `${signed(event.delta)} ${local(event.item)}`);
   }
@@ -157,7 +184,7 @@ function describe(event: GameEvent): Line | null {
     return line("exchange", `Fighting: ${against}`);
   }
   if (isKind(event, "combat.resolve")) {
-    return line("exchange", exchange(event));
+    return line(exchangeTone(event), exchange(event));
   }
   if (isKind(event, "combat.end")) {
     return line("exchange", FINISHED[event.outcome] ?? event.outcome);

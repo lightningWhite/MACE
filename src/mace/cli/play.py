@@ -18,7 +18,7 @@ from mace.cli.create import ask
 from mace.cli.map import draw
 from mace.cli.timing import Keypress, raw_terminal_available, read_key
 from mace.content import ContentError, load_best_effort
-from mace.engine.actions import Action, Choose, Respond
+from mace.engine.actions import Action, ChangeCombatMode, ChangeSpeed, Choose, Respond
 from mace.engine.creation import Character
 from mace.engine.creation import offer as creation_offer
 from mace.engine.events import Event
@@ -62,6 +62,8 @@ ASIDES = {
     "inventory.changed": "  ",
     "quest.updated": "  ",
     "location.revealed": "  ",
+    "settings.speed-changed": "  ",
+    "settings.combat-mode-changed": "  ",
     "engine.unsupported": "  ! ",
     "engine.rule-failed": "  ! ",
 }
@@ -414,6 +416,15 @@ def _describe(kind: str, payload: dict[str, Any]) -> str:
         return f"Quest {payload['status']}: {_local(str(payload['quest']))}"
     if kind == "location.revealed":
         return f"You have heard of {_local(str(payload['location']))}."
+    if kind == "settings.speed-changed":
+        speed = payload["timePressure"]
+        if speed == 1:
+            return "Speed set to 1 — the fight as written."
+        faster = "faster" if speed > 1 else "slower"
+        return f"Speed set to {speed:g} — {speed:g}x {faster} from here on."
+    if kind == "settings.combat-mode-changed":
+        mode = payload["combatMode"] or "as the game sets it"
+        return f"Combat mode set to {mode}, from the next fight on."
     if kind == "engine.unsupported":
         return f"{payload['feature']} is not in the engine yet ({payload['arrives']})."
     return str(payload.get("message", payload))
@@ -711,6 +722,80 @@ def _timed(
     return Respond(chosen[0], pressed.elapsed_ms, move_by=pressed.move_by or None)
 
 
+def _speed_command(typed: str, renderer: Renderer, session: Session) -> Action | None:
+    """Handle a `speed` command typed at the ordinary menu prompt.
+
+    Only reachable outside a fight — `choose` is never called during one —
+    so there is no need to check for a fight in progress here; `ChangeSpeed`
+    would refuse it anyway if there somehow were one.
+
+    Parameters
+    ----------
+    typed : str
+        What the player typed, already stripped and lowercased.
+    renderer : Renderer
+        For showing the current speed or complaining about a bad one.
+    session : Session
+        The playthrough, for the speed in effect right now.
+
+    Returns
+    -------
+    Action or None
+        A `ChangeSpeed` to perform, or None to keep asking.
+    """
+    rest = typed[len("speed") :].strip()
+    if not rest:
+        current = session.state.time_pressure
+        renderer.line(
+            f"  Speed is {current:g} — like a video player: `speed 2` plays "
+            "twice as fast (half the window), `speed 0.5` plays at half "
+            "speed (twice the window)."
+        )
+        return None
+    try:
+        value = float(rest)
+    except ValueError:
+        renderer.line(f"  `{rest}` is not a number.")
+        return None
+    return ChangeSpeed(value)
+
+
+def _combat_command(typed: str, renderer: Renderer, session: Session) -> Action | None:
+    """Handle a `combat` command typed at the ordinary menu prompt.
+
+    Parameters
+    ----------
+    typed : str
+        What the player typed, already stripped and lowercased.
+    renderer : Renderer
+        For showing the current mode or complaining about a bad one.
+    session : Session
+        The playthrough, for the mode in effect right now.
+
+    Returns
+    -------
+    Action or None
+        A `ChangeCombatMode` to perform, or None to keep asking.
+    """
+    rest = typed[len("combat") :].strip()
+    if not rest:
+        current = session.state.combat_mode or "as the game sets it"
+        renderer.line(
+            f"  Combat mode is {current} — `combat reflex`, `combat "
+            "tactical`, `combat auto`, or `combat default` to hand it back "
+            "to the game. Takes effect on the next fight."
+        )
+        return None
+    mode = None if rest == "default" else rest
+    if mode is not None and mode not in {"reflex", "tactical", "auto"}:
+        renderer.line(
+            f"  `{rest}` is not a combat mode; use reflex, tactical, auto, "
+            "or default."
+        )
+        return None
+    return ChangeCombatMode(mode)
+
+
 def choose(renderer: Renderer, session: Session) -> Action | None:
     """Ask the player what to do next.
 
@@ -741,12 +826,22 @@ def choose(renderer: Renderer, session: Session) -> Action | None:
             for line in draw(session.view().atlas):
                 renderer.line(line)
             continue
+        if typed == "speed" or typed.startswith("speed "):
+            action = _speed_command(typed, renderer, session)
+            if action is not None:
+                return action
+            continue
+        if typed == "combat" or typed.startswith("combat "):
+            action = _combat_command(typed, renderer, session)
+            if action is not None:
+                return action
+            continue
         if not typed:
             continue
         if not typed.isdigit():
             renderer.line(
                 "  Type the number of what you want to do, `m` for the map, "
-                "or `q` to stop."
+                "`speed`/`combat` to change settings, or `q` to stop."
             )
             continue
 
@@ -782,8 +877,10 @@ def play(
     combat_mode : str or None
         Override the game's default combat presentation.
     time_pressure : float
-        How hard the clock presses in reflex combat. 1.0 is the fight as
-        written; below it gives more of the window.
+        A playback-speed multiplier for reflex combat's clock, same as
+        `mace play`'s `--speed`: 1.0 is the fight as written, 2.0 plays it
+        twice as fast (half the window), 0.5 plays it at half speed (twice
+        the window).
     character : Character or None
         Skip character creation and start as this. None asks, for a game that
         has something to ask.
@@ -843,7 +940,9 @@ def play(
         renderer.line("  (no timed input available here — playing combat untimed)")
 
     renderer.line(RULE)
-    renderer.line("  (`m` for the map, `q` to stop)")
+    renderer.line(
+        "  (`m` for the map, `speed`/`combat` to change settings, `q` to stop)"
+    )
     if resume is not None:
         # The replay already happened, in silence: re-reading a whole
         # playthrough is not resuming it. What the player needs is the world
