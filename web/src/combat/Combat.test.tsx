@@ -347,12 +347,12 @@ describe("range", () => {
     const user = userEvent.setup();
     const onAnswer = show(tactical(recorded()));
 
-    await user.keyboard("++-"); // close, close, open — net +1
+    await user.keyboard("++-"); // open, open, close — net -1
     await user.click(screen.getByRole("button", { name: /dodge/ }));
     expect(onAnswer).toHaveBeenCalledWith({
       kind: "combat.input",
       response: "dodge",
-      moveBy: 1,
+      moveBy: -1,
     });
   });
 
@@ -391,7 +391,7 @@ describe("range", () => {
       <Combat fight={f} onAnswer={() => {}} busy={false} staminaOf={40} />,
     );
     pressBegin();
-    await user.keyboard("++"); // closes the distance, so it goes down
+    await user.keyboard("--"); // closes the distance, so it goes down
     expect(
       screen.getByText(new RegExp(`distance ${f.tell.distance - 2}ft`)),
     ).toBeTruthy();

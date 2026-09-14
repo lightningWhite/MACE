@@ -499,12 +499,25 @@ h2 {
 }
 
 /* Distance, against the reach `strike` is currently reading. */
+.range-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
 .range {
   position: relative;
   block-size: 0.7rem;
   background: var(--ground-raised);
   border: 1px solid var(--edge);
   border-radius: 0.2rem;
+}
+
+.range-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--ink-dim);
 }
 
 .range-band {

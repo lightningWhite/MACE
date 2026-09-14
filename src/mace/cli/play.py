@@ -30,8 +30,11 @@ __all__ = ["Renderer", "keys_for", "play"]
 
 #: Keys that adjust distance instead of answering — never alnum, so they can
 #: never collide with a response `keys_for` bound (docs/07-combat.md § Range).
-#: `+`/`=` share a key on most layouts, likewise `-`/`_`, so both work.
-MOVE_KEYS: dict[str, float] = {"+": 1.0, "=": 1.0, "-": -1.0, "_": -1.0}
+#: `+`/`=` share a key on most layouts, likewise `-`/`_`, so both work. `+`
+#: opens the distance (gives ground) and `-` closes it (steps in) — the
+#: opposite of the sign `moveBy` itself carries on the wire, where positive
+#: closes; this dict is the one place that gets translated to the other.
+MOVE_KEYS: dict[str, float] = {"+": -1.0, "=": -1.0, "-": 1.0, "_": 1.0}
 
 #: Printed once, at the top.
 RULE = "─" * 64
@@ -618,8 +621,8 @@ def fight(renderer: Renderer, session: Session, timed: bool) -> Action | None:
 def _untimed(renderer: Renderer, bound: dict[str, tuple[str, str]]) -> Action | None:
     """Read an answer with no clock running.
 
-    A trailing `+N` or `-N` moves before answering — `d +2` steps in while
-    dodging, `block -1` gives ground while blocking. The response itself
+    A trailing `+N` or `-N` moves before answering — `d -2` steps in while
+    dodging, `block +1` gives ground while blocking. The response itself
     still has to be one of `bound`; a bare `+2` or `-1` with nothing else is
     not an answer, the same as any other unrecognized line.
 
@@ -656,6 +659,10 @@ def _untimed(renderer: Renderer, bound: dict[str, tuple[str, str]]) -> Action | 
 def _split_move(typed: str) -> tuple[str, float | None]:
     """Pull a trailing signed number off a typed line, if there is one.
 
+    `+` opens the distance and `-` closes it, the same as the move keys
+    (docs/07-combat.md § Range) — the opposite of `moveBy`'s own sign on the
+    wire, where positive closes, so the parsed number is negated here.
+
     Parameters
     ----------
     typed : str
@@ -670,7 +677,7 @@ def _split_move(typed: str) -> tuple[str, float | None]:
     parts = typed.rsplit(None, 1)
     if len(parts) == 2 and parts[1] and parts[1][0] in "+-":
         try:
-            return parts[0], float(parts[1])
+            return parts[0], -float(parts[1])
         except ValueError:
             pass
     return typed, None

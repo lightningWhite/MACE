@@ -256,12 +256,12 @@ export function Combat({
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === "+" || event.key === "=") {
         event.preventDefault();
-        nudge(MOVE_STEP);
+        nudge(-MOVE_STEP);
         return;
       }
       if (event.key === "-" || event.key === "_") {
         event.preventDefault();
-        nudge(-MOVE_STEP);
+        nudge(MOVE_STEP);
         return;
       }
       const response = keys.get(event.key.toLowerCase());
@@ -340,8 +340,8 @@ export function Combat({
           type="button"
           className="answer-key range-step"
           disabled={busy || gated}
-          onClick={() => nudge(-MOVE_STEP)}
-          aria-label="open the distance"
+          onClick={() => nudge(MOVE_STEP)}
+          aria-label="close the distance"
         >
           −
         </button>
@@ -353,8 +353,8 @@ export function Combat({
           type="button"
           className="answer-key range-step"
           disabled={busy || gated}
-          onClick={() => nudge(MOVE_STEP)}
-          aria-label="close the distance"
+          onClick={() => nudge(-MOVE_STEP)}
+          aria-label="open the distance"
         >
           +
         </button>
