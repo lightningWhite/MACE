@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 
 import { App } from "./App";
 import { Studio } from "./author/Studio";
+import { watchForUpdates } from "./updateBanner";
 import "./styles.css";
 
 const root = document.getElementById("root");
@@ -43,6 +44,7 @@ if ("serviceWorker" in navigator && import.meta.env.PROD) {
   window.addEventListener("load", () => {
     void navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}sw.js`)
+      .then((registration) => watchForUpdates(registration))
       .catch(() => undefined);
   });
 }

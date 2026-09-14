@@ -16,9 +16,18 @@
  * includes the Pyodide runtime and the engine bundle. So the second visit to
  * a static deployment plays with no network at all: there is no server to be
  * offline from, which is what ADR-0005 was for.
+ *
+ * `CACHE`'s name changes on every build (see `scripts/stamp-sw.mjs`), so a
+ * new deployment is never left serving what an old one cached — the two
+ * mistakes that would be worse than each other. A player's save lives in
+ * `localStorage`, not in here, so none of this ever touches it either way.
  */
 
-const CACHE = "mace-shell-v1";
+// Stamped by `scripts/stamp-sw.mjs` after every build, from the commit being
+// deployed — so a cache name changing is not something anyone has to
+// remember to do by hand. `public/sw.js` itself (this file, as checked in)
+// keeps the placeholder; only the built `dist/sw.js` ever carries a real one.
+const CACHE = "mace-shell-__MACE_BUILD__";
 
 /**
  * Where the app lives.
@@ -39,7 +48,15 @@ self.addEventListener("install", (event) => {
       )
       .catch(() => undefined),
   );
-  self.skipWaiting();
+  // No `skipWaiting()` here on purpose: a mid-fight tab should not have the
+  // ground shift under it. This version sits in `waiting` — still serving
+  // the old cache to every open tab — until the page asks it to take over
+  // (see the `message` listener below), which `main.tsx` only does once the
+  // player has clicked to update.
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
