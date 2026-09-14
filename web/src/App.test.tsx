@@ -189,6 +189,18 @@ describe("the game", () => {
     expect(screen.getByRole("button", { name: /Say goodbye to Hallam/ })).toBeTruthy();
   });
 
+  it("scrolls the page to the top so a resumed scroll position doesn't hide the opening", async () => {
+    const user = userEvent.setup();
+    stub(fakeService());
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    render(<App />);
+    scrollTo.mockClear(); // only the transition into the game itself is asserted
+    await play(user);
+
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+  });
+
   it("appends what happens next rather than replacing it", async () => {
     const user = userEvent.setup();
     stub(fakeService());

@@ -50,10 +50,20 @@ export function Settings({
     if (value !== speed) onChangeSpeed(value);
   }
 
+  const pending = Number(speedText) !== speed;
+
   return (
     <section className="panel" aria-labelledby="settings-heading">
       <h2 id="settings-heading">Settings</h2>
-      {locked && <p className="dim aside">Changes here wait for the fight to end.</p>}
+      {locked ? (
+        <p className="dim aside">Changes here wait for the fight to end.</p>
+      ) : (
+        <p className="dim aside">
+          Both take effect from here on, not retroactively — a speed change
+          reshapes the next window it applies to, and a combat mode change
+          waits for the next fight to start.
+        </p>
+      )}
       <label className="speed-field">
         Speed
         <input
@@ -68,6 +78,9 @@ export function Settings({
             if (event.key === "Enter") commit();
           }}
         />
+        <button type="button" disabled={locked || !pending} onClick={commit}>
+          Set
+        </button>
       </label>
       <ul className="pressures">
         {COMBAT_MODES.map((option) => (

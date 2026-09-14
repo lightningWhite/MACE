@@ -34,6 +34,29 @@ it("commits a speed typed into the field, unlike the raw input event", () => {
   expect(onChangeSpeed).toHaveBeenCalledWith(2);
 });
 
+it("commits a speed via the Set button, not just blur", async () => {
+  const user = userEvent.setup();
+  const onChangeSpeed = vi.fn();
+  render(
+    <Settings
+      speed={1}
+      combatMode={null}
+      locked={false}
+      onChangeSpeed={onChangeSpeed}
+      onChangeCombatMode={vi.fn()}
+    />,
+  );
+
+  const field = screen.getByLabelText("Speed");
+  const set = screen.getByRole("button", { name: "Set" });
+  expect(set).toHaveProperty("disabled", true);
+
+  fireEvent.change(field, { target: { value: "2" } });
+  expect(set).toHaveProperty("disabled", false);
+  await user.click(set);
+  expect(onChangeSpeed).toHaveBeenCalledWith(2);
+});
+
 it("does not resend the same speed", () => {
   const onChangeSpeed = vi.fn();
   render(

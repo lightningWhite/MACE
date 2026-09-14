@@ -231,6 +231,18 @@ export function App({ playtest }: { playtest?: string } = {}) {
     if (box !== null) box.scrollTop = box.scrollHeight;
   }, [thread.history]);
 
+  // The page itself, not just a pane inside it — narrow screens give `.shell`
+  // no scroll box of its own (see `styles.css`'s `@media (max-width: 52rem)`),
+  // so the window carries whatever scroll position `Opening`'s character
+  // creation form left it at. Left alone, a player who scrolled down to press
+  // "Begin" lands mid-page instead of at the introduction they just started.
+  // Keyed on the null→frame transition itself, so this fires once when a
+  // session actually starts or is resumed, never again while it keeps running.
+  const started = frame !== null;
+  useEffect(() => {
+    if (started) window.scrollTo(0, 0);
+  }, [started]);
+
   // The button a player pressed is gone by the time the frame lands, so
   // without this focus falls back to the document and the next Tab starts
   // from the top of the page — a keyboard player would have to tab back into
