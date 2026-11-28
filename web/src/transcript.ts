@@ -43,7 +43,7 @@ function line(tone: Tone, text: string): Line {
 }
 
 /** The local half of a qualified content id — `bread`, not `core:bread`. */
-function local(id: string): string {
+export function local(id: string): string {
   const at = id.indexOf(":");
   return at < 0 ? id : id.slice(at + 1);
 }
@@ -116,7 +116,7 @@ export function exchange(event: CombatResolved): string {
 }
 
 /** How a fight ended, in the terminal's own words. */
-const FINISHED: Record<string, string> = {
+export const FINISHED: Record<string, string> = {
   won: "You are still standing.",
   lost: "You are not.",
   fled: "You are away, and it is behind you.",

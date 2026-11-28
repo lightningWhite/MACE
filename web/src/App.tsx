@@ -21,6 +21,7 @@ import {
   type Transport,
 } from "./api";
 import { local, type Progress } from "./local/engine";
+import { Aftermath, type Exchange, type Fought } from "./combat/Aftermath";
 import { Combat, type Fight } from "./combat/Combat";
 import { Character } from "./panels/Character";
 import { Choices } from "./panels/Choices";
@@ -33,6 +34,7 @@ import { StatusLine } from "./panels/StatusLine";
 import type {
   Action,
   CombatBegan,
+  CombatTell,
   Frame,
   Gauge,
   Made,
@@ -55,6 +57,13 @@ import {
   type Fighting,
   type Line,
 } from "./transcript";
+
+/** A fight in progress, kept for the summary once it ends. */
+interface Tally {
+  began: CombatBegan | null;
+  tell: CombatTell | null;
+  exchanges: Exchange[];
+}
 
 /** Every combatant's opening pool, actor to gauge, as `combat.begin` states it. */
 function seedVitals(began: CombatBegan): Record<string, Gauge> {
@@ -91,6 +100,7 @@ export function App({ playtest }: { playtest?: string } = {}) {
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [fight, setFight] = useState<Fight | null>(null);
+  const [fought, setFought] = useState<Fought | null>(null);
   const [saved, setSaved] = useState<SaveRecord | null>(() => kept());
   const [service, setService] = useState<Service | null>(null);
   const [progress, setProgress] = useState<Progress>(null);
@@ -101,6 +111,9 @@ export function App({ playtest }: { playtest?: string } = {}) {
   const shell = useRef<HTMLDivElement | null>(null);
   const acted = useRef(false);
   const fighting = useRef<Fighting>({ current: false });
+  // The fight as it goes, for the summary once it ends: what opened it, the
+  // tell standing, and every exchange with the tell it answered.
+  const tally = useRef<Tally>({ began: null, tell: null, exchanges: [] });
   const split = useSplitGrid(shell);
 
   /**
@@ -122,6 +135,23 @@ export function App({ playtest }: { playtest?: string } = {}) {
     if (standing !== null) setStatus(standing);
     const options = menuOf(next.events);
     if (options !== null) setMenu(options);
+
+    // Keep the fight's tally in event order, so each exchange is paired with
+    // the tell it answered rather than the one that came after it.
+    for (const event of next.events) {
+      if (isKind(event, "combat.begin")) {
+        tally.current = { began: event, tell: null, exchanges: [] };
+        setFought(null);
+      } else if (isKind(event, "combat.resolve")) {
+        tally.current.exchanges.push({ resolved: event, tell: tally.current.tell });
+      } else if (isKind(event, "combat.tell")) {
+        tally.current.tell = event;
+      } else if (isKind(event, "combat.end")) {
+        const { began, exchanges } = tally.current;
+        if (began !== null) setFought({ began, ended: event, exchanges: [...exchanges] });
+        tally.current = { began: null, tell: null, exchanges: [] };
+      }
+    }
 
     // A fight is a tell and the answers to it. `combat.begin` arrives once and
     // carries the mode and the counter matrix, so it is carried forward across
@@ -466,6 +496,8 @@ export function App({ playtest }: { playtest?: string } = {}) {
                 ?.maximum ?? null
             }
           />
+        ) : frame.playing && fought !== null ? (
+          <Aftermath fought={fought} onContinue={() => setFought(null)} />
         ) : frame.playing ? (
           <Choices options={menu} onChoose={choose} busy={busy} />
         ) : (

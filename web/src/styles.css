@@ -994,6 +994,154 @@ h2 {
   font-size: 0.7rem;
 }
 
+/* ── After the fight ── */
+
+.aftermath {
+  max-inline-size: 36rem;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.aftermath-eyebrow {
+  margin: 0;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--warm);
+}
+
+.aftermath-headline {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font);
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.aftermath-said,
+.aftermath-last {
+  margin: 0;
+  text-align: center;
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+}
+
+.aftermath-numbers {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.aftermath-numbers div {
+  display: flex;
+  flex-direction: column-reverse;
+  background: var(--ground-raised);
+  border-radius: 0.75rem;
+  padding: 0.6rem 0.75rem;
+}
+
+.aftermath-numbers dt {
+  font-size: 0.75rem;
+  color: var(--ink-dim);
+}
+
+.aftermath-numbers dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.aftermath-numbers .dim {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.aftermath-warm {
+  color: var(--warm);
+}
+
+.aftermath-bad {
+  color: var(--bad);
+}
+
+.aftermath-moves h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-dim);
+}
+
+.aftermath-moves ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.move {
+  background: var(--ground-raised);
+  border: 1px solid var(--edge);
+  border-radius: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.move-missed {
+  border-color: color-mix(in srgb, var(--bad) 55%, var(--ground));
+  background: color-mix(in srgb, var(--bad) 10%, var(--ground));
+}
+
+.move-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.move-type {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.move-type-plain {
+  text-transform: none;
+}
+
+.move-score {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--good);
+}
+
+.move-missed .move-score {
+  color: var(--bad);
+}
+
+.aftermath-spoils {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.aftermath-go {
+  min-block-size: 3rem;
+  font-size: 1.05rem;
+}
+
 .matrix {
   font-size: 0.85rem;
 }
