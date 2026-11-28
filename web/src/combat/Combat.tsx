@@ -24,6 +24,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type {
   Action,
   CombatBegan,
+  CombatResolved,
   CombatTell,
   Counter,
   Gauge,
@@ -31,6 +32,7 @@ import type {
 } from "../protocol";
 import { keysFor } from "./keys";
 import { RangeBar } from "./RangeBar";
+import { BEAT_MS, ResultBeat } from "./ResultBeat";
 import { TimingBar } from "./TimingBar";
 
 /** Feet per press — clamped server-side by the mover's own speed regardless
@@ -49,6 +51,13 @@ export interface Fight {
    * events the caller folds in as they arrive.
    */
   vitals: Record<string, Gauge>;
+  /**
+   * The exchange the frame carrying this tell resolved — the outcome of the
+   * player's last answer — and the tell that answer was to. Absent on a
+   * fight's first tell. The panel shows them as the result beat.
+   */
+  last?: CombatResolved | null;
+  lastTell?: CombatTell | null;
 }
 
 /** A pool as a fraction of its cap, clamped for drawing. */
@@ -71,6 +80,7 @@ function Side({
   label,
   gauge,
   tone,
+  hit = 0,
   children,
 }: {
   who: string;
@@ -78,11 +88,18 @@ function Side({
   label: string;
   gauge: Gauge;
   tone: "self" | "foe";
+  /** Damage this side just took, shown as a chip during the result beat. */
+  hit?: number;
   children?: ReactNode;
 }) {
   const cap = gauge.maximum ?? gauge.value;
   return (
-    <li className={`side side-${tone}`}>
+    <li className={hit > 0 ? `side side-${tone} side-hit` : `side side-${tone}`}>
+      {hit > 0 && (
+        <span className="side-chip" aria-label={`${who} took ${Math.round(hit * 10) / 10}`}>
+          −{Math.round(hit * 10) / 10}
+        </span>
+      )}
       <div className="side-head">
         <span className="side-who">{who}</span>
         <span className="side-count">
@@ -184,7 +201,19 @@ export function Combat({
   // Untimed (`tactical`) fights have no clock to protect the reader from, so
   // this never applies to them.
   const [startedFight, setStartedFight] = useState<CombatBegan | null>(null);
-  const gated = timed && fight.began !== startedFight;
+  // Only ever the opening tell: a tell with an exchange already behind it
+  // belongs to a fight the player is plainly in the middle of.
+  const gated = timed && fight.began !== startedFight && !fight.last;
+
+  // The result beat: the outcome of the last answer, held in the panel for a
+  // moment before the next tell. Keyed by `fight.openedAt` — fresh for every
+  // tell — so passing one beat never passes the next. `pressedAt` is where in
+  // its window the last answer went in, which only this side of the wire
+  // knows: the engine reports precision, not whether it was early or late.
+  const [beatPassed, setBeatPassed] = useState<number | null>(null);
+  const [pressedAt, setPressedAt] = useState<number | null>(null);
+  const beating = fight.last !== undefined && fight.last !== null && beatPassed !== fight.openedAt;
+  const held = gated || beating;
 
   // The window opens when the player clicks past the gate above, not when
   // the tell arrived — otherwise the time spent reading it before that click
@@ -200,6 +229,13 @@ export function Combat({
     setOpenedOverride(performance.now());
   }, [fight.began]);
 
+  // The beat ends: show the tell and open its window now, exactly as the
+  // gate does, so time spent reading the result never counts against it.
+  const passBeat = useCallback(() => {
+    setBeatPassed(fight.openedAt);
+    setOpenedOverride(performance.now());
+  }, [fight.openedAt]);
+
   // Feet closed (positive) or opened (negative) this exchange so far. Reset
   // whenever a new tell arrives — footwork doesn't carry over between
   // exchanges any more than a keypress does. Real time keeps passing while
@@ -213,23 +249,25 @@ export function Combat({
 
   const nudge = useCallback(
     (by: number) => {
-      if (busy || gated) return;
+      if (busy || held) return;
       setMoveBy((current) => current + by);
     },
-    [busy, gated],
+    [busy, held],
   );
 
   const answer = useCallback(
     (response: string) => {
-      if (busy || gated) return;
+      if (busy || held) return;
+      const elapsedMs = Math.round(performance.now() - openedAt);
+      setPressedAt(timed ? elapsedMs / fight.tell.windowMs : null);
       onAnswer({
         kind: "combat.input",
         response,
-        ...(timed ? { elapsedMs: Math.round(performance.now() - openedAt) } : {}),
+        ...(timed ? { elapsedMs } : {}),
         ...(moveBy ? { moveBy } : {}),
       });
     },
-    [busy, gated, onAnswer, timed, openedAt, moveBy],
+    [busy, held, onAnswer, timed, openedAt, moveBy, fight.tell.windowMs],
   );
 
   // The window ran out. `recover` is the answer that takes the blow on
@@ -238,6 +276,7 @@ export function Combat({
   // arrived too late still gets its elapsed time recorded.
   const expire = useCallback(() => {
     if (busy) return;
+    setPressedAt(1);
     onAnswer({
       kind: "combat.input",
       response: "recover",
@@ -251,7 +290,7 @@ export function Combat({
   const bound = keysFor(fight.responses.options);
 
   useEffect(() => {
-    if (busy || gated) return undefined;
+    if (busy || held) return undefined;
     const keys = new Map(bound.map((one) => [one.key, one.response]));
     const pressed = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -273,7 +312,7 @@ export function Combat({
     };
     window.addEventListener("keydown", pressed);
     return () => window.removeEventListener("keydown", pressed);
-  }, [bound, answer, busy, gated, nudge]);
+  }, [bound, answer, busy, held, nudge]);
 
   const foes = fight.began.combatants.filter((one) => one.side === "enemy");
   const enemies = foes.map((one) => one.name).join(", ");
@@ -286,6 +325,12 @@ export function Combat({
   const reach = fight.responses.weaponRange;
   const inReach = distance >= reach.min && distance <= reach.max;
   const momentum = fight.responses.momentum;
+  const last = beating ? (fight.last ?? null) : null;
+  const hitOn = (actor: string) =>
+    last === null
+      ? 0
+      : (last.defender === actor ? last.damageTaken : 0) +
+        (last.attacker === actor ? last.damageDealt : 0);
 
   const button = (one: (typeof bound)[number], aside: boolean) => {
     const beaten = beats.get(one.response) ?? [];
@@ -294,7 +339,7 @@ export function Combat({
         <button
           type="button"
           className={aside ? "answer answer-aside" : "answer"}
-          disabled={busy || gated}
+          disabled={busy || held}
           onClick={() => answer(one.response)}
         >
           <span className="answer-key" aria-hidden="true">
@@ -315,7 +360,7 @@ export function Combat({
 
       <ul className="sides">
         {self && vital && (
-          <Side who="You" label={vital.stat} gauge={vital} tone="self">
+          <Side who="You" label={vital.stat} gauge={vital} tone="self" hit={hitOn(self.actor)}>
             <Stamina value={fight.responses.stamina} of={staminaOf} />
           </Side>
         )}
@@ -328,6 +373,7 @@ export function Combat({
               label={`${one.name} ${gauge.stat}`}
               gauge={gauge}
               tone="foe"
+              hit={hitOn(one.actor)}
             >
               {one.reads.length > 0 && <p className="side-read">{one.reads.join(" ")}</p>}
             </Side>
@@ -344,12 +390,27 @@ export function Combat({
         </span>
       </p>
 
-      <div className="tell-stage">
-        {fight.tell.type !== "" && <p className="tell-type">({fight.tell.type})</p>}
-        <p className="tell" aria-live="assertive">
-          {fight.tell.text}
-        </p>
-      </div>
+      {last !== null && (
+        <ResultBeat
+          key={fight.openedAt}
+          resolved={last}
+          answered={fight.lastTell ?? null}
+          label={bound.find((one) => one.response === last.response)?.label ?? last.response}
+          pressedAt={timed ? pressedAt : null}
+          matrix={fight.began.matrix}
+          holdMs={last.read === "correct" ? BEAT_MS.read : BEAT_MS.misread}
+          onDone={passBeat}
+        />
+      )}
+
+      {last === null && (
+        <div className="tell-stage">
+          {fight.tell.type !== "" && <p className="tell-type">({fight.tell.type})</p>}
+          <p className="tell" aria-live="assertive">
+            {fight.tell.text}
+          </p>
+        </div>
+      )}
 
       {gated && (
         <div className="fight-gate">
@@ -363,7 +424,7 @@ export function Combat({
         </div>
       )}
 
-      {!gated && timed && (
+      {!held && timed && (
         <TimingBar
           key={`${fight.tell.combat}-${fight.openedAt}`}
           windowMs={fight.tell.windowMs}
@@ -382,7 +443,7 @@ export function Combat({
         <button
           type="button"
           className="range-step"
-          disabled={busy || gated}
+          disabled={busy || held}
           onClick={() => nudge(MOVE_STEP)}
           aria-label="close the distance"
         >
@@ -398,7 +459,7 @@ export function Combat({
         <button
           type="button"
           className="range-step"
-          disabled={busy || gated}
+          disabled={busy || held}
           onClick={() => nudge(-MOVE_STEP)}
           aria-label="open the distance"
         >

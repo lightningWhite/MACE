@@ -47,6 +47,7 @@ import {
   fightEnded,
   fightOf,
   menuOf,
+  resolvedOf,
   responsesOf,
   statusOf,
   tellOf,
@@ -140,12 +141,31 @@ export function App({ playtest }: { playtest?: string } = {}) {
           if (!isKind(event, "stat.changed")) continue;
           const known = vitals[event.actor];
           if (known !== undefined && event.stat === known.stat && event.value !== known.value) {
-            vitals = { ...vitals, [event.actor]: { ...known, value: event.value } };
+            vitals = {
+              ...vitals,
+              [event.actor]: { ...known, value: event.value },
+            };
           }
         }
+        // The exchange this frame resolved, and the tell it answered, are
+        // what the fight panel's result beat shows before the next tell. A
+        // fresh fight has neither: whatever the last fight ended on is not
+        // this fight's news.
+        const fresh = opened !== null;
+        const last = fresh ? null : resolvedOf(next.events);
+        const lastTell = fresh ? null : (current?.tell ?? null);
         // The window opens when the tell reaches the player, not when the
         // engine wrote it: the time on the wire is theirs, not the network's.
-        return { began, tell, responses, vitals, openedAt: performance.now() };
+        // (The panel moves it later still, past the result beat.)
+        return {
+          began,
+          tell,
+          responses,
+          vitals,
+          openedAt: performance.now(),
+          last,
+          lastTell,
+        };
       });
     } else if (fightEnded(next.events)) {
       setFight(null);

@@ -49,7 +49,7 @@ function local(id: string): string {
 }
 
 /** A number the way a player reads one: 8, not 8.0; 2.5 when it matters. */
-function amount(value: number): string {
+export function amount(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
 }
 
@@ -63,7 +63,7 @@ function signed(value: number): string {
  * The same words the terminal uses, from `mace/cli/play.py`, because two
  * front-ends that describe the same exchange differently are two games.
  */
-const RESULTS: Record<string, string> = {
+export const RESULTS: Record<string, string> = {
   counter: "Clean counter",
   absorbed: "Taken on the guard",
   glancing: "Glancing",
@@ -78,7 +78,7 @@ const TIMING: Array<[number, string]> = [
   [0.0, "mistimed"],
 ];
 
-function timing(precision: number): string {
+export function timing(precision: number): string {
   for (const [floor, said] of TIMING) if (precision >= floor) return said;
   return "mistimed";
 }
@@ -102,7 +102,7 @@ function exchangeTone(event: CombatResolved): Tone {
  * Attribution is what turns an outcome into learning: "Clean counter — you
  * read the overhead" tells a player what to do again, and "-8 hp" does not.
  */
-function exchange(event: CombatResolved): string {
+export function exchange(event: CombatResolved): string {
   const result = RESULTS[event.result] ?? event.result;
   const read = event.read === "correct" ? "read" : "misread";
   const parts = [`${result} — you ${read} it, ${timing(event.precision)}.`];
@@ -296,6 +296,20 @@ export function responsesOf(events: GameEvent[]) {
 export function fightOf(events: GameEvent[]) {
   for (const event of events) {
     if (isKind(event, "combat.begin")) return event;
+  }
+  return null;
+}
+
+/**
+ * The last exchange a frame resolved, if it resolved one.
+ *
+ * The fight panel shows it as the result beat between one tell and the next,
+ * so the outcome of an answer lands where the player is already looking.
+ */
+export function resolvedOf(events: GameEvent[]) {
+  for (let index = events.length - 1; index >= 0; index -= 1) {
+    const event = events[index];
+    if (event !== undefined && isKind(event, "combat.resolve")) return event;
   }
   return null;
 }

@@ -18,6 +18,8 @@
   --cold: #7daea3;
   --loss: #ea6962;
   --life: #6cc49a;
+  --good: #8fb4e8;
+  --bad: #ff9a52;
   --font: ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype", serif;
   --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -33,6 +35,8 @@
     --cold: #3b6f66;
     --loss: #b3352e;
     --life: #2f7d55;
+    --good: #2f5f9e;
+    --bad: #b0531b;
   }
 }
 
@@ -794,6 +798,200 @@ h2 {
 .answer-aside .answer-label {
   font-size: 0.9rem;
   font-weight: 500;
+}
+
+/* ── The result beat: what the last answer did, where the eyes already are ──
+   A good read and a bad one differ in lightness as well as hue (blue against
+   orange), and in words — the headline says which it was. */
+
+.side {
+  position: relative;
+}
+
+.side-hit {
+  border-color: var(--bad);
+}
+
+.side-chip {
+  position: absolute;
+  inset-block-start: -0.7rem;
+  inset-inline-end: 0.6rem;
+  background: var(--bad);
+  color: var(--ground);
+  font-weight: 700;
+  font-size: 0.85rem;
+  border-radius: 0.4rem;
+  padding: 0.05rem 0.45rem;
+}
+
+.side-foe.side-hit {
+  border-color: var(--warm);
+}
+
+.side-foe .side-chip {
+  background: var(--warm);
+}
+
+.beat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.beat-card {
+  border-radius: 1rem;
+  padding: 1rem 1.1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.beat-good .beat-card {
+  background: color-mix(in srgb, var(--good) 14%, var(--ground));
+  border: 1px solid color-mix(in srgb, var(--good) 55%, var(--ground));
+}
+
+.beat-bad .beat-card {
+  background: color-mix(in srgb, var(--bad) 14%, var(--ground));
+  border: 1px solid color-mix(in srgb, var(--bad) 55%, var(--ground));
+}
+
+.beat-headline {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.beat-good .beat-headline {
+  color: var(--good);
+}
+
+.beat-bad .beat-headline {
+  color: var(--bad);
+}
+
+.beat-said {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1.05rem;
+}
+
+.beat-numbers {
+  margin: 0.25rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.beat-numbers div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.beat-numbers dt {
+  font-size: 0.7rem;
+  color: var(--ink-dim);
+}
+
+.beat-numbers dd {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.beat-dealt {
+  color: var(--warm);
+}
+
+.beat-taken {
+  color: var(--bad);
+}
+
+.beat-timing {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.timing-pressed {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 5px;
+  margin-inline-start: -2px;
+  border-radius: 2px;
+  background: var(--good);
+}
+
+.beat-bad .timing-pressed {
+  background: var(--bad);
+}
+
+.beat-landed {
+  margin: 0;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--ink-dim);
+}
+
+.beat-lesson {
+  margin: 0;
+  background: var(--ground-raised);
+  border: 1px solid var(--edge);
+  border-radius: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.beat-answer {
+  color: var(--good);
+  text-transform: capitalize;
+}
+
+.beat-skip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  background: transparent;
+  border: none;
+  padding: 0.25rem 0;
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+  text-align: start;
+  cursor: pointer;
+}
+
+.beat-skip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.beat-skip-go {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.beat-progress {
+  display: block;
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--edge);
+  overflow: hidden;
+}
+
+.beat-progress span {
+  display: block;
+  block-size: 100%;
+  background: var(--ink-dim);
+}
+
+.beat-note {
+  font-size: 0.7rem;
 }
 
 .matrix {

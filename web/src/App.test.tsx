@@ -574,12 +574,31 @@ describe("combat", () => {
     expect(await screen.findByText(/Clean counter — you read it/)).toBeTruthy();
   });
 
+  it("holds the outcome in the fight panel before the next tell", async () => {
+    const user = userEvent.setup();
+    await reach(user);
+    await screen.findByText(/The troll shifts its weight/);
+
+    await user.click(screen.getByRole("button", { name: /dodge/ }));
+    expect(await screen.findByRole("status")).toBeTruthy();
+    expect(screen.getByText("Clean counter")).toBeTruthy();
+    // No tell, no clock, no live answers while the beat holds.
+    expect(screen.queryByText(/hauls the club up over its head/)).toBeNull();
+    expect(document.querySelector(".timing[role=timer]")).toBeNull();
+    expect(screen.getByRole("button", { name: /dodge/ }).hasAttribute("disabled")).toBe(true);
+
+    await user.click(screen.getByRole("button", { name: /tap to go now/ }));
+    expect(await screen.findByText(/hauls the club up over its head/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /dodge/ }).hasAttribute("disabled")).toBe(false);
+  });
+
   it("carries the fight's mode and matrix across exchanges", async () => {
     const user = userEvent.setup();
     await reach(user);
     await screen.findByText(/The troll shifts its weight/);
 
     await user.click(screen.getByRole("button", { name: /dodge/ }));
+    await user.click(await screen.findByRole("button", { name: /tap to go now/ }));
     // The next tell arrives without another `combat.begin`.
     await screen.findByText(/hauls the club up over its head/);
     expect(document.querySelector(".timing")).toBeTruthy();

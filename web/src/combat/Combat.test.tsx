@@ -585,3 +585,104 @@ describe("the window names its own marks", () => {
     expect(container.querySelector(".timing-now")).not.toBeNull();
   });
 });
+
+describe("the result beat", () => {
+  /** The recorded fight, as it stands right after the player's last answer. */
+  function afterAnswer(read: "correct" | "wrong"): Fight {
+    const base = recorded();
+    const self = base.began.combatants.find((one) => one.side === "player")!;
+    const foe = base.began.combatants.find((one) => one.side === "enemy")!;
+    const last = {
+      kind: "combat.resolve" as const,
+      combat: base.tell.combat,
+      exchange: 2,
+      attacker: foe.actor,
+      defender: self.actor,
+      move: "fantasy.core:club-sweep",
+      response: read === "correct" ? "jump" : "block",
+      read,
+      result: read === "correct" ? "counter" : "clean",
+      precision: read === "correct" ? 0.92 : 0.1,
+      damageTaken: read === "correct" ? 0 : 12,
+      damageDealt: read === "correct" ? 9 : 0,
+      critical: false,
+      momentum: 1,
+      stamina: 30,
+      feint: false,
+      distance: 3.5,
+      moveBy: 0,
+    };
+    const lastTell = { ...base.tell, type: "sweep", text: "The club drops low." };
+    return { ...base, last, lastTell, openedAt: 1000 };
+  }
+
+  it("shows the outcome instead of the next tell, with nothing live", () => {
+    show(afterAnswer("correct"));
+    expect(screen.getByText("Clean counter")).toBeTruthy();
+    expect(screen.queryByText(recorded().tell.text)).toBeNull();
+    expect(screen.getByRole("button", { name: /dodge/ }).hasAttribute("disabled")).toBe(true);
+    expect(document.querySelector(".timing[role=timer]")).toBeNull();
+  });
+
+  it("puts the damage on the side that took it", () => {
+    const { container } = render(
+      <Combat fight={afterAnswer("wrong")} onAnswer={vi.fn()} busy={false} staminaOf={40} />,
+    );
+    const hit = container.querySelector(".side-self .side-chip");
+    expect(hit?.textContent).toBe("−12");
+    expect(container.querySelector(".side-foe .side-chip")).toBeNull();
+  });
+
+  it("after a misread, names the move and what beats it — when the tell had named it", () => {
+    show(afterAnswer("wrong"));
+    expect(screen.getByText("Misread")).toBeTruthy();
+    expect(screen.getByText(/You chose block\. Caught square/)).toBeTruthy();
+    const lesson = document.querySelector(".beat-lesson");
+    expect(lesson?.textContent).toMatch(/That was a sweep — beaten by jump or dodge/);
+  });
+
+  it("reveals nothing after the fact about a tell that was vague", () => {
+    const fight = afterAnswer("wrong");
+    show({ ...fight, lastTell: { ...fight.lastTell!, type: "" } });
+    expect(document.querySelector(".beat-lesson")).toBeNull();
+  });
+
+  it("opens the next window only when the beat ends, so it buys no time", async () => {
+    vi.useFakeTimers({ toFake: ["performance", "requestAnimationFrame"] });
+    const onAnswer = show(afterAnswer("correct"));
+    // A good long look at the result — most of the beat — then on.
+    act(() => {
+      vi.advanceTimersByTime(1200);
+    });
+    fireEvent.click(screen.getByRole("button", { name: /tap to go now/ }));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    fireEvent.click(screen.getByRole("button", { name: /dodge/ }));
+    const sent = onAnswer.mock.calls[0]?.[0];
+    expect(sent).toMatchObject({ kind: "combat.input", response: "dodge" });
+    // Only the half second since the tell appeared counts, not the 1.2s
+    // spent reading the result.
+    const elapsed = sent && "elapsedMs" in sent ? (sent.elapsedMs ?? -1) : -1;
+    expect(elapsed).toBeGreaterThanOrEqual(500);
+    expect(elapsed).toBeLessThan(700);
+  });
+
+  it("ends by itself, and does not wait to be dismissed", () => {
+    vi.useFakeTimers({ toFake: ["performance", "requestAnimationFrame"] });
+    show(afterAnswer("correct"));
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(screen.getByText(recorded().tell.text)).toBeTruthy();
+  });
+
+  it("is skipped with space, but ignores answer keys it cannot be an answer to", async () => {
+    const user = userEvent.setup();
+    const onAnswer = show(afterAnswer("correct"));
+    await user.keyboard("d");
+    expect(onAnswer).not.toHaveBeenCalled();
+    await user.keyboard(" ");
+    expect(screen.getByText(recorded().tell.text)).toBeTruthy();
+  });
+});
