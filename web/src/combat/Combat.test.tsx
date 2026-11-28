@@ -527,3 +527,61 @@ describe("the training wheels", () => {
     expect(screen.queryByText(row!.type)).toBeNull();
   });
 });
+
+describe("each answer says what it beats", () => {
+  it("reads the counter matrix backwards, naming only this foe's moves", () => {
+    const fight = recorded();
+    show(fight);
+    // The troll's matrix: sweep is beaten by jump or dodge, overhead by dodge.
+    const dodge = screen.getByRole("button", { name: /dodge/ });
+    expect(dodge.textContent).toMatch(/beats overhead, sweep/);
+    const jump = screen.getByRole("button", { name: /jump/ });
+    expect(jump.textContent).toMatch(/beats sweep/);
+    // Block beats nothing this troll throws, so it claims nothing.
+    const block = screen.getByRole("button", { name: /block/ });
+    expect(block.textContent).not.toMatch(/beats/);
+  });
+
+  it("goes quiet with the rest of the training wheels", async () => {
+    const user = userEvent.setup();
+    show(recorded());
+    await user.click(screen.getByRole("button", { name: /Hide what beats what/ }));
+    expect(screen.getByRole("button", { name: /dodge/ }).textContent).not.toMatch(/beats/);
+  });
+
+  it("keeps fleeing, eating and taking the blow out of the main grid", () => {
+    const { container } = render(
+      <Combat fight={recorded()} onAnswer={vi.fn()} busy={false} staminaOf={40} />,
+    );
+    const aside = container.querySelector(".answers-aside");
+    expect(aside?.textContent).toMatch(/flee/);
+    expect(aside?.textContent).toMatch(/recover/);
+    expect(aside?.textContent).toMatch(/Bread/);
+    expect(aside?.textContent).not.toMatch(/dodge/);
+  });
+});
+
+describe("both sides, as numbers", () => {
+  it("states each pool as a count against its cap, not only a bar", () => {
+    const fight = recorded();
+    const { container } = render(
+      <Combat fight={fight} onAnswer={vi.fn()} busy={false} staminaOf={40} />,
+    );
+    const counts = [...container.querySelectorAll(".side-count")].map((one) => one.textContent);
+    expect(counts).toEqual(["50 / 50", "80 / 80"]);
+  });
+});
+
+describe("the window names its own marks", () => {
+  it("labels the ideal instant and the moving now", () => {
+    const { container } = render(
+      <Combat fight={recorded()} onAnswer={vi.fn()} busy={false} staminaOf={40} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Begin the fight" }));
+    const ideal = container.querySelector<HTMLElement>(".timing-label-ideal");
+    expect(ideal?.textContent).toBe("perfect");
+    expect(ideal?.style.insetInlineStart).toBe(`${IDEAL * 100}%`);
+    expect(container.querySelector(".timing-label-now")?.textContent).toBe("now");
+    expect(container.querySelector(".timing-now")).not.toBeNull();
+  });
+});

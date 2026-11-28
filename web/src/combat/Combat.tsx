@@ -19,9 +19,16 @@
  * identical, which is the whole accessibility argument for the mode.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
-import type { Action, CombatBegan, CombatTell, Gauge, ResponsesOffered } from "../protocol";
+import type {
+  Action,
+  CombatBegan,
+  CombatTell,
+  Counter,
+  Gauge,
+  ResponsesOffered,
+} from "../protocol";
 import { keysFor } from "./keys";
 import { RangeBar } from "./RangeBar";
 import { TimingBar } from "./TimingBar";
@@ -44,119 +51,113 @@ export interface Fight {
   vitals: Record<string, Gauge>;
 }
 
+/** A pool as a fraction of its cap, clamped for drawing. */
+function share(gauge: Gauge): number {
+  const cap = gauge.maximum ?? gauge.value;
+  return cap > 0 ? Math.max(0, Math.min(1, gauge.value / cap)) : 0;
+}
+
 /**
- * One combatant's vital pool — a monster's hitpoints, or an ally's — and
- * what the player's own familiarity with it has earned them, if anything.
+ * One side of the fight, as a card: whose it is, the vital pool as a number
+ * *and* a bar, and whatever else belongs to that side — stamina for the
+ * player, what they have learned about it for a foe.
+ *
+ * The number is the point. A bar alone answers "roughly how hurt", and a
+ * player deciding whether one more wrong read will drop them needs "how many
+ * hitpoints", at the top of the screen, without hunting for it.
  */
-function VitalBar({
-  name,
+function Side({
+  who,
+  label,
   gauge,
-  reads = [],
+  tone,
+  children,
 }: {
-  name: string;
+  who: string;
+  /** The meter's accessible name. */
+  label: string;
   gauge: Gauge;
-  reads?: string[];
+  tone: "self" | "foe";
+  children?: ReactNode;
 }) {
   const cap = gauge.maximum ?? gauge.value;
-  const filled = cap > 0 ? Math.max(0, Math.min(1, gauge.value / cap)) : 0;
   return (
-    <li className="combatant">
-      <span className="combatant-name">{name}</span>
+    <li className={`side side-${tone}`}>
+      <div className="side-head">
+        <span className="side-who">{who}</span>
+        <span className="side-count">
+          {Math.round(gauge.value)}
+          <span className="dim"> / {Math.round(cap)}</span>
+        </span>
+      </div>
       <div
-        className="bar bar-foe"
+        className={`bar bar-${tone === "self" ? "vital" : "foe"}`}
         role="meter"
-        aria-label={`${name} ${gauge.stat}`}
+        aria-label={label}
         aria-valuenow={Math.round(gauge.value)}
         aria-valuemin={0}
         aria-valuemax={Math.round(cap)}
       >
-        <div className="bar-fill" style={{ inlineSize: `${filled * 100}%` }} />
+        <div className="bar-fill" style={{ inlineSize: `${share(gauge) * 100}%` }} />
       </div>
-      {reads.length > 0 && (
-        <p className="combatant-read">{reads.join(" ")}</p>
-      )}
+      {children}
     </li>
   );
 }
 
 /**
- * The resources a fight is spent out of, and what is left of the player.
- *
- * Hitpoints and stamina are both pools and both get a bar, side by side, so
- * a reader deciding whether to press on or flee has both numbers in the same
- * glance rather than hunting the vital pool back up in the combatant list.
- * Stamina's cap is the character sheet's, because the game's rules name
- * which pool is the effort one and only the projection knows what it tops
- * out at; the vital gauge already carries its own cap from the wire.
- *
- * Momentum is not a pool. `combat.responses` carries the *multiplier* a run
- * of clean reads has earned — 1.0 through 1.5 — so it is shown as one, in
- * words. A bar would need a ceiling the wire does not state, and inventing
- * one would draw a resource that does not exist.
+ * Stamina, small, under the player's own pool: it is spent every exchange,
+ * so it belongs beside the pool it protects. Its cap is the character
+ * sheet's, because only the projection knows what the effort pool tops out
+ * at.
  */
-function Resources({
-  vital,
-  stamina,
-  of,
-  momentum,
-}: {
-  vital: Gauge | null;
-  stamina: number;
-  of: number | null;
-  momentum: number;
-}) {
-  const filled = of !== null && of > 0 ? Math.max(0, Math.min(1, stamina / of)) : 0;
+function Stamina({ value, of }: { value: number; of: number | null }) {
+  const filled = of !== null && of > 0 ? Math.max(0, Math.min(1, value / of)) : 0;
   return (
-    <div className="resources">
-      {vital && (
-        <div className="resource">
-          <span className="resource-name">
-            {vital.stat} <span className="dim">{Math.round(vital.value)}</span>
-          </span>
-          {vital.maximum !== null && (
-            <div
-              className="bar bar-vital"
-              role="meter"
-              aria-label={vital.stat}
-              aria-valuenow={Math.round(vital.value)}
-              aria-valuemin={0}
-              aria-valuemax={Math.round(vital.maximum)}
-            >
-              <div
-                className="bar-fill"
-                style={{
-                  inlineSize: `${
-                    Math.max(0, Math.min(1, vital.maximum > 0 ? vital.value / vital.maximum : 0)) *
-                    100
-                  }%`,
-                }}
-              />
-            </div>
-          )}
+    <div className="side-effort">
+      <span>stamina</span>
+      {of !== null && (
+        <div
+          className="bar bar-effort"
+          role="meter"
+          aria-label="stamina"
+          aria-valuenow={Math.round(value)}
+          aria-valuemin={0}
+          aria-valuemax={Math.round(of)}
+        >
+          <div className="bar-fill" style={{ inlineSize: `${filled * 100}%` }} />
         </div>
       )}
-      <div className="resource">
-        <span className="resource-name">
-          stamina <span className="dim">{Math.round(stamina)}</span>
-        </span>
-        {of !== null && (
-          <div
-            className="bar bar-effort"
-            role="meter"
-            aria-label="stamina"
-            aria-valuenow={Math.round(stamina)}
-            aria-valuemin={0}
-            aria-valuemax={Math.round(of)}
-          >
-            <div className="bar-fill" style={{ inlineSize: `${filled * 100}%` }} />
-          </div>
-        )}
-      </div>
-      <p className={momentum > 1 ? "momentum momentum-up" : "momentum"}>
-        momentum ×{momentum.toFixed(2).replace(/0$/, "")}
-      </p>
+      <span>{Math.round(value)}</span>
     </div>
   );
+}
+
+/**
+ * The move types each answer beats, read off the counter matrix backwards.
+ *
+ * `combat.begin`'s matrix is keyed by the foe's move type ("overhead is
+ * beaten by dodge"); a player choosing a button wants it keyed the other way
+ * ("dodge beats overhead"). Same facts, so it can never disagree with the
+ * table, and it only names moves this foe actually has.
+ */
+export function beatsOf(matrix: Counter[]): Map<string, string[]> {
+  const beats = new Map<string, string[]>();
+  for (const row of matrix) {
+    for (const answer of row.beatenBy) {
+      beats.set(answer, [...(beats.get(answer) ?? []), row.type]);
+    }
+  }
+  return beats;
+}
+
+/**
+ * Answers that are not a read of the tell — giving ground, eating, taking the
+ * blow on purpose. They stay a keypress away, but out of the main grid, so
+ * the buttons under the thumb are the ones the tell is asking about.
+ */
+function isAside(response: string): boolean {
+  return response === "flee" || response === "recover" || response.startsWith("use:");
 }
 
 export function Combat({
@@ -278,31 +279,77 @@ export function Combat({
   const enemies = foes.map((one) => one.name).join(", ");
   const self = fight.began.combatants.find((one) => one.side === "player") ?? null;
   const vital = self ? (fight.vitals[self.actor] ?? self.vital) : null;
+  const beats = wheels ? beatsOf(fight.began.matrix) : new Map<string, string[]>();
+  const reads = bound.filter((one) => !isAside(one.response));
+  const asides = bound.filter((one) => isAside(one.response));
+  const distance = Math.max(0, fight.tell.distance - moveBy);
+  const reach = fight.responses.weaponRange;
+  const inReach = distance >= reach.min && distance <= reach.max;
+  const momentum = fight.responses.momentum;
+
+  const button = (one: (typeof bound)[number], aside: boolean) => {
+    const beaten = beats.get(one.response) ?? [];
+    return (
+      <li key={one.response}>
+        <button
+          type="button"
+          className={aside ? "answer answer-aside" : "answer"}
+          disabled={busy || gated}
+          onClick={() => answer(one.response)}
+        >
+          <span className="answer-key" aria-hidden="true">
+            {one.key}
+          </span>
+          <span className="answer-label">{one.label}</span>
+          {beaten.length > 0 && <span className="answer-beats">beats {beaten.join(", ")}</span>}
+        </button>
+      </li>
+    );
+  };
 
   return (
     <section className="fight" aria-labelledby="fight-heading">
-      <h2 id="fight-heading" className="fight-who">
-        {enemies}
-        {fight.responses.streak > 1 && (
-          <span className="streak"> · {fight.responses.streak} read in a row</span>
-        )}
+      <h2 id="fight-heading" className="visually-hidden">
+        Fighting {enemies}
       </h2>
 
-      <ul className="combatants">
-        {foes.map((one) => (
-          <VitalBar
-            key={one.actor}
-            name={one.name}
-            gauge={fight.vitals[one.actor] ?? one.vital}
-            reads={one.reads}
-          />
-        ))}
+      <ul className="sides">
+        {self && vital && (
+          <Side who="You" label={vital.stat} gauge={vital} tone="self">
+            <Stamina value={fight.responses.stamina} of={staminaOf} />
+          </Side>
+        )}
+        {foes.map((one) => {
+          const gauge = fight.vitals[one.actor] ?? one.vital;
+          return (
+            <Side
+              key={one.actor}
+              who={one.name}
+              label={`${one.name} ${gauge.stat}`}
+              gauge={gauge}
+              tone="foe"
+            >
+              {one.reads.length > 0 && <p className="side-read">{one.reads.join(" ")}</p>}
+            </Side>
+          );
+        })}
       </ul>
 
-      <p className="tell" aria-live="assertive">
-        {fight.tell.text}
+      <p className="fight-chips">
+        {fight.responses.streak > 1 && (
+          <span className="chip chip-warm">{fight.responses.streak} read in a row</span>
+        )}
+        <span className={momentum > 1 ? "chip chip-warm" : "chip"}>
+          momentum ×{momentum.toFixed(2).replace(/0$/, "")}
+        </span>
       </p>
-      {fight.tell.type !== "" && <p className="tell-type">({fight.tell.type})</p>}
+
+      <div className="tell-stage">
+        {fight.tell.type !== "" && <p className="tell-type">({fight.tell.type})</p>}
+        <p className="tell" aria-live="assertive">
+          {fight.tell.text}
+        </p>
+      </div>
 
       {gated && (
         <div className="fight-gate">
@@ -331,27 +378,26 @@ export function Combat({
           above). `nudge` and `answer` already no-op while gated regardless;
           `disabled` here is what tells a reader that, rather than leaving a
           button that looks live but silently isn't. */}
-      <RangeBar
-        range={fight.responses.weaponRange}
-        distance={Math.max(0, fight.tell.distance - moveBy)}
-      />
-      <div className="range-controls">
+      <div className="range-row">
         <button
           type="button"
-          className="answer-key range-step"
+          className="range-step"
           disabled={busy || gated}
           onClick={() => nudge(MOVE_STEP)}
           aria-label="close the distance"
         >
           −
         </button>
-        <span>
-          distance{" "}
-          {Math.round(Math.max(0, fight.tell.distance - moveBy) * 10) / 10}ft
-        </span>
+        <div className="range-middle">
+          <RangeBar range={reach} distance={distance} />
+          <span className="range-says">
+            distance {Math.round(distance * 10) / 10}ft ·{" "}
+            {inReach ? "in your reach" : "out of your reach"}
+          </span>
+        </div>
         <button
           type="button"
-          className="answer-key range-step"
+          className="range-step"
           disabled={busy || gated}
           onClick={() => nudge(-MOVE_STEP)}
           aria-label="open the distance"
@@ -360,30 +406,10 @@ export function Combat({
         </button>
       </div>
 
-      <ul className="answers">
-        {bound.map((one) => (
-          <li key={one.response}>
-            <button
-              type="button"
-              className="answer"
-              disabled={busy || gated}
-              onClick={() => answer(one.response)}
-            >
-              <span className="answer-key" aria-hidden="true">
-                {one.key}
-              </span>
-              {one.label}
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      <Resources
-        vital={vital}
-        stamina={fight.responses.stamina}
-        of={staminaOf}
-        momentum={fight.responses.momentum}
-      />
+      <ul className="answers">{reads.map((one) => button(one, false))}</ul>
+      {asides.length > 0 && (
+        <ul className="answers answers-aside">{asides.map((one) => button(one, true))}</ul>
+      )}
 
       {fight.began.matrix.length > 0 && (
         <div className="matrix">

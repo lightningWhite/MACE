@@ -40,6 +40,16 @@ export function reducedMotion(): boolean {
   );
 }
 
+/**
+ * How far to pull a label back over its own mark: centred, except near
+ * either end, where centring would push half of it off the bar.
+ */
+function edgeShift(at: number): string {
+  if (at < 0.06) return "0";
+  if (at > 0.94) return "-100%";
+  return "-50%";
+}
+
 export function TimingBar({
   windowMs,
   startedAt,
@@ -87,29 +97,51 @@ export function TimingBar({
   }
 
   return (
-    <div
-      className="timing"
-      role="timer"
-      aria-label={`${Math.round(windowMs)} millisecond window`}
-    >
-      {/* The drain first, so it sits *under* the sweet band and the ideal
-          mark rather than covering them — an opaque bar drawn on top of its
-          own target would hide the one thing a player is watching it for
-          until the drain had shrunk past that point, which for three
-          quarters of every window is the whole bar. */}
-      <div className="timing-drain" style={{ inlineSize: `${(1 - through) * 100}%` }} />
+    <div className="timing-wrap">
+      {/* Named, not just drawn. A white line and a gold line on a bar are a
+          guess until something says which is which, and a player guessing
+          mid-window has already lost the window. */}
+      <div className="timing-labels" aria-hidden="true">
+        <span
+          className="timing-label timing-label-now"
+          style={{ insetInlineStart: `${through * 100}%`, transform: `translateX(${edgeShift(through)})` }}
+        >
+          now
+        </span>
+        <span className="timing-label timing-label-ideal" style={{ insetInlineStart: `${IDEAL * 100}%` }}>
+          perfect
+        </span>
+      </div>
       <div
-        className="timing-sweet"
-        style={{
-          insetInlineStart: `${OPENS * 100}%`,
-          inlineSize: `${(1 - OPENS) * 100}%`,
-          background: `linear-gradient(to right,
-            color-mix(in srgb, var(--cold) 6%, transparent) 0%,
-            color-mix(in srgb, var(--cold) 60%, transparent) ${SWEET_PEAK_PCT}%,
-            color-mix(in srgb, var(--cold) 30%, transparent) 100%)`,
-        }}
-      />
-      <div className="timing-ideal" style={{ insetInlineStart: `${IDEAL * 100}%` }} />
+        className="timing"
+        role="timer"
+        aria-label={`${Math.round(windowMs)} millisecond window`}
+      >
+        {/* The drain first, so it sits *under* the sweet band and the ideal
+            mark rather than covering them — an opaque bar drawn on top of its
+            own target would hide the one thing a player is watching it for
+            until the drain had shrunk past that point, which for three
+            quarters of every window is the whole bar. */}
+        <div className="timing-drain" style={{ inlineSize: `${(1 - through) * 100}%` }} />
+        <div
+          className="timing-sweet"
+          style={{
+            insetInlineStart: `${OPENS * 100}%`,
+            inlineSize: `${(1 - OPENS) * 100}%`,
+            background: `linear-gradient(to right,
+              color-mix(in srgb, var(--warm) 6%, transparent) 0%,
+              color-mix(in srgb, var(--warm) 55%, transparent) ${SWEET_PEAK_PCT}%,
+              color-mix(in srgb, var(--warm) 25%, transparent) 100%)`,
+          }}
+        />
+        <div className="timing-ideal" style={{ insetInlineStart: `${IDEAL * 100}%` }} />
+        <div className="timing-now" style={{ insetInlineStart: `${through * 100}%` }} />
+      </div>
+      <div className="timing-scale" aria-hidden="true">
+        <span>too early</span>
+        <span>shaded counts · brightest is best</span>
+        <span>window closes</span>
+      </div>
     </div>
   );
 }
