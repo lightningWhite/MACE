@@ -187,6 +187,23 @@ writing YAML.
       they inherited
 - [ ] Export a pack; import someone else's and remix it
 - [ ] One-click playtest from any point in the editor
+- [ ] Playability pass on the web client, phone and desktop alike
+  - [ ] The fight reads top to bottom in the order a player needs it: both
+        vital pools with numbers, the tell, the clock (labelled *now* and
+        *perfect*), then the answers, each saying what it beats
+  - [ ] A result beat after every exchange, in the fight panel itself: right
+        or wrong read, damage both ways, and where the answer landed against
+        the sweet spot. The next window opens when the next tell is shown,
+        not when it arrived, so the pause buys no time
+  - [ ] An after-the-fight summary: reads per move type, and what beats the
+        ones the player kept missing
+  - [ ] Story and choices as one column; a status strip (place, time,
+        temperature, weather, vitals); map, character, pack and journal
+        behind tabs — a sidebar on desktop, a bottom bar and sheets on a phone
+- [ ] Map features: rivers, coasts, forests and the like as lines and areas an
+      author draws in the map editor, so a map can show the river the prose
+      already talks about. Content today has places, routes and regions only,
+      so this is a model + schema + docs + map-editor change
 - [x] Economy phase 2
   - [x] Merchant capital: a purse that is the coin in the merchant's own
         pack, `restockTicks` to bring it back up, and a sale the merchant
