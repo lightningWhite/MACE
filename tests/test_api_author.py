@@ -707,3 +707,26 @@ def test_the_guide_shapes_and_sparks_over_http(client: TestClient) -> None:
     assert spark.status_code == 200 and spark.json()["spark"]
     western = client.post("/api/author/story/spark", json={"flavour": "western"})
     assert western.status_code == 400
+
+
+def test_files_go_out_and_come_in_over_http(root: Path) -> None:
+    alone = FastAPI()
+    alone.include_router(
+        author_routes(Desk(Studio.open(root, root.parent), root=root.parent))
+    )
+    client = TestClient(alone)
+
+    out = client.get("/api/author/files")
+    assert out.status_code == 200, out.text
+    assert "pack.yml" in {one["path"] for one in out.json()["files"]}
+    assert client.get("/api/author/published").status_code == 200
+
+    bad = client.post(
+        "/api/author/files", json={"files": [{"path": "../x", "data": "eA=="}]}
+    )
+    assert bad.status_code == 422
+    good = client.post(
+        "/api/author/files", json={"files": [{"path": "notes.txt", "data": "eA=="}]}
+    )
+    assert good.status_code == 200, good.text
+    assert (root / "notes.txt").read_text() == "x"

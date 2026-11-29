@@ -44,6 +44,7 @@ from mace.wizard.routes import (
     Resolution,
     Road,
     RouteError,
+    Sent,
     StoryEdit,
     StoryGuide,
     StoryPlan,
@@ -333,5 +334,20 @@ def author_routes(studio: Studio | Desk, registry: Registry | None = None) -> AP
     def brief() -> dict[str, Any]:
         """The brief to paste into a chat with Claude."""
         return _answered(lambda: desk_routes.brief(held))
+
+    @router.get("/files")
+    def files() -> dict[str, Any]:
+        """Every file of the open project, for a client to keep elsewhere."""
+        return _answered(lambda: desk_routes.project_files(held))
+
+    @router.post("/files")
+    def send_files(body: Annotated[Sent, Body()]) -> dict[str, Any]:
+        """Write files that arrived from elsewhere into a project."""
+        return _answered(lambda: desk_routes.write_files(held, body))
+
+    @router.get("/published")
+    def published() -> dict[str, Any]:
+        """The files Share would put in its zip, unpacked."""
+        return _answered(lambda: desk_routes.published_files(held))
 
     return router

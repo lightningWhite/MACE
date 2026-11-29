@@ -23,6 +23,7 @@ import binascii
 import re
 import shutil
 import tempfile
+import zipfile
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
@@ -72,6 +73,7 @@ __all__ = [
     "Resolution",
     "Road",
     "RouteError",
+    "Sent",
     "StoryEdit",
     "StoryGuide",
     "StoryPlan",
@@ -269,6 +271,27 @@ class Handover(Request):
     data: str
     replace: bool = False
     keep_both: bool = False
+
+
+class Sent(Request):
+    """Files arriving from somewhere else: a pull from GitHub.
+
+    Attributes
+    ----------
+    files : list of dict
+        `{"path": ..., "data": ...}`, the path relative to the project and the
+        bytes as base64. Written over whatever is there.
+    deleted : list of str
+        Paths, relative to the project, to remove.
+    pack : str or None
+        The id of the project these belong to. None or the open project's id
+        means the open one. Another id is for opening a project that is not
+        here yet, and is refused if a project of that id already exists.
+    """
+
+    files: list[dict[str, str]] = []  # noqa: RUF012 — pydantic copies per instance
+    deleted: list[str] = []  # noqa: RUF012 — pydantic copies per instance
+    pack: str | None = None
 
 
 class Built(Request):
@@ -1530,6 +1553,245 @@ def _import_shared(root: Path, archive: Path, body: Handover) -> Path:
     return landed
 
 
+#: What a project may carry in or out through `/files`. Generous for YAML and
+#: small images, far below what a tab could not hold. The client batches under
+#: these; the caps are here because the body is untrusted.
+MAX_FILES = 2000
+MAX_FILE_BYTES = 5 * 1024 * 1024
+MAX_TOTAL_BYTES = 25 * 1024 * 1024
+_PACK_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+
+
+def _inside(root: Path, relative: str) -> Path:
+    """Resolve a path from the wire to somewhere inside a project.
+
+    Parameters
+    ----------
+    root : Path
+        The project directory.
+    relative : str
+        What the client sent.
+
+    Returns
+    -------
+    Path
+        Where it lands.
+
+    Raises
+    ------
+    RouteError
+        422 for an empty, absolute, backslashed or `..` path, or one that
+        leaves the project once resolved.
+    """
+    parts = relative.split("/")
+    if (
+        not relative
+        or "\\" in relative
+        or "\0" in relative
+        or relative.startswith("/")
+        or re.match(r"^[A-Za-z]:", relative)
+        or any(part in ("", ".", "..") for part in parts)
+    ):
+        raise RouteError(422, f"`{relative}` is not a path inside the project")
+    where = (root / relative).resolve()
+    if not where.is_relative_to(root.resolve()) or where == root.resolve():
+        raise RouteError(422, f"`{relative}` is not a path inside the project")
+    return where
+
+
+def project_files(desk: Desk) -> dict[str, Any]:
+    """Every file of the open project, `.mace/` included, for a client to keep.
+
+    Unsaved edits are written first, as a backup does, so what is handed out is
+    what the author sees. This is the whole-project listing a commit to GitHub
+    is made from; it carries the same files `backup` zips.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+
+    Returns
+    -------
+    dict
+        `id` and `files`, each `{"path", "data"}` with the bytes as base64.
+
+    Raises
+    ------
+    RouteError
+        409 as for `save`, and 400 if the project is over the size caps.
+    """
+    _saved(desk)
+    project = current(desk).project
+    root = project.root.resolve()
+    files: list[dict[str, str]] = []
+    total = 0
+    for path in sorted(root.rglob("*")):
+        if not path.is_file() or "__pycache__" in path.parts:
+            continue
+        raw = path.read_bytes()
+        total += len(raw)
+        if (
+            len(raw) > MAX_FILE_BYTES
+            or total > MAX_TOTAL_BYTES
+            or len(files) >= MAX_FILES
+        ):
+            raise RouteError(400, "this project is too large to keep on GitHub")
+        files.append(
+            {
+                "path": path.relative_to(root).as_posix(),
+                "data": base64.b64encode(raw).decode("ascii"),
+            }
+        )
+    return {"id": project.manifest.id, "files": files}
+
+
+def published_files(desk: Desk) -> dict[str, Any]:
+    """The files *Share* would put in its zip, unpacked, for publishing.
+
+    Follows `export_pack`'s rules exactly, so errors block it and `.mace/`
+    never goes: it is that function's zip, read back.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+
+    Returns
+    -------
+    dict
+        `id`, `files` as for `project_files`, and `manifest`: the manifest
+        fields a gallery index lists.
+
+    Raises
+    ------
+    RouteError
+        400 with the errors, when the pack has any.
+    """
+    project = current(desk).project
+    files: list[dict[str, str]] = []
+    try:
+        with tempfile.TemporaryDirectory() as scratch:
+            archive = export_pack(project, Path(scratch))
+            with zipfile.ZipFile(archive) as reading:
+                for info in sorted(reading.infolist(), key=lambda one: one.filename):
+                    if info.is_dir():
+                        continue
+                    data = base64.b64encode(reading.read(info)).decode("ascii")
+                    files.append({"path": info.filename, "data": data})
+    except (ContentError, OSError) as error:
+        raise RouteError(400, str(error)) from error
+    manifest = project.manifest
+    return {
+        "id": manifest.id,
+        "manifest": {
+            "name": manifest.name,
+            "version": manifest.version,
+            "description": manifest.description,
+            "license": manifest.license,
+            "requires": [
+                {"id": need.id, "version": str(need.version)}
+                for need in manifest.requires
+            ],
+        },
+        "files": files,
+    }
+
+
+def write_files(desk: Desk, body: Sent) -> dict[str, Any]:
+    """Write files that arrived from outside into a project, and take them in.
+
+    The pull half of saving to GitHub. Files are written to disk and the
+    studio's own reload then reads them, so they arrive exactly as an edit
+    from Claude Code does: as changes to review, with a question for any
+    object the author had unsaved edits to (ADR-0012, ADR-0013). Nothing here
+    decides what is newer; the client sends what it wants written.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+    body : Sent
+        The files, the paths to delete, and optionally a project that is not
+        open yet.
+
+    Returns
+    -------
+    dict
+        The frame, with `written` and `deleted` as its screen.
+
+    Raises
+    ------
+    RouteError
+        422 for a path outside the project, bad base64 or a malformed id; 413
+        over the size caps; 409 if `pack` names a project that exists but is
+        not the open one (open it first); 400 if a new project does not open.
+    """
+    if len(body.files) + len(body.deleted) > MAX_FILES:
+        raise RouteError(413, "too many files")
+    decoded: list[tuple[str, bytes]] = []
+    total = 0
+    for one in body.files:
+        if set(one) != {"path", "data"}:
+            raise RouteError(422, "each file needs a `path` and `data`")
+        try:
+            raw = base64.b64decode(one["data"], validate=True)
+        except (binascii.Error, ValueError) as error:
+            raise RouteError(422, f"`{one['path']}` is not base64") from error
+        total += len(raw)
+        if len(raw) > MAX_FILE_BYTES or total > MAX_TOTAL_BYTES:
+            raise RouteError(413, "those files are too large")
+        decoded.append((one["path"], raw))
+
+    opening: str | None = None
+    open_id = desk.studio.project.manifest.id if desk.studio is not None else None
+    if body.pack is not None and body.pack != open_id:
+        if not _PACK_ID.match(body.pack):
+            raise RouteError(422, f"`{body.pack}` is not a project id")
+        if desk.root is None:
+            raise RouteError(404, "no games directory is configured")
+        if (desk.root / body.pack).exists():
+            raise RouteError(
+                409,
+                f"`{body.pack}` is already here: open it first, then bring in changes",
+            )
+        root = desk.root / body.pack
+        opening = body.pack
+    elif desk.studio is None:
+        raise RouteError(409, "no pack open — pick one first")
+    else:
+        root = desk.studio.project.root
+
+    # Every path is checked before anything is written.
+    targets = [(_inside(root, path), raw) for path, raw in decoded]
+    removals = [_inside(root, path) for path in body.deleted]
+    try:
+        for where, raw in targets:
+            where.parent.mkdir(parents=True, exist_ok=True)
+            where.write_bytes(raw)
+        for where in removals:
+            if where.is_file():
+                where.unlink()
+    except OSError as error:
+        if opening is not None:
+            shutil.rmtree(root, ignore_errors=True)
+        raise RouteError(400, str(error)) from error
+
+    if opening is not None:
+        try:
+            desk.open(opening)
+        except ContentError as error:
+            shutil.rmtree(root, ignore_errors=True)
+            raise RouteError(400, str(error)) from error
+    else:
+        assert desk.studio is not None
+        refreshed(desk, desk.studio)
+    return screened(
+        desk,
+        {"written": [path for path, _ in decoded], "deleted": list(body.deleted)},
+    )
+
+
 def save(desk: Desk) -> dict[str, Any]:
     """Write every changed file.
 
@@ -1924,6 +2186,9 @@ _TABLE: list[tuple[str, str, _Handler]] = [
         lambda d, a, b, r: import_changes(d, _parsed(Pasted, b)),
     ),
     ("GET", "/brief", lambda d, a, b, r: brief(d)),
+    ("GET", "/files", lambda d, a, b, r: project_files(d)),
+    ("POST", "/files", lambda d, a, b, r: write_files(d, _parsed(Sent, b))),
+    ("GET", "/published", lambda d, a, b, r: published_files(d)),
 ]
 
 _ROUTES: list[tuple[str, re.Pattern[str], _Handler]] = [
