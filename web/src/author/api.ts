@@ -13,6 +13,7 @@
 
 import type { Service } from "../api";
 import { type Authoring, localAuthoring } from "../local/engine";
+import type { Authored } from "../local/worker";
 import type {
   Atlas,
   AuthorableGames,
@@ -75,6 +76,8 @@ export function playingService(): Service | null {
 export function resetTransport(): void {
   transport = null;
   here = null;
+  awake = false;
+  setWorking(null);
 }
 
 /** Where calls are going, once the first has decided. */
@@ -107,9 +110,66 @@ function askToKeep(): void {
   }
 }
 
+/**
+ * What the tab's engine is doing before it can answer, for the author client
+ * to say out loud: the first `#author` visit boots Python and a game runtime
+ * and then loads the YAML writer, several seconds in which nothing else would
+ * move. Null once the first request has been answered, or when nothing is
+ * local at all.
+ */
+export interface Working {
+  headline: string;
+  detail: string;
+}
+
+let working: Working | null = null;
+// True once the first request has come back; later progress lines (a failed
+// browser-storage write) are not a boot and must not look like one.
+let awake = false;
+const watchers = new Set<() => void>();
+
+function setWorking(next: Working | null): void {
+  working = next;
+  for (const watcher of watchers) watcher();
+}
+
+/** Call `watcher` whenever `currentWorking` changes. Returns the way to stop. */
+export function watchWorking(watcher: () => void): () => void {
+  watchers.add(watcher);
+  return () => {
+    watchers.delete(watcher);
+  };
+}
+
+/** What the tab's engine is doing right now, if it is still waking. */
+export function currentWorking(): Working | null {
+  return working;
+}
+
+const WAKING = "Waking the engine…";
+const OPENING = "Opening your games…";
+
+/** Turn the worker's boot lines into two calm ones. */
+function sayProgress(line: string | null): void {
+  if (awake) return;
+  if (line === null) {
+    // The game runtime is up; the wizard's own load (ruamel.yaml) is next.
+    setWorking({ headline: OPENING, detail: "" });
+  } else if (line === "loading the wizard…") {
+    setWorking({ headline: OPENING, detail: "loading the editor" });
+  } else {
+    setWorking({
+      headline: WAKING,
+      detail: `first visit takes a few seconds (${line.replace(/…$/, "")})`,
+    });
+  }
+}
+
 function asLocal(): Authoring {
   if (here === null) {
-    here = localAuthoring(() => undefined);
+    awake = false;
+    setWorking({ headline: WAKING, detail: "first visit takes a few seconds" });
+    here = localAuthoring(sayProgress);
     askToKeep();
   }
   return here;
@@ -126,11 +186,17 @@ function detailOf(text: string, fallback: string): string {
 }
 
 async function askLocal<T>(path: string, init?: RequestInit): Promise<T> {
-  const reply = await asLocal().request(
-    init?.method ?? "GET",
-    path,
-    typeof init?.body === "string" ? init.body : undefined,
-  );
+  let reply: Authored;
+  try {
+    reply = await asLocal().request(
+      init?.method ?? "GET",
+      path,
+      typeof init?.body === "string" ? init.body : undefined,
+    );
+  } finally {
+    awake = true;
+    setWorking(null);
+  }
   if ("detail" in reply) throw new StudioError(reply.detail, reply.status);
   return reply.body as T;
 }

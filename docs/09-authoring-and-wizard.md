@@ -873,7 +873,12 @@ tab's filesystem (`/projects/`, seeded with a bundled game), mounted on
 IndexedDB and synced after every authoring request that wrote, so a reload
 finds them; libraries come read-only from the bundle. The client asks the
 browser for persistent storage once, and closing the tab with unsaved edits
-asks first, over either transport. A playtest is played in the tab too: see above. The author client
+asks first, over either transport. A playtest is played in the tab too: see above.
+The first visit boots Python, a game runtime and then the YAML writer, several
+seconds before the wizard can answer, so the author client says so while it
+waits ("Waking the engine… first visit takes a few seconds", then "Opening
+your games…"), driven by the same progress lines the game's opening screen
+shows (`author/Working.tsx`). The author client
 picks a transport the way the game client does, and can't tell which one it
 has. So the Pages site authors as well as plays, offline once cached, with
 no server anywhere.

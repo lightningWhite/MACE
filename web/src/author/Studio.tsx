@@ -34,6 +34,7 @@ import { StoryChart } from "./StoryChart";
 import { StoryEditor } from "./StoryEditor";
 import { download } from "./files";
 import { Kept } from "./Kept";
+import { Working, useWorking } from "./Working";
 import { useUnsavedWarning } from "./unsaved";
 import {
   isObject,
@@ -137,6 +138,7 @@ function Workshop({ onPlay }: { onPlay: (session: string) => void }) {
   // there is something to cancel back to only once one has ever opened.
   const [picking, setPicking] = useState(false);
   const [saved, setSaved] = useState<string[] | null>(null);
+  const waking = useWorking();
   // The playtest form, open or not; `from` is a place it was asked to start.
   const [trying, setTrying] = useState<{ from: string | null } | null>(null);
   const [handed, setHanded] = useState<string | null>(null);
@@ -237,7 +239,11 @@ function Workshop({ onPlay }: { onPlay: (session: string) => void }) {
   if (frame === null) {
     return (
       <main className="studio">
-        <p className="empty">{failure ?? "Opening the pack…"}</p>
+        {failure === null && waking !== null ? (
+          <Working />
+        ) : (
+          <p className="empty">{failure ?? "Opening the pack…"}</p>
+        )}
       </main>
     );
   }
