@@ -23,6 +23,7 @@ const CONFIG = {
   clientId: "Iv1.abc",
   appSlug: "mace-authoring",
   workerUrl: "https://worker.example",
+  galleryRepo: "lightningWhite/MACE",
 };
 
 const TINY: Record<string, string> = {

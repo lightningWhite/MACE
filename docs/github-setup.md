@@ -105,6 +105,8 @@ When any of the three is empty or missing the build still succeeds and the
 GitHub panel stays hidden. Re-run the **Pages** workflow (Actions, Pages, Run
 workflow) after setting them.
 
+Optionally set `MACE_GALLERY_REPO` (passed as `VITE_GALLERY_REPO`) to `owner/name` if a fork should receive gallery submissions; it defaults to `lightningWhite/MACE`.
+
 For local development put the same three in `web/.env.local` as the `VITE_`
 names, and `npm --prefix web run dev` will show the panel. Sign in from
 `http://localhost:5173/` (matching the second callback URL).

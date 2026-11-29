@@ -206,6 +206,12 @@ a decision.
   GitHub the first time stays the author's choice. The setting, "Save to
   GitHub automatically", is per device in localStorage (`mace.github.autosave`,
   on unless `off`).
+- **Submit to the gallery** is a link, not an API call: `submit.ts` builds
+  `<web>/<MACE repo>/issues/new?template=gallery-submission.yml&title=...&game_title=&repo=&path=&commit=`
+  from the form's field ids (a test reads the template to keep them in step).
+  The commit is `synced.commit` from the publish, which holds the published
+  version even when the publish itself changed nothing. The MACE repo defaults
+  to `lightningWhite/MACE`; a fork sets `VITE_GALLERY_REPO`.
 - **The token is kept in the browser's localStorage**, not refreshed. The
   setup asks for non-expiring user tokens (as Schema does); if the app is set
   to expire them anyway, the client notices the 401 (or `expires_in`, which the

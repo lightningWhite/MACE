@@ -16,7 +16,7 @@ import { FakeGitHub } from "./fakeGitHub";
 import { GitHubPanel, type Author } from "./GitHubPanel";
 import { textToBase64 } from "./sync";
 
-const CONFIG = { clientId: "Iv1.abc", appSlug: "mace-authoring", workerUrl: "https://worker.example" };
+const CONFIG = { clientId: "Iv1.abc", appSlug: "mace-authoring", workerUrl: "https://worker.example", galleryRepo: "lightningWhite/MACE" };
 
 const TINY: Record<string, string> = {
   "pack.yml": "id: tiny\n",
@@ -52,7 +52,7 @@ function signedIn() {
 
 function panel(over: Partial<Parameters<typeof GitHubPanel>[0]> = {}) {
   const w = wizard();
-  const props = { onFrame: vi.fn(), onOpened: vi.fn(), go: vi.fn() };
+  const props = { onFrame: vi.fn(), onOpened: vi.fn(), go: vi.fn(), open: vi.fn() };
   const drawn = render(
     <GitHubPanel pack="tiny" config={CONFIG} author={w.author} fetcher={fake.fetch} {...props} {...over} />,
   );
@@ -320,6 +320,58 @@ describe("publishing", () => {
     await user.click(screen.getByRole("button", { name: "Copy link" }));
     expect(await navigator.clipboard.readText()).toBe(box.value);
     expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy();
+  });
+
+  it("offers Submit to the gallery only after a publish, filled in with the commit that holds the game", async () => {
+    fake.addRepo("mace-games", false);
+    const user = userEvent.setup();
+    const { open } = panel();
+    await screen.findByRole("button", { name: "Publish" });
+    expect(screen.queryByRole("button", { name: "Submit to the gallery" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+    const submit = await screen.findByRole("button", { name: "Submit to the gallery" });
+    expect(screen.getByText(/A maintainer looks at it, an automatic check plays it/)).toBeTruthy();
+    expect(screen.getByText(/already playable from your link either way/)).toBeTruthy();
+    await user.click(submit);
+    const url = new URL(String(open.mock.calls[0]?.[0]));
+    expect(url.pathname).toBe("/lightningWhite/MACE/issues/new");
+    expect(url.searchParams.get("repo")).toBe("ada/mace-games");
+    expect(url.searchParams.get("path")).toBe("tiny");
+    expect(url.searchParams.get("game_title")).toBe("Tiny");
+    expect(url.searchParams.get("commit")).toBe(fake.repos.get("mace-games")?.head);
+    expect(url.searchParams.get("commit")).toMatch(/^[0-9a-f]{40}$/);
+  });
+
+  it("still names a commit when the games were already up to date", async () => {
+    fake.addRepo("mace-games", false);
+    const user = userEvent.setup();
+    const { open } = panel();
+    await user.click(await screen.findByRole("button", { name: "Publish" }));
+    await screen.findByRole("button", { name: "Submit to the gallery" });
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+    await screen.findByText(/already have this version/);
+    await user.click(screen.getByRole("button", { name: "Submit to the gallery" }));
+    expect(new URL(String(open.mock.calls[0]?.[0])).searchParams.get("commit")).toBe(
+      fake.repos.get("mace-games")?.head,
+    );
+  });
+
+  it("uses a fork's MACE repository when the build names one", async () => {
+    fake.addRepo("mace-games", false);
+    const user = userEvent.setup();
+    const { open } = panel({ config: { ...CONFIG, galleryRepo: "someone/MACE-fork" } });
+    await user.click(await screen.findByRole("button", { name: "Publish" }));
+    await user.click(await screen.findByRole("button", { name: "Submit to the gallery" }));
+    expect(new URL(String(open.mock.calls[0]?.[0])).pathname).toBe("/someone/MACE-fork/issues/new");
+  });
+
+  it("shows no way to submit when publishing was refused", async () => {
+    fake.addRepo("mace-games", true);
+    const user = userEvent.setup();
+    panel();
+    await user.click(await screen.findByRole("button", { name: "Publish" }));
+    await screen.findByRole("alert");
+    expect(screen.queryByRole("button", { name: "Submit to the gallery" })).toBeNull();
   });
 
   it("shows no play link when publishing was refused, or after signing out", async () => {

@@ -1,7 +1,7 @@
 /**
  * Whether Save to GitHub is set up in this build, and where it talks to.
  *
- * Everything here is decided at build time, from three values that are public
+ * Everything here is decided at build time, from values that are public
  * by design (they ship in the page): the GitHub App's client id, the app's
  * slug, and the address of the sign-in Worker. With any of them missing the
  * author client draws no GitHub panel and makes no request, which is the state
@@ -17,7 +17,15 @@ export interface GitHubConfig {
   appSlug: string;
   /** The sign-in Worker, without a trailing slash. */
   workerUrl: string;
+  /**
+   * The MACE repository gallery submissions are filed in, `owner/name`. Public
+   * by design like the rest; a fork sets `VITE_GALLERY_REPO` to its own.
+   */
+  galleryRepo: string;
 }
+
+/** Where gallery submissions go unless a build says otherwise. */
+export const DEFAULT_GALLERY_REPO = "lightningWhite/MACE";
 
 /** The names of the repositories an author's work goes to. */
 export const PROJECTS_REPO = "mace-projects";
@@ -39,7 +47,9 @@ export function githubConfig(env: Env = import.meta.env): GitHubConfig | null {
   const appSlug = text(env.VITE_GITHUB_APP_SLUG);
   const workerUrl = text(env.VITE_AUTH_WORKER_URL).replace(/\/+$/, "");
   if (clientId === "" || appSlug === "" || workerUrl === "") return null;
-  return { clientId, appSlug, workerUrl };
+  const wanted = text(env.VITE_GALLERY_REPO);
+  const galleryRepo = /^[\w.-]+\/[\w.-]+$/.test(wanted) ? wanted : DEFAULT_GALLERY_REPO;
+  return { clientId, appSlug, workerUrl, galleryRepo };
 }
 
 /** Where GitHub's API and its web pages are. */

@@ -438,6 +438,14 @@ save to GitHub when you're back*, or *Waiting for you: GitHub has newer
 changes*. In that last case nothing is overwritten and automatic saving is
 paused until you press **Bring in their changes**.
 
+### Putting your game in the gallery
+
+Publish it, then press **Submit to the gallery**. A GitHub page opens with the
+form already filled in (your games repo, the game's folder and the exact
+version); tick the two boxes and submit. A maintainer looks at it, an automatic
+check plays it, and if it passes it is added to the gallery. Your game is
+playable from your own link either way.
+
 ## A complete example
 
 `packs/games/peasants-quest` is a real, playable, fully wizard-editable game —

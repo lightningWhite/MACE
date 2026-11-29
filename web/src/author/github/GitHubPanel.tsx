@@ -44,6 +44,7 @@ import {
   save,
   writeSynced,
 } from "./sync";
+import { submissionUrl, type Submission } from "./submit";
 
 /** The wizard calls the panel makes; swapped for fakes in tests. */
 export type Author = Pick<typeof api, "projectFiles" | "sendFiles" | "publishedFiles">;
@@ -61,6 +62,8 @@ interface Props {
   fetcher?: typeof fetch;
   /** How to leave for GitHub's own pages; the browser's by default. */
   go?: (url: string) => void;
+  /** How to open a page in a new tab; `window.open` by default. */
+  open?: (url: string) => void;
   /** Bumped by the studio on every successful wizard Save: auto-save's cue. */
   saves?: number;
   /** Outside changes or a clash wait for the author; auto-save holds off. */
@@ -95,6 +98,7 @@ function Connected({
   author = api,
   fetcher,
   go,
+  open = (url) => void window.open(url, "_blank", "noopener,noreferrer"),
   saves = 0,
   blocked = false,
 }: Props & { config: GitHubConfig }) {
@@ -107,7 +111,7 @@ function Connected({
   const [games, setGames] = useState<string[] | null>(null);
   const [needsGames, setNeedsGames] = useState(false);
   const [shared, setShared] = useState(false);
-  const [playLink, setPlayLink] = useState<{ id: string; url: string } | null>(null);
+  const [playLink, setPlayLink] = useState<{ id: string; url: string; submission: Submission } | null>(null);
   const [autoOn, setAutoOn] = useState(readAutoSaveSetting);
   const [now, setNow] = useState(() => Date.now());
 
@@ -346,7 +350,18 @@ function Connected({
             : `Published ${done.published.manifest.name}.`,
         link: { href: repo.url, label: "See your published games" },
       });
-      setPlayLink({ id: done.published.id, url: playUrl(repo.owner, done.published.id) });
+      setPlayLink({
+        id: done.published.id,
+        url: playUrl(repo.owner, done.published.id),
+        // `synced.commit` holds this version whether or not this publish made a
+        // new commit, so the submission names exactly what is playable now.
+        submission: {
+          title: done.published.manifest.name,
+          repo: `${repo.owner}/${GAMES_REPO}`,
+          path: done.published.id,
+          commit: done.synced.commit,
+        },
+      });
     });
 
   if (phase === "checking" && token !== null && account === null) {
@@ -509,7 +524,15 @@ function Connected({
         </div>
       ) : null}
 
-      {playLink !== null && playLink.id === pack ? <PlayLink url={playLink.url} /> : null}
+      {playLink !== null && playLink.id === pack ? (
+        <>
+          <PlayLink url={playLink.url} />
+          <SubmitToGallery
+            url={submissionUrl(hosts.web, config.galleryRepo, playLink.submission)}
+            onOpen={open}
+          />
+        </>
+      ) : null}
 
       {note === null ? null : note.kind === "ok" ? (
         <p className="studio-saved" role="status">
@@ -566,6 +589,21 @@ function Connected({
 /** The short link that plays a published game, for anyone. */
 export function playUrl(owner: string, id: string, page: Pick<Location, "origin" | "pathname"> = location): string {
   return `${page.origin}${page.pathname}?game=github:${owner}/${GAMES_REPO}/${id}`;
+}
+
+/** The way into the gallery, with what will happen said first. */
+function SubmitToGallery({ url, onOpen }: { url: string; onOpen: (url: string) => void }) {
+  return (
+    <div className="github-submit">
+      <button type="button" onClick={() => onOpen(url)}>
+        Submit to the gallery
+      </button>{" "}
+      <span className="dim">
+        A maintainer looks at it, an automatic check plays it, and if it passes it's added to the gallery. Your
+        game is already playable from your link either way.
+      </span>
+    </div>
+  );
 }
 
 /** The play link, to read and to copy. */

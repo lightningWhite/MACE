@@ -127,7 +127,7 @@ The maintainer's one-time setup and review checklist are in
 [gallery-setup.md](gallery-setup.md). A pre-filled link to the form is
 `https://github.com/lightningWhite/MACE/issues/new?template=gallery-submission.yml&title=Gallery+submission%3A+<name>&repo=<owner>%2F<repo>&path=<folder>&commit=<sha>`:
 the query names are the form fields' ids (`game_title`, `repo`, `path`,
-`commit`, `notes`). *verify:* GitHub documents id-based prefill for issue
+`commit`, `notes`). The author client's button builds exactly this link (`web/src/author/github/submit.ts`; a MACE fork sets `VITE_GALLERY_REPO`). *verify:* GitHub documents id-based prefill for issue
 forms' text fields; that the checkboxes cannot be prefilled (the author must
 tick them) and that `game_title` prefills as written has not been tried
 against live GitHub.

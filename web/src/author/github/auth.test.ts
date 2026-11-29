@@ -23,7 +23,7 @@ import {
 } from "./auth";
 import { githubConfig, githubHosts } from "./config";
 
-const CONFIG = { clientId: "Iv1.abc", appSlug: "mace-authoring", workerUrl: "https://worker.example" };
+const CONFIG = { clientId: "Iv1.abc", appSlug: "mace-authoring", workerUrl: "https://worker.example", galleryRepo: "lightningWhite/MACE" };
 const HOSTS = { api: "https://api.github.com", web: "https://github.com" };
 
 beforeEach(() => {

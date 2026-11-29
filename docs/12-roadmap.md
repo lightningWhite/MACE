@@ -409,6 +409,9 @@ contributions safely.
         by a maintainer label; split read-only and write jobs. Setup in
         [gallery-setup.md](gallery-setup.md). Not tried against live
         GitHub
+  - [x] *Submit to the gallery* in the author client: after a Publish, a
+        button opens the pre-filled form on the MACE repo (configurable with
+        `VITE_GALLERY_REPO`), naming the publish commit
 - [ ] `packs/scifi.core` — the genre-neutrality proof
 - [ ] Hosted deployment
 

@@ -3725,6 +3725,10 @@ button:disabled {
   font-size: 0.9rem;
 }
 
+.github-submit {
+  margin: 0.4rem 0;
+}
+
 .github-shared {
   display: block;
   margin: 0.2rem 0 0.4rem;

@@ -56,6 +56,8 @@ jobs:
           VITE_GITHUB_APP_CLIENT_ID: ${{ vars.MACE_GITHUB_APP_CLIENT_ID }}
           VITE_GITHUB_APP_SLUG: ${{ vars.MACE_GITHUB_APP_SLUG }}
           VITE_AUTH_WORKER_URL: ${{ vars.MACE_AUTH_WORKER_URL }}
+          # Optional: where gallery submissions are filed (a fork's own repo).
+          VITE_GALLERY_REPO: ${{ vars.MACE_GALLERY_REPO }}
 
       # The claim worth checking before publishing: a playthrough under
       # WebAssembly is the same playthrough as under CPython.
