@@ -88,6 +88,18 @@ worker next to the bundled libraries. **Sharing a game with friends no longer
 needs anyone's approval**: send the link. A linked game may `require` only the
 libraries in the bundle and other packs in the same `mace-games` repo.
 
+**First cut, shipped:** the link may also name a game's **Share zip**
+directly, `?game=github:<owner>/<repo>/<path>.zip[@<ref>]`, in any public
+repo. It needs nothing the author has not already got (the wizard's *Share*
+button makes the file) and nothing from `mace publish`, so it works today for
+games built anywhere. It is the same trust model: the zip goes through
+`Runtime.add_remote`, which extracts it defensively (entries outside the
+directory refused, 2000 files and 5 MB), refuses an id the bundle already
+has, and validates it like any pack. The `games.json` form above stays the
+plan for a `mace-games` repo and will sit beside the zip form, not replace it;
+saves are keyed by `owner/repo/path` either way. See
+[Playing from a link](../10-clients-and-interface.md#playing-from-a-link).
+
 A linked pack is untrusted community content, which rule 5 already covers:
 the same loader, the same schema validation, no `eval`, and text rendered as
 text. The client caps how many files and bytes it will fetch.

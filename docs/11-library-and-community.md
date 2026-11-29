@@ -142,9 +142,13 @@ pack manifests to offer: name, tagline, author, tags, estimated play time,
 difficulty, and last update. All of that already exists in `pack.yml` — which is
 why those fields are in the schema from the start rather than added later.
 
-A game doesn't have to be in the gallery to be played. A published game plays
-from a link to its author's `mace-games` repo, read from `games.json` with no
-API and no token. The gallery is the curated list on top: being in it means
+A game doesn't have to be in the gallery to be played. A game in any public
+GitHub repo plays from a link to its Share zip, read from
+`raw.githubusercontent.com` with no API and no token (see
+[Playing from a link](10-clients-and-interface.md#playing-from-a-link), and
+[Share a game with a link](14-how-tos.md#share-a-game-with-a-link)). Once
+`mace publish` exists the link will also be able to name a published game by
+id, via `games.json`. The gallery is the curated list on top: being in it means
 being *featured*, not being *playable*.
 
 ## The long road to multiplayer

@@ -362,9 +362,14 @@ contributions safely.
 - [ ] Games in their authors' repos
       ([ADR-0014](decisions/0014-games-live-in-their-authors-repos.md)).
       In order:
-  - [ ] Play from a link: `?game=github:<user>/mace-games/<id>[@sha]`,
-        read from `games.json` on `raw.githubusercontent.com`, with fetch
-        caps. Useful on its own, even for games built in the terminal
+  - [x] Play from a link, zip form:
+        `?game=github:<owner>/<repo>/<path>.zip[@ref]`, a Share zip read from
+        `raw.githubusercontent.com`, with caps, a banner, validation and
+        per-game saves. Useful on its own, even for games built in the
+        terminal
+  - [ ] Play from a link, `games.json` form:
+        `?game=github:<user>/mace-games/<id>[@sha]`, once `mace publish`
+        writes the index
   - [ ] `mace publish`: writes a pack and `games.json` into a `mace-games`
         checkout, using `export_pack`'s rules
   - [ ] The MACE GitHub App and sign-in Worker (from Schema's `worker/`);

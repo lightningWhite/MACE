@@ -284,6 +284,65 @@ the honest shape of it until the engine moves into the tab
 ([ADR-0005](decisions/0005-python-core-with-pyodide.md)), at which point there
 is no server to be offline from.
 
+### Playing from a link
+
+A game does not have to be in this repo to be played. The static client opens
+one straight from a public GitHub repo, with no token and no server of ours
+([ADR-0014](decisions/0014-games-live-in-their-authors-repos.md)):
+
+```
+?game=github:<owner>/<repo>/<path-to>/<game>.zip[@<ref>]
+```
+
+- `owner`, `repo`: a GitHub user or organisation and a repository, public.
+- `path`: where the game's `.zip` is inside the repo, slash-separated. Every
+  segment is letters, digits, `.`, `_` or `-`, and never `.` or its double.
+- `ref`: a branch, tag or commit. Leave it off for the repo's default branch
+  (`HEAD` on `raw.githubusercontent.com`). A commit pins the link to exactly
+  the game you tested.
+
+The file is the zip the wizard's **Share** button writes
+(`mace.wizard.share.export_pack`: `pack.yml` at the top, the content beside
+it). The client reads it from
+`https://raw.githubusercontent.com/<owner>/<repo>/<ref>/<path>`: no API, no
+rate limit, and the host allows cross-origin reads. The link opens the game
+directly, with a banner, *Playing X from github.com/owner/repo, not reviewed by
+MACE*, and a link to the repo.
+
+What makes this safe to hand to a stranger is that nothing about it is trusted
+(content packs are community input; see [Architecture](02-architecture.md)):
+
+- **The link is checked before anything is fetched.** Every part must be made
+  of the characters GitHub allows. A `.`-segment, an empty segment, a query
+  string, a backslash, a ref that is not a ref: the page says it is not a game
+  link and stops.
+- **The download is capped** at 5 MB, by the size it announces and again by the
+  size it turns out to be.
+- **The engine takes it in defensively** (`Runtime.add_remote` in
+  `mace.browser`): entries that would land outside the game's directory are
+  refused, the zip may hold at most 2000 files and unpack to 5 MB, the manifest
+  must be a game with an id the bundle does not already use, and it goes
+  through the same loader and validator as anything in `packs/`. Nothing is
+  added unless all of that passes, and a refusal changes nothing.
+- **It may `require` only what the bundle holds**: `mace.core`, `fantasy.core`
+  and the games shipped with the site. Asking for another library gets a
+  message naming it and listing what is there.
+- **The text is rendered as text.** Whatever a refused game said is shown
+  escaped, never as markup.
+
+Saves for a linked game are kept apart from the bundled games' save, under a
+slot keyed by `owner/repo/path` (not the ref, so a fixed version carries on the
+same playthrough; a divergence is the ordinary save-versions warning). A linked
+game is fetched every time the page opens, and is **not cached for offline**: the
+service worker caches this site's own files only, so with no connection the
+shell opens and says that GitHub could not be reached, rather than pretending.
+The engine and the bundled games still play offline as before.
+
+A developer can try the whole path without a real repo: on a page served from
+`localhost`, `&raw=http://localhost:<port>/<dir>` replaces
+`raw.githubusercontent.com` as the place raw files are read from. It is refused
+on any other host, and for any target that is not itself local.
+
 ### The session service
 
 `mace serve packs/` runs it. It is a front-end like the terminal is a

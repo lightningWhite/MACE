@@ -356,6 +356,36 @@ Claude hears it in the next brief), or `e` edit it like any other object.
 open, the terminal notices on its next screen and tells you how many changes
 arrived. The web review screen is still to come.
 
+### Share a game with a link
+
+Anyone can play your game in their browser, without installing anything and
+without MACE's maintainers approving it. You need a public GitHub repo and
+the game's zip.
+
+1. In the wizard, press **Share** on your game. It checks the game loads,
+   then hands you `<game-id>-<version>.zip`. (In the terminal it is
+   the `e` (export) key in `mace author`, and the zip lands beside the pack.) Errors stop
+   it; warnings do not.
+2. Put the zip in any public repo (drag it into GitHub's *Add file* page), say
+   under `games/old-road.zip`.
+3. Send this, with your own names in it:
+
+   ```
+   https://lightningwhite.github.io/MACE/?game=github:you/your-repo/games/old-road.zip
+   ```
+
+   Add `@v1` (a tag), `@main` or a commit to pin a version; without one it
+   follows the default branch, so a re-uploaded zip is what the next person
+   plays.
+
+The game opens straight away with a note saying whose it is and that MACE has
+not reviewed it. If it cannot open, the page says why in plain words: no such
+file (check the spelling and that the repo is public), a game that fails
+validation (the problems are listed, so fix them and press Share again), a game
+that needs a library MACE does not have, or no connection. Your game may rely
+on `mace.core`, `fantasy.core` and the games on the site, and nothing else.
+Players' saves are kept on their own device.
+
 ## A complete example
 
 `packs/games/peasants-quest` is a real, playable, fully wizard-editable game —
