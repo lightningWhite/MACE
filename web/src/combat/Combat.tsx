@@ -76,14 +76,17 @@ export const WINDED_SHARE = 0.3;
 /**
  * How spent the player is, for the meter and the Recover button.
  *
- * `winded` is below the cheapest defense's cost: from there on at least one
- * answer would stagger, and the next one soon after. Read off the engine's own
- * costs, so it never disagrees with which buttons are marked.
+ * `winded` is as soon as any answer is out of reach — the moment a button
+ * reads "too tired", the meter says so too. `exhausted` is when none can be
+ * afforded at all. Read off the engine's own costs, so it never disagrees with
+ * which buttons are marked.
  */
 export function tiredness(offered: ResponsesOffered): "fresh" | "winded" | "exhausted" {
-  if (offered.stamina <= 0) return "exhausted";
   const costs = offered.options.map((one) => one.cost).filter((cost) => cost > 0);
-  return costs.length > 0 && offered.stamina < Math.min(...costs) ? "winded" : "fresh";
+  if (offered.stamina <= 0 || (costs.length > 0 && offered.stamina < Math.min(...costs))) {
+    return "exhausted";
+  }
+  return costs.length > 0 && offered.stamina < Math.max(...costs) ? "winded" : "fresh";
 }
 
 /** A pool as a fraction of its cap, clamped for drawing. */
@@ -498,7 +501,9 @@ export function Combat({
 
         {tired !== "fresh" && !paused && (
           <p className="fight-winded" role="status">
-            {tired === "exhausted" ? "Exhausted" : "Winded"} — every answer will fail.{" "}
+            {tired === "exhausted"
+              ? "Exhausted — every answer will fail."
+              : "Winded — answers marked too tired will fail."}{" "}
             <strong>Recover</strong> — catch your breath (+{amount(regain)} stamina, you take the
             blow).
           </p>

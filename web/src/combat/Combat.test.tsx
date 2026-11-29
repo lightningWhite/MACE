@@ -886,11 +886,11 @@ describe("stamina, and why an answer will fail", () => {
     return { ...base, responses: { ...base.responses, stamina, options } };
   }
 
-  const cheapest = Math.min(
-    ...recorded()
-      .responses.options.map((one) => one.cost)
-      .filter((cost) => cost > 0),
-  );
+  const costs = recorded()
+    .responses.options.map((one) => one.cost)
+    .filter((cost) => cost > 0);
+  const cheapest = Math.min(...costs);
+  const dearest = Math.max(...costs);
 
   it("shows what each answer costs, small, on its button", () => {
     show(tactical(recorded()));
@@ -919,11 +919,18 @@ describe("stamina, and why an answer will fail", () => {
     expect(document.querySelector(".effort-winded")).toBeNull();
   });
 
-  it("turns the meter to 'winded' below the cheapest defense", () => {
-    show(tactical(spent(cheapest - 0.5)));
+  it("turns the meter to 'winded' as soon as any answer is out of reach", () => {
+    show(tactical(spent(dearest - 0.5)));
     const effort = document.querySelector(".side-effort");
     expect(effort?.className).toMatch(/effort-winded/);
     expect(effort?.textContent).toMatch(/winded/);
+    expect(document.querySelector(".fight-winded")?.textContent).toMatch(/marked too tired/);
+  });
+
+  it("reads 'exhausted' once even the cheapest answer is out of reach", () => {
+    show(tactical(spent(cheapest - 0.5)));
+    expect(document.querySelector(".side-effort")?.textContent).toMatch(/exhausted/);
+    expect(document.querySelector(".fight-winded")?.textContent).toMatch(/every answer will fail/);
   });
 
   it("reads 'exhausted' at zero", () => {

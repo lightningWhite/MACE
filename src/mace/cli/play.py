@@ -692,11 +692,16 @@ def fight(renderer: Renderer, session: Session, timed: bool) -> Action | None:
             for key, (r, label) in bound.items()
         )
     )
-    winded = (
-        "  winded"
-        if offered["stamina"] and offered["stamina"] < _cheapest(offered["options"])
-        else "  exhausted" if not offered["stamina"] else ""
-    )
+    # The same reading as the web meter: winded once any answer is out of
+    # reach, exhausted once none is.
+    costs = [float(o["cost"]) for o in offered["options"] if o["cost"] > 0]
+    stamina = float(offered["stamina"])
+    if not stamina or (costs and stamina < min(costs)):
+        winded = "  exhausted"
+    elif costs and stamina < max(costs):
+        winded = "  winded"
+    else:
+        winded = ""
     stats = (
         f"  stamina {_number(offered['stamina'])}/{_number(offered['staminaMax'])}"
         f"{winded}"
@@ -710,22 +715,6 @@ def fight(renderer: Renderer, session: Session, timed: bool) -> Action | None:
     if not timed:
         return _untimed(renderer, bound)
     return _timed(renderer, bound, combat.tell.window_ms)
-
-
-def _cheapest(options: list[dict[str, Any]]) -> float:
-    """The least stamina any defense on offer costs.
-
-    Parameters
-    ----------
-    options : list of dict
-        The option records from a `combat.responses` event.
-
-    Returns
-    -------
-    float
-        The cheapest positive cost, or 0 if nothing on offer costs anything.
-    """
-    return min((float(o["cost"]) for o in options if o["cost"] > 0), default=0.0)
 
 
 def _untimed(renderer: Renderer, bound: dict[str, tuple[str, str]]) -> Action | None:
