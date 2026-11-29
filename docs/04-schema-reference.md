@@ -943,6 +943,89 @@ story:
 
 ---
 
+## `.mace/changes.yml` and the chat bundle
+
+**Authoring metadata, not content,** like the story: never loaded for play,
+never read by `mace validate`. Schemas: `schemas/changes.schema.json` and
+`schemas/bundle.schema.json`. Both are described to Claude by `mace brief`.
+See [ADR-0012](decisions/0012-claude-as-collaborator.md).
+
+### `.mace/changes.yml`
+
+What Claude changed and why. Claude Code appends a change set per delivery; an
+imported bundle appends one too. The review screen (later) puts each `why`
+beside its object and writes `rejected`; the next brief repeats those notes.
+The file is one `changeLog:` key.
+
+| Field | Type | Notes |
+|---|---|---|
+| `formatVersion` | int | Currently `1`. |
+| `sets` | [ChangeSet]? | Oldest first. |
+| `rejected` | [Rejection]? | The author's notes. Written by review, never by Claude. |
+
+A **ChangeSet** is `title` (str), `summary` (str?) and `objects`: a list of
+`{ref, why}` where `ref` is `collection/id` and `why` one sentence. A
+**Rejection** is `{ref, note}`.
+
+```yaml
+changeLog:
+  formatVersion: 1
+  sets:
+    - title: First act, the river crossing
+      summary: Builds the ferryman and the drowned chapel.
+      objects:
+        - ref: entities/old-tam
+          why: Stub "the old ferryman"; gatekeeper of the first beat.
+        - ref: locations/drowned-chapel
+          why: Stub "the drowned chapel"; where the locket is found.
+  rejected:
+    - {ref: entities/old-tam, note: make the ferryman greedier}
+```
+
+### The chat bundle
+
+One YAML document, not stored in a pack: what a chat that cannot write files
+answers with, for the author to paste into *Import changes*.
+
+| Field | Type | Notes |
+|---|---|---|
+| `changes.title` | str | What this delivery is. |
+| `changes.summary` | str? | |
+| `changes.objects` | {collection: [object]} | Each object is `{id, why, value}`: a kebab-case id, one sentence of reason, and the object as it would be written in a pack file, minus its `id`. |
+| `story` | mapping? | Optional: `pitch`, `goal`, and `beats` / `stubs` added or replaced by id (this is how `becomes` and `realizedBy` get set). |
+
+```yaml
+changes:
+  title: First act, the river crossing
+  summary: Builds the ferryman and the drowned chapel the first three beats need.
+  objects:
+    entities:
+      - id: old-tam
+        why: Stub "the old ferryman"; gatekeeper of the first beat.
+        value:
+          name: Old Tam
+          kind: actor
+          description: A ferryman who has seen the river rise twice.
+    locations:
+      - id: drowned-chapel
+        why: Stub "the drowned chapel"; where the locket is found.
+        value:
+          name: The Drowned Chapel
+          description: Water to the knees and a roof that has not noticed.
+story:                      # optional
+  beats:
+    - id: find-the-locket
+      title: Find the locket
+      realizedBy: [locations/drowned-chapel]
+  stubs:
+    - id: ferryman
+      kind: character
+      name: Old Tam
+      becomes: entities/old-tam
+```
+
+---
+
 ## Expressions (`expr`)
 
 Conditions and effects are structured (see

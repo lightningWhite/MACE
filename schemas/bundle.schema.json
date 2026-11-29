@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/lightningWhite/MACE/main/schemas/bundle.schema.json",
+  "title": "MACE change bundle",
+  "description": "A chat's answer: one YAML document the author pastes into *Import changes*.\n\nAttributes\n----------\nchanges : BundleChanges\n    The objects, with a title, a summary and a reason for each.\nstory : BundleStory or None\n    Optional updates to the story sketch.",
+  "additionalProperties": false,
+  "properties": {
+    "changes": {
+      "$ref": "#/$defs/BundleChanges"
+    },
+    "story": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BundleStory"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "changes"
+  ],
+  "type": "object",
+  "$defs": {
+    "Beat": {
+      "additionalProperties": false,
+      "description": "One thing that happens on the way to the goal.\n\nAttributes\n----------\nid : str\n    Kebab-case, unique in the story.\ntitle : str\n    What the player does or what happens, in the author's words \u2014\n    \"cross the river\".\nnotes : str\n    Whatever the author wants to remember about it.\nafter : tuple of str\n    Ids of the beats that must come first. Planning backwards fills this\n    in: asking what the player needs before a beat makes a new beat that\n    this one lists here.\nrealized_by : tuple of str\n    The content that makes it real, as `collection/id` \u2014 a scene, a\n    quest, a location. A beat with none is a promise, not yet kept.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "after": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "After",
+          "type": "array"
+        },
+        "realizedBy": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z]+/[a-z0-9][a-z0-9:.-]*$",
+            "type": "string"
+          },
+          "title": "Realizedby",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "Beat",
+      "type": "object"
+    },
+    "BundleChanges": {
+      "additionalProperties": false,
+      "description": "The `changes:` body of a bundle.\n\nAttributes\n----------\ntitle : str\n    What this delivery is.\nsummary : str\n    A sentence or two on what it does for the story.\nobjects : mapping\n    Collection name (`entities`, `locations`, ...) to the objects for it.",
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "summary": {
+          "default": "",
+          "title": "Summary",
+          "type": "string"
+        },
+        "objects": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/BundleObject"
+            },
+            "type": "array"
+          },
+          "title": "Objects",
+          "type": "object"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "BundleChanges",
+      "type": "object"
+    },
+    "BundleObject": {
+      "additionalProperties": false,
+      "description": "One object in a chat bundle.\n\nAttributes\n----------\nid : str\n    Kebab-case local id, written into the object as its `id`.\nwhy : str\n    The reason, recorded in `.mace/changes.yml`.\nvalue : mapping\n    The object, exactly as it would be written in a pack file, minus the\n    `id` (which is the key above).",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "why": {
+          "title": "Why",
+          "type": "string"
+        },
+        "value": {
+          "additionalProperties": true,
+          "title": "Value",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "why"
+      ],
+      "title": "BundleObject",
+      "type": "object"
+    },
+    "BundleStory": {
+      "additionalProperties": false,
+      "description": "Updates to the story sketch that ride along with a bundle.\n\nBeats and stubs are matched by id: a new id is added, an existing one is\nreplaced. This is how a bundle sets `becomes` on a stub it made real and\n`realizedBy` on a beat it carried out.\n\nAttributes\n----------\npitch : str or None\n    A new pitch, or None to leave it.\ngoal : str or None\n    A new goal, or None to leave it.\nbeats : tuple of Beat\n    Beats added or replaced.\nstubs : tuple of Stub\n    Stubs added or replaced.",
+      "properties": {
+        "pitch": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pitch"
+        },
+        "goal": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Goal"
+        },
+        "beats": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Beat"
+          },
+          "title": "Beats",
+          "type": "array"
+        },
+        "stubs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Stub"
+          },
+          "title": "Stubs",
+          "type": "array"
+        }
+      },
+      "title": "BundleStory",
+      "type": "object"
+    },
+    "Stub": {
+      "additionalProperties": false,
+      "description": "Something the story needs that nobody has made yet.\n\nAttributes\n----------\nid : str\n    Kebab-case, unique among stubs. This is what a picker offers as\n    `stub:<id>`.\nkind : str\n    `character`, `item`, `place`, `quest` or `flag` \u2014 which pickers offer\n    it, and what it becomes.\nname : str\n    What it is called. Becomes the real object's `name`, and its id.\nnotes : str\n    What the author knows about it so far. Carried to the real object's\n    authoring note when it is made.\nbecomes : str or None\n    Once made, the real object, as `collection/id`. A stub with this set\n    is no longer offered.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "character",
+            "item",
+            "place",
+            "quest",
+            "flag"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "becomes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "pattern": "^[A-Za-z]+/[a-z0-9][a-z0-9:.-]*$",
+          "title": "Becomes"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "title": "Stub",
+      "type": "object"
+    }
+  }
+}

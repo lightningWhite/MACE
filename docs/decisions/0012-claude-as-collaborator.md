@@ -93,6 +93,11 @@ changes:
     ...
 ```
 
+The bundle and `.mace/changes.yml` have models and JSON Schemas
+(`schemas/bundle.schema.json`, `schemas/changes.schema.json`), and the
+[schema reference](../04-schema-reference.md#mace-changesyml-and-the-chat-bundle)
+has the field tables. The log is one `changeLog:` key holding `sets` (the
+change sets, as above) and `rejected` (`{ref, note}`, written by review).
 Importing does what Claude Code would have done by hand: it writes each
 object into the pack through the normal `Step.write` path, comments and file
 layout respected, and records the `title`, `summary` and each `why:` in

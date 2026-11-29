@@ -316,8 +316,12 @@ runs in the tab as well as the terminal
 - [ ] The dependency chart, plan layer: beats from `story.yml` drawn above the
       build, dashed where nothing realises them (`StoryChart` already takes
       optional `beats`)
-- [ ] `mace brief` + *Copy brief for Claude*, vocabulary generated from the
+- [x] `mace brief` + *Copy brief for Claude*, vocabulary generated from the
       code with a completeness test; the `draft-mace-story` Claude Code skill
+      (`mace brief` and `mace.wizard.brief.brief(project)`, the pure function
+      the button will call; `.claude/skills/draft-mace-story/`; the formats
+      of `.mace/changes.yml` and the chat bundle are defined with schemas.
+      The *Copy brief* button, review and Import changes are the next items)
 - [ ] Review: the `.mace/reviewed/` baseline, the review screen grouped by
       beat with before/after and the chart marking changes, accept/edit/
       reject, rejection notes into the next brief; `.mace/changes.yml` for

@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/lightningWhite/MACE/main/schemas/changes.schema.json",
+  "title": "MACE change log (.mace/changes.yml)",
+  "description": "Authoring metadata, not content: what a collaborator changed and why, and the author's notes on rejected drafts. Ignored by the engine and by `mace validate`.",
+  "type": "object",
+  "properties": {
+    "changeLog": {
+      "additionalProperties": false,
+      "description": "The contents of `.mace/changes.yml`, under its `changeLog:` key.\n\nAttributes\n----------\nformat_version : int\n    The file format.\nsets : tuple of ChangeSet\n    Each piece of work, oldest first. Claude appends one per delivery.\nrejected : tuple of Rejection\n    The author's notes on rejected drafts. Claude reads these (through the\n    brief) and never edits them.",
+      "properties": {
+        "formatVersion": {
+          "default": 1,
+          "title": "Formatversion",
+          "type": "integer"
+        },
+        "sets": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ChangeSet"
+          },
+          "title": "Sets",
+          "type": "array"
+        },
+        "rejected": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Rejection"
+          },
+          "title": "Rejected",
+          "type": "array"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "ChangeSet": {
+      "additionalProperties": false,
+      "description": "One piece of work: a title, a summary, and what it touched.\n\nAttributes\n----------\ntitle : str\n    What it was, in a few words \u2014 \"First act: the river crossing\".\nsummary : str\n    A sentence or two on what it does for the story.\nobjects : tuple of ChangedObject\n    Every object it added or altered, each with a reason.",
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "summary": {
+          "default": "",
+          "title": "Summary",
+          "type": "string"
+        },
+        "objects": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ChangedObject"
+          },
+          "title": "Objects",
+          "type": "array"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "ChangeSet",
+      "type": "object"
+    },
+    "ChangedObject": {
+      "additionalProperties": false,
+      "description": "One object a change set added or altered.\n\nAttributes\n----------\nref : str\n    `collection/id` \u2014 `locations/drowned-chapel`.\nwhy : str\n    The reason it exists or was changed, in a sentence an author can read\n    in the review beside the object.",
+      "properties": {
+        "ref": {
+          "pattern": "^[A-Za-z]+/[a-z0-9][a-z0-9:.-]*$",
+          "title": "Ref",
+          "type": "string"
+        },
+        "why": {
+          "title": "Why",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref",
+        "why"
+      ],
+      "title": "ChangedObject",
+      "type": "object"
+    },
+    "Rejection": {
+      "additionalProperties": false,
+      "description": "A draft the author turned down, and what they want instead.\n\nWritten by the review screen, never by Claude. The brief repeats these so\nthe next draft hears them without the author explaining twice.\n\nAttributes\n----------\nref : str\n    `collection/id` of the object rejected.\nnote : str\n    What was wrong, or what to do instead \u2014 \"make the ferryman greedier\".",
+      "properties": {
+        "ref": {
+          "pattern": "^[A-Za-z]+/[a-z0-9][a-z0-9:.-]*$",
+          "title": "Ref",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "title": "Rejection",
+      "type": "object"
+    }
+  }
+}

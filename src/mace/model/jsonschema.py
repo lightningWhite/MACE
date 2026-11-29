@@ -64,6 +64,8 @@ __all__ = [
     "content_schema",
     "pack_schema",
     "story_schema",
+    "changes_schema",
+    "bundle_schema",
     "write",
 ]
 
@@ -455,11 +457,78 @@ def story_schema() -> dict[str, Any]:
     }
 
 
+def changes_schema() -> dict[str, Any]:
+    """Build the schema for `.mace/changes.yml`.
+
+    Authoring metadata, like the story: what Claude changed and why, and the
+    author's notes on rejected drafts. The file is a mapping with one
+    `changeLog` key.
+
+    Returns
+    -------
+    dict
+        A JSON Schema document.
+    """
+    from mace.wizard.changes import CHANGES_KEY, ChangeLog
+
+    body = ChangeLog.model_json_schema(ref_template="#/$defs/{model}")
+    defs = body.pop("$defs", {})
+    body.pop("title", None)
+    return {
+        "$schema": DIALECT,
+        "$id": f"{BASE_URI}/changes.schema.json",
+        "title": "MACE change log (.mace/changes.yml)",
+        "description": (
+            "Authoring metadata, not content: what a collaborator changed and "
+            "why, and the author's notes on rejected drafts. Ignored by the "
+            "engine and by `mace validate`."
+        ),
+        "type": "object",
+        "properties": {CHANGES_KEY: body},
+        "additionalProperties": False,
+        "$defs": defs,
+    }
+
+
+def bundle_schema() -> dict[str, Any]:
+    """Build the schema for a chat bundle.
+
+    A bundle is not stored in a pack: it is the one YAML document a chat hands
+    back, which *Import changes* turns into pack edits and a `changes.yml`
+    entry. It is a schema so an editor, or a model told about it, can check
+    one.
+
+    Returns
+    -------
+    dict
+        A JSON Schema document.
+    """
+    from mace.wizard.changes import Bundle
+
+    body = Bundle.model_json_schema(ref_template="#/$defs/{model}")
+    defs = body.pop("$defs", {})
+    body.pop("title", None)
+    return {
+        "$schema": DIALECT,
+        "$id": f"{BASE_URI}/bundle.schema.json",
+        "title": "MACE change bundle",
+        "description": (
+            "What a chat hands back for the author to paste into Import "
+            "changes: objects keyed by collection, each with a reason, and "
+            "optional story updates. Not stored in a pack."
+        ),
+        **body,
+        "$defs": defs,
+    }
+
+
 #: The files `python -m mace.model.jsonschema` writes.
 SCHEMA_FILES: dict[str, Any] = {
     "pack.schema.json": pack_schema,
     "content.schema.json": content_schema,
     "story.schema.json": story_schema,
+    "changes.schema.json": changes_schema,
+    "bundle.schema.json": bundle_schema,
 }
 
 

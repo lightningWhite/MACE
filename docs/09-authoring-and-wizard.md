@@ -570,11 +570,16 @@ model and needs no API key. It hands Claude a **brief**, accepts Claude's
 work by whichever route suits the tool, and shows you everything that
 changed before you trust it.
 
-**The brief.** *Copy brief for Claude* (author client) or `mace brief <pack>`
-(terminal) produces one Markdown document: what a MACE game is, the full
-content vocabulary (generated from the code, so it's never out of date), your
-story, what already exists, your notes on earlier drafts, and how to deliver
-the work.
+**The brief** *(built: `mace brief`; the *Copy brief for Claude* button comes
+with the client work)*. `mace brief <pack>` (`-o FILE` to save it) produces one
+Markdown document: what a MACE game is, the full content vocabulary
+(**generated** from the builders, the English phrasing and the JSON Schema, so
+it's never out of date; a test fails if a tag, collection or field is
+missing), your story and the dependency chart as they stand, what already
+exists, what the libraries offer, the rules, how to deliver the work, and your
+notes on earlier drafts. It's a pure function of the open project
+(`mace.wizard.brief.brief`), so the button and the command give the same text.
+For *peasants-quest* it is about 46,000 characters.
 
 **With Claude Code** (it writes the files itself):
 
@@ -584,7 +589,8 @@ the work.
   > Here's the pitch in .mace/story.yml. Draft the first act.
 ```
 
-The `draft-mace-story` skill gives Claude Code its loop: run the brief, write
+The `draft-mace-story` skill *(built: `.claude/skills/draft-mace-story/`)*
+gives Claude Code its loop: run the brief, write
 objects straight into the pack's YAML where that collection already lives,
 make stubs real and link beats to what carries them out, give a reason for
 each object in `.mace/changes.yml`, then run `mace validate` and
@@ -594,9 +600,13 @@ review count goes up as Claude works.
 
 **With a claude.ai chat** (it can only hand back text): paste the brief and
 your pitch, and Claude answers with a **bundle**, one YAML document of
-objects, each with a `why:`. Paste that into *Import changes*, which writes
-it into the pack the same way Claude Code would have. From there the two
-routes are the same.
+objects, each with a `why:`. Paste that into *Import changes* *(coming)*,
+which writes it into the pack the same way Claude Code would have. From there
+the two routes are the same. The brief already tells the chat the bundle
+format, and the format is defined and schema-checked now
+(`schemas/bundle.schema.json`,
+[Schema reference](04-schema-reference.md#mace-changesyml-and-the-chat-bundle));
+only the import is still to build.
 
 In the browser the chat route works as it is, offline included. The Claude
 Code route reaches a browser author through GitHub: Claude Code works in a

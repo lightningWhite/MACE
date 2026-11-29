@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from mace import __version__
 from mace.cli.author import author
+from mace.cli.brief import write_brief
 from mace.cli.bundle import bundle
 from mace.cli.create import parse_spend
 from mace.cli.play import play
@@ -441,6 +442,33 @@ def build_parser() -> argparse.ArgumentParser:
     )
     writer.set_defaults(run=run_author)
 
+    briefer = commands.add_parser(
+        "brief",
+        help="the document that tells Claude how to draft content for a game",
+        description=(
+            "Print one self-contained Markdown brief for a pack: what a MACE "
+            "game is, the whole content vocabulary (generated from the code), "
+            "the game's story and what already exists, what its libraries "
+            "offer, the rules, and how to hand work back. Give it to Claude "
+            "Code, or paste it into a chat."
+        ),
+    )
+    briefer.add_argument("directory", type=Path, help="the pack to brief Claude on")
+    briefer.add_argument(
+        "--packs",
+        type=Path,
+        default=Path("packs"),
+        help="where the packs it builds on live (default: packs/)",
+    )
+    briefer.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        metavar="FILE",
+        help="write the brief to FILE instead of printing it",
+    )
+    briefer.set_defaults(run=run_brief)
+
     teller = commands.add_parser(
         "story",
         help="read a game's story as its content really has it",
@@ -470,6 +498,22 @@ def build_parser() -> argparse.ArgumentParser:
     )
     drawn.set_defaults(run=run_chart)
     return parser
+
+
+def run_brief(options: argparse.Namespace) -> int:
+    """Run `mace brief`.
+
+    Parameters
+    ----------
+    options : argparse.Namespace
+        Parsed arguments.
+
+    Returns
+    -------
+    int
+        The process exit code.
+    """
+    return write_brief(options.directory, options.packs, output=options.output)
 
 
 def run_chart(options: argparse.Namespace) -> int:

@@ -7,8 +7,6 @@ that it is the *smallest* valid content — a file full of `actor: player` that
 nobody typed is a file that is harder to read than it needs to be.
 """
 
-from typing import Any
-
 import pytest
 
 from mace.model import Condition, Effect
@@ -22,67 +20,8 @@ from mace.wizard.builders import (
     build_effect,
     recipe_for,
 )
-
-#: Answers good enough to build each condition, by tag. Only the tags whose
-#: required questions cannot be guessed need an entry; the rest build from
-#: their own defaults.
-CONDITION_ANSWERS: dict[str, dict[str, Any]] = {
-    "hasItem": {"item": "gold"},
-    "atLocation": {"location": "home"},
-    "statAtLeast": {"stat": "strength", "value": 40},
-    "statAtMost": {"stat": "stamina", "value": 5},
-    "flag": {"entity": "gorm", "flag": "has-spoken"},
-    "weather": {"": ["rain"]},
-    "weatherTag": {"": ["wet"]},
-    "season": {"": ["autumn"]},
-    "dayPart": {"": ["dawn"]},
-    "questComplete": {"": "the-summons"},
-    "questFailed": {"": "the-summons"},
-    "questStage": {"quest": "the-summons", "stage": "set-out"},
-    "chance": {"": 0.15},
-    "all": {"": [{"chance": 0.5}, {"season": ["autumn"]}]},
-    "any": {"": [{"chance": 0.5}, {"season": ["autumn"]}]},
-    "not": {"": {"chance": 0.5}},
-    "expr": {"": "world.day > 7"},
-    "priceOf": {"good": "grain", "above": 1.5},
-}
-
-#: The same, for effects.
-EFFECT_ANSWERS: dict[str, dict[str, Any]] = {
-    "giveItem": {"item": "gold"},
-    "takeItem": {"item": "gold"},
-    "transferContents": {"from": "gorm"},
-    "setDisposition": {"actor": "gorm", "to": "friendly"},
-    "adjustStat": {"stat": "hitpoints", "delta": -8},
-    "setStat": {"stat": "hitpoints", "value": 20},
-    "raiseMax": {"stat": "stamina", "amount": 5},
-    "applyModifier": {"stat": "speed", "add": 5, "ticks": 12},
-    "damage": {"amount": 8},
-    "rest": {},
-    "marketShock": {"mult": 2.5, "decayTicks": 600},
-    "move": {"to": "home"},
-    "reveal": {"location": "castle"},
-    "advanceTime": {"ticks": 4},
-    "closeRoute": {"route": "road"},
-    "openRoute": {"": "road"},
-    "setRouteTicks": {"route": "road", "ticks": 12},
-    "setLight": {"": 0.2},
-    "spawnEntity": {"entity": "gorm"},
-    "spawnFront": {"front": "gale", "at": "lowlands"},
-    "startCombat": {"against": ["gorm"]},
-    "attachAlly": {"entity": "gorm"},
-    "dismissAlly": {"entity": "gorm"},
-    "advanceQuest": {"quest": "the-summons"},
-    "setFlag": {"entity": "gorm", "flag": "has-spoken"},
-    "setVar": {"name": "kingWarned", "value": "yes"},
-    "say": {"": "The troll grunts."},
-    "playScene": {"": "victory"},
-    "fireEvent": {"": "the-storm"},
-    "setPressure": {"event": "the-storm", "value": 0.8},
-    "tellNews": {},
-    "endGame": {},
-    "restart": {},
-}
+from mace.wizard.examples import CONDITION_EXAMPLES as CONDITION_ANSWERS
+from mace.wizard.examples import EFFECT_EXAMPLES as EFFECT_ANSWERS
 
 
 def test_every_condition_can_be_built() -> None:  # noqa: D103 — the assert says it

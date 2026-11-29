@@ -288,6 +288,44 @@ warning, an error and a note. If the chart says "depends on ...", the game
 asks something the reading cannot see through (an expression, a chance, a
 stat), so check that one by playing.
 
+### Get a first draft from Claude
+
+You have a pitch and some beats in `.mace/story.yml` (the Story screen, or
+plan backwards). MACE never calls a model; it gives the one you already use a
+**brief** and takes the work back for you to review. Two routes.
+
+**With Claude Code** (writes the files itself):
+
+```bash
+cd MACE                      # the repo, so `.claude/skills/` is found
+claude
+> Use the draft-mace-story skill to draft the first beat of packs/games/my-game
+```
+
+The skill makes Claude run `mace brief packs/games/my-game`, read your story,
+write objects into the pack's own files, set `becomes:` on the stubs it made
+real and `realizedBy:` on the beats, record a reason for each object in
+`.mace/changes.yml`, and run `mace validate` and `mace story chart` until they
+are clean. If your pitch is thin it asks you questions first. Work one beat or
+act at a time; the drafts are in the game straight away, so playtest them.
+
+**With a claude.ai chat** (can only reply with text):
+
+```bash
+mace brief packs/games/my-game -o brief.md
+```
+
+Paste `brief.md` into a new chat, then say what to draft ("the first act").
+Claude answers with one YAML **bundle** (a `changes:` block of objects, each
+with an `id`, a `why` and its `value`, plus optional `story:` updates). Paste
+that into *Import changes* **(coming: not built yet, so for now copy the
+objects into your files by hand)**. Importing will write each object into the
+pack and record the reasons, the same as the Claude Code route.
+
+Either way the author, not Claude, decides what stays. Review is the next
+piece of the toolkit; until it lands, read what changed with `git diff` and
+`mace story chart`.
+
 ## A complete example
 
 `packs/games/peasants-quest` is a real, playable, fully wizard-editable game —
