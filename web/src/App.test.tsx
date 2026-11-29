@@ -793,6 +793,68 @@ describe("the save", () => {
   });
 });
 
+describe("memory across a resume", () => {
+  it("is kept beside the save as the story goes on", async () => {
+    const user = userEvent.setup();
+    stub(fakeService());
+    render(<App />);
+    await play(user);
+    await user.click(screen.getByRole("button", { name: /Take the north road/ }));
+    await screen.findByText(/The journey stops:/);
+
+    await waitFor(() => {
+      const stored = window.localStorage.getItem("mace.save:memory");
+      expect(stored).not.toBeNull();
+      const memory = JSON.parse(stored!) as { lines: Array<{ text: string }> };
+      expect(memory.lines.some((line) => /You are a peasant/.test(line.text))).toBe(true);
+    });
+  });
+
+  it("comes back when a playthrough is carried on", async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem(
+      "mace.save",
+      JSON.stringify({ format: 1, pack: "peasants-quest", seed: "mace", packs: {}, actions: [] }),
+    );
+    window.localStorage.setItem(
+      "mace.save:memory",
+      JSON.stringify({
+        actions: 0,
+        lines: [{ tone: "prose", text: "Earlier, the miller warned you about the bridge." }],
+      }),
+    );
+    stub(fakeService());
+    render(<App />);
+
+    await user.click(await screen.findByRole("button", { name: "Carry on" }));
+    await screen.findByText(/You are a peasant/);
+    await user.click(screen.getByRole("button", { name: "Memory" }));
+    expect(screen.getByText(/the miller warned you/)).toBeTruthy();
+  });
+
+  it("is left out when it does not end where the save does", async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem(
+      "mace.save",
+      JSON.stringify({ format: 1, pack: "peasants-quest", seed: "mace", packs: {}, actions: [] }),
+    );
+    window.localStorage.setItem(
+      "mace.save:memory",
+      JSON.stringify({
+        actions: 7,
+        lines: [{ tone: "prose", text: "A line from some other point in time." }],
+      }),
+    );
+    stub(fakeService());
+    render(<App />);
+
+    await user.click(await screen.findByRole("button", { name: "Carry on" }));
+    await screen.findByText(/You are a peasant/);
+    await user.click(screen.getByRole("button", { name: "Memory" }));
+    expect(screen.queryByText(/some other point in time/)).toBeNull();
+  });
+});
+
 // The recording has to reach a fight for the combat view's tests to have
 // anything to stand on. Guarded here so the fixture cannot quietly stop.
 it("the recording reaches a fight", () => {

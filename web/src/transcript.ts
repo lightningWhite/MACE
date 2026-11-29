@@ -42,6 +42,16 @@ function line(tone: Tone, text: string): Line {
   return { id: counter, tone, text };
 }
 
+/**
+ * Lines brought back from storage, given keys this page has not used.
+ *
+ * @param kept - tone and text, as `storage.keepMemory` wrote them.
+ * @returns the same lines with fresh ids.
+ */
+export function relabel(kept: Array<Pick<Line, "tone" | "text">>): Line[] {
+  return kept.map((one) => line(one.tone, one.text));
+}
+
 /** The local half of a qualified content id — `bread`, not `core:bread`. */
 export function local(id: string): string {
   const at = id.indexOf(":");

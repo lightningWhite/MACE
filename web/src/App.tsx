@@ -45,12 +45,13 @@ import type {
 import { isKind } from "./protocol";
 import type { Linked } from "./Linked";
 import { RemoteBanner } from "./panels/RemoteBanner";
-import { forget, keep, kept } from "./storage";
+import { forget, keep, keepMemory, kept, keptMemory } from "./storage";
 import { useSplitGrid } from "./useSplitGrid";
 import {
   fightEnded,
   fightOf,
   menuOf,
+  relabel,
   resolvedOf,
   responsesOf,
   statusOf,
@@ -343,10 +344,14 @@ export function App({
     // they are not in the action log and would not come back. Keeping one
     // would also put a half-finished pack in the player's "carry on".
     if (playtest !== undefined) return;
+    // The story before this step, as of this frame: what "Memory" shows, and
+    // what a resume could not otherwise bring back (see `carryOn`).
+    const before = thread.history;
     service
       .fetchSave(session)
       .then((save) => {
         keep(save, slot);
+        keepMemory(before, save.actions.length, slot);
         setSaved(save);
       })
       .catch(() => undefined);
@@ -429,6 +434,15 @@ export function App({
         // playthrough is not resuming it: what the player wants back is the
         // room they were standing in, which is the last step's events.
         attach(opened, service);
+        // The silent replay brings back the room but not the story that led
+        // to it, so the transcript kept beside the save goes in front.
+        const memory = keptMemory(save.actions.length, slot);
+        if (memory !== null && memory.length > 0) {
+          setThread((current) => ({
+            history: [...relabel(memory), ...current.history],
+            latest: current.latest,
+          }));
+        }
         if (opened.warnings?.length) {
           setRefusal(opened.warnings.join(" "));
         }

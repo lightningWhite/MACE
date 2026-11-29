@@ -13,6 +13,7 @@
  */
 
 import type { SaveRecord } from "./protocol";
+import type { Line } from "./transcript";
 
 const KEY = "mace.save";
 
@@ -49,9 +50,69 @@ export function kept(source?: string): SaveRecord | null {
   }
 }
 
+/** The most transcript lines kept beside a save. */
+export const MEMORY_LINES = 500;
+
+/** What is stored beside a save: the story so far, as the player read it. */
+interface Memory {
+  /** How many actions the save had when these lines were kept. */
+  actions: number;
+  lines: Array<Pick<Line, "tone" | "text">>;
+}
+
+/**
+ * Keep the story so far beside the save.
+ *
+ * A resume replays the action log in silence and hands back only the last
+ * step, so the transcript the player built up (the "Memory" drawer) has no
+ * other way back. It is presentation, not state: the client's own record of
+ * what it showed, kept on the device like the save itself.
+ *
+ * @param lines - everything before the current step, oldest first.
+ * @param actions - the save's action count, so a resume only takes lines
+ *   that end where the save does.
+ * @param source - the save's slot; see `keep`.
+ */
+export function keepMemory(lines: Line[], actions: number, source?: string): void {
+  const memory: Memory = {
+    actions,
+    lines: lines.slice(-MEMORY_LINES).map(({ tone, text }) => ({ tone, text })),
+  };
+  try {
+    window.localStorage.setItem(`${slot(source)}:memory`, JSON.stringify(memory));
+  } catch {
+    // As for the save: a worse game without it, not a broken one.
+  }
+}
+
+/**
+ * The story so far for a save, if what was kept ends where the save does.
+ *
+ * @param actions - the save's action count.
+ * @param source - the save's slot.
+ * @returns the lines, oldest first, or null.
+ */
+export function keptMemory(
+  actions: number,
+  source?: string,
+): Array<Pick<Line, "tone" | "text">> | null {
+  try {
+    const stored = window.localStorage.getItem(`${slot(source)}:memory`);
+    if (stored === null) return null;
+    const memory = JSON.parse(stored) as Memory;
+    if (memory.actions !== actions || !Array.isArray(memory.lines)) return null;
+    return memory.lines.filter(
+      (one) => typeof one?.text === "string" && typeof one?.tone === "string",
+    );
+  } catch {
+    return null;
+  }
+}
+
 /** Forget it — a new game, or one the service would no longer replay. */
 export function forget(source?: string): void {
   try {
+    window.localStorage.removeItem(`${slot(source)}:memory`);
     window.localStorage.removeItem(slot(source));
   } catch {
     // Nothing to do about it, and nothing depends on it having worked.
