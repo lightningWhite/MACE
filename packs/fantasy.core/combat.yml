@@ -204,6 +204,8 @@ combatProfiles:
     feintChance: 0.0
     tellClarity: 1.0
     fleeThreshold: 0.25
+    windedText: "Hands on knees, sucking air, too blown to swing."
+    tiredText: "The swings are coming slower now, and wilder."
     patterns:
       - {sequence: [fists, fists], weight: 100}
 
@@ -240,6 +242,8 @@ combatProfiles:
     feintChance: 0.20
     tellClarity: 0.65
     fleeThreshold: 0.20
+    windedText: "The blade drops to a low guard while the duelist drags in breath."
+    tiredText: "The footwork has lost its spring."
     patterns:
       - {sequence: [sword-thrust, sword-thrust, sword-slash], weight: 40}
       - {sequence: [duelist-feint, sword-thrust], weight: 35}
@@ -252,6 +256,8 @@ combatProfiles:
     feintChance: 0.05
     tellClarity: 0.85
     fleeThreshold: 0.10
+    windedText: "The shield sags. Behind it, a red face gulps for air."
+    tiredText: "The shield is riding lower than it was."
     patterns:
       - {sequence: [shield-shove, sword-slash], weight: 45}
       - {sequence: [sword-slash, sword-slash, sword-thrust], weight: 35}
@@ -264,6 +270,8 @@ combatProfiles:
     feintChance: 0.05
     tellClarity: 0.7
     fleeThreshold: 0.35
+    windedText: "It hangs back, flanks heaving, tongue lolling."
+    tiredText: "Its breath is coming in quick, ragged pants."
     patterns:
       - {sequence: [lunge, bite], weight: 50}
       - {sequence: [bite, bite], weight: 30}

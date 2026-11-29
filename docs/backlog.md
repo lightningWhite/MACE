@@ -61,7 +61,7 @@ Playing:
 Combat polish (from the enemies-tire change, c271cd3):
 - [x] A tired enemy's `tiredText` ("Its swings are getting heavier.") repeats
       on every tired tell. Show it once per fight, or once per tired stretch.
-- [ ] Only the bridge troll has `windedText`/`tiredText`. Write them for
+- [x] Only the bridge troll has `windedText`/`tiredText`. Write them for
       `quick-duelist`, `shield-line`, `pack-hunter` and `brawler` in
       `packs/fantasy.core/combat.yml`. The others use the generic engine line.
 - [ ] No test for a winded ally, or an enemy winded while targeting an ally.
