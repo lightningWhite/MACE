@@ -2713,3 +2713,196 @@ button:disabled {
   font-size: 0.9rem;
   color: var(--ink);
 }
+
+
+/* ── The fight, fitted to the screen ─────────────────────────────────────────
+   A fight has to be playable without scrolling: the pools in the top bar, the
+   tell taking whatever is left, and the window, footwork and answers pinned
+   to the foot of the screen where they never move. */
+
+.topbar-fight {
+  padding-block: 0.35rem;
+}
+
+.fightbar {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
+.fightbar .sides {
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.4rem;
+}
+
+.fightbar .side {
+  padding: 0.25rem 0.5rem;
+  gap: 0.2rem;
+  border-radius: 0.5rem;
+  font-size: 0.7rem;
+}
+
+.fightbar .side-count {
+  font-size: 0.95rem;
+}
+
+.fightbar .side-count .dim {
+  font-size: 0.7rem;
+}
+
+.fightbar .side .bar {
+  block-size: 0.45rem;
+}
+
+/* Damage lands as a chip on the bar it hit, beside the count, not above the
+   card where the top of the screen would clip it. */
+.fightbar .side-chip {
+  inset-block-start: 0.2rem;
+  inset-inline-end: 3.6rem;
+  font-size: 0.7rem;
+}
+
+.fightbar .side-read {
+  font-size: 0.7rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fightbar .side-effort {
+  gap: 0.3rem;
+}
+
+.fightbar .side-effort .bar {
+  block-size: 0.25rem;
+}
+
+/* The story column becomes the fight's own screen. */
+.story-fighting {
+  overflow-y: auto;
+  padding-block: 0.5rem;
+  gap: 0;
+}
+
+.story-fighting .current-tick {
+  display: none;
+}
+
+.story-fighting .action {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  gap: 0;
+}
+
+.story-fighting .fight {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  inline-size: 100%;
+  gap: 0.5rem;
+}
+
+.fight-middle {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fight-middle .tell-stage {
+  flex: 1 1 auto;
+  min-block-size: 4rem;
+  padding-block: 0.25rem;
+}
+
+.fight-middle .beat {
+  flex: 1 1 auto;
+}
+
+.fight-dock {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.fight-dock .answers {
+  gap: 0.4rem;
+}
+
+.fight-dock .answer {
+  min-block-size: 3.25rem;
+  padding-block: 0.3rem;
+}
+
+.fight-dock .answers-aside {
+  grid-template-columns: repeat(auto-fit, minmax(4.4rem, 1fr));
+}
+
+.fight-dock .answer-aside {
+  min-block-size: 2.4rem;
+  padding-inline: 0.4rem;
+  column-gap: 0.3rem;
+}
+
+.fight-dock .answer-aside .answer-label {
+  font-size: 0.8rem;
+}
+
+.fight-dock .range-row {
+  padding-block: 0.2rem;
+}
+
+.fight-dock .range-step {
+  block-size: 2rem;
+}
+
+@media (max-width: 52rem) {
+  /* The tab bar is for between fights; in one, every pixel is the fight's. */
+  .shell-fighting .tabs {
+    display: none;
+  }
+
+  .shell-fighting .story {
+    padding-inline: 0.75rem;
+    padding-block-end: max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .shell-fighting .tell {
+    font-size: 1.3rem;
+  }
+}
+
+/* The result beat inside a phone's fight is the same card, packed tighter —
+   it shares the middle with nothing, but the middle is not tall. */
+@media (max-width: 52rem) {
+  .fight-middle .beat {
+    gap: 0.35rem;
+  }
+
+  .fight-middle .beat-card {
+    padding: 0.5rem 0.75rem;
+    gap: 0.25rem;
+  }
+
+  .fight-middle .beat-headline {
+    font-size: 1.25rem;
+  }
+
+  .fight-middle .beat-note {
+    display: none;
+  }
+
+  .fight-middle .beat-skip {
+    min-block-size: 0;
+  }
+}
+
+.fight-middle .fight-gate {
+  gap: 0.3rem;
+}
+
+.fight-middle .fight-gate p {
+  margin: 0;
+  font-size: 0.8rem;
+}

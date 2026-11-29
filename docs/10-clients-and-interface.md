@@ -138,6 +138,17 @@ the next tell is shown. After a misread it names the move and what beats it —
 but only when the tell named it, since a vague tell explained afterwards would
 make the browser the easier game.
 
+**The fight fits the screen — a phone's included — with no scrolling.** The
+top bar stops being the status strip and becomes the **fight bar**: both
+pools as numbers and bars, the player's stamina under theirs, and the damage
+chip on whichever bar just took a hit. The tab bar is put away for the length
+of the fight, and the story lines above the fight are not shown once the first
+tell is up (they remain in Memory). What is left is split two ways: the tell
+takes the flexible middle (and scrolls inside itself if it must), while the
+timing bar, footwork and answers are **pinned to the foot of the screen** and
+never move. The "what beats what" table is a closed disclosure — each answer
+button already names what it beats — so it costs no height until opened.
+
 When the fight ends, the panel holds a **summary** until the player moves on:
 tells read against tells faced, average timing, damage, spoils, and the foe's
 moves tallied worst first, with what beats the ones the player kept missing.

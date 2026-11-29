@@ -20,6 +20,7 @@
  */
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import type {
   Action,
@@ -182,14 +183,25 @@ export function Combat({
   onAnswer,
   busy,
   staminaOf,
+  barSlot,
 }: {
   fight: Fight;
   onAnswer: (action: Action) => void;
   busy: boolean;
   /** The cap on the effort pool, from the character sheet. */
   staminaOf: number | null;
+  /**
+   * Where the two pools are drawn: the page's top bar, which the fight takes
+   * over so the pools stay in view while the tell and the answers fill the
+   * rest. `undefined` draws them inline, at the head of the panel; `null` is
+   * a slot that has not mounted yet.
+   */
+  barSlot?: HTMLElement | null;
 }) {
-  const [wheels, setWheels] = useState(true);
+  // The "what beats what" table is a disclosure, closed to begin with: each
+  // answer button already says what it beats, so the table is for the player
+  // who wants the whole picture, and it is the tallest thing on the screen.
+  const [matrixOpen, setMatrixOpen] = useState(false);
   const timed = fight.began.mode === "reflex";
 
   // A timed fight opens with the clock already draining the instant its tell
@@ -270,12 +282,12 @@ export function Combat({
     [busy, held, onAnswer, timed, openedAt, moveBy, fight.tell.windowMs],
   );
 
-  // The window ran out. `recover` is the answer that takes the blow on
-  // purpose, and the engine is told exactly how much of the window went by
-  // — footwork already spent still counts, the same as a keypress that
-  // arrived too late still gets its elapsed time recorded.
-  const expire = useCallback(() => {
-    if (busy) return;
+  // The window ran out, or the player stopped the clock — both take the blow
+  // on purpose. `recover` is the answer that does that, and the engine is
+  // told exactly how much of the window went by: footwork already spent
+  // still counts, the same as a keypress that arrived too late still gets
+  // its elapsed time recorded.
+  const takeBlow = useCallback(() => {
     setPressedAt(1);
     onAnswer({
       kind: "combat.input",
@@ -283,7 +295,12 @@ export function Combat({
       elapsedMs: fight.tell.windowMs,
       ...(moveBy ? { moveBy } : {}),
     });
-  }, [busy, onAnswer, fight.tell.windowMs, moveBy]);
+  }, [onAnswer, fight.tell.windowMs, moveBy]);
+
+  const expire = useCallback(() => {
+    if (busy) return;
+    takeBlow();
+  }, [busy, takeBlow]);
 
   // A fight is played with the hands on the keys, and on the same keys the
   // terminal binds: a player should not have to learn them twice.
@@ -318,7 +335,7 @@ export function Combat({
   const enemies = foes.map((one) => one.name).join(", ");
   const self = fight.began.combatants.find((one) => one.side === "player") ?? null;
   const vital = self ? (fight.vitals[self.actor] ?? self.vital) : null;
-  const beats = wheels ? beatsOf(fight.began.matrix) : new Map<string, string[]>();
+  const beats = beatsOf(fight.began.matrix);
   const reads = bound.filter((one) => !isAside(one.response));
   const asides = bound.filter((one) => isAside(one.response));
   const distance = Math.max(0, fight.tell.distance - moveBy);
@@ -352,148 +369,160 @@ export function Combat({
     );
   };
 
+  const sides = (
+    <ul className="sides">
+      {self && vital && (
+        <Side who="You" label={vital.stat} gauge={vital} tone="self" hit={hitOn(self.actor)}>
+          <Stamina value={fight.responses.stamina} of={staminaOf} />
+        </Side>
+      )}
+      {foes.map((one) => {
+        const gauge = fight.vitals[one.actor] ?? one.vital;
+        return (
+          <Side
+            key={one.actor}
+            who={one.name}
+            label={`${one.name} ${gauge.stat}`}
+            gauge={gauge}
+            tone="foe"
+            hit={hitOn(one.actor)}
+          >
+            {one.reads.length > 0 && <p className="side-read">{one.reads.join(" ")}</p>}
+          </Side>
+        );
+      })}
+    </ul>
+  );
+
   return (
     <section className="fight" aria-labelledby="fight-heading">
       <h2 id="fight-heading" className="visually-hidden">
         Fighting {enemies}
       </h2>
 
-      <ul className="sides">
-        {self && vital && (
-          <Side who="You" label={vital.stat} gauge={vital} tone="self" hit={hitOn(self.actor)}>
-            <Stamina value={fight.responses.stamina} of={staminaOf} />
-          </Side>
-        )}
-        {foes.map((one) => {
-          const gauge = fight.vitals[one.actor] ?? one.vital;
-          return (
-            <Side
-              key={one.actor}
-              who={one.name}
-              label={`${one.name} ${gauge.stat}`}
-              gauge={gauge}
-              tone="foe"
-              hit={hitOn(one.actor)}
-            >
-              {one.reads.length > 0 && <p className="side-read">{one.reads.join(" ")}</p>}
-            </Side>
-          );
-        })}
-      </ul>
+      {barSlot === undefined ? sides : barSlot === null ? null : createPortal(sides, barSlot)}
 
-      <p className="fight-chips">
-        {fight.responses.streak > 1 && (
-          <span className="chip chip-warm">{fight.responses.streak} read in a row</span>
-        )}
-        <span className={momentum > 1 ? "chip chip-warm" : "chip"}>
-          momentum ×{momentum.toFixed(2).replace(/0$/, "")}
-        </span>
-      </p>
-
-      {last !== null && (
-        <ResultBeat
-          key={fight.openedAt}
-          resolved={last}
-          answered={fight.lastTell ?? null}
-          label={bound.find((one) => one.response === last.response)?.label ?? last.response}
-          pressedAt={timed ? pressedAt : null}
-          matrix={fight.began.matrix}
-          holdMs={last.read === "correct" ? BEAT_MS.read : BEAT_MS.misread}
-          onDone={passBeat}
-        />
-      )}
-
-      {last === null && (
-        <div className="tell-stage">
-          {fight.tell.type !== "" && <p className="tell-type">({fight.tell.type})</p>}
-          <p className="tell" aria-live="assertive">
-            {fight.tell.text}
-          </p>
-        </div>
-      )}
-
-      {gated && (
-        <div className="fight-gate">
-          <p className="dim">
-            Read the tell, then begin — the window opens on your mark. The
-            answers below are already laid out so you can find them first.
-          </p>
-          <button type="button" className="primary" onClick={beginFight} autoFocus>
-            Begin the fight
-          </button>
-        </div>
-      )}
-
-      {!held && timed && (
-        <TimingBar
-          key={`${fight.tell.combat}-${fight.openedAt}`}
-          windowMs={fight.tell.windowMs}
-          startedAt={openedAt}
-          onExpire={expire}
-        />
-      )}
-
-      {/* Shown even while gated — disabled, not hidden — so a reader can
-          find the keys and the layout with their hands before the window
-          they'd be spending to do that starts (see the note beside `gated`
-          above). `nudge` and `answer` already no-op while gated regardless;
-          `disabled` here is what tells a reader that, rather than leaving a
-          button that looks live but silently isn't. */}
-      <div className="range-row">
-        <button
-          type="button"
-          className="range-step"
-          disabled={busy || held}
-          onClick={() => nudge(MOVE_STEP)}
-          aria-label="close the distance"
-        >
-          −
-        </button>
-        <div className="range-middle">
-          <RangeBar range={reach} distance={distance} />
-          <span className="range-says">
-            distance {Math.round(distance * 10) / 10}ft ·{" "}
-            {inReach ? "in your reach" : "out of your reach"}
+      {/* The middle takes whatever height the pinned dock below leaves, and
+          scrolls inside itself if a long tell needs more. */}
+      <div className="fight-middle">
+        <p className="fight-chips">
+          {fight.responses.streak > 1 && (
+            <span className="chip chip-warm">{fight.responses.streak} read in a row</span>
+          )}
+          <span className={momentum > 1 ? "chip chip-warm" : "chip"}>
+            momentum ×{momentum.toFixed(2).replace(/0$/, "")}
           </span>
-        </div>
-        <button
-          type="button"
-          className="range-step"
-          disabled={busy || held}
-          onClick={() => nudge(-MOVE_STEP)}
-          aria-label="open the distance"
-        >
-          +
-        </button>
+        </p>
+
+        {last !== null && (
+          <ResultBeat
+            key={fight.openedAt}
+            resolved={last}
+            answered={fight.lastTell ?? null}
+            label={bound.find((one) => one.response === last.response)?.label ?? last.response}
+            pressedAt={timed ? pressedAt : null}
+            matrix={fight.began.matrix}
+            holdMs={last.read === "correct" ? BEAT_MS.read : BEAT_MS.misread}
+            onDone={passBeat}
+          />
+        )}
+
+        {last === null && (
+          <div className="tell-stage">
+            {fight.tell.type !== "" && <p className="tell-type">({fight.tell.type})</p>}
+            <p className="tell" aria-live="assertive">
+              {fight.tell.text}
+            </p>
+          </div>
+        )}
+
+        {gated && (
+          <div className="fight-gate">
+            <p className="dim">
+              Read the tell, then begin — the window opens on your mark. The
+              answers below are already laid out so you can find them first.
+            </p>
+            <button type="button" className="primary" onClick={beginFight} autoFocus>
+              Begin the fight
+            </button>
+          </div>
+        )}
+
+        {fight.began.matrix.length > 0 && (
+          <div className="matrix">
+            <button
+              type="button"
+              className="matrix-toggle"
+              aria-expanded={matrixOpen}
+              onClick={() => setMatrixOpen((on) => !on)}
+            >
+              {matrixOpen ? "Hide what beats what" : "What beats what"}
+            </button>
+            {matrixOpen && (
+              <dl className="counters">
+                {fight.began.matrix.map((row) => (
+                  <div key={row.type} className="counter">
+                    <dt>{row.type}</dt>
+                    <dd>{row.beatenBy.join(" or ") || "nothing you have"}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+        )}
       </div>
 
-      <ul className="answers">{reads.map((one) => button(one, false))}</ul>
-      {asides.length > 0 && (
-        <ul className="answers answers-aside">{asides.map((one) => button(one, true))}</ul>
-      )}
+      {/* Pinned to the foot of the screen: the window, the footwork and the
+          answers never move, whatever the middle is showing. Shown even while
+          held — disabled, not hidden — so a reader can find the keys and the
+          layout with their hands before the window they'd be spending to do
+          that starts (see the note beside `gated` above). `nudge` and
+          `answer` already no-op while held regardless; `disabled` here is
+          what tells a reader that, rather than leaving a button that looks
+          live but silently isn't. */}
+      <div className="fight-dock">
+        {!held && timed && (
+          <TimingBar
+            key={`${fight.tell.combat}-${fight.openedAt}`}
+            windowMs={fight.tell.windowMs}
+            startedAt={openedAt}
+            onExpire={expire}
+          />
+        )}
 
-      {fight.began.matrix.length > 0 && (
-        <div className="matrix">
+        <div className="range-row">
           <button
             type="button"
-            className="matrix-toggle"
-            aria-expanded={wheels}
-            onClick={() => setWheels((on) => !on)}
+            className="range-step"
+            disabled={busy || held}
+            onClick={() => nudge(MOVE_STEP)}
+            aria-label="close the distance"
           >
-            {wheels ? "Hide what beats what" : "What beats what"}
+            −
           </button>
-          {wheels && (
-            <dl className="counters">
-              {fight.began.matrix.map((row) => (
-                <div key={row.type} className="counter">
-                  <dt>{row.type}</dt>
-                  <dd>{row.beatenBy.join(" or ") || "nothing you have"}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
+          <div className="range-middle">
+            <RangeBar range={reach} distance={distance} />
+            <span className="range-says">
+              distance {Math.round(distance * 10) / 10}ft ·{" "}
+              {inReach ? "in your reach" : "out of your reach"}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="range-step"
+            disabled={busy || held}
+            onClick={() => nudge(-MOVE_STEP)}
+            aria-label="open the distance"
+          >
+            +
+          </button>
         </div>
-      )}
+
+        <ul className="answers">{reads.map((one) => button(one, false))}</ul>
+        <ul className="answers answers-aside">
+          {asides.map((one) => button(one, true))}
+        </ul>
+      </div>
     </section>
   );
 }

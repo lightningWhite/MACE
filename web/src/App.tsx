@@ -138,6 +138,8 @@ export function App({ playtest }: { playtest?: string } = {}) {
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [fight, setFight] = useState<Fight | null>(null);
+  // The top bar's slot for the fight's pools; `Combat` draws into it.
+  const [barSlot, setBarSlot] = useState<HTMLElement | null>(null);
   const [fought, setFought] = useState<Fought | null>(null);
   // Which panel the side shows (desktop) or the sheet holds (phone), and
   // whether that sheet is up. On a desktop the side is always there, so
@@ -475,12 +477,11 @@ export function App({ playtest }: { playtest?: string } = {}) {
 
   const effort = frame.view.sheet.stats.find((gauge) => gauge.role === "effort") ?? null;
   const vital = frame.view.sheet.stats.find((gauge) => gauge.role === "vital") ?? null;
-  // Mid-fight the transcript's own exchange lines would only repeat what the
-  // fight panel's result beat already says, so they are left out of the
-  // story column (they are still in memory). The lines that set the fight
-  // up — the troll stepping out — stay.
-  const shown =
-    fight === null ? thread.latest : thread.latest.filter((entry) => !entry.tone.startsWith("exchange"));
+  // Once a fight's tell is up, the story lines above it — the troll stepping
+  // out, the exchanges so far — would only push the tell and the answers
+  // down the screen, and the fight panel's result beat already says what
+  // happened. They are left out of the column (they stay in memory).
+  const shown = fight === null ? thread.latest : [];
   const open = (id: PanelId) => {
     setPanel(id);
     setSheet(true);
@@ -488,13 +489,15 @@ export function App({ playtest }: { playtest?: string } = {}) {
 
   return (
     <div
-      className={sheet ? "shell sheet-open" : "shell"}
+      className={["shell", sheet && "sheet-open", fight !== null && "shell-fighting"]
+        .filter(Boolean)
+        .join(" ")}
       ref={shell}
       style={{ "--col-split": `${split.colPercent}%` } as React.CSSProperties}
     >
       {/* Where, when and how you are — always in view, on every screen. */}
-      <div className="topbar">
-        <StatusLine status={status} />
+      <div className={fight !== null ? "topbar topbar-fight" : "topbar"}>
+        {fight === null && <StatusLine status={status} />}
         {/* A connection that isn't right is worth knowing about on any tab;
             one that is right is in Settings, out of the way. */}
         {(transport === "polling" || transport === "connecting") && (
@@ -502,7 +505,10 @@ export function App({ playtest }: { playtest?: string } = {}) {
             {transport === "polling" ? "reconnecting — playing over HTTP" : "connecting…"}
           </p>
         )}
-        <div className="topbar-pools" aria-hidden="true">
+        {/* In a fight the pools are the fight's own — both sides, with the
+            damage chips — drawn here by `Combat` so they stay in view. */}
+        {fight !== null && <div className="fightbar" ref={setBarSlot} />}
+        {fight === null && <div className="topbar-pools" aria-hidden="true">
           {[vital, effort].map((gauge) =>
             gauge === null ? null : (
               <span key={gauge.stat} className={`topbar-pool topbar-pool-${gauge.role}`}>
@@ -523,7 +529,7 @@ export function App({ playtest }: { playtest?: string } = {}) {
               </span>
             ),
           )}
-        </div>
+        </div>}
       </div>
 
       {/* The story and what you may do about it, as one column: the choices
@@ -566,7 +572,13 @@ export function App({ playtest }: { playtest?: string } = {}) {
           {refusal !== null && <p className="trouble">{refusal}</p>}
 
           {frame.playing && fight !== null ? (
-            <Combat fight={fight} onAnswer={answer} busy={busy} staminaOf={effort?.maximum ?? null} />
+            <Combat
+              fight={fight}
+              onAnswer={answer}
+              busy={busy}
+              staminaOf={effort?.maximum ?? null}
+              barSlot={barSlot}
+            />
           ) : frame.playing && fought !== null ? (
             <Aftermath fought={fought} onContinue={() => setFought(null)} />
           ) : frame.playing ? (

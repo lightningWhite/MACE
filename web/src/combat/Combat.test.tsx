@@ -513,18 +513,23 @@ describe("the resources", () => {
   });
 });
 
-describe("the training wheels", () => {
-  it("show what beats what, until the player turns them off", async () => {
+describe("what beats what", () => {
+  it("is a disclosure, closed until the player opens it", async () => {
     const user = userEvent.setup();
     const fight = recorded();
     show(fight);
 
     const row = fight.began.matrix[0];
     expect(row).toBeDefined();
-    expect(screen.getByText(row!.type)).toBeTruthy();
+    const toggle = screen.getByRole("button", { name: "What beats what" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelector(".counters")).toBeNull();
+
+    await user.click(toggle);
+    expect(document.querySelector(".counters")?.textContent).toContain(row!.type);
 
     await user.click(screen.getByRole("button", { name: /Hide what beats what/ }));
-    expect(screen.queryByText(row!.type)).toBeNull();
+    expect(document.querySelector(".counters")).toBeNull();
   });
 });
 
@@ -542,11 +547,10 @@ describe("each answer says what it beats", () => {
     expect(block.textContent).not.toMatch(/beats/);
   });
 
-  it("goes quiet with the rest of the training wheels", async () => {
-    const user = userEvent.setup();
+  it("keeps saying so while the table is closed", () => {
     show(recorded());
-    await user.click(screen.getByRole("button", { name: /Hide what beats what/ }));
-    expect(screen.getByRole("button", { name: /dodge/ }).textContent).not.toMatch(/beats/);
+    expect(screen.getByRole("button", { name: /dodge/ }).textContent).toMatch(/beats/);
+    expect(document.querySelector(".counters")).toBeNull();
   });
 
   it("keeps fleeing, eating and taking the blow out of the main grid", () => {
@@ -684,5 +688,61 @@ describe("the result beat", () => {
     expect(onAnswer).not.toHaveBeenCalled();
     await user.keyboard(" ");
     expect(screen.getByText(recorded().tell.text)).toBeTruthy();
+  });
+});
+
+describe("the fight bar", () => {
+  it("draws both pools and stamina in the slot it is given, not in the panel", () => {
+    const slot = document.createElement("div");
+    document.body.append(slot);
+    const { container } = render(
+      <Combat fight={recorded()} onAnswer={vi.fn()} busy={false} staminaOf={40} barSlot={slot} />,
+    );
+    expect([...slot.querySelectorAll(".side-count")].map((one) => one.textContent)).toEqual([
+      "50 / 50",
+      "80 / 80",
+    ]);
+    expect(slot.querySelector("[role=meter][aria-label=stamina]")).not.toBeNull();
+    expect(container.querySelector(".sides")).toBeNull();
+    slot.remove();
+  });
+
+  it("carries the damage chip on the bar that took the hit", () => {
+    const slot = document.createElement("div");
+    document.body.append(slot);
+    const base = recorded();
+    const self = base.began.combatants.find((one) => one.side === "player")!;
+    const foe = base.began.combatants.find((one) => one.side === "enemy")!;
+    const last = {
+      kind: "combat.resolve" as const,
+      combat: base.tell.combat,
+      exchange: 2,
+      attacker: foe.actor,
+      defender: self.actor,
+      move: "m",
+      response: "block",
+      read: "wrong" as const,
+      result: "clean",
+      precision: 0.1,
+      damageTaken: 7,
+      damageDealt: 0,
+      critical: false,
+      momentum: 1,
+      stamina: 30,
+      feint: false,
+      distance: 3.5,
+      moveBy: 0,
+    };
+    render(
+      <Combat
+        fight={{ ...base, last, lastTell: base.tell, openedAt: 1000 }}
+        onAnswer={vi.fn()}
+        busy={false}
+        staminaOf={40}
+        barSlot={slot}
+      />,
+    );
+    expect(slot.querySelector(".side-self .side-chip")?.textContent).toBe("−7");
+    slot.remove();
   });
 });

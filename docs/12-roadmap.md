@@ -216,6 +216,8 @@ writing YAML.
         or wrong read, damage both ways, and where the answer landed against
         the sweet spot. The next window opens when the next tell is shown,
         not when it arrived, so the pause buys no time
+  - [x] The fight fits a phone screen with no scrolling: pools in the top
+        bar, tab bar hidden, answers pinned to the foot, matrix collapsed
   - [x] An after-the-fight summary: reads per move type, and what beats the
         ones the player kept missing
   - [x] Story and choices as one column; a status strip (place, time,

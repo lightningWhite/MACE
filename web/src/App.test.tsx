@@ -619,6 +619,20 @@ describe("combat", () => {
     );
   });
 
+  it("turns the top bar into the fight bar, with both pools, and puts the tab bar away", async () => {
+    const user = userEvent.setup();
+    await reach(user);
+    await screen.findByText(/The troll shifts its weight/);
+    const bar = document.querySelector(".topbar .fightbar");
+    expect(bar).not.toBeNull();
+    expect(bar!.querySelectorAll("[role=meter]").length).toBeGreaterThanOrEqual(3);
+    expect(bar!.textContent).toMatch(/You/);
+    expect(bar!.textContent).toMatch(/Gorm/);
+    expect(document.querySelector(".shell")!.classList.contains("shell-fighting")).toBe(true);
+    // The story's own lines stay out of the fight's column.
+    expect(document.querySelector(".current-tick")!.textContent).toBe("");
+  });
+
   it("draws the window, because this recording is on the clock", async () => {
     const user = userEvent.setup();
     await reach(user);
@@ -668,7 +682,7 @@ describe("combat", () => {
     // The next tell arrives without another `combat.begin`.
     await screen.findByText(/hauls the club up over its head/);
     expect(document.querySelector(".timing")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Hide what beats what/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "What beats what" })).toBeTruthy();
   });
 });
 
