@@ -241,7 +241,7 @@ describe("the game", () => {
     render(<App />);
     await play(user);
 
-    await user.click(screen.getByText("Settings", { selector: "summary" }));
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
     await user.click(screen.getByRole("button", { name: "Timed" }));
     await waitFor(() => expect(service.taken()).toBe(1));
 
@@ -273,6 +273,7 @@ describe("the game", () => {
     render(<App />);
     await play(user);
 
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
     await user.click(screen.getByRole("button", { name: /Choose a different game/ }));
 
     // Back at the picker — nothing was sent to close or discard the session.
@@ -449,6 +450,7 @@ describe("the panels", () => {
     render(<App />);
     await play(user);
 
+    await user.click(screen.getByRole("tab", { name: "Character" }));
     const vital = opening.view.sheet.stats.find((gauge) => gauge.role === "vital");
     expect(vital).toBeDefined();
     const meter = screen.getByRole("meter", { name: vital!.stat });
@@ -461,6 +463,7 @@ describe("the panels", () => {
     render(<App />);
     await play(user);
 
+    await user.click(screen.getByRole("tab", { name: "Pack" }));
     const pack = screen.getByRole("region", { name: "Pack" });
     for (const stack of opening.view.carried) {
       expect(within(pack).getByText(stack.name)).toBeTruthy();
@@ -473,6 +476,7 @@ describe("the panels", () => {
     render(<App />);
     await play(user);
 
+    await user.click(screen.getByRole("tab", { name: "Journal" }));
     const journal = screen.getByRole("region", { name: "Journal" });
     const quest = opening.view.journal[0];
     expect(quest).toBeDefined();
@@ -496,6 +500,65 @@ describe("the panels", () => {
         "The Old Bridge",
       ),
     );
+  });
+});
+
+// ── The layout: one story column, and the panels beside it ──────────────────
+
+describe("the layout", () => {
+  it("opens one panel at a time from its tab", async () => {
+    const user = userEvent.setup();
+    stub(fakeService());
+    render(<App />);
+    await play(user);
+
+    // The map is what the side shows first.
+    expect(screen.getByRole("tab", { name: "Map" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.queryByRole("region", { name: "Pack" })).toBeNull();
+
+    await user.click(screen.getByRole("tab", { name: "Pack" }));
+    expect(screen.getByRole("tab", { name: "Pack" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tab", { name: "Map" }).getAttribute("aria-selected")).toBe("false");
+    expect(screen.getByRole("tabpanel").id).toBe("panel-pack");
+  });
+
+  it("brings a phone's sheet up with a tab, and puts it away with Story", async () => {
+    const user = userEvent.setup();
+    stub(fakeService());
+    const { container } = render(<App />);
+    await play(user);
+    const shell = container.querySelector(".shell");
+
+    expect(shell?.classList.contains("sheet-open")).toBe(false);
+    await user.click(screen.getByRole("tab", { name: "Journal" }));
+    expect(shell?.classList.contains("sheet-open")).toBe(true);
+    await user.click(screen.getByRole("button", { name: /Back to the story/ }));
+    expect(shell?.classList.contains("sheet-open")).toBe(false);
+    await user.click(screen.getByRole("tab", { name: "Journal" }));
+    await user.click(screen.getByRole("button", { name: "Story" }));
+    expect(shell?.classList.contains("sheet-open")).toBe(false);
+  });
+
+  it("keeps the choices in the story column, right after what just happened", async () => {
+    const user = userEvent.setup();
+    stub(fakeService());
+    render(<App />);
+    await play(user);
+    const story = screen.getByRole("main");
+    expect(within(story).getByRole("button", { name: /Take the north road/ })).toBeTruthy();
+    const latest = story.querySelector(".current-tick");
+    const action = story.querySelector(".action");
+    expect(latest?.nextElementSibling).toBe(action);
+  });
+
+  it("states the player's pools in the top bar, on every tab", async () => {
+    const user = userEvent.setup();
+    stub(fakeService());
+    const { container } = render(<App />);
+    await play(user);
+    const vital = opening.view.sheet.stats.find((gauge) => gauge.role === "vital")!;
+    const pool = container.querySelector(".topbar-pool-vital");
+    expect(pool?.textContent).toContain(String(Math.round(vital.value)));
   });
 });
 
@@ -570,8 +633,11 @@ describe("combat", () => {
 
     await user.click(screen.getByRole("button", { name: /dodge/ }));
 
-    // Attribution, not arithmetic: "-8 hp" teaches nobody anything.
-    expect(await screen.findByText(/Clean counter — you read it/)).toBeTruthy();
+    // Attribution, not arithmetic: "-8 hp" teaches nobody anything. Said in
+    // the fight panel's result beat, where the player is already looking.
+    const beat = await screen.findByRole("status");
+    expect(within(beat).getByText("Clean counter")).toBeTruthy();
+    expect(within(beat).getByText(/You read it, perfectly timed/)).toBeTruthy();
   });
 
   it("holds the outcome in the fight panel before the next tell", async () => {
@@ -617,6 +683,7 @@ describe("a connection that holds", () => {
     render(<App />);
     await play(user);
 
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
     expect(await screen.findByText("connected")).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: /Take the north road/ }));
@@ -633,6 +700,7 @@ describe("a connection that holds", () => {
     render(<App />);
     await play(user);
 
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
     await screen.findByText("connected");
     // The greeting frame carries the opening prose the POST already rendered.
     expect(screen.getAllByText(/You are a peasant/)).toHaveLength(1);

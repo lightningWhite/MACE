@@ -58,6 +58,44 @@ import {
   type Line,
 } from "./transcript";
 
+/** The panels beside the story, in tab order. */
+type PanelId = "map" | "character" | "pack" | "journal" | "settings";
+
+const PANELS: Array<{ id: PanelId; label: string }> = [
+  { id: "map", label: "Map" },
+  { id: "character", label: "Character" },
+  { id: "pack", label: "Pack" },
+  { id: "journal", label: "Journal" },
+  { id: "settings", label: "Settings" },
+];
+
+/** Stroke icons for the phone's tab bar, drawn in the text's own color. */
+const ICONS: Record<PanelId | "story", string> = {
+  story: "M4 5h16M4 10h16M4 15h10M4 20h7",
+  map: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14",
+  character: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6",
+  pack: "M6 8h12l-1 13H7L6 8zM9 8V6a3 3 0 0 1 6 0v2",
+  journal: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM9 9h6M9 13h6",
+  settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4",
+};
+
+function TabIcon({ id }: { id: PanelId | "story" }) {
+  return (
+    <svg
+      className="tab-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={ICONS[id]} />
+    </svg>
+  );
+}
+
 /** A fight in progress, kept for the summary once it ends. */
 interface Tally {
   began: CombatBegan | null;
@@ -101,12 +139,19 @@ export function App({ playtest }: { playtest?: string } = {}) {
   const [busy, setBusy] = useState(false);
   const [fight, setFight] = useState<Fight | null>(null);
   const [fought, setFought] = useState<Fought | null>(null);
+  // Which panel the side shows (desktop) or the sheet holds (phone), and
+  // whether that sheet is up. On a desktop the side is always there, so
+  // `sheet` only matters on a phone — see `.sheet-open` in styles.css.
+  const [panel, setPanel] = useState<PanelId>("map");
+  const [sheet, setSheet] = useState(false);
   const [saved, setSaved] = useState<SaveRecord | null>(() => kept());
   const [service, setService] = useState<Service | null>(null);
   const [progress, setProgress] = useState<Progress>(null);
 
   const connection = useRef<Link | null>(null);
   const scroller = useRef<HTMLDivElement | null>(null);
+  const story = useRef<HTMLElement | null>(null);
+  const latest = useRef<HTMLDivElement | null>(null);
   const pane = useRef<HTMLDivElement | null>(null);
   const shell = useRef<HTMLDivElement | null>(null);
   const acted = useRef(false);
@@ -281,6 +326,16 @@ export function App({ playtest }: { playtest?: string } = {}) {
     if (box !== null) box.scrollTop = box.scrollHeight;
   }, [thread.history]);
 
+  // Bring what just happened to the top of the story column, with the
+  // choices it led to right under it. Without this a long column stays
+  // wherever it was scrolled, and the new lines arrive below the fold.
+  useEffect(() => {
+    const box = story.current;
+    const at = latest.current;
+    if (box === null || at === null) return;
+    box.scrollTop = Math.max(0, at.offsetTop - box.offsetTop - 12);
+  }, [thread.latest]);
+
   // The page itself, not just a pane inside it — narrow screens give `.shell`
   // no scroll box of its own (see `styles.css`'s `@media (max-width: 52rem)`),
   // so the window carries whatever scroll position `Opening`'s character
@@ -418,164 +473,225 @@ export function App({ playtest }: { playtest?: string } = {}) {
     );
   }
 
+  const effort = frame.view.sheet.stats.find((gauge) => gauge.role === "effort") ?? null;
+  const vital = frame.view.sheet.stats.find((gauge) => gauge.role === "vital") ?? null;
+  // Mid-fight the transcript's own exchange lines would only repeat what the
+  // fight panel's result beat already says, so they are left out of the
+  // story column (they are still in memory). The lines that set the fight
+  // up — the troll stepping out — stay.
+  const shown =
+    fight === null ? thread.latest : thread.latest.filter((entry) => !entry.tone.startsWith("exchange"));
+  const open = (id: PanelId) => {
+    setPanel(id);
+    setSheet(true);
+  };
+
   return (
     <div
-      className="shell"
+      className={sheet ? "shell sheet-open" : "shell"}
       ref={shell}
-      style={
-        {
-          "--col-split": `${split.colPercent}%`,
-          "--row-split": `${split.rowPercent}%`,
-        } as React.CSSProperties
-      }
+      style={{ "--col-split": `${split.colPercent}%` } as React.CSSProperties}
     >
-      <main className="narrative">
-        <section className={memoryOpen ? "memory memory-open" : "memory"}>
-          <button
-            type="button"
-            className="memory-toggle"
-            aria-expanded={memoryOpen}
-            onClick={() => setMemoryOpen((open) => !open)}
-          >
-            Memory
-          </button>
-          {memoryOpen && (
-            <div className="transcript" role="log" aria-live="polite" ref={scroller}>
-              {thread.history.map((entry) => (
-                <p key={entry.id} className={`line line-${entry.tone}`}>
-                  {entry.text}
-                </p>
-              ))}
-            </div>
+      {/* Where, when and how you are — always in view, on every screen. */}
+      <div className="topbar">
+        <StatusLine status={status} />
+        {/* A connection that isn't right is worth knowing about on any tab;
+            one that is right is in Settings, out of the way. */}
+        {(transport === "polling" || transport === "connecting") && (
+          <p className={`transport transport-${transport} topbar-transport`}>
+            {transport === "polling" ? "reconnecting — playing over HTTP" : "connecting…"}
+          </p>
+        )}
+        <div className="topbar-pools" aria-hidden="true">
+          {[vital, effort].map((gauge) =>
+            gauge === null ? null : (
+              <span key={gauge.stat} className={`topbar-pool topbar-pool-${gauge.role}`}>
+                <span className="topbar-pool-name">{gauge.stat}</span>
+                <span className="topbar-pool-bar">
+                  <span
+                    style={{
+                      inlineSize: `${
+                        gauge.maximum ? Math.max(0, Math.min(1, gauge.value / gauge.maximum)) * 100 : 0
+                      }%`,
+                    }}
+                  />
+                </span>
+                <span className="topbar-pool-count">
+                  {Math.round(gauge.value)}
+                  {gauge.maximum !== null && <span className="dim">/{Math.round(gauge.maximum)}</span>}
+                </span>
+              </span>
+            ),
           )}
-        </section>
+        </div>
+      </div>
+
+      {/* The story and what you may do about it, as one column: the choices
+          sit right under the lines that led to them. */}
+      <main className={fight !== null ? "story story-fighting" : "story"} ref={story}>
+        {fight === null && (
+          <section className={memoryOpen ? "memory memory-open" : "memory"}>
+            <button
+              type="button"
+              className="memory-toggle"
+              aria-expanded={memoryOpen}
+              onClick={() => setMemoryOpen((open) => !open)}
+            >
+              Memory
+            </button>
+            {memoryOpen && (
+              <div className="transcript" role="log" aria-live="polite" ref={scroller}>
+                {thread.history.map((entry) => (
+                  <p key={entry.id} className={`line line-${entry.tone}`}>
+                    {entry.text}
+                  </p>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
         {/* What just happened, always in view whether memory is open or
             closed — the collapsed state has to still be a game, not just a
             toggle. */}
-        <div className="current-tick transcript" role="log" aria-live="polite">
-          {thread.latest.map((entry) => (
+        <div className="current-tick transcript" role="log" aria-live="polite" ref={latest}>
+          {shown.map((entry) => (
             <p key={entry.id} className={`line line-${entry.tone}`}>
               {entry.text}
             </p>
           ))}
         </div>
+
+        <div className="action" ref={pane} aria-busy={busy}>
+          {refusal !== null && <p className="trouble">{refusal}</p>}
+
+          {frame.playing && fight !== null ? (
+            <Combat fight={fight} onAnswer={answer} busy={busy} staminaOf={effort?.maximum ?? null} />
+          ) : frame.playing && fought !== null ? (
+            <Aftermath fought={fought} onContinue={() => setFought(null)} />
+          ) : frame.playing ? (
+            <Choices options={menu} onChoose={choose} busy={busy} />
+          ) : (
+            <div className="ending-panel">
+              <p className="line line-ending">
+                {frame.view.outcome === "won" ? "You won." : "You lost."}
+              </p>
+              {frame.view.endedBecause !== null && (
+                <p className="dim">{frame.view.endedBecause}</p>
+              )}
+              <button type="button" className="primary" onClick={() => window.location.reload()}>
+                Again
+              </button>
+            </div>
+          )}
+        </div>
       </main>
 
-      <aside className="map-quadrant">
-        <MapView
-          atlas={frame.view.atlas}
-          carried={frame.view.carried}
-          onTravel={choose}
-          busy={busy}
-        />
-        {frame.view.submap != null && (
-          <MapView
-            atlas={frame.view.submap}
-            carried={frame.view.carried}
-            onTravel={choose}
-            busy={busy}
-            heading="Close by"
-          />
-        )}
-      </aside>
-
-      {/* Not a landmark element (article/aside/main/nav/section): the footer
-          nested at its foot must stay reachable as `contentinfo`, which the
-          HTML spec strips the moment a footer sits inside one of those. */}
-      <div className="action" ref={pane} aria-busy={busy}>
-        {refusal !== null && <p className="trouble">{refusal}</p>}
-
-        {frame.playing && fight !== null ? (
-          <Combat
-            fight={fight}
-            onAnswer={answer}
-            busy={busy}
-            staminaOf={
-              frame.view.sheet.stats.find((gauge) => gauge.role === "effort")
-                ?.maximum ?? null
-            }
-          />
-        ) : frame.playing && fought !== null ? (
-          <Aftermath fought={fought} onContinue={() => setFought(null)} />
-        ) : frame.playing ? (
-          <Choices options={menu} onChoose={choose} busy={busy} />
-        ) : (
-          <div className="ending-panel">
-            <p className="line line-ending">
-              {frame.view.outcome === "won" ? "You won." : "You lost."}
-            </p>
-            {frame.view.endedBecause !== null && (
-              <p className="dim">{frame.view.endedBecause}</p>
-            )}
-            <button type="button" className="primary" onClick={() => window.location.reload()}>
-              Again
+      {/* One set of tabs for both screens: across the top of the side panel
+          on a desktop, a bottom bar on a phone — where "Story" also appears,
+          to put the sheet away. One set, so nothing is drawn twice. */}
+      <nav className="tabs" aria-label="Panels">
+        <button
+          type="button"
+          className="tab tab-story"
+          aria-pressed={!sheet}
+          onClick={() => setSheet(false)}
+        >
+          <TabIcon id="story" />
+          <span>Story</span>
+        </button>
+        <div role="tablist" aria-label="Panels" className="tab-list">
+          {PANELS.map((one) => (
+            <button
+              key={one.id}
+              type="button"
+              role="tab"
+              id={`tab-${one.id}`}
+              className="tab"
+              aria-selected={panel === one.id}
+              aria-controls={`panel-${one.id}`}
+              onClick={() => open(one.id)}
+            >
+              <TabIcon id={one.id} />
+              <span>{one.label}</span>
             </button>
+          ))}
+        </div>
+      </nav>
+
+      <aside
+        className="sidebar"
+        role="tabpanel"
+        id={`panel-${panel}`}
+        aria-labelledby={`tab-${panel}`}
+      >
+        <button type="button" className="sidebar-close" onClick={() => setSheet(false)}>
+          ‹ Back to the story
+        </button>
+        {panel === "map" && (
+          <div className="sidebar-map">
+            <MapView
+              atlas={frame.view.atlas}
+              carried={frame.view.carried}
+              onTravel={(option) => {
+                setSheet(false);
+                choose(option);
+              }}
+              busy={busy}
+            />
+            {frame.view.submap != null && (
+              <MapView
+                atlas={frame.view.submap}
+                carried={frame.view.carried}
+                onTravel={(option) => {
+                  setSheet(false);
+                  choose(option);
+                }}
+                busy={busy}
+                heading="Close by"
+              />
+            )}
           </div>
         )}
-
-        <StatusLine status={status} />
-      </div>
-
-      <aside className="info">
-        {playtest === undefined && (
-          <button type="button" className="link-button leave-game" onClick={leave}>
-            ‹ Choose a different game
-          </button>
+        {panel === "character" && <Character sheet={frame.view.sheet} />}
+        {panel === "pack" && <Pack carried={frame.view.carried} />}
+        {panel === "journal" && <Journal journal={frame.view.journal} />}
+        {panel === "settings" && (
+          <div className="sidebar-settings">
+            <Settings
+              speed={frame.view.timePressure}
+              combatMode={frame.view.combatMode}
+              locked={fight !== null || busy}
+              onChangeSpeed={changeSpeed}
+              onChangeCombatMode={changeCombatMode}
+            />
+            {playtest === undefined && (
+              <button type="button" className="link-button leave-game" onClick={leave}>
+                ‹ Choose a different game
+              </button>
+            )}
+            <p className={`transport transport-${transport}`}>
+              {transport === "local"
+                ? "running in this tab"
+                : transport === "socket"
+                  ? "connected"
+                  : transport === "polling"
+                    ? "reconnecting — playing over HTTP"
+                    : "connecting…"}
+            </p>
+          </div>
         )}
-        <details className="accordion" open>
-          <summary>Stats</summary>
-          <Character sheet={frame.view.sheet} />
-        </details>
-        <details className="accordion" open>
-          <summary>Pack</summary>
-          <Pack carried={frame.view.carried} />
-        </details>
-        <details className="accordion" open>
-          <summary>Journal</summary>
-          <Journal journal={frame.view.journal} />
-        </details>
-        <details className="accordion">
-          <summary>Settings</summary>
-          <Settings
-            speed={frame.view.timePressure}
-            combatMode={frame.view.combatMode}
-            locked={fight !== null || busy}
-            onChangeSpeed={changeSpeed}
-            onChangeCombatMode={changeCombatMode}
-          />
-        </details>
-        <p className={`transport transport-${transport}`}>
-          {transport === "local"
-            ? "running in this tab"
-            : transport === "socket"
-              ? "connected"
-              : transport === "polling"
-                ? "reconnecting — playing over HTTP"
-                : "connecting…"}
-        </p>
       </aside>
 
-      {/* The four quadrants share one column split and one row split, so one
-          divider each reshapes all four rather than needing eight handles for
-          four independently resizable panes. Hidden on the narrow layout,
-          where the quadrants stack into one column and there is nothing left
-          to divide. */}
+      {/* The story column against the side panel — one divider, hidden on
+          a phone, where the side is a sheet and there is nothing to divide. */}
       <div
         className="col-resizer"
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize the story and action panels against the map and stats"
+        aria-label="Resize the story against the side panel"
         tabIndex={0}
         {...split.columnHandle}
-      />
-      <div
-        className="row-resizer"
-        role="separator"
-        aria-orientation="horizontal"
-        aria-label="Resize the top panels against the bottom panels"
-        tabIndex={0}
-        {...split.rowHandle}
       />
     </div>
   );

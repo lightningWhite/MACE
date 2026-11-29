@@ -6,33 +6,63 @@ also has access to.
 
 ## The player interface
 
-The target layout for the web client. Four regions, all driven by events:
+The web client's layout, on a desktop. Everything in it is driven by events:
 
 ```
-┌──────────────────────────────────────────┬───────────────────────────────┐
-│                                          │  ▣ MAP                        │
-│  The troll unfolds itself from beneath   │        ○ Dark Mtn             │
-│  the bridge, and the bridge seems glad   │        │                      │
-│  to be rid of the weight.                │   ●────┼──── ○ Hagan's Castle │
-│                                          │  Fenmoor│                     │
-│  "Toll," it says. "Ten gold, or swim."   │        ◌ Troll Bridge         │
-│                                          │  ● here ◍ visited ○ known     │
-│  ▸ Pay the toll (10 gold)                ├───────────────────────────────┤
-│  ▸ Try to talk it down                   │  ▣ LETHOLIN                   │
-│  ▸ Draw your sword                       │  ♥ 38/50   ⚡ 26/40           │
-│  ▸ Back away slowly                      │  STR 32  SPD 41  WIS 12       │
-│                                          ├───────────────────────────────┤
-│                                          │  ▣ PACK   ▣ JOURNAL           │
-│                                          │  gold ×15    ▸ The King's     │
-│                                          │  dagger        Summons        │
-│                                          │  bread ×2      day 3 of 7     │
-├──────────────────────────────────────────┴───────────────────────────────┤
-│  Day 3 · dusk · Troll Bridge · light rain, easing · 4 days remain        │
-└──────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────┐
+│ Day 3 · dusk · Troll Bridge · light rain · 46°F     hitpoints ▬▬▬ 38/50  │
+├────────────────────────────────────────────┬─────────────────────────────┤
+│                                            │ Map  Character Pack Journal │
+│  ▸ MEMORY                                  ├─────────────────────────────┤
+│                                            │        ○ Dark Mtn           │
+│  The troll unfolds itself from beneath     │        │                    │
+│  the bridge, and the bridge seems glad     │   ●────┼──── ○ Hagan's      │
+│  to be rid of the weight.                  │  Fenmoor│       Castle      │
+│                                            │        ◌ Troll Bridge       │
+│  "Toll," it says. "Ten gold, or swim."     │                             │
+│                                            │  ● here ◍ visited ○ known   │
+│  ▸ Pay the toll (10 gold)                  │                             │
+│  ▸ Try to talk it down                     │                             │
+│  ▸ Draw your sword                         │                             │
+└────────────────────────────────────────────┴─────────────────────────────┘
 ```
 
-The status bar is the simulation made visible, and it should never be absent.
-It's what tells the player the world is running whether they act or not.
+And on a phone, where the panels become sheets over the story:
+
+```
+┌────────────────────────────┐
+│ Day 3 · dusk · Troll Bridge│
+│ hitpoints ▬▬▬  stamina ▬▬▬ │
+├────────────────────────────┤
+│ "Toll," it says. "Ten      │
+│ gold, or swim."            │
+│                            │
+│ ▸ Pay the toll (10 gold)   │
+│ ▸ Try to talk it down      │
+│ ▸ Draw your sword          │
+├────────────────────────────┤
+│ Story Map Me Pack Journal ⚙│
+└────────────────────────────┘
+```
+
+Three rules shape it, all learned from an earlier layout that gave the story,
+the choices, the map and the character sheet a fixed quadrant each — and was
+cramped everywhere as a result, worst of all on a phone, where the quadrants
+stacked into one long page to scroll up and down:
+
+- **The story and the choices are one column.** The choices sit directly
+  under the lines that led to them, the way a reader expects; reading in one
+  place and acting in another is what made the old layout feel clunky.
+- **The status bar is across the top, always.** The simulation made visible,
+  and it should never be absent: place, time, weather, temperature, and the
+  player's vital and effort pools as numbers. It's what tells the player the
+  world is running whether they act or not.
+- **Everything else is one tap away, never all at once.** The map, the
+  character, the pack, the journal and settings share one tabbed panel
+  beside the story on a desktop (its width is the one divider a player can
+  drag), and a bottom tab bar on a phone that slides each up as a sheet over
+  the story, with "Story" to put it away. One set of tabs serves both, drawn
+  differently, so nothing is rendered twice.
 
 ### The map
 
@@ -79,16 +109,38 @@ learned about them. Both want the projection to carry more than it does.
 
 ### Combat view
 
-Takes over the narrative pane during a fight. From
-[Combat](07-combat.md), what needs rendering:
+Takes over the story column during a fight, laid out top to bottom in the
+order a player needs it. From [Combat](07-combat.md), what needs rendering:
 
+- **Both sides first**: each combatant's vital pool as a number against its
+  cap as well as a bar, stamina under the player's own. A player deciding
+  whether one more misread will drop them needs the number, not a guess.
 - The **tell**, prominently, in words — this is a text game and the tell is prose.
-- A **timing bar** that drains over `windowMs`, with the sweet zone marked.
-- Defense choices as keys/buttons, with the counter matrix visible until the
-  player turns the training wheels off.
+- A **timing bar** that drains over `windowMs`, with the sweet zone marked
+  and its two marks *named* above it: `now`, moving, and `perfect`, fixed. A
+  white line and a gold line are a guess until something says which is which.
+- Defense choices as keys/buttons, each saying what it beats — the counter
+  matrix read backwards, so it only names this foe's moves — until the player
+  turns the training wheels off. Fleeing, eating and recovering sit in a
+  smaller row beneath, out of the thumb's main reach.
 - Stamina and momentum, always visible, since they're the resources being managed.
 - Per-exchange feedback that names *why*: "Clean parry — you read the thrust."
   Attribution is what turns outcomes into learning.
+
+That feedback is shown **in the fight panel itself**, as a beat between one
+tell and the next: the read in a word, why in a sentence, damage both ways,
+and on the clock where the answer landed against `perfect` (which only the
+client knows — the engine reports precision, not early or late). It used to
+go only to the transcript, elsewhere on screen, at the moment the next tell
+took the panel; a player lived through an exchange and learned nothing. The
+beat buys no time: no window is open during it, and the next one opens when
+the next tell is shown. After a misread it names the move and what beats it —
+but only when the tell named it, since a vague tell explained afterwards would
+make the browser the easier game.
+
+When the fight ends, the panel holds a **summary** until the player moves on:
+tells read against tells faced, average timing, damage, spoils, and the foe's
+moves tallied worst first, with what beats the ones the player kept missing.
 
 In `tactical` mode the timing bar is absent and everything else is identical.
 

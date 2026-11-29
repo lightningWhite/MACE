@@ -187,17 +187,17 @@ writing YAML.
       they inherited
 - [ ] Export a pack; import someone else's and remix it
 - [ ] One-click playtest from any point in the editor
-- [ ] Playability pass on the web client, phone and desktop alike
-  - [ ] The fight reads top to bottom in the order a player needs it: both
+- [x] Playability pass on the web client, phone and desktop alike
+  - [x] The fight reads top to bottom in the order a player needs it: both
         vital pools with numbers, the tell, the clock (labelled *now* and
         *perfect*), then the answers, each saying what it beats
-  - [ ] A result beat after every exchange, in the fight panel itself: right
+  - [x] A result beat after every exchange, in the fight panel itself: right
         or wrong read, damage both ways, and where the answer landed against
         the sweet spot. The next window opens when the next tell is shown,
         not when it arrived, so the pause buys no time
-  - [ ] An after-the-fight summary: reads per move type, and what beats the
+  - [x] An after-the-fight summary: reads per move type, and what beats the
         ones the player kept missing
-  - [ ] Story and choices as one column; a status strip (place, time,
+  - [x] Story and choices as one column; a status strip (place, time,
         temperature, weather, vitals); map, character, pack and journal
         behind tabs — a sidebar on desktop, a bottom bar and sheets on a phone
 - [ ] Map features: rivers, coasts, forests and the like as lines and areas an

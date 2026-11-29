@@ -105,108 +105,300 @@ h2 {
    the same thing even though both exist in this file. */
 .shell {
   display: grid;
-  grid-template-columns: minmax(15rem, var(--col-split, 72%)) minmax(14rem, 1fr);
-  grid-template-rows: minmax(0, var(--row-split, 55%)) minmax(0, 1fr);
+  grid-template-columns: minmax(18rem, var(--col-split, 70%)) minmax(16rem, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   grid-template-areas:
-    "narrative map"
-    "action    info";
+    "top   top"
+    "story tabs"
+    "story side";
   block-size: 100dvh;
   position: relative;
-  /* The hard backstop for the whole layout: every quadrant scrolls its own
-     overflow internally (see each quadrant's own `overflow-y: auto` below),
-     so nothing here should ever need the page itself to scroll. If a
-     quadrant's content still outgrew its box, this clips it there rather
-     than letting the whole shell — and the ones after it — get pushed below
-     the fold. */
+  /* Every region scrolls its own overflow, so the page itself never needs
+     to; this clips anything that still outgrew its box rather than letting
+     it push the rest below the fold. */
   overflow: hidden;
 }
 
+/* A phone: one column, the tab bar at the foot, and the side panel as a
+   sheet that comes up over the story when a tab is chosen. */
 @media (max-width: 52rem) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
-    /* Four stacked rows now, not two — the split's own row percentage no
-       longer applies (there is nothing left to divide), so every row sizes
-       to its own content instead of inheriting the two-row split's tracks. */
-    grid-template-rows: auto auto auto auto;
-    /* `info` (the character's own stats, including hitpoints) sits right
-       after `action` (the choices, or the fight) rather than after `map` —
-       on a small screen a player's hitpoints should be a short scroll from
-       the choices that spend them, not below the map they aren't looking at
-       mid-fight. */
+    grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      "narrative"
-      "action"
-      "info"
-      "map";
-    block-size: auto;
-    overflow: visible;
+      "top"
+      "story"
+      "tabs";
   }
 
-  .col-resizer,
-  .row-resizer {
+  .col-resizer {
     display: none;
-  }
-
-  /* Each quadrant scrolled its own overflow on the desktop 2x2 grid, where
-     every row and column has a definite size. Stacked into one column the
-     page itself scrolls (`.shell` above is `overflow: visible`), so a
-     quadrant must never clip its own content against a leftover auto-height
-     scrollbox — that would show as content quietly missing rather than
-     merely below the fold. */
-  .action,
-  .map-quadrant,
-  .info {
-    overflow-y: visible;
   }
 }
 
-/* One shared divider per axis — see the note beside where these are
-   rendered, in `App.tsx`. */
-.col-resizer,
-.row-resizer {
+/* The one divider: story against side. See where it's rendered in App.tsx. */
+.col-resizer {
   position: absolute;
   z-index: 5;
-  /* Fully transparent until touched: a resize handle that always shows as a
-     visible line would read as a border that happens to also drag, which is
-     a worse first impression than a plain grid until a reader's pointer
-     finds it. */
+  inset-block: 0;
+  inset-inline-start: var(--col-split, 70%);
+  inline-size: 9px;
+  transform: translateX(-50%);
+  cursor: col-resize;
+  /* Fully transparent until touched: a handle that always shows as a line
+     would read as a border that happens to also drag. */
   background: transparent;
 }
 
 .col-resizer:hover,
 .col-resizer:active,
-.col-resizer:focus-visible,
-.row-resizer:hover,
-.row-resizer:active,
-.row-resizer:focus-visible {
+.col-resizer:focus-visible {
   background: color-mix(in srgb, var(--warm) 40%, transparent);
 }
 
-.col-resizer {
-  inset-block: 0;
-  inset-inline-start: var(--col-split, 72%);
-  inline-size: 9px;
-  transform: translateX(-50%);
-  cursor: col-resize;
+/* ── The top bar: where, when, and how you are ───────────────────────────── */
+
+.topbar {
+  grid-area: top;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1.5rem;
+  padding: 0.5rem clamp(1rem, 3vw, 1.5rem);
+  background: var(--ground-raised);
+  border-block-end: 1px solid var(--edge);
 }
 
-.row-resizer {
-  inset-inline: 0;
-  inset-block-start: var(--row-split, 55%);
-  block-size: 9px;
-  transform: translateY(-50%);
-  cursor: row-resize;
+.topbar-pools {
+  display: flex;
+  gap: 1.25rem;
+  flex: 0 1 24rem;
+  min-inline-size: min(100%, 16rem);
+}
+
+.topbar-pool {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.topbar-pool-name {
+  color: var(--ink-dim);
+  text-transform: capitalize;
+}
+
+.topbar-pool-bar {
+  flex: 1;
+  min-inline-size: 2.5rem;
+  block-size: 0.4rem;
+  border-radius: 0.2rem;
+  background: var(--edge);
+  overflow: hidden;
+}
+
+.topbar-pool-bar span {
+  display: block;
+  block-size: 100%;
+  background: var(--warm);
+  transition: inline-size 250ms ease-out;
+}
+
+.topbar-pool-vital .topbar-pool-bar span {
+  background: var(--life);
+}
+
+.topbar-pool-effort .topbar-pool-bar span {
+  background: var(--cold);
+}
+
+.topbar-pool-count .dim {
+  font-size: 0.7rem;
+}
+
+/* ── The tabs: atop the side panel, or the phone's bottom bar ────────────── */
+
+.tabs {
+  grid-area: tabs;
+  display: flex;
+  border-inline-start: 1px solid var(--edge);
+  border-block-end: 1px solid var(--edge);
+  background: var(--ground);
+}
+
+.tab-list {
+  flex: 1;
+  display: flex;
+}
+
+.tab {
+  flex: 1;
+  min-block-size: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  background: none;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  border-radius: 0;
+  padding: 0 0.25rem;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--warm);
+  font-weight: 600;
+  border-block-end-color: var(--warm);
+}
+
+.tab-icon {
+  inline-size: 1.3rem;
+  block-size: 1.3rem;
+  display: none;
+}
+
+/* "Story" only means something where the side is a sheet over it. */
+.tab-story {
+  display: none;
+}
+
+@media (max-width: 52rem) {
+  /* Six equal slots — Story and the five panels — however the buttons are
+     grouped in the markup. */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .tab-list {
+    display: contents;
+  }
+
+  .tabs {
+    border-inline-start: 0;
+    border-block-end: 0;
+    border-block-start: 1px solid var(--edge);
+    background: var(--ground-raised);
+    padding-block-end: env(safe-area-inset-bottom);
+  }
+
+  .tab,
+  .tab-story {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-block-size: 3.25rem;
+    font-size: 0.7rem;
+    border-block-end: 0;
+  }
+
+  .tab-icon {
+    display: block;
+  }
+
+  /* On a phone the selected panel only counts while its sheet is up;
+     otherwise the story is what's showing. */
+  .shell:not(.sheet-open) .tab[aria-selected="true"] {
+    color: var(--ink-dim);
+    font-weight: 400;
+  }
+
+  .shell:not(.sheet-open) .tab-story,
+  .sheet-open .tab[aria-selected="true"] {
+    color: var(--warm);
+    font-weight: 600;
+  }
+}
+
+/* ── The side panel ──────────────────────────────────────────────────────── */
+
+.sidebar {
+  grid-area: side;
+  min-block-size: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  background: var(--ground);
+  border-inline-start: 1px solid var(--edge);
+}
+
+.sidebar-close {
+  display: none;
+}
+
+/* After `.sidebar` above, so these win: on a phone the side is a sheet. */
+@media (max-width: 52rem) {
+  .sidebar {
+    display: none;
+  }
+
+  /* Same grid cell as the story, drawn over it. */
+  .sheet-open .sidebar {
+    display: flex;
+    grid-area: story;
+    z-index: 2;
+    border: 0;
+    border-block-start: 1px solid var(--edge);
+    border-radius: 1rem 1rem 0 0;
+    box-shadow: 0 -0.5rem 1.5rem rgb(0 0 0 / 0.25);
+  }
+}
+
+@media (max-width: 52rem) {
+  .sidebar-close {
+    display: block;
+    align-self: flex-start;
+    background: none;
+    border: 0;
+    padding: 0.25rem 0;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--ink-dim);
+    cursor: pointer;
+  }
+}
+
+.sidebar-map,
+.sidebar-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.sidebar-map .map {
+  max-block-size: none;
 }
 
 /* ── Narrative ───────────────────────────────────────────────────────────── */
 
-.narrative {
-  grid-area: narrative;
+.story {
+  grid-area: story;
+  min-block-size: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  min-block-size: 0;
-  padding: 1.5rem clamp(1rem, 4vw, 3rem);
-  gap: 0.75rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem clamp(1rem, 4vw, 3rem) 2rem;
+}
+
+/* One readable measure for everything in the column, centred. */
+.story > * {
+  inline-size: 100%;
+  max-inline-size: 42rem;
 }
 
 /* Memory is a collapsible log of everything before this tick, not a second
@@ -219,16 +411,16 @@ h2 {
 .memory {
   display: flex;
   flex-direction: column;
-  min-block-size: 0;
   flex: 0 0 auto;
 }
 
-.memory-open {
-  flex: 1 1 0;
+/* Open memory is its own scroll box, capped, so the latest lines and the
+   choices under them stay a short scroll away however long the game gets. */
+.memory-open .transcript {
+  max-block-size: 40vh;
 }
 
-.memory-toggle,
-.accordion summary {
+.memory-toggle {
   cursor: pointer;
   font-family: var(--font-ui);
   font-size: 0.8rem;
@@ -251,37 +443,31 @@ h2 {
   flex: 0 0 auto;
 }
 
-.accordion summary::-webkit-details-marker {
-  display: none;
-}
-
-.memory-toggle::before,
-.accordion summary::before {
+.memory-toggle::before {
   content: "▸ ";
 }
 
-.memory-open > .memory-toggle::before,
-.accordion[open] > summary::before {
+.memory-open > .memory-toggle::before {
   content: "▾ ";
 }
 
-/* Whatever tick just happened, always visible below memory whether it is
-   open or closed — styled as `.transcript` (below) is, since it is the same
-   kind of content relocated rather than a second kind of thing. Capped
-   rather than left to grow so an open memory still gets most of the
-   quadrant; a closed one leaves this the rest of it. */
-.memory-open + .current-tick {
-  flex: 0 1 45%;
-}
-
 .transcript {
-  flex: 1;
   scroll-behavior: smooth;
-  min-block-size: 0;
   overflow-y: auto;
   font-family: var(--font);
-  font-size: 1.05rem;
-  max-inline-size: 42rem;
+  font-size: 1.1rem;
+  line-height: 1.55;
+}
+
+/* Whatever tick just happened, always visible below memory whether it is
+   open or closed. It flows with the column rather than scrolling inside
+   it, so the choices sit straight after it. */
+.current-tick {
+  overflow: visible;
+}
+
+.current-tick .line:last-child {
+  margin-block-end: 0;
 }
 
 .line {
@@ -337,21 +523,25 @@ h2 {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  max-inline-size: 42rem;
+  gap: 0.5rem;
 }
 
 .choice {
   inline-size: 100%;
   text-align: start;
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.6rem 0.8rem;
+  /* The marker in its own narrow column, the prompt and any hint stacked
+     beside it — so the marker sits on the prompt's line, not above it. */
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  column-gap: 0.5rem;
+  row-gap: 0.15rem;
+  min-block-size: 3rem;
+  padding: 0.6rem 0.9rem;
   background: var(--ground-raised);
   color: inherit;
   border: 1px solid var(--edge);
-  border-radius: 0.35rem;
+  border-radius: 0.6rem;
   font: inherit;
   cursor: pointer;
 }
@@ -375,6 +565,11 @@ h2 {
 .choice:disabled::before {
   content: "· ";
   color: var(--ink-dim);
+}
+
+.choice-prompt,
+.choice-hint {
+  grid-column: 2;
 }
 
 .choice-hint {
@@ -1195,65 +1390,24 @@ h2 {
   color: var(--warm);
 }
 
-/* ── The map quadrant ────────────────────────────────────────────────────── */
-
-.map-quadrant {
-  grid-area: map;
-  border-inline-start: 1px solid var(--edge);
-  padding: 1.25rem;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-@media (max-width: 52rem) {
-  .map-quadrant {
-    border-inline-start: none;
-    border-block-start: 1px solid var(--edge);
-    /* Extra room above and below each map: the svg itself eats every touch
-       drag over it (`touch-action: none` on `.map`, so a finger placed on
-       it always pans rather than scrolling the page), so this padding is
-       the only place left to grab to keep scrolling past it. The border
-       below marks the same boundary visually. */
-    padding-block: 1.75rem;
-  }
-
-  .map {
-    border: 1px solid var(--edge);
-    border-radius: 0.5rem;
-  }
-}
-
-/* ── What you may do, and where and when you're doing it ────────────────── */
+/* ── What you may do ─────────────────────────────────────────────────────── */
 
 .action {
-  grid-area: action;
-  border-block-start: 1px solid var(--edge);
   display: flex;
   flex-direction: column;
-  min-block-size: 0;
-  overflow-y: auto;
-  padding: 1.5rem clamp(1rem, 4vw, 3rem) 0;
   gap: 1rem;
 }
 
-/* ── Inventory, stats, and other standing information ────────────────────── */
-
-.info {
-  grid-area: info;
-  border-inline-start: 1px solid var(--edge);
-  border-block-start: 1px solid var(--edge);
-  padding: 1.25rem;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+.story-fighting {
+  justify-content: flex-start;
 }
 
+/* On a phone the map's svg eats every touch drag over it (`touch-action:
+   none` on `.map`), so it gets a frame to say where it ends. */
 @media (max-width: 52rem) {
-  .info {
-    border-inline-start: none;
+  .map {
+    border: 1px solid var(--edge);
+    border-radius: 0.5rem;
   }
 }
 
@@ -1365,6 +1519,10 @@ h2 {
 
 .transport-polling {
   color: var(--warm);
+}
+
+.topbar-transport {
+  margin: 0;
 }
 
 /* ── The map ─────────────────────────────────────────────────────────────── */
@@ -1513,12 +1671,9 @@ h2 {
 /* ── The standing line ───────────────────────────────────────────────────── */
 
 .status {
-  margin-block-start: auto;
-  border-block-start: 1px solid var(--edge);
-  padding: 0.5rem 0;
   font-size: 0.85rem;
   color: var(--ink-dim);
-  min-block-size: 2.1rem;
+  line-height: 1.5rem;
 }
 
 /* ── Opening ─────────────────────────────────────────────────────────────── */
