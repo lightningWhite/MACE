@@ -188,9 +188,11 @@ writing YAML.
 - [ ] The wizard in the tab, no server
       ([ADR-0013](decisions/0013-the-wizard-runs-in-the-tab.md)). In order,
       each step useful alone:
-  - [ ] The `/api/author` route bodies move into one plain dispatcher over
+  - [x] The `/api/author` route bodies move into one plain dispatcher over
         a `Desk`; `mace.api.author` becomes a thin adapter over it. Pure
-        refactor, existing tests unchanged
+        refactor, existing tests unchanged. It is `mace.wizard.routes`:
+        one function per route, `dispatch(desk, method, path, body)`, and
+        `RouteError` (status + detail) for the adapter to map
   - [ ] `mace.browser` exposes the dispatcher, `mace bundle` ships
         `mace.wizard`, and `web/src/author/api.ts` gets the local/remote
         transport the game client has. Projects held in memory: demo-able

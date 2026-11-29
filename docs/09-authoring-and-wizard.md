@@ -590,7 +590,9 @@ each other.
 
 **The same studio runs in the tab** *(designed, not yet built —
 [ADR-0013](decisions/0013-the-wizard-runs-in-the-tab.md))*. The route bodies
-are one plain dispatcher over a `Desk`. `mace.api.author` serves it over HTTP,
+are one plain dispatcher over a `Desk` — `mace.wizard.routes`, built, with
+`RouteError` carrying the status each refusal has always had and no import a
+browser cannot satisfy. `mace.api.author` serves it over HTTP,
 and `mace.browser` serves it to the author client from the same Pyodide
 worker that runs the game. Projects live in the tab's filesystem, persisted
 to IndexedDB, with libraries read-only from the bundle. The author client
