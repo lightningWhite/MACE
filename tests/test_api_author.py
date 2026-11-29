@@ -534,6 +534,9 @@ def test_the_games_list_is_reachable_with_nothing_open(
     assert listed == {
         "games": [{"id": "tiny", "name": "tiny", "path": str(root)}],
         "open": None,
+        # Its one game is also everything under its search path: no shipped
+        # game left over to offer.
+        "examples": [],
     }
 
 
