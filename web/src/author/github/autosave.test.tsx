@@ -363,3 +363,30 @@ describe("the words", () => {
     expect(statusText({ kind: "failed" }, 0)).toMatch(/try again with your next save/);
   });
 });
+
+describe("the panel's loose ends", () => {
+  it("drops an old manual-save note once auto-save has pushed something newer", async () => {
+    disk["locations.yml"] = "locations: [a]\n";
+    const view = draw({ saves: 0 });
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: "Save to GitHub" }));
+    await flush();
+    expect(screen.getByText(/Saved to your backup on GitHub/)).toBeTruthy();
+    disk["locations.yml"] = "locations: [a, b]\n";
+    view.again({ saves: 1 });
+    await flush(QUIET_MS + 100);
+    expect(screen.queryByText(/Saved to your backup on GitHub/)).toBeNull();
+  });
+
+  it("offers the automatic-save setting only with a game open, not in the picker", async () => {
+    const props = { onFrame: vi.fn(), onOpened: vi.fn(), go: vi.fn(), open: vi.fn() };
+    render(<GitHubPanel pack={null} config={CONFIG} author={author} fetcher={fake.fetch} {...props} />);
+    await flush();
+    expect(screen.getByRole("button", { name: "Open from GitHub" })).toBeTruthy();
+    expect(screen.queryByLabelText(/Save to GitHub automatically/)).toBeNull();
+    cleanup();
+    draw({ saves: 0 });
+    await flush();
+    expect(screen.getByLabelText(/Save to GitHub automatically/)).toBeTruthy();
+  });
+});

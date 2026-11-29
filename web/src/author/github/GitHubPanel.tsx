@@ -228,6 +228,9 @@ function Connected({
       const { files } = await author.projectFiles(false);
       const done = await save(client(token), repoNow, pack, files, readSynced(repoNow, pack));
       writeSynced(repoNow, pack, done.synced);
+      // The last manual save's "Saved to your backup (2 files)" is out of
+      // date once auto-save has pushed something newer.
+      setNote((current) => (current?.kind === "ok" ? null : current));
     },
     check: async () => {
       if (token === null || repoNow === null || pack === null) return false;
@@ -457,10 +460,12 @@ function Connected({
               Publish
             </button>
           </div>
-          <label className="github-autosave-setting">
-            <input type="checkbox" checked={autoOn} onChange={(event) => chooseAuto(event.target.checked)} />{" "}
-            Save to GitHub automatically
-          </label>
+          {pack !== null ? (
+            <label className="github-autosave-setting">
+              <input type="checkbox" checked={autoOn} onChange={(event) => chooseAuto(event.target.checked)} />{" "}
+              Save to GitHub automatically
+            </label>
+          ) : null}
           {autoOn && pack !== null ? (
             onGitHub ? (
               <p className="github-autosave dim" role="status">

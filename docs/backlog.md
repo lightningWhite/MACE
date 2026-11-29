@@ -78,8 +78,8 @@ Wizard:
       chart.
 
 GitHub panel cosmetics:
-- [ ] An old manual-save note lingers after auto-save takes over.
-- [ ] The "Save to GitHub automatically" checkbox also shows in the game
+- [x] An old manual-save note lingers after auto-save takes over.
+- [x] The "Save to GitHub automatically" checkbox also shows in the game
       picker.
 
 ## 5. Larger roadmap features
