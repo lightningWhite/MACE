@@ -363,7 +363,8 @@ contributions safely.
 
 - [ ] `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, PR template
 - [ ] CI: schema validation, reference integrity, reachability
-- [ ] Autoplay smoke tests over every pack
+- [ ] Autoplay smoke tests over every pack (`mace smoke` exists and the
+      gallery Action runs it; running it over `packs/` in CI is not wired yet)
 - [ ] Balance report as a PR comment
 - [ ] Game gallery in the web client, driven by pack manifests
 - [ ] Games in their authors' repos
@@ -392,9 +393,14 @@ contributions safely.
         device comes back online (today it is a button)
   - [x] *Publish* in the author client, to `mace-games` (public, packs
         only) with `games.json`. Same caveat: not tried against real GitHub
-  - [ ] *Submit to the gallery*: a pre-filled issue form, and the Action
-        that validates, autoplays, and opens the PR into
-        `packs/games/community/`
+  - [x] *Submit to the gallery*, the receiving end: the issue form
+        (`.github/ISSUE_TEMPLATE/gallery-submission.yml`) and the Action
+        (`.github/workflows/gallery.yml`, `scripts/gallery/`) that vets,
+        smoke-tests and opens the PR into `packs/games/community/`. Started
+        by a maintainer label; split read-only and write jobs. Setup in
+        [gallery-setup.md](gallery-setup.md). Not tried against live
+        GitHub; the author client's button that opens the pre-filled form is
+        a separate step
 - [ ] `packs/scifi.core` — the genre-neutrality proof
 - [ ] Hosted deployment
 

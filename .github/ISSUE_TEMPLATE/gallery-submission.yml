@@ -1,0 +1,64 @@
+name: Submit a game to the gallery
+description: Offer a game from your own GitHub repository for the MACE gallery.
+title: "Gallery submission: "
+labels: ["gallery-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing your game. The easiest way here is the **Submit to
+        the gallery** button in the author client, which fills this form in
+        for you.
+
+        A maintainer will glance at this issue and start an automatic check.
+        It fetches your game at the exact commit below, validates it and plays
+        it a few times. If it passes, a pull request is opened for review. If
+        not, the problems are posted here in plain words. Nothing in this form
+        is ever run as code.
+  - type: input
+    id: game_title
+    attributes:
+      label: Game title
+      description: What the game is called.
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Repository
+      description: "The public GitHub repository holding the game, as `owner/repo`. It has to be owned by the account filing this issue."
+      placeholder: yourname/mace-games
+    validations:
+      required: true
+  - type: input
+    id: path
+    attributes:
+      label: Folder in the repository
+      description: "The folder that has `pack.yml` in it, for example `my-game`."
+      placeholder: my-game
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: "The full 40-character commit hash of the version you are submitting. Not a branch name: the check has to be of exactly this version."
+      placeholder: "0123456789abcdef0123456789abcdef01234567"
+    validations:
+      required: true
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Licence and rights
+      options:
+        - label: The game's licence in `pack.yml` lets MACE host and share it (CC-BY-4.0 is the default).
+          required: true
+        - label: I made this game, or I have the right to share it. It follows the content policy in docs/11-library-and-community.md.
+          required: true
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Content notes
+      description: "Anything a reviewer should know: themes, violence, content warnings, or something you are unsure about. Optional."

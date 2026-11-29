@@ -211,3 +211,44 @@ a decision.
   build, the panel is not drawn and nothing calls GitHub. On localhost,
   `?gh=<local origin>` points the client at a stand-in server, the way `?raw=`
   does for linked games.
+
+## As built (the gallery Action)
+
+Where the receiving end of *Submit to the gallery* refined the text above.
+Nothing here reverses a decision.
+
+- **A maintainer label starts the check, not the form.** The issue form
+  applies `gallery-submission`, but a form-applied label proves nothing about
+  who filed the issue, so the workflow runs only when a maintainer adds a
+  second label, `gallery-check`. That is the "glance" before any untrusted
+  repo is fetched, and it stops strangers from spending Actions minutes. The
+  bot removes the label when it finishes, so adding it again re-runs.
+- **Three jobs, not two.** `vet` (`contents: read`), `publish` (the write
+  token, only if vet passed) and `report` (`issues: write` and nothing else,
+  only if it did not). The job that holds a write token never sees an
+  unvetted byte: it takes a vetted artifact and re-checks it, re-parsing the
+  issue from the event itself.
+- **A tarball, not a git fetch.** `codeload.github.com/<owner>/<repo>/tar.gz/<sha>`
+  is read through a streaming tar reader that selects one folder and writes
+  only regular files under names it accepts. That sidesteps hooks, submodules,
+  LFS, attributes and symlink checkout entirely. The commit has to be a full
+  SHA so what is checked is exactly what is submitted.
+- **A pack folder holds content only**: `.yml`, `.yaml`, `.md`, `.txt`,
+  `LICENSE`, `NOTICE`; no hidden names, no symlinks, one `pack.yml` at the top,
+  400 files, 512 KB each, 3 MB total.
+- **Only bundled libraries as dependencies**, for now: validation loads the
+  libraries under `packs/` beside the submitted game, so a community game
+  cannot depend on another game.
+- **`SOURCE.json`** is written next to the pack (repo, path, commit). A later
+  submission from the same repo and path replaces the game; the same id from
+  anywhere else is refused.
+- **`mace smoke`** is the smoke test: five seeded runs of a random-but-seeded
+  agent in `auto` combat, failing on a crash or a menu with nothing pickable.
+  "Lost" or "ran out of steps" is not a failure: the agent is deliberately
+  dumb, and it is checking the game cannot be broken, not that it can be won.
+  It does not yet check winnability.
+- **Organisation-owned games are refused** by the owner check (the owner must
+  equal the issue's author) and are for a maintainer to handle by hand.
+- **PRs made with `GITHUB_TOKEN` do not trigger other workflows.** Acceptable
+  because the checks ran before the PR was opened.
+- Maintainer setup: [gallery-setup.md](../gallery-setup.md).

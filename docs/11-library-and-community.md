@@ -89,13 +89,48 @@ There are two ways in, and both end at the same checks
 **From the wizard (most authors).** Build in the browser or the terminal,
 **Publish** to your public `mace-games` repo, and press **Submit to the
 gallery**. That opens a pre-filled issue on this repo naming the repo, the
-game and the exact commit, plus a checkbox confirming you made it. An Action
-picks the issue up and does everything below. On failure it comments on the
-issue with what to fix. On success it copies the pack into
-`packs/games/community/<id>/` and opens the PR itself. You never fork or
-touch git. The Action treats every form field as hostile: it pattern-checks
-each one, never puts issue text into a shell, and only accepts a game from
-the person who owns its repo.
+game's folder and the exact commit, plus checkboxes confirming the licence and
+that you made it. You never fork or touch git. What happens next, as built:
+
+1. **A maintainer glances at the issue** and adds the `gallery-check` label.
+   The form applies only `gallery-submission`, which starts nothing: the
+   label that starts a check is one only a maintainer can apply, so a stranger
+   cannot make the Action run (or spend its minutes).
+2. **A read-only job vets the submission.** It parses the form with a script
+   (issue text is passed in the environment, never put into a shell line) and
+   checks every field against a strict pattern: the repo must be owned by the
+   person who filed the issue, the folder must be a plain relative path, and
+   the commit must be a full 40-character hash, never a branch name. It
+   downloads that exact commit as a tarball (no checkout, so no hooks,
+   submodules or LFS), writes only plain `.yml`, `.yaml`, `.md`, `.txt` and
+   `LICENSE` files from the named folder into a directory of its own, and
+   refuses symlinks, hidden files, nested packs, id clashes and anything over
+   the size caps. It then runs `mace validate` against the bundled libraries
+   and `mace smoke` (five seeded random playthroughs). Nothing from the
+   author's repo is installed or executed: it is only ever read as data.
+3. **On failure** a third job comments on the issue in plain words, with the
+   validator's output quoted in a fenced block (mentions defused, length
+   capped), and the maintainer's label is removed so the check can be
+   re-requested.
+4. **On success** a second job, the only one with a write token, re-checks
+   everything that crossed from the first (it re-reads the issue, re-walks the
+   files, re-reads the id), copies the pack to
+   `packs/games/community/<id>/` on a bot branch
+   `gallery/<id>-<short-commit>`, refuses to commit anything outside that
+   folder, and opens the pull request itself, linked to the issue and to the
+   source commit. A resubmission from the same repo replaces the game and
+   supersedes the older PR; an id used by a bundled pack or by someone else's
+   game is refused.
+5. **The maintainer reviews and merges.** Merging redeploys Pages.
+
+The maintainer's one-time setup and review checklist are in
+[gallery-setup.md](gallery-setup.md). A pre-filled link to the form is
+`https://github.com/lightningWhite/MACE/issues/new?template=gallery-submission.yml&title=Gallery+submission%3A+<name>&repo=<owner>%2F<repo>&path=<folder>&commit=<sha>`:
+the query names are the form fields' ids (`game_title`, `repo`, `path`,
+`commit`, `notes`). *verify:* GitHub documents id-based prefill for issue
+forms' text fields; that the checkboxes cannot be prefilled (the author must
+tick them) and that `game_title` prefills as written has not been tried
+against live GitHub.
 
 **From a fork (developers).**
 
@@ -107,7 +142,7 @@ Either way, CI runs:
    - **Reference integrity** — no dangling ids across the whole pack graph.
    - **Reachability** — the win condition is achievable via at least one path
      through the scene/quest graph; no orphaned content.
-   - **Autoplay smoke test** — N seeded playthroughs in `auto` combat mode with a
+   - **Autoplay smoke test** (`mace smoke`) — N seeded playthroughs in `auto` combat mode with a
      random-choice agent. Catches crashes, softlocks, and unwinnable states that
      no human would find quickly. This is the highest-value check by far.
    - **Balance report** — posted as a PR comment, not a gate: expected difficulty
