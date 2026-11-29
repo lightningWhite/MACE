@@ -3194,6 +3194,13 @@ button:disabled {
   padding-block: 0.35rem;
 }
 
+.playtest-back-fight {
+  flex: 1 1 100%;
+  font-size: 0.75rem;
+  line-height: 1.1;
+  text-align: start;
+}
+
 .fightbar {
   flex: 1 1 100%;
   min-inline-size: 0;

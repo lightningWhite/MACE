@@ -541,8 +541,18 @@ export function App({
     >
       {/* Where, when and how you are — always in view, on every screen. */}
       <div className={fight !== null ? "topbar topbar-fight" : "topbar"}>
-        {onBack !== undefined && fight === null && (
-          <button type="button" className="link-button playtest-back" onClick={onBack}>
+        {/* Mid-fight the tab bar is away, so this is the only way out; it is
+            a compact link so the fight still fits the screen unscrolled. */}
+        {onBack !== undefined && (
+          <button
+            type="button"
+            className={
+              fight === null
+                ? "link-button playtest-back"
+                : "link-button playtest-back playtest-back-fight"
+            }
+            onClick={onBack}
+          >
             ‹ Back to the wizard
           </button>
         )}

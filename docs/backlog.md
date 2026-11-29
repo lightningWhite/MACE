@@ -54,7 +54,7 @@ is `docs/07-combat.md`. Keep the text in presentation, not the engine.
 
 Playing:
 - [x] Eating bread (or any food) doesn't show the stamina gained in the log.
-- [ ] During a playtest from the wizard, the way back to the wizard is hidden
+- [x] During a playtest from the wizard, the way back to the wizard is hidden
       mid-fight.
 
 Combat polish (from the enemies-tire change, c271cd3):

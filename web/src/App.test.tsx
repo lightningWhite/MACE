@@ -829,6 +829,25 @@ describe("a playtest the wizard opened", () => {
     await waitFor(() => expect(window.localStorage.length).toBe(0));
   });
 
+  it("keeps the way back to the wizard in the fight bar mid-fight", async () => {
+    const user = userEvent.setup();
+    stub(fakeService({ script: fight }));
+    const back = vi.fn();
+    render(<App playtest="handed" onBack={back} />);
+    await screen.findByText(/You are a peasant/);
+    await user.click(screen.getByRole("button", { name: /Take the north road/ }));
+    await user.click(await screen.findByRole("button", { name: /Speak to the troll/ }));
+    await user.click(await screen.findByRole("button", { name: /Refuse, and put a hand/ }));
+    await user.click(await screen.findByRole("button", { name: "Begin the fight" }));
+    await screen.findByText(/The troll drops its weight low/);
+
+    expect(document.querySelector(".shell")!.classList.contains("shell-fighting")).toBe(true);
+    const leave = document.querySelector(".topbar-fight .playtest-back-fight")!;
+    expect(leave.textContent).toMatch(/Back to the wizard/);
+    await user.click(leave);
+    expect(back).toHaveBeenCalled();
+  });
+
   it("says so when the wizard that opened it is gone", async () => {
     stub(fakeService({ absent: true }));
     render(<App playtest="handed" />);
