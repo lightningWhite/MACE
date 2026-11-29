@@ -199,6 +199,63 @@ assert(
   "a zip that tries to escape its directory is refused",
 );
 
+// A published game: the files `games.json` lists, written where the worker's
+// `remote-files` message writes them, and read back by `files_dir`. The layout
+// is what `mace publish` writes (Share's files, sorted, under `<id>/`).
+py.runPython(`
+import os, re, shutil
+src = "/mace/packs/peasants-quest"
+def stage(name, rename, extra=None):
+    root = f"/remote-in/{name}"
+    shutil.rmtree(root, ignore_errors=True)
+    for dirpath, _, files in os.walk(src):
+        for f in files:
+            full = os.path.join(dirpath, f)
+            arc = os.path.relpath(full, src)
+            data = open(full, "rb").read()
+            if arc == "pack.yml":
+                data = re.sub(r"^id: .*$", f"id: {rename}", data.decode(), count=1, flags=re.M).encode()
+            target = os.path.join(root, arc)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            open(target, "wb").write(data)
+    for k, v in (extra or {}).items():
+        open(os.path.join(root, k), "wb").write(v)
+stage("published", "published-quest")
+stage("spaced", "spaced-quest", {"has space.yml": b"x"})
+`);
+function remoteFiles(name, into) {
+  try {
+    return { ok: true, body: handle({ type: "remote", files_dir: `/remote-in/${name}`, into }) };
+  } catch (error) {
+    return { ok: false, error: String(error) };
+  }
+}
+const published = remoteFiles("published", "/remote/ada/mace-games/published-quest");
+if (!published.ok) console.error(published.error.slice(-600));
+assert(
+  published.ok && published.body.id === "published-quest",
+  "a published game's loose files are taken in from the filesystem",
+);
+const playedPublished = handle({
+  type: "open",
+  request: {
+    pack: "published-quest",
+    seed: "mace",
+    character: { background: "published-quest:farmhand", spend: {} },
+  },
+});
+assert(
+  playedPublished.warnings.length === 0 && playedPublished.events.length > 0,
+  "and plays under WebAssembly, through the same validators",
+);
+const spaced = remoteFiles("spaced", "/remote/ada/mace-games/spaced-quest");
+assert(
+  !spaced.ok &&
+    /not a plain path/.test(spaced.error) &&
+    !py.FS.analyzePath("/remote/ada/mace-games/spaced-quest").exists,
+  "a published game with an odd file name is refused, and leaves nothing behind",
+);
+
 // The wizard in the tab: what the worker's `author` message does, against the
 // real runtime. The writer needs ruamel.yaml, which only a real load proves.
 py.runPython(`

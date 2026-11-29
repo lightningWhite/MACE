@@ -33,6 +33,13 @@ export interface Hosting {
    *   words, one problem per line.
    */
   addGame(dir: string, bytes: Uint8Array): Promise<GameSummary>;
+  /**
+   * The same, for a published game that arrived as loose files.
+   *
+   * @param dir - where it unpacks in the worker's filesystem.
+   * @param files - each file's path inside the game, and its bytes.
+   */
+  addGameFiles(dir: string, files: { path: string; bytes: Uint8Array }[]): Promise<GameSummary>;
 }
 
 /** The wizard's routes, answered by the engine in this tab. */
@@ -118,6 +125,16 @@ class Local implements Service, Authoring, Hosting {
   async addGame(dir: string, bytes: Uint8Array): Promise<GameSummary> {
     await this.ready();
     const game = await this.send<GameSummary>({ type: "remote", dir, bytes });
+    this.only = game.id;
+    return game;
+  }
+
+  async addGameFiles(
+    dir: string,
+    files: { path: string; bytes: Uint8Array }[],
+  ): Promise<GameSummary> {
+    await this.ready();
+    const game = await this.send<GameSummary>({ type: "remote-files", dir, files });
     this.only = game.id;
     return game;
   }

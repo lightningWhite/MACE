@@ -25,8 +25,11 @@ the worker that calls it.
 from __future__ import annotations
 
 import json
+import os
+import re
 import shutil
 import zipfile
+from collections.abc import Mapping
 from io import BytesIO
 from pathlib import Path
 from typing import Any
@@ -52,6 +55,7 @@ __all__ = [
     "REMOTE_MAX_ENTRIES",
     "Authoring",
     "Runtime",
+    "read_files",
     "unpack",
 ]
 
@@ -71,6 +75,36 @@ REMOTE_MAX_ENTRIES = 2000
 
 #: How many problems a refused game is told about before "and N more".
 _SHOWN = 8
+
+
+#: A path inside a fetched game: slash-separated plain segments.
+_FILE_NAME = re.compile(r"[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*")
+
+
+def read_files(directory: Path) -> dict[str, bytes]:
+    """Read every regular file under a directory, by relative path.
+
+    The worker writes a fetched game's files into the filesystem and has this
+    read them back. Symbolic links are skipped, not followed.
+
+    Parameters
+    ----------
+    directory : Path
+        Where the files are.
+
+    Returns
+    -------
+    dict
+        Relative path with `/` separators to contents.
+    """
+    found: dict[str, bytes] = {}
+    for where, _, names in os.walk(directory):
+        for name in names:
+            path = Path(where) / name
+            if path.is_symlink() or not path.is_file():
+                continue
+            found[path.relative_to(directory).as_posix()] = path.read_bytes()
+    return found
 
 
 def unpack(archive: bytes, into: Path) -> list[Path]:
@@ -214,6 +248,11 @@ class Runtime:
         if kind == "act":
             return self.act(dict(request["action"]))
         if kind == "remote":
+            if "files_dir" in request:
+                return self.add_remote_files(
+                    read_files(Path(str(request["files_dir"]))),
+                    Path(str(request["into"])),
+                )
             return self.add_remote(
                 Path(str(request["archive"])).read_bytes(), Path(str(request["into"]))
             )
@@ -300,6 +339,54 @@ class Runtime:
             "version": str(manifest.version),
             "description": manifest.description,
         }
+
+    def add_remote_files(
+        self, files: Mapping[str, bytes], into: Path
+    ) -> dict[str, Any]:
+        """Take in a published game that arrived as loose files.
+
+        A game published to its author's `mace-games` repo is a folder of files
+        listed in `games.json`, not a zip. The files are untrusted exactly as a
+        zip is, so this checks the names and sizes and then packs them into the
+        zip `add_remote` takes: one set of defences, not two.
+
+        Parameters
+        ----------
+        files : mapping of str to bytes
+            Path inside the game (`pack.yml`, `people/hero.yml`) to contents.
+        into : Path
+            Where to unpack it, as for `add_remote`.
+
+        Returns
+        -------
+        dict
+            As `add_remote`.
+
+        Raises
+        ------
+        ContentError
+            If a name is not a plain relative path of letters, digits, `.`, `_`
+            and `-`, or there are too many files or too many bytes, or for
+            anything `add_remote` refuses.
+        """
+        if len(files) > REMOTE_MAX_ENTRIES:
+            raise ContentError("this game holds too many files to be a game")
+        if sum(len(data) for data in files.values()) > REMOTE_MAX_BYTES:
+            raise ContentError("this game is too much to be a game")
+        packed = BytesIO()
+        with zipfile.ZipFile(packed, "w", zipfile.ZIP_STORED) as archive:
+            for name in sorted(files):
+                parts = name.split("/")
+                if not _FILE_NAME.fullmatch(name) or any(
+                    part in {".", ".."} for part in parts
+                ):
+                    raise ContentError(
+                        f"this game lists a file called `{name}`, which is not "
+                        "a plain path (letters, digits, `.`, `_` and `-`). "
+                        "Refusing it."
+                    )
+                archive.writestr(name, files[name])
+        return self.add_remote(packed.getvalue(), into)
 
     def _manifest_of(self, root: Path) -> Pack:
         """Read the manifest of a fetched pack and say what is wrong with it.

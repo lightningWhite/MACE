@@ -28,6 +28,7 @@ export type Body =
   | { type: "look" }
   | { type: "save" }
   | { type: "remote"; dir: string; bytes: Uint8Array }
+  | { type: "remote-files"; dir: string; files: { path: string; bytes: Uint8Array }[] }
   | { type: "author"; method: string; path: string; body?: string };
 
 /**
@@ -160,6 +161,64 @@ function addRemote(request: { dir: string; bytes: Uint8Array }): unknown {
   }
 }
 
+/** Whether `dir` is somewhere a fetched game may be put. */
+function remoteDir(dir: string): boolean {
+  return (
+    /^\/remote\/[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)+$/.test(dir) &&
+    !dir.split("/").some((part) => part === "." || part === "..")
+  );
+}
+
+/** Take a file or directory away, and everything under it. */
+function removeTree(py: PyodideInterface, path: string): void {
+  if (!py.FS.analyzePath(path).exists) return;
+  if (py.FS.isDir(py.FS.stat(path).mode)) {
+    for (const name of py.FS.readdir(path)) {
+      if (name !== "." && name !== "..") removeTree(py, `${path}/${name}`);
+    }
+    py.FS.rmdir(path);
+  } else {
+    py.FS.unlink(path);
+  }
+}
+
+/**
+ * The same as `addRemote`, for a published game that arrived as loose files
+ * (`games.json` lists them) instead of a zip. The files are written under
+ * `/remote-in/files/` with each path checked again here, and Python reads that
+ * directory back through `Runtime.add_remote_files`, which applies the zip's
+ * own defences and validators.
+ */
+function addRemoteFiles(request: {
+  dir: string;
+  files: { path: string; bytes: Uint8Array }[];
+}): unknown {
+  if (engine === null) throw new Error("the engine is not running");
+  if (!remoteDir(request.dir)) throw new Error("that is not somewhere a game can be put");
+  const staging = "/remote-in/files";
+  removeTree(engine, staging);
+  try {
+    for (const file of request.files) {
+      const parts = file.path.split("/");
+      if (
+        !/^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/.test(file.path) ||
+        parts.some((part) => part === "." || part === "..")
+      ) {
+        throw new Error(`“${file.path}” is not a plain path, so the game was not loaded`);
+      }
+      if (parts.length > 1) engine.FS.mkdirTree(`${staging}/${parts.slice(0, -1).join("/")}`);
+      else engine.FS.mkdirTree(staging);
+      engine.FS.writeFile(`${staging}/${file.path}`, file.bytes);
+    }
+    return ask({ type: "remote", files_dir: staging, into: request.dir });
+  } catch (error) {
+    const said = /^(?:[\w.]*\.)?ContentError: ([\s\S]*)$/m.exec(String(error));
+    throw said?.[1] === undefined ? error : new Error(said[1].trim());
+  } finally {
+    removeTree(engine, staging);
+  }
+}
+
 /**
  * Open the wizard's desk, once: its writer needs `ruamel.yaml`, which a player
  * never does, so it is only loaded when somebody asks to author.
@@ -224,7 +283,9 @@ self.onmessage = async (message: MessageEvent<Ask>) => {
           ? await author(request)
           : request.type === "remote"
             ? addRemote(request)
-            : ask(request as Record<string, unknown>);
+            : request.type === "remote-files"
+              ? addRemoteFiles(request)
+              : ask(request as Record<string, unknown>);
     self.postMessage({ id, ok: true, body } satisfies Reply);
   } catch (error) {
     self.postMessage({

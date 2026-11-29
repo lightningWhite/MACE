@@ -309,6 +309,28 @@ describe("publishing", () => {
     expect(fake.paths("mace-games")).toEqual(["README.md", "games.json", "tiny/pack.yml"]);
   });
 
+  it("shows the play link, and Copy puts it on the clipboard", async () => {
+    fake.addRepo("mace-games", false);
+    const user = userEvent.setup();
+    panel();
+    expect(screen.queryByLabelText("Play link")).toBeNull();
+    await user.click(await screen.findByRole("button", { name: "Publish" }));
+    const box = (await screen.findByLabelText("Play link")) as HTMLInputElement;
+    expect(box.value).toBe(`${location.origin}${location.pathname}?game=github:ada/mace-games/tiny`);
+    await user.click(screen.getByRole("button", { name: "Copy link" }));
+    expect(await navigator.clipboard.readText()).toBe(box.value);
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy();
+  });
+
+  it("shows no play link when publishing was refused, or after signing out", async () => {
+    fake.addRepo("mace-games", true);
+    const user = userEvent.setup();
+    panel();
+    await user.click(await screen.findByRole("button", { name: "Publish" }));
+    await screen.findByRole("alert");
+    expect(screen.queryByLabelText("Play link")).toBeNull();
+  });
+
   it("will not publish into a private place", async () => {
     fake.addRepo("mace-games", true);
     const user = userEvent.setup();

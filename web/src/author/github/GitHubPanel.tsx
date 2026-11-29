@@ -97,6 +97,7 @@ function Connected({
   const [games, setGames] = useState<string[] | null>(null);
   const [needsGames, setNeedsGames] = useState(false);
   const [shared, setShared] = useState(false);
+  const [playLink, setPlayLink] = useState<{ id: string; url: string } | null>(null);
 
   const client = useCallback(
     (tok: string) => new GitHub(tok, hosts, fetcher),
@@ -109,6 +110,7 @@ function Connected({
     setAccount(null);
     setGames(null);
     setNeedsGames(false);
+    setPlayLink(null);
     setPhase("out");
     setNote({ kind: "error", text });
   }, []);
@@ -120,6 +122,7 @@ function Connected({
     setAccount(null);
     setGames(null);
     setNeedsGames(false);
+    setPlayLink(null);
     setPhase("out");
     setNote({ kind: "ok", text: "Signed out of GitHub on this device." });
   };
@@ -275,6 +278,7 @@ function Connected({
         return;
       }
       setNeedsGames(false);
+      setPlayLink(null);
       const done = await publish(gh, repo, (existing) => author.publishedFiles(existing));
       setNote({
         kind: "ok",
@@ -284,6 +288,7 @@ function Connected({
             : `Published ${done.published.manifest.name}.`,
         link: { href: repo.url, label: "See your published games" },
       });
+      setPlayLink({ id: done.published.id, url: playUrl(repo.owner, done.published.id) });
     });
 
   if (phase === "checking" && token !== null && account === null) {
@@ -416,6 +421,8 @@ function Connected({
         </div>
       ) : null}
 
+      {playLink !== null && playLink.id === pack ? <PlayLink url={playLink.url} /> : null}
+
       {note === null ? null : note.kind === "ok" ? (
         <p className="studio-saved" role="status">
           {note.text}{" "}
@@ -465,6 +472,42 @@ function Connected({
         </div>
       ) : null}
     </section>
+  );
+}
+
+/** The short link that plays a published game, for anyone. */
+export function playUrl(owner: string, id: string, page: Pick<Location, "origin" | "pathname"> = location): string {
+  return `${page.origin}${page.pathname}?game=github:${owner}/${GAMES_REPO}/${id}`;
+}
+
+/** The play link, to read and to copy. */
+function PlayLink({ url }: { url: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      // No clipboard here: the box is selectable, so the person can copy by hand.
+      setCopied(false);
+    }
+  };
+  return (
+    <div className="github-playlink">
+      <label>
+        Anyone can play this game from this link:{" "}
+        <input
+          type="text"
+          readOnly
+          value={url}
+          onFocus={(event) => event.currentTarget.select()}
+          aria-label="Play link"
+        />
+      </label>{" "}
+      <button type="button" className="quiet" onClick={() => void copy()}>
+        {copied ? "Copied" : "Copy link"}
+      </button>
+    </div>
   );
 }
 

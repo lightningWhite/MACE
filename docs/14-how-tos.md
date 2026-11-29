@@ -406,6 +406,20 @@ the game's zip.
    follows the default branch, so a re-uploaded zip is what the next person
    plays.
 
+**The short link, for a published game.** If you use *Save to GitHub*, a
+**Publish** button copies your game (without your notes) into a public
+`mace-games` repository of yours and lists it in `games.json`. After publishing,
+the panel shows a play link with a **Copy link** button:
+
+```
+https://lightningwhite.github.io/MACE/?game=github:you/mace-games/old-road
+```
+
+Publishing the game again updates what that link plays. From the terminal,
+`mace publish packs/old-road ~/code/mace-games` writes the same files into a
+clone of the repo (and refuses on errors, like Share); commit and push it
+yourself. A link may also end in `@v1` or a commit to pin a version.
+
 The game opens straight away with a note saying whose it is and that MACE has
 not reviewed it. If it cannot open, the page says why in plain words: no such
 file (check the spelling and that the repo is public), a game that fails

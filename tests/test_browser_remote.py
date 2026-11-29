@@ -17,6 +17,8 @@ from conftest import game_pack, write_pack
 from mace.browser import Runtime
 from mace.cli.bundle import bundle
 from mace.content import ContentError
+from mace.wizard.project import Project
+from mace.wizard.share import publish_to_directory
 
 UP = "." * 2
 
@@ -233,3 +235,104 @@ def test_too_much_is_refused(
     monkeypatch.setattr("mace.browser.REMOTE_MAX_BYTES", 10)
     with pytest.raises(ContentError, match="too much"):
         runtime.add_remote(fetched(tmp_path), tmp_path / "a")
+
+
+# ── A published game: loose files listed by games.json, not a zip ──────────
+
+
+def loose(pack: Path) -> dict[str, bytes]:
+    """A pack directory as the files a client fetched, by relative path."""
+    return {
+        path.relative_to(pack).as_posix(): path.read_bytes()
+        for path in sorted(pack.rglob("*"))
+        if path.is_file()
+    }
+
+
+def test_loose_files_are_taken_in_like_a_zip(runtime: Runtime, tmp_path: Path) -> None:
+    pack = game_pack(tmp_path / "theirs", pack_id="mine")
+    told = runtime.add_remote_files(loose(pack), tmp_path / "remote" / "o" / "r")
+    assert told["id"] == "mine"
+    assert runtime.open({"pack": "mine"})["view"]
+    assert (tmp_path / "remote" / "o" / "r" / "pack.yml").is_file()
+
+
+def test_the_worker_hands_loose_files_over_as_a_directory(
+    runtime: Runtime, tmp_path: Path
+) -> None:
+    pack = game_pack(tmp_path / "theirs", pack_id="mine")
+    told = runtime.handle(
+        {"type": "remote", "files_dir": str(pack), "into": str(tmp_path / "here")}
+    )
+    assert told["id"] == "mine"
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        f"{UP}/escaped.yml",
+        f"a/{UP}/b.yml",
+        "/etc/x",
+        "a//b.yml",
+        "a\\b.yml",
+        "has space.yml",
+        "./x.yml",
+        "",
+    ],
+)
+def test_loose_files_with_hostile_names_are_refused(
+    runtime: Runtime, tmp_path: Path, name: str
+) -> None:
+    pack = game_pack(tmp_path / "theirs", pack_id="sneaky")
+    files = {**loose(pack), name: b"x"}
+    with pytest.raises(ContentError, match="not a plain path"):
+        runtime.add_remote_files(files, tmp_path / "deep" / "a")
+    assert not (tmp_path / "deep").exists()
+    assert not (tmp_path / "escaped.yml").exists()
+
+
+def test_loose_files_obey_the_same_caps(
+    runtime: Runtime, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = loose(game_pack(tmp_path / "theirs", pack_id="mine"))
+    monkeypatch.setattr("mace.browser.REMOTE_MAX_ENTRIES", 2)
+    with pytest.raises(ContentError, match="too many files"):
+        runtime.add_remote_files(files, tmp_path / "a")
+    monkeypatch.setattr("mace.browser.REMOTE_MAX_ENTRIES", 2000)
+    monkeypatch.setattr("mace.browser.REMOTE_MAX_BYTES", 10)
+    with pytest.raises(ContentError, match="too much"):
+        runtime.add_remote_files(files, tmp_path / "a")
+    assert not (tmp_path / "a").exists()
+
+
+def test_loose_files_are_validated_and_must_hold_a_manifest(
+    runtime: Runtime, tmp_path: Path
+) -> None:
+    with pytest.raises(ContentError, match="not a MACE game"):
+        runtime.add_remote_files({"readme.txt": b"hello"}, tmp_path / "a")
+    broken = game_pack(
+        tmp_path / "theirs",
+        pack_id="broken",
+        game={"player": {"entity": "hero", "startLocation": "nowhere"}},
+    )
+    with pytest.raises(ContentError, match="does not pass validation"):
+        runtime.add_remote_files(loose(broken), tmp_path / "b")
+    with pytest.raises(ContentError, match="already a game built into MACE"):
+        runtime.add_remote_files(
+            loose(game_pack(tmp_path / "again", pack_id="tiny")), tmp_path / "c"
+        )
+
+
+def test_a_published_layout_round_trips_into_a_playable_game(
+    runtime: Runtime, tmp_path: Path
+) -> None:
+    """What `mace publish` writes is what the client fetches and loads."""
+    pack = game_pack(tmp_path / "authored", pack_id="mine")
+    repo = tmp_path / "mace-games"
+    repo.mkdir()
+    made = publish_to_directory(Project.open(pack, tmp_path), repo)
+    fetched_files = {
+        path: (repo / "mine" / path).read_bytes() for path in made.entry["files"]
+    }
+    told = runtime.add_remote_files(fetched_files, tmp_path / "remote" / "x")
+    assert told["id"] == "mine"

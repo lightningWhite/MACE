@@ -330,6 +330,29 @@ What makes this safe to hand to a stranger is that nothing about it is trusted
 - **The text is rendered as text.** Whatever a refused game said is shown
   escaped, never as markup.
 
+**The short form, for a published game.** A game published to its author's
+`mace-games` repository (*Publish* in the wizard, or `mace publish`) plays from
+
+```
+?game=github:<owner>/mace-games/<id>[@<ref>]
+```
+
+The repository must be called exactly `mace-games` and `id` is the game's id
+(lower-case letters, numbers and dashes, at most 63), or the page says it is not
+a game link. The client reads `games.json` from the repo root
+(`raw.githubusercontent.com/<owner>/mace-games/<ref>/games.json`; the format is in
+[Library & community](11-library-and-community.md#published-games-the-layout-and-gamesjson)),
+finds the entry with that id, and fetches exactly the files it lists from
+`<id>/`, a few at a time. It is as strict as the zip form: a file name must be a
+plain relative path (letters, numbers, `.`, `_`, `-`, `/`; no `.`/`..` segment,
+no URL, no repeats), `pack.yml` must be listed, at most 2000 files and 5 MB in
+all (by what is announced and by what arrives), `games.json` itself at most
+1 MB. Then the files go to the engine (`Runtime.add_remote_files`), which
+checks names and sizes again, packs them as the zip `add_remote` takes, and
+runs the same defences, loader and validators. A missing `games.json`, an id
+that is not in it, a file that is listed but absent, or an index MACE did not
+write each gets its own plain message. Saves are keyed `github:<owner>/mace-games/<id>`.
+
 Saves for a linked game are kept apart from the bundled games' save, under a
 slot keyed by `owner/repo/path` (not the ref, so a fixed version carries on the
 same playthrough; a divergence is the ordinary save-versions warning). A linked

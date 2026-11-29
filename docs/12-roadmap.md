@@ -375,9 +375,12 @@ contributions safely.
         `raw.githubusercontent.com`, with caps, a banner, validation and
         per-game saves. Useful on its own, even for games built in the
         terminal
-  - [ ] Play from a link, `games.json` form:
-        `?game=github:<user>/mace-games/<id>[@sha]`, once `mace publish`
-        writes the index
+  - [x] Play from a link, `games.json` form:
+        `?game=github:<user>/mace-games/<id>[@ref]`: reads the index, fetches
+        the files it lists, same caps and validation as the zip form. The
+        panel shows the link, with Copy, after *Publish*
+  - [x] Sign out, and a "shared computer" sign-in that keeps the token for
+        the tab only
   - [x] `mace publish <pack> <dir>`: writes a pack and `games.json` into a
         `mace-games` checkout, using `export_pack`'s rules. The layout is made
         once in `mace.wizard.share`, and the browser's *Publish* gets it from

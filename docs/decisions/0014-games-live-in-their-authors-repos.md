@@ -95,9 +95,9 @@ button makes the file) and nothing from `mace publish`, so it works today for
 games built anywhere. It is the same trust model: the zip goes through
 `Runtime.add_remote`, which extracts it defensively (entries outside the
 directory refused, 2000 files and 5 MB), refuses an id the bundle already
-has, and validates it like any pack. The `games.json` form above stays the
-plan for a `mace-games` repo and will sit beside the zip form, not replace it;
-saves are keyed by `owner/repo/path` either way. See
+has, and validates it like any pack. The `games.json` form above sits
+beside the zip form, not in place of it (now built; see "As built"); saves are
+keyed by `owner/repo/path` either way. See
 [Playing from a link](../10-clients-and-interface.md#playing-from-a-link).
 
 A linked pack is untrusted community content, which rule 5 already covers:
@@ -211,6 +211,20 @@ a decision.
   <dir>` writes the same files into a local clone. A test compares the two byte
   for byte. The client asks for the layout before it writes anything, so a game
   with errors leaves even an empty `mace-games` untouched.
+- **The short link is built**: `?game=github:<owner>/mace-games/<id>[@ref]`.
+  The repo name must be exactly `mace-games`, so a short link can never be
+  confused with a zip link or made to read an arbitrary repo's layout. The
+  client fetches `games.json`, then only the files the entry lists (each a
+  plain relative path; `pack.yml` required; 2000 files, 5 MB, index 1 MB) and
+  hands them to `Runtime.add_remote_files`, which checks them again and goes
+  through the zip path's defences. Publish shows the link with a Copy button.
+- **Signing out, and shared computers.** The panel always shows who is signed
+  in, with *Sign out*. A sign-in checkbox, *This is a shared computer*, keeps
+  the token in sessionStorage only (and the sign-in marker, which carries the
+  choice across GitHub's redirect, in sessionStorage too). Sign out clears the
+  token from both stores but keeps each game's synced listing: paths and blob
+  hashes of what the device last saw, which the game's own files in the same
+  browser already reveal, and which a safe save needs.
 - **Off unless configured.** With no GitHub App, Worker address or slug in the
   build, the panel is not drawn and nothing calls GitHub. On localhost,
   `?gh=<local origin>` points the client at a stand-in server, the way `?raw=`

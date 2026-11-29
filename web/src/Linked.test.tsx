@@ -18,9 +18,10 @@ import { LinkError, parseGame } from "./remote";
 import { DeadSocket, GAMES, fakeService } from "./test/wire";
 
 const addGame = vi.fn();
+const addGameFiles = vi.fn();
 
 vi.mock("./local/engine", () => ({
-  local: () => ({ ...remote, where: "here", addGame }),
+  local: () => ({ ...remote, where: "here", addGame, addGameFiles }),
 }));
 
 const link = parseGame("github:ada/mace-games/games/old-road.zip");
@@ -99,6 +100,84 @@ describe("a linked game that opens", () => {
     render(<Linking link={link} base="https://raw.test" fetcher={raw(new Response(ZIP))} />);
 
     expect(await screen.findByRole("button", { name: "Carry on" })).toBeTruthy();
+  });
+});
+
+describe("a published game opened by its short link", () => {
+  const short = parseGame("github:ada/mace-games/old-road");
+  const index = JSON.stringify({
+    games: [{ id: "old-road", name: "The Old Road", files: ["pack.yml", "people/hero.yml"] }],
+  });
+  const published = () =>
+    vi.fn(async (url: RequestInfo | URL) => {
+      const path = String(url).replace("https://raw.test", "");
+      const bodies: Record<string, string> = {
+        "/ada/mace-games/HEAD/games.json": index,
+        "/ada/mace-games/HEAD/old-road/pack.yml": "id: old-road\n",
+        "/ada/mace-games/HEAD/old-road/people/hero.yml": "hero\n",
+      };
+      const found = bodies[path];
+      return found === undefined ? new Response("no", { status: 404 }) : new Response(found);
+    });
+
+  beforeEach(() => {
+    addGame.mockReset();
+    addGameFiles.mockReset();
+    addGameFiles.mockResolvedValue({ ...GAMES[0], name: "The Old Road" });
+  });
+
+  it("hands the engine the files games.json lists, and shows the banner", async () => {
+    const fetcher = published();
+    render(<Linking link={short} base="https://raw.test" fetcher={fetcher as unknown as typeof fetch} />);
+
+    const banner = await screen.findByRole("note");
+    expect(banner.textContent).toBe(
+      "Playing The Old Road from github.com/ada/mace-games — not reviewed by MACE.",
+    );
+    expect(addGame).not.toHaveBeenCalled();
+    expect(addGameFiles).toHaveBeenCalledTimes(1);
+    const [dir, files] = addGameFiles.mock.calls[0] as [string, { path: string; bytes: Uint8Array }[]];
+    expect(dir).toBe("/remote/ada/mace-games/old-road");
+    expect(files.map((one) => one.path)).toEqual(["pack.yml", "people/hero.yml"]);
+    expect(new TextDecoder().decode(files[0]?.bytes)).toBe("id: old-road\n");
+    expect(await screen.findByRole("button", { name: /Farmhand/ })).toBeTruthy();
+  });
+
+  it("keeps its save in a slot of its own", async () => {
+    const user = userEvent.setup();
+    render(<Linking link={short} base="https://raw.test" fetcher={published() as unknown as typeof fetch} />);
+    await user.click(await screen.findByRole("button", { name: /Farmhand/ }));
+    await user.click(screen.getByRole("button", { name: "Begin" }));
+    await screen.findByText(/You are a peasant/);
+    await waitFor(() => expect(window.localStorage.getItem(`mace.save:${short.key}`)).not.toBeNull());
+    expect(window.localStorage.getItem("mace.save")).toBeNull();
+  });
+
+  it("says so when there is no such game", async () => {
+    const other = parseGame("github:ada/mace-games/nope");
+    render(<Linking link={other} base="https://raw.test" fetcher={published() as unknown as typeof fetch} />);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/no game “nope” in ada\/mace-games\. It has: old-road/);
+    expect(addGameFiles).not.toHaveBeenCalled();
+  });
+
+  it("says so when games.json is not there", async () => {
+    render(
+      <Linking
+        link={short}
+        base="https://raw.test"
+        fetcher={raw(new Response("no", { status: 404 })) as unknown as typeof fetch}
+      />,
+    );
+    expect((await screen.findByRole("alert")).textContent).toMatch(/no games\.json in ada\/mace-games/);
+  });
+
+  it("shows what the engine objected to, one to a line", async () => {
+    addGameFiles.mockRejectedValue(new Error("this game does not pass validation:\nlocation `x` has no exits"));
+    render(<Linking link={short} base="https://raw.test" fetcher={published() as unknown as typeof fetch} />);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("does not pass validation");
+    expect(alert.textContent).toContain("has no exits");
   });
 });
 

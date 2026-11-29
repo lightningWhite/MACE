@@ -2,6 +2,11 @@
  * Playing a game from somebody else's GitHub repo, by link.
  *
  * `…/MACE/?game=github:<owner>/<repo>/<path-to>/<game>.zip[@<ref>]`
+ * `…/MACE/?game=github:<owner>/mace-games/<id>[@<ref>]`
+ *
+ * The first names a Share zip anywhere. The second is the short link for a
+ * game *published* to its author's `mace-games` repository: `games.json` there
+ * lists each game's files, and they are fetched one by one.
  *
  * [ADR-0014](../../docs/decisions/0014-games-live-in-their-authors-repos.md):
  * the game is a *Share* zip in a public repo, read from
@@ -21,7 +26,14 @@
 export interface GameLink {
   owner: string;
   repo: string;
-  /** Path of the zip inside the repo, no leading slash. */
+  /** `zip`: a Share zip at `path`. `published`: a game `id` in `mace-games`. */
+  kind: "zip" | "published";
+  /** The game's id, for a published game; null for a zip. */
+  id: string | null;
+  /**
+   * Path of the zip inside the repo, no leading slash. For a published game,
+   * its id (what `games.json` is searched for).
+   */
   path: string;
   /** A branch, tag or commit; `undefined` is the repo's default branch. */
   ref: string | undefined;
@@ -57,9 +69,20 @@ const REPO = /^[A-Za-z0-9._-]{1,100}$/;
 const SEGMENT = /^[A-Za-z0-9._-]{1,100}$/;
 const REF = /^[A-Za-z0-9._/-]{1,100}$/;
 const SCHEME = "github:";
+/** The repository name a published game's short link is only valid for. */
+export const GAMES_REPO = "mace-games";
+/** A published game's id: what the wizard's slugs make. */
+const GAME_ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
+/** A file inside a published game, as `games.json` lists it. */
+const FILE = /^[A-Za-z0-9._-]{1,100}(?:\/[A-Za-z0-9._-]{1,100}){0,9}$/;
+/** The most files a published game lists; the engine's own cap, checked early. */
+export const MAX_FILES = 2000;
+/** The most `games.json` may weigh. */
+export const MAX_INDEX_BYTES = 1024 * 1024;
 
 const usage =
-  "A game link looks like ?game=github:owner/repo/path/to/game.zip " +
+  "A game link looks like ?game=github:owner/mace-games/game-id, or " +
+  "?game=github:owner/repo/path/to/game.zip " +
   "(optionally ending @branch, @tag or @commit).";
 
 function dots(part: string): boolean {
@@ -114,6 +137,32 @@ export function parseGame(value: string): GameLink {
     }
   }
   const file = path[path.length - 1] ?? "";
+  if (path.length === 1 && !file.toLowerCase().endsWith(".zip")) {
+    if (repo !== GAMES_REPO) {
+      throw new LinkError(
+        `A link that names a game by its id has to point at a repository called ` +
+          `${GAMES_REPO}, not “${repo}”. ${usage}`,
+        "invalid",
+      );
+    }
+    if (!GAME_ID.test(file)) {
+      throw new LinkError(
+        `“${file}” is not a game id (lower-case letters, numbers and dashes). ${usage}`,
+        "invalid",
+      );
+    }
+    return {
+      owner,
+      repo,
+      kind: "published",
+      id: file,
+      path: file,
+      ref,
+      key: `github:${owner}/${repo}/${file}`.toLowerCase(),
+      repoUrl: `https://github.com/${owner}/${repo}`,
+      dir: `/remote/${owner}/${repo}/${file}`,
+    };
+  }
   if (!file.toLowerCase().endsWith(".zip")) {
     throw new LinkError(
       `The link has to point at a game's .zip (the file the wizard's Share button makes), ` +
@@ -127,6 +176,8 @@ export function parseGame(value: string): GameLink {
   return {
     owner,
     repo,
+    kind: "zip",
+    id: null,
     path: where,
     ref,
     key: `github:${owner}/${repo}/${where}`.toLowerCase(),
@@ -243,4 +294,158 @@ function tooBig(): LinkError {
     `That file is larger than the ${megabytes} MB a game may be, so MACE will not load it.`,
     "toobig",
   );
+}
+
+/** One file of a published game, fetched. */
+export interface LooseFile {
+  path: string;
+  bytes: Uint8Array;
+}
+
+async function reach(
+  url: string,
+  fetcher: typeof fetch,
+): Promise<Response> {
+  try {
+    return await fetcher(url, { cache: "no-store" });
+  } catch {
+    throw new LinkError(
+      "Could not reach GitHub. Games played from a link are fetched each time you open " +
+        "them and are not kept for offline play — check your connection and try again.",
+      "network",
+    );
+  }
+}
+
+/** Read a body, refusing more than `room` bytes by what it says and by what it is. */
+async function readWithin(response: Response, room: number): Promise<Uint8Array> {
+  const declared = Number(response.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > room) throw tooBig();
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.length > room) throw tooBig();
+  return bytes;
+}
+
+function where(link: GameLink): string {
+  return `${link.owner}/${link.repo}${link.ref === undefined ? "" : ` at ${link.ref}`}`;
+}
+
+/** What `games.json` says about the game this link names, checked. */
+interface Listed {
+  id: string;
+  files: string[];
+}
+
+function listed(link: GameLink, text: string): Listed {
+  const bad = () =>
+    new LinkError(
+      `The games.json in ${where(link)} is not something MACE wrote, so no game can be read from it.`,
+      "game",
+    );
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw bad();
+  }
+  const games = (parsed as { games?: unknown } | null)?.games;
+  if (!Array.isArray(games)) throw bad();
+  const entries = games.filter(
+    (one): one is { id: string; files?: unknown } =>
+      typeof one === "object" && one !== null && typeof (one as { id?: unknown }).id === "string",
+  );
+  if (entries.length !== games.length) throw bad();
+  const entry = entries.find((one) => one.id === link.id);
+  if (entry === undefined) {
+    const have = entries.map((one) => one.id).slice(0, 8);
+    throw new LinkError(
+      `There is no game “${link.id}” in ${where(link)}.` +
+        (have.length === 0 ? " Nothing has been published there yet." : ` It has: ${have.join(", ")}.`),
+      "notfound",
+    );
+  }
+  const files = entry.files;
+  if (!Array.isArray(files) || files.length === 0 || files.some((one) => typeof one !== "string")) {
+    throw new LinkError(`The games.json entry for “${link.id}” does not list its files.`, "game");
+  }
+  if (files.length > MAX_FILES) {
+    throw new LinkError(`“${link.id}” lists more than ${MAX_FILES} files, which is too many to be a game.`, "toobig");
+  }
+  const names = files as string[];
+  for (const name of names) {
+    if (!FILE.test(name) || name.split("/").some(dots)) {
+      throw new LinkError(
+        `“${link.id}” lists a file called “${name}”, which is not a plain path ` +
+          `(letters, numbers, \`.\`, \`_\` and \`-\`). MACE will not load it.`,
+        "game",
+      );
+    }
+  }
+  if (new Set(names).size !== names.length) throw bad();
+  if (!names.includes("pack.yml")) {
+    throw new LinkError(`The games.json entry for “${link.id}” does not list a pack.yml.`, "game");
+  }
+  return { id: entry.id, files: names };
+}
+
+/**
+ * Download a published game: `games.json`, then each file it lists.
+ *
+ * The same caps as the zip form: 5 MB in all (by what is announced and by what
+ * arrives) and the engine's file count. Only files `games.json` lists are
+ * fetched, each by a path made of plain characters, so nothing the link or the
+ * index says can reach another URL. The engine then takes the files in through
+ * the same defences and validators as a zip.
+ *
+ * @param link - a checked link of kind `published`.
+ * @param base - where raw files are read from; see `rawBase`.
+ * @param fetcher - `fetch`, replaceable for tests.
+ * @returns the game's files.
+ * @throws {LinkError} with a reason a player can act on.
+ */
+export async function downloadPublished(
+  link: GameLink,
+  base: string = RAW,
+  fetcher: typeof fetch = fetch,
+): Promise<LooseFile[]> {
+  const root = `${base}/${link.owner}/${link.repo}/${link.ref ?? "HEAD"}`;
+  const index = await reach(`${root}/games.json`, fetcher);
+  if (index.status === 404) {
+    throw new LinkError(
+      `There is no games.json in ${where(link)}. Nothing has been published there yet, ` +
+        "or the repository is private. Check the spelling, and that the repository is public.",
+      "notfound",
+    );
+  }
+  if (!index.ok) throw new LinkError(`GitHub answered ${index.status} ${index.statusText}.`, "http");
+  const text = new TextDecoder().decode(await readWithin(index, MAX_INDEX_BYTES));
+  const game = listed(link, text);
+
+  let room = MAX_DOWNLOAD_BYTES;
+  const found: LooseFile[] = [];
+  for (let i = 0; i < game.files.length; i += 6) {
+    const batch = game.files.slice(i, i + 6);
+    const got = await Promise.all(
+      batch.map(async (path) => {
+        const response = await reach(`${root}/${game.id}/${path}`, fetcher);
+        if (response.status === 404) {
+          throw new LinkError(
+            `games.json lists ${game.id}/${path} but it is not in ${where(link)}. ` +
+              "The author may be partway through publishing; try again in a minute.",
+            "notfound",
+          );
+        }
+        if (!response.ok) {
+          throw new LinkError(`GitHub answered ${response.status} ${response.statusText}.`, "http");
+        }
+        return { path, bytes: await readWithin(response, room) };
+      }),
+    );
+    for (const one of got) {
+      room -= one.bytes.length;
+      if (room < 0) throw tooBig();
+      found.push(one);
+    }
+  }
+  return found;
 }

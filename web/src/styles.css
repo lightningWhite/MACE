@@ -3704,6 +3704,16 @@ button:disabled {
   margin: 0 0 0.4rem;
 }
 
+.github-playlink {
+  margin: 0.4rem 0;
+}
+
+.github-playlink input {
+  width: min(32rem, 100%);
+  font-family: var(--mono, monospace);
+  font-size: 0.85rem;
+}
+
 .github-shared {
   display: block;
   margin: 0.2rem 0 0.4rem;

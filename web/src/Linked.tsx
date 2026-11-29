@@ -18,7 +18,7 @@ import { App } from "./App";
 import { type Hosting, type Progress, local } from "./local/engine";
 import type { Service } from "./api";
 import type { GameSummary } from "./protocol";
-import { type GameLink, LinkError, download, rawBase } from "./remote";
+import { type GameLink, LinkError, download, downloadPublished, rawBase } from "./remote";
 
 /** What a linked game is being opened with, once it has been. */
 export interface Linked {
@@ -116,10 +116,17 @@ export function Linking({
     engine.current ??= local((step) => progress.current(step));
     const service = engine.current;
     (async () => {
-      const bytes = await download(link, base ?? rawBase(window.location), fetcher);
+      const from = base ?? rawBase(window.location);
+      const got =
+        link.kind === "published"
+          ? await downloadPublished(link, from, fetcher)
+          : await download(link, from, fetcher);
       setState({ phase: "loading", step: "Opening the game…" });
       try {
-        const game = await service.addGame(link.dir, bytes);
+        const game =
+          !Array.isArray(got)
+            ? await service.addGame(link.dir, got)
+            : await service.addGameFiles(link.dir, got);
         if (live) setState({ phase: "ready", linked: { service, game, link } });
       } catch (error) {
         throw new LinkError(error instanceof Error ? error.message : String(error), "game");
