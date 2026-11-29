@@ -330,6 +330,214 @@ simulation (weather, events, encounters, markets), which is consistent and
 learnable, rather than from generation, which can't be balanced and undermines
 determinism.
 
+## The story layer
+
+*(designed, not yet built — [ADR-0011](decisions/0011-story-first-authoring.md))*
+
+The sections above are how a game is **stored**. This is how a game is
+**thought about**: a premise, a goal, and a chain of "you can't do this until
+you've done that" running through every section at once. Without somewhere to
+put that chain, the author has to keep it in their head, and that load grows
+much faster than the game does.
+
+### The pitch, the goal, and the spine
+
+`.mace/story.yml` sits next to `project.yml`. It holds authoring metadata and
+is never loaded for play:
+
+```yaml
+story:
+  pitch: |
+    The river has flooded the only road out of Millbrook, and the old
+    ferryman won't cross for anyone — not since his daughter drowned at the
+    chapel downstream. Find out what happened to her, and he might take you.
+  goal: Reach the far shore before the floodwater takes the village.
+  beats:
+    - id: cross-the-river
+      title: Cross the river
+      after: [earn-tams-trust]
+      realizedBy: [quests/the-crossing]
+    - id: earn-tams-trust
+      title: Earn the ferryman's trust
+      after: [find-the-locket]
+    - id: find-the-locket
+      title: Find his daughter's locket in the drowned chapel
+      notes: Maybe the abbess knows more than she says.
+  stubs:
+    - id: ferryman
+      kind: character
+      name: Old Tam, the ferryman
+      becomes: entities/ferryman       # filled in when it's made real
+    - id: locket
+      kind: item
+      name: A tarnished silver locket
+    - id: drowned-chapel
+      kind: place
+      name: The drowned chapel
+```
+
+The pitch stays prose and stays visible while you work: on the Story screen,
+and as a collapsible strip above every object editor. A beat names the beats
+that come before it (`after`) and, once there is content for it, what carries
+it out (`realizedBy`).
+
+**Stubs** let you mention something before you've made it. They show up in
+every picker marked *not made yet*. Picking one creates the real object right
+then, with its name and notes already filled in, so content itself never
+points at something that doesn't exist.
+
+### Planning backwards
+
+The guided way to turn a pitch into a spine. Start from the goal and keep
+asking one question:
+
+```
+  Your goal:  Reach the far shore before the floodwater takes the village.
+
+  What does the player need before they can do that?
+  > The ferryman has to take them across.
+    ✓ beat "Ferryman takes you across"   ✓ stub: the ferryman (character)
+
+  What does the ferryman need before he'll do that?
+  > His daughter's locket back.
+    ✓ beat "Return the locket"            ✓ stub: the locket (item)
+
+  Where is the locket?
+  > In the drowned chapel downstream.
+    ✓ stub: the drowned chapel (place)
+
+  What's in the way of getting there?
+  > ...                                   (blank to stop here)
+```
+
+Each answer is one small decision that follows from the one before. You can
+stop at any depth and come back.
+
+### The dependency chart
+
+Two layers on one canvas, read left to right from the start to the goal:
+
+```
+  START ──▶ [Millbrook] ──▶ ┌ Talk to the abbess ┐ ──⚑ chapel-unlocked──▶ ┌ Find the locket ┐
+                            └────────────────────┘                        └───────┬─────────┘
+                                                                                  🗝 Locket
+                                                                                  ▼
+                              ┌ ─ Earn Tam's trust ─ ┐  ◀── (not built yet: dashed)
+                              └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┘
+                                        │ ✦ the-crossing: board
+                                        ▼
+                                     ◆ GOAL  (winConditions)
+```
+
+- **The plan** is the beats and their `after` links, from `story.yml`.
+- **The build** is computed from the content: every condition is something
+  *required* and every effect is something *provided*, over **keys** (an
+  item, a flag, a quest stage, a place). The game's `winConditions` is the
+  goal node.
+
+Where a beat is linked to content, the two layers join. A beat with nothing
+behind it is drawn dashed. A key nothing provides is drawn red. A loop where
+the only way to get something already requires it (the chapel opens only if
+you have the locket, and the locket is in the chapel) is a **deadlock**, and
+it's an error on the problem list as well as on the chart. A key that's
+provided but never required is a quiet note, since that's often on purpose.
+
+The chart comes from the same validator `mace validate` runs, so the chart
+and the problem list always agree. It also works on a game with no
+`story.yml` at all, where it shows the build layer alone. Clicking a node
+opens it. The terminal gets `mace story chart`, which prints the same graph
+backwards from the goal as an indented tree, and `--mermaid`, which exports
+it as text that renders on GitHub and that Claude can read.
+
+### Working with Claude
+
+*([ADR-0012](decisions/0012-claude-as-collaborator.md))* MACE never calls a
+model and needs no API key. It hands Claude a **brief**, accepts Claude's
+work by whichever route suits the tool, and shows you everything that
+changed before you trust it.
+
+**The brief.** *Copy brief for Claude* (author client) or `mace brief <pack>`
+(terminal) produces one Markdown document: what a MACE game is, the full
+content vocabulary (generated from the code, so it's never out of date), your
+story, what already exists, your notes on earlier drafts, and how to deliver
+the work.
+
+**With Claude Code** (it writes the files itself):
+
+```
+  $ mace author packs/games/river-crossing --web     # leave it open
+  $ claude
+  > Here's the pitch in .mace/story.yml. Draft the first act.
+```
+
+The `draft-mace-story` skill gives Claude Code its loop: run the brief, write
+objects straight into the pack's YAML where that collection already lives,
+make stubs real and link beats to what carries them out, give a reason for
+each object in `.mace/changes.yml`, then run `mace validate` and
+`mace story chart` and fix what they find before handing back. It never marks
+anything reviewed. The open author client notices the files changing and the
+review count goes up as Claude works.
+
+**With a claude.ai chat** (it can only hand back text): paste the brief and
+your pitch, and Claude answers with a **bundle**, one YAML document of
+objects, each with a `why:`. Paste that into *Import changes*, which writes
+it into the pack the same way Claude Code would have. From there the two
+routes are the same.
+
+**Review.** `.mace/reviewed/` is a copy of the pack as you last approved it.
+The review screen is the difference between that and what's on disk now,
+grouped by beat. Each object is in English with its preview and its reason,
+a changed object shows before and after, and the dependency chart marks
+what's new. Accept, edit, or reject each one. Rejecting puts back what you
+had and keeps your note for Claude's next brief.
+
+- Your own edits in the wizard are approved as you save them. Review is only
+  for changes made some other way: Claude, a pasted bundle, or hand-editing
+  the YAML.
+- Unreviewed changes are already in the game, so you can playtest a draft
+  before deciding. The task list shows how many are waiting.
+
+### The Creator's Guide and story starters
+
+Breaking a pitch down is one problem. Not having a pitch yet is another, and
+the blank page is where most would-be authors stop. The **Creator's Guide**
+is a sequence of short prompts the author answers in order. Each answer feeds
+`story.yml`, so by the end they have a pitch, a goal, and the start of a
+spine:
+
+1. **Start with someone who wants something.** Who is the player, and what
+   do they want badly enough to leave home for?
+2. **Decide how it ends.** What does winning look like? (This becomes the
+   goal and, later, `winConditions`.)
+3. **Put something in the way.** One big obstacle, a person or a place or a
+   problem, that stops them getting it outright.
+4. **Ask "what would it take?"** two or three times, which is planning
+   backwards with training wheels.
+5. **Give each step a place.** Where does it happen? (Stubs for places, and
+   a reason to open the map editor.)
+6. **Give each step a face.** Who helps, who blocks, who's lying? (Stubs for
+   characters.)
+7. **Let the world push back.** What is the world doing while the player
+   dawdles: a flood rising, a festival ending, winter coming? This is where
+   MACE's weather, seasons and pressures make a story feel alive.
+8. **Decide what losing costs.** A deadline, a death, a door that closes for
+   good.
+
+Two things sit alongside the guide for an author who's stuck on a step:
+
+- **Story shapes**: a fetch chain, a locked valley, a race against time, a
+  mystery with three clues, an escort. Each one seeds a spine with beats and
+  stubs to rename, the way the world starter seeds a map. They're
+  genre-neutral by the same rule.
+- **Sparks**: one-line prompts ("a debt nobody will admit to", "a bridge
+  that's only safe at low water"), drawn through the seeded RNG so *another
+  one* is a new seed and the one you liked can be got back. Each flavour gets
+  its own list, like the world starter's naming palettes.
+
+The guide's text is data in `mace.wizard`, so the terminal and the browser
+show the same guide. The last step points at the brief: *you have a pitch
+now, so if you'd like a first draft, here's how to ask Claude for one.*
+
 ## CLI and web parity
 
 Because steps are data, the CLI and the web app render the same flow. The CLI

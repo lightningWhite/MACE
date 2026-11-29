@@ -230,6 +230,38 @@ writing YAML.
 
 ---
 
+## Phase 6½ — Story-first authoring
+
+**Usable at the end:** paste a few paragraphs of prose, get a reviewed first
+draft, and see at a glance what's still missing to make it winnable.
+([ADR-0011](decisions/0011-story-first-authoring.md),
+[ADR-0012](decisions/0012-claude-as-collaborator.md),
+[Authoring § the story layer](09-authoring-and-wizard.md#the-story-layer))
+
+Ordered so every step is useful on its own, and the first one helps games
+that already exist:
+
+- [ ] Requires/provides analysis in `mace.wizard`: keys, missing-key,
+      deadlock and dead-end problems in the validator, a guard test per
+      condition/effect tag. `mace story chart` (text tree, `--mermaid`)
+- [ ] `.mace/story.yml`: pitch, goal, beats, stubs. Pydantic model +
+      JSON Schema; the Story screen in the CLI; stubs in pickers, made real
+      on first use; planning backwards as a flow
+- [ ] The dependency chart in the author client: plan and build layers,
+      dashed unbuilt beats, red missing keys, click-through
+- [ ] `mace brief` + *Copy brief for Claude*, vocabulary generated from the
+      code with a completeness test; the `draft-mace-story` Claude Code skill
+- [ ] Review: the `.mace/reviewed/` baseline, the review screen grouped by
+      beat with before/after and the chart marking changes, accept/edit/
+      reject, rejection notes into the next brief; `.mace/changes.yml` for
+      reasons; the studio reloading when files change on disk
+- [ ] Import changes: paste a bundle from a chat, written in as Claude Code
+      would have
+- [ ] The Creator's Guide, story shapes and sparks
+- [ ] Playtest a beat: start with the beats before it already done
+
+---
+
 ## Phase 7 — Community
 
 **True at the end:** a repo full of worlds anyone can play, that accepts

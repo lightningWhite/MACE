@@ -17,6 +17,8 @@ months later — and that if it *is* revisited, the reasons are on the table.
 | [0008](0008-the-player-answers.md) | The player answers; they do not take turns | Accepted |
 | [0009](0009-the-save-is-the-durability.md) | The server holds no playthroughs; the save does | Accepted |
 | [0010](0010-linear-range-in-combat.md) | Linear range as a combat axis | Accepted |
+| [0011](0011-story-first-authoring.md) | Story-first authoring: the pitch, the spine, and the dependency chart | Accepted |
+| [0012](0012-claude-as-collaborator.md) | Working with Claude: a brief out, changes back, review before trust | Accepted |
 
 **Format:** Context (what problem), Decision (what we're doing), Alternatives
 (what we rejected and why), Consequences (what this costs us).

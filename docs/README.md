@@ -51,3 +51,9 @@ somewhere, that's a bug in the doc.
 | **Exchange** | One attack/response beat inside combat. Sub-tick. |
 | **Stream** | A named, independently-seeded random number sequence. |
 | **Event** | A message from the engine to a front-end describing something that happened. |
+| **Pitch** | The author's prose description of their game, kept verbatim in `.mace/story.yml`. Authoring-only. |
+| **Beat** | A story beat on the spine: "cross the river". Authoring-only; carried out in play by quests, scenes and conditions. Not to be confused with a combat *exchange*. |
+| **Stub** | A named placeholder for something not made yet ("the old ferryman"). Becomes a real object the first time content picks it. |
+| **Key** | Something one part of a game requires and another provides — an item, a flag, a quest stage, a place. The nodes of the dependency chart. |
+| **Brief** | What MACE hands Claude: everything it needs to draft content for a pack. |
+| **Review** | The difference between the pack as the author last approved it (`.mace/reviewed/`) and the pack on disk, accepted or rejected object by object. |
