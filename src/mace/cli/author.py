@@ -1233,7 +1233,11 @@ class Wizard:
 
         self.say("")
         self.say(RULE)
-        renderer = Renderer(self.out, interactive=self.interactive)
+        renderer = Renderer(
+            self.out,
+            interactive=self.interactive,
+            player=session.view().sheet.entity,
+        )
         renderer.show(session.events)
         timed = raw_terminal_available() and session.state.combat_mode == "reflex"
 

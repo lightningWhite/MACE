@@ -130,6 +130,40 @@ describe("transcribe", () => {
     ]);
   });
 
+  it("leaves out what changed in anybody else's pack", () => {
+    // Peasant's Quest sells bread as a scene: four effects, two of them the
+    // peddler's. Only the player's half is theirs to read.
+    const events: GameEvent[] = [
+      { kind: "inventory.changed", actor: "hero", item: "core:gold", delta: -2, quantity: 8 },
+      { kind: "inventory.changed", actor: "hero", item: "core:bread", delta: 1, quantity: 3 },
+      { kind: "inventory.changed", actor: "peddler", item: "core:gold", delta: 2, quantity: 2 },
+      { kind: "inventory.changed", actor: "peddler", item: "core:bread", delta: -1, quantity: 5 },
+    ];
+    expect(transcribe(events, { current: false }, "hero").map((line) => line.text)).toEqual([
+      "-2 gold, +1 bread",
+    ]);
+  });
+
+  it("says a deal at a stall once, as the deal", () => {
+    const events: GameEvent[] = [
+      { kind: "inventory.changed", actor: "hero", item: "v:grain", delta: 1, quantity: 1 },
+      { kind: "inventory.changed", actor: "hero", item: "v:gold", delta: -11, quantity: 489 },
+      {
+        kind: "trade.done",
+        merchant: "v:keeper",
+        market: "v:farm-market",
+        good: "v:grain",
+        item: "v:grain",
+        qty: 1,
+        sell: false,
+        coin: 11,
+      },
+    ];
+    expect(transcribe(events, { current: false }, "hero").map((line) => line.text)).toEqual([
+      "Bought 1 grain for 11 coin.",
+    ]);
+  });
+
   it("does not render a whole number as a decimal", () => {
     const events: GameEvent[] = [
       { kind: "stat.changed", actor: "h", stat: "hp", delta: 8, value: 8, reason: null },

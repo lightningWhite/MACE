@@ -87,12 +87,18 @@ class Renderer:
         `"celsius"` or `"fahrenheit"` — the scale the status line reads
         temperature in, converting from whatever a `world.status` event's own
         `temperatureUnit` says the number was written in.
+    player : str or None
+        The protagonist's instance id. When set, a gain or loss in anybody
+        else's pack goes unsaid: a scene that hands the peddler two gold is
+        telling the engine, not the player, and "+2 gold" in the player's log
+        reads as money they didn't get.
     """
 
     out: TextIO
     interactive: bool = True
     fighting: bool = False
     units: str = "fahrenheit"
+    player: str | None = None
     #: Set the moment `combat.begin` is shown, cleared the moment `play`'s own
     #: loop has gated on it once — see the note beside where it is read there.
     #: Never true for a fight resumed mid-exchange from a save: that one skips
@@ -108,7 +114,13 @@ class Renderer:
         events : iterable of Event
             What happened.
         """
-        for event in events:
+        batch = list(events)
+        # A deal at a stall says what it was in one line of its own, so the
+        # two pack changes it is made of would only say it again in pieces.
+        traded = any(event.kind == "trade.done" for event in batch)
+        for event in batch:
+            if traded and event.kind == "inventory.changed":
+                continue
             self.show_one(event)
 
     def show_one(self, event: Event) -> None:
@@ -120,6 +132,13 @@ class Renderer:
             What happened.
         """
         payload = event.payload()
+
+        if (
+            event.kind in {"inventory.changed", "stat.changed"}
+            and self.player is not None
+            and payload["actor"] != self.player
+        ):
+            return
 
         if event.kind == "narrate":
             self.line(str(payload["text"]))
@@ -153,6 +172,10 @@ class Renderer:
         if event.kind == "trade.haggled":
             self.line("")
             self.line(f"  {_haggling(payload)}")
+            return
+
+        if event.kind == "trade.done":
+            self.line(f"  {_deal(payload)}")
             return
 
         if event.kind == "trade.stall":
@@ -431,6 +454,24 @@ def _describe(kind: str, payload: dict[str, Any]) -> str:
     if kind == "engine.unsupported":
         return f"{payload['feature']} is not in the engine yet ({payload['arrives']})."
     return str(payload.get("message", payload))
+
+
+def _deal(payload: dict[str, Any]) -> str:
+    """Say a deal at a stall as the one thing it was.
+
+    Parameters
+    ----------
+    payload : dict
+        A `trade.done` event's fields.
+
+    Returns
+    -------
+    str
+        "Bought 1 bread for 2 coin", or "Sold ..." for the other direction.
+    """
+    verb = "Sold" if payload["sell"] else "Bought"
+    item = _local(str(payload["item"]))
+    return f"{verb} {payload['qty']} {item} for {payload['coin']} coin."
 
 
 def _haggling(payload: dict[str, Any]) -> str:
@@ -946,6 +987,7 @@ def play(
     if session.state.combat_mode == "reflex" and not timed:
         renderer.line("  (no timed input available here — playing combat untimed)")
 
+    renderer.player = session.view().sheet.entity
     renderer.line(RULE)
     renderer.line(
         "  (`m` for the map, `speed`/`combat` to change settings, `q` to stop)"

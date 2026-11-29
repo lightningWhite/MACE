@@ -208,6 +208,18 @@ export interface InventoryChanged {
   quantity: number;
 }
 
+/** A deal at a stall. The `inventory.changed` events beside it are its parts. */
+export interface TradeDone {
+  kind: "trade.done";
+  merchant: string;
+  market: string;
+  good: string;
+  item: string;
+  qty: number;
+  sell: boolean;
+  coin: number;
+}
+
 export interface QuestUpdated {
   kind: "quest.updated";
   quest: string;
@@ -370,6 +382,7 @@ export type GameEvent =
   | SpeedChanged
   | CombatModeChanged
   | InventoryChanged
+  | TradeDone
   | QuestUpdated
   | NewsHeard
   | CombatBegan

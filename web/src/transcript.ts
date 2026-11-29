@@ -167,6 +167,10 @@ function describe(event: GameEvent): Line | null {
   if (isKind(event, "inventory.changed")) {
     return line("aside", `${signed(event.delta)} ${local(event.item)}`);
   }
+  if (isKind(event, "trade.done")) {
+    const verb = event.sell ? "Sold" : "Bought";
+    return line("aside", `${verb} ${event.qty} ${local(event.item)} for ${event.coin} coin.`);
+  }
   if (isKind(event, "quest.updated")) {
     return event.journal === null
       ? line("aside", `Quest ${event.status}: ${local(event.quest)}`)
@@ -219,13 +223,29 @@ export interface Fighting {
  * flip event-by-event rather than once per frame.
  *
  * @param events - the frame's events.
+ * A gain or loss in anybody else's pack is dropped when `player` is given:
+ * a scene that hands the peddler two gold is telling the engine, and "+2 gold"
+ * in the player's log reads as money they didn't get. A deal at a stall is
+ * said once, as the deal, so the pack changes it is made of are dropped too.
+ * Consecutive pack changes share one line ("-2 gold, +1 bread"), since a
+ * scene that trades does it as two effects and means it as one.
+ *
+ * @param events - the frame's events.
  * @param fighting - whether a fight is already on, updated as events turn it
  *   on or off. Pass the same object across frames to carry the fight forward;
  *   omit it to always suppress nothing but a fight's own frames of prose.
+ * @param player - the protagonist's instance id (`view.sheet.entity`).
  * @returns lines to append to the transcript.
  */
-export function transcribe(events: GameEvent[], fighting: Fighting = { current: false }): Line[] {
+export function transcribe(
+  events: GameEvent[],
+  fighting: Fighting = { current: false },
+  player: string | null = null,
+): Line[] {
   const written: Line[] = [];
+  const traded = events.some((event) => event.kind === "trade.done");
+  // The last line, when it was made of pack changes and may take another.
+  let packLine: Line | null = null;
   // A long, uneventful stretch of road repeats the same leg flavor tick
   // after tick, which reads like the transcript glitched rather than like
   // distance passing. Collapsing it to one line and a count is the same
@@ -242,9 +262,25 @@ export function transcribe(events: GameEvent[], fighting: Fighting = { current: 
     if (fighting.current && (event.kind === "stat.changed" || event.kind === "world.status")) {
       continue;
     }
+    if (
+      (isKind(event, "inventory.changed") || isKind(event, "stat.changed")) &&
+      player !== null &&
+      event.actor !== player
+    ) {
+      continue;
+    }
+    if (traded && event.kind === "inventory.changed") continue;
 
     const rendered = describe(event);
     if (rendered === null) continue;
+
+    if (isKind(event, "inventory.changed")) {
+      if (packLine !== null && written[written.length - 1] === packLine) {
+        packLine.text = `${packLine.text}, ${rendered.text}`;
+        continue;
+      }
+      packLine = rendered;
+    }
 
     const last = written[written.length - 1];
     if (

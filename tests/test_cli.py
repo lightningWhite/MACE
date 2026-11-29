@@ -735,3 +735,41 @@ def test_import_does_not_call_a_missing_dependency_the_packs_fault(
 
     assert main(["import", str(archive), "--packs", str(tmp_path / "packs")]) == 0
     assert capsys.readouterr().err == ""
+
+
+def test_play_leaves_out_what_changed_in_somebody_elses_pack() -> None:
+    """A scene that sells bread gives the peddler the gold; that isn't news."""
+    import io
+
+    from mace.cli.play import Renderer
+    from mace.engine.events import InventoryChanged
+
+    out = io.StringIO()
+    renderer = Renderer(out, interactive=False, player="hero")
+    renderer.show(
+        [
+            InventoryChanged("hero", "core:gold", -2, 8),
+            InventoryChanged("hero", "core:bread", 1, 3),
+            InventoryChanged("peddler", "core:gold", 2, 2),
+            InventoryChanged("peddler", "core:bread", -1, 5),
+        ]
+    )
+    assert out.getvalue().split("\n")[:-1] == ["  -2 gold", "  +1 bread"]
+
+
+def test_play_says_a_deal_at_a_stall_once() -> None:
+    import io
+
+    from mace.cli.play import Renderer
+    from mace.engine.events import InventoryChanged, Traded
+
+    out = io.StringIO()
+    renderer = Renderer(out, interactive=False, player="hero")
+    renderer.show(
+        [
+            InventoryChanged("hero", "v:grain", 1, 1),
+            InventoryChanged("hero", "v:gold", -11, 489),
+            Traded("v:keeper", "v:farm-market", "v:grain", "v:grain", 1, False, 11),
+        ]
+    )
+    assert out.getvalue().strip() == "Bought 1 grain for 11 coin."

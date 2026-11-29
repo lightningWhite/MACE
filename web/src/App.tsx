@@ -174,7 +174,7 @@ export function App({ playtest }: { playtest?: string } = {}) {
     // and this tick's own lines take its place as what is always on show.
     setThread((current) => ({
       history: [...current.history, ...current.latest],
-      latest: transcribe(next.events, fighting.current),
+      latest: transcribe(next.events, fighting.current, next.view.sheet.entity),
     }));
     const standing = statusOf(next.events);
     if (standing !== null) setStatus(standing);
