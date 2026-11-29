@@ -66,7 +66,11 @@ export function tally(exchanges: Exchange[]): {
     const row = byType.get(type) ?? { type, right: 0, total: 0, wrong: [], misses: new Map() };
     row.total += 1;
     if (right) row.right += 1;
-    else row.misses.set(resolved.response, (row.misses.get(resolved.response) ?? 0) + 1);
+    else if (!resolved.staggered) {
+      // A staggered answer may well have been the right one; it is counted
+      // as missed but never blamed on the choice.
+      row.misses.set(resolved.response, (row.misses.get(resolved.response) ?? 0) + 1);
+    }
     byType.set(type, row);
   }
   const moves = [...byType.values()].map(({ misses, ...row }) => ({
@@ -94,6 +98,11 @@ export function Aftermath({ fought, onContinue }: { fought: Fought; onContinue: 
   const dealt = exchanges.reduce((sum, one) => sum + one.resolved.damageDealt, 0);
   const taken = exchanges.reduce((sum, one) => sum + one.resolved.damageTaken, 0);
   const { moves, unclear } = tally(exchanges);
+  const self = began.combatants.find((one) => one.side === "player");
+  // Only the player's own answers: an ally's exchange is not theirs to fix.
+  const tired = exchanges.filter(
+    (one) => one.resolved.staggered && one.resolved.defender === self?.actor,
+  ).length;
   const last = exchanges.at(-1)?.resolved ?? null;
   const counters = new Map(began.matrix.map((row) => [row.type, row.beatenBy]));
   const foes = began.combatants
@@ -114,7 +123,11 @@ export function Aftermath({ fought, onContinue }: { fought: Fought; onContinue: 
       {last !== null && (
         <p className="aftermath-last">
           Last exchange:{" "}
-          {last.read === "correct" ? (RESULTS[last.result] ?? last.result) : "misread"}
+          {last.read === "correct"
+            ? (RESULTS[last.result] ?? last.result)
+            : last.staggered
+              ? "too tired"
+              : "misread"}
           {last.damageDealt > 0 && <>, you dealt {amount(last.damageDealt)}</>}
           {last.damageTaken > 0 && <>, you took {amount(last.damageTaken)}</>}.
         </p>
@@ -195,6 +208,13 @@ export function Aftermath({ fought, onContinue }: { fought: Fought; onContinue: 
             )}
           </ul>
         </div>
+      )}
+
+      {tired > 0 && (
+        <p className="aftermath-tired">
+          {tired} {tired === 1 ? "answer" : "answers"} failed because you were out of stamina.
+          Recover when the bar turns amber, eat before a fight, and rest before setting out.
+        </p>
       )}
 
       {ended.spoils.length > 0 && (

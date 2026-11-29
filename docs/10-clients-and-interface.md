@@ -124,6 +124,12 @@ order a player needs it. From [Combat](07-combat.md), what needs rendering:
   turns the training wheels off. Fleeing, eating and recovering sit in a
   smaller row beneath, out of the thumb's main reach.
 - Stamina and momentum, always visible, since they're the resources being managed.
+  Each answer shows its stamina cost, and one the player cannot afford is
+  marked "too tired — needs N" (muted but still pressable — the choice is
+  theirs). The stamina meter turns amber and reads "winded" below the cheapest
+  defense's cost, "exhausted" at zero; Recover is then emphasised with what it
+  gives back. A fight that is about to begin with stamina under ~30% warns
+  once, at the gate.
 - Per-exchange feedback that names *why*: "Clean parry — you read the thrust."
   Attribution is what turns outcomes into learning.
 
@@ -162,9 +168,16 @@ terminal has no pause and needs none, being turn-based, and its reflex mode
 has no natural equivalent. Taking the blow keeps every front-end's fight the
 same fight.
 
+A staggered answer's beat reads "Too tired", not "Wrong read", and says why:
+what the answer needed, what the player had, and that it failed whatever the
+timing. Without that, a player doing everything right just keeps losing and
+cannot tell why.
+
 When the fight ends, the panel holds a **summary** until the player moves on:
 tells read against tells faced, average timing, damage, spoils, and the foe's
-moves tallied worst first, with what beats the ones the player kept missing.
+moves tallied worst first, with what beats the ones the player kept missing — and,
+if any answers staggered, how many and how to avoid it (recover when the bar
+turns amber, eat before a fight, rest before setting out).
 
 In `tactical` mode the timing bar is absent and everything else is identical.
 

@@ -873,3 +873,125 @@ describe("pause", () => {
     expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
   });
 });
+
+describe("stamina, and why an answer will fail", () => {
+  /** The recorded fight with the player's stamina set to `stamina`, and each
+   * answer's `affordable` worked out from the engine's own costs. */
+  function spent(stamina: number): Fight {
+    const base = recorded();
+    const options = base.responses.options.map((one) => ({
+      ...one,
+      affordable: stamina >= one.cost,
+    }));
+    return { ...base, responses: { ...base.responses, stamina, options } };
+  }
+
+  const cheapest = Math.min(
+    ...recorded()
+      .responses.options.map((one) => one.cost)
+      .filter((cost) => cost > 0),
+  );
+
+  it("shows what each answer costs, small, on its button", () => {
+    show(tactical(recorded()));
+    const block = recorded().responses.options.find((one) => one.response === "block")!;
+    expect(block.cost).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: /block/ }).textContent).toMatch(
+      new RegExp(`${block.cost} stamina`),
+    );
+  });
+
+  it("marks an answer the player cannot afford, and leaves it pressable", async () => {
+    const user = userEvent.setup();
+    const block = recorded().responses.options.find((one) => one.response === "block")!;
+    const onAnswer = show(tactical(spent(block.cost - 0.5)));
+    const button = screen.getByRole("button", { name: /block/ });
+    expect(button.textContent).toMatch(new RegExp(`too tired — needs ${block.cost}`));
+    expect(button.className).toMatch(/answer-tired/);
+    expect(button.hasAttribute("disabled")).toBe(false);
+    await user.click(button);
+    expect(onAnswer).toHaveBeenCalledOnce();
+  });
+
+  it("marks nothing while the player can afford everything", () => {
+    show(tactical(recorded()));
+    expect(document.querySelector(".answer-tired")).toBeNull();
+    expect(document.querySelector(".effort-winded")).toBeNull();
+  });
+
+  it("turns the meter to 'winded' below the cheapest defense", () => {
+    show(tactical(spent(cheapest - 0.5)));
+    const effort = document.querySelector(".side-effort");
+    expect(effort?.className).toMatch(/effort-winded/);
+    expect(effort?.textContent).toMatch(/winded/);
+  });
+
+  it("reads 'exhausted' at zero", () => {
+    show(tactical(spent(0)));
+    expect(document.querySelector(".side-effort")?.textContent).toMatch(/exhausted/);
+  });
+
+  it("emphasises Recover when winded, with what it gives back", () => {
+    show(tactical(spent(cheapest - 0.5)));
+    const recover = screen.getByRole("button", { name: /recover/i });
+    expect(recover.className).toMatch(/answer-urgent/);
+    expect(recover.getAttribute("title")).toMatch(
+      /catch your breath \(\+\d+(\.\d)? stamina, you take the blow\)/,
+    );
+    expect(document.querySelector(".fight-winded")?.textContent).toMatch(/catch your breath/);
+  });
+
+  it("leaves Recover plain while the player is fresh", () => {
+    show(tactical(recorded()));
+    expect(screen.getByRole("button", { name: /recover/i }).className).not.toMatch(/urgent/);
+  });
+
+  it("warns at the begin gate when the player starts a fight winded", () => {
+    const winded = spent(0.2 * recorded().responses.staminaMax);
+    render(<Combat fight={winded} onAnswer={vi.fn()} busy={false} staminaOf={40} />);
+    expect(document.querySelector(".fight-gate-warning")?.textContent).toMatch(
+      /You're winded \(\d+(\.\d)?\/\d+(\.\d)?\)\. Consider recovering early\./,
+    );
+  });
+
+  it("says nothing at the gate to a player with stamina to spare", () => {
+    render(<Combat fight={recorded()} onAnswer={vi.fn()} busy={false} staminaOf={40} />);
+    expect(document.querySelector(".fight-gate-warning")).toBeNull();
+  });
+
+  it("calls a staggered result 'Too tired' and says why, not 'Misread'", () => {
+    const base = recorded();
+    const self = base.began.combatants.find((one) => one.side === "player")!;
+    const foe = base.began.combatants.find((one) => one.side === "enemy")!;
+    const last = {
+      kind: "combat.resolve" as const,
+      combat: base.tell.combat,
+      exchange: 2,
+      attacker: foe.actor,
+      defender: self.actor,
+      move: "fantasy.core:club-sweep",
+      response: "parry",
+      read: "wrong" as const,
+      staggered: true,
+      needed: 8,
+      result: "clean",
+      precision: 0,
+      damageTaken: 12,
+      damageDealt: 0,
+      critical: false,
+      momentum: 1,
+      stamina: 0,
+      feint: false,
+      distance: 3.5,
+      moveBy: 0,
+    };
+    show({ ...base, last, lastTell: base.tell, lastHad: 3, openedAt: 1000 });
+    expect(screen.getByText("Too tired")).toBeTruthy();
+    expect(screen.queryByText("Misread")).toBeNull();
+    expect(document.querySelector(".beat-said")?.textContent).toBe(
+      "Parry needs 8 stamina; you had 3. The answer failed whatever your timing. " +
+        "Recover to catch your breath. You take 12.",
+    );
+    expect(document.querySelector(".beat-lesson")).toBeNull();
+  });
+});

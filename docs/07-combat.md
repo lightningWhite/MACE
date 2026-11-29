@@ -368,6 +368,25 @@ cost by weight (blocking a heavy overhead is expensive, dodging is cheap but has
 a recovery window), and a *wrong* defense costs extra. Stamina regenerates
 slowly between exchanges and faster if you spend an exchange doing nothing.
 
+A defense you cannot afford **staggers**: it fails automatically, whatever the
+read and timing. The engine says so rather than leaving a player to wonder —
+`combat.responses` carries each answer's `cost` and whether it is `affordable`
+(plus `staminaMax`, so a front-end can show the pool as a fraction), and
+`combat.resolve` carries `staggered` and `needed` ("Parry needs 8, you had 3").
+`read` stays `wrong` for a staggered answer, since it did not answer the move;
+`staggered` is what says why. A player may still press an unaffordable answer —
+it is their choice — but every front-end marks it before they do.
+
+**Getting stamina back — what a player is told.** Travel spends it (the road
+costs a few points a leg). In a fight every exchange gives back 5% of the pool
+passively, **Recover** gives back 28% but you take the blow, and food eaten
+from the small row (bread, +6) restores it too. Between fights, "Rest a while"
+gives some back for an hour or so and "Sleep until morning" restores the pools,
+at any safe place that offers them. The fight UI turns the stamina meter amber
+and reads "winded" below the cheapest defense's cost, emphasises Recover then,
+and the summary after a fight counts the answers that failed this way and
+repeats this advice.
+
 At zero stamina you can only stagger — defenses fail automatically. So combat has
 a rhythm: pressure, recover, pressure. It stops being "press the right key
 twenty times" and becomes pacing, which is a second, slower skill on top of the

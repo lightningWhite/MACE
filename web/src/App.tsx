@@ -253,6 +253,9 @@ export function App({
         const fresh = opened !== null;
         const last = fresh ? null : resolvedOf(next.events);
         const lastTell = fresh ? null : (current?.tell ?? null);
+        // What the player had to spend when they answered: the new tell's
+        // `responses` already show the stamina *after* the exchange.
+        const lastHad = fresh ? null : (current?.responses.stamina ?? null);
         // The window opens when the tell reaches the player, not when the
         // engine wrote it: the time on the wire is theirs, not the network's.
         // (The panel moves it later still, past the result beat.)
@@ -264,6 +267,7 @@ export function App({
           openedAt: performance.now(),
           last,
           lastTell,
+          lastHad,
         };
       });
     } else if (fightEnded(next.events)) {

@@ -37,6 +37,7 @@ import type {
   Gauge,
   ResponsesOffered,
 } from "../protocol";
+import { amount } from "../transcript";
 import { keysFor } from "./keys";
 import { RangeBar } from "./RangeBar";
 import { BEAT_MS, ResultBeat } from "./ResultBeat";
@@ -65,6 +66,24 @@ export interface Fight {
    */
   last?: CombatResolved | null;
   lastTell?: CombatTell | null;
+  /** What the player had to spend when they gave that answer. */
+  lastHad?: number | null;
+}
+
+/** Below this share of the pool, the begin gate says so (before a fight). */
+export const WINDED_SHARE = 0.3;
+
+/**
+ * How spent the player is, for the meter and the Recover button.
+ *
+ * `winded` is below the cheapest defense's cost: from there on at least one
+ * answer would stagger, and the next one soon after. Read off the engine's own
+ * costs, so it never disagrees with which buttons are marked.
+ */
+export function tiredness(offered: ResponsesOffered): "fresh" | "winded" | "exhausted" {
+  if (offered.stamina <= 0) return "exhausted";
+  const costs = offered.options.map((one) => one.cost).filter((cost) => cost > 0);
+  return costs.length > 0 && offered.stamina < Math.min(...costs) ? "winded" : "fresh";
 }
 
 /** A pool as a fraction of its cap, clamped for drawing. */
@@ -135,11 +154,19 @@ function Side({
  * sheet's, because only the projection knows what the effort pool tops out
  * at.
  */
-function Stamina({ value, of }: { value: number; of: number | null }) {
+function Stamina({
+  value,
+  of,
+  tired,
+}: {
+  value: number;
+  of: number | null;
+  tired: "fresh" | "winded" | "exhausted";
+}) {
   const filled = of !== null && of > 0 ? Math.max(0, Math.min(1, value / of)) : 0;
   return (
-    <div className="side-effort">
-      <span>stamina</span>
+    <div className={tired === "fresh" ? "side-effort" : `side-effort effort-${tired}`}>
+      <span>{tired === "fresh" ? "stamina" : tired}</span>
       {of !== null && (
         <div
           className="bar bar-effort"
@@ -364,6 +391,8 @@ export function Combat({
   const self = fight.began.combatants.find((one) => one.side === "player") ?? null;
   const vital = self ? (fight.vitals[self.actor] ?? self.vital) : null;
   const beats = beatsOf(fight.began.matrix);
+  const tired = tiredness(fight.responses);
+  const regain = fight.responses.options.find((one) => one.response === "recover")?.regain ?? 0;
   const reads = bound.filter((one) => !isAside(one.response));
   const asides = bound.filter((one) => isAside(one.response));
   const distance = Math.max(0, fight.tell.distance - moveBy);
@@ -379,19 +408,44 @@ export function Combat({
 
   const button = (one: (typeof bound)[number], aside: boolean) => {
     const beaten = beats.get(one.response) ?? [];
+    const option = fight.responses.options.find((found) => found.response === one.response);
+    const cost = option?.cost ?? 0;
+    // Still pressable: spending the exchange on an answer you cannot afford
+    // is the player's call. It is marked so the call is an informed one.
+    const spent = option !== undefined && !option.affordable;
+    const breather = one.response === "recover";
+    const catching = breather && tired !== "fresh";
+    const note = spent
+      ? `too tired — needs ${amount(cost)}`
+      : [
+          beaten.length > 0 ? `beats ${beaten.join(", ")}` : "",
+          cost > 0 ? `${amount(cost)} stamina` : "",
+        ]
+          .filter((part) => part !== "")
+          .join(" · ");
+    const classes = ["answer", aside ? "answer-aside" : "", spent ? "answer-tired" : ""];
+    if (catching) classes.push("answer-urgent");
     return (
       <li key={one.response}>
         <button
           type="button"
-          className={aside ? "answer answer-aside" : "answer"}
+          className={classes.filter((part) => part !== "").join(" ")}
           disabled={busy || held}
           onClick={() => answer(one.response)}
+          title={
+            catching
+              ? `Recover — catch your breath (+${amount(regain)} stamina, you take the blow)`
+              : undefined
+          }
         >
           <span className="answer-key" aria-hidden="true">
             {one.key}
           </span>
-          <span className="answer-label">{one.label}</span>
-          {beaten.length > 0 && <span className="answer-beats">beats {beaten.join(", ")}</span>}
+          <span className="answer-label">
+            {one.label}
+            {breather && regain > 0 && <span className="answer-gain"> +{amount(regain)}</span>}
+          </span>
+          {!aside && note !== "" && <span className="answer-beats">{note}</span>}
         </button>
       </li>
     );
@@ -401,7 +455,7 @@ export function Combat({
     <ul className="sides">
       {self && vital && (
         <Side who="You" label={vital.stat} gauge={vital} tone="self" hit={hitOn(self.actor)}>
-          <Stamina value={fight.responses.stamina} of={staminaOf} />
+          <Stamina value={fight.responses.stamina} of={staminaOf} tired={tired} />
         </Side>
       )}
       {foes.map((one) => {
@@ -442,12 +496,21 @@ export function Combat({
           </span>
         </p>
 
+        {tired !== "fresh" && !paused && (
+          <p className="fight-winded" role="status">
+            {tired === "exhausted" ? "Exhausted" : "Winded"} — every answer will fail.{" "}
+            <strong>Recover</strong> — catch your breath (+{amount(regain)} stamina, you take the
+            blow).
+          </p>
+        )}
+
         {last !== null && !paused && (
           <ResultBeat
             key={fight.openedAt}
             resolved={last}
             answered={fight.lastTell ?? null}
             label={bound.find((one) => one.response === last.response)?.label ?? last.response}
+            had={fight.lastHad ?? null}
             pressedAt={timed ? pressedAt : null}
             matrix={fight.began.matrix}
             holdMs={last.read === "correct" ? BEAT_MS.read : BEAT_MS.misread}
@@ -479,6 +542,13 @@ export function Combat({
               Read the tell, then begin — the window opens on your mark. The
               answers below are already laid out so you can find them first.
             </p>
+            {fight.responses.staminaMax > 0 &&
+              fight.responses.stamina < WINDED_SHARE * fight.responses.staminaMax && (
+                <p className="fight-gate-warning">
+                  You&apos;re winded ({amount(fight.responses.stamina)}/
+                  {amount(fight.responses.staminaMax)}). Consider recovering early.
+                </p>
+              )}
             <button type="button" className="primary" onClick={beginFight} autoFocus>
               Begin the fight
             </button>

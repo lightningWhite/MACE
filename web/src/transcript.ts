@@ -104,8 +104,11 @@ function exchangeTone(event: CombatResolved): Tone {
  */
 export function exchange(event: CombatResolved): string {
   const result = RESULTS[event.result] ?? event.result;
-  const read = event.read === "correct" ? "read" : "misread";
-  const parts = [`${result} — you ${read} it, ${timing(event.precision)}.`];
+  const parts = event.staggered
+    ? [`${result} — Too tired — ${tiredFor(event)}.`]
+    : [
+        `${result} — you ${event.read === "correct" ? "read" : "misread"} it, ${timing(event.precision)}.`,
+      ];
   if (event.damageTaken) parts.push(`You take ${amount(event.damageTaken)}.`);
   if (event.damageDealt) {
     const hit = event.critical ? "Critical opening" : "Your opening lands";
@@ -113,6 +116,18 @@ export function exchange(event: CombatResolved): string {
   }
   if (event.feint && event.read !== "correct") parts.push("It was a feint.");
   return parts.join(" ");
+}
+
+/**
+ * Why a staggered answer failed: it cost more than the player had, and so
+ * counted for nothing whatever the read and timing. Only the engine knows it
+ * was staggered; this is just the words for it.
+ */
+export function tiredFor(event: CombatResolved, had: number | null = null): string {
+  const answer = local(event.response);
+  const name = answer.charAt(0).toUpperCase() + answer.slice(1);
+  const needs = `${name} needs ${amount(event.needed)} stamina`;
+  return had === null ? needs : `${needs}; you had ${amount(had)}`;
 }
 
 /** How a fight ended, in the terminal's own words. */

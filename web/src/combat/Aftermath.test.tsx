@@ -127,3 +127,28 @@ describe("the summary", () => {
     expect(onContinue).toHaveBeenCalledOnce();
   });
 });
+
+describe("when the player ran out of stamina", () => {
+  const tired = exchange("sweep", "jump", "wrong", { staggered: true, needed: 5, stamina: 0 });
+  const withTired: Fought = { began, ended, exchanges: [...exchanges, tired, tired] };
+
+  it("counts the answers that failed for it, and says how to avoid it", () => {
+    render(<Aftermath fought={withTired} onContinue={vi.fn()} />);
+    const advice = screen.getByText(/2 answers failed because you were out of stamina/);
+    expect(advice.textContent).toMatch(
+      /Recover when the bar turns amber, eat before a fight, and rest before setting out\./,
+    );
+  });
+
+  it("says nothing of it when nobody was tired", () => {
+    render(<Aftermath fought={won} onContinue={vi.fn()} />);
+    expect(screen.queryByText(/out of stamina/)).toBeNull();
+  });
+
+  it("does not blame the choice of answer for a staggered one", () => {
+    const { moves } = tally(withTired.exchanges);
+    const sweep = moves.find((one) => one.type === "sweep")!;
+    expect(sweep.total).toBe(4);
+    expect(sweep.wrong).toEqual([{ response: "block", times: 2 }]);
+  });
+});

@@ -17,7 +17,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { CombatResolved, CombatTell, Counter } from "../protocol";
-import { amount, RESULTS, timing } from "../transcript";
+import { amount, RESULTS, tiredFor, timing } from "../transcript";
 import { IDEAL, OPENS } from "./TimingBar";
 
 /** How long the beat holds after a good read, and after a bad one — a miss
@@ -31,7 +31,16 @@ export const BEAT_MS = { read: 1400, misread: 2600 } as const;
  * rearranged so the card reads headline → why → numbers rather than saying
  * "Clean counter" twice.
  */
-function said(event: CombatResolved, label: string): string {
+function said(event: CombatResolved, label: string, had: number | null): string {
+  if (event.staggered) {
+    // The read and the timing did not matter, and the player should hear it.
+    const parts = [
+      `${tiredFor(event, had)}. The answer failed whatever your timing. Recover to catch your breath.`,
+    ];
+    if (event.damageTaken) parts.push(`You take ${amount(event.damageTaken)}.`);
+    if (event.feint) parts.push("It was a feint.");
+    return parts.join(" ");
+  }
   const parts =
     event.read === "correct"
       ? [`You read it, ${timing(event.precision)}.`]
@@ -58,6 +67,7 @@ export function ResultBeat({
   resolved,
   answered,
   label,
+  had = null,
   pressedAt,
   matrix,
   holdMs,
@@ -68,6 +78,8 @@ export function ResultBeat({
   answered: CombatTell | null;
   /** The answer's label as the player saw it on its button. */
   label: string;
+  /** What the player had to spend when they answered, if the panel saw it. */
+  had?: number | null;
   /** Fraction of the window used when the answer went in; null off the clock. */
   pressedAt: number | null;
   matrix: Counter[];
@@ -123,13 +135,17 @@ export function ResultBeat({
   const type = answered !== null && answered.type !== "" ? answered.type : null;
   const counters =
     type === null ? null : (matrix.find((row) => row.type === type)?.beatenBy ?? null);
-  const headline = good ? (RESULTS[resolved.result] ?? resolved.result) : "Misread";
+  const headline = good
+    ? (RESULTS[resolved.result] ?? resolved.result)
+    : resolved.staggered
+      ? "Too tired"
+      : "Misread";
 
   return (
     <div className={good ? "beat beat-good" : "beat beat-bad"} role="status" aria-live="assertive">
       <div className="beat-card">
         <p className="beat-headline">{headline}</p>
-        <p className="beat-said">{said(resolved, label)}</p>
+        <p className="beat-said">{said(resolved, label, had)}</p>
         <dl className="beat-numbers">
           <div>
             <dt>dealt</dt>
@@ -150,7 +166,7 @@ export function ResultBeat({
         </dl>
       </div>
 
-      {pressedAt !== null && (
+      {pressedAt !== null && !resolved.staggered && (
         <div className="beat-timing">
           <div className="timing" aria-hidden="true">
             <div
@@ -174,7 +190,7 @@ export function ResultBeat({
         </div>
       )}
 
-      {!good && type !== null && counters !== null && (
+      {!good && !resolved.staggered && type !== null && counters !== null && (
         <p className="beat-lesson">
           That was {/^[aeiou]/i.test(type) ? "an" : "a"} <strong>{type}</strong> —{" "}
           {counters.length > 0 ? (

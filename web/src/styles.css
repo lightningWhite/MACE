@@ -3727,3 +3727,53 @@ button:disabled {
   border-radius: 0.3rem;
   overflow-wrap: anywhere;
 }
+
+/* ── Stamina made legible: why an answer will fail, and how to get it back ──
+   Amber, not red: being winded is a state to act on, and red is for hurt. A
+   word always rides with the colour ("winded", "exhausted", "too tired"). */
+.side-effort.effort-winded,
+.side-effort.effort-exhausted {
+  color: var(--bad);
+  font-weight: 700;
+}
+
+.side-effort.effort-winded .bar-fill,
+.side-effort.effort-exhausted .bar-fill {
+  background: var(--bad);
+}
+
+.answer-tired {
+  opacity: 0.7;
+  border-style: dashed;
+}
+
+.answer-tired .answer-beats {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.answer-gain {
+  font-weight: 700;
+  color: var(--life);
+}
+
+.answer-urgent {
+  border-color: var(--warm);
+  border-style: solid;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--warm) 45%, transparent);
+  background: color-mix(in srgb, var(--warm) 14%, transparent);
+}
+
+.fight-winded,
+.fight-gate-warning {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--bad);
+}
+
+.aftermath-tired {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-inline-start: 3px solid var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
+}
