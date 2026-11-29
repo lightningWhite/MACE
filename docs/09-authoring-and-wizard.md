@@ -276,6 +276,17 @@ it, in a tab of its own at `#play/<id>`, through the ordinary session routes.
 Two front-ends, one engine: a playtest really is a playthrough, and the client
 driving it cannot tell that the wizard opened it.
 
+**In the tab** the wizard and the game share one Web Worker, so the "registry"
+is the game runtime itself: `Authoring` hands the compiled session to
+`Runtime.adopt`, which answers with the constant id `local`, and the author
+client shows the game client on it *in the same tab* (no second window, which a
+static site has no way to serve anyway). The studio stays mounted behind the
+game, so **Back to the wizard** returns to the very screen the author left, and
+the unsaved edits live in the worker either way. A tab plays one game at a
+time, so a playtest replaces whatever playthrough the game runtime held. On a
+location, **Playtest from here** opens the form with that place already chosen
+as the start (`PlaytestSetup.start_location`).
+
 The one thing it does differently is refuse to keep the save. `start()` sets the
 weather and the extra kit on the opening state rather than smuggling them into
 content, so they are not in the action log and would not come back; a "carry on"
@@ -851,7 +862,7 @@ process, the way the terminal is one pack per window — a project holds unsaved
 edits in memory, and two behind one process would be two authors overwriting
 each other.
 
-**The same studio runs in the tab** *(built except playtest —
+**The same studio runs in the tab** *(built —
 [ADR-0013](decisions/0013-the-wizard-runs-in-the-tab.md))*. The route bodies
 are one plain dispatcher over a `Desk` — `mace.wizard.routes`, with
 `RouteError` carrying the status each refusal has always had and no import a
@@ -862,7 +873,7 @@ tab's filesystem (`/projects/`, seeded with a bundled game), mounted on
 IndexedDB and synced after every authoring request that wrote, so a reload
 finds them; libraries come read-only from the bundle. The client asks the
 browser for persistent storage once, and closing the tab with unsaved edits
-asks first, over either transport. Playtest is off in the tab for now (409). The author client
+asks first, over either transport. A playtest is played in the tab too: see above. The author client
 picks a transport the way the game client does, and can't tell which one it
 has. So the Pages site authors as well as plays, offline once cached, with
 no server anywhere.

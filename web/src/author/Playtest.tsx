@@ -27,7 +27,19 @@ export function playing(session: string): string {
   return `${import.meta.env.BASE_URL}#play/${encodeURIComponent(session)}`;
 }
 
-export function Playtest({ onClose }: { onClose: () => void }) {
+export function Playtest({
+  startAt = null,
+  onPlay,
+  onClose,
+}: {
+  /** A place to start, over whatever the last playtest used. */
+  startAt?: string | null;
+  /** Play in this tab: called with the session id when the wizard's engine is
+   * the one in the tab, so the game can be shown here. */
+  onPlay?: (session: string) => void;
+  onClose: () => void;
+}) {
+  const here = api.whereAuthoring() === "local" && onPlay !== undefined;
   const [form, setForm] = useState<Rehearsal | null>(null);
   const [setup, setSetup] = useState<Setup | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -38,14 +50,18 @@ export function Playtest({ onClose }: { onClose: () => void }) {
       .rehearsal()
       .then((offered) => {
         setForm(offered);
-        setSetup(offered.setup);
+        setSetup(
+          startAt === null
+            ? offered.setup
+            : { ...offered.setup, startLocation: startAt },
+        );
       })
       .catch((error: unknown) => {
         setFailure(
           error instanceof StudioError ? error.message : "no playtest form",
         );
       });
-  }, []);
+  }, [startAt]);
 
   if (failure !== null && form === null) {
     return <p className="studio-failure">{failure}</p>;
@@ -64,6 +80,13 @@ export function Playtest({ onClose }: { onClose: () => void }) {
     api
       .playtest(setup)
       .then((opened) => {
+        if (here) {
+          // The wizard and the game share one worker, so the session is
+          // right there; the studio stays mounted behind it.
+          onPlay(opened.session);
+          onClose();
+          return;
+        }
         // A tab of its own. The wizard holds the project in memory on the
         // server, so navigating away would not lose an author's work — but it
         // would lose the screen they were on, and playtesting is something
@@ -83,8 +106,10 @@ export function Playtest({ onClose }: { onClose: () => void }) {
     <section className="playtest" aria-label="Playtest">
       <h2>Playtest</h2>
       <p className="dim">
-        The pack as it stands, unsaved changes and all. It opens in a tab of
-        its own.
+        The pack as it stands, unsaved changes and all.{" "}
+        {here
+          ? "It opens right here, and Back to the wizard brings you home."
+          : "It opens in a tab of its own."}
       </p>
 
       <div className="playtest-fields">

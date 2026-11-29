@@ -33,6 +33,8 @@ from pydantic.alias_generators import to_camel
 from mace.content import ContentError
 from mace.session import Session
 from mace.session import frame as frame_of
+from mace.wizard import review as reviewing
+from mace.wizard.brief import brief as make_brief
 from mace.wizard.generators import FLAVOURS
 from mace.wizard.guide import (
     SHAPES,
@@ -43,8 +45,6 @@ from mace.wizard.guide import (
     shape_outline,
     spark,
 )
-from mace.wizard import review as reviewing
-from mace.wizard.brief import brief as make_brief
 from mace.wizard.notes import PlaytestSetup
 from mace.wizard.playtest import start_from
 from mace.wizard.project import Reloaded
@@ -82,7 +82,7 @@ __all__ = [
 ]
 
 #: What a playtest hands its session to, so it can be addressed by id. The
-#: service passes its registry's `add`; a tab has nowhere to put one yet.
+#: service passes its registry's `add`; a tab passes its runtime's `adopt`.
 Register = Callable[[Session], str]
 
 
@@ -372,6 +372,8 @@ class StorySpark(Request):
 
     flavour: str | None = None
     seed: str | int = 0
+
+
 class Judgement(Request):
     """Some pending changes, to be accepted or rejected.
 

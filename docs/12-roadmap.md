@@ -203,9 +203,8 @@ writing YAML.
         `ruamel.yaml` on first use (`mace bundle` already shipped the whole
         package, `mace.wizard` included). The client probes `/api/author`
         with its first call and falls through to the tab when the answer is
-        not JSON. Playtest answers 409 in the tab until the game client can
-        attach to a session its own worker holds (the one-click playtest
-        item below)
+        not JSON. A playtest is played in the tab, on the session the
+        worker holds (the one-click playtest item below)
   - [x] Projects persist to IndexedDB under `/projects/`, libraries
         read-only from the bundle; `navigator.storage.persist`; a warning
         before closing the tab with unsaved edits. The worker mounts IDBFS
@@ -242,8 +241,10 @@ writing YAML.
 - [x] Export a pack; import someone else's and remix it (the web half is
       the *Share* step above; the terminal half exists). "Remix" is still
       only `requires`: an imported game sits beside yours and nothing merges
-- [ ] One-click playtest from any point in the editor, in the worker when
-      the wizard runs in the tab
+- [x] One-click playtest from any point in the editor, in the worker when
+      the wizard runs in the tab (`Authoring` adopts the session into the
+      game `Runtime`; the game client plays it in the same tab; *Playtest
+      from here* on a location)
 - [x] Playability pass on the web client, phone and desktop alike
   - [x] The fight reads top to bottom in the order a player needs it: both
         vital pools with numbers, the tell, the clock (labelled *now* and

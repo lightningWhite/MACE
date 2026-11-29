@@ -17,6 +17,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { App } from "../App";
 import * as api from "./api";
 import { StudioError } from "./api";
 import { CopyBrief } from "./CopyBrief";
@@ -96,7 +97,37 @@ function singular(collection: string): string {
   return collection.endsWith("s") ? collection.slice(0, -1) : collection;
 }
 
+/**
+ * The wizard, and the game client beside it.
+ *
+ * When the wizard runs in this tab a playtest is played right here, on the
+ * session the worker holds, and *Back to the wizard* returns to exactly the
+ * screen the author left: the workshop stays mounted (only hidden) so nothing
+ * it holds is lost, and the unsaved edits live in the worker besides.
+ */
 export function Studio() {
+  const [playing, setPlaying] = useState<string | null>(null);
+  const service = playing === null ? null : api.playingService();
+  return (
+    <>
+      <div hidden={playing !== null}>
+        <Workshop onPlay={setPlaying} />
+      </div>
+      {playing === null || service === null ? null : (
+        <App
+          playtest={playing}
+          via={service}
+          onBack={() => {
+            setPlaying(null);
+            window.scrollTo(0, 0);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function Workshop({ onPlay }: { onPlay: (session: string) => void }) {
   const [frame, setFrame] = useState<Frame | null>(null);
   const [where, setWhere] = useState<Where>({ at: "desk" });
   const [failure, setFailure] = useState<string | null>(null);
@@ -106,7 +137,8 @@ export function Studio() {
   // there is something to cancel back to only once one has ever opened.
   const [picking, setPicking] = useState(false);
   const [saved, setSaved] = useState<string[] | null>(null);
-  const [trying, setTrying] = useState(false);
+  // The playtest form, open or not; `from` is a place it was asked to start.
+  const [trying, setTrying] = useState<{ from: string | null } | null>(null);
   const [handed, setHanded] = useState<string | null>(null);
   // Files the wizard found changed on disk, said in one frame and kept here
   // until the author dismisses them. Collisions need no copy: every frame
@@ -226,7 +258,7 @@ export function Studio() {
             return done;
           })
         }
-        onPlaytest={() => setTrying((open) => !open)}
+        onPlaytest={() => setTrying((open) => (open === null ? { from: null } : null))}
         onSwitch={() => setPicking(true)}
         onExport={() => {
           setBusy(true);
@@ -291,7 +323,14 @@ export function Studio() {
         onResolve={(ref, keep) => void run(() => api.resolveChange(ref, keep))}
       />
 
-      {trying ? <Playtest onClose={() => setTrying(false)} /> : null}
+      {trying === null ? null : (
+        <Playtest
+          key={trying.from ?? ""}
+          startAt={trying.from}
+          onPlay={onPlay}
+          onClose={() => setTrying(null)}
+        />
+      )}
 
       {failure === null ? null : (
         <p className="studio-failure" role="alert">
@@ -490,6 +529,19 @@ export function Studio() {
             })
           }
         />
+      ) : null}
+
+      {isObject(screen) && screen.collection === "locations" && screen.id !== null ? (
+        <p className="playtest-here">
+          <button
+            type="button"
+            className="quiet"
+            disabled={busy}
+            onClick={() => setTrying({ from: screen.id })}
+          >
+            Playtest from here
+          </button>
+        </p>
       ) : null}
 
       {isObject(screen) ? (

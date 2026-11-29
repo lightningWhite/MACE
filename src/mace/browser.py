@@ -36,11 +36,11 @@ import yaml
 from mace.content import ContentError, Library, load_library
 from mace.content.discovery import MANIFEST_NAME
 from mace.content.validation import Severity, validate_library
-from mace.model import Pack
 from mace.engine.actions import decode
 from mace.engine.conditions import RuleError
 from mace.engine.creation import Character
 from mace.engine.creation import offer as creation_offer
+from mace.model import Pack
 from mace.session import Save, Session, choose_game, frame, resume
 from mace.wizard.routes import RouteError, dispatch
 from mace.wizard.share import extract_archive
@@ -493,6 +493,28 @@ class Runtime:
         """
         return Save.of(self._playing()).record()
 
+    def adopt(self, session: Session) -> str:
+        """Take in a playthrough somebody else opened, and say how to address it.
+
+        The authoring side's playtest uses this: it compiles the pack as it
+        stands, in memory, and hands over the session. From here on it is the
+        playthrough `act`, `look` and `save` talk about, like any other.
+
+        Parameters
+        ----------
+        session : Session
+            An opened playthrough. It carries its own library, so nothing about
+            the runtime's loaded content has to change.
+
+        Returns
+        -------
+        str
+            The session id for its frames. A tab plays one game at a time, so
+            adopting replaces whatever was open.
+        """
+        self.session = session
+        return ONLY
+
     def _playing(self) -> Session:
         """The open playthrough, or a plain complaint that there is none.
 
@@ -520,19 +542,24 @@ class Authoring:
     the worker's in-memory filesystem, and nothing carries it past a reload yet
     (browser storage is the next roadmap step, ADR-0013).
 
-    Playtesting is off: a playtest hands its session to the game client by id,
-    and the tab's game client does not yet attach to a session its own worker
-    holds. Asking for one answers 409, the way a service with no registry does.
+    A playtest hands its session to the game's `Runtime` (the same worker, the
+    same Python), which is what the game client then plays, in the same tab.
+    Without a runtime playtesting is off and answers 409, the way a service
+    with no registry does.
 
     Attributes
     ----------
     desk : Desk
         The authoring desk. Its games root is the in-memory projects directory;
         the bundled packs are its search path, which only ever gets read.
+    runtime : Runtime or None
+        Where a playtest's session goes. It replaces any playthrough open
+        there, which in a tab means the author's last playtest.
     """
 
-    def __init__(self, desk: Desk) -> None:
+    def __init__(self, desk: Desk, runtime: Runtime | None = None) -> None:
         self.desk = desk
+        self.runtime = runtime
 
     @classmethod
     def install(
@@ -540,6 +567,7 @@ class Authoring:
         bundle: str | Path = "/mace",
         projects: str | Path = "/projects",
         seed: str = "peasants-quest",
+        runtime: Runtime | None = None,
     ) -> Authoring:
         """Open a desk over an unpacked bundle, with a game to open.
 
@@ -556,6 +584,9 @@ class Authoring:
         seed : str
             The directory name, in the bundle's `packs/`, of the game to copy
             in. A bundle without it seeds nothing.
+        runtime : Runtime or None
+            The game's runtime, for playtests to be played in. None leaves
+            playtesting off.
 
         Returns
         -------
@@ -582,7 +613,9 @@ class Authoring:
         # The search path is every bundled pack, games included: the desk only
         # ever lists libraries from it, and a game that depends on another
         # game's content can still find it.
-        return cls(Desk(studio=None, root=games, search=here / "packs"))
+        return cls(
+            Desk(studio=None, root=games, search=here / "packs"), runtime=runtime
+        )
 
     def handle(self, method: str, path: str, body: str | None = None) -> str:
         """Answer one authoring request, as JSON in and JSON out.
@@ -611,7 +644,13 @@ class Authoring:
         if not isinstance(asked, dict):
             return _refusal(422, "the request body must be a JSON object")
         try:
-            reply = dispatch(self.desk, method, path, asked)
+            reply = dispatch(
+                self.desk,
+                method,
+                path,
+                asked,
+                register=None if self.runtime is None else self.runtime.adopt,
+            )
         except RouteError as error:
             return _refusal(error.status, error.detail)
         return json.dumps({"status": 200, "body": reply})

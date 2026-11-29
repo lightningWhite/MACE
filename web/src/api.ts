@@ -100,10 +100,11 @@ export function resumeSession(save: SaveRecord): Promise<Frame> {
 /**
  * The current frame of a playthrough somebody else opened.
  *
- * The one caller is the wizard's playtest, which opens a session on the
- * server and hands the game client its id. There is no local equivalent and
- * there should not be: a playtest of unsaved work only exists where the
- * half-finished pack is, which is the process the wizard is running in.
+ * The one caller is the wizard's playtest, which opens a session in the
+ * process the wizard is running in (a playtest of unsaved work only exists
+ * where the half-finished pack is) and hands the game client its id. Against
+ * the service that is this HTTP route; in a tab it is the worker's `look`
+ * (`local/engine.ts`), because the wizard and the game share one worker.
  */
 export function lookSession(session: string): Promise<Frame> {
   return ask(`${API}/sessions/${encodeURIComponent(session)}`);
@@ -145,6 +146,11 @@ export interface Service {
   openSession(request: OpenRequest): Promise<Frame>;
   resumeSession(save: SaveRecord): Promise<Frame>;
   fetchSave(session: string): Promise<SaveRecord>;
+  /**
+   * Where a playthrough somebody else opened (a wizard playtest) stands now.
+   * Optional because only the two engines a playtest can live in answer it.
+   */
+  look?(session: string): Promise<Frame>;
   connect(session: string, handlers: Handlers): Link;
 }
 
@@ -170,6 +176,7 @@ export const remote: Service = {
   openSession,
   resumeSession,
   fetchSave,
+  look: lookSession,
   connect: (session, handlers) => {
     const held = new Connection(session, handlers);
     held.open();

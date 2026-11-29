@@ -38,10 +38,17 @@ export interface Hosting {
 /** The wizard's routes, answered by the engine in this tab. */
 export interface Authoring {
   request(method: string, path: string, body?: string): Promise<Authored>;
+  /**
+   * The game client's side of the same worker, for playing a playtest the
+   * wizard opened. One worker holds both, so the playtest the wizard compiled
+   * is the very session this plays.
+   */
+  readonly game?: Service;
 }
 
 class Local implements Service, Authoring, Hosting {
   readonly where = "here" as const;
+  readonly game: Service = this;
 
   private worker: Worker | null = null;
   private waiting = new Map<
@@ -53,6 +60,9 @@ class Local implements Service, Authoring, Hosting {
   // Set once a linked game is in: the picker then offers that game alone,
   // which is what following somebody's link means.
   private only: string | null = null;
+  // Once the wizard has used this worker it holds the author's projects, and a
+  // game screen closing must not take them down with it.
+  private authored = false;
 
   constructor(private readonly onProgress: (progress: Progress) => void) {}
 
@@ -136,7 +146,13 @@ class Local implements Service, Authoring, Hosting {
     return this.send({ type: "save" });
   }
 
+  async look(): Promise<Frame> {
+    await this.ready();
+    return this.send({ type: "look" });
+  }
+
   async request(method: string, path: string, body?: string): Promise<Authored> {
+    this.authored = true;
     await this.ready();
     return this.send({
       type: "author",
@@ -159,6 +175,7 @@ class Local implements Service, Authoring, Hosting {
         }
       },
       close: () => {
+        if (this.authored) return;
         this.worker?.terminate();
         this.worker = null;
         this.booted = null;

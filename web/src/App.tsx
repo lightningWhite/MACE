@@ -131,9 +131,19 @@ const EMPTY_THREAD: Thread = { history: [], latest: [] };
 
 export function App({
   playtest,
+  via,
+  onBack,
   linked,
 }: {
   playtest?: string;
+  /**
+   * The engine holding that playtest, when it is the one in this tab (the
+   * wizard and the game share a worker). Without it a playtest is on the
+   * session service.
+   */
+  via?: Service;
+  /** Leave the playtest for wherever it was started from. */
+  onBack?: () => void;
   /** A game opened from a link, already loaded into the in-tab engine. */
   linked?: Linked;
 } = {}) {
@@ -273,7 +283,7 @@ export function App({
     // A playtest lives in the process the wizard is running in — that is
     // where the half-finished pack is — so there is nothing to ask about.
     if (playtest !== undefined) {
-      setService(remote);
+      setService(via ?? remote);
       return;
     }
     // A linked game exists only in this tab's engine, so there is nothing to
@@ -289,7 +299,7 @@ export function App({
     return () => {
       live = false;
     };
-  }, [playtest, linked]);
+  }, [playtest, via, linked]);
 
   /** Hold the connection open, and keep the save where a reload finds it. */
   const attach = useCallback(
@@ -312,10 +322,12 @@ export function App({
   // author's form, and asking again here would be asking twice.
   useEffect(() => {
     if (playtest === undefined) return;
-    lookSession(playtest)
-      .then((opened) => attach(opened, remote))
+    const on = via ?? remote;
+    // Called on `on`, not pulled off it: the engine in this tab is a class.
+    (on.look === undefined ? lookSession(playtest) : on.look(playtest))
+      .then((opened) => attach(opened, on))
       .catch((error: Error) => setFailure(error.message));
-  }, [playtest, attach]);
+  }, [playtest, via, attach]);
 
   // ADR-0009: nothing but the client is holding on to this playthrough — not
   // the service, and certainly not a tab that might be closed.
@@ -475,6 +487,11 @@ export function App({
     return (
       <main className="opening">
         <p className="dim">{failure ?? "Opening the playtest…"}</p>
+        {onBack === undefined ? null : (
+          <button type="button" className="link-button" onClick={onBack}>
+            ‹ Back to the wizard
+          </button>
+        )}
       </main>
     );
   }
@@ -520,6 +537,11 @@ export function App({
     >
       {/* Where, when and how you are — always in view, on every screen. */}
       <div className={fight !== null ? "topbar topbar-fight" : "topbar"}>
+        {onBack !== undefined && fight === null && (
+          <button type="button" className="link-button playtest-back" onClick={onBack}>
+            ‹ Back to the wizard
+          </button>
+        )}
         {fight === null && <StatusLine status={status} />}
         {/* A connection that isn't right is worth knowing about on any tab;
             one that is right is in Settings, out of the way. */}
@@ -702,6 +724,11 @@ export function App({
             />
             {linked !== undefined && (
               <RemoteBanner link={linked.link} name={linked.game.name} />
+            )}
+            {onBack !== undefined && (
+              <button type="button" className="link-button leave-game" onClick={onBack}>
+                ‹ Back to the wizard
+              </button>
             )}
             {playtest === undefined && (
               <button type="button" className="link-button leave-game" onClick={leave}>

@@ -174,7 +174,7 @@ function openDesk(py: PyodideInterface): Promise<void> {
     projects = await Projects.open(py.FS as unknown as PersistentFS, "/projects");
     py.runPython(`
 from mace.browser import Authoring
-_wizard = Authoring.install("/mace", "/projects")
+_wizard = Authoring.install("/mace", "/projects", runtime=_mace)
 `);
     await keep();
   })();

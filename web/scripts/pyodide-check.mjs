@@ -203,7 +203,7 @@ assert(
 // real runtime. The writer needs ruamel.yaml, which only a real load proves.
 py.runPython(`
 from mace.browser import Authoring
-_wizard = Authoring.install("/mace", "/projects")
+_wizard = Authoring.install("/mace", "/projects", runtime=_mace)
 `);
 function author(method, path, body) {
   py.globals.set("_a", JSON.stringify([method, path, body ?? null]));
@@ -319,6 +319,26 @@ assert(
   brief.status === 200 && brief.body.text.startsWith("# MACE brief") && brief.body.text.includes("No ford."),
   "the brief carries the note from the rejection",
 );
+
+// Playtest in the tab: the wizard compiles the pack as it stands (with an edit
+// nobody saved) and hands the session to the game runtime in the same Python,
+// which then takes an action on it, just as the worker's `look` and `act` do.
+author("POST", "/open", { pack: "peasants-quest" });
+author("POST", "/answers", {
+  collection: "game",
+  step: "game.name",
+  value: "Peasant's Quest, Unsaved",
+});
+const played = author("POST", "/playtest", {});
+assert(
+  played.status === 200 && played.body.session === "local",
+  "a playtest opens in the worker, on the unsaved pack",
+);
+const looked = handle({ type: "look" });
+assert(looked.session === "local" && looked.events.length > 0, "the game runtime looks at it");
+const choice = (looked.events.find((one) => one.kind === "choices") ?? {}).options?.[0];
+const stepped = handle({ type: "act", action: { kind: "choose", option: choice?.id ?? 0 } });
+assert(stepped.events.length > 0, "and takes an action on it");
 
 // Keeping and sharing: the zips the tab hands to the browser, and takes back.
 // IndexedDB itself is not here — Node has none, so `/projects` stays in memory

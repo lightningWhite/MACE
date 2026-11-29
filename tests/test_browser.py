@@ -370,9 +370,43 @@ def test_a_body_that_is_not_json_is_refused(authoring: Authoring) -> None:
     assert json.loads(authoring.handle("POST", "/open", "[1]"))["status"] == 422
 
 
-def test_playtesting_is_off_in_the_tab(authoring: Authoring) -> None:
+def test_playtesting_is_off_without_a_runtime_to_play_in(authoring: Authoring) -> None:
     _call(authoring, "POST", "/open", {"pack": "tiny"})
     assert _call(authoring, "POST", "/playtest", {})["status"] == 409
+
+
+def test_a_playtest_is_a_session_the_runtime_can_step(tmp_path: Path) -> None:
+    game_pack(tmp_path / "packs", pack_id="tiny")
+    written, _ = bundle([tmp_path / "packs"], tmp_path / "wiz.zip")
+    unpack(written.read_bytes(), tmp_path / "mace")
+    runtime = Runtime.load(tmp_path / "mace")
+    wizard = Authoring.install(
+        tmp_path / "mace", tmp_path / "projects", seed="tiny", runtime=runtime
+    )
+    _call(wizard, "POST", "/open", {"pack": "tiny"})
+    # An edit that has not been saved: the playtest must see it.
+    _call(
+        wizard,
+        "POST",
+        "/answers",
+        {
+            "collection": "locations",
+            "object": "home",
+            "step": "location.name",
+            "value": "Unsaved Hearth",
+        },
+    )
+
+    played = _call(wizard, "POST", "/playtest", {})
+    assert played["status"] == 200
+    assert played["body"]["session"] == "local"
+    assert "Unsaved Hearth" in json.dumps(played["body"])
+
+    # The game client's own calls reach it, with no `open` in between.
+    assert runtime.look()["session"] == "local"
+    stepped = runtime.act({"kind": "choose", "option": 0})
+    assert stepped["session"] == "local"
+    assert stepped["events"]
 
 
 def test_no_bundle_is_an_error(tmp_path: Path) -> None:

@@ -11,6 +11,7 @@
  * build has to work at the root and under a project subpath.
  */
 
+import type { Service } from "../api";
 import { type Authoring, localAuthoring } from "../local/engine";
 import type {
   Atlas,
@@ -60,6 +61,15 @@ export class StudioError extends Error {
  */
 let transport: "remote" | "local" | null = null;
 let here: Authoring | null = null;
+
+/**
+ * The game client's door into the worker the wizard is using, when the wizard
+ * runs in this tab: where a playtest it opened can be played. Null against the
+ * service, where a playtest is a session id the game client reaches over HTTP.
+ */
+export function playingService(): Service | null {
+  return transport === "local" ? (here?.game ?? null) : null;
+}
 
 /** Forget where the wizard answers from. For tests. */
 export function resetTransport(): void {
