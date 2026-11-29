@@ -17,6 +17,10 @@ routes:
       - location: drone-junction
         atTick: 3
         stopIf: [{flag: {entity: sentinel-seven, flag: stood-down, is: false}}]
+        barredText: >-
+          A security drone drops out of the cable cage and hangs in the
+          middle of the junction, fans whining, its lens swinging round to
+          you. It does not move out of the way.
     description:
       - {text: "You duck into the spine under a ceiling of flickering light.",
          when: {weatherTag: [dark]}}

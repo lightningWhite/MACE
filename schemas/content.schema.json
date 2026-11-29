@@ -6890,7 +6890,7 @@
     },
     "Waypoint": {
       "additionalProperties": false,
-      "description": "A place passed through on the way to somewhere else.\n\nAttributes\n----------\nlocation : str\n    A real location definition \u2014 waypoints are locations.\nat_tick : int or None\n    How far into the journey it is reached. Defaults to even spacing.\nstop_if : tuple of Condition or None\n    Conditions that force a stop here, such as a bridge with a troll on it.\nencounters : str or None\n    A waypoint-specific table, rolled in addition to the route's.",
+      "description": "A place passed through on the way to somewhere else.\n\nAttributes\n----------\nlocation : str\n    A real location definition \u2014 waypoints are locations.\nat_tick : int or None\n    How far into the journey it is reached. Defaults to even spacing.\nstop_if : tuple of Condition or None\n    Conditions that force a stop here, such as a bridge with a troll on it.\nencounters : str or None\n    A waypoint-specific table, rolled in addition to the route's.\nbarred_text : str or None\n    Said when `stop_if` stops the journey here: what is in the way, in\n    the author's words (\"A troll squats in the middle of the span, and he\n    is not moving.\"). Without it the engine names whoever is standing\n    here, or says only that the way is barred.",
       "properties": {
         "location": {
           "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -6940,6 +6940,18 @@
           ],
           "default": null,
           "title": "Encounters"
+        },
+        "barredText": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Barredtext"
         }
       },
       "required": [

@@ -228,6 +228,17 @@ when it is wet, which is a decision rather than a fixed answer.
 | `atTick` | int? | How far into the journey it's reached. Defaults to even spacing. |
 | `stopIf` | [Condition]? | Force a stop here (e.g. a bridge you must cross). |
 | `encounters` | Ref? | Waypoint-specific table, in addition to the route's. |
+| `barredText` | str? | Said when `stopIf` stops the journey here: what is in the way. Without it the stop names whoever is standing there ("Gorm bars the way"), or says only that the way is barred. |
+
+```yaml
+waypoints:
+  - location: troll-bridge
+    atTick: 3
+    stopIf: [{flag: {entity: gorm, flag: has-been-paid, is: false}}]
+    barredText: >-
+      A troll squats in the middle of the span, club across his knees. He is
+      not moving, and he has seen you.
+```
 
 Travel is resolved leg by leg: for each tick of the journey the world advances,
 weather is applied, and the route's encounter table is rolled. A journey can be

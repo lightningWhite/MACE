@@ -1491,7 +1491,8 @@ def _walk(route: Route, context: RuleContext, events: list[Event]) -> bool:
     leg = int(journey.progress)
 
     if _still_barred(stops, journey, context):
-        _interrupt(route, context, events, "the way is still barred")
+        reason = _barred(route, context, events, still=True)
+        _interrupt(route, context, events, reason)
         return False
 
     surface = _terrain(route, context)
@@ -1547,7 +1548,7 @@ def _walk(route: Route, context: RuleContext, events: list[Event]) -> bool:
         barred = bool(stop_if) and all_hold(stop_if, context)
         if barred:
             journey.blocked_at = where
-            _interrupt(route, context, events, "the way is barred")
+            _interrupt(route, context, events, _barred(route, context, events))
             return False
 
         journey.passed = (*journey.passed, where)
@@ -1562,6 +1563,58 @@ def _walk(route: Route, context: RuleContext, events: list[Event]) -> bool:
 
     _finish(route, began_at, context, events)
     return _arrive(journey.destination, context, events)
+
+
+def _barred(
+    route: Route, context: RuleContext, events: list[Event], *, still: bool = False
+) -> str:
+    """Say what is in the way at the waypoint the player is stopped at.
+
+    The waypoint's own `barredText` is told first, when the author wrote
+    one. The stop's reason then names whoever is standing there, so even an
+    unwritten waypoint says *who* bars the road rather than only that
+    something does.
+
+    Parameters
+    ----------
+    route : Route
+        The road being walked.
+    context : RuleContext
+        The playthrough; the player is standing at the waypoint.
+    events : list of Event
+        Accumulator.
+    still : bool
+        Whether this is a second try at a road that is still shut.
+
+    Returns
+    -------
+    str
+        The reason for the `travel.interrupted` event.
+    """
+    state = context.state
+    where = state.location
+    waypoint = next(
+        (
+            one
+            for one in route.waypoints
+            if context.qualify(one.location, "locations") == where
+        ),
+        None,
+    )
+    if waypoint is not None and waypoint.barred_text:
+        events.append(Narrated(waypoint.barred_text, pause=False))
+    blocker = next(
+        (
+            entity
+            for entity in state.here()
+            if context.definition(entity).kind == "actor"
+        ),
+        None,
+    )
+    if blocker is None:
+        return "the way is still barred" if still else "the way is barred"
+    name = context.definition(blocker).name
+    return f"{name} still bars the way" if still else f"{name} bars the way"
 
 
 def _still_barred(

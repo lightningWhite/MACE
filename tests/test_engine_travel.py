@@ -375,32 +375,39 @@ def test_a_waypoint_is_mirrored_when_the_road_is_walked_the_other_way(
 # ── Being stopped ────────────────────────────────────────────────────────────
 
 
-def barred(tmp_path: Path) -> Any:
+def barred(
+    tmp_path: Path, *, barred_text: str | None = None, guard: bool = False
+) -> Any:
     """A road with a bridge on it that will not let you past.
 
     Parameters
     ----------
     tmp_path : Path
         Where to write the pack.
+    barred_text : str or None
+        The waypoint's `barredText`, if it has one.
+    guard : bool
+        Whether somebody (an actor, Old Mag) stands at the bridge beside the
+        gate.
 
     Returns
     -------
     Library
         The loaded library.
     """
+    stop: dict[str, Any] = {
+        "location": "bridge",
+        "atTick": 3,
+        "stopIf": [{"flag": {"entity": "gate", "flag": "open", "is": False}}],
+    }
+    if barred_text is not None:
+        stop["barredText"] = barred_text
+    extra = [{"id": "gate", "kind": "fixture", "name": "The Gate"}]
+    if guard:
+        extra.append({"id": "mag", "kind": "actor", "name": "Old Mag"})
     return road_pack(
         tmp_path,
-        route={
-            "waypoints": [
-                {
-                    "location": "bridge",
-                    "atTick": 3,
-                    "stopIf": [
-                        {"flag": {"entity": "gate", "flag": "open", "is": False}}
-                    ],
-                }
-            ]
-        },
+        route={"waypoints": [stop]},
         locations=[
             {
                 "id": "home",
@@ -413,11 +420,55 @@ def barred(tmp_path: Path) -> Any:
                 "id": "bridge",
                 "name": "The Bridge",
                 "region": "valley",
-                "entities": ["gate"],
+                "entities": ["gate", "mag"] if guard else ["gate"],
             },
         ],
-        extra_entities=[{"id": "gate", "kind": "fixture", "name": "The Gate"}],
+        extra_entities=extra,
     )
+
+
+def stopped_for(result: Any) -> str:
+    """The reason the journey stopped, from its `travel.interrupted` event."""
+    reason: str = next(
+        e.payload()["reason"] for e in result.events if e.kind == "travel.interrupted"
+    )
+    return reason
+
+
+def test_a_barred_way_with_nobody_there_says_only_that(tmp_path: Path) -> None:
+    library = barred(tmp_path)
+    result = step(begin(library, "tiny").state, Choose(0), library)
+    # The gate is a fixture, not somebody: nobody to name.
+    assert stopped_for(result) == "the way is barred"
+
+
+def test_a_barred_way_names_who_is_standing_in_it(tmp_path: Path) -> None:
+    library = barred(tmp_path, guard=True)
+    result = step(begin(library, "tiny").state, Choose(0), library)
+    assert stopped_for(result) == "Old Mag bars the way"
+
+    onward = [
+        index
+        for event in result.events
+        if event.kind == "choices"
+        for index, option in enumerate(event.payload()["options"])
+        if option["prompt"].startswith("Carry on")
+    ][0]
+    again = step(result.state, Choose(onward), library)
+    assert stopped_for(again) == "Old Mag still bars the way"
+
+
+def test_a_waypoints_barred_text_is_told_before_the_stop(tmp_path: Path) -> None:
+    library = barred(tmp_path, barred_text="A gate of black iron, chained shut.")
+    result = step(begin(library, "tiny").state, Choose(0), library)
+    said = [
+        (e.kind, e.payload().get("text"))
+        for e in result.events
+        if e.kind in {"narrate", "travel.interrupted"}
+    ]
+    told = said.index(("narrate", "A gate of black iron, chained shut."))
+    stop = [kind for kind, _text in said].index("travel.interrupted")
+    assert told < stop
 
 
 def test_a_stop_condition_ends_the_journey_where_it_stands(tmp_path: Path) -> None:

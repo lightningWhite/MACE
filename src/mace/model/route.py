@@ -39,12 +39,18 @@ class Waypoint(ContentModel):
         Conditions that force a stop here, such as a bridge with a troll on it.
     encounters : str or None
         A waypoint-specific table, rolled in addition to the route's.
+    barred_text : str or None
+        Said when `stop_if` stops the journey here: what is in the way, in
+        the author's words ("A troll squats in the middle of the span, and he
+        is not moving."). Without it the engine names whoever is standing
+        here, or says only that the way is barred.
     """
 
     location: LocationRef
     at_tick: int | None = Field(default=None, ge=0)
     stop_if: Conditions | None = None
     encounters: EncounterRef | None = None
+    barred_text: str | None = None
 
 
 class Route(ContentModel):

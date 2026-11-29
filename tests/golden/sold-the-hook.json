@@ -900,12 +900,18 @@
           "role": "description"
         },
         {
+          "kind": "narrate",
+          "text": "A troll is sitting in the middle of the span with a club across his knees, and he gets up when he sees you. He fills the bridge from rail to rail.",
+          "pause": false,
+          "role": "say"
+        },
+        {
           "kind": "travel.interrupted",
           "route": "peasants-quest:north-road",
           "at": "peasants-quest:troll-bridge",
           "destination": "peasants-quest:hagans-castle",
           "remaining": 2.567,
-          "reason": "the way is barred"
+          "reason": "Gorm bars the way"
         },
         {
           "kind": "choices",

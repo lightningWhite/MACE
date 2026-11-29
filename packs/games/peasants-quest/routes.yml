@@ -19,6 +19,10 @@ routes:
       - location: troll-bridge
         atTick: 3
         stopIf: [{flag: {entity: gorm, flag: has-been-paid, is: false}}]
+        barredText: >-
+          A troll is sitting in the middle of the span with a club across his
+          knees, and he gets up when he sees you. He fills the bridge from
+          rail to rail.
     description:
       - {text: "You set out on the rutted track north, under oaks that drip on you for company.",
          when: {weatherTag: [wet]}}
