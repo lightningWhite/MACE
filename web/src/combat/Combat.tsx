@@ -14,6 +14,12 @@
  * `recover` with the time that actually went by, which is a deliberate choice
  * to take the hit, and is what the terminal sends too.
  *
+ * Pause is a deliberate `recover`, the same blow-taking choice an expired
+ * window makes, and then the fight holds on a screen of its own until the
+ * player resumes: the next tell is not shown and no clock runs. Costing the
+ * blow is what keeps pausing from being a way to win a reflex fight in one
+ * front-end that another could not match (docs/10-clients-and-interface.md).
+ *
  * In `tactical` mode there is no clock at all: no bar, no elapsed time, and
  * the engine gives the answer its untimed precision. Everything else is
  * identical, which is the whole accessibility argument for the mode.
@@ -202,6 +208,9 @@ export function Combat({
   // answer button already says what it beats, so the table is for the player
   // who wants the whole picture, and it is the tallest thing on the screen.
   const [matrixOpen, setMatrixOpen] = useState(false);
+  // Paused: the player took the blow to stop the clock (see `pause`) and the
+  // fight holds, showing no tell, until they resume.
+  const [paused, setPaused] = useState(false);
   const timed = fight.began.mode === "reflex";
 
   // A timed fight opens with the clock already draining the instant its tell
@@ -225,7 +234,7 @@ export function Combat({
   const [beatPassed, setBeatPassed] = useState<number | null>(null);
   const [pressedAt, setPressedAt] = useState<number | null>(null);
   const beating = fight.last !== undefined && fight.last !== null && beatPassed !== fight.openedAt;
-  const held = gated || beating;
+  const held = gated || beating || paused;
 
   // The window opens when the player clicks past the gate above, not when
   // the tell arrived — otherwise the time spent reading it before that click
@@ -301,6 +310,25 @@ export function Combat({
     if (busy) return;
     takeBlow();
   }, [busy, takeBlow]);
+
+  // Pause. With a window draining, the blow is taken first — exactly as if it
+  // had run out — and the hold begins; during the result beat or a breather
+  // no clock is running, so nothing is sent and the hold just begins. Either
+  // way the next tell stays hidden and its window unopened until `resume`.
+  const pause = useCallback(() => {
+    if (busy || gated || paused) return;
+    if (timed && !beating) takeBlow();
+    setPaused(true);
+  }, [busy, gated, paused, timed, beating, takeBlow]);
+
+  // Resume shows the next tell and opens its window now, the same move the
+  // end of a result beat makes. Not while the blow is still in flight: until
+  // the next tell arrives there is none to show.
+  const resume = useCallback(() => {
+    if (busy) return;
+    setPaused(false);
+    if (beating) passBeat();
+  }, [busy, beating, passBeat]);
 
   // A fight is played with the hands on the keys, and on the same keys the
   // terminal binds: a player should not have to learn them twice.
@@ -414,7 +442,7 @@ export function Combat({
           </span>
         </p>
 
-        {last !== null && (
+        {last !== null && !paused && (
           <ResultBeat
             key={fight.openedAt}
             resolved={last}
@@ -427,12 +455,21 @@ export function Combat({
           />
         )}
 
-        {last === null && (
+        {last === null && !paused && (
           <div className="tell-stage">
             {fight.tell.type !== "" && <p className="tell-type">({fight.tell.type})</p>}
             <p className="tell" aria-live="assertive">
               {fight.tell.text}
             </p>
+          </div>
+        )}
+
+        {paused && (
+          <div className="fight-paused" role="status">
+            <p>Paused — you took the blow to stop the clock. Resume when ready.</p>
+            <button type="button" className="primary" onClick={resume} disabled={busy} autoFocus>
+              Resume
+            </button>
           </div>
         )}
 
@@ -521,6 +558,19 @@ export function Combat({
         <ul className="answers">{reads.map((one) => button(one, false))}</ul>
         <ul className="answers answers-aside">
           {asides.map((one) => button(one, true))}
+          {timed && (
+            <li>
+              <button
+                type="button"
+                className="answer answer-aside answer-pause"
+                disabled={busy || gated || paused}
+                onClick={pause}
+                title="Stops the clock, at the cost of taking the blow"
+              >
+                <span className="answer-label">Pause</span>
+              </button>
+            </li>
+          )}
         </ul>
       </div>
     </section>

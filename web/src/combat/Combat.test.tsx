@@ -746,3 +746,122 @@ describe("the fight bar", () => {
     slot.remove();
   });
 });
+
+describe("pause", () => {
+  it("takes the blow on a live window, then holds without showing the tell", () => {
+    const fight = recorded();
+    const onAnswer = show(fight);
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(onAnswer.mock.calls[0]![0]).toMatchObject({
+      kind: "combat.input",
+      response: "recover",
+      elapsedMs: fight.tell.windowMs,
+    });
+    expect(
+      screen.getByText("Paused — you took the blow to stop the clock. Resume when ready."),
+    ).toBeTruthy();
+    expect(screen.queryByText(fight.tell.text)).toBeNull();
+    expect(document.querySelector(".timing[role=timer]")).toBeNull();
+    // The window is not left running to expire a second time.
+    expect(screen.getByRole("button", { name: /dodge/ }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("resumes into the next tell with a fresh window, opened on Resume", () => {
+    vi.useFakeTimers();
+    const base = recorded();
+    const onAnswer = vi.fn<(action: Action) => void>();
+    const resolved = {
+      kind: "combat.resolve" as const,
+      combat: base.tell.combat,
+      exchange: 2,
+      attacker: "a",
+      defender: "b",
+      move: "m",
+      response: "recover",
+      read: "wrong" as const,
+      result: "clean",
+      precision: 0,
+      damageTaken: 5,
+      damageDealt: 0,
+      critical: false,
+      momentum: 1,
+      stamina: 30,
+      feint: false,
+      distance: 3.5,
+      moveBy: 0,
+    };
+    const { rerender } = render(
+      <Combat fight={base} onAnswer={onAnswer} busy={false} staminaOf={40} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Begin the fight" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    // The engine's reply: the blow landed, and the next tell is on its way.
+    rerender(
+      <Combat
+        fight={{ ...base, last: resolved, lastTell: base.tell, openedAt: 5000 }}
+        onAnswer={onAnswer}
+        busy={false}
+        staminaOf={40}
+      />,
+    );
+    // Long past any beat's hold: nothing advances while paused.
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(screen.getByText(/Paused — you took the blow/)).toBeTruthy();
+    expect(screen.queryByText(base.tell.text)).toBeNull();
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Resume" }));
+    expect(screen.getByText(base.tell.text)).toBeTruthy();
+    expect(screen.queryByText(/Paused/)).toBeNull();
+    expect(screen.getByRole("timer")).toBeTruthy();
+    // The clock started on Resume, so nothing has expired yet.
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+  });
+
+  it("holds through a breather without sending anything", () => {
+    const base = recorded();
+    const onAnswer = vi.fn<(action: Action) => void>();
+    const resolved = {
+      kind: "combat.resolve" as const,
+      combat: base.tell.combat,
+      exchange: 2,
+      attacker: "a",
+      defender: "b",
+      move: "m",
+      response: "dodge",
+      read: "correct" as const,
+      result: "counter",
+      precision: 0.9,
+      damageTaken: 0,
+      damageDealt: 4,
+      critical: false,
+      momentum: 1,
+      stamina: 30,
+      feint: false,
+      distance: 3.5,
+      moveBy: 0,
+    };
+    render(
+      <Combat
+        fight={{ ...base, last: resolved, lastTell: base.tell, openedAt: 5000 }}
+        onAnswer={onAnswer}
+        busy={false}
+        staminaOf={40}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    expect(onAnswer).not.toHaveBeenCalled();
+    expect(screen.getByText(/Paused/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Resume" }));
+    expect(screen.getByText(base.tell.text)).toBeTruthy();
+    expect(onAnswer).not.toHaveBeenCalled();
+  });
+
+  it("is not offered in an untimed fight, which has no clock to stop", () => {
+    show(tactical(recorded()));
+    expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
+  });
+});

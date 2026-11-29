@@ -218,6 +218,8 @@ writing YAML.
         not when it arrived, so the pause buys no time
   - [x] The fight fits a phone screen with no scrolling: pools in the top
         bar, tab bar hidden, answers pinned to the foot, matrix collapsed
+  - [x] A pause button in timed fights: it takes the blow (`recover`), then
+        holds until Resume, which shows the next tell and starts its window
   - [x] An after-the-fight summary: reads per move type, and what beats the
         ones the player kept missing
   - [x] Story and choices as one column; a status strip (place, time,

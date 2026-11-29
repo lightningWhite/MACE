@@ -149,6 +149,19 @@ timing bar, footwork and answers are **pinned to the foot of the screen** and
 never move. The "what beats what" table is a closed disclosure — each answer
 button already names what it beats — so it costs no height until opened.
 
+**Pause** (timed fights only) sits in the small row beside flee, eat and
+recover. Pressing it during a live window sends `recover` with the whole
+window spent — the player deliberately takes the blow, exactly as when the
+window expires — and the fight then **holds**: the next tell is not shown and
+no clock runs, under "Paused — you took the blow to stop the clock. Resume
+when ready." Resume shows the next tell and opens its window then, the same
+move the end of a result beat makes. Pausing during a result beat or
+breather sends nothing, since no clock is running. It costs the blow because
+a pause that was free would change outcomes in one front-end only: the
+terminal has no pause and needs none, being turn-based, and its reflex mode
+has no natural equivalent. Taking the blow keeps every front-end's fight the
+same fight.
+
 When the fight ends, the panel holds a **summary** until the player moves on:
 tells read against tells faced, average timing, damage, spoils, and the foe's
 moves tallied worst first, with what beats the ones the player kept missing.
