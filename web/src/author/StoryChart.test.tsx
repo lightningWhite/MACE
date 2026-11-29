@@ -189,4 +189,20 @@ describe("the story chart", () => {
       studio.calls.some((call) => call.path.includes("/objects/")),
     ).toBe(true);
   });
+
+  it("outlines the steps whose object is waiting for review", () => {
+    const { container } = render(
+      <ChartView chart={made} changed={["entities/locket"]} onOpen={() => undefined} />,
+    );
+    const outlined = container.querySelectorAll(".chart-changed");
+    expect(outlined).toHaveLength(1);
+    expect(outlined[0]?.getAttribute("data-node")).toBe("item:tiny:locket");
+    expect(screen.getByText(/waiting for review/)).toBeTruthy();
+  });
+
+  it("outlines nothing, and says nothing, when nothing is waiting", () => {
+    const { container } = render(<ChartView chart={made} onOpen={() => undefined} />);
+    expect(container.querySelectorAll(".chart-changed")).toHaveLength(0);
+    expect(screen.queryByText(/waiting for review/)).toBeNull();
+  });
 });

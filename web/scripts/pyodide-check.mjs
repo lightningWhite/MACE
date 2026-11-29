@@ -276,6 +276,50 @@ assert(
 const refused = author("GET", "/no-such-route");
 assert(refused.status === 404 && typeof refused.detail === "string", "a refusal carries its status");
 
+// Working with Claude: a bundle comes in, waits for review, and is accepted or
+// rejected. The brief is the document the wizard hands a chat.
+const claudeBundle = `changes:
+  title: The drowned chapel
+  objects:
+    locations:
+      - id: drowned-chapel
+        why: Where the locket is found.
+        value: {name: The Drowned Chapel}
+      - id: sunken-ford
+        why: A way across.
+        value: {name: The Sunken Ford}
+`;
+const bad = author("POST", "/import-changes", { text: "nonsense: 1" });
+assert(bad.status === 400 && /not a bundle/.test(bad.detail), "a bad bundle is refused, plainly");
+const imported = author("POST", "/import-changes", { text: claudeBundle });
+assert(
+  imported.status === 200 && imported.body.screen.imported.added.length === 2,
+  "a bundle imports into the pack",
+);
+const waiting = author("GET", "/review");
+assert(
+  waiting.status === 200 && waiting.body.screen.count === 2 && waiting.body.desk.toReview === 2,
+  "GET /review lists what is waiting, and the desk counts it",
+);
+const taken = author("POST", "/review/accept", { refs: ["locations/drowned-chapel"] });
+assert(
+  taken.body.screen.accepted.length === 1 && taken.body.desk.toReview === 1,
+  "accepting one leaves the other",
+);
+const dropped = author("POST", "/review/reject", {
+  refs: ["locations/sunken-ford"],
+  note: "No ford.",
+});
+assert(
+  dropped.status === 200 && dropped.body.screen.rejected.length === 1 && dropped.body.desk.toReview === 0,
+  "rejecting one puts it back, and saves",
+);
+const brief = author("GET", "/brief");
+assert(
+  brief.status === 200 && brief.body.text.startsWith("# MACE brief") && brief.body.text.includes("No ford."),
+  "the brief carries the note from the rejection",
+);
+
 // Keeping and sharing: the zips the tab hands to the browser, and takes back.
 // IndexedDB itself is not here — Node has none, so `/projects` stays in memory
 // under this check and the real mount is exercised in a browser.

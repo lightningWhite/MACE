@@ -40,6 +40,32 @@ export interface Desk {
   tasks: Task[];
   /** The Story row, kept apart from `tasks`; null from an older wizard. */
   story?: StoryRow | null;
+  /** How many changes made outside the wizard are waiting for review. */
+  toReview?: number;
+  /**
+   * Present when something changed on disk under the open pack: the files
+   * (said once), and every object changed both here and there that still
+   * needs an answer (said until it has one).
+   */
+  reloaded?: Reloaded;
+}
+
+/** One object changed both in the wizard and outside it. */
+export interface Collision {
+  ref: string;
+  mine: unknown;
+  theirs: unknown;
+  /** Each version as YAML, or `(deleted)`. */
+  mineText: string;
+  theirsText: string;
+  /** What differs, when both versions exist. */
+  fields: Array<{ field: string; mine: string; theirs: string }>;
+}
+
+/** What the wizard found changed on disk. */
+export interface Reloaded {
+  files: string[];
+  collisions: Collision[];
 }
 
 /** One thing the validator found. */
@@ -214,7 +240,60 @@ export interface SavedScreen {
   saved: string[];
 }
 
+/** One version of an object, for reading: YAML, and English where there is any. */
+export interface Side {
+  text: string;
+  reads: Array<{ text: string; when: string }>;
+  facts: Array<{ label: string; value: string }>;
+}
+
+/** One object that differs from what the author last approved. */
+export interface Change {
+  ref: string;
+  kind: "added" | "changed" | "removed";
+  name: string;
+  /** `place`, `character`, `item`, `scene`, ... */
+  noun: string;
+  /** `new place`, `changed item`, `removed scene`. */
+  label: string;
+  why: string;
+  home: string;
+  beats: string[];
+  /** Whether the object has an ordinary editor to open. */
+  editable: boolean;
+  diff: Array<{ field: string; was: string; now: string }>;
+  was: Side | null;
+  now: Side | null;
+}
+
+/** `GET /review`: what is waiting, grouped by the beat it serves. */
+export interface ReviewScreen {
+  count: number;
+  /** Every reference waiting, for the chart to mark. */
+  changed: string[];
+  groups: Array<{ beat: string | null; title: string; changes: Change[] }>;
+  accepted?: string[];
+  rejected?: string[];
+}
+
+/** What importing a bundle did. */
+export interface Imported {
+  title: string;
+  summary: string;
+  added: string[];
+  replaced: string[];
+  story: string[];
+  problems: string[];
+}
+
+/** What `POST /import-changes` puts on the screen. */
+export interface ImportedScreen {
+  imported: Imported;
+}
+
 export type Screen =
+  | ReviewScreen
+  | ImportedScreen
   | StoryScreen
   | SectionScreen
   | ObjectScreen
@@ -624,4 +703,12 @@ export function isStep(screen: Screen): screen is Step {
 
 export function isSaved(screen: Screen): screen is SavedScreen {
   return screen !== null && "saved" in screen;
+}
+
+export function isReview(screen: Screen): screen is ReviewScreen {
+  return screen !== null && "groups" in screen && "changed" in screen;
+}
+
+export function isImported(screen: Screen): screen is ImportedScreen {
+  return screen !== null && "imported" in screen;
 }

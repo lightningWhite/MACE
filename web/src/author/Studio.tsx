@@ -19,11 +19,15 @@ import { useCallback, useEffect, useState } from "react";
 
 import * as api from "./api";
 import { StudioError } from "./api";
+import { CopyBrief } from "./CopyBrief";
 import { Field } from "./Field";
 import { GamePicker } from "./GamePicker";
+import { ImportChanges } from "./ImportChanges";
 import { MapEditor } from "./MapEditor";
+import { Outside } from "./Outside";
 import { Playtest } from "./Playtest";
 import { Preview } from "./Preview";
+import { Review } from "./Review";
 import { SceneGraph } from "./SceneGraph";
 import { StoryChart } from "./StoryChart";
 import { StoryEditor } from "./StoryEditor";
@@ -33,6 +37,7 @@ import { useUnsavedWarning } from "./unsaved";
 import {
   isObject,
   isOpen,
+  isReview,
   isSection,
   isStory,
   type Frame,
@@ -59,15 +64,22 @@ function opened(reply: Frame | NothingOpen): Frame {
 type Where =
   | { at: "desk" }
   | { at: "section"; section: string }
-  | { at: "chart" }
+  | {
+      at: "chart";
+      /** References to mark, when opened from Review. */
+      changed?: string[];
+      via?: "review";
+    }
   | { at: "story" }
+  | { at: "review" }
+  | { at: "import" }
   | {
       at: "object";
       collection: string;
       id: string | null;
       section: string | null;
-      /** Opened from the chart, so back returns to it. */
-      via?: "chart";
+      /** Opened from the chart or from Review, so back returns to it. */
+      via?: "chart" | "review";
     };
 
 const MARKS: Record<string, string> = {
@@ -96,6 +108,10 @@ export function Studio() {
   const [saved, setSaved] = useState<string[] | null>(null);
   const [trying, setTrying] = useState(false);
   const [handed, setHanded] = useState<string | null>(null);
+  // Files the wizard found changed on disk, said in one frame and kept here
+  // until the author dismisses them. Collisions need no copy: every frame
+  // repeats them until they are answered.
+  const [noticed, setNoticed] = useState<string[]>([]);
   // Bumped on every answer, so the preview refetches. The wizard recompiles
   // on demand and never touches the disk, which is what makes a preview of
   // unsaved work true rather than approximately true.
@@ -103,6 +119,15 @@ export function Studio() {
   // Closing the tab with edits the wizard has not written is the one way to
   // lose work without having done anything wrong.
   useUnsavedWarning((frame?.dirty.length ?? 0) > 0);
+
+  /** Take in a frame, and note any files it says changed outside. */
+  const take = useCallback((next: Frame) => {
+    setFrame(next);
+    const files = next.desk.reloaded?.files ?? [];
+    if (files.length > 0) {
+      setNoticed((held) => [...new Set([...held, ...files])]);
+    }
+  }, []);
 
   /**
    * Run one call and take in what came back.
@@ -130,7 +155,7 @@ export function Studio() {
       setFailure(null);
       try {
         const answered = await call();
-        setFrame(answered);
+        take(answered);
         if (next !== undefined) setWhere(next);
         return answered;
       } catch (error) {
@@ -142,7 +167,7 @@ export function Studio() {
         setBusy(false);
       }
     },
-    [],
+    [take],
   );
 
   useEffect(() => {
@@ -152,7 +177,7 @@ export function Studio() {
       .desk()
       .then((reply) => {
         if (isOpen(reply)) {
-          setFrame(reply);
+          take(reply);
         } else {
           setPicking(true);
         }
@@ -161,13 +186,14 @@ export function Studio() {
         setFailure(error instanceof StudioError ? error.message : "something went wrong"),
       )
       .finally(() => setBusy(false));
-  }, []);
+  }, [take]);
 
   if (picking) {
     return (
       <GamePicker
         onOpened={(next) => {
-          setFrame(next);
+          take(next);
+          setNoticed([]);
           setWhere({ at: "desk" });
           setPicking(false);
         }}
@@ -252,6 +278,19 @@ export function Studio() {
 
       <Kept />
 
+      <Outside
+        files={noticed}
+        toReview={frame.desk.toReview ?? 0}
+        collisions={frame.desk.reloaded?.collisions ?? []}
+        busy={busy}
+        onDismiss={() => setNoticed([])}
+        onReview={() => {
+          setNoticed([]);
+          void run(() => api.review(), { at: "review" });
+        }}
+        onResolve={(ref, keep) => void run(() => api.resolveChange(ref, keep))}
+      />
+
       {trying ? <Playtest onClose={() => setTrying(false)} /> : null}
 
       {failure === null ? null : (
@@ -283,16 +322,22 @@ export function Studio() {
         <button
           type="button"
           className="studio-back"
-          onClick={() =>
-            void (where.at === "object" && where.section !== null
-              ? run(() => api.section(where.section as string), {
-                  at: "section",
-                  section: where.section as string,
-                })
-              : run(() => api.desk().then(opened), {
-                  at: where.at === "object" && where.via === "chart" ? "chart" : "desk",
-                }))
-          }
+          onClick={() => {
+            if (where.at === "object" && where.section !== null) {
+              const section = where.section;
+              void run(() => api.section(section), { at: "section", section });
+            } else if (
+              (where.at === "object" || where.at === "chart") &&
+              where.via === "review"
+            ) {
+              void run(() => api.review(), { at: "review" });
+            } else {
+              const chart = where.at === "object" && where.via === "chart";
+              void run(() => api.desk().then(opened), {
+                at: chart ? "chart" : "desk",
+              });
+            }
+          }}
         >
           ← back
         </button>
@@ -300,6 +345,7 @@ export function Studio() {
 
       {where.at === "chart" ? (
         <StoryChart
+          {...(where.changed === undefined ? {} : { changed: where.changed })}
           onOpen={(collection, id) =>
             void run(() => api.object(collection, id), {
               at: "object",
@@ -310,6 +356,50 @@ export function Studio() {
             })
           }
         />
+      ) : null}
+
+      {where.at === "review" && isReview(screen) ? (
+        <Review
+          screen={screen}
+          busy={busy}
+          onAccept={(refs) => void run(() => api.acceptChanges(refs))}
+          onAcceptAll={() => void run(() => api.acceptAllChanges())}
+          onReject={(refs, note) => void run(() => api.rejectChanges(refs, note))}
+          onEdit={(change) => {
+            const [collection = "", id = ""] = change.ref.split("/");
+            void run(
+              () => (collection === "game" ? api.object("game") : api.object(collection, id)),
+              {
+                at: "object",
+                collection,
+                id: collection === "game" ? null : id,
+                section: null,
+                via: "review",
+              },
+            );
+          }}
+          onChart={(changed) => setWhere({ at: "chart", changed, via: "review" })}
+        />
+      ) : null}
+
+      {where.at === "import" ? (
+        <ImportChanges
+          onFrame={take}
+          onReview={() => void run(() => api.review(), { at: "review" })}
+        />
+      ) : null}
+
+      {where.at === "story" && isStory(screen) ? (
+        <div className="story-tools">
+          <button
+            type="button"
+            className="quiet"
+            onClick={() => setWhere({ at: "import" })}
+          >
+            Import changes
+          </button>
+          <CopyBrief />
+        </div>
       ) : null}
 
       {where.at === "story" && isStory(screen) ? (
@@ -346,6 +436,9 @@ export function Studio() {
         <Desk
           tasks={frame.desk.tasks}
           story={frame.desk.story ?? null}
+          toReview={frame.desk.toReview ?? 0}
+          onReview={() => void run(() => api.review(), { at: "review" })}
+          onImport={() => setWhere({ at: "import" })}
           onChart={() => setWhere({ at: "chart" })}
           onOpen={(task) => {
             if (task.section === "story") {
@@ -514,13 +607,19 @@ function Header({
 function Desk({
   tasks,
   story,
+  toReview,
   onOpen,
   onChart,
+  onReview,
+  onImport,
 }: {
   tasks: Task[];
   story: StoryRow | null;
+  toReview: number;
   onOpen: (task: Task) => void;
   onChart: () => void;
+  onReview: () => void;
+  onImport: () => void;
 }) {
   // The Story row leads, like the terminal's: it is where an author starts
   // when they know the ending before they know the map. It is not a section,
@@ -548,6 +647,14 @@ function Desk({
         road when a world event fires — the parts the docs describe that
         aren't obvious from the task list alone.
       </p>
+      {toReview === 0 ? null : (
+        <button type="button" className="review-banner" onClick={onReview}>
+          <span className="review-banner-mark" aria-hidden="true">
+            ~
+          </span>
+          Review — {toReview} change{toReview === 1 ? "" : "s"} since you last looked
+        </button>
+      )}
       <ul className="task-list">
         {rows.map((task) => (
           <li key={task.section}>
@@ -576,6 +683,15 @@ function Desk({
         charts what the game's ending needs, step by step, and where a step is
         missing or stuck.
       </p>
+      <div className="claude-tools">
+        <h2>Work with Claude</h2>
+        <CopyBrief />
+        <p>
+          <button type="button" className="quiet" onClick={onImport}>
+            Import changes
+          </button>
+        </p>
+      </div>
     </>
   );
 }

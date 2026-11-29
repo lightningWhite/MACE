@@ -187,13 +187,17 @@ const SAYS: Record<string, string> = {
 export function ChartView({
   chart,
   beats = [],
+  changed = [],
   onOpen,
 }: {
   chart: Chart;
   beats?: PlanBeat[];
+  /** References (`collection/id`) to outline: what is waiting for review. */
+  changed?: string[];
   onOpen: (collection: string, id: string) => void;
 }) {
   const placed = layout(chart);
+  const marked = new Set(changed);
   const at = new Map(placed.map((one) => [one.node.id, one]));
 
   // Open at the right-hand end, where the goal is. A chart that fits has
@@ -394,6 +398,9 @@ export function ChartView({
               broken(node.status) ? "chart-broken" : "",
               node.status === "again" ? "chart-again" : "",
               opens === null ? "" : "chart-open",
+              opens !== null && marked.has(`${opens.collection}/${opens.id}`)
+                ? "chart-changed"
+                : "",
             ];
             const glyph = GLYPHS[node.kind] ?? "";
             const says = SAYS[node.status];
@@ -514,6 +521,12 @@ export function ChartView({
             dashed box: planned, not built yet
           </li>
         )}
+        {changed.length === 0 ? null : (
+          <li>
+            <span className="chart-swatch chart-swatch-changed" aria-hidden="true" />{" "}
+            outlined: changed outside the wizard, waiting for review
+          </li>
+        )}
         <li>Click a step to open it.</li>
       </ul>
     </div>
@@ -523,9 +536,11 @@ export function ChartView({
 export function StoryChart({
   onOpen,
   beats,
+  changed,
 }: {
   onOpen: (collection: string, id: string) => void;
   beats?: PlanBeat[];
+  changed?: string[];
 }) {
   const [chart, setChart] = useState<Chart | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -552,6 +567,7 @@ export function StoryChart({
           chart={chart}
           onOpen={onOpen}
           beats={beats ?? planBeats(chart)}
+          {...(changed === undefined ? {} : { changed })}
         />
       ) : (
         <p className="empty">

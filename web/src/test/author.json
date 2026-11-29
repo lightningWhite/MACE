@@ -12869,6 +12869,7 @@
                   "find-locket"
                 ],
                 "label": "new place",
+                "editable": true,
                 "diff": [],
                 "was": null,
                 "now": {
@@ -12906,6 +12907,7 @@
                 "why": "Hints at the chapel.",
                 "beats": [],
                 "label": "changed place",
+                "editable": true,
                 "diff": [
                   {
                     "field": "type",
@@ -12924,7 +12926,7 @@
                   },
                   {
                     "field": "description",
-                    "was": "['Six houses, a well, and more geese than people. The barley stands unfinished in the low field.']",
+                    "was": "Six houses, a well, and more geese than people. The barley stands unfinished in the low field.",
                     "now": "Reeds, and a chapel under the water."
                   },
                   {
@@ -12987,6 +12989,7 @@
                 "why": "A way across.",
                 "beats": [],
                 "label": "new place",
+                "editable": true,
                 "diff": [],
                 "was": null,
                 "now": {
@@ -13204,6 +13207,7 @@
                   "find-locket"
                 ],
                 "label": "new place",
+                "editable": true,
                 "diff": [],
                 "was": null,
                 "now": {
@@ -13241,6 +13245,7 @@
                 "why": "Hints at the chapel.",
                 "beats": [],
                 "label": "changed place",
+                "editable": true,
                 "diff": [
                   {
                     "field": "type",
@@ -13259,7 +13264,7 @@
                   },
                   {
                     "field": "description",
-                    "was": "['Six houses, a well, and more geese than people. The barley stands unfinished in the low field.']",
+                    "was": "Six houses, a well, and more geese than people. The barley stands unfinished in the low field.",
                     "now": "Reeds, and a chapel under the water."
                   },
                   {
@@ -13515,6 +13520,7 @@
                   "find-locket"
                 ],
                 "label": "new place",
+                "editable": true,
                 "diff": [],
                 "was": null,
                 "now": {

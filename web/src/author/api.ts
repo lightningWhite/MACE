@@ -473,6 +473,45 @@ export function restoreProject(data: string, clash?: Clash): Promise<Handed> {
   return handing("/restore", data, clash);
 }
 
+/** What is waiting for review, grouped by the beat it serves. */
+export function review(): Promise<Frame> {
+  return ask<Frame>("/review");
+}
+
+/** Accept some changes: they become what the author last approved. */
+export function acceptChanges(refs: string[]): Promise<Frame> {
+  return ask<Frame>("/review/accept", sending({ refs }));
+}
+
+/** Accept everything waiting. */
+export function acceptAllChanges(): Promise<Frame> {
+  return ask<Frame>("/review/accept-all", { method: "POST" });
+}
+
+/** Put the approved version back, and save. The note goes to Claude's next brief. */
+export function rejectChanges(refs: string[], note?: string): Promise<Frame> {
+  const said = note === undefined || note.trim() === "" ? null : note;
+  return ask<Frame>("/review/reject", sending({ refs, note: said }));
+}
+
+/** Settle something changed both here and outside the wizard. */
+export function resolveChange(
+  ref: string,
+  keep: "mine" | "theirs",
+): Promise<Frame> {
+  return ask<Frame>("/resolve", sending({ ref, keep }));
+}
+
+/** Write a pasted bundle of changes into the pack, for review. */
+export function importChanges(text: string): Promise<Frame> {
+  return ask<Frame>("/import-changes", sending({ text }));
+}
+
+/** The brief to paste into a chat with Claude. */
+export function brief(): Promise<{ text: string }> {
+  return ask<{ text: string }>("/brief");
+}
+
 /** Turn a cascade's answers into an authored condition or effect. */
 export function build(
   kind: "conditions" | "effects",

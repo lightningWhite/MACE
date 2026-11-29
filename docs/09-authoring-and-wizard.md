@@ -602,8 +602,8 @@ model and needs no API key. It hands Claude a **brief**, accepts Claude's
 work by whichever route suits the tool, and shows you everything that
 changed before you trust it.
 
-**The brief** *(built: `mace brief`; the *Copy brief for Claude* button comes
-with the client work)*. `mace brief <pack>` (`-o FILE` to save it) produces one
+**The brief** *(built: `mace brief`, and the *Copy brief for Claude* button on the
+task list and the Story screen)*. `mace brief <pack>` (`-o FILE` to save it) produces one
 Markdown document: what a MACE game is, the full content vocabulary
 (**generated** from the builders, the English phrasing and the JSON Schema, so
 it's never out of date; a test fails if a tag, collection or field is
@@ -611,7 +611,12 @@ missing), your story and the dependency chart as they stand, what already
 exists, what the libraries offer, the rules, how to deliver the work, and your
 notes on earlier drafts. It's a pure function of the open project
 (`mace.wizard.brief.brief`), so the button and the command give the same text.
-For *peasants-quest* it is about 46,000 characters.
+For *peasants-quest* it is about 46,000 characters. The button fetches `GET
+/brief`, writes it to the clipboard, and says what to do next (*paste this into
+a chat with Claude along with what you want next, for example "Draft the first
+act"; Claude will answer with changes to paste back into Import changes*). A
+page the browser will not let touch the clipboard gets the text in a selected
+box instead, so the button is never a dead end.
 
 **With Claude Code** (it writes the files itself):
 
@@ -634,15 +639,19 @@ source: `mace.wizard.claude_kit`; never exported, always backed up).
 
 **With a claude.ai chat** (it can only hand back text): paste the brief and
 your pitch, and Claude answers with a **bundle**, one YAML document of
-objects, each with a `why:`. Paste that into *Import changes* *(built in the
-terminal: `i` on the task list, or `mace.wizard.review.import_bundle`; the web
-screen is still to build)*, which writes it into the pack the same way Claude
-Code would have. From there the two routes are the same. The brief already
+objects, each with a `why:`. Paste that into *Import changes* *(built: `i` on
+the terminal's task list, and the *Import changes* screen in the web client,
+reached from the task list and the Story screen; both are
+`mace.wizard.review.import_bundle`, the web one over `POST /import-changes`)*,
+which writes it into the pack the same way Claude Code would have. The screen
+is one big box (*Paste Claude's answer here*) and an *Import* button; it then
+says what came in (new, replaced, story changes, problems) and links to Review. From there the two routes are the same. The brief already
 tells the chat the bundle format, and the format is schema-checked
 (`schemas/bundle.schema.json`,
 [Schema reference](04-schema-reference.md#mace-changesyml-and-the-chat-bundle)).
 A bundle that does not parse, names a collection that does not exist, or
-repeats an object is refused with a message and nothing is written. Problems
+repeats an object is refused with a message (a 400 on the wire, shown under the
+box with your text left in place to fix) and nothing is written. Problems
 in what it *did* write are listed, not refused: projects tolerate wrong
 content, and the review shows each one against its object.
 
@@ -651,13 +660,26 @@ Code route reaches a browser author through GitHub: Claude Code works in a
 clone of `mace-projects` and pushes, and the tab pulls the changes into
 review ([ADR-0014](decisions/0014-games-live-in-their-authors-repos.md)).
 
-**Review** *(built in the terminal: `r` on the task list, over
-`mace.wizard.review`; the web screen is still to build)*. `.mace/reviewed/` is a copy of the pack as you last approved it.
+**Review** *(built: `r` on the terminal's task list, and the Review screen in
+the web client; both over `mace.wizard.review`)*. `.mace/reviewed/` is a copy of the pack as you last approved it.
 The review screen is the difference between that and what's on disk now,
 grouped by beat. Each object is in English with its preview and its reason,
 a changed object shows before and after, and the dependency chart marks
 what's new. Accept, edit, or reject each one. Rejecting puts back what you
 had and keeps your note for Claude's next brief.
+
+In the browser the task list shows a *Review — N changes since you last looked*
+row whenever `desk.toReview` is above zero. The screen (`GET /review`) lists
+each change under its beat (*Not tied to a beat* last) with a `+`, `~` or `-`,
+its name, what it is, and its reason in quotes, or *no reason given, edited
+outside the wizard*. A row opens to before and after side by side (stacked on a
+phone), in the wizard's English where it has some and YAML where it does not,
+and a changed object also lists which fields moved. **Accept** (`POST
+/review/accept`), **Edit** (the object's ordinary editor; saving there
+approves it) or **Reject** (`POST /review/reject`, with an optional note that
+goes into the next brief; it saves, as the terminal does). *Accept all* is at
+the top, and *See it on the chart* opens the chart with the changed steps
+outlined.
 
 - Your own edits in the wizard are approved as you save them. Review is only
   for changes made some other way: Claude, a pasted bundle, or hand-editing
@@ -679,12 +701,21 @@ had and keeps your note for Claude's next brief.
 re-read them (`Project.reload()`, behind the one door `Studio.refresh()`). The
 front end decides when to ask, because nothing in `mace.wizard` watches files:
 the terminal checks on every screen (*3 files changed outside the wizard, 5
-changes to review*) and the web client will check on each request. An object
+changes to review*) and the web client's routes check on every request: before
+any route handles an open pack it asks `changed_on_disk()` and, if something
+moved, calls `Studio.refresh()`. The next frame carries `desk.toReview` (always)
+and `desk.reloaded` `{files, collisions}` (the files once, the collisions until
+answered), which the client shows as a dismissible *2 files changed outside the
+wizard, 3 changes to review* notice and, for each collision, an inline
+*Keep mine* / *Keep theirs* showing both versions (`POST /resolve`). An object
 with unsaved edits that also changed on disk is a **collision**: the author's
 version stays in memory, saving is refused, and `resolve(ref, "mine" |
 "theirs")` picks. Restoring a backup over the open pack goes through the same
 door (`share.restore_open_project`). If a file changed under the project
-between reading and saving, the save is refused until it is refreshed.
+between reading and saving, the save is refused until it is refreshed. On the
+wire both refusals are a plain 409 (*nothing was saved; choose which version to
+keep first*), not an error from the writer. In a tab nothing changes under the
+project except through *Restore*, which goes through the same door.
 
 ### The Creator's Guide and story starters *(built; `mace.wizard.guide`)*
 

@@ -327,7 +327,8 @@ runs in the tab as well as the terminal
       (`mace brief` and `mace.wizard.brief.brief(project)`, the pure function
       the button will call; `.claude/skills/draft-mace-story/`; the formats
       of `.mace/changes.yml` and the chat bundle are defined with schemas.
-      The *Copy brief* button, review and Import changes are the next items)
+      The *Copy brief* button is in the author client, task list and Story
+      screen: see the web items below)
 - [x] Review, Python core and terminal: the `.mace/reviewed/` baseline
       (`mace.wizard.review`), object-level accept/reject, the author's own
       saves approved as they happen, rejection notes into
@@ -335,13 +336,18 @@ runs in the tab as well as the terminal
       with before/after and reasons; the project noticing files changed on
       disk (`Project.changed_on_disk`/`reload`, `Studio.refresh`) with
       keep-mine/keep-theirs on collisions
-- [ ] Review, web: the screen over the same API, the chart marking changed
-      nodes, the *Review* count on the task list wire, `Studio.refresh` on
-      each request, and routes for accept/reject/resolve
+- [x] Review, web: the screen over the same API (`GET /review`, grouped by
+      beat, before/after side by side or stacked, accept / edit / reject with
+      a note, accept all), the chart outlining changed nodes, `desk.toReview`
+      on every frame, `Studio.refresh` before every request with
+      `desk.reloaded` and an inline keep-mine/keep-theirs (`POST /resolve`),
+      and a plain 409 for a save that would overwrite outside work
 - [x] Import changes, Python core and terminal: `review.import_bundle`
       writes a pasted bundle in as Claude Code would have and records the
       change set; the `i` screen takes a paste or a file path
-- [ ] Import changes, web: the paste box and its route
+- [x] Import changes, web: the paste screen over `POST /import-changes`,
+      and *Copy brief for Claude* over `GET /brief` (clipboard, with a
+      selected-text fallback)
 - [x] The Creator's Guide, story shapes and sparks (`mace.wizard.guide`;
       `[G]`/`[s]`/`[k]` in the terminal Story screen, a start panel in the
       author client)

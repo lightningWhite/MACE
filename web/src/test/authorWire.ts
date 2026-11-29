@@ -51,6 +51,15 @@ interface Recording {
   preview: Preview;
   vocabulary: Vocabulary;
   built: Built;
+  /** Claude's work arriving: each route's reply, in the order it was asked. */
+  review: {
+    imported: Frame;
+    listed: Frame;
+    accepted: Frame;
+    rejected: Frame;
+    reloaded: Frame;
+    brief: string;
+  };
 }
 
 const wire = recording as unknown as Recording;
@@ -87,6 +96,7 @@ export const rehearsal = wire.rehearsal;
 export const preview = wire.preview;
 export const vocabulary = wire.vocabulary;
 export const built = wire.built;
+export const reviewed = wire.review;
 
 /** What a request was made of the fake wizard. */
 export interface Call {
@@ -151,6 +161,28 @@ export function fakeStudio(
         spark: sent.seed === 1 ? guide.sparked.spark : `line number ${sent.seed}`,
       });
     }
+    if (path.endsWith("/review")) return reply(reviewed.listed);
+    if (path.endsWith("/review/accept")) return reply(reviewed.accepted);
+    if (path.endsWith("/review/accept-all")) {
+      return reply({
+        ...reviewed.accepted,
+        desk: { ...reviewed.accepted.desk, toReview: 0 },
+        screen: { count: 0, changed: [], groups: [], accepted: [] },
+      });
+    }
+    if (path.endsWith("/review/reject")) return reply(reviewed.rejected);
+    if (path.endsWith("/resolve")) return reply(desk);
+    if (path.endsWith("/import-changes")) {
+      const sent = body as { text: string };
+      if (!sent.text.includes("changes:")) {
+        return reply(
+          { detail: "that is not a bundle of changes: no `changes:` block" },
+          400,
+        );
+      }
+      return reply(reviewed.imported);
+    }
+    if (path.endsWith("/brief")) return reply({ text: "# MACE brief for `x`" });
     if (path.endsWith("/story/plan")) {
       // Planning backwards, as a script: the first question, then whatever
       // is answered adds a beat and asks what to make, then blank is done.

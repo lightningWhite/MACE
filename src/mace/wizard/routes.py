@@ -48,7 +48,7 @@ from mace.wizard.brief import brief as make_brief
 from mace.wizard.notes import PlaytestSetup
 from mace.wizard.playtest import start_from
 from mace.wizard.project import Reloaded
-from mace.wizard.review_view import review_screen
+from mace.wizard.review_view import collision_view, review_screen
 from mace.wizard.share import (
     backup_project,
     export_pack,
@@ -489,7 +489,7 @@ def screened(desk: Desk, screen: dict[str, Any] | None = None) -> dict[str, Any]
     if noticed is not None or collisions:
         made["desk"]["reloaded"] = {
             "files": [] if noticed is None else list(noticed.files),
-            "collisions": [one.record() for one in collisions],
+            "collisions": [collision_view(one) for one in collisions],
         }
     return made
 
@@ -1728,7 +1728,14 @@ def import_changes(desk: Desk, body: Pasted) -> dict[str, Any]:
     try:
         done = reviewing.import_bundle(current(desk).project, body.text)
     except ContentError as error:
-        raise RouteError(400, str(error)) from error
+        # Pydantic ends every complaint with a link to its own docs, which
+        # means nothing to somebody pasting a chat's answer.
+        said = "\n".join(
+            line
+            for line in str(error).splitlines()
+            if not line.lstrip().startswith("For further information")
+        )
+        raise RouteError(400, said) from error
     return screened(desk, {"imported": done.record()})
 
 

@@ -351,8 +351,16 @@ that into *Import changes*. In the terminal (`mace author packs/games/my-game`)
 that is the `i` key on the task list: paste the bundle and finish with a line
 holding only `.`, or type the path of a file you saved it in. Each object is
 written into the pack, the story updates are applied, and the reasons are
-recorded, the same as the Claude Code route. The web client's *Import changes*
-screen is still to come.
+recorded, the same as the Claude Code route.
+
+In the browser (the hosted site, or `mace author --web`) the same steps are
+buttons. On the task list, press *Copy brief for Claude* (the text goes on your
+clipboard; if the browser refuses, it appears in a box, already selected, for
+you to copy). Paste it into a chat with what you want next ("Draft the first
+act"). When Claude answers, press *Import changes* (on the task list, or at the
+top of the Story screen), paste the answer into the big box and press
+*Import*. It tells you what came in and links to the review. A bundle that
+does not parse is refused with the reason and your text stays put.
 
 Either way the author, not Claude, decides what stays. Press `r` on the task
 list (a *Review* row appears whenever something is waiting) to see every change
@@ -361,7 +369,17 @@ Open one to see before and after, then `a` accept, `r` reject (say why, and
 Claude hears it in the next brief), or `e` edit it like any other object.
 `A` accepts everything. If Claude Code is editing the files while the wizard is
 open, the terminal notices on its next screen and tells you how many changes
-arrived. The web review screen is still to come.
+arrived.
+
+In the browser, a *Review — N changes since you last looked* row sits at the top
+of the task list whenever something is waiting. Open it: changes are grouped by
+beat, each with its reason in quotes. Click one to see before and after, then
+*Accept*, *Edit* (the normal editor; saving approves it) or *Reject* (a box
+asks why, which is optional, and Claude hears it in the next brief). *Accept
+all* is at the top, and *See it on the chart* shows the changed steps outlined.
+If something changed on disk while you were editing, a notice says how many
+files, and if you and the outside change touched the same object you are asked
+*Keep mine* or *Keep theirs* before you can save.
 
 ### Share a game with a link
 

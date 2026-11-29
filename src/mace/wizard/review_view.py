@@ -21,12 +21,13 @@ import yaml
 from mace.content import ContentError
 from mace.wizard import review
 from mace.wizard.flows import FLOWS
-from mace.wizard.review import Change
+from mace.wizard.project import GAME_KEY, Collision
+from mace.wizard.review import PACK_REF, Change
 
 if TYPE_CHECKING:  # pragma: no cover — types only
     from mace.wizard.studio import Studio
 
-__all__ = ["UNTIED", "compact", "review_screen"]
+__all__ = ["UNTIED", "collision_view", "compact", "review_screen"]
 
 #: The heading for changes that serve no beat. Sorted last.
 UNTIED = "Not tied to a beat"
@@ -56,6 +57,11 @@ def compact(value: Any, *, block: bool = False) -> str:
     """
     if value is None:
         return "(not set)"
+    if not block and isinstance(value, list) and len(value) == 1:
+        # A description is a list of one line far more often than not, and
+        # `['…']` reads as code to somebody who has never seen YAML.
+        if isinstance(value[0], str):
+            value = value[0]
     text = yaml.safe_dump(
         value,
         default_flow_style=False if block else True,
@@ -134,9 +140,67 @@ def _one(studio: Studio, change: Change, loaded: Any) -> dict[str, Any]:
     return {
         **record,
         "label": f"{WORDS[change.kind]} {change.noun}",
+        "editable": _editable(change),
         "diff": _diff(change),
         "was": _side(studio, change, change.before, None),
         "now": _side(studio, change, change.after, loaded),
+    }
+
+
+def _editable(change: Change) -> bool:
+    """Whether the object has an ordinary editor to open.
+
+    Parameters
+    ----------
+    change : Change
+        The change.
+
+    Returns
+    -------
+    bool
+        False for the manifest, a removed object, and a collection nothing
+        authors yet.
+    """
+    if change.ref == PACK_REF or change.kind == "removed":
+        return False
+    return change.collection == GAME_KEY or change.collection in FLOWS
+
+
+def collision_view(one: Collision) -> dict[str, Any]:
+    """A collision, with both versions given for reading.
+
+    Parameters
+    ----------
+    one : Collision
+        An object changed both here and outside the wizard.
+
+    Returns
+    -------
+    dict
+        The collision's `ref`, `mine` and `theirs`, plus `mineText` and
+        `theirsText` (YAML, or `(deleted)`) and `fields`, the
+        `{field, mine, theirs}` that differ when both versions exist.
+    """
+    both = isinstance(one.mine, Mapping) and isinstance(one.theirs, Mapping)
+    fields = []
+    if both:
+        mine, theirs = one.mine, one.theirs
+        fields = [
+            {
+                "field": str(key),
+                "mine": compact(mine.get(key)),
+                "theirs": compact(theirs.get(key)),
+            }
+            for key in [*mine, *(k for k in theirs if k not in mine)]
+            if mine.get(key) != theirs.get(key)
+        ]
+    return {
+        **one.record(),
+        "mineText": "(deleted)" if one.mine is None else compact(one.mine, block=True),
+        "theirsText": (
+            "(deleted)" if one.theirs is None else compact(one.theirs, block=True)
+        ),
+        "fields": fields,
     }
 
 

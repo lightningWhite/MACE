@@ -288,6 +288,10 @@ def test_a_collision_is_reported_until_it_is_settled(desk: Desk, root: Path) -> 
     assert one["ref"] == "locations/castle"
     assert one["mine"]["name"] == "My Castle"
     assert one["theirs"]["name"] == "Their Castle"
+    assert one["fields"] == [
+        {"field": "name", "mine": "My Castle", "theirs": "Their Castle"}
+    ]
+    assert "name: My Castle" in one["mineText"]
     # Still there on the next frame, though the files were said already.
     again = dispatch(desk, "GET", "")["desk"]["reloaded"]
     assert again["files"] == []
@@ -337,6 +341,26 @@ def test_a_file_that_changes_under_a_save_is_a_plain_409(
         dispatch(desk, "POST", "/save")
     assert caught.value.status == 409
     assert "changed outside the wizard" in caught.value.detail
+
+
+def test_restoring_over_the_open_pack_goes_through_the_refresh_door(
+    root: Path,
+) -> None:
+    desk = Desk(Studio.open(root, root.parent), root=root.parent, search=root.parent)
+    backup = dispatch(desk, "POST", "/backup", {"inline": True})
+    outside(root, "The Castle", "Their Castle")
+    dispatch(desk, "GET", "")
+    rename(desk, "castle", "My Castle")
+
+    back = dispatch(desk, "POST", "/restore", {"data": backup["data"], "replace": True})
+    assert back == {"done": True, "id": "tiny"}
+
+    # Not thrown away silently: the unsaved edit is a collision to ask about.
+    frame = dispatch(desk, "GET", "")
+    (one,) = frame["desk"]["reloaded"]["collisions"]
+    assert one["ref"] == "locations/castle"
+    assert one["mine"]["name"] == "My Castle"
+    assert one["theirs"]["name"] == "The Castle"
 
 
 # ── HTTP ─────────────────────────────────────────────────────────────────
