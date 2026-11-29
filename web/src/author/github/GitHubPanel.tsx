@@ -1,0 +1,473 @@
+/**
+ * Your backup on GitHub: sign in, save, bring changes in, open, publish.
+ *
+ * Draws nothing at all unless the build has been given a GitHub App and a
+ * sign-in Worker (`config.ts`), so until the owner has done
+ * `docs/github-setup.md` the author client is exactly what it was. The words
+ * "repository", "commit" and "branch" stay out of what the author reads: it
+ * says *your backup on GitHub* and *your published games*.
+ */
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+import * as api from "../api";
+import { StudioError } from "../api";
+import type { Frame } from "../protocol";
+import {
+  SignInError,
+  createRepoUrl,
+  finishSignInIfReturning,
+  forgetToken,
+  loadToken,
+  startInstall,
+  startSignIn,
+} from "./auth";
+import { GitHub, GitHubError, TokenError, type Repo } from "./client";
+import {
+  GAMES_REPO,
+  PROJECTS_REPO,
+  githubConfig,
+  githubHosts,
+  type GitHubConfig,
+} from "./config";
+import {
+  Conflict,
+  NothingThere,
+  Stale,
+  listGames,
+  publish,
+  pull,
+  readSynced,
+  save,
+  writeSynced,
+} from "./sync";
+
+/** The wizard calls the panel makes; swapped for fakes in tests. */
+export type Author = Pick<typeof api, "projectFiles" | "sendFiles" | "publishedFiles">;
+
+interface Props {
+  /** The open game's id, or null where nothing is open yet. */
+  pack: string | null;
+  /** The wizard answered with a frame: files came in. */
+  onFrame: (frame: Frame) => void;
+  /** A game was brought in from GitHub and is now the open one. */
+  onOpened: (frame: Frame) => void;
+  /** For tests: the build configuration, `null` meaning "not set up". */
+  config?: GitHubConfig | null;
+  author?: Author;
+  fetcher?: typeof fetch;
+  /** How to leave for GitHub's own pages; the browser's by default. */
+  go?: (url: string) => void;
+}
+
+type Phase = "out" | "checking" | "setup" | "ready";
+
+interface Account {
+  login: string;
+  repo: Repo | null;
+}
+
+type Note =
+  | { kind: "ok" | "error"; text: string; link?: { href: string; label: string } }
+  | { kind: "stale"; conflicts: string[]; raced: boolean }
+  | { kind: "conflict"; paths: string[] };
+
+export function GitHubPanel({ config, ...rest }: Props) {
+  const here = config === undefined ? githubConfig() : config;
+  if (here === null) return null;
+  return <Connected config={here} {...rest} />;
+}
+
+function Connected({
+  config,
+  pack,
+  onFrame,
+  onOpened,
+  author = api,
+  fetcher,
+  go,
+}: Props & { config: GitHubConfig }) {
+  const hosts = useMemo(() => githubHosts(window.location), []);
+  const [token, setToken] = useState<string | null>(() => loadToken());
+  const [phase, setPhase] = useState<Phase>(token === null ? "out" : "checking");
+  const [account, setAccount] = useState<Account | null>(null);
+  const [note, setNote] = useState<Note | null>(null);
+  const [working, setWorking] = useState(false);
+  const [games, setGames] = useState<string[] | null>(null);
+  const [needsGames, setNeedsGames] = useState(false);
+
+  const client = useCallback(
+    (tok: string) => new GitHub(tok, hosts, fetcher),
+    [hosts, fetcher],
+  );
+
+  const signedOut = useCallback((text: string) => {
+    forgetToken();
+    setToken(null);
+    setAccount(null);
+    setPhase("out");
+    setNote({ kind: "error", text });
+  }, []);
+
+  const look = useCallback(
+    async (tok: string) => {
+      setPhase("checking");
+      try {
+        const gh = client(tok);
+        const login = await gh.login();
+        const repo = await gh.repo(login, PROJECTS_REPO);
+        setAccount({ login, repo });
+        setPhase(repo === null ? "setup" : "ready");
+      } catch (error) {
+        if (error instanceof TokenError) {
+          signedOut("Your GitHub sign-in ran out. Please sign in again.");
+        } else {
+          setPhase("out");
+          setNote({ kind: "error", text: wording(error) });
+        }
+      }
+    },
+    [client, signedOut],
+  );
+
+  // Coming back from GitHub, or already signed in on this device.
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      let found = loadToken();
+      try {
+        const back = await finishSignInIfReturning(config);
+        if (back !== null) found = back.token;
+      } catch (error) {
+        if (live) {
+          setNote({
+            kind: "error",
+            text: error instanceof SignInError ? error.message : wording(error),
+          });
+        }
+      }
+      if (!live) return;
+      setToken(found);
+      if (found === null) setPhase("out");
+      else await look(found);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [config, look]);
+
+  /** Run one action: busy while it runs, and every way it can end said plainly. */
+  async function act(work: (gh: GitHub, repo: Repo) => Promise<void>) {
+    if (token === null || account?.repo == null) return;
+    setWorking(true);
+    setNote(null);
+    try {
+      await work(client(token), account.repo);
+    } catch (error) {
+      if (error instanceof TokenError) {
+        signedOut("Your GitHub sign-in ran out. Please sign in again.");
+      } else if (error instanceof Stale) {
+        setNote({ kind: "stale", conflicts: error.conflicts, raced: error.changed.length === 0 });
+      } else if (error instanceof Conflict) {
+        setNote({ kind: "conflict", paths: error.paths });
+      } else {
+        setNote({ kind: "error", text: wording(error) });
+      }
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  const saveNow = (overwrite = false) =>
+    act(async (gh, repo) => {
+      if (pack === null) return;
+      const { files } = await author.projectFiles(true);
+      const done = await save(gh, repo, pack, files, readSynced(repo, pack), overwrite);
+      writeSynced(repo, pack, done.synced);
+      setNote({
+        kind: "ok",
+        text:
+          done.outcome === "nothing"
+            ? "Your backup on GitHub already has everything."
+            : `Saved to your backup on GitHub (${done.changed} file${done.changed === 1 ? "" : "s"}).`,
+      });
+    });
+
+  const pullNow = (useTheirs = false) =>
+    act(async (gh, repo) => {
+      if (pack === null) return;
+      // What is on disk, not what is being typed: the wizard protects unsaved
+      // edits itself, with a question for anything changed on both sides.
+      const { files } = await author.projectFiles(false);
+      const plan = await pull(gh, repo, pack, files, readSynced(repo, pack), useTheirs);
+      if (plan.files.length === 0 && plan.deleted.length === 0) {
+        writeSynced(repo, pack, plan.synced);
+        setNote({ kind: "ok", text: "Nothing new on GitHub." });
+        return;
+      }
+      const frame = await author.sendFiles(plan.files, plan.deleted);
+      writeSynced(repo, pack, plan.synced);
+      onFrame(frame);
+      const count = plan.files.length + plan.deleted.length;
+      const review = frame.desk.toReview ?? 0;
+      setNote({
+        kind: "ok",
+        text:
+          `Brought in ${count} file${count === 1 ? "" : "s"} from GitHub. ` +
+          (review === 0 ? "" : `${review} change${review === 1 ? "" : "s"} to review.`),
+      });
+    });
+
+  const openList = () =>
+    act(async (gh, repo) => {
+      const found = await listGames(gh, repo);
+      setGames(found);
+      if (found.length === 0) setNote({ kind: "ok", text: "No games in your backup on GitHub yet." });
+    });
+
+  const openOne = (id: string) =>
+    act(async (gh, repo) => {
+      const plan = await pull(gh, repo, id, [], null);
+      try {
+        const frame = await author.sendFiles(plan.files, [], id);
+        writeSynced(repo, id, plan.synced);
+        setGames(null);
+        onOpened(frame);
+      } catch (error) {
+        if (error instanceof StudioError && error.status === 409) {
+          throw new GitHubError(
+            `\`${id}\` is already in this browser. Open it with Switch game, then press Bring in changes.`,
+            409,
+          );
+        }
+        throw error;
+      }
+    });
+
+  const publishNow = () =>
+    act(async (gh) => {
+      if (account === null) return;
+      const published = await author.publishedFiles();
+      const repo = await gh.repo(account.login, GAMES_REPO);
+      if (repo === null) {
+        setNeedsGames(true);
+        return;
+      }
+      if (repo.private) {
+        setNote({
+          kind: "error",
+          text: `Your ${GAMES_REPO} is private, so nobody could play from it. Make it public on GitHub, then publish again.`,
+        });
+        return;
+      }
+      setNeedsGames(false);
+      const done = await publish(gh, repo, published);
+      setNote({
+        kind: "ok",
+        text:
+          done.outcome === "nothing"
+            ? "Your published games already have this version."
+            : `Published ${published.manifest.name}.`,
+        link: { href: repo.url, label: "See your published games" },
+      });
+    });
+
+  if (phase === "checking" && token !== null && account === null) {
+    return (
+      <section className="github-panel" aria-label="GitHub">
+        <p className="dim" role="status">
+          Looking for your backup on GitHub…
+        </p>
+      </section>
+    );
+  }
+
+  const failure = note?.kind === "error" ? note : null;
+  return (
+    <section className="github-panel" aria-label="GitHub">
+      <h3>Your backup on GitHub</h3>
+
+      {phase === "out" ? (
+        <>
+          <p className="dim">
+            Keep your games safe in your own GitHub account, and pick them up on any device.
+          </p>
+          <div className="github-buttons">
+            <button type="button" onClick={() => void startSignIn(config, hosts, go)}>
+              Sign in with GitHub
+            </button>
+          </div>
+        </>
+      ) : null}
+
+      {phase === "setup" && account !== null ? (
+        <>
+          <p>
+            Signed in as <strong>{account.login}</strong>, but MACE cannot see your backup yet.
+            Two steps, once:
+          </p>
+          <ol className="github-steps">
+            <li>
+              <a href={createRepoUrl(hosts, PROJECTS_REPO, true)} target="_blank" rel="noopener noreferrer">
+                Create your backup on GitHub
+              </a>{" "}
+              <span className="dim">(it is private; just press Create)</span>
+            </li>
+            <li>
+              <button type="button" className="link-button" onClick={() => startInstall(config, hosts, go)}>
+                Let MACE use it
+              </button>{" "}
+              <span className="dim">(choose “Only select repositories” and pick {PROJECTS_REPO})</span>
+            </li>
+          </ol>
+          <div className="github-buttons">
+            <button type="button" disabled={working} onClick={() => token !== null && void look(token)}>
+              Check again
+            </button>
+            <SignOut onOut={() => signedOut("Signed out.")} />
+          </div>
+        </>
+      ) : null}
+
+      {phase === "ready" && account !== null ? (
+        <>
+          <p className="dim">
+            Signed in as <strong>{account.login}</strong>.
+          </p>
+          <div className="github-buttons">
+            <button type="button" disabled={working || pack === null} onClick={() => void saveNow()}>
+              Save to GitHub
+            </button>
+            <button
+              type="button"
+              className="quiet"
+              disabled={working || pack === null}
+              onClick={() => void pullNow()}
+            >
+              Bring in changes
+            </button>
+            <button type="button" className="quiet" disabled={working} onClick={() => void openList()}>
+              Open from GitHub
+            </button>
+            <button
+              type="button"
+              className="quiet"
+              disabled={working || pack === null}
+              title="Copy this game, without your notes, to your public games"
+              onClick={() => void publishNow()}
+            >
+              Publish
+            </button>
+            <SignOut onOut={() => signedOut("Signed out.")} />
+          </div>
+        </>
+      ) : null}
+
+      {games === null || games.length === 0 ? null : (
+        <ul className="github-games" aria-label="Games in your backup">
+          {games.map((id) => (
+            <li key={id}>
+              <span>{id}</span>{" "}
+              <button type="button" className="link-button" disabled={working} onClick={() => void openOne(id)}>
+                Open {id}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {needsGames && account !== null ? (
+        <div className="github-games-setup" role="note">
+          <p>
+            Publishing needs a public place for your games, once. Two steps:
+          </p>
+          <ol className="github-steps">
+            <li>
+              <a href={createRepoUrl(hosts, GAMES_REPO, false)} target="_blank" rel="noopener noreferrer">
+                Create your published games on GitHub
+              </a>{" "}
+              <span className="dim">(it is public; just press Create)</span>
+            </li>
+            <li>
+              <button type="button" className="link-button" onClick={() => startInstall(config, hosts, go)}>
+                Let MACE use it
+              </button>{" "}
+              <span className="dim">(add {GAMES_REPO} to the repositories MACE can see)</span>
+            </li>
+          </ol>
+          <button type="button" disabled={working} onClick={() => void publishNow()}>
+            Publish again
+          </button>
+        </div>
+      ) : null}
+
+      {note === null ? null : note.kind === "ok" ? (
+        <p className="studio-saved" role="status">
+          {note.text}{" "}
+          {note.link === undefined ? null : (
+            <a href={note.link.href} target="_blank" rel="noopener noreferrer">
+              {note.link.label}
+            </a>
+          )}
+        </p>
+      ) : null}
+      {failure === null ? null : (
+        <p className="studio-failure" role="alert">
+          {failure.text}
+        </p>
+      )}
+      {note?.kind === "stale" ? (
+        <div className="github-stale" role="alert">
+          <p>
+            {note.raced
+              ? "Your backup on GitHub changed while saving, so nothing was saved."
+              : "Your backup on GitHub has newer changes to this game (from another device, or Claude Code), so nothing was saved."}{" "}
+            Bring them in first, then save again.
+          </p>
+          <button type="button" disabled={working} onClick={() => void pullNow()}>
+            Bring in their changes
+          </button>
+        </div>
+      ) : null}
+      {note?.kind === "conflict" ? (
+        <div className="github-stale" role="alert">
+          <p>
+            These files were changed here and on GitHub, so MACE will not choose for you:
+          </p>
+          <ul>
+            {note.paths.map((one) => (
+              <li key={one}>{one}</li>
+            ))}
+          </ul>
+          <div className="github-buttons">
+            <button type="button" disabled={working} onClick={() => void pullNow(true)}>
+              Use GitHub’s version
+            </button>
+            <button type="button" className="quiet" disabled={working} onClick={() => void saveNow(true)}>
+              Keep mine and replace GitHub’s
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function SignOut({ onOut }: { onOut: () => void }) {
+  return (
+    <button type="button" className="link-button" onClick={onOut}>
+      Sign out
+    </button>
+  );
+}
+
+/** What went wrong, in words an author can act on. */
+function wording(error: unknown): string {
+  if (error instanceof NothingThere) {
+    return "Your backup on GitHub has nothing for this game yet. Save to GitHub first.";
+  }
+  if (error instanceof StudioError || error instanceof GitHubError || error instanceof SignInError) {
+    return error.message;
+  }
+  return "Something went wrong talking to GitHub.";
+}

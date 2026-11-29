@@ -138,3 +138,6 @@ dmypy.json
 # client downloads saves as `<pack>.mace.json` — either can land in the repo
 # while playtesting. A save is somebody's game, not the game.
 *.mace.json
+
+# Local settings for Save to GitHub (docs/github-setup.md)
+web/.env.local

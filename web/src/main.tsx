@@ -5,6 +5,8 @@ import { App } from "./App";
 import { LinkProblem, Linking } from "./Linked";
 import { asked } from "./remote";
 import { Studio } from "./author/Studio";
+import { returningFromGitHub } from "./author/github/auth";
+import { githubConfig } from "./author/github/config";
 import { watchForUpdates } from "./updateBanner";
 import "./styles.css";
 
@@ -19,6 +21,12 @@ if (root === null) throw new Error("no #root to mount on");
 // answered by `mace author --web` when that is running and by the engine in
 // this tab otherwise (`author/api.ts` picks), so it is reachable on the static
 // build too, over projects held in memory.
+// GitHub's redirect back from signing in or installing drops the fragment, so
+// a return that this browser started (and only when GitHub is configured at
+// all) is the wizard's.
+if (githubConfig() !== null && returningFromGitHub()) {
+  window.history.replaceState(null, "", `${window.location.search}#author`);
+}
 const fragment = window.location.hash.replace(/^#\/?/, "");
 
 // `#play/<id>` is a playthrough somebody else opened — in practice the

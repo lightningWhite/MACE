@@ -14,6 +14,7 @@ import * as api from "./api";
 import { StudioError } from "./api";
 import { upload } from "./files";
 import { Kept } from "./Kept";
+import type { ReactNode } from "react";
 import type { AuthorableGame, Clash, Frame } from "./protocol";
 
 /** A zip the author handed over whose id is already taken, waiting on a word. */
@@ -27,11 +28,14 @@ interface Waiting {
 export function GamePicker({
   onOpened,
   onCancel,
+  github = null,
 }: {
   /** Called once a pack is open, with its first frame. */
   onOpened: (frame: Frame) => void;
   /** Omitted when there is nothing to go back to yet — the very first pack. */
   onCancel?: () => void;
+  /** Where the GitHub panel goes, when the build has one. */
+  github?: ReactNode;
 }) {
   const [games, setGames] = useState<AuthorableGame[] | null>(null);
   const [libraries, setLibraries] = useState<AuthorableGame[]>([]);
@@ -132,6 +136,7 @@ export function GamePicker({
     <main className="studio">
       <h1>Which game?</h1>
       <Kept />
+      {github}
       {failure === null ? null : (
         <p className="studio-failure" role="alert">
           {failure}

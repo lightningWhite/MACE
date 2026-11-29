@@ -3663,3 +3663,47 @@ button:disabled {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+/*
+ * Your backup on GitHub. Only drawn when the build has a GitHub App
+ * (author/github/config.ts); plain bordered section like the Outside notice.
+ */
+
+.github-panel {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.3rem;
+}
+
+.github-panel h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.github-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.4rem 0;
+}
+
+.github-steps {
+  margin: 0.4rem 0 0.6rem;
+  padding-left: 1.4rem;
+}
+
+.github-games {
+  margin: 0.4rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.github-stale {
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--warm);
+  border-radius: 0.3rem;
+  overflow-wrap: anywhere;
+}

@@ -14,6 +14,7 @@
 import type { Service } from "../api";
 import { type Authoring, localAuthoring } from "../local/engine";
 import type { Authored } from "../local/worker";
+import type { Published } from "./github/sync";
 import type {
   Atlas,
   AuthorableGames,
@@ -547,6 +548,43 @@ export function importShared(data: string, clash?: Clash): Promise<Handed> {
 /** Bring a project backup back, `.mace/` and all. Settled like `importShared`. */
 export function restoreProject(data: string, clash?: Clash): Promise<Handed> {
   return handing("/restore", data, clash);
+}
+
+/** One file of a project on the wire: a path inside it and base64 bytes. */
+export interface WireFile {
+  path: string;
+  data: string;
+}
+
+/**
+ * Every file of the open project, `.mace/` included, for keeping elsewhere.
+ * Saves unsaved edits first unless `save` is false, which is what a pull wants.
+ */
+export function projectFiles(
+  save = true,
+): Promise<{ id: string; files: WireFile[] }> {
+  return ask(save ? "/files" : "/files/disk");
+}
+
+/**
+ * Files that arrived from outside, written into the open project (or a project
+ * not here yet, named by `pack`) and taken in through the studio's reload, so
+ * they show up in Review and as keep-mine/keep-theirs questions.
+ */
+export function sendFiles(
+  files: WireFile[],
+  deleted: string[] = [],
+  pack?: string,
+): Promise<Frame> {
+  return ask<Frame>(
+    "/files",
+    sending({ files, deleted, ...(pack === undefined ? {} : { pack }) }),
+  );
+}
+
+/** What Share would carry, unpacked, plus the manifest fields for an index. */
+export function publishedFiles(): Promise<Published> {
+  return ask<Published>("/published");
 }
 
 /** What is waiting for review, grouped by the beat it serves. */

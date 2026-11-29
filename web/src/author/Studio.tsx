@@ -34,6 +34,7 @@ import { StoryChart } from "./StoryChart";
 import { StoryEditor } from "./StoryEditor";
 import { download } from "./files";
 import { Kept } from "./Kept";
+import { GitHubPanel } from "./github/GitHubPanel";
 import { Working, useWorking } from "./Working";
 import { useUnsavedWarning } from "./unsaved";
 import {
@@ -222,15 +223,19 @@ function Workshop({ onPlay }: { onPlay: (session: string) => void }) {
       .finally(() => setBusy(false));
   }, [take]);
 
+  /** A game was opened, from the picker or brought in from GitHub. */
+  const afterOpen = (next: Frame) => {
+    take(next);
+    setNoticed([]);
+    setWhere({ at: "desk" });
+    setPicking(false);
+  };
+
   if (picking) {
     return (
       <GamePicker
-        onOpened={(next) => {
-          take(next);
-          setNoticed([]);
-          setWhere({ at: "desk" });
-          setPicking(false);
-        }}
+        onOpened={afterOpen}
+        github={<GitHubPanel pack={null} onFrame={take} onOpened={afterOpen} />}
         {...(frame === null ? {} : { onCancel: () => setPicking(false) })}
       />
     );
@@ -315,6 +320,8 @@ function Workshop({ onPlay }: { onPlay: (session: string) => void }) {
       />
 
       <Kept />
+
+      <GitHubPanel pack={frame.pack.id} onFrame={take} onOpened={afterOpen} />
 
       <Outside
         files={noticed}
