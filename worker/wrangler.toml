@@ -1,0 +1,12 @@
+name = "mace-signin"
+main = "index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+# The address MACE is served from: scheme and host only, no trailing slash and
+# no path (the /MACE/ part is not part of an origin). localhost is always
+# allowed besides, for development.
+ALLOWED_ORIGIN = "https://lightningwhite.github.io"
+# GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET are set as secrets, never here:
+#   npx wrangler secret put GITHUB_CLIENT_ID
+#   npx wrangler secret put GITHUB_CLIENT_SECRET
