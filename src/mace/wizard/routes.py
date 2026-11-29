@@ -43,13 +43,18 @@ from mace.wizard.guide import (
     shape_outline,
     spark,
 )
+from mace.wizard import review as reviewing
+from mace.wizard.brief import brief as make_brief
 from mace.wizard.notes import PlaytestSetup
 from mace.wizard.playtest import start_from
+from mace.wizard.project import Reloaded
+from mace.wizard.review_view import review_screen
 from mace.wizard.share import (
     backup_project,
     export_pack,
     import_pack,
     read_manifest,
+    restore_open_project,
     restore_project,
 )
 from mace.wizard.studio import Desk, Studio, Unknown, frame
@@ -58,10 +63,13 @@ __all__ = [
     "Answer",
     "Built",
     "Handover",
+    "Judgement",
     "Made",
     "NewGame",
     "OpenGame",
+    "Pasted",
     "Request",
+    "Resolution",
     "Road",
     "RouteError",
     "StoryEdit",
@@ -364,6 +372,47 @@ class StorySpark(Request):
 
     flavour: str | None = None
     seed: str | int = 0
+class Judgement(Request):
+    """Some pending changes, to be accepted or rejected.
+
+    Attributes
+    ----------
+    refs : list of str
+        `collection/id` of each. Anything not pending is ignored.
+    note : str or None
+        For a rejection: why, or what to do instead. It goes into the next
+        brief for Claude.
+    """
+
+    refs: list[str]
+    note: str | None = None
+
+
+class Resolution(Request):
+    """The answer to one collision: changed here and outside the wizard.
+
+    Attributes
+    ----------
+    ref : str
+        The object, `collection/id`.
+    keep : str
+        `mine` or `theirs`.
+    """
+
+    ref: str
+    keep: str
+
+
+class Pasted(Request):
+    """Text pasted from somewhere else.
+
+    Attributes
+    ----------
+    text : str
+        A change bundle, as Claude wrote it.
+    """
+
+    text: str
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────
@@ -389,7 +438,33 @@ def current(desk: Desk) -> Studio:
     """
     if desk.studio is None:
         raise RouteError(409, "no pack open — pick one first")
+    refreshed(desk, desk.studio)
     return desk.studio
+
+
+def refreshed(desk: Desk, studio: Studio) -> None:
+    """Take in whatever changed on disk since the pack was last read.
+
+    The door every request goes through, so a file Claude Code wrote while the
+    author was looking at something else is already in by the time the reply is
+    made. A cheap check first; the reload itself only when something differs.
+    What it found waits on the desk until a frame carries it to the client.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk, where the notice is left.
+    studio : Studio
+        The open pack.
+    """
+    if not studio.project.changed_on_disk():
+        return
+    found = studio.refresh()
+    if found.files:
+        held = desk.noticed.files if desk.noticed is not None else ()
+        desk.noticed = Reloaded(
+            tuple(sorted({*held, *found.files})), tuple(found.collisions)
+        )
 
 
 def screened(desk: Desk, screen: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -407,7 +482,16 @@ def screened(desk: Desk, screen: dict[str, Any] | None = None) -> dict[str, Any]
     dict
         The frame.
     """
-    return frame(current(desk), screen)
+    studio = current(desk)
+    made = frame(studio, screen)
+    noticed, desk.noticed = desk.noticed, None
+    collisions = studio.project.collisions
+    if noticed is not None or collisions:
+        made["desk"]["reloaded"] = {
+            "files": [] if noticed is None else list(noticed.files),
+            "collisions": [one.record() for one in collisions],
+        }
+    return made
 
 
 def found(read: Callable[[], dict[str, Any]]) -> dict[str, Any]:
@@ -1378,6 +1462,21 @@ def _taken(desk: Desk, body: Handover, *, shared: bool) -> dict[str, Any]:
             taken = (desk.root / manifest.id).exists()
             if taken and not (body.replace or body.keep_both):
                 return {"done": False, "conflict": manifest.id, "name": manifest.name}
+            open_here = (
+                desk.studio is not None
+                and desk.studio.project.manifest.id == manifest.id
+                and desk.studio.project.root.resolve()
+                == (desk.root / manifest.id).resolve()
+            )
+            if not shared and open_here and body.replace and not body.keep_both:
+                assert desk.studio is not None
+                # Through the same door as an edit from outside: an object the
+                # author has unsaved edits to becomes a collision to ask about
+                # rather than something silently thrown away.
+                found = restore_open_project(desk.studio, archive)
+                if found.files:
+                    desk.noticed = found
+                return {"done": True, "id": manifest.id}
             if shared:
                 landed = _import_shared(desk.root, archive, body)
             else:
@@ -1445,13 +1544,208 @@ def save(desk: Desk) -> dict[str, Any]:
     Raises
     ------
     RouteError
+        409 while something was changed both here and outside the wizard and
+        has not been settled, or when a file changed on disk under the save;
         400 if a file could not be written.
     """
-    try:
-        written = current(desk).save()
-    except (ContentError, OSError) as error:
-        raise RouteError(400, str(error)) from error
+    written = _saved(desk)
     return screened(desk, {"saved": written})
+
+
+def _saved(desk: Desk) -> list[str]:
+    """Save the open pack, saying plainly why when it will not.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+
+    Returns
+    -------
+    list of str
+        The files written.
+
+    Raises
+    ------
+    RouteError
+        See `save`.
+    """
+    studio = current(desk)
+    if studio.project.collisions:
+        names = ", ".join(one.ref for one in studio.project.collisions)
+        raise RouteError(
+            409,
+            "Some things were changed both here and outside the wizard, so "
+            "nothing was saved. Choose which version to keep first (keep "
+            f"mine or keep theirs): {names}.",
+        )
+    try:
+        return studio.save()
+    except (ContentError, OSError) as error:
+        if studio.project.changed_on_disk():
+            raise RouteError(
+                409,
+                "A file changed outside the wizard while you were editing, so "
+                "nothing was saved. Look at what changed, then save again.",
+            ) from error
+        raise RouteError(400, str(error)) from error
+
+
+# ── Review, import, and the brief (ADR-0012) ──────────────────────────────
+
+
+def review_list(desk: Desk, extra: dict[str, Any] | None = None) -> dict[str, Any]:
+    """What is waiting for review, grouped by the beat it serves.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+    extra : dict or None
+        Added to the screen, for a reply that says what it just did.
+
+    Returns
+    -------
+    dict
+        The frame, with `count`, `changed` and `groups` as its screen. See
+        `mace.wizard.review_view.review_screen`.
+    """
+    studio = current(desk)
+    return screened(desk, {**review_screen(studio), **(extra or {})})
+
+
+def review_accept(desk: Desk, body: Judgement) -> dict[str, Any]:
+    """Accept some changes: they become what the author last approved.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+    body : Judgement
+        Which changes.
+
+    Returns
+    -------
+    dict
+        The review screen as it now stands, plus `accepted`.
+    """
+    done = reviewing.accept(current(desk).project, body.refs)
+    return review_list(desk, {"accepted": done})
+
+
+def review_accept_all(desk: Desk) -> dict[str, Any]:
+    """Accept everything waiting.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+
+    Returns
+    -------
+    dict
+        The review screen as it now stands, plus `accepted`.
+    """
+    return review_list(desk, {"accepted": reviewing.accept_all(current(desk).project)})
+
+
+def review_reject(desk: Desk, body: Judgement) -> dict[str, Any]:
+    """Put the approved version of some objects back, and save.
+
+    Saves like the terminal does, so what the screen shows is what is on disk.
+    A note, when given, goes into the next brief for Claude.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+    body : Judgement
+        Which changes, and why.
+
+    Returns
+    -------
+    dict
+        The review screen as it now stands, plus `rejected`.
+
+    Raises
+    ------
+    RouteError
+        409 or 400 if the project cannot be saved afterwards; see `save`.
+    """
+    done = reviewing.reject(current(desk).project, body.refs, body.note)
+    _saved(desk)
+    return review_list(desk, {"rejected": done})
+
+
+def resolve(desk: Desk, body: Resolution) -> dict[str, Any]:
+    """Settle one thing that was changed both here and outside the wizard.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+    body : Resolution
+        Which object, and whose version to keep.
+
+    Returns
+    -------
+    dict
+        The frame; its `reloaded` lists what is still waiting.
+
+    Raises
+    ------
+    RouteError
+        400 if there is nothing to settle for that object.
+    """
+    try:
+        current(desk).resolve(body.ref, body.keep)
+    except ContentError as error:
+        raise RouteError(400, str(error)) from error
+    return screened(desk)
+
+
+def import_changes(desk: Desk, body: Pasted) -> dict[str, Any]:
+    """Write a bundle of changes from a chat into the pack, for review.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+    body : Pasted
+        The bundle's text.
+
+    Returns
+    -------
+    dict
+        The frame, with `imported` (title, summary, added, replaced, story,
+        problems) as its screen.
+
+    Raises
+    ------
+    RouteError
+        400 with what is wrong when it is not a bundle; nothing is written.
+    """
+    try:
+        done = reviewing.import_bundle(current(desk).project, body.text)
+    except ContentError as error:
+        raise RouteError(400, str(error)) from error
+    return screened(desk, {"imported": done.record()})
+
+
+def brief(desk: Desk) -> dict[str, Any]:
+    """The brief to paste into a chat with Claude.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+
+    Returns
+    -------
+    dict
+        `text`, one Markdown document.
+    """
+    return {"text": make_brief(current(desk).project)}
 
 
 # ── Dispatch ──────────────────────────────────────────────────────────────
@@ -1602,6 +1896,25 @@ _TABLE: list[tuple[str, str, _Handler]] = [
     ("POST", "/import", lambda d, a, b, r: import_shared(d, _parsed(Handover, b))),
     ("POST", "/restore", lambda d, a, b, r: restore(d, _parsed(Handover, b))),
     ("POST", "/save", lambda d, a, b, r: save(d)),
+    ("GET", "/review", lambda d, a, b, r: review_list(d)),
+    (
+        "POST",
+        "/review/accept",
+        lambda d, a, b, r: review_accept(d, _parsed(Judgement, b)),
+    ),
+    ("POST", "/review/accept-all", lambda d, a, b, r: review_accept_all(d)),
+    (
+        "POST",
+        "/review/reject",
+        lambda d, a, b, r: review_reject(d, _parsed(Judgement, b)),
+    ),
+    ("POST", "/resolve", lambda d, a, b, r: resolve(d, _parsed(Resolution, b))),
+    (
+        "POST",
+        "/import-changes",
+        lambda d, a, b, r: import_changes(d, _parsed(Pasted, b)),
+    ),
+    ("GET", "/brief", lambda d, a, b, r: brief(d)),
 ]
 
 _ROUTES: list[tuple[str, re.Pattern[str], _Handler]] = [

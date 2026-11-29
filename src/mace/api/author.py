@@ -36,9 +36,12 @@ from mace.wizard.routes import (
     Answer,
     Built,
     Handover,
+    Judgement,
     Made,
     NewGame,
     OpenGame,
+    Pasted,
+    Resolution,
     Road,
     RouteError,
     StoryEdit,
@@ -53,9 +56,12 @@ from mace.wizard.studio import Desk, Studio
 __all__ = [
     "Answer",
     "Built",
+    "Judgement",
     "Made",
     "NewGame",
     "OpenGame",
+    "Pasted",
+    "Resolution",
     "Road",
     "StoryEdit",
     "StoryGuide",
@@ -292,5 +298,40 @@ def author_routes(studio: Studio | Desk, registry: Registry | None = None) -> AP
     def save() -> dict[str, Any]:
         """Write every changed file."""
         return _answered(lambda: desk_routes.save(held))
+
+    @router.get("/review")
+    def review() -> dict[str, Any]:
+        """What changed since the author last looked, by beat."""
+        return _answered(lambda: desk_routes.review_list(held))
+
+    @router.post("/review/accept")
+    def review_accept(body: Annotated[Judgement, Body()]) -> dict[str, Any]:
+        """Accept some changes."""
+        return _answered(lambda: desk_routes.review_accept(held, body))
+
+    @router.post("/review/accept-all")
+    def review_accept_all() -> dict[str, Any]:
+        """Accept every change waiting."""
+        return _answered(lambda: desk_routes.review_accept_all(held))
+
+    @router.post("/review/reject")
+    def review_reject(body: Annotated[Judgement, Body()]) -> dict[str, Any]:
+        """Put the approved version back, with an optional note for Claude."""
+        return _answered(lambda: desk_routes.review_reject(held, body))
+
+    @router.post("/resolve")
+    def resolve(body: Annotated[Resolution, Body()]) -> dict[str, Any]:
+        """Keep mine or theirs for something changed in both places."""
+        return _answered(lambda: desk_routes.resolve(held, body))
+
+    @router.post("/import-changes")
+    def import_changes(body: Annotated[Pasted, Body()]) -> dict[str, Any]:
+        """Write a pasted bundle of changes into the pack, for review."""
+        return _answered(lambda: desk_routes.import_changes(held, body))
+
+    @router.get("/brief")
+    def brief() -> dict[str, Any]:
+        """The brief to paste into a chat with Claude."""
+        return _answered(lambda: desk_routes.brief(held))
 
     return router

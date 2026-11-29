@@ -38,6 +38,7 @@ from typing import Any
 
 from mace.content import ContentError
 from mace.content.discovery import MANIFEST_NAME, find_packs, read_yaml
+from mace.content.loader import Loaded
 from mace.content.validation import Problem, Severity
 from mace.wizard import review as reviewing
 from mace.wizard.builders import (
@@ -266,6 +267,7 @@ class Studio:
                 for task in listed.tasks
             ],
             "story": None if listed.story is None else _story_row(listed.story),
+            "toReview": reviewing.to_review(self.project),
         }
 
     def section(self, section_id: str) -> dict[str, Any]:
@@ -815,7 +817,9 @@ class Studio:
             "steps": [self._step(flow, one, object_id, catalog) for one in flow.steps],
         }
 
-    def preview(self, collection: str, object_id: str) -> dict[str, Any]:
+    def preview(
+        self, collection: str, object_id: str, loaded: Loaded | None = None
+    ) -> dict[str, Any]:
         """One object as the engine will see it, not as the file writes it.
 
         This is the gap a form cannot close on its own. `extends` means the
@@ -836,6 +840,9 @@ class Studio:
             Which collection.
         object_id : str
             The object's local id.
+        loaded : Loaded or None
+            The compiled pack, when the caller is previewing several objects
+            and has already built it. None compiles it here.
 
         Returns
         -------
@@ -850,7 +857,7 @@ class Studio:
             raise Unknown(f"there is no `{object_id}` in `{collection}`")
 
         inherits = held.get("extends")
-        loaded = self.project.compile()
+        loaded = loaded if loaded is not None else self.project.compile()
         pack = loaded.library.pack(self.project.manifest.id)
         built = pack.collection(collection).get(object_id) if collection else None
 
@@ -1554,6 +1561,7 @@ class Desk:
     root: Path | None = None
     staging: Path | None = None
     search: Path | None = None
+    noticed: Reloaded | None = None
 
     def games(self) -> list[dict[str, str]]:
         """Every authorable game pack under `root` and `staging`.

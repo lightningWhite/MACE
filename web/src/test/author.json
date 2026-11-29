@@ -170,7 +170,8 @@
         "summary": "nothing yet",
         "note": "",
         "errors": 0
-      }
+      },
+      "toReview": 0
     },
     "screen": null
   },
@@ -345,7 +346,8 @@
           "summary": "nothing yet",
           "note": "",
           "errors": 0
-        }
+        },
+        "toReview": 0
       },
       "screen": {
         "section": "world",
@@ -586,7 +588,8 @@
           "summary": "nothing yet",
           "note": "",
           "errors": 0
-        }
+        },
+        "toReview": 0
       },
       "screen": {
         "section": "scenes",
@@ -939,7 +942,8 @@
           "summary": "nothing yet",
           "note": "",
           "errors": 0
-        }
+        },
+        "toReview": 0
       },
       "screen": {
         "section": "characters",
@@ -1167,7 +1171,8 @@
         "summary": "nothing yet",
         "note": "",
         "errors": 0
-      }
+      },
+      "toReview": 0
     },
     "screen": {
       "collection": "game",
@@ -2572,7 +2577,8 @@
         "summary": "nothing yet",
         "note": "",
         "errors": 0
-      }
+      },
+      "toReview": 0
     },
     "screen": {
       "collection": "locations",
@@ -3782,7 +3788,8 @@
         "summary": "nothing yet",
         "note": "",
         "errors": 0
-      }
+      },
+      "toReview": 0
     },
     "screen": {
       "collection": "scenes",
@@ -5056,7 +5063,8 @@
         "summary": "nothing yet",
         "note": "",
         "errors": 0
-      }
+      },
+      "toReview": 0
     },
     "screen": {
       "collection": "entities",
@@ -6650,7 +6658,8 @@
         "summary": "nothing yet",
         "note": "",
         "errors": 0
-      }
+      },
+      "toReview": 0
     },
     "screen": {
       "id": "location.safe",
@@ -6843,7 +6852,8 @@
         "summary": "nothing yet",
         "note": "",
         "errors": 0
-      }
+      },
+      "toReview": 0
     },
     "screen": {
       "collection": "locations",
@@ -8386,7 +8396,8 @@
           "summary": "2 beats, 1 not built \u00b7 1 stub, 0 made",
           "note": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
           "errors": 0
-        }
+        },
+        "toReview": 0
       },
       "screen": {
         "pitch": "A peasant on a road.",
@@ -8824,7 +8835,8 @@
           "summary": "2 beats, 1 not built \u00b7 1 stub, 0 made",
           "note": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
           "errors": 0
-        }
+        },
+        "toReview": 0
       },
       "screen": {
         "pitch": "A peasant on a road.",
@@ -9262,7 +9274,8 @@
           "summary": "2 beats, 1 not built \u00b7 1 stub, 0 made",
           "note": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
           "errors": 0
-        }
+        },
+        "toReview": 0
       },
       "screen": {
         "pitch": "A peasant on a road.",
@@ -10844,7 +10857,8 @@
           "summary": "2 beats, 1 not built \u00b7 1 stub, 0 made",
           "note": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
           "errors": 0
-        }
+        },
+        "toReview": 0
       },
       "screen": {
         "pitch": "A peasant on a road.",
@@ -11290,7 +11304,8 @@
           "summary": "2 beats, 1 not built \u00b7 1 stub, 0 made",
           "note": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
           "errors": 0
-        }
+        },
+        "toReview": 0
       },
       "screen": {
         "pitch": "A peasant on a road. A tinker on a long road.",
@@ -12023,7 +12038,8 @@
           "summary": "7 beats, 6 not built \u00b7 6 stubs, 0 made",
           "note": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
           "errors": 0
-        }
+        },
+        "toReview": 0
       },
       "screen": {
         "pitch": "A peasant on a road. A tinker on a long road.",
@@ -12460,5 +12476,1256 @@
       "flavour": "settled-land",
       "seed": 1
     }
+  },
+  "review": {
+    "imported": {
+      "pack": {
+        "id": "peasants-quest",
+        "name": "A Peasant's Quest",
+        "kind": "game",
+        "version": "0.1.0"
+      },
+      "dirty": [],
+      "unreadable": [],
+      "desk": {
+        "name": "A Peasant's Quest",
+        "percent": 64,
+        "problems": 17,
+        "errors": 0,
+        "tasks": [
+          {
+            "section": "game",
+            "title": "Game setup",
+            "help": "The title, the opening, who the player is, and what winning means.",
+            "state": "done",
+            "summary": "name, opening, player, win and lose",
+            "note": "",
+            "errors": 0,
+            "flow": "game",
+            "collections": []
+          },
+          {
+            "section": "world",
+            "title": "World map",
+            "help": "Places, the roads between them, and the regions weather happens to.",
+            "state": "started",
+            "summary": "7 locations, 2 routes, 3 regions \u2014 2 unfinished",
+            "note": "has no exits, is on no route, and nothing here moves the player on \u2014 a playthrough that arrives cannot leave",
+            "errors": 0,
+            "flow": "locations",
+            "collections": [
+              "locations",
+              "routes",
+              "regions"
+            ]
+          },
+          {
+            "section": "characters",
+            "title": "Characters",
+            "help": "Everyone the player can talk to, fight, or travel with.",
+            "state": "done",
+            "summary": "7 characters",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "items",
+            "title": "Items",
+            "help": "Everything the player can carry, wear, or spend.",
+            "state": "done",
+            "summary": "2 items",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "scenes",
+            "title": "Scenes",
+            "help": "Every conversation, every choice, every ending.",
+            "state": "done",
+            "summary": "28 scenes",
+            "note": "is not reached from anywhere \u2014 no entity, location, scene, or effect leads to it",
+            "errors": 0,
+            "flow": "scenes",
+            "collections": [
+              "scenes"
+            ]
+          },
+          {
+            "section": "quests",
+            "title": "Quests",
+            "help": "What the player is doing, in stages, with a journal.",
+            "state": "done",
+            "summary": "1 quest",
+            "note": "",
+            "errors": 0,
+            "flow": "quests",
+            "collections": [
+              "quests"
+            ]
+          },
+          {
+            "section": "encounters",
+            "title": "Encounters",
+            "help": "What the roads might throw at somebody walking down them.",
+            "state": "done",
+            "summary": "2 encounter tables",
+            "note": "",
+            "errors": 0,
+            "flow": "encounterTables",
+            "collections": [
+              "encounterTables"
+            ]
+          },
+          {
+            "section": "weather",
+            "title": "Weather & climate",
+            "help": "Often a library's job \u2014 a game that defines none of these takes the ones its dependencies bring \u2014 but every one of them can be authored here too.",
+            "state": "empty",
+            "summary": "using whatever the libraries bring",
+            "note": "",
+            "errors": 0,
+            "flow": "weatherConditions",
+            "collections": [
+              "climates",
+              "weatherConditions",
+              "weatherFronts",
+              "terrains"
+            ]
+          },
+          {
+            "section": "player",
+            "title": "Player setup",
+            "help": "Who the protagonist could have been, and what they get to choose.",
+            "state": "done",
+            "summary": "3 backgrounds",
+            "note": "",
+            "errors": 0,
+            "flow": "backgrounds",
+            "collections": [
+              "backgrounds"
+            ]
+          },
+          {
+            "section": "moves",
+            "title": "Moves",
+            "help": "What a fighter can do \u2014 a swing, a dodge, a roar that means nothing.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "moves",
+            "collections": [
+              "moves"
+            ]
+          },
+          {
+            "section": "combatProfiles",
+            "title": "Combat profiles",
+            "help": "Which moves something knows, and how it favors using them.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "combatProfiles",
+            "collections": [
+              "combatProfiles"
+            ]
+          }
+        ],
+        "story": {
+          "section": "story",
+          "title": "Story",
+          "help": "The pitch, the goal, the beats between, and what you still need to make.",
+          "state": "started",
+          "summary": "8 beats, 6 not built \u00b7 6 stubs, 0 made",
+          "note": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
+          "errors": 0
+        },
+        "toReview": 3
+      },
+      "screen": {
+        "imported": {
+          "title": "The drowned chapel",
+          "summary": "A place to find the locket.",
+          "added": [
+            "locations/drowned-chapel",
+            "locations/sunken-ford"
+          ],
+          "replaced": [
+            "locations/fenmoor"
+          ],
+          "story": [
+            "new beat `find-locket`"
+          ],
+          "problems": [
+            "note    peasants-quest \u2192 locations/fenmoor: has no exits, is on no route, and nothing here moves the player on \u2014 a playthrough that arrives cannot leave",
+            "note    peasants-quest \u2192 locations/drowned-chapel: has no exits, is on no route, and nothing here moves the player on \u2014 a playthrough that arrives cannot leave",
+            "note    peasants-quest \u2192 locations/sunken-ford: has no exits, is on no route, and nothing here moves the player on \u2014 a playthrough that arrives cannot leave"
+          ]
+        }
+      }
+    },
+    "listed": {
+      "pack": {
+        "id": "peasants-quest",
+        "name": "A Peasant's Quest",
+        "kind": "game",
+        "version": "0.1.0"
+      },
+      "dirty": [],
+      "unreadable": [],
+      "desk": {
+        "name": "A Peasant's Quest",
+        "percent": 64,
+        "problems": 17,
+        "errors": 0,
+        "tasks": [
+          {
+            "section": "game",
+            "title": "Game setup",
+            "help": "The title, the opening, who the player is, and what winning means.",
+            "state": "done",
+            "summary": "name, opening, player, win and lose",
+            "note": "",
+            "errors": 0,
+            "flow": "game",
+            "collections": []
+          },
+          {
+            "section": "world",
+            "title": "World map",
+            "help": "Places, the roads between them, and the regions weather happens to.",
+            "state": "started",
+            "summary": "7 locations, 2 routes, 3 regions \u2014 2 unfinished",
+            "note": "has no exits, is on no route, and nothing here moves the player on \u2014 a playthrough that arrives cannot leave",
+            "errors": 0,
+            "flow": "locations",
+            "collections": [
+              "locations",
+              "routes",
+              "regions"
+            ]
+          },
+          {
+            "section": "characters",
+            "title": "Characters",
+            "help": "Everyone the player can talk to, fight, or travel with.",
+            "state": "done",
+            "summary": "7 characters",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "items",
+            "title": "Items",
+            "help": "Everything the player can carry, wear, or spend.",
+            "state": "done",
+            "summary": "2 items",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "scenes",
+            "title": "Scenes",
+            "help": "Every conversation, every choice, every ending.",
+            "state": "done",
+            "summary": "28 scenes",
+            "note": "is not reached from anywhere \u2014 no entity, location, scene, or effect leads to it",
+            "errors": 0,
+            "flow": "scenes",
+            "collections": [
+              "scenes"
+            ]
+          },
+          {
+            "section": "quests",
+            "title": "Quests",
+            "help": "What the player is doing, in stages, with a journal.",
+            "state": "done",
+            "summary": "1 quest",
+            "note": "",
+            "errors": 0,
+            "flow": "quests",
+            "collections": [
+              "quests"
+            ]
+          },
+          {
+            "section": "encounters",
+            "title": "Encounters",
+            "help": "What the roads might throw at somebody walking down them.",
+            "state": "done",
+            "summary": "2 encounter tables",
+            "note": "",
+            "errors": 0,
+            "flow": "encounterTables",
+            "collections": [
+              "encounterTables"
+            ]
+          },
+          {
+            "section": "weather",
+            "title": "Weather & climate",
+            "help": "Often a library's job \u2014 a game that defines none of these takes the ones its dependencies bring \u2014 but every one of them can be authored here too.",
+            "state": "empty",
+            "summary": "using whatever the libraries bring",
+            "note": "",
+            "errors": 0,
+            "flow": "weatherConditions",
+            "collections": [
+              "climates",
+              "weatherConditions",
+              "weatherFronts",
+              "terrains"
+            ]
+          },
+          {
+            "section": "player",
+            "title": "Player setup",
+            "help": "Who the protagonist could have been, and what they get to choose.",
+            "state": "done",
+            "summary": "3 backgrounds",
+            "note": "",
+            "errors": 0,
+            "flow": "backgrounds",
+            "collections": [
+              "backgrounds"
+            ]
+          },
+          {
+            "section": "moves",
+            "title": "Moves",
+            "help": "What a fighter can do \u2014 a swing, a dodge, a roar that means nothing.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "moves",
+            "collections": [
+              "moves"
+            ]
+          },
+          {
+            "section": "combatProfiles",
+            "title": "Combat profiles",
+            "help": "Which moves something knows, and how it favors using them.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "combatProfiles",
+            "collections": [
+              "combatProfiles"
+            ]
+          }
+        ],
+        "story": {
+          "section": "story",
+          "title": "Story",
+          "help": "The pitch, the goal, the beats between, and what you still need to make.",
+          "state": "started",
+          "summary": "8 beats, 6 not built \u00b7 6 stubs, 0 made",
+          "note": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
+          "errors": 0
+        },
+        "toReview": 3
+      },
+      "screen": {
+        "count": 3,
+        "changed": [
+          "locations/drowned-chapel",
+          "locations/fenmoor",
+          "locations/sunken-ford"
+        ],
+        "groups": [
+          {
+            "beat": "find-locket",
+            "title": "Find the locket",
+            "changes": [
+              {
+                "ref": "locations/drowned-chapel",
+                "kind": "added",
+                "home": "locations.yml",
+                "name": "The Drowned Chapel",
+                "noun": "place",
+                "why": "Where the locket is found.",
+                "beats": [
+                  "find-locket"
+                ],
+                "label": "new place",
+                "diff": [],
+                "was": null,
+                "now": {
+                  "text": "name: The Drowned Chapel\ndescription: Water to the knees.",
+                  "reads": [
+                    {
+                      "text": "Water to the knees.",
+                      "when": "always"
+                    }
+                  ],
+                  "facts": [
+                    {
+                      "label": "indoors",
+                      "value": "no"
+                    },
+                    {
+                      "label": "safe",
+                      "value": "no"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "beat": null,
+            "title": "Not tied to a beat",
+            "changes": [
+              {
+                "ref": "locations/fenmoor",
+                "kind": "changed",
+                "home": "locations.yml",
+                "name": "Fenmoor",
+                "noun": "place",
+                "why": "Hints at the chapel.",
+                "beats": [],
+                "label": "changed place",
+                "diff": [
+                  {
+                    "field": "type",
+                    "was": "settlement",
+                    "now": "(not set)"
+                  },
+                  {
+                    "field": "region",
+                    "was": "the-lowlands",
+                    "now": "(not set)"
+                  },
+                  {
+                    "field": "safe",
+                    "was": "true",
+                    "now": "(not set)"
+                  },
+                  {
+                    "field": "description",
+                    "was": "['Six houses, a well, and more geese than people. The barley stands unfinished in the low field.']",
+                    "now": "Reeds, and a chapel under the water."
+                  },
+                  {
+                    "field": "entities",
+                    "was": "[old-hallam, mereth-the-reeve]",
+                    "now": "(not set)"
+                  },
+                  {
+                    "field": "onArrive",
+                    "was": "fenmoor-arrival",
+                    "now": "(not set)"
+                  },
+                  {
+                    "field": "mapPosition",
+                    "was": "{x: 0, y: 120}",
+                    "now": "(not set)"
+                  },
+                  {
+                    "field": "exits",
+                    "was": "[{to: traders-post, route: south-track}, {to: hagans-castle, route: north-road, label: Take the north road}]",
+                    "now": "(not set)"
+                  }
+                ],
+                "was": {
+                  "text": "name: Fenmoor\ntype: settlement\nregion: the-lowlands\nsafe: true\ndescription:\n- Six houses, a well, and more geese than people. The barley stands unfinished in the low field.\nentities:\n- old-hallam\n- mereth-the-reeve\nonArrive: fenmoor-arrival\nmapPosition:\n  x: 0\n  y: 120\nexits:\n- to: traders-post\n  route: south-track\n- to: hagans-castle\n  route: north-road\n  label: Take the north road",
+                  "reads": [
+                    {
+                      "text": "Six houses, a well, and more geese than people. The barley stands unfinished in the low field.",
+                      "when": "always"
+                    }
+                  ],
+                  "facts": []
+                },
+                "now": {
+                  "text": "name: Fenmoor\ndescription: Reeds, and a chapel under the water.",
+                  "reads": [
+                    {
+                      "text": "Reeds, and a chapel under the water.",
+                      "when": "always"
+                    }
+                  ],
+                  "facts": [
+                    {
+                      "label": "indoors",
+                      "value": "no"
+                    },
+                    {
+                      "label": "safe",
+                      "value": "no"
+                    }
+                  ]
+                }
+              },
+              {
+                "ref": "locations/sunken-ford",
+                "kind": "added",
+                "home": "locations.yml",
+                "name": "The Sunken Ford",
+                "noun": "place",
+                "why": "A way across.",
+                "beats": [],
+                "label": "new place",
+                "diff": [],
+                "was": null,
+                "now": {
+                  "text": "name: The Sunken Ford",
+                  "reads": [],
+                  "facts": [
+                    {
+                      "label": "indoors",
+                      "value": "no"
+                    },
+                    {
+                      "label": "safe",
+                      "value": "no"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "accepted": {
+      "pack": {
+        "id": "peasants-quest",
+        "name": "A Peasant's Quest",
+        "kind": "game",
+        "version": "0.1.0"
+      },
+      "dirty": [],
+      "unreadable": [],
+      "desk": {
+        "name": "A Peasant's Quest",
+        "percent": 64,
+        "problems": 17,
+        "errors": 0,
+        "tasks": [
+          {
+            "section": "game",
+            "title": "Game setup",
+            "help": "The title, the opening, who the player is, and what winning means.",
+            "state": "done",
+            "summary": "name, opening, player, win and lose",
+            "note": "",
+            "errors": 0,
+            "flow": "game",
+            "collections": []
+          },
+          {
+            "section": "world",
+            "title": "World map",
+            "help": "Places, the roads between them, and the regions weather happens to.",
+            "state": "started",
+            "summary": "7 locations, 2 routes, 3 regions \u2014 2 unfinished",
+            "note": "has no exits, is on no route, and nothing here moves the player on \u2014 a playthrough that arrives cannot leave",
+            "errors": 0,
+            "flow": "locations",
+            "collections": [
+              "locations",
+              "routes",
+              "regions"
+            ]
+          },
+          {
+            "section": "characters",
+            "title": "Characters",
+            "help": "Everyone the player can talk to, fight, or travel with.",
+            "state": "done",
+            "summary": "7 characters",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "items",
+            "title": "Items",
+            "help": "Everything the player can carry, wear, or spend.",
+            "state": "done",
+            "summary": "2 items",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "scenes",
+            "title": "Scenes",
+            "help": "Every conversation, every choice, every ending.",
+            "state": "done",
+            "summary": "28 scenes",
+            "note": "is not reached from anywhere \u2014 no entity, location, scene, or effect leads to it",
+            "errors": 0,
+            "flow": "scenes",
+            "collections": [
+              "scenes"
+            ]
+          },
+          {
+            "section": "quests",
+            "title": "Quests",
+            "help": "What the player is doing, in stages, with a journal.",
+            "state": "done",
+            "summary": "1 quest",
+            "note": "",
+            "errors": 0,
+            "flow": "quests",
+            "collections": [
+              "quests"
+            ]
+          },
+          {
+            "section": "encounters",
+            "title": "Encounters",
+            "help": "What the roads might throw at somebody walking down them.",
+            "state": "done",
+            "summary": "2 encounter tables",
+            "note": "",
+            "errors": 0,
+            "flow": "encounterTables",
+            "collections": [
+              "encounterTables"
+            ]
+          },
+          {
+            "section": "weather",
+            "title": "Weather & climate",
+            "help": "Often a library's job \u2014 a game that defines none of these takes the ones its dependencies bring \u2014 but every one of them can be authored here too.",
+            "state": "empty",
+            "summary": "using whatever the libraries bring",
+            "note": "",
+            "errors": 0,
+            "flow": "weatherConditions",
+            "collections": [
+              "climates",
+              "weatherConditions",
+              "weatherFronts",
+              "terrains"
+            ]
+          },
+          {
+            "section": "player",
+            "title": "Player setup",
+            "help": "Who the protagonist could have been, and what they get to choose.",
+            "state": "done",
+            "summary": "3 backgrounds",
+            "note": "",
+            "errors": 0,
+            "flow": "backgrounds",
+            "collections": [
+              "backgrounds"
+            ]
+          },
+          {
+            "section": "moves",
+            "title": "Moves",
+            "help": "What a fighter can do \u2014 a swing, a dodge, a roar that means nothing.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "moves",
+            "collections": [
+              "moves"
+            ]
+          },
+          {
+            "section": "combatProfiles",
+            "title": "Combat profiles",
+            "help": "Which moves something knows, and how it favors using them.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "combatProfiles",
+            "collections": [
+              "combatProfiles"
+            ]
+          }
+        ],
+        "story": {
+          "section": "story",
+          "title": "Story",
+          "help": "The pitch, the goal, the beats between, and what you still need to make.",
+          "state": "started",
+          "summary": "8 beats, 6 not built \u00b7 6 stubs, 0 made",
+          "note": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
+          "errors": 0
+        },
+        "toReview": 2
+      },
+      "screen": {
+        "count": 2,
+        "changed": [
+          "locations/drowned-chapel",
+          "locations/fenmoor"
+        ],
+        "groups": [
+          {
+            "beat": "find-locket",
+            "title": "Find the locket",
+            "changes": [
+              {
+                "ref": "locations/drowned-chapel",
+                "kind": "added",
+                "home": "locations.yml",
+                "name": "The Drowned Chapel",
+                "noun": "place",
+                "why": "Where the locket is found.",
+                "beats": [
+                  "find-locket"
+                ],
+                "label": "new place",
+                "diff": [],
+                "was": null,
+                "now": {
+                  "text": "name: The Drowned Chapel\ndescription: Water to the knees.",
+                  "reads": [
+                    {
+                      "text": "Water to the knees.",
+                      "when": "always"
+                    }
+                  ],
+                  "facts": [
+                    {
+                      "label": "indoors",
+                      "value": "no"
+                    },
+                    {
+                      "label": "safe",
+                      "value": "no"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "beat": null,
+            "title": "Not tied to a beat",
+            "changes": [
+              {
+                "ref": "locations/fenmoor",
+                "kind": "changed",
+                "home": "locations.yml",
+                "name": "Fenmoor",
+                "noun": "place",
+                "why": "Hints at the chapel.",
+                "beats": [],
+                "label": "changed place",
+                "diff": [
+                  {
+                    "field": "type",
+                    "was": "settlement",
+                    "now": "(not set)"
+                  },
+                  {
+                    "field": "region",
+                    "was": "the-lowlands",
+                    "now": "(not set)"
+                  },
+                  {
+                    "field": "safe",
+                    "was": "true",
+                    "now": "(not set)"
+                  },
+                  {
+                    "field": "description",
+                    "was": "['Six houses, a well, and more geese than people. The barley stands unfinished in the low field.']",
+                    "now": "Reeds, and a chapel under the water."
+                  },
+                  {
+                    "field": "entities",
+                    "was": "[old-hallam, mereth-the-reeve]",
+                    "now": "(not set)"
+                  },
+                  {
+                    "field": "onArrive",
+                    "was": "fenmoor-arrival",
+                    "now": "(not set)"
+                  },
+                  {
+                    "field": "mapPosition",
+                    "was": "{x: 0, y: 120}",
+                    "now": "(not set)"
+                  },
+                  {
+                    "field": "exits",
+                    "was": "[{to: traders-post, route: south-track}, {to: hagans-castle, route: north-road, label: Take the north road}]",
+                    "now": "(not set)"
+                  }
+                ],
+                "was": {
+                  "text": "name: Fenmoor\ntype: settlement\nregion: the-lowlands\nsafe: true\ndescription:\n- Six houses, a well, and more geese than people. The barley stands unfinished in the low field.\nentities:\n- old-hallam\n- mereth-the-reeve\nonArrive: fenmoor-arrival\nmapPosition:\n  x: 0\n  y: 120\nexits:\n- to: traders-post\n  route: south-track\n- to: hagans-castle\n  route: north-road\n  label: Take the north road",
+                  "reads": [
+                    {
+                      "text": "Six houses, a well, and more geese than people. The barley stands unfinished in the low field.",
+                      "when": "always"
+                    }
+                  ],
+                  "facts": []
+                },
+                "now": {
+                  "text": "name: Fenmoor\ndescription: Reeds, and a chapel under the water.",
+                  "reads": [
+                    {
+                      "text": "Reeds, and a chapel under the water.",
+                      "when": "always"
+                    }
+                  ],
+                  "facts": [
+                    {
+                      "label": "indoors",
+                      "value": "no"
+                    },
+                    {
+                      "label": "safe",
+                      "value": "no"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "accepted": [
+          "locations/sunken-ford"
+        ]
+      }
+    },
+    "rejected": {
+      "pack": {
+        "id": "peasants-quest",
+        "name": "A Peasant's Quest",
+        "kind": "game",
+        "version": "0.1.0"
+      },
+      "dirty": [],
+      "unreadable": [],
+      "desk": {
+        "name": "A Peasant's Quest",
+        "percent": 64,
+        "problems": 15,
+        "errors": 0,
+        "tasks": [
+          {
+            "section": "game",
+            "title": "Game setup",
+            "help": "The title, the opening, who the player is, and what winning means.",
+            "state": "done",
+            "summary": "name, opening, player, win and lose",
+            "note": "",
+            "errors": 0,
+            "flow": "game",
+            "collections": []
+          },
+          {
+            "section": "world",
+            "title": "World map",
+            "help": "Places, the roads between them, and the regions weather happens to.",
+            "state": "started",
+            "summary": "7 locations, 2 routes, 3 regions \u2014 2 unfinished",
+            "note": "has no exits, is on no route, and nothing here moves the player on \u2014 a playthrough that arrives cannot leave",
+            "errors": 0,
+            "flow": "locations",
+            "collections": [
+              "locations",
+              "routes",
+              "regions"
+            ]
+          },
+          {
+            "section": "characters",
+            "title": "Characters",
+            "help": "Everyone the player can talk to, fight, or travel with.",
+            "state": "done",
+            "summary": "7 characters",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "items",
+            "title": "Items",
+            "help": "Everything the player can carry, wear, or spend.",
+            "state": "done",
+            "summary": "2 items",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "scenes",
+            "title": "Scenes",
+            "help": "Every conversation, every choice, every ending.",
+            "state": "done",
+            "summary": "28 scenes",
+            "note": "",
+            "errors": 0,
+            "flow": "scenes",
+            "collections": [
+              "scenes"
+            ]
+          },
+          {
+            "section": "quests",
+            "title": "Quests",
+            "help": "What the player is doing, in stages, with a journal.",
+            "state": "done",
+            "summary": "1 quest",
+            "note": "",
+            "errors": 0,
+            "flow": "quests",
+            "collections": [
+              "quests"
+            ]
+          },
+          {
+            "section": "encounters",
+            "title": "Encounters",
+            "help": "What the roads might throw at somebody walking down them.",
+            "state": "done",
+            "summary": "2 encounter tables",
+            "note": "",
+            "errors": 0,
+            "flow": "encounterTables",
+            "collections": [
+              "encounterTables"
+            ]
+          },
+          {
+            "section": "weather",
+            "title": "Weather & climate",
+            "help": "Often a library's job \u2014 a game that defines none of these takes the ones its dependencies bring \u2014 but every one of them can be authored here too.",
+            "state": "empty",
+            "summary": "using whatever the libraries bring",
+            "note": "",
+            "errors": 0,
+            "flow": "weatherConditions",
+            "collections": [
+              "climates",
+              "weatherConditions",
+              "weatherFronts",
+              "terrains"
+            ]
+          },
+          {
+            "section": "player",
+            "title": "Player setup",
+            "help": "Who the protagonist could have been, and what they get to choose.",
+            "state": "done",
+            "summary": "3 backgrounds",
+            "note": "",
+            "errors": 0,
+            "flow": "backgrounds",
+            "collections": [
+              "backgrounds"
+            ]
+          },
+          {
+            "section": "moves",
+            "title": "Moves",
+            "help": "What a fighter can do \u2014 a swing, a dodge, a roar that means nothing.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "moves",
+            "collections": [
+              "moves"
+            ]
+          },
+          {
+            "section": "combatProfiles",
+            "title": "Combat profiles",
+            "help": "Which moves something knows, and how it favors using them.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "combatProfiles",
+            "collections": [
+              "combatProfiles"
+            ]
+          }
+        ],
+        "story": {
+          "section": "story",
+          "title": "Story",
+          "help": "The pitch, the goal, the beats between, and what you still need to make.",
+          "state": "started",
+          "summary": "8 beats, 6 not built \u00b7 6 stubs, 0 made",
+          "note": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
+          "errors": 0
+        },
+        "toReview": 1
+      },
+      "screen": {
+        "count": 1,
+        "changed": [
+          "locations/drowned-chapel"
+        ],
+        "groups": [
+          {
+            "beat": "find-locket",
+            "title": "Find the locket",
+            "changes": [
+              {
+                "ref": "locations/drowned-chapel",
+                "kind": "added",
+                "home": "locations.yml",
+                "name": "The Drowned Chapel",
+                "noun": "place",
+                "why": "Where the locket is found.",
+                "beats": [
+                  "find-locket"
+                ],
+                "label": "new place",
+                "diff": [],
+                "was": null,
+                "now": {
+                  "text": "name: The Drowned Chapel\ndescription: Water to the knees.",
+                  "reads": [
+                    {
+                      "text": "Water to the knees.",
+                      "when": "always"
+                    }
+                  ],
+                  "facts": [
+                    {
+                      "label": "indoors",
+                      "value": "no"
+                    },
+                    {
+                      "label": "safe",
+                      "value": "no"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "rejected": [
+          "locations/fenmoor"
+        ]
+      }
+    },
+    "reloaded": {
+      "pack": {
+        "id": "peasants-quest",
+        "name": "A Peasant's Quest",
+        "kind": "game",
+        "version": "0.1.0"
+      },
+      "dirty": [],
+      "unreadable": [],
+      "desk": {
+        "name": "A Peasant's Quest",
+        "percent": 64,
+        "problems": 16,
+        "errors": 0,
+        "tasks": [
+          {
+            "section": "game",
+            "title": "Game setup",
+            "help": "The title, the opening, who the player is, and what winning means.",
+            "state": "done",
+            "summary": "name, opening, player, win and lose",
+            "note": "",
+            "errors": 0,
+            "flow": "game",
+            "collections": []
+          },
+          {
+            "section": "world",
+            "title": "World map",
+            "help": "Places, the roads between them, and the regions weather happens to.",
+            "state": "started",
+            "summary": "8 locations, 2 routes, 3 regions \u2014 3 unfinished",
+            "note": "has no exits, is on no route, and nothing here moves the player on \u2014 a playthrough that arrives cannot leave",
+            "errors": 0,
+            "flow": "locations",
+            "collections": [
+              "locations",
+              "routes",
+              "regions"
+            ]
+          },
+          {
+            "section": "characters",
+            "title": "Characters",
+            "help": "Everyone the player can talk to, fight, or travel with.",
+            "state": "done",
+            "summary": "7 characters",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "items",
+            "title": "Items",
+            "help": "Everything the player can carry, wear, or spend.",
+            "state": "done",
+            "summary": "2 items",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "scenes",
+            "title": "Scenes",
+            "help": "Every conversation, every choice, every ending.",
+            "state": "done",
+            "summary": "28 scenes",
+            "note": "",
+            "errors": 0,
+            "flow": "scenes",
+            "collections": [
+              "scenes"
+            ]
+          },
+          {
+            "section": "quests",
+            "title": "Quests",
+            "help": "What the player is doing, in stages, with a journal.",
+            "state": "done",
+            "summary": "1 quest",
+            "note": "",
+            "errors": 0,
+            "flow": "quests",
+            "collections": [
+              "quests"
+            ]
+          },
+          {
+            "section": "encounters",
+            "title": "Encounters",
+            "help": "What the roads might throw at somebody walking down them.",
+            "state": "done",
+            "summary": "2 encounter tables",
+            "note": "",
+            "errors": 0,
+            "flow": "encounterTables",
+            "collections": [
+              "encounterTables"
+            ]
+          },
+          {
+            "section": "weather",
+            "title": "Weather & climate",
+            "help": "Often a library's job \u2014 a game that defines none of these takes the ones its dependencies bring \u2014 but every one of them can be authored here too.",
+            "state": "empty",
+            "summary": "using whatever the libraries bring",
+            "note": "",
+            "errors": 0,
+            "flow": "weatherConditions",
+            "collections": [
+              "climates",
+              "weatherConditions",
+              "weatherFronts",
+              "terrains"
+            ]
+          },
+          {
+            "section": "player",
+            "title": "Player setup",
+            "help": "Who the protagonist could have been, and what they get to choose.",
+            "state": "done",
+            "summary": "3 backgrounds",
+            "note": "",
+            "errors": 0,
+            "flow": "backgrounds",
+            "collections": [
+              "backgrounds"
+            ]
+          },
+          {
+            "section": "moves",
+            "title": "Moves",
+            "help": "What a fighter can do \u2014 a swing, a dodge, a roar that means nothing.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "moves",
+            "collections": [
+              "moves"
+            ]
+          },
+          {
+            "section": "combatProfiles",
+            "title": "Combat profiles",
+            "help": "Which moves something knows, and how it favors using them.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "combatProfiles",
+            "collections": [
+              "combatProfiles"
+            ]
+          }
+        ],
+        "story": {
+          "section": "story",
+          "title": "Story",
+          "help": "The pitch, the goal, the beats between, and what you still need to make.",
+          "state": "started",
+          "summary": "8 beats, 6 not built \u00b7 6 stubs, 0 made",
+          "note": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
+          "errors": 0
+        },
+        "toReview": 2,
+        "reloaded": {
+          "files": [
+            "extra.yml"
+          ],
+          "collisions": []
+        }
+      },
+      "screen": null
+    },
+    "brief": "# MACE brief for `peasants-quest` (A Peasant's Quest)"
   }
 }

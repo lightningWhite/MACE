@@ -112,6 +112,10 @@ def recorded(root: Path) -> dict[str, Any]:
         # The Creator's Guide, a story shape and a spark. Last, because they
         # write into the story the chart above has already been drawn from.
         "guide": _guide(studio),
+        # Claude's work arriving: a bundle imported, the Review screen it
+        # leaves, a change accepted, one rejected with a note, a file written
+        # outside the wizard, and the brief.
+        "review": _review(studio),
     }
 
 
@@ -219,6 +223,71 @@ def _made(studio: Studio) -> dict[str, Any]:
     """
     made = studio.create("locations", "The Long Moor", section="world")
     return frame(studio, studio.object("locations", made))
+
+
+#: A small bundle: one new place that a new beat is realised by, and one
+#: place changed. What Claude would hand back after "draft the first act".
+BUNDLE = """\
+changes:
+  title: The drowned chapel
+  summary: A place to find the locket.
+  objects:
+    locations:
+      - id: drowned-chapel
+        why: Where the locket is found.
+        value: {name: The Drowned Chapel, description: Water to the knees.}
+      - id: fenmoor
+        why: Hints at the chapel.
+        value: {name: Fenmoor, description: "Reeds, and a chapel under the water."}
+      - id: sunken-ford
+        why: A way across.
+        value: {name: The Sunken Ford}
+story:
+  beats:
+    - id: find-locket
+      title: Find the locket
+      realizedBy: [locations/drowned-chapel]
+"""
+
+
+def _review(studio: Studio) -> dict[str, Any]:
+    """Import a bundle and walk the review routes over it.
+
+    Parameters
+    ----------
+    studio : Studio
+        The open pack.
+
+    Returns
+    -------
+    dict
+        `imported`, `listed`, `accepted`, `rejected`, `reloaded` and `brief`,
+        each as the route answered it (the brief trimmed to its heading).
+    """
+    desk = Desk(studio)
+    imported = dispatch(desk, "POST", "/import-changes", {"text": BUNDLE})
+    listed = dispatch(desk, "GET", "/review")
+    accepted = dispatch(
+        desk, "POST", "/review/accept", {"refs": ["locations/sunken-ford"]}
+    )
+    rejected = dispatch(
+        desk,
+        "POST",
+        "/review/reject",
+        {"refs": ["locations/fenmoor"], "note": "Fenmoor stays as it was."},
+    )
+    (studio.project.root / "extra.yml").write_text(
+        "locations:\n  - id: old-mill\n    name: The Old Mill\n", encoding="utf-8"
+    )
+    reloaded = dispatch(desk, "GET", "")
+    return {
+        "imported": imported,
+        "listed": listed,
+        "accepted": accepted,
+        "rejected": rejected,
+        "reloaded": reloaded,
+        "brief": dispatch(desk, "GET", "/brief")["text"].splitlines()[0],
+    }
 
 
 @pytest.fixture
@@ -359,3 +428,19 @@ def test_the_recording_never_carries_the_authors_own_yaml_objects(
 ) -> None:
     """Comments and key order must not go over a wire."""
     json.dumps(now)  # would raise on anything JSON cannot encode
+
+
+def test_the_recording_has_a_review_worth_drawing(now: dict[str, Any]) -> None:
+    """Grouped by beat, with a why, a field diff and English to read."""
+    listed = now["review"]["listed"]["screen"]
+    assert [one["title"] for one in listed["groups"]] == [
+        "Find the locket",
+        "Not tied to a beat",
+    ]
+    every = [one for group in listed["groups"] for one in group["changes"]]
+    assert {one["kind"] for one in every} == {"added", "changed"}
+    assert all(one["why"] for one in every)
+    changed = next(one for one in every if one["kind"] == "changed")
+    assert "description" in [one["field"] for one in changed["diff"]]
+    assert now["review"]["rejected"]["screen"]["rejected"] == ["locations/fenmoor"]
+    assert now["review"]["reloaded"]["desk"]["reloaded"]["files"] == ["extra.yml"]
