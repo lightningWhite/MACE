@@ -1,0 +1,21 @@
+# A station does not have mornings. It has watches, and the lights follow the
+# watch. Three of them make a day, and the two "seasons" are the two halves of
+# an orbit: sunward, when the hull is hot and the flares are close, and
+# coasting, when it is cold and quiet and the long dark does its work.
+#
+# `light` is the station's lighting plan, not the sun: it is what drives
+# `visibility` for anyone indoors. Games name this calendar in
+# `game.world.calendar`; scifi.core's own encounter tables key on weather tags
+# rather than on these day parts, so they still work under any calendar.
+calendars:
+
+  - id: ship-cycle
+    name: "The Ship Cycle"
+    ticksPerDay: 48
+    dayParts:
+      - {id: first-watch,  name: "first watch",  startTick: 0,  light: 1.0}
+      - {id: second-watch, name: "second watch", startTick: 16, light: 0.8}
+      - {id: third-watch,  name: "third watch",  startTick: 32, light: 0.3}
+    seasons:
+      - {id: sunward,  name: "Sunward",  days: 20}
+      - {id: coasting, name: "Coasting", days: 20, dayPartShift: {third-watch: -2}}

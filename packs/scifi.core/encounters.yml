@@ -1,0 +1,33 @@
+# Two quiet tables, for authors who want one to inherit from rather than one to
+# use. Most of the weight is atmosphere on purpose: entries that are not
+# threats are what make the threats land.
+#
+# Neither table keys on a day part. A station's calendar is the game's choice,
+# so these match on weather tags (which this pack defines) and let a game
+# `extends` them and add dangers of its own.
+encounterTables:
+
+  - id: quiet-corridor
+    name: "A quiet corridor"
+    chance: 0.18
+    minGapTicks: 4
+    pressureStep: 0.04
+    entries:
+      - {id: nothing-much, weight: 50, scene: nothing-stirs}
+      - {id: the-station-notices-you, weight: 20, scene: the-deck-groans}
+      - {id: a-crewmember, weight: 18, scene: someone-in-the-corridor}
+      - {id: something-worth-having, weight: 12, scene: something-in-the-vent}
+      # Rare, and worth stopping for. A skiff carries its own prices, so it is
+      # the one thing in the corridors that is *cheap in a shortage*.
+      - {id: a-scrap-runner, weight: 8, cooldownTicks: 120, scene: a-skiff-at-the-dock}
+
+  - id: quiet-hull
+    name: "A quiet hull walk"
+    chance: 0.15
+    minGapTicks: 4
+    pressureStep: 0.04
+    entries:
+      - {id: nothing-much, weight: 55, scene: nothing-on-the-hull}
+      - {id: the-hull-creaks, weight: 25, scene: the-hull-ticks}
+      - {id: a-glint, weight: 12, scene: a-glint-on-the-plating}
+      - {id: salvage, weight: 8, scene: something-adrift}

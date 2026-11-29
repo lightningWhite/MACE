@@ -1,0 +1,135 @@
+# A climate is a Markov chain plus some seasonal weights, and neither half
+# knows what a sky is. Three environments here: the pressurised deck where
+# life support is the weather, the vacuum outside it where the weather is
+# the sun, and a dust moon, which is the closest thing to a conventional
+# planet this pack has.
+#
+# `freezingPoint` is set far below anything these climates reach, so no
+# condition ever turns into its `freezesTo`: the mechanism is simply unused.
+# `lapseRate` is zero for the same reason. Altitude is not a thing on a deck.
+climates:
+
+  - id: station-deck
+    name: "Station Interior"
+    stepTicks: 3
+    freezingPoint: -273.0
+    lapseRate: 0.0
+    fronts: [pressure-sag]
+    frontFrequency: 0.015
+    seasons:
+      - id: sunward
+        temperature: {min: 19, max: 24}
+        weights:
+          - {condition: nominal, weight: 70}
+          - {condition: stale-air, weight: 14}
+          - {condition: power-flicker, weight: 10}
+          - {condition: brownout, weight: 2}
+          - {condition: pressure-drop, weight: 3}
+          - {condition: breach-alert, weight: 1}
+      - id: coasting
+        temperature: {min: 14, max: 20}
+        weights:
+          - {condition: nominal, weight: 60}
+          - {condition: stale-air, weight: 14}
+          - {condition: power-flicker, weight: 14}
+          - {condition: brownout, weight: 6}
+          - {condition: pressure-drop, weight: 4}
+          - {condition: breach-alert, weight: 2}
+    transitions:
+      - {source: nominal, target: nominal, weight: 92}
+      - {source: nominal, target: stale-air, weight: 4}
+      - {source: nominal, target: power-flicker, weight: 3}
+      - {source: nominal, target: pressure-drop, weight: 1}
+      - {source: stale-air, target: stale-air, weight: 70}
+      - {source: stale-air, target: nominal, weight: 25}
+      - {source: stale-air, target: pressure-drop, weight: 5}
+      - {source: power-flicker, target: power-flicker, weight: 60}
+      - {source: power-flicker, target: nominal, weight: 30}
+      - {source: power-flicker, target: brownout, weight: 10}
+      - {source: brownout, target: brownout, weight: 70}
+      - {source: brownout, target: power-flicker, weight: 25}
+      - {source: brownout, target: nominal, weight: 5}
+      - {source: pressure-drop, target: pressure-drop, weight: 62}
+      - {source: pressure-drop, target: nominal, weight: 25}
+      - {source: pressure-drop, target: breach-alert, weight: 5}
+      - {source: pressure-drop, target: stale-air, weight: 8}
+      - {source: breach-alert, target: breach-alert, weight: 55}
+      - {source: breach-alert, target: pressure-drop, weight: 35}
+      - {source: breach-alert, target: nominal, weight: 10}
+
+  - id: vacuum
+    name: "Hard Vacuum"
+    stepTicks: 2
+    freezingPoint: -273.0
+    lapseRate: 0.0
+    fronts: [flare-wave, ion-front]
+    frontFrequency: 0.03
+    seasons:
+      - id: sunward
+        temperature: {min: -40, max: 120}
+        weights:
+          - {condition: vacuum-calm, weight: 60}
+          - {condition: shadow-pass, weight: 10}
+          - {condition: solar-flare, weight: 14}
+          - {condition: debris-drift, weight: 10}
+          - {condition: ion-storm, weight: 6}
+      - id: coasting
+        temperature: {min: -170, max: -30}
+        weights:
+          - {condition: vacuum-calm, weight: 55}
+          - {condition: shadow-pass, weight: 25}
+          - {condition: solar-flare, weight: 3}
+          - {condition: debris-drift, weight: 10}
+          - {condition: ion-storm, weight: 7}
+    transitions:
+      - {source: vacuum-calm, target: vacuum-calm, weight: 90}
+      - {source: vacuum-calm, target: shadow-pass, weight: 4}
+      - {source: vacuum-calm, target: solar-flare, weight: 3}
+      - {source: vacuum-calm, target: debris-drift, weight: 2}
+      - {source: vacuum-calm, target: ion-storm, weight: 1}
+      - {source: shadow-pass, target: shadow-pass, weight: 75}
+      - {source: shadow-pass, target: vacuum-calm, weight: 25}
+      - {source: solar-flare, target: solar-flare, weight: 65}
+      - {source: solar-flare, target: vacuum-calm, weight: 30}
+      - {source: solar-flare, target: ion-storm, weight: 5}
+      - {source: debris-drift, target: debris-drift, weight: 70}
+      - {source: debris-drift, target: vacuum-calm, weight: 30}
+      - {source: ion-storm, target: ion-storm, weight: 65}
+      - {source: ion-storm, target: vacuum-calm, weight: 20}
+      - {source: ion-storm, target: debris-drift, weight: 15}
+
+  - id: dust-moon
+    name: "The Dust Moon"
+    stepTicks: 2
+    freezingPoint: -273.0
+    lapseRate: 0.0
+    fronts: [dust-wall, ion-front]
+    frontFrequency: 0.04
+    seasons:
+      - id: sunward
+        temperature: {min: -20, max: 60}
+        weights:
+          - {condition: settled-dust, weight: 55}
+          - {condition: dust-haze, weight: 28}
+          - {condition: dust-storm, weight: 10}
+          - {condition: ion-storm, weight: 7}
+      - id: coasting
+        temperature: {min: -90, max: -10}
+        weights:
+          - {condition: settled-dust, weight: 50}
+          - {condition: dust-haze, weight: 25}
+          - {condition: dust-storm, weight: 15}
+          - {condition: ion-storm, weight: 10}
+    transitions:
+      - {source: settled-dust, target: settled-dust, weight: 86}
+      - {source: settled-dust, target: dust-haze, weight: 11}
+      - {source: settled-dust, target: ion-storm, weight: 3}
+      - {source: dust-haze, target: dust-haze, weight: 72}
+      - {source: dust-haze, target: settled-dust, weight: 17}
+      - {source: dust-haze, target: dust-storm, weight: 11}
+      - {source: dust-storm, target: dust-storm, weight: 66}
+      - {source: dust-storm, target: dust-haze, weight: 30}
+      - {source: dust-storm, target: ion-storm, weight: 4}
+      - {source: ion-storm, target: ion-storm, weight: 60}
+      - {source: ion-storm, target: dust-haze, weight: 25}
+      - {source: ion-storm, target: settled-dust, weight: 15}

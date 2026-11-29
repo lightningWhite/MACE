@@ -1,0 +1,154 @@
+# The "weather" of a world with no sky. The engine's weather model never
+# cared that it was weather: a condition is a name, a visibility, a travel
+# multiplier, some stat modifiers and a set of tags, and every one of those
+# means as much on a pressurised deck as under a thundercloud.
+#
+# The tags are the contract. Entities and encounter tables match on
+# `dark`, `severe`, `radiation`, `ionized`, `thin-air` and `dusty`, never on
+# a condition's name, so a game can add `micrometeor-shower` and every
+# drone that fears `severe` already knows what to do about it.
+#
+# `severe` is also what the engine's exposure meter reads (alongside the
+# fantasy-flavoured `cold` and `wet`), so a vacuum condition that should
+# hurt an unprotected player has to say `severe`.
+weatherConditions:
+
+  # ── Pressurised decks ─────────────────────────────────────────────────────
+  - id: nominal
+    name: "nominal"
+    description:
+      - "The recyclers settle into their ordinary note, and the air tastes of nothing at all."
+
+  - id: stale-air
+    name: "stale air"
+    visibility: 0.9
+    travelMultiplier: 1.1
+    tags: [stale]
+    modify:
+      - {stat: speed, add: -2}
+    description:
+      - "The air goes thick and metallic. Somewhere a scrubber has given up."
+
+  - id: power-flicker
+    name: "power flicker"
+    visibility: 0.55
+    tags: [dark]
+    modify:
+      - {stat: stealth, add: 10}
+    description:
+      - "The lights stutter, catch, and stutter again. The corridor ahead is there, and then it isn't."
+
+  - id: brownout
+    name: "brownout"
+    intensityRange: {min: 0.4, max: 0.9}
+    visibility: 0.25
+    travelMultiplier: 1.5
+    tags: [dark]
+    modify:
+      - {stat: stealth, add: 18}
+    description:
+      - "The lights drop to the red strip along the floor, and stay there. Every door becomes a decision."
+
+  - id: pressure-drop
+    name: "pressure drop"
+    intensityRange: {min: 0.3, max: 0.8}
+    visibility: 0.85
+    travelMultiplier: 1.4
+    tags: [thin-air, severe]
+    modify:
+      - {stat: speed, add: -6}
+    description:
+      - "Your ears pop, hard. The air has gone thin, and something in the hull is whistling."
+
+  - id: breach-alert
+    name: "breach alert"
+    intensityRange: {min: 0.6, max: 1.0}
+    visibility: 0.6
+    travelMultiplier: 1.9
+    tags: [thin-air, severe, loud, dark]
+    modify:
+      - {stat: speed, add: -10}
+      - {stat: stealth, add: -15}
+    description:
+      - "A klaxon starts, and under it the long, tearing sound of an atmosphere leaving."
+
+  # ── Hard vacuum ───────────────────────────────────────────────────────────
+  - id: vacuum-calm
+    name: "vacuum calm"
+    description:
+      - "The hull is quiet under your boots, and the stars do not twinkle."
+
+  - id: shadow-pass
+    name: "shadow pass"
+    visibility: 0.5
+    travelMultiplier: 1.2
+    tags: [cold, dark]
+    modify:
+      - {stat: stealth, add: 12}
+    description:
+      - "The station slides into the planet's shadow. The cold arrives all at once, and the stars come out."
+
+  - id: solar-flare
+    name: "solar flare"
+    intensityRange: {min: 0.4, max: 1.0}
+    visibility: 0.8
+    travelMultiplier: 1.6
+    tags: [radiation, severe]
+    modify:
+      - {stat: speed, add: -8}
+    description:
+      - "Your suit's dosimeter begins to tick, and then to chatter. The sun has thrown something at you."
+
+  - id: debris-drift
+    name: "debris drift"
+    intensityRange: {min: 0.3, max: 0.9}
+    visibility: 0.7
+    travelMultiplier: 1.8
+    tags: [severe, debris]
+    modify:
+      - {stat: speed, add: -6}
+    description:
+      - "Something ticks off your shoulder plate, then something else. A cloud of old hull is passing through."
+
+  - id: ion-storm
+    name: "ion storm"
+    intensityRange: {min: 0.6, max: 1.0}
+    visibility: 0.3
+    travelMultiplier: 2.2
+    blocksTravel: true
+    tags: [severe, dark, ionized]
+    modify:
+      - {stat: speed, add: -12}
+      - {stat: stealth, add: 15}
+    description:
+      - "Blue fire walks along every antenna. Comms hiss, then die, and the whole sky is lit from inside."
+
+  # ── The dust moon ─────────────────────────────────────────────────────────
+  - id: settled-dust
+    name: "settled dust"
+    visibility: 0.9
+    description:
+      - "The dust lies where it fell. Your boots leave the only marks in it."
+
+  - id: dust-haze
+    name: "dust haze"
+    visibility: 0.5
+    travelMultiplier: 1.3
+    tags: [dusty]
+    modify:
+      - {stat: stealth, add: 8}
+    description:
+      - "Fine grey dust hangs in the thin air, and every light you carry gets a halo."
+
+  - id: dust-storm
+    name: "dust storm"
+    intensityRange: {min: 0.5, max: 1.0}
+    visibility: 0.15
+    travelMultiplier: 2.4
+    blocksTravel: true
+    tags: [dusty, severe, dark, windy]
+    modify:
+      - {stat: speed, add: -14}
+      - {stat: stealth, add: 18}
+    description:
+      - "The horizon stands up and walks toward you. Within a minute you cannot see your own boots."

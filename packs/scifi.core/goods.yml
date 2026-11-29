@@ -1,0 +1,40 @@
+# What the market does with the items in items.yml. Same idea as grain and
+# salt, different shortage: the thing a station cannot do without is air, and
+# the elasticity says so. A shortage of oxygen canisters does not make them
+# dear and bought anyway so much as it makes everyone stop talking about
+# anything else.
+#
+# `producedBy` and `consumedBy` are market tags. A game that tags a settlement
+# `hydroponics` produces every good that names it, which is what makes a ring
+# of twenty stations cheap to write.
+
+goods:
+
+  - id: ration-pack
+    item: ration-bar
+    category: food
+    elasticity: 0.4              # people pay, they do not stop
+    perishable: {ticksToSpoil: 1440}
+    producedBy: [hydroponics, galley]
+    consumedBy: [habitat, crew-quarters]
+
+  - id: oxygen
+    item: oxygen-canister
+    category: life-support
+    elasticity: 0.2              # the least elastic good in any genre
+    producedBy: [recycler, hydroponics]
+    consumedBy: [habitat, airlock]
+
+  - id: power-cells
+    item: power-cell
+    category: power
+    elasticity: 0.8
+    producedBy: [reactor, solar-array]
+    consumedBy: [habitat, drydock, garrison]
+
+  - id: scrap
+    item: scrap-metal
+    category: metal
+    elasticity: 1.3              # when it gets dear, the work waits instead
+    producedBy: [salvage, breaker-yard]
+    consumedBy: [foundry, drydock]

@@ -1,0 +1,23 @@
+# The sci-fi counterparts of mace.core's rest scenes. mace.core's versions are
+# written in prose about wind and legs, and they hard-code `stamina`; a pack
+# with other pools and other furniture needs its own. See the findings in
+# docs/11-library-and-community.md.
+scenes:
+
+  - id: catch-your-breath
+    prompt: "Catch your breath"
+    say:
+      - "You brace against a bulkhead and let the shake go out of your hands."
+    effects:
+      - {advanceTime: {ticks: 2}}
+      - {adjustStat: {actor: player, stat: reserve, delta: 10, reason: "rest"}}
+
+  - id: sleep-a-watch
+    prompt: "Sleep through the watch"
+    say:
+      - {text: "You strap into a bunk and let the hum of the station put you under.",
+         when: {not: {weatherTag: [severe, thin-air]}}}
+      - {text: "You sleep with one ear on the alarms, and wake no more rested than before.",
+         when: {weatherTag: [severe, thin-air]}}
+    effects:
+      - {rest: {ticks: 16}}

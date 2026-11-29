@@ -1,0 +1,68 @@
+# Fronts are a model of "something that moves across the map and bends the
+# local conditions toward itself". That is a weather front, a solar flare
+# wavefront, and an ion cloud with exactly the same code. The omen is the
+# point: a player who reads it and goes back inside has made the decision the
+# model exists to offer.
+weatherFronts:
+
+  - id: ion-front
+    name: "an ion front"
+    weight: 4
+    intensityRange: {min: 0.5, max: 1.0}
+    speedTicks: 6
+    lifespanTicks: 54
+    hops: {min: 2, max: 3}
+    biases:
+      - {condition: ion-storm, weight: 6.0}
+      - {condition: debris-drift, weight: 1.5}
+      - {condition: vacuum-calm, weight: 0.1}
+      - {condition: dust-storm, weight: 2.0}
+    aheadBias: 0.4
+    omen:
+      - "Every antenna on the hull has started to sing. Whatever is out there, it carries a charge."
+
+  - id: flare-wave
+    name: "a flare wave"
+    weight: 2
+    seasons: [sunward]
+    intensityRange: {min: 0.6, max: 1.0}
+    speedTicks: 4
+    lifespanTicks: 30
+    hops: {min: 1, max: 3}
+    biases:
+      - {condition: solar-flare, weight: 9.0}
+      - {condition: vacuum-calm, weight: 0.05}
+      - {condition: shadow-pass, weight: 0.05}
+    aheadBias: 0.5
+    omen:
+      - "A tone sounds on every channel at once: flare warning, forty minutes, find shielding."
+
+  - id: dust-wall
+    name: "a dust wall"
+    weight: 3
+    intensityRange: {min: 0.5, max: 1.0}
+    speedTicks: 8
+    lifespanTicks: 60
+    hops: {min: 2, max: 3}
+    biases:
+      - {condition: dust-storm, weight: 7.0}
+      - {condition: dust-haze, weight: 3.0}
+      - {condition: settled-dust, weight: 0.1}
+    aheadBias: 0.35
+    omen:
+      - "The horizon has gone the colour of old brass, and it is getting taller."
+
+  - id: pressure-sag
+    name: "a pressure sag"
+    weight: 3
+    intensityRange: {min: 0.3, max: 0.8}
+    speedTicks: 10
+    lifespanTicks: 40
+    hops: {min: 1, max: 2}
+    biases:
+      - {condition: pressure-drop, weight: 6.0}
+      - {condition: stale-air, weight: 3.0}
+      - {condition: nominal, weight: 0.2}
+    aheadBias: 0.3
+    omen:
+      - "The air handlers on this deck are working harder than they were. You can hear it in the walls."

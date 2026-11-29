@@ -1,0 +1,140 @@
+# Archetypes to extend. A game pack takes one of these, gives it a name and a
+# grudge, and gets on with its story.
+#
+# The pool names (`integrity`, `reserve`) are this pack's choice. The stat
+# names the engine reads directly (`strength`, `speed`, `endurance`,
+# `charisma`, `stealth`) are not: they are the one piece of vocabulary every
+# genre has to share, and docs/11-library-and-community.md says why.
+entities:
+
+  - id: deckhand
+    kind: actor
+    name: "Deckhand"
+    description: "Coveralls, a scuffed tool belt, and the thousand-metre stare of someone on their fourteenth hour."
+    tags: [human, crew]
+    disposition: friendly
+    combat: {profile: scuffler}
+    stats:
+      integrity: {base: 30, max: 30}
+      reserve:   {base: 20, max: 20}
+      strength:  {base: 25}
+      charisma:  {base: 30}
+
+  - id: dock-trader
+    kind: actor
+    name: "Dock Trader"
+    description: "A crate for a counter, a handheld ledger, and an eye for what you can afford."
+    tags: [human, merchant]
+    disposition: friendly
+    combat: {profile: scuffler}
+    stats:
+      integrity: {base: 35, max: 35}
+      reserve:   {base: 25, max: 25}
+      charisma:  {base: 55}
+
+  # A skiff is a market you meet rather than a market you visit. It carries its
+  # own prices, anchored to what things are ordinarily worth because it is not
+  # from here, and its own stock, which is a hold rather than a shelf.
+  - id: scrap-runner
+    kind: actor
+    name: "A Scrap Runner"
+    description: "A patched skiff, two crew in mismatched suits, and a hold that has come a long way to be here."
+    tags: [human, merchant, caravan]
+    disposition: neutral
+    combat: {profile: scuffler}
+    stats:
+      integrity: {base: 30, max: 30}
+      reserve:   {base: 25, max: 25}
+      charisma:  {base: 45}
+    inventory:
+      - {item: scrap-metal, qty: 40}
+      - {item: power-cell, qty: 6}
+    merchant:
+      mobile: true
+      wealth: 0.5
+      spread: 0.3
+      maxSwing: 0.25
+      patience: 2
+      capital: 60
+      restockTicks: 240
+      buys: {categories: [food, metal, power]}
+      prompt: "See what the runner is hauling"
+      remarks:
+        - "\"Scrap,\" one of them says, before you have asked. \"And cells. And whatever you have that I can sell on.\""
+
+  - id: security-officer
+    kind: actor
+    name: "Security Officer"
+    description: "Body armour over a uniform, a stun baton on the hip, and the manner of someone who has read the regulations."
+    tags: [human, security]
+    disposition: neutral
+    combat: {profile: spacer}
+    stats:
+      integrity: {base: 55, max: 55}
+      reserve:   {base: 40, max: 40}
+      strength:  {base: 55}
+      charisma:  {base: 30}
+
+  - id: boarding-raider
+    kind: actor
+    name: "Boarding Raider"
+    description: "A mismatched hardsuit, a rifle held like it is a part of her, and a helmet stencilled with somebody else's callsign."
+    tags: [human, raider, hostile]
+    disposition: hostile
+    combat: {profile: boarding-raider-profile}
+    stats:
+      integrity: {base: 45, max: 45}
+      reserve:   {base: 40, max: 40}
+      strength:  {base: 45}
+      speed:     {base: 50}
+      stealth:   {base: 35}
+    env:
+      - when: {weatherTag: [dark]}
+        modify:
+          - {stat: stealth, add: 20}
+
+  - id: security-drone
+    kind: actor
+    name: "Security Drone"
+    description: "A flat grey disc on four ducted fans, a gun-pod slung under the chassis and a single lens that never quite blinks."
+    tags: [machine, drone, security]
+    disposition: hostile
+    combat: {profile: security-drone-profile}
+    stats:
+      integrity: {base: 60, max: 60}
+      reserve:   {base: 50, max: 50}
+      strength:  {base: 55}
+      speed:     {base: 60}
+      stealth:   {base: 10}
+    # Responses match on weather *tags*, not named conditions: an ion storm is
+    # what scrambles its targeting, and so does anything else tagged `ionized`.
+    env:
+      - when: {weatherTag: [ionized]}
+        modify:
+          - {stat: strength, add: -10}
+          - {stat: speed, add: -15}
+      - when: {weatherTag: [dark]}
+        modify:
+          - {stat: stealth, add: 10}
+
+  - id: maintenance-bot
+    kind: actor
+    name: "Maintenance Bot"
+    description: "A four-legged chassis with a welding arm, a clamp, and a firmware fault that has been reporting itself as 'fine'."
+    tags: [machine, bot, feral]
+    disposition: hostile
+    combat: {profile: feral-bot-profile}
+    stats:
+      integrity: {base: 40, max: 40}
+      reserve:   {base: 45, max: 45}
+      strength:  {base: 60}
+      speed:     {base: 40}
+      stealth:   {base: 25}
+    env:
+      - when: {weatherTag: [ionized]}
+        modify:
+          - {stat: strength, add: 15}
+          - {stat: speed, add: 10}
+      - when: {weatherTag: [dark]}
+        modify:
+          - {stat: stealth, add: 20}

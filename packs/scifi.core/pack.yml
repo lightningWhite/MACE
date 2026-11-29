@@ -1,0 +1,16 @@
+id: scifi.core
+name: Core Science-Fiction Library
+version: 0.1.0
+kind: library
+maceVersion: "^0.1"
+authors: ["lightningWhite"]
+license: CC-BY-4.0
+description: >
+  Station decks, hard vacuum, ion storms, security drones, and ration bars.
+  The genre-neutrality proof: everything fantasy.core does, rebuilt without
+  a sword, a troll, or a coin of gold. It depends on mace.core and on
+  nothing else, and where mace.core turned out to be less neutral than it
+  claims, docs/11-library-and-community.md says so.
+tags: [scifi, space, station]
+requires:
+  - {id: mace.core, version: "^0.1"}

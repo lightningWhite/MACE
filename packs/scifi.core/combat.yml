@@ -1,0 +1,282 @@
+# The counter matrix, as content, with a different verb set. fantasy.core
+# answers with dodge, block, parry, jump and strike; this pack answers with
+# duck, brace, deflect, jam, and either shock (a baton, up close) or fire (a
+# sidearm, at range). The engine was never told any of those words. An attack
+# names the defense *types* that beat it, a defense declares its type, and
+# they meet here.
+#
+# Read across: a strafing run is ducked or turned on a plate, a ramming charge
+# is braced against, a lock-on is jammed or deflected, a manipulator arm is
+# answered by hurting whatever it grabs with, and a sensor sweep is a feint
+# that only an interrupt punishes. Same five-minute lesson as the swords.
+#
+# The pools are named in the game, not here: scifi.core's people spend
+# `reserve` on moves and lose `integrity` to damage, which games declare as
+# `rules.effortPool` and `rules.vitalPool`.
+moves:
+
+  # ── Answers ─────────────────────────────────────────────────────────────
+  - id: duck
+    kind: defense
+    name: "Duck"
+    type: duck
+    cost: 4
+    mitigation: 0.35
+
+  - id: brace
+    kind: defense
+    name: "Brace"
+    type: brace
+    cost: 9
+    mitigation: 0.75
+
+  - id: deflect
+    kind: defense
+    name: "Deflect"
+    type: deflect
+    cost: 6
+    mitigation: 0.55
+
+  # Jamming is the answer a spacer has and a swordsman never did: it costs
+  # nothing but a held breath and a fast hand, and it beats exactly one thing
+  # (a machine making up its mind about you).
+  - id: jam
+    kind: defense
+    name: "Jam"
+    type: jam
+    cost: 5
+    mitigation: 0.40
+
+  # The two damage-carrying defenses. Which one you have depends on what is in
+  # your hand: a baton grants `shock`, a sidearm grants `fire`. `shock` is the
+  # interrupt (it answers a grapple by hurting the thing doing the grabbing);
+  # `fire` answers a charge from range.
+  - id: shock
+    kind: defense
+    name: "Shock"
+    type: shock
+    cost: 11
+    mitigation: 0.15
+    damage: {min: 3, max: 7, type: interrupt}
+
+  - id: fire
+    kind: defense
+    name: "Fire"
+    type: fire
+    cost: 7
+    mitigation: 0.10
+    damage: {min: 3, max: 7, type: interrupt}
+
+  # ── What comes at you ───────────────────────────────────────────────────
+  - id: drone-strafe
+    name: "Strafing run"
+    type: strafe
+    tell: "The drone's gun-pod swings level and its running lights go red. It is going to strafe the corridor."
+    vagueTell: "The drone tilts, nose-down."
+    windupMs: 4500
+    counters: [duck, deflect]
+    range: {min: 2, max: 8, sweetMin: 3, sweetMax: 7}
+    damage: {min: 6, max: 10, type: ballistic}
+    cost: 7
+
+  - id: drone-lock
+    name: "Target lock"
+    type: lock-on
+    tell: "A thin green beam finds your chest and holds there. It has locked on, and something is spooling up."
+    vagueTell: "A green speck crawls across the wall toward you."
+    windupMs: 5500
+    counters: [jam, deflect]
+    range: {min: 3, max: 9, sweetMin: 4, sweetMax: 8}
+    damage: {min: 8, max: 13, type: energy}
+    cost: 9
+
+  - id: drone-ram
+    name: "Ramming charge"
+    type: ram
+    tell: "The drone backs against the far bulkhead, thrusters flaring. It is going to ram you."
+    vagueTell: "Thrusters flare at the far end of the corridor."
+    windupMs: 7000
+    counters: [brace, duck]
+    range: {min: 2, max: 7, sweetMin: 3, sweetMax: 6}
+    damage: {min: 10, max: 16, type: impact}
+    cost: 10
+
+  - id: drone-sweep
+    name: "Sensor sweep"
+    type: feint
+    feint: true
+    tell: "The drone's head turns, its manipulator arm lifting off the wall. It looks like the start of a grab."
+    vagueTell: "The drone's manipulator arm twitches."
+    windupMs: 3500
+    counters: [shock]
+    range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
+    cost: 3
+
+  - id: manipulator-grab
+    name: "Manipulator grab"
+    type: grapple
+    tell: "The drone's arm unfolds from its belly, slow and sure. It means to take hold of you."
+    vagueTell: "An arm starts to unfold from the drone's belly."
+    windupMs: 5500
+    counters: [shock]
+    range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
+    damage: {min: 5, max: 8, type: crush}
+    cost: 8
+
+  - id: raider-burst
+    name: "Burst fire"
+    type: strafe
+    tell: "The raider braces her rifle against the doorframe and the muzzle drops toward your chest."
+    vagueTell: "The rifle muzzle comes up."
+    windupMs: 3500
+    counters: [duck, deflect]
+    range: {min: 2, max: 9, sweetMin: 3, sweetMax: 7}
+    damage: {min: 6, max: 11, type: ballistic}
+    cost: 5
+
+  - id: raider-flash
+    name: "Flash charge"
+    type: lock-on
+    tell: "She flicks a thumb across the grenade's priming stud and lobs it low along the deck."
+    vagueTell: "Something small skids across the floor toward you."
+    windupMs: 3000
+    counters: [jam, deflect]
+    range: {min: 2, max: 8, sweetMin: 3, sweetMax: 6}
+    damage: {min: 7, max: 12, type: energy}
+    cost: 6
+
+  - id: raider-rush
+    name: "Shoulder rush"
+    type: grapple
+    tell: "The raider drops her shoulder behind the rifle's stock and comes on, close and fast."
+    vagueTell: "She steps in, hard."
+    windupMs: 3750
+    counters: [shock]
+    range: {min: 0, max: 4, sweetMin: 0.5, sweetMax: 3}
+    damage: {min: 3, max: 6, type: crush}
+    cost: 4
+
+  - id: raider-feint
+    name: "Fake"
+    type: feint
+    feint: true
+    tell: "The muzzle twitches up, and her eyes go somewhere else. Is that a shot, or isn't it?"
+    vagueTell: "The muzzle twitches, as if for a burst."
+    windupMs: 2750
+    counters: [shock]
+    range: {min: 1, max: 5, sweetMin: 2.5, sweetMax: 4.5}
+    cost: 2
+
+  - id: bot-swing
+    name: "Tool swing"
+    type: ram
+    tell: "The bot hauls a welding arm back over its chassis, joints shrieking. It is going to bring it down."
+    vagueTell: "The bot's arm goes up, screaming on its joints."
+    windupMs: 4500
+    counters: [brace, duck]
+    range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
+    damage: {min: 6, max: 11, type: impact}
+    cost: 6
+
+  - id: bot-arc
+    name: "Arc welder"
+    type: lock-on
+    tell: "The bot's torch flares blue and swings toward you, trailing sparks. Its glitching sensor has chosen you."
+    vagueTell: "A blue flare lights the bot's torch arm."
+    windupMs: 4000
+    counters: [jam, deflect]
+    range: {min: 0, max: 4, sweetMin: 0.5, sweetMax: 2.5}
+    damage: {min: 4, max: 8, type: energy}
+    cost: 4
+
+  - id: bot-lunge
+    name: "Clamp lunge"
+    type: grapple
+    tell: "The bot scuttles at you on four legs, clamps open, the way a crab goes for a fingertip."
+    vagueTell: "It scuttles, clamps opening."
+    windupMs: 3250
+    counters: [shock]
+    range: {min: 0, max: 4, sweetMin: 0.5, sweetMax: 2.5}
+    damage: {min: 3, max: 6, type: crush}
+    cost: 3
+
+  - id: shove
+    name: "Shove"
+    type: ram
+    tell: "A wide, artless shove."
+    vagueTell: "An arm draws back."
+    windupMs: 5000
+    counters: [brace, duck]
+    # No `range` of its own, on purpose: a bare-handed shove is exactly the
+    # melee default every unarmed move falls back to.
+    damage: {min: 2, max: 5, type: impact}
+    cost: 3
+
+
+# A profile is temperament. `patterns` are the whole reason an enemy is worth
+# authoring, and these machines have habits like everything else: a player who
+# notices wins. Note `tellClarity`: a drone's tells are crisp (it is a machine,
+# it telegraphs by design), a raider's are not (she is trying to kill you).
+combatProfiles:
+
+  # What a person who has never fought anybody knows how to do.
+  - id: scuffler
+    name: "Scuffler"
+    moves: [duck, brace, shock, shove]
+    aggression: 0.5
+    feintChance: 0.0
+    tellClarity: 1.0
+    fleeThreshold: 0.25
+    patterns:
+      - {sequence: [shove, shove], weight: 100}
+
+  # The player archetype: knows every answer, and brings its attack from
+  # whatever it is holding.
+  - id: spacer
+    name: "Spacer"
+    moves: [duck, brace, deflect, jam, shock, fire]
+    aggression: 0.6
+    tellClarity: 1.0
+
+  - id: security-drone-profile
+    name: "Security drone"
+    moves: [drone-strafe, drone-lock, drone-ram, drone-sweep, manipulator-grab, deflect, shock]
+    aggression: 0.7
+    feintChance: 0.10
+    tellClarity: 0.95
+    fleeThreshold: 0.0
+    windedText: "The drone drifts, its thrusters sputtering as the cell runs down."
+    tiredText: "Its servos are whining. The power cell is flagging."
+    # Strafe, strafe, lock: the first two are a rhythm and the third is the
+    # killing shot. A player who ducks twice and then jams has solved it.
+    patterns:
+      - {sequence: [drone-strafe, drone-strafe, drone-lock], weight: 45}
+      - {sequence: [drone-sweep, manipulator-grab, drone-ram], weight: 30}
+      - {sequence: [drone-ram, drone-strafe], weight: 25}
+
+  - id: boarding-raider-profile
+    name: "Boarding raider"
+    moves: [raider-burst, raider-flash, raider-rush, raider-feint, duck, deflect, shock]
+    aggression: 0.7
+    feintChance: 0.20
+    tellClarity: 0.7
+    fleeThreshold: 0.30
+    patterns:
+      - {sequence: [raider-burst, raider-burst, raider-flash], weight: 40}
+      - {sequence: [raider-feint, raider-rush], weight: 35}
+      - {sequence: [raider-flash, raider-burst], weight: 25}
+
+  - id: feral-bot-profile
+    name: "Feral maintenance bot"
+    moves: [bot-swing, bot-arc, bot-lunge, duck, shock]
+    aggression: 0.85
+    feintChance: 0.0
+    tellClarity: 0.6
+    fleeThreshold: 0.0
+    windedText: "The bot stalls, one limb twitching, while its cell tops itself up."
+    tiredText: "Its movements are getting jerky."
+    patterns:
+      - {sequence: [bot-lunge, bot-swing], weight: 50}
+      - {sequence: [bot-arc, bot-arc], weight: 30}
+      # Dark makes it worse: it works best by feel.
+      - {sequence: [bot-lunge, bot-lunge, bot-arc], weight: 40, when: [{weatherTag: [dark]}]}

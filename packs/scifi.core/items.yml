@@ -1,0 +1,126 @@
+# `baseValue` is the price anchor, in credits. Pools are `integrity` (what
+# damage takes) and `reserve` (what moving and fighting spend), which a game
+# names in `rules.vitalPool` and `rules.effortPool`.
+entities:
+
+  - id: credits
+    kind: item
+    name: "Credits"
+    description: "A chit with a number on it. Everyone agrees on the number, which is the whole trick."
+    tags: [currency]
+    item: {weight: 0, stackable: true, baseValue: 1}
+
+  - id: ration-bar
+    kind: item
+    name: "Ration Bar"
+    description: "Brown, dense, and nutritionally complete. Tastes like the idea of oats."
+    tags: [food]
+    item:
+      weight: 1
+      stackable: true
+      baseValue: 3
+      use:
+        consumed: true
+        effects:
+          - {adjustStat: {actor: player, stat: reserve, delta: 8, reason: "ration bar"}}
+
+  - id: medkit
+    kind: item
+    name: "Medkit"
+    description: "A sealed case: sealant, a dermal stapler, and a stim that is mostly caffeine."
+    tags: [medical]
+    item:
+      weight: 1
+      baseValue: 30
+      use:
+        consumed: true
+        effects:
+          - {adjustStat: {actor: player, stat: integrity, delta: 20, reason: "medkit"}}
+
+  - id: oxygen-canister
+    kind: item
+    name: "Oxygen Canister"
+    description: "A palm-sized cylinder with a mouthpiece. Ten minutes of the good stuff."
+    tags: [trade, life-support, tool]
+    item:
+      weight: 1
+      stackable: true
+      baseValue: 14
+      use:
+        consumed: true
+        effects:
+          - {adjustStat: {actor: player, stat: reserve, delta: 12, reason: "oxygen"}}
+
+  - id: power-cell
+    kind: item
+    name: "Power Cell"
+    description: "Heavy for its size, warm to the touch, and humming faintly at a pitch you feel in your fillings."
+    tags: [trade, power]
+    item: {weight: 2, stackable: true, baseValue: 22}
+
+  - id: scrap-metal
+    kind: item
+    name: "Scrap Plate"
+    description: "A bundle of salvaged hull plate, edges still bright where the cutter went through."
+    tags: [trade, metal]
+    item: {weight: 6, stackable: true, baseValue: 5}
+
+  - id: repair-kit
+    kind: item
+    name: "Repair Kit"
+    description: "Solder, patches, and a multi-tool with a missing piece."
+    tags: [tool]
+    item: {weight: 2, stackable: true, baseValue: 15}
+
+  - id: stun-baton
+    kind: item
+    name: "Stun Baton"
+    description: "A black shaft with a capacitor in the handle. It clicks when it is charged."
+    tags: [weapon]
+    item:
+      weight: 2
+      equipSlot: mainHand
+      baseValue: 25
+      damage: {min: 3, max: 7, type: shock}
+      range: {min: 0, max: 4, sweetMin: 1, sweetMax: 3}
+      # A weapon is how a fighter gets an answer to hold. Carrying a baton is
+      # what makes `shock` one of your options.
+      moves: [shock]
+
+  - id: plasma-cutter
+    kind: item
+    name: "Plasma Cutter"
+    description: "Meant for hull plate. Hull plate has never complained about it."
+    tags: [weapon, tool]
+    item:
+      weight: 3
+      equipSlot: mainHand
+      baseValue: 40
+      damage: {min: 5, max: 10, type: thermal}
+      # A short, vicious reach. Fine up close, useless the moment a drone
+      # keeps its distance.
+      range: {min: 0, max: 3, sweetMin: 0.5, sweetMax: 2}
+      moves: [shock]
+
+  - id: pulse-sidearm
+    kind: item
+    name: "Pulse Sidearm"
+    description: "Standard issue and standard grey. The cell indicator says four shots, and the cell indicator is an optimist."
+    tags: [weapon, ranged]
+    item:
+      weight: 1
+      equipSlot: mainHand
+      baseValue: 45
+      # Ammunition is the point of a sidearm: after these are spent, `fire`
+      # drops back to bare hands, and a player must have a baton to fall back on.
+      ammo: 4
+      damage: {min: 4, max: 9, type: energy}
+      range: {min: 2, max: 9, sweetMin: 3, sweetMax: 7}
+      moves: [fire]
+
+  - id: salvaged-keycard
+    kind: item
+    name: "Salvaged Keycard"
+    description: "Cracked across one corner, but the stripe is intact."
+    tags: [quest, key]
+    item: {weight: 0, stackable: false, baseValue: 0}

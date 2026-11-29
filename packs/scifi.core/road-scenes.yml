@@ -1,0 +1,72 @@
+# The scenes the quiet tables play. Deliberately small: an encounter that is
+# only a sentence is still an encounter, and it is what stops the drone
+# feeling like a slot machine payout.
+#
+# Remember the shape of the variants: a scene's `say` lines are a *sequence*,
+# so alternatives have to be written as conditions that exclude each other.
+scenes:
+
+  - id: nothing-stirs
+    visible: false
+    say:
+      - {text: "A long stretch of nothing. Somewhere in the walls, a pump cycles.",
+         when: {not: {weatherTag: [dark]}}}
+      - {text: "Nothing in the dark but you, and the tick of your own boots on the deck plates.",
+         when: {weatherTag: [dark]}}
+
+  - id: the-deck-groans
+    visible: false
+    say:
+      - {text: "Every light on the deck dips at once, and the walls make a noise like something large turning over in its sleep.",
+         when: {weatherTag: [dark]}}
+      - {text: "The air handlers cough, and for a moment you can taste the filters.",
+         when: {weatherTag: [stale, thin-air]}}
+      - {text: "A bulkhead pings as it cools, and somewhere an alarm decides against it.",
+         when: {not: {weatherTag: [dark, stale, thin-air]}}}
+
+  - id: someone-in-the-corridor
+    visible: false
+    say:
+      - {text: "A crew member comes the other way with a cart of filters, nods, and says nothing worth repeating.",
+         when: {not: {weatherTag: [dark]}}}
+      - {text: "A shape in the half-light passes you, too fast, with its head down. Neither of you says anything.",
+         when: {weatherTag: [dark]}}
+
+  - id: a-skiff-at-the-dock
+    visible: false
+    say:
+      - "A patched skiff is nosed into an empty slip, hatch open, and somebody inside is already arranging crates."
+    effects:
+      - {spawnEntity: scrap-runner}
+
+  - id: something-in-the-vent
+    visible: false
+    say:
+      - "A ration bar in its wrapper, wedged behind a vent grille. Somebody's emergency stash, abandoned."
+    effects:
+      - {giveItem: {actor: player, item: ration-bar, qty: 1}}
+
+  - id: nothing-on-the-hull
+    visible: false
+    say:
+      - "Stars, the curve of the station falling away on one side, and your own breath loud in the helmet."
+
+  - id: the-hull-ticks
+    visible: false
+    say:
+      - {text: "Something ticks off your shoulder plate. You do not see what.",
+         when: {weatherTag: [debris]}}
+      - {text: "The tether sings faintly as the station turns. You do not look down.",
+         when: {not: {weatherTag: [debris]}}}
+
+  - id: a-glint-on-the-plating
+    visible: false
+    say:
+      - "Something catches the light on the plating ahead. A rivet, a washer, a dead man's wedding ring. You leave it where it is."
+
+  - id: something-adrift
+    visible: false
+    say:
+      - "A bundle of cut plate has been snagged on a strut, lashed with cable and forgotten. You take what you can carry."
+    effects:
+      - {giveItem: {actor: player, item: scrap-metal, qty: 1}}
