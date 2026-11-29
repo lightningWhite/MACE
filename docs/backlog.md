@@ -88,7 +88,7 @@ GitHub panel cosmetics:
       map editor (model + schema + docs + map editor). Roadmap Phase 6.
 - [ ] Playtest a beat: start a playtest at a story beat, with the beats before
       it already done. Roadmap Phase 6½.
-- [ ] `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, PR template. Roadmap Phase 7.
+- [x] `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, PR template. Roadmap Phase 7.
 - [ ] `packs/scifi.core`, the genre-neutrality proof. Roadmap Phase 7.
 - [ ] Phase 8, shared worlds. Far off. The direction is settled in
       open question 10.

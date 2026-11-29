@@ -361,7 +361,7 @@ runs in the tab as well as the terminal
 **True at the end:** a repo full of worlds anyone can play, that accepts
 contributions safely.
 
-- [ ] `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, PR template
+- [x] `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, PR template
 - [x] CI: schema validation, reference integrity, reachability
       (`.github/workflows/checks.yml` runs `mace validate`, pytest, lint and
       the web checks on every pull request and push to `main`)
