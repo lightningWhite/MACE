@@ -18,6 +18,8 @@ import type {
   AuthorableLibraries,
   Built,
   Exported,
+  Handed,
+  Clash,
   Frame,
   Graph,
   NothingOpen,
@@ -336,9 +338,49 @@ export function playtest(setup: Setup): Promise<{ session: string }> {
   return ask<{ session: string }>("/playtest", sending(setup));
 }
 
-/** Write the pack out as one file somebody else can open. */
-export function exportPack(into?: string | null): Promise<Exported> {
-  return ask<Exported>("/export", sending({ into: into ?? null }));
+/**
+ * Write the pack out as one file somebody else can open.
+ *
+ * `inline` hands the zip back in the reply, for a client with no disk to
+ * point at: the tab always, and the service when the browser is to download it.
+ */
+export function exportPack(
+  into?: string | null,
+  inline = false,
+): Promise<Exported> {
+  return ask<Exported>("/export", sending({ into: into ?? null, inline }));
+}
+
+/**
+ * The whole project as one zip, `.mace/` included, for its author to keep.
+ * Never blocked by problems in the pack. Always inline: it is for download.
+ */
+export function backupProject(): Promise<Exported> {
+  return ask<Exported>("/backup", sending({ inline: true }));
+}
+
+function handing(path: string, data: string, clash?: Clash): Promise<Handed> {
+  return ask<Handed>(
+    path,
+    sending({
+      data,
+      replace: clash === "replace",
+      keepBoth: clash === "keepBoth",
+    }),
+  );
+}
+
+/**
+ * Take somebody's shared pack in. The reply says `done: false` when its id is
+ * already here, and writes nothing; ask again with `clash` to settle it.
+ */
+export function importShared(data: string, clash?: Clash): Promise<Handed> {
+  return handing("/import", data, clash);
+}
+
+/** Bring a project backup back, `.mace/` and all. Settled like `importShared`. */
+export function restoreProject(data: string, clash?: Clash): Promise<Handed> {
+  return handing("/restore", data, clash);
 }
 
 /** Turn a cascade's answers into an authored condition or effect. */

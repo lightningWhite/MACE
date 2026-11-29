@@ -747,7 +747,7 @@ describe("handing the pack on", () => {
     stub(fakeStudio());
     await opened();
 
-    await user.click(screen.getByRole("button", { name: "Export" }));
+    await user.click(screen.getByRole("button", { name: "Share" }));
     expect(await screen.findByText(/peasants-quest-0.4.0.zip/)).toBeTruthy();
   });
 
@@ -761,7 +761,42 @@ describe("handing the pack on", () => {
     expect(screen.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(
       false,
     );
-    const exporting = screen.getByRole("button", { name: "Export" });
+    const exporting = screen.getByRole("button", { name: "Share" });
     expect(exporting.getAttribute("title")).toContain("somebody else can open");
+  });
+});
+
+describe("backing the project up", () => {
+  it("downloads the whole project, whatever is wrong with it", async () => {
+    const user = userEvent.setup();
+    const base = fakeStudio();
+    const asked: unknown[] = [];
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith("/backup")) {
+        asked.push(JSON.parse(String(init?.body)));
+        return new Response(
+          JSON.stringify({ name: "peasants-quest-backup.zip", bytes: 4, data: "UEsDBA==" }),
+        );
+      }
+      return base.fetcher(input, init);
+    });
+    const saved: string[] = [];
+    vi.stubGlobal("URL", {
+      ...URL,
+      createObjectURL: () => "blob:x",
+      revokeObjectURL: () => undefined,
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      saved.push(this.download);
+    });
+    await opened();
+
+    await user.click(screen.getByRole("button", { name: "Back up" }));
+
+    expect(await screen.findByText(/Downloaded peasants-quest-backup.zip/)).toBeTruthy();
+    expect(saved).toEqual(["peasants-quest-backup.zip"]);
+    expect(asked).toEqual([{ inline: true }]);
   });
 });

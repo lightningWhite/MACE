@@ -18,7 +18,11 @@ cannot satisfy (ADR-0005), so nothing here may import fastapi or starlette.
 
 from __future__ import annotations
 
+import base64
+import binascii
 import re
+import shutil
+import tempfile
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
@@ -31,12 +35,19 @@ from mace.session import Session
 from mace.session import frame as frame_of
 from mace.wizard.notes import PlaytestSetup
 from mace.wizard.playtest import start_from
-from mace.wizard.share import export_pack
+from mace.wizard.share import (
+    backup_project,
+    export_pack,
+    import_pack,
+    read_manifest,
+    restore_project,
+)
 from mace.wizard.studio import Desk, Studio, Unknown, frame
 
 __all__ = [
     "Answer",
     "Built",
+    "Handover",
     "Made",
     "NewGame",
     "OpenGame",
@@ -217,6 +228,24 @@ class OpenGame(Request):
 
     pack: str
     discard: bool = False
+
+
+class Handover(Request):
+    """A zip somebody is handing the wizard: a shared pack or a backup.
+
+    Attributes
+    ----------
+    data : str
+        The zip's bytes, base64. A tab has no path to give.
+    replace : bool
+        Replace a project of the same id that is already here.
+    keep_both : bool
+        Unpack beside it under a free id instead. Wins over `replace`.
+    """
+
+    data: str
+    replace: bool = False
+    keep_both: bool = False
 
 
 class Built(Request):
@@ -827,7 +856,7 @@ def playtest(desk: Desk, body: Trial, register: Register | None) -> dict[str, An
     return frame_of(register(session), session)
 
 
-def export(desk: Desk, into: str | None = None) -> dict[str, Any]:
+def export(desk: Desk, into: str | None = None, inline: bool = False) -> dict[str, Any]:
     """Write the pack out as one file somebody else can open.
 
     Refused while the pack has errors. Saving is never blocked, but handing
@@ -839,24 +868,233 @@ def export(desk: Desk, into: str | None = None) -> dict[str, Any]:
         The desk.
     into : str or None
         Where to write it. None writes beside the pack.
+    inline : bool
+        Hand the zip back in the reply (`name`, `data` as base64) instead of
+        leaving it on disk: what a tab needs, since it has no disk to point
+        at. Nothing is written beside the pack then.
 
     Returns
     -------
     dict
-        The path written, and how big it is.
+        The path written and how big it is; with `inline`, the file's `name`
+        and `data` instead of a path.
 
     Raises
     ------
     RouteError
         400 with the errors, when there are any.
     """
+    project = current(desk).project
     try:
-        written = export_pack(
-            current(desk).project, None if into is None else Path(into)
-        )
+        if inline:
+            return _carried(lambda where: export_pack(project, where))
+        written = export_pack(project, None if into is None else Path(into))
     except ContentError as error:
         raise RouteError(400, str(error)) from error
     return {"path": str(written), "bytes": written.stat().st_size}
+
+
+def backup(desk: Desk, into: str | None = None, inline: bool = False) -> dict[str, Any]:
+    """Write the whole project out, `.mace/` included, for its author to keep.
+
+    Never blocked by errors: a project that does not load yet is the one most
+    in need of a copy.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+    into : str or None
+        Where to write it. None writes beside the project.
+    inline : bool
+        As for `export`.
+
+    Returns
+    -------
+    dict
+        As for `export`.
+
+    Raises
+    ------
+    RouteError
+        400 if the project could not be saved or written first.
+    """
+    project = current(desk).project
+    try:
+        if inline:
+            return _carried(lambda where: backup_project(project, where))
+        written = backup_project(project, None if into is None else Path(into))
+    except (ContentError, OSError) as error:
+        raise RouteError(400, str(error)) from error
+    return {"path": str(written), "bytes": written.stat().st_size}
+
+
+def import_shared(desk: Desk, body: Handover) -> dict[str, Any]:
+    """Take somebody's shared pack into the projects directory.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+    body : Handover
+        The zip, and what to do if one of that id is already here.
+
+    Returns
+    -------
+    dict
+        `{"done": true, "id": ...}` once it is in, or `{"done": false,
+        "conflict": id, "name": ...}` when it is not, because the id is taken
+        and neither `replace` nor `keepBoth` said what to do. Nothing is
+        written then.
+
+    Raises
+    ------
+    RouteError
+        400 if it is not a pack, is not a game, or tries to write outside the
+        projects directory.
+    """
+    return _taken(desk, body, shared=True)
+
+
+def restore(desk: Desk, body: Handover) -> dict[str, Any]:
+    """Bring a project backup back, `.mace/` and all.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+    body : Handover
+        The zip, and what to do if the project is already here.
+
+    Returns
+    -------
+    dict
+        As for `import_shared`.
+
+    Raises
+    ------
+    RouteError
+        400 if it is not a project backup, is too large, or tries to write
+        outside the projects directory.
+    """
+    return _taken(desk, body, shared=False)
+
+
+def _carried(write: Callable[[Path], Path]) -> dict[str, Any]:
+    """Run a zip-writing call into a scratch directory and return its bytes.
+
+    Parameters
+    ----------
+    write : callable
+        Takes a directory, writes the archive there, returns its path.
+
+    Returns
+    -------
+    dict
+        `name`, `bytes` and `data` (base64).
+    """
+    with tempfile.TemporaryDirectory() as scratch:
+        written = write(Path(scratch))
+        raw = written.read_bytes()
+        return {
+            "name": written.name,
+            "bytes": len(raw),
+            "data": base64.b64encode(raw).decode("ascii"),
+        }
+
+
+def _taken(desk: Desk, body: Handover, *, shared: bool) -> dict[str, Any]:
+    """Unpack an uploaded zip into the desk's games directory.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+    body : Handover
+        The upload and the conflict rule.
+    shared : bool
+        True for a shared pack (`.mace/` is never kept from it), False for a
+        project backup.
+
+    Returns
+    -------
+    dict
+        See `import_shared`.
+
+    Raises
+    ------
+    RouteError
+        See `restore`.
+    """
+    if desk.root is None:
+        raise RouteError(404, "no games directory is configured")
+    try:
+        raw = base64.b64decode(body.data, validate=True)
+    except (binascii.Error, ValueError) as error:
+        raise RouteError(422, f"`data` is not base64: {error}") from error
+
+    with tempfile.TemporaryDirectory() as scratch:
+        archive = Path(scratch) / "upload.zip"
+        archive.write_bytes(raw)
+        try:
+            manifest = read_manifest(archive)
+            if manifest.kind != "game":
+                raise ContentError(
+                    f"`{manifest.id}` is a library, not a game: only games "
+                    "can be opened here"
+                )
+            taken = (desk.root / manifest.id).exists()
+            if taken and not (body.replace or body.keep_both):
+                return {"done": False, "conflict": manifest.id, "name": manifest.name}
+            if shared:
+                landed = _import_shared(desk.root, archive, body)
+            else:
+                landed = restore_project(
+                    archive,
+                    desk.root,
+                    overwrite=body.replace,
+                    keep_both=body.keep_both,
+                )
+        except (ContentError, OSError) as error:
+            raise RouteError(400, str(error)) from error
+
+    if (
+        desk.studio is not None
+        and desk.studio.project.root.resolve() == landed.resolve()
+    ):
+        # The open pack was just replaced under the studio: show what is on
+        # disk now rather than leave a stale copy to be saved back over it.
+        desk.open(landed.name, discard=True)
+    return {"done": True, "id": landed.name}
+
+
+def _import_shared(root: Path, archive: Path, body: Handover) -> Path:
+    """Import a shared pack, with keep-both meaning a free id.
+
+    Parameters
+    ----------
+    root : Path
+        The games directory.
+    archive : Path
+        The zip.
+    body : Handover
+        The conflict rule.
+
+    Returns
+    -------
+    Path
+        The pack directory, with no `.mace/` in it.
+    """
+    if body.keep_both:
+        # A shared pack and a backup have the same layout, so one unpacker
+        # does both; `.mace/` is dropped below either way.
+        landed = restore_project(archive, root, keep_both=True)
+    else:
+        landed = import_pack(archive, root, overwrite=body.replace)
+    private = landed / ".mace"
+    if private.exists():
+        shutil.rmtree(private)
+    return landed
 
 
 def save(desk: Desk) -> dict[str, Any]:
@@ -913,6 +1151,30 @@ def _parsed(model: type[Request], body: Mapping[str, Any]) -> Any:
         return model.model_validate(body)
     except ValidationError as error:
         raise RouteError(422, str(error)) from error
+
+
+def _inline(body: Mapping[str, Any]) -> bool:
+    """Read the export body's `inline` flag.
+
+    Parameters
+    ----------
+    body : mapping
+        The decoded JSON body.
+
+    Returns
+    -------
+    bool
+        Whether to hand the zip back in the reply.
+
+    Raises
+    ------
+    RouteError
+        422, if it is not a boolean.
+    """
+    inline = body.get("inline", False)
+    if not isinstance(inline, bool):
+        raise RouteError(422, "`inline` must be true or false")
+    return inline
 
 
 def _into(body: Mapping[str, Any]) -> str | None:
@@ -991,7 +1253,10 @@ _TABLE: list[tuple[str, str, _Handler]] = [
     ("POST", "/build", lambda d, a, b, r: build(d, _parsed(Built, b))),
     ("GET", "/playtest", lambda d, a, b, r: rehearsal(d)),
     ("POST", "/playtest", lambda d, a, b, r: playtest(d, _parsed(Trial, b), r)),
-    ("POST", "/export", lambda d, a, b, r: export(d, _into(b))),
+    ("POST", "/export", lambda d, a, b, r: export(d, _into(b), _inline(b))),
+    ("POST", "/backup", lambda d, a, b, r: backup(d, _into(b), _inline(b))),
+    ("POST", "/import", lambda d, a, b, r: import_shared(d, _parsed(Handover, b))),
+    ("POST", "/restore", lambda d, a, b, r: restore(d, _parsed(Handover, b))),
     ("POST", "/save", lambda d, a, b, r: save(d)),
 ]
 

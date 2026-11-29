@@ -35,6 +35,7 @@ from mace.wizard import routes as desk_routes
 from mace.wizard.routes import (
     Answer,
     Built,
+    Handover,
     Made,
     NewGame,
     OpenGame,
@@ -214,9 +215,28 @@ def author_routes(studio: Studio | Desk, registry: Registry | None = None) -> AP
     @router.post("/export")
     def export(
         into: Annotated[str | None, Body(embed=True)] = None,
+        inline: Annotated[bool, Body(embed=True)] = False,
     ) -> dict[str, Any]:
         """Write the pack out as one file somebody else can open."""
-        return _answered(lambda: desk_routes.export(held, into))
+        return _answered(lambda: desk_routes.export(held, into, inline))
+
+    @router.post("/backup")
+    def backup(
+        into: Annotated[str | None, Body(embed=True)] = None,
+        inline: Annotated[bool, Body(embed=True)] = False,
+    ) -> dict[str, Any]:
+        """Write the whole project out, `.mace/` included."""
+        return _answered(lambda: desk_routes.backup(held, into, inline))
+
+    @router.post("/import")
+    def import_shared(body: Annotated[Handover, Body()]) -> dict[str, Any]:
+        """Take somebody's shared pack in."""
+        return _answered(lambda: desk_routes.import_shared(held, body))
+
+    @router.post("/restore")
+    def restore(body: Annotated[Handover, Body()]) -> dict[str, Any]:
+        """Bring a project backup back."""
+        return _answered(lambda: desk_routes.restore(held, body))
 
     @router.post("/save")
     def save() -> dict[str, Any]:

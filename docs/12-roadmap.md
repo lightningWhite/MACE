@@ -219,14 +219,26 @@ writing YAML.
         `dirty` list is non-empty, for both transports. `check:pyodide` runs
         under Node, which has no IndexedDB, so it covers the wizard against
         in-memory files only; IDBFS itself was checked in headless Chromium
-  - [ ] *Share* (the existing `export_pack` zip) and import in the author
+  - [x] *Share* (the existing `export_pack` zip) and import in the author
         client; *Back up my project* / *Restore*, a whole-project zip with
-        `.mace/` included
+        `.mace/` included. `mace.wizard.share` gains `backup_project` and
+        `restore_project` (stdlib `zipfile`, entries checked for absolute
+        paths and `..`, entry and size caps, unpacked beside the destination
+        and moved into place). `mace.wizard.routes` gains `POST /backup`,
+        `/import` and `/restore`, and `/export` and `/backup` take `inline:
+        true` to answer with the zip as base64 instead of a path on disk (the
+        tab has no disk); the existing HTTP export is unchanged. A taken id
+        answers `done: false` and writes nothing until the client asks again
+        with `replace` or `keepBoth`. The client has *Share* and *Back up* in
+        the header, *Open a shared game* and *Restore a backup* in the
+        picker, and the one-line note about browser storage when it runs in
+        the tab
   - [ ] One `Studio` reload for changes from outside (a restore, a pull),
         shared with ADR-0012's reload-on-change, asking *keep mine / keep
         theirs* when an unsaved edit collides
-- [ ] Export a pack; import someone else's and remix it (the web half is
-      the *Share* step above; the terminal half exists)
+- [x] Export a pack; import someone else's and remix it (the web half is
+      the *Share* step above; the terminal half exists). "Remix" is still
+      only `requires`: an imported game sits beside yours and nothing merges
 - [ ] One-click playtest from any point in the editor, in the worker when
       the wizard runs in the tab
 - [x] Playability pass on the web client, phone and desktop alike

@@ -11,6 +11,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import * as tab from "../local/engine";
+import * as api from "./api";
 import { GamePicker } from "./GamePicker";
 
 const OPENED_FRAME = {
@@ -171,5 +173,127 @@ describe("the game picker", () => {
     cleanup();
     render(<GamePicker onOpened={vi.fn()} onCancel={vi.fn()} />);
     expect(await screen.findByRole("button", { name: "Never mind" })).toBeTruthy();
+  });
+});
+
+describe("bringing a game in from outside", () => {
+  const zip = () => new File([new Uint8Array([80, 75, 3, 4])], "castle.zip");
+  const bytes = "UEsDBA=="; // those four bytes, base64
+  const games = {
+    "GET /api/author/games": () => ({ games: [], open: null }),
+    "GET /api/author/libraries": () => ({ libraries: [] }),
+  };
+
+  async function choose(user: ReturnType<typeof userEvent.setup>, label: string) {
+    await user.upload(await screen.findByLabelText(label), zip());
+  }
+
+  it("opens a shared game once it is in", async () => {
+    const user = userEvent.setup();
+    const onOpened = vi.fn();
+    let sent: unknown;
+    stub({
+      ...games,
+      "POST /api/author/import": (body) => {
+        sent = body;
+        return { done: true, id: "castle-quest" };
+      },
+      "POST /api/author/open": () => OPENED_FRAME,
+    });
+
+    render(<GamePicker onOpened={onOpened} />);
+    await choose(user, "A shared game, as a zip");
+
+    expect(sent).toEqual({ data: bytes, replace: false, keepBoth: false });
+    await vi.waitFor(() => expect(onOpened).toHaveBeenCalledWith(OPENED_FRAME));
+  });
+
+  it("asks before replacing a project, and keeps both on request", async () => {
+    const user = userEvent.setup();
+    const onOpened = vi.fn();
+    const sent: unknown[] = [];
+    stub({
+      ...games,
+      "POST /api/author/restore": (body) => {
+        sent.push(body);
+        const asked = body as { keepBoth: boolean };
+        return asked.keepBoth
+          ? { done: true, id: "castle-quest-2" }
+          : { done: false, conflict: "castle-quest", name: "Castle Quest" };
+      },
+      "POST /api/author/open": () => OPENED_FRAME,
+    });
+
+    render(<GamePicker onOpened={onOpened} />);
+    await choose(user, "A backup, as a zip");
+    expect(await screen.findByText(/is already here/)).toBeTruthy();
+    expect(onOpened).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Keep both" }));
+    await vi.waitFor(() => expect(onOpened).toHaveBeenCalled());
+    expect(sent).toEqual([
+      { data: bytes, replace: false, keepBoth: false },
+      { data: bytes, replace: false, keepBoth: true },
+    ]);
+  });
+
+  it("changes nothing when the author says never mind", async () => {
+    const user = userEvent.setup();
+    const sent: unknown[] = [];
+    stub({
+      ...games,
+      "POST /api/author/restore": (body) => {
+        sent.push(body);
+        return { done: false, conflict: "castle-quest", name: "Castle Quest" };
+      },
+    });
+
+    render(<GamePicker onOpened={vi.fn()} />);
+    await choose(user, "A backup, as a zip");
+    await user.click(await screen.findByRole("button", { name: "Never mind" }));
+
+    expect(screen.queryByText(/is already here/)).toBeNull();
+    expect(sent).toHaveLength(1);
+  });
+
+  it("says what went wrong with a zip that is not a project", async () => {
+    const user = userEvent.setup();
+    stub({
+      ...games,
+      "POST /api/author/restore": () => {
+        throw new Refused(400, "not a MACE pack");
+      },
+    });
+
+    render(<GamePicker onOpened={vi.fn()} />);
+    await choose(user, "A backup, as a zip");
+    expect(await screen.findByText("not a MACE pack")).toBeTruthy();
+  });
+});
+
+describe("saying where the work is", () => {
+  it("tells a tab author their work lives in this browser, and nobody else", async () => {
+    stub({
+      "GET /api/author/games": () => ({ games: [], open: null }),
+      "GET /api/author/libraries": () => ({ libraries: [] }),
+    });
+    render(<GamePicker onOpened={vi.fn()} />);
+    await screen.findByText(/Nothing here yet/);
+    expect(screen.queryByText(/kept in this browser/)).toBeNull();
+
+    cleanup();
+    api.resetTransport();
+    vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
+    vi.spyOn(tab, "localAuthoring").mockImplementation(() => ({
+      request: async (_method, path) => ({
+        status: 200,
+        body: path === "/games" ? { games: [], open: null } : { libraries: [] },
+      }),
+    }));
+    render(<GamePicker onOpened={vi.fn()} />);
+    expect(
+      await screen.findByText("Your work is kept in this browser. Back it up to keep it safe."),
+    ).toBeTruthy();
+    api.resetTransport();
   });
 });

@@ -647,17 +647,18 @@ process, the way the terminal is one pack per window — a project holds unsaved
 edits in memory, and two behind one process would be two authors overwriting
 each other.
 
-**The same studio runs in the tab** *(built except persistence and
-playtest —
+**The same studio runs in the tab** *(built except playtest —
 [ADR-0013](decisions/0013-the-wizard-runs-in-the-tab.md))*. The route bodies
 are one plain dispatcher over a `Desk` — `mace.wizard.routes`, with
 `RouteError` carrying the status each refusal has always had and no import a
 browser cannot satisfy. `mace.api.author` serves it over HTTP,
 and `mace.browser.Authoring` serves it to the author client from the same
 Pyodide worker that runs the game, JSON text in and out. Projects live in the
-tab's filesystem (`/projects/`, seeded with a bundled game) — today only in
-memory, so a reload loses them; IndexedDB persistence is next — with libraries
-read-only from the bundle. Playtest is off in the tab for now (409). The author client
+tab's filesystem (`/projects/`, seeded with a bundled game), mounted on
+IndexedDB and synced after every authoring request that wrote, so a reload
+finds them; libraries come read-only from the bundle. The client asks the
+browser for persistent storage once, and closing the tab with unsaved edits
+asks first, over either transport. Playtest is off in the tab for now (409). The author client
 picks a transport the way the game client does, and can't tell which one it
 has. So the Pages site authors as well as plays, offline once cached, with
 no server anywhere.
@@ -701,7 +702,9 @@ that out at `mace play` time would be finding out too late.
 
 ### Keeping, publishing and submitting a game
 
-*(designed, not yet built — [ADR-0013](decisions/0013-the-wizard-runs-in-the-tab.md),
+*(**Share**, **Back up my project** and **Restore** are built; saving to
+GitHub and publishing are designed, not yet —
+[ADR-0013](decisions/0013-the-wizard-runs-in-the-tab.md),
 [ADR-0014](decisions/0014-games-live-in-their-authors-repos.md))*
 
 Sharing is one of four ways a game leaves the wizard, and the line between
@@ -714,6 +717,21 @@ go, and never anywhere else.
 | **Back up my project** (zip) | yes | no | your downloads, and *Restore* brings it back |
 | **Save to GitHub** | yes | no | `<you>/mace-projects`, private |
 | **Publish** | no | yes | `<you>/mace-games`, public, playable by link |
+
+In the tab, a zip has no path to be written to, so the same routes take
+`inline: true` and answer with the file's name and bytes (base64), and the
+client hands them to the browser as a download. Going the other way,
+**Open a shared game** and **Restore a backup** in the game picker upload a zip
+(`POST /import`, `POST /restore`). If a project of that id is already there
+nothing is written: the client is told, and asks *replace it* or *keep both*.
+Keep both unpacks beside it as `<id>-2` and rewrites the manifest's `id` (not
+`<id>:thing` references inside the content, so a kept copy of a game that names
+itself that way needs a look). Restore reads the zip defensively: absolute paths
+and `..` entries are refused, the entry count and the unpacked size are capped,
+and it is unpacked beside its destination and moved into place, so a bad
+archive leaves nothing behind. Importing a *shared* pack drops any `.mace/` it
+carries. In the tab the client says one plain line: *Your work is kept in this
+browser. Back it up to keep it safe.*
 
 Saving to GitHub is optional and the wizard works without it. Setup is two
 pre-filled GitHub pages: create the backup, then let MACE use it, through a

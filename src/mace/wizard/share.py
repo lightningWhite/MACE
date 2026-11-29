@@ -29,6 +29,7 @@ left yourself at midnight.
 
 from __future__ import annotations
 
+import re
 import shutil
 import zipfile
 from pathlib import Path
@@ -41,7 +42,25 @@ from mace.content.validation import Severity
 from mace.model import Pack
 from mace.wizard.project import NOTES_PATH, Project
 
-__all__ = ["MANIFEST_NAME", "export_pack", "import_pack", "read_manifest"]
+__all__ = [
+    "MANIFEST_NAME",
+    "MAX_ARCHIVE_BYTES",
+    "MAX_ARCHIVE_ENTRIES",
+    "backup_project",
+    "export_pack",
+    "import_pack",
+    "read_manifest",
+    "restore_project",
+    "unused_id",
+]
+
+#: The most a project zip may unpack to. A game is kilobytes of YAML; this is
+#: generous for one with a lot of prose and tight enough that a zip bomb is
+#: refused rather than filling a tab's storage.
+MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
+
+#: The most entries a project zip may hold, for the same reason.
+MAX_ARCHIVE_ENTRIES = 5000
 
 
 def export_pack(project: Project, into: Path | None = None) -> Path:
@@ -206,3 +225,215 @@ def _inside(root: Path, name: str, archive: Path) -> None:
         "directory. Refusing it.",
         path=archive,
     )
+
+
+def backup_project(project: Project, into: Path | None = None) -> Path:
+    """Write the whole project out as one file, `.mace/` and all.
+
+    Unlike `export_pack` this is the author's own copy, not something handed to
+    anybody: it carries their notes, pitch and review baseline, and nothing
+    blocks it. A project with errors is exactly the one that most wants a
+    backup. Unsaved changes are saved first, for the same reason an export does.
+
+    Parameters
+    ----------
+    project : Project
+        The project to back up.
+    into : Path or None
+        The directory to write into. None writes beside the project.
+
+    Returns
+    -------
+    Path
+        The archive, named `<id>-backup.zip`.
+
+    Raises
+    ------
+    ContentError
+        If the changes could not be saved first.
+    """
+    try:
+        project.save()
+    except OSError as error:
+        raise ContentError(f"could not save before backing up: {error}") from error
+
+    where = (into or project.root.parent).resolve()
+    where.mkdir(parents=True, exist_ok=True)
+    archive = where / f"{project.manifest.id}-backup.zip"
+
+    root = project.root.resolve()
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as writing:
+        for path in sorted(root.rglob("*")):
+            if path.is_file() and "__pycache__" not in path.parts:
+                writing.write(path, path.relative_to(root).as_posix())
+    return archive
+
+
+def unused_id(into: Path, wanted: str) -> str:
+    """A pack id that is not taken in a projects directory.
+
+    Parameters
+    ----------
+    into : Path
+        The directory projects live in.
+    wanted : str
+        The id the pack came with.
+
+    Returns
+    -------
+    str
+        `wanted` if it is free, otherwise `wanted-2`, `wanted-3`, and so on.
+    """
+    if not (into / wanted).exists():
+        return wanted
+    count = 2
+    while (into / f"{wanted}-{count}").exists():
+        count += 1
+    return f"{wanted}-{count}"
+
+
+def restore_project(
+    archive: Path,
+    into: Path,
+    *,
+    overwrite: bool = False,
+    keep_both: bool = False,
+) -> Path:
+    """Unpack a project backup into a projects directory, `.mace/` included.
+
+    The archive is untrusted: every entry is checked before anything is
+    written, absolute paths and `..` are refused, and the total size and entry
+    count are capped. It is unpacked beside its destination and moved into
+    place, so an archive that fails halfway leaves nothing behind.
+
+    Parameters
+    ----------
+    archive : Path
+        The zip.
+    into : Path
+        The directory projects live in.
+    overwrite : bool
+        Replace a project of the same id already there, outright.
+    keep_both : bool
+        Unpack beside it under a free id (`<id>-2`), rewriting the manifest's
+        `id` so the two do not collide. Content that names its own pack by
+        id (`<id>:thing`) is not rewritten. Wins over `overwrite`.
+
+    Returns
+    -------
+    Path
+        The project directory.
+
+    Raises
+    ------
+    ContentError
+        If it is not a pack, if one of that id is already there and neither
+        flag was given, if an entry escapes, or if it is too large.
+    """
+    manifest = read_manifest(archive)
+    into = into.resolve()
+    into.mkdir(parents=True, exist_ok=True)
+
+    target_id = manifest.id
+    if keep_both:
+        target_id = unused_id(into, manifest.id)
+    destination = into / target_id
+    if destination.exists() and not overwrite:
+        raise ContentError(
+            f"`{manifest.id}` is already here — replace it, or keep both",
+            pack=manifest.id,
+            path=destination,
+        )
+
+    staging = into / f".restoring-{target_id}"
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir()
+    try:
+        _extract(archive, staging)
+        if target_id != manifest.id:
+            _rename(staging / MANIFEST_NAME, manifest.id, target_id)
+        if destination.exists():
+            shutil.rmtree(destination)
+        staging.rename(destination)
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging)
+    return destination
+
+
+def _extract(archive: Path, root: Path) -> None:
+    """Unpack an archive into an empty directory, defensively.
+
+    Parameters
+    ----------
+    archive : Path
+        The zip.
+    root : Path
+        Where it goes.
+
+    Raises
+    ------
+    ContentError
+        If an entry escapes `root`, is absolute, or the archive is too big.
+        Sizes are counted as bytes are written, not trusted from the header.
+    """
+    root = root.resolve()
+    written = 0
+    with zipfile.ZipFile(archive) as opened:
+        entries = opened.infolist()
+        if len(entries) > MAX_ARCHIVE_ENTRIES:
+            raise ContentError(f"{archive} holds too many files to be a project")
+        for entry in entries:
+            name = entry.filename
+            if name.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", name):
+                raise ContentError(
+                    f"{archive} holds `{name}`, an absolute path. Refusing it.",
+                    path=archive,
+                )
+            if ".." in name.replace("\\", "/").split("/"):
+                raise ContentError(
+                    f"{archive} holds `{name}`, which would be written outside "
+                    "the project directory. Refusing it.",
+                    path=archive,
+                )
+            _inside(root, name, archive)
+        for entry in entries:
+            landing = root / entry.filename
+            if entry.is_dir():
+                landing.mkdir(parents=True, exist_ok=True)
+                continue
+            landing.parent.mkdir(parents=True, exist_ok=True)
+            with opened.open(entry) as source, landing.open("wb") as sink:
+                while chunk := source.read(64 * 1024):
+                    written += len(chunk)
+                    if written > MAX_ARCHIVE_BYTES:
+                        raise ContentError(
+                            f"{archive} unpacks to too much to be a project"
+                        )
+                    sink.write(chunk)
+
+
+def _rename(manifest: Path, old: str, new: str) -> None:
+    """Change a manifest's `id` line in place, leaving its comments alone.
+
+    Parameters
+    ----------
+    manifest : Path
+        The `pack.yml`.
+    old, new : str
+        The id it has and the id it should have.
+
+    Raises
+    ------
+    ContentError
+        If no top-level `id:` line says `old`.
+    """
+    text = manifest.read_text(encoding="utf-8")
+    pattern = re.compile(
+        r"^id:\s*[\"']?" + re.escape(old) + r"[\"']?\s*$", re.MULTILINE
+    )
+    changed, count = pattern.subn(f"id: {new}", text, count=1)
+    if count == 0:
+        raise ContentError(f"cannot find the `id: {old}` line to rename")
+    manifest.write_text(changed, encoding="utf-8")

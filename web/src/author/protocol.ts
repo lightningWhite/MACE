@@ -385,11 +385,29 @@ export interface Rehearsal {
   items: Option[];
 }
 
-/** What `POST /export` returns: the file, and how big it is. */
+/**
+ * What `POST /export` and `POST /backup` return: the file, and how big it is.
+ * Written to disk it has a `path`; asked `inline` (the tab has no disk) it
+ * carries its `name` and its bytes as base64 `data` instead.
+ */
 export interface Exported {
-  path: string;
+  path?: string;
+  name?: string;
   bytes: number;
+  data?: string;
 }
+
+/**
+ * What `POST /import` and `POST /restore` return: the project is in, or the id
+ * is taken and nothing was written until the author says whether to replace it
+ * or keep both.
+ */
+export type Handed =
+  | { done: true; id: string }
+  | { done: false; conflict: string; name: string };
+
+/** What to do when the id is already taken. */
+export type Clash = "replace" | "keepBoth";
 
 /** What `POST /build` returns: content, and the English of it. */
 export interface Built {

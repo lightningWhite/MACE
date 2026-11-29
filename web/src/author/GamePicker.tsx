@@ -8,11 +8,21 @@
  * it is the same kind of decision for a different purpose.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import * as api from "./api";
 import { StudioError } from "./api";
-import type { AuthorableGame, Frame } from "./protocol";
+import { upload } from "./files";
+import { Kept } from "./Kept";
+import type { AuthorableGame, Clash, Frame } from "./protocol";
+
+/** A zip the author handed over whose id is already taken, waiting on a word. */
+interface Waiting {
+  kind: "import" | "restore";
+  data: string;
+  id: string;
+  name: string;
+}
 
 export function GamePicker({
   onOpened,
@@ -32,6 +42,11 @@ export function GamePicker({
   // unsaved edits — the one refusal a picker can do something about, by
   // retrying the same call with `discard` this time.
   const [discardable, setDiscardable] = useState<(() => void) | null>(null);
+  // A shared pack or a backup whose id is taken: nothing is written until the
+  // author says replace or keep both, so there is always a way out.
+  const [waiting, setWaiting] = useState<Waiting | null>(null);
+  const sharedInput = useRef<HTMLInputElement>(null);
+  const backupInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     void api
@@ -75,9 +90,48 @@ export function GamePicker({
       .finally(() => setBusy(false));
   }
 
+  /**
+   * Hand a zip to the wizard, and open what comes out of it.
+   *
+   * @param kind - a shared pack (`import`) or a project backup (`restore`).
+   * @param data - the zip, base64.
+   * @param clash - what to do if the id is taken; absent asks.
+   */
+  function receive(kind: Waiting["kind"], data: string, clash?: Clash): void {
+    setBusy(true);
+    setFailure(null);
+    setDiscardable(null);
+    setWaiting(null);
+    const send = kind === "import" ? api.importShared : api.restoreProject;
+    send(data, clash)
+      .then((handed) => {
+        if (handed.done) {
+          const id = handed.id;
+          settle(api.openGame(id), () => settle(api.openGame(id, true)));
+          return;
+        }
+        setWaiting({ kind, data, id: handed.conflict, name: handed.name });
+        setBusy(false);
+      })
+      .catch((error: unknown) => {
+        setFailure(
+          error instanceof StudioError ? error.message : "that did not open",
+        );
+        setBusy(false);
+      });
+  }
+
+  function chosen(kind: Waiting["kind"], file: File | undefined): void {
+    if (file === undefined) return;
+    upload(file)
+      .then((data) => receive(kind, data))
+      .catch(() => setFailure("could not read that file"));
+  }
+
   return (
     <main className="studio">
       <h1>Which game?</h1>
+      <Kept />
       {failure === null ? null : (
         <p className="studio-failure" role="alert">
           {failure}
@@ -126,6 +180,74 @@ export function GamePicker({
           + start a new game
         </button>
       )}
+
+      {waiting === null ? null : (
+        <div className="make" role="alert">
+          <p>
+            <strong>{waiting.name}</strong> is already here. Replace it with this
+            one, or keep both?
+          </p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => receive(waiting.kind, waiting.data, "replace")}
+          >
+            Replace it
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => receive(waiting.kind, waiting.data, "keepBoth")}
+          >
+            Keep both
+          </button>
+          <button type="button" disabled={busy} onClick={() => setWaiting(null)}>
+            Never mind
+          </button>
+        </div>
+      )}
+
+      {/* The two ways in from outside: somebody's shared pack, and the author's
+          own backup. Hidden inputs behind ordinary buttons, so the picker
+          looks like the rest of the studio. */}
+      <button
+        type="button"
+        disabled={busy}
+        title="Open a pack somebody sent you"
+        onClick={() => sharedInput.current?.click()}
+      >
+        Open a shared game
+      </button>
+      <button
+        type="button"
+        disabled={busy}
+        title="Bring back a project you backed up, notes and all"
+        onClick={() => backupInput.current?.click()}
+      >
+        Restore a backup
+      </button>
+      <input
+        ref={sharedInput}
+        type="file"
+        accept=".zip,application/zip"
+        hidden
+        aria-label="A shared game, as a zip"
+        onChange={(event) => {
+          chosen("import", event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
+      <input
+        ref={backupInput}
+        type="file"
+        accept=".zip,application/zip"
+        hidden
+        aria-label="A backup, as a zip"
+        onChange={(event) => {
+          chosen("restore", event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
 
       {onCancel === undefined ? null : (
         <button type="button" disabled={busy} onClick={onCancel}>

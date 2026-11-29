@@ -5,8 +5,11 @@ underneath stands alone: the same replies and the same refusals from a plain
 call, which is what lets a Pyodide worker serve them without a server.
 """
 
+import base64
+import io
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -144,3 +147,95 @@ def test_the_dispatcher_does_not_import_a_web_framework() -> None:
         [sys.executable, "-c", code], capture_output=True, text=True, check=False
     )
     assert done.returncode == 0, done.stderr or done.stdout
+
+
+# ── Handing projects over and back ────────────────────────────────────────
+
+
+@pytest.fixture
+def projects(root: Path) -> Desk:
+    """A desk with a games directory, the way a tab has one."""
+    return Desk(Studio.open(root, root.parent), root=root.parent, search=root.parent)
+
+
+def _names(reply: dict[str, Any]) -> list[str]:
+    raw = base64.b64decode(reply["data"])
+    return zipfile.ZipFile(io.BytesIO(raw)).namelist()
+
+
+def test_an_inline_export_hands_back_the_zip_and_writes_nothing(
+    projects: Desk, root: Path
+) -> None:
+    reply = dispatch(projects, "POST", "/export", {"inline": True})
+    assert reply["name"] == "tiny-0.1.0.zip"
+    assert "pack.yml" in _names(reply)
+    assert not list(root.parent.glob("*.zip"))
+
+
+def test_a_plain_export_still_writes_a_file(projects: Desk) -> None:
+    reply = dispatch(projects, "POST", "/export", {})
+    assert Path(reply["path"]).is_file()
+    assert "data" not in reply
+
+
+def test_an_inline_export_is_still_blocked_by_errors(projects: Desk) -> None:
+    dispatch(
+        projects,
+        "POST",
+        "/objects/locations",
+        {"name": "Cellar", "answers": {"location.exits": [{"to": "sea"}]}},
+    )
+    with pytest.raises(RouteError) as refused:
+        dispatch(projects, "POST", "/export", {"inline": True})
+    assert refused.value.status == 400
+    assert dispatch(projects, "POST", "/backup", {"inline": True})["data"]
+
+
+def test_a_backup_comes_back_whole(projects: Desk) -> None:
+    reply = dispatch(projects, "POST", "/backup", {"inline": True})
+    assert reply["name"] == "tiny-backup.zip"
+    assert "pack.yml" in _names(reply)
+
+
+def test_restore_asks_before_replacing_then_replaces(
+    projects: Desk, root: Path
+) -> None:
+    sent = dispatch(projects, "POST", "/backup", {"inline": True})
+    asked = dispatch(projects, "POST", "/restore", {"data": sent["data"]})
+    assert asked == {"done": False, "conflict": "tiny", "name": "tiny"}
+
+    kept = dispatch(
+        projects, "POST", "/restore", {"data": sent["data"], "keepBoth": True}
+    )
+    assert kept == {"done": True, "id": "tiny-2"}
+    assert (root.parent / "tiny-2" / "pack.yml").is_file()
+
+    replaced = dispatch(
+        projects, "POST", "/restore", {"data": sent["data"], "replace": True}
+    )
+    assert replaced == {"done": True, "id": "tiny"}
+
+
+def test_an_import_takes_a_shared_pack_without_any_notes(
+    projects: Desk, root: Path
+) -> None:
+    sent = dispatch(projects, "POST", "/export", {"inline": True})
+    done = dispatch(
+        projects, "POST", "/import", {"data": sent["data"], "keepBoth": True}
+    )
+    assert done == {"done": True, "id": "tiny-2"}
+    assert not (root.parent / "tiny-2" / ".mace").exists()
+
+
+def test_a_bad_upload_is_a_400_or_422(projects: Desk) -> None:
+    with pytest.raises(RouteError) as notzip:
+        dispatch(
+            projects,
+            "POST",
+            "/restore",
+            {"data": base64.b64encode(b"not a zip").decode()},
+        )
+    assert notzip.value.status == 400
+    with pytest.raises(RouteError) as notb64:
+        dispatch(projects, "POST", "/restore", {"data": "***"})
+    assert notb64.value.status == 422

@@ -25,6 +25,8 @@ import { MapEditor } from "./MapEditor";
 import { Playtest } from "./Playtest";
 import { Preview } from "./Preview";
 import { SceneGraph } from "./SceneGraph";
+import { download } from "./files";
+import { Kept } from "./Kept";
 import { useUnsavedWarning } from "./unsaved";
 import {
   isObject,
@@ -174,9 +176,20 @@ export function Studio() {
           setBusy(true);
           setFailure(null);
           setHanded(null);
+          // In the tab there is no disk to name, so the zip comes back in the
+          // reply and the browser saves it; against the service it is written
+          // beside the pack, as it always was.
+          const inline = api.whereAuthoring() === "local";
           api
-            .exportPack()
-            .then((written) => setHanded(written.path))
+            .exportPack(null, inline)
+            .then((written) => {
+              if (written.data !== undefined) {
+                download(written.name ?? "pack.zip", written.data);
+                setHanded(`Downloaded ${written.name ?? "the pack"}.`);
+              } else {
+                setHanded(`Wrote ${written.path ?? "the pack"}.`);
+              }
+            })
             .catch((error: unknown) =>
               setFailure(
                 error instanceof StudioError
@@ -186,7 +199,28 @@ export function Studio() {
             )
             .finally(() => setBusy(false));
         }}
+        onBackup={() => {
+          setBusy(true);
+          setFailure(null);
+          setHanded(null);
+          api
+            .backupProject()
+            .then((written) => {
+              download(written.name ?? "backup.zip", written.data ?? "");
+              setHanded(`Downloaded ${written.name ?? "the backup"}.`);
+            })
+            .catch((error: unknown) =>
+              setFailure(
+                error instanceof StudioError
+                  ? error.message
+                  : "it would not back up",
+              ),
+            )
+            .finally(() => setBusy(false));
+        }}
       />
+
+      <Kept />
 
       {trying ? <Playtest onClose={() => setTrying(false)} /> : null}
 
@@ -204,7 +238,7 @@ export function Studio() {
       )}
       {handed === null ? null : (
         <p className="studio-saved" role="status">
-          Wrote {handed}. <code>mace import</code> is how they open it.
+          {handed}
         </p>
       )}
       {saved === null ? null : (
@@ -308,6 +342,7 @@ function Header({
   onPlaytest,
   onSwitch,
   onExport,
+  onBackup,
 }: {
   frame: Frame;
   busy: boolean;
@@ -315,6 +350,7 @@ function Header({
   onPlaytest: () => void;
   onSwitch: () => void;
   onExport: () => void;
+  onBackup: () => void;
 }) {
   const { desk, dirty } = frame;
   return (
@@ -364,7 +400,18 @@ function Header({
           }
           onClick={onExport}
         >
-          Export
+          Share
+        </button>
+        {/* Nothing blocks this. A project that does not load yet is the one
+            that most wants a copy, and it keeps the author's notes too. */}
+        <button
+          type="button"
+          className="quiet"
+          disabled={busy}
+          title="Download the whole project, notes and all, to restore later"
+          onClick={onBackup}
+        >
+          Back up
         </button>
         <a
           className="quiet"

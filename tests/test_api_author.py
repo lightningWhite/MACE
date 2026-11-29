@@ -616,3 +616,32 @@ def test_a_pack_that_does_not_validate_is_still_listed(root: Path) -> None:
     )
     listed = got(TestClient(alone), "/api/author/games")
     assert listed["games"] == [{"id": "tiny", "name": "tiny", "path": str(root)}]
+
+
+def test_a_backup_comes_back_inline_and_restores(root: Path) -> None:
+    alone = FastAPI()
+    alone.include_router(
+        author_routes(Desk(Studio.open(root, root.parent), root=root.parent))
+    )
+    client = TestClient(alone)
+
+    sent = client.post("/api/author/backup", json={"inline": True})
+    assert sent.status_code == 200, sent.text
+    assert sent.json()["name"].endswith("-backup.zip")
+
+    asked = client.post("/api/author/restore", json={"data": sent.json()["data"]})
+    assert asked.status_code == 200, asked.text
+    assert asked.json()["done"] is False
+
+    kept = client.post(
+        "/api/author/restore", json={"data": sent.json()["data"], "keepBoth": True}
+    )
+    assert kept.json()["done"] is True
+
+    junk = client.post("/api/author/restore", json={"data": "bm90IGEgemlw"})
+    assert junk.status_code == 400
+
+
+def test_restoring_with_no_games_directory_is_a_404(client: TestClient) -> None:
+    refused = client.post("/api/author/restore", json={"data": "AA=="})
+    assert refused.status_code == 404

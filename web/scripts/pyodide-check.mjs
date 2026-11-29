@@ -165,6 +165,24 @@ assert(saved.status === 200, "and saves, through ruamel.yaml, to the in-memory f
 const refused = author("GET", "/no-such-route");
 assert(refused.status === 404 && typeof refused.detail === "string", "a refusal carries its status");
 
+// Keeping and sharing: the zips the tab hands to the browser, and takes back.
+// IndexedDB itself is not here — Node has none, so `/projects` stays in memory
+// under this check and the real mount is exercised in a browser.
+const shared = author("POST", "/export", { inline: true });
+assert(
+  shared.status === 200 && shared.body.name.endsWith(".zip") && shared.body.data.length > 0,
+  "Share hands back a zip instead of a path",
+);
+const backup = author("POST", "/backup", { inline: true });
+assert(
+  backup.status === 200 && backup.body.name === "peasants-quest-backup.zip",
+  "Back up hands back the whole project",
+);
+const clash = author("POST", "/restore", { data: backup.body.data });
+assert(clash.status === 200 && clash.body.done === false, "Restore asks before replacing");
+const kept = author("POST", "/restore", { data: backup.body.data, keepBoth: true });
+assert(kept.status === 200 && kept.body.id === "peasants-quest-2", "Restore can keep both");
+
 console.log(
   `\npyodide booted in ${(booted / 1000).toFixed(1)}s, engine ready in ${(ready / 1000).toFixed(1)}s`,
 );

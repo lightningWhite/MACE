@@ -22,7 +22,13 @@ from mace.content import ContentError, load_library
 from mace.content.validation import Severity
 from mace.wizard.notes import Note
 from mace.wizard.project import NOTES_PATH, Project
-from mace.wizard.share import export_pack, import_pack, read_manifest
+from mace.wizard.share import (
+    backup_project,
+    export_pack,
+    import_pack,
+    read_manifest,
+    restore_project,
+)
 
 PACK: dict[str, Any] = {
     "locations.yml": {
@@ -226,3 +232,126 @@ MANIFEST = {
     "kind": "game",
     "maceVersion": "^0.1",
 }
+
+
+# ── Back up and restore ───────────────────────────────────────────────────
+
+
+def hostile(path: Path, *entries: str) -> Path:
+    """A project zip with a valid manifest and some extra entries.
+
+    Parameters
+    ----------
+    path : Path
+        Where to write it.
+    *entries : str
+        Extra entry names, each holding the word `pwned`.
+
+    Returns
+    -------
+    Path
+        The zip.
+    """
+    with zipfile.ZipFile(path, "w") as writing:
+        writing.writestr("pack.yml", yaml.safe_dump(MANIFEST))
+        for name in entries:
+            writing.writestr(name, "pwned")
+    return path
+
+
+def test_a_backup_is_the_whole_project_notes_included(project: Project) -> None:
+    project.remember(project.notes.model_copy(update={"notes": [Note(text="fix me")]}))
+    written = backup_project(project)
+
+    assert written.name == "tiny-backup.zip"
+    assert str(NOTES_PATH) in names(written)
+    assert {"pack.yml", "locations.yml", "game.yml"} <= names(written)
+
+
+def test_errors_do_not_block_a_backup(project: Project) -> None:
+    project.put(
+        "locations", {"id": "cellar", "name": "Cellar", "exits": [{"to": "sea"}]}
+    )
+    with pytest.raises(ContentError):
+        export_pack(project)
+    assert backup_project(project).is_file()
+
+
+def test_a_backup_restores_as_the_same_project(
+    project: Project, tmp_path: Path
+) -> None:
+    project.remember(project.notes.model_copy(update={"notes": [Note(text="fix me")]}))
+    archive = backup_project(project, tmp_path / "out")
+
+    landed = restore_project(archive, tmp_path / "theirs")
+    assert (landed / NOTES_PATH).is_file()
+    reopened = Project.open(landed, project.root.parent)
+    assert [one.text for one in reopened.notes.notes] == ["fix me"]
+
+
+def test_restoring_over_a_project_asks_first(project: Project, tmp_path: Path) -> None:
+    archive = backup_project(project, tmp_path / "out")
+    into = tmp_path / "theirs"
+    restore_project(archive, into)
+    with pytest.raises(ContentError, match="already here"):
+        restore_project(archive, into)
+
+
+def test_restoring_on_purpose_replaces(project: Project, tmp_path: Path) -> None:
+    archive = backup_project(project, tmp_path / "out")
+    into = tmp_path / "theirs"
+    landed = restore_project(archive, into)
+    (landed / "stowaway.yml").write_text("locations: []")
+
+    restore_project(archive, into, overwrite=True)
+    assert not (landed / "stowaway.yml").exists()
+
+
+def test_keeping_both_gives_the_copy_a_free_id(
+    project: Project, tmp_path: Path
+) -> None:
+    archive = backup_project(project, tmp_path / "out")
+    into = tmp_path / "theirs"
+    restore_project(archive, into)
+
+    second = restore_project(archive, into, keep_both=True)
+    third = restore_project(archive, into, keep_both=True)
+    assert (second.name, third.name) == ("tiny-2", "tiny-3")
+    assert yaml.safe_load((second / "pack.yml").read_text())["id"] == "tiny-2"
+    assert yaml.safe_load((into / "tiny" / "pack.yml").read_text())["id"] == "tiny"
+    assert not [one for one in into.iterdir() if one.name.startswith(".")]
+
+
+@pytest.mark.parametrize(
+    "name", ["../escape.yml", "a/../../escape.yml", "/tmp/escape.yml", "C:/escape.yml"]
+)
+def test_a_zip_slip_restore_is_refused_and_leaves_nothing(
+    tmp_path: Path, name: str
+) -> None:
+    archive = hostile(tmp_path / "evil.zip", name)
+    into = tmp_path / "projects"
+
+    with pytest.raises(ContentError):
+        restore_project(archive, into)
+    assert not (tmp_path / "escape.yml").exists()
+    assert list(into.iterdir()) == []
+
+
+def test_a_restore_that_unpacks_too_much_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    archive = hostile(tmp_path / "big.zip", "prose.yml")
+    monkeypatch.setattr("mace.wizard.share.MAX_ARCHIVE_BYTES", 10)
+    into = tmp_path / "projects"
+    with pytest.raises(ContentError, match="too much"):
+        restore_project(archive, into)
+    assert list(into.iterdir()) == []
+
+
+def test_a_restore_with_too_many_files_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    archive = hostile(tmp_path / "many.zip", "a.yml", "b.yml")
+    monkeypatch.setattr("mace.wizard.share.MAX_ARCHIVE_ENTRIES", 2)
+    with pytest.raises(ContentError, match="too many"):
+        restore_project(archive, tmp_path / "projects")
