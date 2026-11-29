@@ -185,7 +185,7 @@ writing YAML.
 - [x] Entity/item editors with live preview — the object as the engine sees
       it, `extends` resolved, saying which values the author wrote and which
       they inherited
-- [ ] The wizard in the tab, no server
+- [x] The wizard in the tab, no server
       ([ADR-0013](decisions/0013-the-wizard-runs-in-the-tab.md)). In order,
       each step useful alone:
   - [x] The `/api/author` route bodies move into one plain dispatcher over
@@ -236,7 +236,7 @@ writing YAML.
         shared with ADR-0012's reload-on-change, asking *keep mine / keep
         theirs* when an unsaved edit collides: `Studio.refresh()`, and
         `share.restore_open_project` goes through it
-  - [ ] The restore and pull routes call `Studio.refresh` instead of
+  - [x] The restore and pull routes call `Studio.refresh` instead of
         reopening the pack, and the client asks the question
 - [x] Export a pack; import someone else's and remix it (the web half is
       the *Share* step above; the terminal half exists). "Remix" is still
@@ -367,7 +367,7 @@ contributions safely.
       gallery Action runs it; running it over `packs/` in CI is not wired yet)
 - [ ] Balance report as a PR comment
 - [ ] Game gallery in the web client, driven by pack manifests
-- [ ] Games in their authors' repos
+- [x] Games in their authors' repos
       ([ADR-0014](decisions/0014-games-live-in-their-authors-repos.md)).
       In order:
   - [x] Play from a link, zip form:
@@ -431,6 +431,8 @@ Direction settled ([open question 10](13-open-questions.md#10-what-is-the-multip
 - [ ] Shared economy and shared world-event history across sessions
 
 ---
+
+See [backlog.md](backlog.md) for the short-term to-do list.
 
 ## Working notes
 
