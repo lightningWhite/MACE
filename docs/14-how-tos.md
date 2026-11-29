@@ -333,8 +333,8 @@ act at a time; the drafts are in the game straight away, so playtest them.
 
 In your own projects folder (the one that holds your games), run
 `mace claude <folder>` once. It writes the skill and a short `CLAUDE.md` there
-so Claude Code run in that folder finds it; `mace author` does the same the
-first time if the folder has no kit. It never changes a `CLAUDE.md` you
+so Claude Code run in that folder finds it; `mace author` reminds you of
+this when the folder has no kit, but never writes it unasked. It never changes a `CLAUDE.md` you
 already have. The kit is for you, not the game: Share leaves it out, Back up
 keeps it.
 

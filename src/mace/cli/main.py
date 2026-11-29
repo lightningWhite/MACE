@@ -582,29 +582,27 @@ def run_author(options: argparse.Namespace) -> int:
 
 
 def _offer_kit(pack: Path) -> None:
-    """Put the Claude Code kit in the folder holding the pack, if it is missing.
+    """Point at `mace claude` when the folder holding the pack has no kit.
 
-    Said once, on the run that writes it. Not written when a folder above the
-    pack already has the skill (the MACE checkout, or a folder `mace claude`
-    was run on), and never for a path that is not a pack.
+    A hint and never a write: the folder above a pack is wherever the author
+    happened to put it — their desktop, their home — and dropping a
+    `CLAUDE.md` there unasked is not this command's business. Said only when
+    no folder above the pack already has the skill (the MACE checkout, or one
+    `mace claude` was run on), and never for a path that is not a pack.
 
     Parameters
     ----------
     pack : Path
         The pack directory being authored.
     """
-    from mace.wizard.claude_kit import kit_in_reach, write_kit  # noqa: PLC0415
+    from mace.wizard.claude_kit import kit_in_reach  # noqa: PLC0415
 
     folder = pack.resolve().parent
     if not (pack / "pack.yml").is_file() or kit_in_reach(folder):
         return
-    try:
-        write_kit(folder)
-    except OSError:
-        return
     print(
-        f"claude  wrote the Claude Code kit to {folder} "
-        "(run Claude Code there to have it draft your games)",
+        f"claude  tip: `mace claude {folder}` sets that folder up so Claude Code "
+        "can draft your games",
         file=sys.stderr,
     )
 
