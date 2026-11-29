@@ -99,6 +99,7 @@ from mace.model.game import (
     WorldSetup,
 )
 from mace.model.location import ClimateOverride, Exit, Location, MapPosition
+from mace.model.mapfeature import MapFeature
 from mace.model.pack import Pack, PackKind, PackRequirement
 from mace.model.quest import Quest, QuestStage
 from mace.model.region import Region
@@ -161,6 +162,7 @@ __all__ = [
     "ItemUse",
     "Location",
     "MARKET_SIZES",
+    "MapFeature",
     "MapPosition",
     "Market",
     "Merchant",

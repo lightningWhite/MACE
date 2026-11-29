@@ -430,6 +430,7 @@ def compile_pack(
         entities=built["entities"],  # type: ignore[arg-type]
         goods=built["goods"],  # type: ignore[arg-type]
         locations=built["locations"],  # type: ignore[arg-type]
+        map_features=built["mapFeatures"],  # type: ignore[arg-type]
         markets=built["markets"],  # type: ignore[arg-type]
         moves=built["moves"],  # type: ignore[arg-type]
         pressure_events=built["pressureEvents"],  # type: ignore[arg-type]

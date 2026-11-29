@@ -144,7 +144,7 @@ def test_a_section_lists_what_it_holds_across_its_collections(studio: Studio) ->
     """A section is a grouping of work, not of collections."""
     screen = studio.section("world")
     assert {one["id"] for one in screen["objects"]} == {"home", "castle"}
-    assert screen["creates"] == ["locations", "routes", "regions"]
+    assert screen["creates"] == ["locations", "routes", "regions", "mapFeatures"]
 
 
 def test_a_section_says_which_of_its_objects_are_unfinished(tmp_path: Path) -> None:
@@ -995,6 +995,89 @@ def test_submap_of_is_drawn_on_the_atlas(studio: Studio) -> None:
     studio.answer("locations", "location.submapOf", "castle", "dungeon")
     place = next(one for one in studio.atlas()["places"] if one["id"] == "dungeon")
     assert place["submapOf"] == "castle"
+
+
+WEND = [{"x": 0, "y": 0}, {"x": 40, "y": 10}, {"x": 80, "y": 5}]
+
+
+def test_a_map_feature_is_drawn_with_the_map_editors_one_call(
+    studio: Studio,
+) -> None:
+    """Name, kind and points go in at birth; `shape` is resolved for the client."""
+    made = studio.create(
+        "mapFeatures",
+        "The Wend",
+        answers={"mapFeature.kind": "river", "mapFeature.points": WEND},
+    )
+    assert made == "the-wend"
+    (drawn,) = studio.atlas()["features"]
+    assert drawn == {
+        "id": "the-wend",
+        "name": "The Wend",
+        "kind": "river",
+        "shape": "line",
+        "points": [{"x": 0.0, "y": 0.0}, {"x": 40.0, "y": 10.0}, {"x": 80.0, "y": 5.0}],
+    }
+
+
+def test_an_area_kind_resolves_to_an_area_and_shape_overrides(
+    studio: Studio,
+) -> None:
+    studio.create("mapFeatures", "Wood", answers={"mapFeature.kind": "forest"})
+    studio.create(
+        "mapFeatures", "Wall", answers={"mapFeature.kind": "forest"}
+    )
+    studio.answer("mapFeatures", "mapFeature.shape", "line", "wall")
+    shapes = {one["id"]: one["shape"] for one in studio.atlas()["features"]}
+    assert shapes == {"wood": "area", "wall": "line"}
+
+
+def test_renaming_and_rubbing_out_a_feature(studio: Studio) -> None:
+    studio.create("mapFeatures", "The Wend", answers={"mapFeature.kind": "river"})
+    studio.answer("mapFeatures", "mapFeature.name", "The Wendle", "the-wend")
+    assert studio.atlas()["features"][0]["name"] == "The Wendle"
+    assert studio.delete("mapFeatures", "the-wend") is True
+    assert studio.atlas()["features"] == []
+
+
+def test_a_feature_is_written_beside_the_authors_comments(tmp_path: Path) -> None:
+    """The ruamel round trip: drawing a river must not cost a comment."""
+    root = world(tmp_path)
+    (root / "mapFeatures.yml").write_text(
+        "# What the map shows besides places.\n"
+        "mapFeatures:\n"
+        "  - id: wood\n"
+        "    kind: forest   # the big one\n"
+        "    points: [{x: 0, y: 0}, {x: 9, y: 0}, {x: 9, y: 9}]\n"
+    )
+    open_studio = Studio.open(root)
+    open_studio.create(
+        "mapFeatures",
+        "The Wend",
+        answers={"mapFeature.kind": "river", "mapFeature.points": WEND},
+    )
+    open_studio.save()
+
+    written = (root / "mapFeatures.yml").read_text()
+    assert "# What the map shows besides places." in written
+    assert "# the big one" in written
+    assert "id: the-wend" in written
+    assert not open_studio.report()
+    assert {one["id"] for one in open_studio.atlas()["features"]} == {
+        "wood",
+        "the-wend",
+    }
+
+
+def test_a_feature_with_too_few_points_is_a_problem_not_a_crash(
+    studio: Studio,
+) -> None:
+    studio.create(
+        "mapFeatures",
+        "Stub",
+        answers={"mapFeature.kind": "river", "mapFeature.points": WEND[:1]},
+    )
+    assert any("at least 2" in one["message"] for one in studio.report())
 
 
 def test_drawing_a_road_writes_the_ways_onto_it_too(studio: Studio) -> None:

@@ -1,0 +1,24 @@
+# The river the bridge crosses and the wood the road runs through. Both are
+# only drawn — the road's `ticks` and `terrain` are what make the crossing slow,
+# not the line on the map. Coordinates are the same ones `mapPosition` uses.
+mapFeatures:
+
+  - id: the-wend
+    name: "The Wend"
+    kind: river
+    points:
+      - {x: -110, y: 48}
+      - {x: -40, y: 68}
+      - {x: 10, y: 60}
+      - {x: 70, y: 46}
+      - {x: 130, y: 58}
+
+  - id: the-northwood
+    name: "The Northwood"
+    kind: forest
+    points:
+      - {x: -70, y: 22}
+      - {x: 45, y: 12}
+      - {x: 80, y: 85}
+      - {x: 20, y: 100}
+      - {x: -60, y: 90}

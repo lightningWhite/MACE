@@ -281,7 +281,37 @@
             "reason": null
           }
         ],
-        "journey": null
+        "journey": null,
+        "features": [
+          {
+            "feature": "peasants-quest:the-northwood",
+            "name": "The Northwood",
+            "kind": "forest",
+            "shape": "area",
+            "points": [
+              [
+                -70.0,
+                22.0
+              ],
+              [
+                45.0,
+                12.0
+              ],
+              [
+                80.0,
+                85.0
+              ],
+              [
+                20.0,
+                100.0
+              ],
+              [
+                -60.0,
+                90.0
+              ]
+            ]
+          }
+        ]
       },
       "submap": null,
       "stall": null,
@@ -587,7 +617,65 @@
               "walked": 3.3401992985581477,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -859,7 +947,65 @@
               "walked": 3.3401992985581477,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -1251,7 +1397,65 @@
               "walked": 3.3401992985581477,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -1559,7 +1763,65 @@
               "walked": 3.3401992985581477,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -1831,7 +2093,65 @@
               "walked": 3.3401992985581477,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -2223,7 +2543,65 @@
               "walked": 3.3401992985581477,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -2578,7 +2956,65 @@
               "walked": 3.3401992985581477,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -2933,7 +3369,65 @@
               "walked": 3.3401992985581477,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -3277,7 +3771,65 @@
               "walked": 3.061849357011636,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -3549,7 +4101,65 @@
               "walked": 3.061849357011636,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -3941,7 +4551,65 @@
               "walked": 3.061849357011636,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -4296,7 +4964,65 @@
               "walked": 3.061849357011636,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -4651,7 +5377,65 @@
               "walked": 3.061849357011636,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -5006,7 +5790,65 @@
               "walked": 3.061849357011636,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -5361,7 +6203,65 @@
               "walked": 3.061849357011636,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -5716,7 +6616,65 @@
               "walked": 3.061849357011636,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -6071,7 +7029,65 @@
               "walked": 3.061849357011636,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -6418,7 +7434,65 @@
               "walked": 3.061849357011636,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -6765,7 +7839,65 @@
               "walked": 3.061849357011636,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -7120,7 +8252,65 @@
               "walked": 3.061849357011636,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -7475,7 +8665,65 @@
               "walked": 3.061849357011636,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -7788,7 +9036,65 @@
               "walked": 3.061849357011636,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,
@@ -8134,7 +9440,65 @@
               "walked": 3.061849357011636,
               "ticks": 6,
               "blockedAt": "peasants-quest:troll-bridge"
-            }
+            },
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              },
+              {
+                "feature": "peasants-quest:the-wend",
+                "name": "The Wend",
+                "kind": "river",
+                "shape": "line",
+                "points": [
+                  [
+                    -110.0,
+                    48.0
+                  ],
+                  [
+                    -40.0,
+                    68.0
+                  ],
+                  [
+                    10.0,
+                    60.0
+                  ],
+                  [
+                    70.0,
+                    46.0
+                  ],
+                  [
+                    130.0,
+                    58.0
+                  ]
+                ]
+              }
+            ]
           },
           "submap": null,
           "stall": null,

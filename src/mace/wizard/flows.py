@@ -516,6 +516,71 @@ LOCATION = Flow(
 )
 
 
+MAP_FEATURE = Flow(
+    id="mapFeature",
+    noun="map feature",
+    title="A river, a coast, a forest — a line or an area on the map",
+    collection="mapFeatures",
+    identity=("mapFeature.name",),
+    steps=(
+        Step(
+            id="mapFeature.name",
+            title="What is it called?",
+            binds="mapFeatures[{id}].name",
+            field=Text(placeholder="The Wend"),
+            help="What the map labels it. Presentation only.",
+        ),
+        Step(
+            id="mapFeature.kind",
+            title="What kind of thing is it?",
+            binds="mapFeatures[{id}].kind",
+            field=Text(placeholder="river"),
+            help=(
+                "One lower-case word. River, stream, coast, wall, cliff, "
+                "ridge and border are lines; forest, lake, sea, marsh, hills, "
+                "mountains, desert and field are areas. Anything else is "
+                "drawn plainly, as an area unless you say otherwise."
+            ),
+        ),
+        Step(
+            id="mapFeature.shape",
+            title="A line or an area?",
+            binds="mapFeatures[{id}].shape",
+            field=Select(options=Fixed.of("line", "area"), optional=True),
+            help="Leave it blank and the kind decides.",
+            optional=True,
+        ),
+        Step(
+            id="mapFeature.points",
+            title="Where does it run?",
+            binds="mapFeatures[{id}].points",
+            field=Repeat(
+                of="point",
+                steps=(
+                    Step(
+                        id="point.x",
+                        title="How far across?",
+                        binds="points.x",
+                        field=Number(integer=False),
+                    ),
+                    Step(
+                        id="point.y",
+                        title="How far down?",
+                        binds="points.y",
+                        field=Number(integer=False),
+                    ),
+                ),
+            ),
+            help=(
+                "Map coordinates, the same ones a place's position uses. A "
+                "line needs two points, an area three. The map editor draws "
+                "these for you."
+            ),
+        ),
+    ),
+)
+
+
 ENTITY = Flow(
     id="entity",
     noun="entity",
@@ -2228,6 +2293,7 @@ FLOWS: dict[str, Flow] = {
     "encounterTables": ENCOUNTER_TABLE,
     "entities": ENTITY,
     "locations": LOCATION,
+    "mapFeatures": MAP_FEATURE,
     "moves": MOVE,
     "quests": QUEST,
     "regions": REGION,

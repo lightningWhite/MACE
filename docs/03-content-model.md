@@ -462,6 +462,15 @@ what is deliberately left out are specified in
 [Schema Reference § Expressions](04-schema-reference.md#expressions-expr); the
 reasoning is in [ADR-0003](decisions/0003-structured-conditions-and-effects.md).
 
+## Map features
+
+Content places things on the map with `mapPosition`, joins them with routes
+and groups them into regions. None of those can say *there is a river here*. A
+**map feature** (`mapFeatures`) is a line or an area drawn on the same
+coordinates, for the river the prose mentions and the forest the road runs
+through. It is presentation only and changes no rule; the field table and an
+example are in the [schema reference](04-schema-reference.md#mapfeature).
+
 ## Quests
 
 The v0 design has only game-wide win/lose conditions. Quests are the missing

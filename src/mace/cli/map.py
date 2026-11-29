@@ -295,6 +295,14 @@ def _listing(atlas: Atlas) -> list[str]:
         lines.append("  Elsewhere you know of:")
         for place in elsewhere:
             lines.append(f"    {place.name}")
+
+    # The lay of the land: a character grid cannot draw a river, but it can
+    # say there is one. Unnamed features are shaded on the web map and left
+    # out here rather than announced as "a forest" with no name.
+    lay = [f"{one.name} ({one.kind})" for one in atlas.features if one.name]
+    if lay:
+        lines.append("")
+        lines.append(f"  The lay of the land: {', '.join(lay)}.")
     return lines
 
 

@@ -40,6 +40,7 @@ from mace.content import ContentError
 from mace.content.discovery import MANIFEST_NAME, find_packs, read_yaml
 from mace.content.loader import Loaded
 from mace.content.validation import Problem, Severity
+from mace.model.mapfeature import LINE_KINDS
 from mace.wizard import review as reviewing
 from mace.wizard.beats import derive
 from mace.wizard.builders import (
@@ -337,7 +338,8 @@ class Studio:
         Returns
         -------
         dict
-            JSON-safe: `places`, `roads`, and `regions`.
+            JSON-safe: `places`, `roads`, `regions`, and `features` — the
+            rivers and forests, as authored, `shape` resolved from the kind.
         """
         places = [
             {
@@ -374,7 +376,31 @@ class Studio:
             }
             for local_id in self.project.ids("regions")
         ]
-        return {"places": places, "roads": roads, "regions": regions}
+        features = [
+            {
+                "id": local_id,
+                "name": _plain(self._read("mapFeatures", local_id, "name")),
+                "kind": str(self._read("mapFeatures", local_id, "kind") or ""),
+                "shape": _feature_shape(
+                    self._read("mapFeatures", local_id, "kind"),
+                    self._read("mapFeatures", local_id, "shape"),
+                ),
+                "points": [
+                    {"x": float(one["x"]), "y": float(one["y"])}
+                    for one in _sequence(self._read("mapFeatures", local_id, "points"))
+                    if isinstance(one, Mapping)
+                    and isinstance(one.get("x"), int | float)
+                    and isinstance(one.get("y"), int | float)
+                ],
+            }
+            for local_id in self.project.ids("mapFeatures")
+        ]
+        return {
+            "places": places,
+            "roads": roads,
+            "regions": regions,
+            "features": features,
+        }
 
     def graph(self) -> dict[str, Any]:
         """Every scene, what leads to it, and what it leads to.
@@ -2427,6 +2453,28 @@ def _relative_of(stat: Any, key: str) -> dict[str, Any] | None:
     if not isinstance(relative, Mapping):
         return None
     return {"stat": relative.get("stat"), "factor": relative.get("factor", 1.0)}
+
+
+def _feature_shape(kind: Any, shape: Any) -> str:
+    """How a map feature is drawn, given what the author wrote.
+
+    Parameters
+    ----------
+    kind : object
+        The authored `kind`, if any.
+    shape : object
+        The authored `shape`, if any.
+
+    Returns
+    -------
+    str
+        `line` or `area`: the author's shape, else the kind's default. The same
+        rule `MapFeature.drawn_as` applies, for objects not yet valid enough
+        to build.
+    """
+    if shape in ("line", "area"):
+        return str(shape)
+    return "line" if str(kind or "") in LINE_KINDS else "area"
 
 
 def _plain(value: Any) -> Any:

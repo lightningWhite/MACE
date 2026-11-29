@@ -112,9 +112,12 @@ SECTIONS: tuple[Section, ...] = (
     Section(
         id="world",
         title="World map",
-        collections=("locations", "routes", "regions"),
+        collections=("locations", "routes", "regions", "mapFeatures"),
         flow="locations",
-        help="Places, the roads between them, and the regions weather happens to.",
+        help=(
+            "Places, the roads between them, the regions weather happens to, "
+            "and the rivers and forests drawn on the map."
+        ),
     ),
     Section(
         id="characters",

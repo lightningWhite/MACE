@@ -48,6 +48,7 @@ from mace.model.event import CelestialEvent, PressureEvent
 from mace.model.front import WeatherFront
 from mace.model.game import Game
 from mace.model.location import Location
+from mace.model.mapfeature import MapFeature
 from mace.model.pack import Pack
 from mace.model.quest import Quest
 from mace.model.region import Region
@@ -83,6 +84,7 @@ CONTENT_COLLECTIONS: dict[str, type[ContentModel]] = {
     "entities": Entity,
     "goods": Good,
     "locations": Location,
+    "mapFeatures": MapFeature,
     "markets": Market,
     "moves": Move,
     "pressureEvents": PressureEvent,

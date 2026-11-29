@@ -25,6 +25,7 @@ from mace.model import (
     Game,
     Good,
     Location,
+    MapFeature,
     Market,
     Move,
     Pack,
@@ -54,6 +55,7 @@ COLLECTION_MODELS: dict[str, type[ContentModel]] = {
     "entities": Entity,
     "goods": Good,
     "locations": Location,
+    "mapFeatures": MapFeature,
     "markets": Market,
     "moves": Move,
     "pressureEvents": PressureEvent,
@@ -80,6 +82,7 @@ SINGULAR: dict[str, str] = {
     "entities": "entity",
     "goods": "good",
     "locations": "location",
+    "mapFeatures": "map feature",
     "markets": "market",
     "moves": "move",
     "pressureEvents": "pressure event",
@@ -100,6 +103,7 @@ _FIELDS: dict[str, str] = {
     "celestialEvents": "celestial_events",
     "combatProfiles": "combat_profiles",
     "encounterTables": "encounter_tables",
+    "mapFeatures": "map_features",
     "pressureEvents": "pressure_events",
     "weatherConditions": "weather_conditions",
     "weatherFronts": "weather_fronts",
@@ -118,7 +122,7 @@ class LoadedPack:
         The directory it was read from.
     backgrounds, calendars, celestialEvents, climates, combatProfiles,
     encounterTables,
-    entities, goods, locations, markets, moves, pressureEvents, regions,
+    entities, goods, locations, mapFeatures, markets, moves, pressureEvents, regions,
     routes, scenes, quests, terrains, weatherConditions, weatherFronts : mapping
         Local id to definition, for each modelled collection.
     game : Game or None
@@ -139,6 +143,7 @@ class LoadedPack:
     entities: Mapping[str, Entity]
     goods: Mapping[str, Good]
     locations: Mapping[str, Location]
+    map_features: Mapping[str, MapFeature]
     markets: Mapping[str, Market]
     moves: Mapping[str, Move]
     pressure_events: Mapping[str, PressureEvent]

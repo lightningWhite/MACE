@@ -26,6 +26,7 @@ See docs/10-clients-and-interface.md § The player interface.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -37,12 +38,13 @@ from mace.engine.state import EntityState, GameState, QuestStatus
 from mace.engine.stats import effective, pool_bounds
 from mace.engine.step import context_for
 from mace.engine.world import climate_of, observe
-from mace.model import Entity, Location, Quest, Route
+from mace.model import Entity, Location, MapFeature, Quest, Route
 
 __all__ = [
     "Atlas",
     "Carried",
     "Entry",
+    "Feature",
     "Gauge",
     "Place",
     "Road",
@@ -263,6 +265,50 @@ class Place:
 
 
 @dataclass(frozen=True, slots=True)
+class Feature:
+    """A river, a forest or the like, drawn under the places on the map.
+
+    Purely presentational: nothing here changes what the player can do.
+
+    Attributes
+    ----------
+    feature : str
+        Qualified content id.
+    name : str or None
+        What the map labels it, if the author named it.
+    kind : str
+        `river`, `forest`, ... — a free word. A front-end styles the ones it
+        knows and draws the rest plainly.
+    shape : {'line', 'area'}
+        Resolved from the kind when the author did not say.
+    points : tuple of tuple of float
+        `(x, y)` pairs in the same coordinates as a place's `x` and `y`.
+    """
+
+    feature: str
+    name: str | None
+    kind: str
+    shape: str
+    points: tuple[tuple[float, float], ...]
+
+    def record(self) -> dict[str, Any]:
+        """The feature, JSON-safe.
+
+        Returns
+        -------
+        dict
+            camelCase fields.
+        """
+        return {
+            "feature": self.feature,
+            "name": self.name,
+            "kind": self.kind,
+            "shape": self.shape,
+            "points": [[x, y] for x, y in self.points],
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class Road:
     """One edge of the map: a route between two places the player knows.
 
@@ -377,12 +423,19 @@ class Atlas:
         the thing fog of war exists to withhold.
     journey : Underway or None
         The road being walked, if one is.
+    features : tuple of Feature
+        Rivers, forests and the like near somewhere the player knows, in id
+        order. A feature is shown whole when any known place with a position
+        lies within `FEATURE_REACH` of it, and not at all otherwise — so a
+        coast is not drawn until the player has heard of somewhere on it.
+        Only the world map carries any; a hub's small map has none.
     """
 
     here: str | None
     places: tuple[Place, ...]
     roads: tuple[Road, ...]
     journey: Underway | None
+    features: tuple[Feature, ...] = ()
 
     def record(self) -> dict[str, Any]:
         """The atlas, JSON-safe.
@@ -397,6 +450,7 @@ class Atlas:
             "places": [place.record() for place in self.places],
             "roads": [road.record() for road in self.roads],
             "journey": None if self.journey is None else self.journey.record(),
+            "features": [feature.record() for feature in self.features],
         }
 
 
@@ -783,7 +837,126 @@ def _atlas(context: RuleContext) -> Atlas:
         places=places,
         roads=roads,
         journey=_underway(context),
+        features=_features(context, places),
     )
+
+
+#: How near, in map units, a known place has to be to a river or a forest for
+#: the player to have heard of it. Places on the authored maps sit tens of
+#: units apart, so this is about one road's worth.
+FEATURE_REACH = 40.0
+
+
+def _features(context: RuleContext, places: tuple[Place, ...]) -> tuple[Feature, ...]:
+    """The map features near enough to a known place to be on the player's map.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    places : tuple of Place
+        The places the player knows, with their positions.
+
+    Returns
+    -------
+    tuple of Feature
+        In qualified-id order.
+    """
+    anchors = [
+        (place.x, place.y)
+        for place in places
+        if place.x is not None and place.y is not None
+    ]
+    if not anchors:
+        return ()
+    found = {
+        f"{pack.id}:{local}": definition
+        for pack in context.library.packs
+        for local, definition in pack.map_features.items()
+    }
+    return tuple(
+        Feature(
+            feature=qualified,
+            name=definition.name,
+            kind=definition.kind,
+            shape=definition.drawn_as,
+            points=tuple((point.x, point.y) for point in definition.points),
+        )
+        for qualified, definition in sorted(found.items())
+        if any(_near(definition, at) for at in anchors)
+    )
+
+
+def _near(feature: MapFeature, at: tuple[float, float]) -> bool:
+    """Whether a point is within reach of a feature, or inside an area.
+
+    Parameters
+    ----------
+    feature : MapFeature
+        The feature.
+    at : tuple of float
+        The point.
+
+    Returns
+    -------
+    bool
+        True when inside the outline of an area, or within `FEATURE_REACH` of
+        the line (or of an area's edge).
+    """
+    points = [(point.x, point.y) for point in feature.points]
+    edges = list(zip(points, points[1:], strict=False))
+    if feature.drawn_as == "area":
+        edges.append((points[-1], points[0]))
+        if _inside(points, at):
+            return True
+    return any(_distance(at, start, end) <= FEATURE_REACH for start, end in edges)
+
+
+def _distance(
+    at: tuple[float, float], start: tuple[float, float], end: tuple[float, float]
+) -> float:
+    """Distance from a point to a line segment.
+
+    Parameters
+    ----------
+    at, start, end : tuple of float
+        The point and the segment's ends.
+
+    Returns
+    -------
+    float
+        The shortest distance.
+    """
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    span = dx * dx + dy * dy
+    along = 0.0
+    if span > 0:
+        along = ((at[0] - start[0]) * dx + (at[1] - start[1]) * dy) / span
+        along = max(0.0, min(1.0, along))
+    return math.hypot(at[0] - (start[0] + along * dx), at[1] - (start[1] + along * dy))
+
+
+def _inside(points: list[tuple[float, float]], at: tuple[float, float]) -> bool:
+    """Whether a point is inside a polygon, by ray casting.
+
+    Parameters
+    ----------
+    points : list of tuple of float
+        The polygon's corners.
+    at : tuple of float
+        The point.
+
+    Returns
+    -------
+    bool
+        True when inside.
+    """
+    inside = False
+    for (x1, y1), (x2, y2) in zip(points, [*points[1:], points[0]], strict=True):
+        crosses = (y1 > at[1]) != (y2 > at[1])
+        if crosses and at[0] < (x2 - x1) * (at[1] - y1) / (y2 - y1) + x1:
+            inside = not inside
+    return inside
 
 
 def _submap_root(

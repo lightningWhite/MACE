@@ -21,6 +21,7 @@ months later — and that if it *is* revisited, the reasons are on the table.
 | [0012](0012-claude-as-collaborator.md) | Working with Claude: a brief out, changes back, review before trust | Accepted |
 | [0013](0013-the-wizard-runs-in-the-tab.md) | The wizard runs in the tab, like the game | Accepted |
 | [0014](0014-games-live-in-their-authors-repos.md) | Games live in their authors' repos; the gallery takes submissions | Accepted |
+| [0015](0015-map-features.md) | Map features: rivers and forests as drawn lines and areas, presentation only | Accepted |
 
 **Format:** Context (what problem), Decision (what we're doing), Alternatives
 (what we rejected and why), Consequences (what this costs us).

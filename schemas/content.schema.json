@@ -59,6 +59,12 @@
         "$ref": "#/$defs/Location"
       }
     },
+    "mapFeatures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/MapFeature"
+      }
+    },
     "markets": {
       "type": "array",
       "items": {
@@ -3901,6 +3907,64 @@
           "name"
         ]
       }
+    },
+    "MapFeature": {
+      "additionalProperties": false,
+      "description": "A line or an area on the world map.\n\nAttributes\n----------\nid : str\n    Identity.\nname : str or None\n    What the map labels it, `The Wend`. Optional: an unnamed forest is\n    shaded and left unlabelled.\nkind : str\n    What it is, as a kebab-case word. `river`, `coast`, `forest`, `lake`\n    and the others in `LINE_KINDS` and `AREA_KINDS` are drawn with their\n    own style; any other kind is drawn plainly.\nshape : {'line', 'area'} or None\n    How the points are joined. Left out, the kind decides: the kinds in\n    `LINE_KINDS` are lines and everything else is an area.\npoints : tuple of MapPosition\n    The outline, in the same coordinates as a location's `mapPosition`.\n    An area is closed back to its first point for you.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "kind": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "shape": {
+          "anyOf": [
+            {
+              "enum": [
+                "line",
+                "area"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shape"
+        },
+        "points": {
+          "items": {
+            "$ref": "#/$defs/MapPosition"
+          },
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "points"
+      ],
+      "title": "MapFeature",
+      "type": "object"
     },
     "MapPosition": {
       "additionalProperties": false,

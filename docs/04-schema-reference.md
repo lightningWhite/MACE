@@ -258,6 +258,58 @@ one sky and a world with five has five.
 A location with no `region` falls back to `game.world.startRegion`, so a small
 game gets one sky everywhere without saying so four times.
 
+### MapFeature
+
+Files under `mapFeatures/`, or a `mapFeatures:` list in any content file. A
+river, a coast, a forest: a line or an area drawn on the same plane as a
+location's `mapPosition`, so a map can show what the prose already talks about.
+**Purely presentational** — a feature changes no rule. Travel time is still the
+route's `ticks`, weather is still the region's, and a river does not slow a
+crossing unless the route says it does. Decision:
+[ADR-0015](decisions/0015-map-features.md).
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | Id | Unique within the pack, like every other collection. |
+| `name` | str? | What the map labels it. An unnamed feature is drawn and left unlabelled. |
+| `kind` | Id | A free kebab-case word. `river`, `stream`, `coast`, `wall`, `cliff`, `ridge` and `border` are lines; `forest`, `lake`, `sea`, `marsh`, `hills`, `mountains`, `desert` and `field` are areas, and the web client tints each of them. Any other word is valid and drawn plainly: a sci-fi pack's `asteroid-field` needs nothing from the engine. |
+| `shape` | `line` \| `area`? | How the points are joined. Omitted, the kind decides: the line kinds above are lines, everything else is an area. Set it to draw an unfamiliar kind the other way. |
+| `points` | [{x, y}] | The outline, in `mapPosition` coordinates. A line needs at least 2, an area at least 3 (an area is closed back to its first point for you). Each coordinate must be within 10,000 of the origin, which catches a stray extra zero. |
+
+```yaml
+mapFeatures:
+  - id: the-wend
+    name: "The Wend"
+    kind: river
+    points:
+      - {x: -110, y: 48}
+      - {x: -40, y: 68}
+      - {x: 10, y: 60}     # under the troll bridge
+      - {x: 130, y: 58}
+
+  - id: the-northwood
+    name: "The Northwood"
+    kind: forest
+    points:
+      - {x: -70, y: 22}
+      - {x: 45, y: 12}
+      - {x: 80, y: 85}
+      - {x: -60, y: 90}
+
+  - id: the-glitter
+    kind: asteroid-field      # not a kind anyone knows: drawn plainly
+    points: [{x: 0, y: 0}, {x: 90, y: 20}, {x: 60, y: 80}]
+```
+
+**What the player sees.** Features are positioned in map units, so they are
+only drawn when every place on the player's map has a `mapPosition` (a
+force-laid-out map has no shared coordinates to put them in). A feature reaches
+the player's atlas, whole, when some place they know about with a position lies
+within 40 units of it (or inside it, for an area). A coast therefore does not
+appear until the player has heard of somewhere on it, the same way a road to an
+unheard-of place is not drawn. A hub's small map carries no features. Unnamed
+features are shaded but not announced in the terminal map.
+
 ### Climate
 
 Files under `climates/`. Two halves multiplied: `seasons` says what a place is
