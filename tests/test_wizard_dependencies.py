@@ -649,3 +649,19 @@ def test_mermaid_marks_missing_keys(tmp_path: Path) -> None:
     )
     source = render_mermaid(analysis)
     assert "classDef bad" in source and "Locket" in source
+
+
+def test_a_bug_in_the_reading_is_a_note_not_a_crash(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The problem list must survive the analysis falling over."""
+    from mace.content.validation import validate_library
+    from mace.wizard import dependencies
+
+    def broken(*_: object) -> None:
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(dependencies, "analyze", broken)
+    report = validate_library(load_library(Path("packs")))
+    notes = [p for p in report.problems if "dependency check" in p.message]
+    assert notes and all(p.severity is Severity.NOTE for p in notes)

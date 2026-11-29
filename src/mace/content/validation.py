@@ -463,7 +463,19 @@ def _check_dependencies(library: Library, pack: LoadedPack) -> Iterator[Problem]
     """
     from mace.wizard.dependencies import analyze  # noqa: PLC0415
 
-    for finding in analyze(library, pack).findings:
+    try:
+        findings = analyze(library, pack).findings
+    except Exception as error:  # noqa: BLE001 — a reading, never a gate
+        # The analysis is advice over content that already compiled. A bug in
+        # it must not take the whole problem list down with it — an author
+        # mid-sentence would lose every other message too.
+        yield Problem(
+            severity=Severity.NOTE,
+            message=f"the dependency check could not read this game ({error})",
+            pack=pack.id,
+        )
+        return
+    for finding in findings:
         yield Problem(
             severity=Severity(finding.severity),
             message=finding.message,
