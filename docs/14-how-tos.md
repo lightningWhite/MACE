@@ -318,13 +318,21 @@ mace brief packs/games/my-game -o brief.md
 Paste `brief.md` into a new chat, then say what to draft ("the first act").
 Claude answers with one YAML **bundle** (a `changes:` block of objects, each
 with an `id`, a `why` and its `value`, plus optional `story:` updates). Paste
-that into *Import changes* **(coming: not built yet, so for now copy the
-objects into your files by hand)**. Importing will write each object into the
-pack and record the reasons, the same as the Claude Code route.
+that into *Import changes*. In the terminal (`mace author packs/games/my-game`)
+that is the `i` key on the task list: paste the bundle and finish with a line
+holding only `.`, or type the path of a file you saved it in. Each object is
+written into the pack, the story updates are applied, and the reasons are
+recorded, the same as the Claude Code route. The web client's *Import changes*
+screen is still to come.
 
-Either way the author, not Claude, decides what stays. Review is the next
-piece of the toolkit; until it lands, read what changed with `git diff` and
-`mace story chart`.
+Either way the author, not Claude, decides what stays. Press `r` on the task
+list (a *Review* row appears whenever something is waiting) to see every change
+since you last looked, grouped by the beat it serves, each with its reason.
+Open one to see before and after, then `a` accept, `r` reject (say why, and
+Claude hears it in the next brief), or `e` edit it like any other object.
+`A` accepts everything. If Claude Code is editing the files while the wizard is
+open, the terminal notices on its next screen and tells you how many changes
+arrived. The web review screen is still to come.
 
 ## A complete example
 

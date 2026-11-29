@@ -31,6 +31,8 @@ See docs/09-authoring-and-wizard.md and open question 8.
 
 from __future__ import annotations
 
+import hashlib
+import time
 from collections.abc import Iterator, Mapping, MutableMapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -57,7 +59,16 @@ from mace.wizard import story as storylayer
 from mace.wizard.notes import ProjectNotes
 from mace.wizard.story import STORY_KEY, STORY_PATH, Story
 
-__all__ = ["NOTES_PATH", "Project"]
+__all__ = [
+    "NOTES_PATH",
+    "Collision",
+    "DiskChanges",
+    "Project",
+    "Reloaded",
+    "plain",
+    "refs_in",
+    "ref_of",
+]
 
 #: Where the story sidecar lives, as a `Path`, to compare against `dirty`.
 STORY_FILE = Path(STORY_PATH)
@@ -70,6 +81,160 @@ NOTES_KEY = "project"
 
 #: A content file's top-level key for the game manifest.
 GAME_KEY = "game"
+
+#: The manifest, which is tracked for outside changes like a content file.
+PACK_FILE = Path(MANIFEST_NAME)
+
+#: How recently a file must have been written for its timestamp to be
+#: distrusted. A filesystem's clock can be coarser than two edits in a row, so
+#: a file that changed this close to when we last looked is compared by its
+#: content rather than by its size and time.
+RACY_NS = 2_000_000_000
+
+
+def plain(value: Any) -> Any:
+    """Turn a round-trip document value into plain dicts, lists and scalars.
+
+    Comparing by this is what lets whitespace and comment-only edits not count
+    as changes: a `CommentedMap` and the `dict` of the same keys are equal, but
+    a plain value is also safe to hold on to while the document moves on.
+
+    Parameters
+    ----------
+    value : object
+        Anything out of a loaded document.
+
+    Returns
+    -------
+    object
+        The same data with no YAML machinery attached.
+    """
+    if isinstance(value, Mapping):
+        return {str(key): plain(one) for key, one in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [plain(one) for one in value]
+    if isinstance(value, bool) or value is None:
+        return value
+    if isinstance(value, int):
+        return int(value)
+    if isinstance(value, float):
+        return float(value)
+    if isinstance(value, str):
+        return str(value)
+    return value
+
+
+def ref_of(collection: str, local_id: str) -> str:
+    """The reference an object goes by in review and in the change log.
+
+    Parameters
+    ----------
+    collection : str
+        The collection.
+    local_id : str
+        The object's local id.
+
+    Returns
+    -------
+    str
+        `collection/id`.
+    """
+    return f"{collection}/{local_id}"
+
+
+@dataclass(frozen=True, slots=True)
+class DiskChanges:
+    """Which tracked files differ from what the project last read or wrote.
+
+    Attributes
+    ----------
+    changed : tuple of Path
+        Files whose content is different now.
+    added : tuple of Path
+        Files that were not there before.
+    removed : tuple of Path
+        Files that were, and are gone.
+    """
+
+    changed: tuple[Path, ...] = ()
+    added: tuple[Path, ...] = ()
+    removed: tuple[Path, ...] = ()
+
+    @property
+    def files(self) -> tuple[Path, ...]:
+        """Every file involved, sorted.
+
+        Returns
+        -------
+        tuple of Path
+            Changed, added and removed together.
+        """
+        return tuple(sorted({*self.changed, *self.added, *self.removed}))
+
+    def __bool__(self) -> bool:
+        return bool(self.files)
+
+
+@dataclass(frozen=True, slots=True)
+class Collision:
+    """An object the author has unsaved edits to, which also changed on disk.
+
+    The project keeps the author's version in memory until it is resolved, so
+    nothing is lost by not answering; but it will not save over the other one
+    silently either.
+
+    Attributes
+    ----------
+    ref : str
+        `collection/id`, or `story/story` for the story sketch.
+    mine : object
+        The author's version, as plain data (None: they deleted it).
+    theirs : object
+        What is on disk now (None: it was deleted there).
+    """
+
+    ref: str
+    mine: Any
+    theirs: Any
+
+    def record(self) -> dict[str, Any]:
+        """The collision as JSON-safe data.
+
+        Returns
+        -------
+        dict
+            `ref`, `mine` and `theirs`.
+        """
+        return {"ref": self.ref, "mine": self.mine, "theirs": self.theirs}
+
+
+@dataclass(frozen=True, slots=True)
+class Reloaded:
+    """What a reload found.
+
+    Attributes
+    ----------
+    files : tuple of str
+        The files that changed, relative to the pack root.
+    collisions : tuple of Collision
+        Every collision still waiting for an answer.
+    """
+
+    files: tuple[str, ...] = ()
+    collisions: tuple[Collision, ...] = ()
+
+    def record(self) -> dict[str, Any]:
+        """The result as JSON-safe data.
+
+        Returns
+        -------
+        dict
+            `files` and `collisions`.
+        """
+        return {
+            "files": list(self.files),
+            "collisions": [one.record() for one in self.collisions],
+        }
 
 
 @dataclass(slots=True)
@@ -131,6 +296,14 @@ class Project:
         wonders why their new location does not exist.
     dirty : set of Path
         Files changed since the last save, relative to the pack root.
+    authored : set of str
+        `collection/id` of every object written through `put`, `drop` or
+        `set_game` since the last save: the author's own unsaved edits. Saving
+        approves exactly these in the review baseline (docs/decisions/0012),
+        and reloading protects exactly these from being overwritten.
+    collisions : list of Collision
+        Objects with unsaved edits that also changed on disk, awaiting
+        `resolve`. Saving is refused while there are any.
     """
 
     root: Path
@@ -145,6 +318,10 @@ class Project:
     dependencies: Library = field(default_factory=lambda: Library(()))
     unreadable: list[ContentError] = field(default_factory=list)
     dirty: set[Path] = field(default_factory=set)
+    authored: set[str] = field(default_factory=set)
+    collisions: list[Collision] = field(default_factory=list)
+    _stat: dict[Path, tuple[int, int, str, bool]] = field(default_factory=dict)
+    _synced: dict[str, tuple[Any, Path]] = field(default_factory=dict)
 
     # ── Opening and creating ──────────────────────────────────────────────
 
@@ -258,8 +435,17 @@ class Project:
                 continue
             if not isinstance(body, MutableMapping):
                 continue
-            home = path.relative_to(self.root)
-            self.documents[home] = body
+            self.documents[path.relative_to(self.root)] = body
+        self._index()
+        self.notes = _read_notes(self.root)
+        self.story, self.story_error = _read_story(self.root)
+        self._remember_disk()
+
+    def _index(self) -> None:
+        """Index every held document's objects, from scratch."""
+        self.objects.clear()
+        self.unmodelled.clear()
+        for home, body in self.documents.items():
             for collection, entries in body.items():
                 if collection == GAME_KEY:
                     self.game_home = home
@@ -268,8 +454,6 @@ class Project:
                     self.unmodelled[collection] = (*kept, *(entries or ()))
                 elif collection in COLLECTION_MODELS:
                     self._hold(str(collection), entries, home)
-        self.notes = _read_notes(self.root)
-        self.story, self.story_error = _read_story(self.root)
 
     def _hold(self, collection: str, body: Any, home: Path) -> None:
         """Index one file's objects for a collection.
@@ -329,6 +513,7 @@ class Project:
             # on a key the author did not touch is still there afterwards.
             _overwrite(existing.data, authored)
             self.dirty.add(existing.home)
+            self.authored.add(ref_of(collection, local_id))
             return local_id
 
         home = self._home_for(collection)
@@ -338,6 +523,7 @@ class Project:
         _space_before(entries)
         held[local_id] = Held(fresh, home)
         self.dirty.add(home)
+        self.authored.add(ref_of(collection, local_id))
         return local_id
 
     def drop(self, collection: str, local_id: str) -> bool:
@@ -363,6 +549,7 @@ class Project:
         if isinstance(entries, list):
             entries[:] = [entry for entry in entries if entry is not gone.data]
         self.dirty.add(gone.home)
+        self.authored.add(ref_of(collection, local_id))
         return True
 
     def get(self, collection: str, local_id: str) -> Mapping[str, Any] | None:
@@ -519,6 +706,23 @@ class Project:
         else:
             body[GAME_KEY] = dict(authored)
         self.dirty.add(self.game_home)
+        self.authored.add(ref_of(GAME_KEY, GAME_KEY))
+
+    def drop_game(self) -> bool:
+        """Remove the `game:` manifest.
+
+        Returns
+        -------
+        bool
+            Whether there was one to remove.
+        """
+        body = self.documents.get(self.game_home)
+        if body is None or GAME_KEY not in body:
+            return False
+        del body[GAME_KEY]
+        self.dirty.add(self.game_home)
+        self.authored.add(ref_of(GAME_KEY, GAME_KEY))
+        return True
 
     def remember(self, notes: ProjectNotes) -> None:
         """Replace the authoring sidecar.
@@ -611,6 +815,19 @@ class Project:
         list of Path
             The files written, relative to the pack root.
         """
+        if self.collisions:
+            raise ContentError(
+                "some objects were changed both here and outside the wizard — "
+                "choose which to keep first: "
+                + ", ".join(one.ref for one in self.collisions)
+            )
+        for home in sorted(self.dirty):
+            if self._stale(home):
+                raise ContentError(
+                    f"{home} changed on disk since it was read — refresh first, "
+                    "or the changes made outside the wizard would be overwritten",
+                    path=self.root / home,
+                )
         written: list[Path] = []
         for home in sorted(self.dirty):
             if home == STORY_FILE:
@@ -626,8 +843,269 @@ class Project:
             else:
                 write_document(self.root / home, self.documents[home])
             written.append(home)
+            self._stat[home] = _fingerprint(self.root / home)
         self.dirty.clear()
+        self._sync()
+        if self.authored:
+            from mace.wizard import review  # noqa: PLC0415 — import cycle
+
+            review.approve(self, self.authored)
+            self.authored.clear()
         return written
+
+    def _stale(self, home: Path) -> bool:
+        """Whether a file about to be written is not what was last read.
+
+        Parameters
+        ----------
+        home : Path
+            The file, relative to the pack root.
+
+        Returns
+        -------
+        bool
+            True when it exists, was read or written before, and differs now.
+        """
+        before = self._stat.get(home)
+        path = self.root / home
+        if before is None or not path.is_file():
+            return False
+        return _differs(path, before)
+
+    # ── Changes from outside ──────────────────────────────────────────────
+
+    def _tracked(self) -> list[Path]:
+        """Every file that, changing under the project, matters to it.
+
+        Returns
+        -------
+        list of Path
+            Relative to the pack root: content files, the manifest, the story
+            and the authoring sidecar, where they exist.
+        """
+        found = [path.relative_to(self.root) for path in content_files(self.root)]
+        for extra in (PACK_FILE, STORY_FILE, NOTES_PATH):
+            if (self.root / extra).is_file():
+                found.append(extra)
+        return found
+
+    def _remember_disk(self) -> None:
+        """Take note of what every tracked file looks like now."""
+        self._stat = {home: _fingerprint(self.root / home) for home in self._tracked()}
+        self._sync()
+
+    def _sync(self) -> None:
+        """Remember what each object looked like when disk and memory agreed."""
+        self._synced = {
+            ref_of(collection, local_id): (plain(held.data), held.home)
+            for collection, entries in self.objects.items()
+            for local_id, held in entries.items()
+        }
+        if self.game is not None:
+            self._synced[ref_of(GAME_KEY, GAME_KEY)] = (
+                plain(self.game),
+                self.game_home,
+            )
+
+    def changed_on_disk(self) -> DiskChanges:
+        """Which tracked files differ from what this project last read or wrote.
+
+        Cheap when nothing changed: size and modification time first, and a
+        content hash only when those differ (or are too fresh to trust).
+        Files that were rewritten with the same content are not changes.
+
+        Returns
+        -------
+        DiskChanges
+            Changed, added and removed files.
+        """
+        here = set(self._tracked())
+        changed = [
+            home
+            for home in sorted(here & self._stat.keys())
+            if _differs(self.root / home, self._stat[home])
+        ]
+        return DiskChanges(
+            changed=tuple(changed),
+            added=tuple(sorted(here - self._stat.keys())),
+            removed=tuple(sorted(self._stat.keys() - here)),
+        )
+
+    def reload(self) -> Reloaded:
+        """Re-read the files that changed on disk.
+
+        An object the author has unsaved edits to which also changed on disk
+        is a collision: the author's version stays in memory, the other one is
+        recorded, and `resolve` picks. Everything else simply becomes what
+        the disk says. Does nothing, cheaply, when nothing changed.
+
+        Returns
+        -------
+        Reloaded
+            The files that changed and every collision awaiting an answer.
+        """
+        found = self.changed_on_disk()
+        if not found:
+            return Reloaded((), tuple(self.collisions))
+        every = set(found.files)
+        special = {PACK_FILE, STORY_FILE, NOTES_PATH}
+        content = {home for home in every if home not in special}
+
+        mine = {ref: self._current(ref) for ref in self.authored}
+        fresh: dict[Path, MutableMapping[str, Any]] = {}
+        for home in sorted(content):
+            path = self.root / home
+            self.unreadable = [one for one in self.unreadable if one.path != path]
+            if not path.is_file():
+                continue
+            try:
+                body = load_document(path)
+            except ContentError as error:
+                # Mid-write, or just wrong: keep what we hold, say so, and let
+                # the next change pick it up once it reads.
+                self.unreadable.append(error)
+                continue
+            if isinstance(body, MutableMapping):
+                fresh[home] = body
+        unparsed = {
+            home
+            for home in content
+            if home not in fresh and (self.root / home).is_file()
+        }
+        content -= unparsed
+
+        theirs = refs_in(fresh)
+        for ref in sorted(self.authored):
+            before = self._synced.get(ref)
+            there = theirs.get(ref)
+            touched = there is not None or (before is not None and before[1] in content)
+            if not touched:
+                continue
+            outside = None if there is None else there[0]
+            if outside == (None if before is None else before[0]):
+                continue  # something else in that file changed, not this
+            if outside == mine[ref]:
+                continue  # the two agree
+            self.collisions = [one for one in self.collisions if one.ref != ref]
+            self.collisions.append(Collision(ref, mine[ref], outside))
+
+        for home in content:
+            if home in fresh:
+                self.documents[home] = fresh[home]
+            else:
+                self.documents.pop(home, None)
+            self.dirty.discard(home)
+        self._index()
+        for ref, value in mine.items():
+            if self._current(ref) != value:
+                self._apply(ref, value)
+        for ref in [one for one, (_, home) in self._synced.items() if home in content]:
+            del self._synced[ref]
+        self._synced.update(theirs)
+
+        if PACK_FILE in every and (self.root / PACK_FILE).is_file():
+            try:
+                self.manifest = load_pack_manifest(self.root)
+            except ContentError:
+                pass  # the old one stays; a manifest that will not read is not ours
+        if NOTES_PATH in every and NOTES_PATH not in self.dirty:
+            self.notes = _read_notes(self.root)
+        if STORY_FILE in every:
+            self._reload_story()
+        for home in every:
+            if (self.root / home).is_file():
+                self._stat[home] = _fingerprint(self.root / home)
+            else:
+                self._stat.pop(home, None)
+        return Reloaded(
+            tuple(str(home) for home in sorted(every)), tuple(self.collisions)
+        )
+
+    def _reload_story(self) -> None:
+        """Re-read `story.yml`, unless the author has unsaved story edits."""
+        story, error = _read_story(self.root)
+        if STORY_FILE not in self.dirty:
+            self.story, self.story_error = story, error
+            return
+        if error is None and story != self.story:
+            self.collisions = [
+                one for one in self.collisions if one.ref != "story/story"
+            ]
+            self.collisions.append(
+                Collision("story/story", self.story.authored(), story.authored())
+            )
+
+    def _current(self, ref: str) -> Any:
+        """What the project holds for one reference, as plain data.
+
+        Parameters
+        ----------
+        ref : str
+            `collection/id`.
+
+        Returns
+        -------
+        object
+            The object, or None when there is none.
+        """
+        collection, _, local_id = ref.partition("/")
+        if collection == GAME_KEY:
+            return None if self.game is None else plain(self.game)
+        found = self.get(collection, local_id)
+        return None if found is None else plain(found)
+
+    def _apply(self, ref: str, value: Any) -> None:
+        """Make the project hold some plain data for a reference.
+
+        Parameters
+        ----------
+        ref : str
+            `collection/id`.
+        value : object
+            The object, or None to remove it.
+        """
+        collection, _, local_id = ref.partition("/")
+        if collection == GAME_KEY:
+            if value is None:
+                self.drop_game()
+            else:
+                self.set_game(value)
+        elif value is None:
+            self.drop(collection, local_id)
+        else:
+            self.put(collection, value)
+
+    def resolve(self, ref: str, keep: str) -> None:
+        """Answer one collision.
+
+        Parameters
+        ----------
+        ref : str
+            Which object (`collection/id`).
+        keep : str
+            `mine` keeps the author's version, to be written on the next save;
+            `theirs` takes what is on disk, which then counts as a change
+            made outside the wizard.
+
+        Raises
+        ------
+        ContentError
+            If there is no such collision, or `keep` is neither answer.
+        """
+        found = next((one for one in self.collisions if one.ref == ref), None)
+        if found is None:
+            raise ContentError(f"nothing to resolve for `{ref}`")
+        if keep not in {"mine", "theirs"}:
+            raise ContentError("keep `mine` or `theirs`")
+        self.collisions = [one for one in self.collisions if one.ref != ref]
+        if keep == "mine":
+            return
+        if ref == "story/story":
+            self.story, self.story_error = _read_story(self.root)
+            self.dirty.discard(STORY_FILE)
+            return
+        self._apply(ref, found.theirs)
+        self.authored.discard(ref)
 
     def _home_for(self, collection: str) -> Path:
         """Which file a new object of some collection should join.
@@ -706,6 +1184,78 @@ class Project:
         for collection in COLLECTION_MODELS:
             for local_id, held in sorted(self.objects.get(collection, {}).items()):
                 yield collection, local_id, held.data
+
+
+def _fingerprint(path: Path) -> tuple[int, int, str, bool]:
+    """What a file looks like, for noticing that it changed.
+
+    Parameters
+    ----------
+    path : Path
+        The file.
+
+    Returns
+    -------
+    tuple
+        Modification time (ns), size, a content hash, and whether the file was
+        written too recently for its timestamp to be trusted.
+    """
+    info = path.stat()
+    digest = hashlib.sha1(path.read_bytes(), usedforsecurity=False).hexdigest()
+    racy = abs(time.time_ns() - info.st_mtime_ns) < RACY_NS
+    return info.st_mtime_ns, info.st_size, digest, racy
+
+
+def _differs(path: Path, before: tuple[int, int, str, bool]) -> bool:
+    """Whether a file's content is not what it was when last fingerprinted.
+
+    Parameters
+    ----------
+    path : Path
+        The file.
+    before : tuple
+        Its earlier `_fingerprint`.
+
+    Returns
+    -------
+    bool
+        True when the content differs.
+    """
+    info = path.stat()
+    if not before[3] and (info.st_mtime_ns, info.st_size) == before[:2]:
+        return False
+    return _fingerprint(path)[2] != before[2]
+
+
+def refs_in(
+    documents: Mapping[Path, Mapping[str, Any]],
+) -> dict[str, tuple[Any, Path]]:
+    """Every object in some documents, by reference, as plain data.
+
+    Parameters
+    ----------
+    documents : mapping
+        File to its document.
+
+    Returns
+    -------
+    dict
+        Reference to (the object, the file). The first of a duplicated id wins,
+        as it does when the project holds them.
+    """
+    found: dict[str, tuple[Any, Path]] = {}
+    for home, body in documents.items():
+        for collection, entries in body.items():
+            if collection == GAME_KEY:
+                found.setdefault(ref_of(GAME_KEY, GAME_KEY), (plain(entries), home))
+            elif collection in COLLECTION_MODELS and isinstance(entries, list):
+                for entry in entries:
+                    if isinstance(entry, Mapping) and "id" in entry:
+                        found.setdefault(
+                            ref_of(str(collection), str(entry["id"])),
+                            (plain(entry), home),
+                        )
+    return found
 
 
 def _space_before(entries: list[Any]) -> None:

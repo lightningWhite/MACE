@@ -33,6 +33,7 @@ import re
 import shutil
 import zipfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import yaml
 
@@ -40,7 +41,10 @@ from mace.content import ContentError
 from mace.content.discovery import MANIFEST_NAME, content_files
 from mace.content.validation import Severity
 from mace.model import Pack
-from mace.wizard.project import NOTES_PATH, Project
+from mace.wizard.project import NOTES_PATH, Project, Reloaded
+
+if TYPE_CHECKING:  # pragma: no cover
+    from mace.wizard.studio import Studio
 
 __all__ = [
     "MANIFEST_NAME",
@@ -50,6 +54,7 @@ __all__ = [
     "export_pack",
     "import_pack",
     "read_manifest",
+    "restore_open_project",
     "restore_project",
     "unused_id",
 ]
@@ -360,6 +365,41 @@ def restore_project(
         if staging.exists():
             shutil.rmtree(staging)
     return destination
+
+
+def restore_open_project(studio: Studio, archive: Path) -> Reloaded:
+    """Restore a backup over the pack the studio has open, through its reload.
+
+    The backup replaces the project on disk (its `.mace/` too, so its review
+    baseline comes back with it) and the studio then *refreshes* rather than
+    reopening, so an object with unsaved edits that the backup also changed is
+    a collision to ask about instead of something silently thrown away.
+
+    Parameters
+    ----------
+    studio : Studio
+        The open pack.
+    archive : Path
+        The backup zip. It must be this pack's.
+
+    Returns
+    -------
+    Reloaded
+        What changed, and any collisions.
+
+    Raises
+    ------
+    ContentError
+        If the archive is not a backup of the open pack, or cannot be unpacked.
+    """
+    root = studio.project.root
+    manifest = read_manifest(archive)
+    if manifest.id != studio.project.manifest.id:
+        raise ContentError(
+            f"that backup is of `{manifest.id}`, not `{studio.project.manifest.id}`"
+        )
+    restore_project(archive, root.parent, overwrite=True)
+    return studio.refresh()
 
 
 def _extract(archive: Path, root: Path) -> None:

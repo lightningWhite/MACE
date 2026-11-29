@@ -632,20 +632,25 @@ review count goes up as Claude works.
 
 **With a claude.ai chat** (it can only hand back text): paste the brief and
 your pitch, and Claude answers with a **bundle**, one YAML document of
-objects, each with a `why:`. Paste that into *Import changes* *(coming)*,
-which writes it into the pack the same way Claude Code would have. From there
-the two routes are the same. The brief already tells the chat the bundle
-format, and the format is defined and schema-checked now
+objects, each with a `why:`. Paste that into *Import changes* *(built in the
+terminal: `i` on the task list, or `mace.wizard.review.import_bundle`; the web
+screen is still to build)*, which writes it into the pack the same way Claude
+Code would have. From there the two routes are the same. The brief already
+tells the chat the bundle format, and the format is schema-checked
 (`schemas/bundle.schema.json`,
-[Schema reference](04-schema-reference.md#mace-changesyml-and-the-chat-bundle));
-only the import is still to build.
+[Schema reference](04-schema-reference.md#mace-changesyml-and-the-chat-bundle)).
+A bundle that does not parse, names a collection that does not exist, or
+repeats an object is refused with a message and nothing is written. Problems
+in what it *did* write are listed, not refused: projects tolerate wrong
+content, and the review shows each one against its object.
 
 In the browser the chat route works as it is, offline included. The Claude
 Code route reaches a browser author through GitHub: Claude Code works in a
 clone of `mace-projects` and pushes, and the tab pulls the changes into
 review ([ADR-0014](decisions/0014-games-live-in-their-authors-repos.md)).
 
-**Review.** `.mace/reviewed/` is a copy of the pack as you last approved it.
+**Review** *(built in the terminal: `r` on the task list, over
+`mace.wizard.review`; the web screen is still to build)*. `.mace/reviewed/` is a copy of the pack as you last approved it.
 The review screen is the difference between that and what's on disk now,
 grouped by beat. Each object is in English with its preview and its reason,
 a changed object shows before and after, and the dependency chart marks
@@ -654,9 +659,30 @@ had and keeps your note for Claude's next brief.
 
 - Your own edits in the wizard are approved as you save them. Review is only
   for changes made some other way: Claude, a pasted bundle, or hand-editing
-  the YAML.
+  the YAML. Mechanically, the project records each object the wizard writes
+  and saving approves exactly those, object by object. An outside edit to
+  another object in the same file stays in the review.
+- No baseline means everything is approved: the first time a project is opened
+  in the studio or the terminal without `.mace/reviewed/`, the current files
+  become it. Share never exports it; *Back up* carries it.
+- Comparison is by parsed value, so reformatting or editing a comment is not a
+  change. The manifest (`pack.yml`) and the `game:` block count as one object
+  each; collections no model covers yet, the story and the sidecar are not
+  reviewed.
 - Unreviewed changes are already in the game, so you can playtest a draft
   before deciding. The task list shows how many are waiting.
+
+**Changes from outside.** A project can notice that its files changed on disk
+(`Project.changed_on_disk()`, size and time first, then a content hash) and
+re-read them (`Project.reload()`, behind the one door `Studio.refresh()`). The
+front end decides when to ask, because nothing in `mace.wizard` watches files:
+the terminal checks on every screen (*3 files changed outside the wizard, 5
+changes to review*) and the web client will check on each request. An object
+with unsaved edits that also changed on disk is a **collision**: the author's
+version stays in memory, saving is refused, and `resolve(ref, "mine" |
+"theirs")` picks. Restoring a backup over the open pack goes through the same
+door (`share.restore_open_project`). If a file changed under the project
+between reading and saving, the save is refused until it is refreshed.
 
 ### The Creator's Guide and story starters
 

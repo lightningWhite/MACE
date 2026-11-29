@@ -32,6 +32,7 @@ from enum import Enum
 from typing import Any
 
 from mace.content.validation import Problem, Report, Severity
+from mace.wizard import review as reviewing
 from mace.wizard.flows import FLOWS, GAME
 from mace.wizard.project import Project
 from mace.wizard.story import summary as story_summary
@@ -251,12 +252,16 @@ class TaskList:
         The Story row, kept apart from `tasks`: the story is authoring
         metadata rather than content, so it neither counts toward `percent`
         nor appears among the sections a web client already lists.
+    to_review : int
+        How many changes since the author last looked are waiting in the
+        review (`mace.wizard.review`). Not part of the web wire yet.
     """
 
     name: str
     tasks: tuple[Task, ...]
     report: Report
     story: Task | None = None
+    to_review: int = 0
 
     @property
     def percent(self) -> int:
@@ -350,6 +355,7 @@ def review(project: Project) -> TaskList:
         ),
         report=report,
         story=_story_task(project, report.problems),
+        to_review=reviewing.to_review(project),
     )
 
 

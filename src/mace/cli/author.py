@@ -28,6 +28,7 @@ from mace.cli.timing import raw_terminal_available
 from mace.content import ContentError
 from mace.content.validation import Severity
 from mace.engine.debug import Overlay, overlay
+from mace.wizard import review as reviewing
 from mace.wizard.builders import (
     CONDITIONS,
     EFFECTS,
@@ -176,6 +177,7 @@ class Wizard:
             When the author is done.
         """
         while True:
+            self._outside()
             listed = review(self.project)
             self._task_list(listed)
             typed = self.ask().lower()
@@ -198,6 +200,12 @@ class Wizard:
             if typed in {"e", "export"}:
                 self._export()
                 continue
+            if typed in {"r", "review"}:
+                self._review()
+                continue
+            if typed in {"i", "import"}:
+                self._import()
+                continue
             if typed in {"0", "t", "story"}:
                 try:
                     self._story()
@@ -210,7 +218,70 @@ class Wizard:
                 except Leave:
                     continue
                 continue
-            self.say("  A number, or one of t / p / v / s / n / e / q.")
+            self.say("  A number, or one of t / r / i / p / v / s / n / e / q.")
+
+    def _outside(self) -> None:
+        """Notice files that changed under the wizard, and take them in.
+
+        Checked on every screen, because a terminal has nothing to tell it
+        when somebody else (Claude Code, an editor) writes the pack. Anything
+        the author has unsaved edits to that also changed is a question, never
+        a silent overwrite.
+
+        Raises
+        ------
+        Stop
+            When the author closes the wizard while answering.
+        """
+        if not self.project.changed_on_disk():
+            return
+        reloaded = self.project.reload()
+        self._catalog = None
+        waiting = len(reviewing.pending(self.project))
+        count = len(reloaded.files)
+        self.say("")
+        self.say(
+            f"  {count} file{'' if count == 1 else 's'} changed outside the wizard "
+            f"— {waiting} change{'' if waiting == 1 else 's'} to review."
+        )
+        for collision in list(self.project.collisions):
+            self.say(
+                f"  You and an outside edit both changed `{collision.ref}`."
+                f"\n    yours:  {_short(str(collision.mine), 60)}"
+                f"\n    theirs: {_short(str(collision.theirs), 60)}"
+            )
+            while True:
+                typed = self.ask("Keep [m]ine or [t]heirs?  ").lower()
+                if typed in {"m", "mine", "t", "theirs"}:
+                    break
+            self.project.resolve(collision.ref, "mine" if typed[0] == "m" else "theirs")
+
+    def _review(self) -> None:
+        """Open the Review screen.
+
+        Raises
+        ------
+        Stop
+            When the author closes the wizard.
+        """
+        from mace.cli.review_screen import ReviewScreen
+
+        try:
+            ReviewScreen(self).run()
+        except Leave:
+            return
+
+    def _import(self) -> None:
+        """Open the Import changes screen.
+
+        Raises
+        ------
+        Stop
+            When there is nobody there to answer.
+        """
+        from mace.cli.review_screen import ImportScreen
+
+        ImportScreen(self).run()
 
     def _story(self) -> None:
         """Open the Story screen.
@@ -246,6 +317,12 @@ class Wizard:
         )
         self.say(RULE)
         self.say("")
+        if listed.to_review:
+            self.say(
+                f"   r. ▸  Review{'':<14}{listed.to_review} "
+                f"change{'' if listed.to_review == 1 else 's'} to review"
+            )
+            self.say("")
         if listed.story is not None:
             story = listed.story
             self.say(
@@ -261,7 +338,7 @@ class Wizard:
         self.say("")
         self.say(
             "      [p] playtest   [v] validate   [s] save   [n] note   "
-            "[e] export   [q] quit"
+            "[i] import changes   [e] export   [q] quit"
         )
 
     # ── A section ─────────────────────────────────────────────────────────
@@ -289,6 +366,7 @@ class Wizard:
             collection for collection in task.section.collections if collection in FLOWS
         ]
         while True:
+            self._outside()
             listed = self._objects(task)
             self.say("")
             self.say(f"  {task.section.title.upper()} — {task.section.help}")
@@ -1435,6 +1513,7 @@ def author(root: Path, packs: Path, out: TextIO | None = None) -> int:
         print(f"error   {error}", file=sys.stderr)
         return 1
 
+    reviewing.ensure_baseline(project)
     wizard = Wizard(project, stream, interactive=sys.stdin.isatty())
     for problem in project.unreadable:
         wizard.say(f"  ! {problem}")

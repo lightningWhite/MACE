@@ -55,7 +55,13 @@ def find_packs(root: Path) -> list[Path]:
         raise ContentError(f"not a directory: {root}")
     if (root / MANIFEST_NAME).is_file():
         return [root]
-    return sorted(manifest.parent for manifest in root.rglob(MANIFEST_NAME))
+    return sorted(
+        manifest.parent
+        for manifest in root.rglob(MANIFEST_NAME)
+        # `.mace/reviewed/` keeps a copy of a pack's own `pack.yml`; that is a
+        # snapshot of the pack, not a second pack.
+        if TOOLING_DIR not in manifest.relative_to(root).parts
+    )
 
 
 def content_files(pack_root: Path) -> list[Path]:

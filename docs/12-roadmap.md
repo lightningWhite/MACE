@@ -233,9 +233,12 @@ writing YAML.
         the header, *Open a shared game* and *Restore a backup* in the
         picker, and the one-line note about browser storage when it runs in
         the tab
-  - [ ] One `Studio` reload for changes from outside (a restore, a pull),
+  - [x] One `Studio` reload for changes from outside (a restore, a pull),
         shared with ADR-0012's reload-on-change, asking *keep mine / keep
-        theirs* when an unsaved edit collides
+        theirs* when an unsaved edit collides: `Studio.refresh()`, and
+        `share.restore_open_project` goes through it
+  - [ ] The restore and pull routes call `Studio.refresh` instead of
+        reopening the pack, and the client asks the question
 - [x] Export a pack; import someone else's and remix it (the web half is
       the *Share* step above; the terminal half exists). "Remix" is still
       only `requires`: an imported game sits beside yours and nothing merges
@@ -325,12 +328,20 @@ runs in the tab as well as the terminal
       the button will call; `.claude/skills/draft-mace-story/`; the formats
       of `.mace/changes.yml` and the chat bundle are defined with schemas.
       The *Copy brief* button, review and Import changes are the next items)
-- [ ] Review: the `.mace/reviewed/` baseline, the review screen grouped by
-      beat with before/after and the chart marking changes, accept/edit/
-      reject, rejection notes into the next brief; `.mace/changes.yml` for
-      reasons; the studio reloading when files change on disk
-- [ ] Import changes: paste a bundle from a chat, written in as Claude Code
-      would have
+- [x] Review, Python core and terminal: the `.mace/reviewed/` baseline
+      (`mace.wizard.review`), object-level accept/reject, the author's own
+      saves approved as they happen, rejection notes into
+      `.mace/changes.yml`, the Review screen in `mace author` grouped by beat
+      with before/after and reasons; the project noticing files changed on
+      disk (`Project.changed_on_disk`/`reload`, `Studio.refresh`) with
+      keep-mine/keep-theirs on collisions
+- [ ] Review, web: the screen over the same API, the chart marking changed
+      nodes, the *Review* count on the task list wire, `Studio.refresh` on
+      each request, and routes for accept/reject/resolve
+- [x] Import changes, Python core and terminal: `review.import_bundle`
+      writes a pasted bundle in as Claude Code would have and records the
+      change set; the `i` screen takes a paste or a file path
+- [ ] Import changes, web: the paste box and its route
 - [ ] The Creator's Guide, story shapes and sparks
 - [ ] Playtest a beat: start with the beats before it already done
 

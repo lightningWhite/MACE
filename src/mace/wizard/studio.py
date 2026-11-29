@@ -39,6 +39,7 @@ from typing import Any
 from mace.content import ContentError
 from mace.content.discovery import MANIFEST_NAME, find_packs, read_yaml
 from mace.content.validation import Problem, Severity
+from mace.wizard import review as reviewing
 from mace.wizard.builders import (
     CONDITIONS,
     EFFECTS,
@@ -68,7 +69,7 @@ from mace.wizard.flows import FLOWS, GAME
 from mace.wizard.language import Names, say_conditions, say_effects
 from mace.wizard.notes import PlaytestSetup, ProjectNotes
 from mace.wizard.planning import Plan, plan_start, plan_step
-from mace.wizard.project import Project
+from mace.wizard.project import Project, Reloaded
 from mace.wizard.query import Catalog, Option, Query
 from mace.wizard.story import apply_edit, chart_join
 from mace.wizard.story import summary as story_summary
@@ -168,7 +169,38 @@ class Studio:
         ContentError
             If there is no readable `pack.yml`.
         """
-        return cls(Project.open(root, *search))
+        project = Project.open(root, *search)
+        reviewing.ensure_baseline(project)
+        return cls(project)
+
+    def refresh(self) -> Reloaded:
+        """The one door changes from outside come in by.
+
+        Files edited on disk under the studio (Claude Code working in a
+        terminal), and a backup restored over the open pack, both end up here.
+        Whatever changed is re-read; an object the author has unsaved edits to
+        that also changed is a collision, kept as the author's until
+        `resolve` is asked which to keep. Cheap when nothing changed, so a
+        front-end can call it on every request. See ADR-0012 and ADR-0013.
+
+        Returns
+        -------
+        Reloaded
+            The files that changed, and every collision still waiting.
+        """
+        return self.project.reload()
+
+    def resolve(self, ref: str, keep: str) -> None:
+        """Answer one collision found by `refresh`.
+
+        Parameters
+        ----------
+        ref : str
+            `collection/id`.
+        keep : str
+            `mine` or `theirs`.
+        """
+        self.project.resolve(ref, keep)
 
     @property
     def catalog(self) -> Catalog:
@@ -1692,6 +1724,7 @@ class Desk:
             kind="game",
             requires=requires,
         )
+        reviewing.ensure_baseline(project)
         self.studio = Studio(project)
         return self.studio
 
