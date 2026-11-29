@@ -26,7 +26,7 @@ import { GamePicker } from "./GamePicker";
 import { ImportChanges } from "./ImportChanges";
 import { MapEditor } from "./MapEditor";
 import { Outside } from "./Outside";
-import { Playtest } from "./Playtest";
+import { Playtest, playing } from "./Playtest";
 import { Preview } from "./Preview";
 import { Review } from "./Review";
 import { SceneGraph } from "./SceneGraph";
@@ -485,6 +485,19 @@ function Workshop({ onPlay }: { onPlay: (session: string) => void }) {
             onApplyShape: async (shape, flavour, seed) =>
               (await run(() => api.applyShape(shape, flavour, seed))) !== null,
             onSpark: (flavour, seed) => plain(() => api.storySpark(flavour, seed)),
+          }}
+          onPlaytestBeat={async (beat) => {
+            try {
+              const opened = await api.playtestBeat(beat);
+              if (api.whereAuthoring() === "local") onPlay(opened.session);
+              else
+                window.open(playing(opened.session), "_blank", "noopener");
+              return null;
+            } catch (error: unknown) {
+              return error instanceof StudioError
+                ? error.message
+                : "it would not start";
+            }
           }}
           onPlan={async (plan, answer, beat) => {
             const reply = await run(() => api.planStory(plan, answer, beat));

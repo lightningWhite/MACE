@@ -30,8 +30,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from mace.content import ContentError, Library
-from mace.engine.actions import Action, Choose, decode
 from mace.engine import rehearsal
+from mace.engine.actions import Action, Choose, decode
 from mace.engine.creation import Character
 from mace.engine.events import Event
 from mace.engine.state import GameState, Outcome

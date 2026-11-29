@@ -293,6 +293,64 @@ content, so they are not in the action log and would not come back; a "carry on"
 button pointing at a half-finished pack in somebody else's process would be
 worse than no button at all.
 
+### Playtest from a beat *(built; `mace.wizard.beats`, `mace.engine.rehearsal`)*
+
+On a beat of the story, **Playtest from here** starts a session with the beats
+before it already done. Two questions, and the answers are rules:
+
+**What does "done" mean?** It is read from the content the beats already point
+at (`realizedBy`), and from nothing else. The beats before a beat are its
+`after` ancestors, each once, oldest first (a missing parent or a cycle is
+skipped, in keeping with "a plan is allowed to be wrong"). Each earlier beat
+contributes, per linked object:
+
+| `realizedBy` | what is set up |
+| --- | --- |
+| `scenes/x` | the scene's own effects, limited to `setFlag` (when it sets), `giveItem`, `advanceQuest` and `reveal`. Its choices are branches the player picks between, so none is assumed. |
+| `quests/x` | the quest taken to its last stage and completed |
+| `locations/x` | the place revealed on the map |
+| anything else | nothing: a character or an item existing is not a thing that was *done* |
+
+The chosen beat's own content is *not* done (that is what is being played), but
+a location it points at is where the playtest opens, replacing the form's start
+location. References are qualified against the pack they were written in, so a
+scene from a library means the same thing once lifted out.
+
+**If a beat has nothing machine-readable**, the game does not guess. The Story
+screen says plainly "This beat isn't linked to anything the game can set up
+yet", offers no Play button, and `POST /playtest` with that beat answers 400
+with the same sentence. A beat that has *some* set-up is playable, and the
+panel names the earlier beats it could not set up, so a half-linked chain is
+visible rather than silently shallow.
+
+**How it replays.** The derived steps are ordinary authored-form effects. They
+are a parameter of how the session *opens*, like the seed: `Session.begin(...,
+setup=[...])` hands them to the engine's `begin`, which applies them to the
+opening state, quietly, before the first frame (no events, no clock, no random
+draws, so the opening frame is byte-identical to an ordinary session's). The
+session keeps them and `Save` writes them as `setup`, so `resume` replays a beat
+playtest to the same place. Content is never written to: it is flags on this
+playthrough's entities, items in this playthrough's pockets. A golden recording
+may carry `setup` (`tests/golden/beat-toll-already-paid.json`).
+
+The allowlist (`mace.engine.rehearsal.SETUP_TAGS`) is the safety: a setup may set
+world state and nothing else (no narration, fights, clock moves or ending the
+game), and the engine refuses any other tag whoever supplies it.
+
+**Playtest-only.** The only way to supply a setup is `Session.begin(setup=)`,
+which the authoring route `POST /api/author/playtest` (and its in-tab twin) is
+the sole caller of; `POST /api/sessions` and the browser game's `begin` take no
+such field. A *save* that carries a setup is refused by the game services
+(`resume(..., rehearsal=False)`, the default) so a player cannot write
+themselves a head start into a save of a published game; `mace play --load`, a
+local file the person owns, accepts it.
+
+**The wire**, changed once in `mace.wizard.routes`, which the FastAPI service
+and the in-tab worker both answer with: `Trial` (the `POST /playtest` body) gains
+`beat`, and each beat on the Story screen carries `rehearsal` (`playable`,
+`message`, `lines` in the author's words, `startAt`, `unlinked`). The client
+holds no rules; it shows `message` and `lines` and sends the beat's id.
+
 The overlay (`mace.engine.debug`) is a **projection**, not a second event
 channel: it reads state and content and returns a description, and the engine
 emits nothing extra when somebody is watching. A test asserts that a playthrough

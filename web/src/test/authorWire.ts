@@ -221,6 +221,14 @@ export function fakeStudio(
                 realizedBy: [],
                 built: false,
                 depth: 0,
+                rehearsal: {
+                  playable: false,
+                  message:
+                    "This beat isn't linked to anything the game can set up yet.",
+                  lines: [],
+                  startAt: null,
+                  unlinked: [],
+                },
               },
             ],
           },

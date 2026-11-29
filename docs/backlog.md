@@ -91,7 +91,7 @@ GitHub panel cosmetics:
 
 - [ ] Map features: rivers, coasts and forests as lines and areas drawn in the
       map editor (model + schema + docs + map editor). Roadmap Phase 6.
-- [ ] Playtest a beat: start a playtest at a story beat, with the beats before
+- [x] Playtest a beat: start a playtest at a story beat, with the beats before
       it already done. Roadmap Phase 6½.
 - [x] `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, PR template. Roadmap Phase 7.
 - [x] `packs/scifi.core`, the genre-neutrality proof. Roadmap Phase 7. Built,

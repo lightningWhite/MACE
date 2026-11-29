@@ -466,6 +466,23 @@ export interface Chart {
   };
 }
 
+/**
+ * What a playtest from one beat would set up, as the wizard worked it out
+ * from the content the beats point at. Not playable means nothing the beat or
+ * the beats before it point at is something the game can set up; `message`
+ * says so plainly and is what to show.
+ */
+export interface BeatRehearsal {
+  playable: boolean;
+  message: string;
+  /** What will already be done, in the author's words. */
+  lines: string[];
+  /** The place the beat itself points at, where the playtest opens. */
+  startAt: string | null;
+  /** Earlier beats that contribute nothing. */
+  unlinked: string[];
+}
+
 /** One beat of the story, in tree order. */
 export interface StoryBeat {
   id: string;
@@ -477,6 +494,8 @@ export interface StoryBeat {
   built: boolean;
   /** How far down the tree it sits, by what it follows. */
   depth: number;
+  /** What "Playtest from here" would do. */
+  rehearsal: BeatRehearsal;
 }
 
 /** Something the story needs that nobody has made yet. */

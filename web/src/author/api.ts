@@ -506,6 +506,16 @@ export function playtest(setup: Setup): Promise<{ session: string }> {
 }
 
 /**
+ * Open a playthrough that starts at a story beat, with the beats before it
+ * already done. The same route and the same session as `playtest`; the setup
+ * the wizard worked out is recorded with the session, not sent from here.
+ */
+export async function playtestBeat(beat: string): Promise<{ session: string }> {
+  const form = await rehearsal();
+  return ask<{ session: string }>("/playtest", sending({ ...form.setup, beat }));
+}
+
+/**
  * Write the pack out as one file somebody else can open.
  *
  * `inline` hands the zip back in the reply, for a client with no disk to

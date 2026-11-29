@@ -64,6 +64,7 @@ STORY = Story(
 def desk(tmp_path: Path) -> Desk:
     root = write_pack(tmp_path / "packs" / "tiny", "tiny", kind="game", files=PACK)
     opened = Desk(Studio.open(root, root.parent))
+    assert opened.studio is not None
     opened.studio.project.tell(STORY)
     return opened
 

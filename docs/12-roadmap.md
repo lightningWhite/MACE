@@ -352,7 +352,8 @@ runs in the tab as well as the terminal
 - [x] The Creator's Guide, story shapes and sparks (`mace.wizard.guide`;
       `[G]`/`[s]`/`[k]` in the terminal Story screen, a start panel in the
       author client)
-- [ ] Playtest a beat: start with the beats before it already done
+- [x] Playtest a beat: start with the beats before it already done
+      (`mace.wizard.beats`; "Playtest from here" on a beat in the author client)
 
 ---
 

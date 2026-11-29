@@ -42,7 +42,6 @@ from mace.engine.creation import offer as creation_offer
 from mace.engine.economy import haggle as bargaining
 from mace.engine.economy import trade as market_trade
 from mace.engine.effects import EffectOutcome, apply_all
-from mace.engine.rehearsal import SETUP_TAGS
 from mace.engine.encounter import Rolled, roll, table_for
 from mace.engine.events import (
     CharacterCreated,
@@ -72,6 +71,7 @@ from mace.engine.events import (
     WorldEvent,
     WorldStatus,
 )
+from mace.engine.rehearsal import SETUP_TAGS
 from mace.engine.rng import RandomSource
 from mace.engine.state import (
     CombatState,
@@ -91,6 +91,7 @@ from mace.model import (
     Background,
     Calendar,
     CombatMode,
+    Effect,
     Entity,
     Game,
     Location,

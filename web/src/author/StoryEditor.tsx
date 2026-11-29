@@ -53,12 +53,15 @@ export function StoryEditor({
   busy,
   onEdit,
   onPlan,
+  onPlaytestBeat,
   starters,
 }: {
   story: StoryScreen;
   busy: boolean;
   onEdit: EditStory;
   onPlan: PlanStep;
+  /** Open a playtest at a beat; resolves to why it would not, or null. */
+  onPlaytestBeat?: ((beat: string) => Promise<string | null>) | undefined;
   starters: Starters;
 }) {
   const [mode, setMode] = useState<StarterMode>(null);
@@ -187,7 +190,13 @@ export function StoryEditor({
         />
       )}
 
-      <Beats story={story} busy={busy} onEdit={onEdit} onPlanBefore={begin} />
+      <Beats
+        story={story}
+        busy={busy}
+        onEdit={onEdit}
+        onPlanBefore={begin}
+        onPlaytestBeat={onPlaytestBeat}
+      />
       <Stubs story={story} busy={busy} onEdit={onEdit} />
 
       {story.problems.length === 0 ? null : (
@@ -354,12 +363,16 @@ function Beats({
   busy,
   onEdit,
   onPlanBefore,
+  onPlaytestBeat,
 }: {
   story: StoryScreen;
   busy: boolean;
   onEdit: EditStory;
   onPlanBefore: (beat: string) => Promise<void>;
+  onPlaytestBeat?: ((beat: string) => Promise<string | null>) | undefined;
 }) {
+  const [trying, setTrying] = useState<string | null>(null);
+  const [refused, setRefused] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [linking, setLinking] = useState<string | null>(null);
@@ -438,6 +451,20 @@ function Beats({
                 >
                   Plan before this
                 </button>
+                {onPlaytestBeat === undefined ? null : (
+                  <button
+                    type="button"
+                    className="quiet"
+                    disabled={busy}
+                    aria-label={`Playtest from ${beat.title}`}
+                    onClick={() => {
+                      setRefused(null);
+                      setTrying(trying === beat.id ? null : beat.id);
+                    }}
+                  >
+                    Playtest from here
+                  </button>
+                )}
                 {removing === beat.id ? (
                   <button
                     type="button"
@@ -463,6 +490,37 @@ function Beats({
                 )}
               </div>
 
+              {trying === beat.id && onPlaytestBeat !== undefined ? (
+                <div className="story-rehearsal" role="group" aria-label={`Playtest from ${beat.title}`}>
+                  <p>{beat.rehearsal.message}</p>
+                  {beat.rehearsal.lines.length === 0 ? null : (
+                    <ul className="story-links">
+                      {beat.rehearsal.lines.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {refused === null ? null : (
+                    <p className="studio-failure" role="alert">
+                      {refused}
+                    </p>
+                  )}
+                  {beat.rehearsal.playable ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        void onPlaytestBeat(beat.id).then((why) => {
+                          if (why === null) setTrying(null);
+                          else setRefused(why);
+                        });
+                      }}
+                    >
+                      Play it
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
               {editing === beat.id ? (
                 <BeatForm
                   beat={beat}
