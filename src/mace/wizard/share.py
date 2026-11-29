@@ -33,7 +33,7 @@ import re
 import shutil
 import zipfile
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import IO, TYPE_CHECKING
 
 import yaml
 
@@ -52,6 +52,7 @@ __all__ = [
     "MAX_ARCHIVE_ENTRIES",
     "backup_project",
     "export_pack",
+    "extract_archive",
     "import_pack",
     "read_manifest",
     "restore_open_project",
@@ -192,7 +193,7 @@ def import_pack(archive: Path, into: Path, *, overwrite: bool = False) -> Path:
 
     with zipfile.ZipFile(archive) as opened:
         for name in opened.namelist():
-            _inside(root, name, archive)
+            _inside(root, name, str(archive), archive)
         if root.exists():
             shutil.rmtree(root)
         root.mkdir(parents=True)
@@ -200,7 +201,7 @@ def import_pack(archive: Path, into: Path, *, overwrite: bool = False) -> Path:
     return root
 
 
-def _inside(root: Path, name: str, archive: Path) -> None:
+def _inside(root: Path, name: str, label: str, archive: Path | None) -> None:
     """Refuse an archive entry that would land outside where it was told to.
 
     The classic zip attack, and worth spelling out rather than trusting a
@@ -214,8 +215,10 @@ def _inside(root: Path, name: str, archive: Path) -> None:
         Where the pack is going.
     name : str
         The entry's name.
-    archive : Path
-        The zip, for the error.
+    label : str
+        What to call the zip in the error.
+    archive : Path or None
+        The zip, for the error, when it is a file.
 
     Raises
     ------
@@ -226,7 +229,7 @@ def _inside(root: Path, name: str, archive: Path) -> None:
     if landing == root or root in landing.parents:
         return
     raise ContentError(
-        f"{archive} holds `{name}`, which would be written outside the pack "
+        f"{label} holds `{name}`, which would be written outside the pack "
         "directory. Refusing it.",
         path=archive,
     )
@@ -355,7 +358,7 @@ def restore_project(
         shutil.rmtree(staging)
     staging.mkdir()
     try:
-        _extract(archive, staging)
+        extract_archive(archive, staging)
         if target_id != manifest.id:
             _rename(staging / MANIFEST_NAME, manifest.id, target_id)
         if destination.exists():
@@ -402,42 +405,61 @@ def restore_open_project(studio: Studio, archive: Path) -> Reloaded:
     return studio.refresh()
 
 
-def _extract(archive: Path, root: Path) -> None:
+def extract_archive(
+    archive: Path | IO[bytes],
+    root: Path,
+    *,
+    max_bytes: int | None = None,
+    max_entries: int | None = None,
+) -> None:
     """Unpack an archive into an empty directory, defensively.
 
     Parameters
     ----------
-    archive : Path
+    archive : Path or file object
         The zip.
     root : Path
         Where it goes.
+    max_bytes : int or None
+        The most it may unpack to (default `MAX_ARCHIVE_BYTES`). Counted as bytes are written, not trusted
+        from the header.
+    max_entries : int or None
+        The most entries it may hold (default `MAX_ARCHIVE_ENTRIES`).
 
     Raises
     ------
     ContentError
-        If an entry escapes `root`, is absolute, or the archive is too big.
-        Sizes are counted as bytes are written, not trusted from the header.
+        If an entry escapes `root`, is absolute, or the archive is too big, or
+        is not a zip at all.
     """
     root = root.resolve()
     written = 0
-    with zipfile.ZipFile(archive) as opened:
+    max_bytes = MAX_ARCHIVE_BYTES if max_bytes is None else max_bytes
+    max_entries = MAX_ARCHIVE_ENTRIES if max_entries is None else max_entries
+    label = str(archive) if isinstance(archive, Path) else "this archive"
+    where = archive if isinstance(archive, Path) else None
+    try:
+        opened = zipfile.ZipFile(archive)
+    except zipfile.BadZipFile as error:
+        raise ContentError(f"this is not a zip file: {error}") from error
+    with opened:
         entries = opened.infolist()
-        if len(entries) > MAX_ARCHIVE_ENTRIES:
-            raise ContentError(f"{archive} holds too many files to be a project")
+        if len(entries) > max_entries:
+            raise ContentError(f"{label} holds too many files to be a project")
         for entry in entries:
             name = entry.filename
             if name.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", name):
                 raise ContentError(
-                    f"{archive} holds `{name}`, an absolute path. Refusing it.",
-                    path=archive,
+                    f"{label} holds `{name}`, an absolute path. Refusing it.",
+                    path=where,
                 )
             if ".." in name.replace("\\", "/").split("/"):
                 raise ContentError(
-                    f"{archive} holds `{name}`, which would be written outside "
+                    f"{label} holds `{name}`, which would be written outside "
                     "the project directory. Refusing it.",
-                    path=archive,
+                    path=where,
                 )
-            _inside(root, name, archive)
+            _inside(root, name, label, where)
         for entry in entries:
             landing = root / entry.filename
             if entry.is_dir():
@@ -447,9 +469,9 @@ def _extract(archive: Path, root: Path) -> None:
             with opened.open(entry) as source, landing.open("wb") as sink:
                 while chunk := source.read(64 * 1024):
                     written += len(chunk)
-                    if written > MAX_ARCHIVE_BYTES:
+                    if written > max_bytes:
                         raise ContentError(
-                            f"{archive} unpacks to too much to be a project"
+                            f"{label} unpacks to too much to be a project"
                         )
                     sink.write(chunk)
 

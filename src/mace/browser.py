@@ -31,16 +31,29 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from mace.content import ContentError, Library, load_library
+from mace.content.discovery import MANIFEST_NAME
+from mace.content.validation import Severity, validate_library
+from mace.model import Pack
 from mace.engine.actions import decode
 from mace.engine.conditions import RuleError
 from mace.engine.creation import Character
 from mace.engine.creation import offer as creation_offer
 from mace.session import Save, Session, choose_game, frame, resume
 from mace.wizard.routes import RouteError, dispatch
+from mace.wizard.share import extract_archive
 from mace.wizard.studio import Desk
 
-__all__ = ["MANIFEST", "Authoring", "Runtime", "unpack"]
+__all__ = [
+    "MANIFEST",
+    "REMOTE_MAX_BYTES",
+    "REMOTE_MAX_ENTRIES",
+    "Authoring",
+    "Runtime",
+    "unpack",
+]
 
 #: The manifest `mace bundle` writes into the zip.
 MANIFEST = "bundle.json"
@@ -49,6 +62,15 @@ MANIFEST = "bundle.json"
 #: is a constant rather than a secret — nothing is being addressed across a
 #: network here, and a token would only be theatre.
 ONLY = "local"
+
+#: The most a game fetched from somebody else's repo may unpack to, and the
+#: most files it may hold. A game is kilobytes of YAML; these are generous for
+#: one with a lot of prose and tight enough that a zip bomb is refused.
+REMOTE_MAX_BYTES = 5 * 1024 * 1024
+REMOTE_MAX_ENTRIES = 2000
+
+#: How many problems a refused game is told about before "and N more".
+_SHOWN = 8
 
 
 def unpack(archive: bytes, into: Path) -> list[Path]:
@@ -95,6 +117,8 @@ class Runtime:
     def __init__(self, library: Library) -> None:
         self.library = library
         self.session: Session | None = None
+        self._roots: list[Path] = []
+        self._remote: dict[str, Path] = {}
 
     @classmethod
     def load(cls, root: str | Path) -> Runtime:
@@ -126,7 +150,10 @@ class Runtime:
             manifest = json.loads((here / MANIFEST).read_text(encoding="utf-8"))
         except (OSError, ValueError) as error:
             raise ContentError(f"no MACE bundle at {here}: {error}") from error
-        return cls(load_library(*(here / inside for inside in manifest["packs"])))
+        roots = [here / inside for inside in manifest["packs"]]
+        runtime = cls(load_library(*roots))
+        runtime._roots = roots
+        return runtime
 
     @classmethod
     def install(cls, archive: bytes, into: str | Path = "/mace") -> Runtime:
@@ -186,13 +213,143 @@ class Runtime:
             return self.open(request.get("request") or {})
         if kind == "act":
             return self.act(dict(request["action"]))
+        if kind == "remote":
+            return self.add_remote(
+                Path(str(request["archive"])).read_bytes(), Path(str(request["into"]))
+            )
         if kind == "look":
             return self.look()
         if kind == "save":
             return self.save()
 
-        known = "games, creation, open, act, look, save"
+        known = "games, creation, open, act, look, save, remote"
         raise ContentError(f"unknown request `{kind}`; this runtime does: {known}")
+
+    # ── A game from somebody else's repo ──────────────────────────────────
+
+    def add_remote(self, archive: bytes, into: Path) -> dict[str, Any]:
+        """Take in a game somebody linked to, if it is one this engine can run.
+
+        The archive is a Share zip (`mace.wizard.share.export_pack`): a pack
+        directory with `pack.yml` at its root. It is untrusted community input,
+        so it goes through the same defences as an import — entries that escape
+        the directory are refused, sizes are capped — and then the same loader
+        and validator as anything in `packs/`. It may `require` only what the
+        bundle holds. Nothing changes unless all of that passes: a refused game
+        leaves the library as it was and nothing on disk.
+
+        Parameters
+        ----------
+        archive : bytes
+            The zip.
+        into : Path
+            Where to unpack it. Under Pyodide this is the virtual filesystem,
+            and it is cleared first.
+
+        Returns
+        -------
+        dict
+            The game's `{id, name, version, description}`, as `games` lists it.
+
+        Raises
+        ------
+        ContentError
+            If it is not a game pack, claims an id the bundle already has,
+            needs a library the bundle lacks, will not unpack safely, or does
+            not validate. The message is plain words, one problem per line.
+        """
+        if into.exists():
+            shutil.rmtree(into)
+        into.mkdir(parents=True)
+        try:
+            extract_archive(
+                BytesIO(archive),
+                into,
+                max_bytes=REMOTE_MAX_BYTES,
+                max_entries=REMOTE_MAX_ENTRIES,
+            )
+            manifest = self._manifest_of(into)
+            others = [path for path in self._remote.values() if path != into]
+            library = load_library(*self._roots, *others, into)
+            problems = [
+                str(one)
+                for one in validate_library(library.reachable(manifest.id)).problems
+                if one.severity is Severity.ERROR
+            ]
+        except ContentError:
+            shutil.rmtree(into, ignore_errors=True)
+            raise
+        if problems:
+            shutil.rmtree(into, ignore_errors=True)
+            more = (
+                f"\n…and {len(problems) - _SHOWN} more"
+                if len(problems) > _SHOWN
+                else ""
+            )
+            raise ContentError(
+                "this game does not pass validation:\n"
+                + "\n".join(problems[:_SHOWN])
+                + more
+            )
+
+        self._remote[manifest.id] = into
+        self.library = library
+        return {
+            "id": manifest.id,
+            "name": manifest.name,
+            "version": str(manifest.version),
+            "description": manifest.description,
+        }
+
+    def _manifest_of(self, root: Path) -> Pack:
+        """Read the manifest of a fetched pack and say what is wrong with it.
+
+        Parameters
+        ----------
+        root : Path
+            The unpacked directory.
+
+        Returns
+        -------
+        Pack
+            Its manifest.
+
+        Raises
+        ------
+        ContentError
+            If there is no `pack.yml`, it is not a game, its id is one the
+            bundle already has, or it requires a pack that is not here.
+        """
+        try:
+            body = yaml.safe_load((root / MANIFEST_NAME).read_text(encoding="utf-8"))
+            manifest = Pack.model_validate(body)
+        except (OSError, yaml.YAMLError, ValueError) as error:
+            raise ContentError(
+                "this is not a MACE game: there is no readable `pack.yml` at "
+                f"its top level ({error})"
+            ) from error
+        if not manifest.is_game:
+            raise ContentError(
+                f"`{manifest.id}` is a library, not a game — there is nothing to play"
+            )
+        bundled = {
+            pack.id: pack for pack in self.library.packs if pack.id not in self._remote
+        }
+        if manifest.id in bundled:
+            raise ContentError(
+                f"this game calls itself `{manifest.id}`, which is already a game "
+                "built into MACE — it needs its own id"
+            )
+        for need in manifest.requires:
+            if need.id not in bundled:
+                known = ", ".join(
+                    sorted(p.id for p in bundled.values() if not p.manifest.is_game)
+                )
+                raise ContentError(
+                    f"this game needs the library `{need.id}`, which this copy of "
+                    f"MACE does not have (it has: {known})"
+                )
+        return manifest
 
     # ── What there is to play ─────────────────────────────────────────────
 
