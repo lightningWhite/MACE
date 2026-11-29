@@ -505,16 +505,25 @@
           ]
         },
         {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -4.0,
+          "value": 56.0,
+          "reason": null
+        },
+        {
           "kind": "combat.tell",
           "combat": "combat#1",
           "attacker": "peasants-quest:gorm",
           "defender": "peasants-quest:letholin",
           "move": "fantasy.core:club-sweep",
           "type": "sweep",
-          "text": "The club drops low and comes round at your knees.",
+          "text": "The troll drops its weight and swings the club round low \u2014 it's going to sweep at your knees.",
           "windowMs": 4298,
           "clear": true,
-          "distance": 3.5
+          "distance": 3.5,
+          "opening": false
         },
         {
           "kind": "combat.responses",
@@ -586,7 +595,16 @@
             "max": 5.0,
             "sweetMin": 2.0,
             "sweetMax": 3.5
-          }
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.93,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
         },
         {
           "kind": "world.status",
@@ -619,8 +637,8 @@
           "kind": "stat.changed",
           "actor": "peasants-quest:letholin",
           "stat": "hitpoints",
-          "delta": -10.0,
-          "value": 40.0,
+          "delta": -11.4,
+          "value": 38.6,
           "reason": "Low sweep"
         },
         {
@@ -644,14 +662,23 @@
           "needed": 9.0,
           "result": "clean",
           "precision": 0.0525,
-          "damageTaken": 10.0,
+          "damageTaken": 11.4,
           "damageDealt": 0.0,
           "critical": false,
           "momentum": 1.0,
           "stamina": 28.5,
           "feint": false,
           "distance": 3.5,
-          "moveBy": 0.0
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -7.0,
+          "value": 49.0,
+          "reason": null
         },
         {
           "kind": "combat.tell",
@@ -660,10 +687,11 @@
           "defender": "peasants-quest:letholin",
           "move": "fantasy.core:club-overhead",
           "type": "overhead",
-          "text": "The troll hauls the club up over its head.",
+          "text": "The troll heaves its club high over its head \u2014 it's going to smash straight down.",
           "windowMs": 6685,
           "clear": true,
-          "distance": 3.5
+          "distance": 3.5,
+          "opening": false
         },
         {
           "kind": "combat.responses",
@@ -735,7 +763,16 @@
             "max": 5.0,
             "sweetMin": 2.0,
             "sweetMax": 3.5
-          }
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.82,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
         },
         {
           "kind": "world.status",
@@ -768,8 +805,8 @@
           "kind": "stat.changed",
           "actor": "peasants-quest:letholin",
           "stat": "hitpoints",
-          "delta": -8.4,
-          "value": 31.6,
+          "delta": -9.2,
+          "value": 29.4,
           "reason": "Overhead smash"
         },
         {
@@ -793,14 +830,23 @@
           "needed": 4.0,
           "result": "absorbed",
           "precision": 0.0525,
-          "damageTaken": 8.4,
+          "damageTaken": 9.2,
           "damageDealt": 0.0,
           "critical": false,
           "momentum": 1.0,
           "stamina": 26.5,
           "feint": false,
           "distance": 3.5,
-          "moveBy": 0.0
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -7.0,
+          "value": 42.0,
+          "reason": null
         },
         {
           "kind": "combat.tell",
@@ -809,10 +855,11 @@
           "defender": "peasants-quest:letholin",
           "move": "fantasy.core:club-overhead",
           "type": "overhead",
-          "text": "The troll hauls the club up over its head.",
+          "text": "The troll heaves its club high over its head \u2014 it's going to smash straight down.",
           "windowMs": 6718,
           "clear": true,
-          "distance": 3.5
+          "distance": 3.5,
+          "opening": false
         },
         {
           "kind": "combat.responses",
@@ -884,7 +931,16 @@
             "max": 5.0,
             "sweetMin": 2.0,
             "sweetMax": 3.5
-          }
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.7,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
         },
         {
           "kind": "world.status",
@@ -917,8 +973,8 @@
           "kind": "stat.changed",
           "actor": "peasants-quest:letholin",
           "stat": "hitpoints",
-          "delta": -9.9,
-          "value": 21.7,
+          "delta": -10.8,
+          "value": 18.6,
           "reason": "Overhead smash"
         },
         {
@@ -942,14 +998,23 @@
           "needed": 4.0,
           "result": "absorbed",
           "precision": 0.057,
-          "damageTaken": 9.9,
+          "damageTaken": 10.8,
           "damageDealt": 0.0,
           "critical": false,
           "momentum": 1.0,
           "stamina": 24.5,
           "feint": false,
           "distance": 3.5,
-          "moveBy": 0.0
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -7.0,
+          "value": 35.0,
+          "reason": null
         },
         {
           "kind": "combat.tell",
@@ -958,10 +1023,11 @@
           "defender": "peasants-quest:letholin",
           "move": "fantasy.core:club-overhead",
           "type": "overhead",
-          "text": "The troll hauls the club up over its head.",
+          "text": "The troll heaves its club high over its head \u2014 it's going to smash straight down.",
           "windowMs": 6752,
           "clear": true,
-          "distance": 3.5
+          "distance": 3.5,
+          "opening": false
         },
         {
           "kind": "combat.responses",
@@ -1033,7 +1099,16 @@
             "max": 5.0,
             "sweetMin": 2.0,
             "sweetMax": 3.5
-          }
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.58,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
         },
         {
           "kind": "world.status",
@@ -1066,8 +1141,8 @@
           "kind": "stat.changed",
           "actor": "peasants-quest:letholin",
           "stat": "hitpoints",
-          "delta": -17.9,
-          "value": 3.8,
+          "delta": -18.6,
+          "value": 0.0,
           "reason": "Overhead smash"
         },
         {
@@ -1091,169 +1166,21 @@
           "needed": 9.0,
           "result": "clean",
           "precision": 0.0614,
-          "damageTaken": 17.9,
+          "damageTaken": 19.3,
           "damageDealt": 0.0,
           "critical": false,
           "momentum": 1.0,
           "stamina": 13.0,
           "feint": false,
           "distance": 3.5,
-          "moveBy": 0.0
-        },
-        {
-          "kind": "combat.tell",
-          "combat": "combat#1",
-          "attacker": "peasants-quest:gorm",
-          "defender": "peasants-quest:letholin",
-          "move": "fantasy.core:club-sweep",
-          "type": "sweep",
-          "text": "The club drops low and comes round at your knees.",
-          "windowMs": 4340,
-          "clear": true,
-          "distance": 3.5
-        },
-        {
-          "kind": "combat.responses",
-          "combat": "combat#1",
-          "options": [
-            {
-              "response": "dodge",
-              "label": "dodge",
-              "cost": 4.0,
-              "regain": 0.0,
-              "affordable": true
-            },
-            {
-              "response": "block",
-              "label": "block",
-              "cost": 9.0,
-              "regain": 0.0,
-              "affordable": true
-            },
-            {
-              "response": "parry",
-              "label": "parry",
-              "cost": 6.0,
-              "regain": 0.0,
-              "affordable": true
-            },
-            {
-              "response": "jump",
-              "label": "jump",
-              "cost": 5.0,
-              "regain": 0.0,
-              "affordable": true
-            },
-            {
-              "response": "strike",
-              "label": "strike",
-              "cost": 11.0,
-              "regain": 0.0,
-              "affordable": true
-            },
-            {
-              "response": "recover",
-              "label": "recover",
-              "cost": 0.0,
-              "regain": 11.2,
-              "affordable": true
-            },
-            {
-              "response": "flee",
-              "label": "flee",
-              "cost": 0.0,
-              "regain": 0.0,
-              "affordable": true
-            },
-            {
-              "response": "use:fantasy.core:bread",
-              "label": "Bread",
-              "cost": 0.0,
-              "regain": 0.0,
-              "affordable": true
-            }
-          ],
-          "stamina": 13.0,
-          "staminaMax": 40.0,
-          "momentum": 1.0,
-          "streak": 0,
-          "weaponRange": {
-            "min": 1.0,
-            "max": 5.0,
-            "sweetMin": 2.0,
-            "sweetMax": 3.5
-          }
-        },
-        {
-          "kind": "world.status",
-          "tick": 30,
-          "day": 1,
-          "dayPart": "day",
-          "season": "autumn",
-          "time": "15:00",
-          "location": "peasants-quest:troll-bridge",
-          "place": "The Old Bridge",
-          "region": "peasants-quest:the-northwood",
-          "weather": "fantasy.core:overcast",
-          "sky": "overcast",
-          "temperature": 14.58,
-          "temperatureUnit": "celsius",
-          "light": 0.85,
-          "indoors": false,
-          "exposure": 0.3517
-        }
-      ]
-    },
-    {
-      "action": {
-        "kind": "combat.input",
-        "response": "strike",
-        "elapsedMs": 202
-      },
-      "events": [
-        {
-          "kind": "stat.changed",
-          "actor": "peasants-quest:letholin",
-          "stat": "hitpoints",
-          "delta": -3.8,
-          "value": 0.0,
-          "reason": "Low sweep"
-        },
-        {
-          "kind": "stat.changed",
-          "actor": "peasants-quest:letholin",
-          "stat": "stamina",
-          "delta": -13.0,
-          "value": 0.0,
-          "reason": null
-        },
-        {
-          "kind": "combat.resolve",
-          "combat": "combat#1",
-          "exchange": 5,
-          "attacker": "peasants-quest:gorm",
-          "defender": "peasants-quest:letholin",
-          "move": "fantasy.core:club-sweep",
-          "response": "strike",
-          "read": "wrong",
-          "staggered": false,
-          "needed": 11.0,
-          "result": "clean",
-          "precision": 0.0614,
-          "damageTaken": 6.9,
-          "damageDealt": 0.0,
-          "critical": false,
-          "momentum": 1.0,
-          "stamina": 0.0,
-          "feint": false,
-          "distance": 3.5,
-          "moveBy": 0.0
+          "moveBy": 0.0,
+          "opening": false
         },
         {
           "kind": "combat.end",
           "combat": "combat#1",
           "outcome": "lost",
-          "exchanges": 5,
+          "exchanges": 4,
           "spoils": []
         },
         {
@@ -1345,6 +1272,20 @@
           "light": 0.65,
           "indoors": false,
           "exposure": 0.3517
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "strike",
+        "elapsedMs": 202
+      },
+      "events": [
+        {
+          "kind": "engine.rule-failed",
+          "message": "there is no fight to answer",
+          "where": null
         }
       ]
     },

@@ -1222,7 +1222,9 @@ MOVE = Flow(
             title="How is it telegraphed?",
             binds="moves[{id}].tell",
             field=TextList(
-                placeholder="The troll hauls the club up over its head.",
+                placeholder=(
+                    "The troll heaves its club high — it's going to smash down."
+                ),
             ),
             help="Shown plainly the first few times a player faces this move.",
             optional=True,
@@ -1232,10 +1234,11 @@ MOVE = Flow(
             id="move.vagueTell",
             title="What if the tell isn't read clearly yet?",
             binds="moves[{id}].vagueTell",
-            field=TextList(placeholder="The troll's shoulders bunch."),
+            field=TextList(placeholder="The troll's arms start to rise."),
             help=(
                 "Shown instead of the plain tell under low familiarity — "
-                "vague on purpose, so learning the move means something."
+                "partial, but honest: it should still point toward the right "
+                "answer, so learning the move means something."
             ),
             optional=True,
             visible_when=("move.kind", "attack"),
@@ -1281,6 +1284,10 @@ MOVE = Flow(
             title="What does it cost in effort?",
             binds="moves[{id}].cost",
             field=Number(minimum=0, integer=False, optional=True),
+            help=(
+                "Spent from whoever uses it: an attack drains the attacker's "
+                "stamina, a defense drains the defender's."
+            ),
             optional=True,
         ),
         Step(
@@ -1403,6 +1410,29 @@ COMBAT_PROFILE = Flow(
             title="At what share of its health does it flee?",
             binds="combatProfiles[{id}].fleeThreshold",
             field=Number(minimum=0, maximum=1, integer=False, optional=True),
+            optional=True,
+        ),
+        Step(
+            id="combatProfile.windedText",
+            title="What do we see when it is out of breath?",
+            binds="combatProfiles[{id}].windedText",
+            field=Text(
+                placeholder="The troll leans on its club, heaving for breath.",
+                optional=True,
+            ),
+            help=(
+                "Attacks cost the attacker stamina. When it cannot afford its "
+                "next move it stops to catch its breath, and the player gets "
+                "an opening."
+            ),
+            optional=True,
+        ),
+        Step(
+            id="combatProfile.tiredText",
+            title="How can you tell it is flagging?",
+            binds="combatProfiles[{id}].tiredText",
+            field=Text(placeholder="Its swings are getting heavier.", optional=True),
+            help="Shown beside each tell once it is running low on stamina.",
             optional=True,
         ),
         Step(

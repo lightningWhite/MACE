@@ -473,6 +473,25 @@ def test_a_defense_named_after_an_engine_response_is_an_error(tmp_path: Path) ->
     assert any("already supplies" in p.message for p in report.errors)
 
 
+def test_a_defense_may_not_be_called_press(tmp_path: Path) -> None:
+    """`press` is what a winded enemy's opening offers, so it is the engine's."""
+    report = validate_paths(
+        combat_pack(
+            tmp_path,
+            moves=[
+                {"id": "shove", "kind": "defense", "type": "press"},
+                {
+                    "id": "swing",
+                    "type": "slash",
+                    "tell": "He swings.",
+                    "counters": ["press"],
+                },
+            ],
+        )
+    )
+    assert any("already supplies" in p.message for p in report.errors)
+
+
 def test_a_profile_that_cannot_defend_is_a_note(tmp_path: Path) -> None:
     report = validate_paths(
         combat_pack(

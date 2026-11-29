@@ -32,6 +32,7 @@ from mace.engine.combat.roster import (
     EQUIP,
     FLEE,
     FOCUS,
+    PRESS,
     RECOVER,
     UNARMED_RANGE,
     USE,
@@ -56,7 +57,10 @@ from mace.engine.stats import pool_bounds, resolve_relative
 from mace.model import CombatProfile, Entity, Move, Range
 from mace.model.entity import Damage, RelativeStat
 
-__all__ = ["begin", "respond", "responses_for"]
+__all__ = ["OPENING_RESPONSES", "begin", "respond", "responses_for"]
+
+#: What a winded enemy's opening offers, in presentation order.
+OPENING_RESPONSES = (PRESS, RECOVER)
 
 #: The response recorded when the defender never answered at all — a failed
 #: break for it. Distinct from `recover`, which is a *choice* to breathe and
@@ -70,6 +74,16 @@ PASSIVE_REGEN = 0.05
 #: What spending a whole exchange catching your breath gives back. The pacing
 #: half of the skill: pressure, recover, pressure.
 RECOVER_REGEN = 0.28
+
+#: Below this share of its effort pool an attacker is *tired*: its windups
+#: run `TIRED_WINDUP` longer and its profile's `tiredText`, if it has one,
+#: rides along with the tell. Reads as "it is flagging", well before it is
+#: winded and has to stop (docs/07-combat.md § Resources).
+TIRED_BELOW = 0.4
+
+#: How much longer a tired attacker's windup takes. Modest: a tired monster
+#: is easier to read and to answer, not a different fight.
+TIRED_WINDUP = 1.25
 
 #: What trying to run costs, as a share of the effort pool.
 FLEE_COST = 0.15
@@ -482,6 +496,18 @@ def respond(
 
     roster = _roster(fight, context)
     defender = roster[tell.defender]
+    if tell.opening:
+        # The beat a winded enemy gives: two answers, no clock, no footwork.
+        if response not in OPENING_RESPONSES:
+            raise RuleError(
+                f"`{response}` is not an answer to an opening; you have "
+                f"{', '.join(OPENING_RESPONSES)}"
+            )
+        _take_opening(context, roster, tell, response, events)
+        if _settled(context, events):
+            return
+        _next_tell(context, events)
+        return
     allowed = responses_for(defender, fight, context)
     if response not in allowed:
         raise RuleError(
@@ -1319,29 +1345,31 @@ def _next_tell(context: RuleContext, events: list[Event]) -> None:
             _close_in(context, attacker, target, chosen[1], events)
             continue
 
+        if not _can_afford(context, attacker, chosen[1]):
+            # Winded: it cannot pay for what it drew, so it does not swing.
+            # The drawn move goes back where it came from, so it is what comes
+            # next once it has rested (patterns stay learnable), and the beat
+            # is spent breathing. If it was after the player, that is the
+            # player's opening.
+            _put_back(attacker, before_pattern, before_step)
+            _catch_breath(context, attacker, events)
+            line = _winded_line(attacker)
+            if attacker.combatant.side == "enemy" and target.actor == state.player:
+                if fight.mode != "auto":
+                    _offer_opening(context, fight, attacker, target, line, events)
+                    return
+                events.append(Narrated(line, pause=False))
+                _auto_opening(context, fight, roster, attacker, target, events)
+                if _settled(context, events):
+                    return
+                continue
+            events.append(Narrated(line, pause=False))
+            continue
+
+        _pay_for_attack(context, attacker, chosen[1], events)
         _telegraph(context, fight, attacker, target, chosen, events)
         if target.actor == state.player and fight.mode != "auto":
-            span = target.weapon_range
-            offered = labelled(target, fight, context)
-            events.append(
-                ResponseOffered(
-                    combat=fight.id,
-                    options=offered,
-                    stamina=round(target.pool(context.game.rules.effort_pool), 2),
-                    stamina_max=round(
-                        target.pool_max(context.game.rules.effort_pool), 2
-                    ),
-                    costs=_costs(target, offered, context),
-                    momentum=resolution.multiplier(target.combatant.momentum),
-                    streak=target.combatant.streak,
-                    weapon_range=(
-                        span.min,
-                        span.max,
-                        span.sweet_min,
-                        span.sweet_max,
-                    ),
-                )
-            )
+            _offer_responses(context, fight, roster, target, events)
             return
 
         # Nobody is waiting on a keypress for this one: whatever an ally swung
@@ -1392,7 +1420,9 @@ def _telegraph(
     # familiarity multiplies, so "I want more time" and "I have fought trolls
     # before" widen the same door rather than two.
     ease /= max(context.state.time_pressure, MIN_TIME_PRESSURE)
-    window = resolution.window_ms(move.windup_ms, target.stat("speed"), ease)
+    tired = _is_tired(context, attacker)
+    windup = round(move.windup_ms * TIRED_WINDUP) if tired else move.windup_ms
+    window = resolution.window_ms(windup, target.stat("speed"), ease)
     clear = _is_clear(context, fight, attacker, target)
     fight.tell = PendingTell(
         attacker=attacker.actor,
@@ -1409,7 +1439,7 @@ def _telegraph(
             defender=target.actor,
             move=qualified,
             type=move.type if clear else "",
-            text=_tell_text(move, clear, context),
+            text=_with_tiredness(_tell_text(move, clear, context), attacker, tired),
             window_ms=window,
             clear=clear,
             distance=_distance(attacker, target),
@@ -1663,6 +1693,474 @@ def _catch_breath(context: RuleContext, fighter: Fighter, events: list[Event]) -
     _move_pool(fighter, effort, _share(fighter, effort, RECOVER_REGEN), None, events)
 
 
+def _stop_for_breath(
+    context: RuleContext, fighter: Fighter, events: list[Event]
+) -> None:
+    """Catch its breath, out loud: the beat a winded fighter spends.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    fighter : Fighter
+        Who is recovering.
+    events : list of Event
+        Accumulator.
+    """
+    _catch_breath(context, fighter, events)
+    events.append(Narrated(_winded_line(fighter), pause=False))
+
+
+def _winded_line(fighter: Fighter) -> str:
+    """What is said when a fighter stops to catch its breath.
+
+    Parameters
+    ----------
+    fighter : Fighter
+        Who has run out of wind.
+
+    Returns
+    -------
+    str
+        The profile's `windedText`, or a plain fallback.
+    """
+    authored = None if fighter.profile is None else fighter.profile.winded_text
+    return authored or f"{fighter.name} stops to catch its breath."
+
+
+def _needed(context: RuleContext, attacker: Fighter, move: Move) -> float:
+    """What an attacker must have in hand to throw a move.
+
+    Capped at its pool's ceiling, so a move dearer than a fighter could ever
+    hold is a move it can throw at full strength rather than one it can never
+    throw at all.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    attacker : Fighter
+        Who is throwing it.
+    move : Move
+        The move.
+
+    Returns
+    -------
+    float
+        The cost, 0 for a fighter that has no effort pool to spend.
+    """
+    ceiling = attacker.pool_max(context.game.rules.effort_pool)
+    return min(move.cost, ceiling) if ceiling > 0 else 0.0
+
+
+def _can_afford(context: RuleContext, attacker: Fighter, move: Move) -> bool:
+    """Whether an attacker has the wind for a move.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    attacker : Fighter
+        Who is throwing it.
+    move : Move
+        The move.
+
+    Returns
+    -------
+    bool
+        Whether its effort covers the cost.
+    """
+    effort = context.game.rules.effort_pool
+    return attacker.pool(effort) >= _needed(context, attacker, move)
+
+
+def _pay_for_attack(
+    context: RuleContext, attacker: Fighter, move: Move, events: list[Event]
+) -> None:
+    """Charge an attacker for the move it is throwing, and let it breathe.
+
+    The same two halves a defender's exchange has: the move's `cost` out, and
+    `PASSIVE_REGEN` back in, so an attacker drains gradually rather than
+    falling off a cliff. A fighter with no effort pool pays and regains
+    nothing.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    attacker : Fighter
+        Who is throwing it.
+    move : Move
+        The move.
+    events : list of Event
+        Accumulator.
+    """
+    effort = context.game.rules.effort_pool
+    if attacker.pool_max(effort) <= 0:
+        return
+    delta = _share(attacker, effort, PASSIVE_REGEN) - _needed(context, attacker, move)
+    _move_pool(attacker, effort, delta, None, events)
+
+
+def _put_back(
+    attacker: Fighter, before_pattern: tuple[str, ...], before_step: int
+) -> None:
+    """Hand a drawn move back, so it is the one that comes next.
+
+    A move from a pattern advanced `pattern_step`, or, when the pattern had
+    run out, replaced the pattern and advanced the new one. Either way
+    stepping back one is what makes the same move the next one drawn, without
+    drawing a fresh pattern (and a fresh random number) in its place. A move
+    that never touched the pattern, a feint or a random draw, has nothing to
+    give back.
+
+    Parameters
+    ----------
+    attacker : Fighter
+        Who drew it. Mutated in place, on its `Combatant`.
+    before_pattern : tuple of str
+        The pattern before the draw.
+    before_step : int
+        The step before the draw.
+    """
+    combatant = attacker.combatant
+    if combatant.pattern != before_pattern or combatant.pattern_step != before_step:
+        combatant.pattern_step = max(0, combatant.pattern_step - 1)
+
+
+def _is_tired(context: RuleContext, fighter: Fighter) -> bool:
+    """Whether a fighter is flagging: below `TIRED_BELOW` of its effort pool.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    fighter : Fighter
+        Who to look at.
+
+    Returns
+    -------
+    bool
+        False for a fighter with no effort pool.
+    """
+    effort = context.game.rules.effort_pool
+    ceiling = fighter.pool_max(effort)
+    return ceiling > 0 and fighter.pool(effort) / ceiling < TIRED_BELOW
+
+
+def _is_winded(context: RuleContext, fighter: Fighter) -> bool:
+    """Whether a fighter cannot afford even its cheapest attack.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    fighter : Fighter
+        Who to look at.
+
+    Returns
+    -------
+    bool
+        False for a fighter with no attacks or no effort pool.
+    """
+    if not fighter.attacks:
+        return False
+    effort = context.game.rules.effort_pool
+    cheapest = min(_needed(context, fighter, move) for _q, move in fighter.attacks)
+    return fighter.pool(effort) < cheapest
+
+
+def _with_tiredness(text: str, attacker: Fighter, tired: bool) -> str:
+    """Add a tired fighter's own hint to the end of its tell.
+
+    Parameters
+    ----------
+    text : str
+        The tell as authored.
+    attacker : Fighter
+        Who is winding up.
+    tired : bool
+        Whether it is flagging.
+
+    Returns
+    -------
+    str
+        The tell, with the profile's `tiredText` after it when there is one.
+    """
+    hint = None if attacker.profile is None else attacker.profile.tired_text
+    if not tired or not hint:
+        return text
+    return f"{text} {hint}" if text else hint
+
+
+def _offer_responses(
+    context: RuleContext,
+    fight: CombatState,
+    roster: dict[str, Fighter],
+    target: Fighter,
+    events: list[Event],
+) -> None:
+    """Ask the player to answer the move that was just telegraphed.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    fight : CombatState
+        The fight.
+    roster : dict
+        Instance id to fighter.
+    target : Fighter
+        The player's fighter.
+    events : list of Event
+        Accumulator.
+    """
+    offered = labelled(target, fight, context)
+    costs = _costs(target, offered, context)
+    events.append(_offer(context, fight, roster, target, offered, costs))
+
+
+def _offer(
+    context: RuleContext,
+    fight: CombatState,
+    roster: dict[str, Fighter],
+    target: Fighter,
+    options: tuple[tuple[str, str], ...],
+    costs: tuple[tuple[float, float], ...],
+    *,
+    opening: bool = False,
+) -> ResponseOffered:
+    """The `combat.responses` event for the player's current options.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    fight : CombatState
+        The fight.
+    roster : dict
+        Instance id to fighter.
+    target : Fighter
+        The player's fighter.
+    options : tuple of tuple
+        Response and label.
+    costs : tuple of tuple
+        `(cost, regain)` per option.
+    opening : bool
+        Whether this is a winded enemy's opening rather than an answer.
+
+    Returns
+    -------
+    ResponseOffered
+        The event.
+    """
+    effort = context.game.rules.effort_pool
+    span = target.weapon_range
+    foes = []
+    for combatant in fight.standing("enemy"):
+        foe = roster[combatant.actor]
+        ceiling = foe.pool_max(effort)
+        share = round(foe.pool(effort) / ceiling, 2) if ceiling > 0 else 1.0
+        foes.append(
+            (foe.actor, share, _is_tired(context, foe), _is_winded(context, foe))
+        )
+    return ResponseOffered(
+        combat=fight.id,
+        options=options,
+        stamina=round(target.pool(effort), 2),
+        stamina_max=round(target.pool_max(effort), 2),
+        costs=costs,
+        momentum=resolution.multiplier(target.combatant.momentum),
+        streak=target.combatant.streak,
+        weapon_range=(span.min, span.max, span.sweet_min, span.sweet_max),
+        foes=tuple(foes),
+        opening=opening,
+    )
+
+
+def _offer_opening(
+    context: RuleContext,
+    fight: CombatState,
+    attacker: Fighter,
+    target: Fighter,
+    line: str,
+    events: list[Event],
+) -> None:
+    """Give the player the beat a winded enemy has left open.
+
+    No clock, in any mode: it is a decision, not a reflex. The line saying so
+    rides on the tell, where a front-end already shows prose.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    fight : CombatState
+        The fight.
+    attacker : Fighter
+        The winded enemy.
+    target : Fighter
+        The player's fighter.
+    line : str
+        What to say about it.
+    events : list of Event
+        Accumulator.
+    """
+    fight.tell = PendingTell(
+        attacker=attacker.actor, defender=target.actor, move="", opening=True
+    )
+    events.append(
+        CombatTell(
+            combat=fight.id,
+            attacker=attacker.actor,
+            defender=target.actor,
+            move="",
+            text=line,
+            window_ms=0,
+            clear=True,
+            distance=_distance(attacker, target),
+            opening=True,
+        )
+    )
+    effort = context.game.rules.effort_pool
+    regain = round(_share(target, effort, RECOVER_REGEN), 2)
+    roster = _roster(fight, context)
+    events.append(
+        _offer(
+            context,
+            fight,
+            roster,
+            roster[target.actor],
+            ((PRESS, "Press the attack"), (RECOVER, "Catch your breath")),
+            ((0.0, 0.0), (0.0, regain)),
+            opening=True,
+        )
+    )
+
+
+def _auto_opening(
+    context: RuleContext,
+    fight: CombatState,
+    roster: dict[str, Fighter],
+    attacker: Fighter,
+    target: Fighter,
+    events: list[Event],
+) -> None:
+    """Play the player's side of an opening, in `auto` mode.
+
+    It presses unless it is itself winded (below its cheapest defense), in
+    which case it takes the breather.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    fight : CombatState
+        The fight.
+    roster : dict
+        Instance id to fighter.
+    attacker : Fighter
+        The winded enemy.
+    target : Fighter
+        The player's fighter.
+    events : list of Event
+        Accumulator.
+    """
+    effort = context.game.rules.effort_pool
+    cheapest = min((move.cost for _q, move in target.defenses), default=0.0)
+    response = PRESS if target.pool(effort) >= cheapest else RECOVER
+    tell = PendingTell(
+        attacker=attacker.actor, defender=target.actor, move="", opening=True
+    )
+    _take_opening(context, roster, tell, response, events)
+
+
+def _take_opening(
+    context: RuleContext,
+    roster: dict[str, Fighter],
+    tell: PendingTell,
+    response: str,
+    events: list[Event],
+) -> None:
+    """Resolve the player's answer to a winded enemy's opening.
+
+    `press` is a free hit, dealt like a counter's opening (same damage,
+    momentum multiplier, criticals and ammunition) except that no read was
+    needed and nothing was taken. It counts as a correct read for the streak
+    and the momentum ladder, because noticing the troll is out of breath is
+    reading it; it teaches no weapon skill or familiarity, which are earned
+    by answering an actual move. `recover` regains `RECOVER_REGEN` of the
+    pool and takes no blow; the streak and momentum are left where they were.
+    Either way the player also takes the ordinary `PASSIVE_REGEN`.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    roster : dict
+        Instance id to fighter.
+    tell : PendingTell
+        The opening being answered.
+    response : str
+        `press` or `recover`.
+    events : list of Event
+        Accumulator.
+    """
+    state = context.state
+    fight = state.combat
+    assert fight is not None
+    attacker = roster[tell.attacker]
+    player = roster[tell.defender]
+    stream = state.rng.stream(f"combat.{fight.id}")
+    vital = context.game.rules.vital_pool
+    effort = context.game.rules.effort_pool
+
+    dealt, critical = 0.0, False
+    if response == PRESS:
+        # A bow is no use at two feet: step into the weapon's reach first, as
+        # far as speed allows, the same footwork `auto` does when stuck.
+        _close_distance(player, attacker, _auto_move(player, attacker))
+        dealt, critical = _opening(context, player, attacker, None, stream)
+        _consume_ammo(player)
+        gain = _share(player, effort, PASSIVE_REGEN)
+        player.combatant.momentum = resolution.momentum_after(
+            player.combatant.momentum, Outcome.COUNTER
+        )
+        player.combatant.streak += 1
+    else:
+        gain = _share(player, effort, RECOVER_REGEN) + _share(
+            player, effort, PASSIVE_REGEN
+        )
+
+    if dealt:
+        _move_pool(attacker, vital, -dealt, "your opening", events)
+    _move_pool(player, effort, gain, None, events)
+    if attacker.pool(vital) <= 0.0:
+        attacker.combatant.defeated = True
+
+    fight.exchange += 1
+    events.append(
+        CombatResolved(
+            combat=fight.id,
+            exchange=fight.exchange,
+            attacker=attacker.actor,
+            defender=player.actor,
+            move="",
+            response=response,
+            read="correct" if response == PRESS else "wrong",
+            result="counter" if response == PRESS else "rest",
+            precision=1.0 if response == PRESS else 0.0,
+            damage_dealt=dealt,
+            critical=critical,
+            momentum=resolution.multiplier(player.combatant.momentum),
+            stamina=round(player.pool(effort), 2),
+            distance=_distance(attacker, player),
+            opening=True,
+        )
+    )
+    fight.tell = None
+
+
 def _close_in(
     context: RuleContext,
     attacker: Fighter,
@@ -1677,12 +2175,10 @@ def _close_in(
     the same beat as a troll closing in, just the other sign.
 
     The footwork costs `MOVE_COST` outright, and an attacker that can't
-    afford it doesn't move at all — it catches its breath instead, the same
-    fallback as having no attack to draw. Nothing else ever spends an
-    attacker's own effort (only a defender's chosen response does), so this
-    is a one-way drain in any fight where it never gets to answer anything:
-    a kiting archer eventually runs dry and has to stand, which is what
-    bounds it rather than backpedaling for the length of the fight
+    afford it doesn't move at all — it stops to catch its breath instead,
+    the same beat (and the same line) as a fighter too winded to swing. A
+    kiting archer eventually runs dry and has to stand, which is what bounds
+    it rather than backpedaling for the length of the fight
     (docs/07-combat.md § Range).
 
     Parameters
@@ -1705,7 +2201,7 @@ def _close_in(
     effort = context.game.rules.effort_pool
     cost = _share(attacker, effort, MOVE_COST)
     if attacker.pool(effort) < cost:
-        _catch_breath(context, attacker, events)
+        _stop_for_breath(context, attacker, events)
         return
 
     _close_distance(attacker, target, float("inf") if closing else float("-inf"))

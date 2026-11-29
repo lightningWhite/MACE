@@ -3792,3 +3792,40 @@ button:disabled {
   border-inline-start: 3px solid var(--bad);
   background: color-mix(in srgb, var(--bad) 10%, transparent);
 }
+
+/* ── A winded enemy: the marker beside its name, and the opening it leaves ── */
+
+.side-wind {
+  margin-inline-start: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  vertical-align: middle;
+}
+
+.side-wind-tired {
+  color: var(--warm);
+  border: 1px solid color-mix(in srgb, var(--warm) 60%, transparent);
+}
+
+.side-wind-out {
+  color: var(--ground);
+  background: var(--warm);
+}
+
+.opening-banner {
+  margin: 0;
+  color: var(--warm);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tell-opening .dim {
+  margin: 0;
+  font-size: 0.8rem;
+  max-inline-size: 30rem;
+}

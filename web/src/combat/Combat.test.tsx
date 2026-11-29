@@ -12,11 +12,17 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { Action, CombatBegan, CombatTell, ResponsesOffered } from "../protocol";
+import type {
+  Action,
+  CombatBegan,
+  CombatResolved,
+  CombatTell,
+  ResponsesOffered,
+} from "../protocol";
 import { isKind } from "../protocol";
 import { Combat, MOVE_STEP, type Fight } from "./Combat";
 import { IDEAL, OPENS } from "./TimingBar";
-import { fight } from "../test/wire";
+import { fight, winded } from "../test/wire";
 
 afterEach(() => {
   cleanup();
@@ -617,6 +623,7 @@ describe("the result beat", () => {
       feint: false,
       distance: 3.5,
       moveBy: 0,
+      opening: false,
     };
     const lastTell = { ...base.tell, type: "sweep", text: "The club drops low." };
     return { ...base, last, lastTell, openedAt: 1000 };
@@ -736,6 +743,7 @@ describe("the fight bar", () => {
       feint: false,
       distance: 3.5,
       moveBy: 0,
+      opening: false,
     };
     render(
       <Combat
@@ -796,6 +804,7 @@ describe("pause", () => {
       feint: false,
       distance: 3.5,
       moveBy: 0,
+      opening: false,
     };
     const { rerender } = render(
       <Combat fight={base} onAnswer={onAnswer} busy={false} staminaOf={40} />,
@@ -851,6 +860,7 @@ describe("pause", () => {
       feint: false,
       distance: 3.5,
       moveBy: 0,
+      opening: false,
     };
     render(
       <Combat
@@ -991,6 +1001,7 @@ describe("stamina, and why an answer will fail", () => {
       feint: false,
       distance: 3.5,
       moveBy: 0,
+      opening: false,
     };
     show({ ...base, last, lastTell: base.tell, lastHad: 3, openedAt: 1000 });
     expect(screen.getByText("Too tired")).toBeTruthy();
@@ -1000,5 +1011,117 @@ describe("stamina, and why an answer will fail", () => {
         "Recover to catch your breath. You take 12.",
     );
     expect(document.querySelector(".beat-lesson")).toBeNull();
+  });
+});
+
+// ── A winded enemy's opening ─────────────────────────────────────────────────
+
+/** The recorded fight, at the beat where the troll stops to breathe. */
+function opening(): Fight {
+  const events = winded.slice(0, -1).flatMap((step) => step.frame.events);
+  const began = events.find((event): event is CombatBegan => isKind(event, "combat.begin"));
+  const tell = events.filter((event): event is CombatTell => isKind(event, "combat.tell")).at(-1);
+  const responses = events
+    .filter((event): event is ResponsesOffered => isKind(event, "combat.responses"))
+    .at(-1);
+  if (began === undefined || tell === undefined || responses === undefined) {
+    throw new Error("the recorded opening is missing its events");
+  }
+  const vitals = Object.fromEntries(began.combatants.map((one) => [one.actor, one.vital]));
+  return { began, tell, responses, vitals, openedAt: 0 };
+}
+
+describe("a winded enemy's opening", () => {
+  it("is a real opening on the wire, with two answers and no window", () => {
+    const f = opening();
+    expect(f.tell.opening).toBe(true);
+    expect(f.tell.windowMs).toBe(0);
+    expect(f.responses.opening).toBe(true);
+    expect(f.responses.options.map((one) => one.response)).toEqual(["press", "recover"]);
+  });
+
+  it("says who is winded, shows the line, and offers two buttons", () => {
+    const f = opening();
+    show(f);
+    expect(document.querySelector(".opening-banner")?.textContent).toMatch(
+      /^Gorm is winded — your opening!$/,
+    );
+    expect(screen.getByText(f.tell.text)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Press the attack/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Catch your breath/ })).toBeTruthy();
+    // No other answers: the beat is the choice between these two.
+    expect(screen.queryByRole("button", { name: /dodge/i })).toBeNull();
+  });
+
+  it("runs no clock and offers no footwork or pause, even in reflex mode", () => {
+    const f = opening();
+    expect(f.began.mode).toBe("reflex");
+    const { container } = render(
+      <Combat fight={f} onAnswer={() => {}} busy={false} staminaOf={40} />,
+    );
+    expect(screen.queryByRole("button", { name: "Begin the fight" })).toBeNull();
+    expect(container.querySelector(".timing")).toBeNull();
+    expect(screen.queryByRole("timer")).toBeNull();
+    expect(screen.queryByRole("button", { name: "close the distance" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Pause/ })).toBeNull();
+  });
+
+  it("sends press with no elapsed time and no footwork", async () => {
+    const user = userEvent.setup();
+    const onAnswer = show(opening());
+    await user.click(screen.getByRole("button", { name: /Press the attack/ }));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "combat.input", response: "press" });
+  });
+
+  it("sends recover for the breather, on its own key", async () => {
+    const user = userEvent.setup();
+    const onAnswer = show(opening());
+    await user.keyboard("c");
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "combat.input", response: "recover" });
+  });
+
+  it("shows how the free hit went in the result beat", () => {
+    const f = opening();
+    const resolved = winded
+      .at(-1)
+      ?.frame.events.find((event): event is CombatResolved => isKind(event, "combat.resolve"));
+    if (resolved === undefined) throw new Error("the recording never took the opening");
+    expect(resolved.opening).toBe(true);
+    show({ ...f, last: resolved, lastTell: f.tell, openedAt: 1000 });
+    expect(screen.getByText("Pressed the attack")).toBeTruthy();
+    expect(document.querySelector(".beat-said")?.textContent).toMatch(
+      /^You press the attack\. (Your opening lands|Critical opening) for/,
+    );
+    expect(screen.queryByText("Misread")).toBeNull();
+  });
+});
+
+describe("a tiring enemy", () => {
+  function withFoe(wind: { tired: boolean; winded: boolean }): Fight {
+    const base = recorded();
+    const foe = base.began.combatants.find((one) => one.side === "enemy");
+    if (foe === undefined) throw new Error("no foe");
+    return {
+      ...base,
+      responses: {
+        ...base.responses,
+        foes: [{ actor: foe.actor, stamina: 0.3, ...wind }],
+      },
+    };
+  }
+
+  it("says nothing about a fresh one", () => {
+    show(withFoe({ tired: false, winded: false }));
+    expect(document.querySelector(".side-wind")).toBeNull();
+  });
+
+  it("marks one that is flagging", () => {
+    show(withFoe({ tired: true, winded: false }));
+    expect(document.querySelector(".side-wind")?.textContent).toBe("tiring");
+  });
+
+  it("marks one that cannot afford another swing", () => {
+    show(withFoe({ tired: true, winded: true }));
+    expect(document.querySelector(".side-wind")?.textContent).toBe("winded");
   });
 });

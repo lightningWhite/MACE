@@ -2098,6 +2098,9 @@ def play_a_troll(library: Library, seed: str, *, reads: float, aims: float) -> s
         fight = result.state.combat
         if fight is None or fight.tell is None:
             break
+        if fight.tell.opening:
+            result = step(result.state, Respond("press"), library)
+            continue
         pack_id, local = fight.tell.move.split(":")
         move = library.pack(pack_id).moves[local]
         right = COUNTERS.get(move.type)
@@ -2179,6 +2182,9 @@ def test_perfect_play_takes_no_damage_at_all() -> None:
         fight = result.state.combat
         if fight is None or fight.tell is None:
             break
+        if fight.tell.opening:
+            result = step(result.state, Respond("press"), library)
+            continue
         pack_id, local = fight.tell.move.split(":")
         move = library.pack(pack_id).moves[local]
         result = step(
@@ -2203,6 +2209,9 @@ def test_the_shipped_troll_takes_about_eight_exchanges_to_beat() -> None:
         fight = result.state.combat
         if fight is None or fight.tell is None:
             break
+        if fight.tell.opening:
+            result = step(result.state, Respond("press"), library)
+            continue
         pack_id, local = fight.tell.move.split(":")
         move = library.pack(pack_id).moves[local]
         result = step(
@@ -2649,3 +2658,383 @@ def test_recover_and_the_offer_report_what_they_regain(tmp_path: Path) -> None:
     recover = next(o for o in offered["options"] if o["response"] == "recover")
     assert recover["cost"] == 0.0
     assert recover["regain"] == pytest.approx(30 * combat.RECOVER_REGEN, abs=0.01)
+
+
+# ── Attacks cost breath, and a winded attacker stops ─────────────────────────
+
+
+def wheezy_pack(root: Path, *, stamina: float = 12, mode: str = "reflex") -> Library:
+    """A brawl where the thug has little wind and two moves of different cost.
+
+    Parameters
+    ----------
+    root : Path
+        Where to write it.
+    stamina : float
+        The thug's effort pool, current and maximum.
+    mode : str
+        The game's default combat mode.
+
+    Returns
+    -------
+    Library
+        The loaded library. The thug plays `swing` (cost 5) then `jab`
+        (cost 8), over and over.
+    """
+    library = brawl_pack(
+        root,
+        mode=mode,
+        moves=[
+            {"id": "guard", "kind": "defense", "type": "block", "cost": 4},
+            {"id": "duck", "kind": "defense", "type": "dodge", "cost": 3},
+            {
+                "id": "swing",
+                "type": "slash",
+                "tell": "He swings.",
+                "vagueTell": "He moves.",
+                "windupMs": 1000,
+                "counters": ["block"],
+                "damage": {"min": 6, "max": 6},
+                "cost": 5,
+            },
+            {
+                "id": "jab",
+                "type": "thrust",
+                "tell": "He jabs.",
+                "vagueTell": "He twitches.",
+                "windupMs": 1000,
+                "counters": ["dodge"],
+                "damage": {"min": 4, "max": 4},
+                "cost": 8,
+            },
+        ],
+        combatProfiles=[
+            {"id": "hero-style", "moves": ["guard", "duck"]},
+            {
+                "id": "thug-style",
+                "moves": ["guard", "swing", "jab"],
+                "patterns": [{"sequence": ["swing", "jab"]}],
+                "windedText": "He wheezes.",
+                "tiredText": "He is flagging.",
+            },
+        ],
+        entities=[
+            {
+                "id": "hero",
+                "kind": "actor",
+                "name": "Hero",
+                "playable": True,
+                "stats": {
+                    "hitpoints": {"base": 40, "max": 40},
+                    "stamina": {"base": 30, "max": 30},
+                    "strength": {"base": 50},
+                    "speed": {"base": 50},
+                },
+                "combat": {"profile": "hero-style"},
+                "equipment": {"mainHand": "club"},
+            },
+            {
+                "id": "thug",
+                "kind": "actor",
+                "name": "Thug",
+                "stats": {
+                    "hitpoints": {"base": 60, "max": 60},
+                    "stamina": {"base": stamina, "max": stamina},
+                    "strength": {"base": 50},
+                    "speed": {"base": 50},
+                },
+                "combat": {"profile": "thug-style"},
+            },
+            {
+                "id": "club",
+                "kind": "item",
+                "name": "Club",
+                "item": {"equipSlot": "mainHand", "damage": {"min": 4, "max": 4}},
+            },
+        ],
+    )
+    return library
+
+
+def fight_in(result: StepResult) -> Any:
+    """The fight a step left running.
+
+    Parameters
+    ----------
+    result : StepResult
+        Any step in the fight.
+
+    Returns
+    -------
+    CombatState
+        The fight, asserted to exist.
+    """
+    assert result.state.combat is not None
+    return result.state.combat
+
+
+def thug_effort(result: StepResult) -> float:
+    """What the thug has left to swing with.
+
+    Parameters
+    ----------
+    result : StepResult
+        Any step in the fight.
+
+    Returns
+    -------
+    float
+        Its stamina.
+    """
+    return float(result.state.entities["brawl:thug"].pools["stamina"])
+
+
+def until_opening(library: Library) -> StepResult:
+    """Fight, answering every windup correctly, until the thug is winded.
+
+    Parameters
+    ----------
+    library : Library
+        A `wheezy_pack`.
+
+    Returns
+    -------
+    StepResult
+        The step that offered the opening.
+    """
+    result = start(library)
+    for _ in range(10):
+        tell = fight_in(result).tell
+        assert tell is not None
+        if tell.opening:
+            return result
+        right = "block" if tell.move.endswith("swing") else "dodge"
+        result = answer(result.state, library, right)
+    raise AssertionError("the thug never ran out of breath")
+
+
+def test_an_attack_costs_the_attacker_what_the_move_says(tmp_path: Path) -> None:
+    library = wheezy_pack(tmp_path, stamina=30)
+    result = start(library)
+    # `swing` costs 5; the thug gets PASSIVE_REGEN of 30 back for acting.
+    assert thug_effort(result) == pytest.approx(30 - 5 + 30 * combat.PASSIVE_REGEN)
+
+
+def test_an_attacker_drains_gradually_rather_than_all_at_once(tmp_path: Path) -> None:
+    library = wheezy_pack(tmp_path, stamina=30)
+    result = start(library)
+    first = thug_effort(result)
+    result = answer(result.state, library, "block")
+    assert thug_effort(result) < first < 30
+
+
+def test_a_fighter_with_no_effort_pool_swings_for_free(tmp_path: Path) -> None:
+    """Content that never gave an enemy stamina must not make it wheeze for ever."""
+    library = wheezy_pack(tmp_path, stamina=0)
+    result = start(library)
+    for _ in range(4):
+        tell = fight_in(result).tell
+        assert tell is not None and not tell.opening
+        result = answer(result.state, library, "block")
+
+
+def test_a_winded_attacker_does_not_swing(tmp_path: Path) -> None:
+    library = wheezy_pack(tmp_path)
+    opened = until_opening(library)
+    assert "combat.resolve" not in kinds(opened) or all(
+        e.payload()["move"] == "" or e.payload()["opening"] is False
+        for e in opened.events
+        if e.kind == "combat.resolve"
+    )
+    tell = next(e.payload() for e in opened.events if e.kind == "combat.tell")
+    assert tell["opening"] is True
+    assert tell["move"] == "" and tell["type"] == "" and tell["windowMs"] == 0
+    # Its own words, not the engine's fallback.
+    assert tell["text"] == "He wheezes."
+
+
+def test_an_unauthored_winded_line_falls_back_to_a_plain_one(tmp_path: Path) -> None:
+    library = brawl_pack(
+        tmp_path,
+        combatProfiles=[
+            {"id": "hero-style", "moves": ["guard", "duck"]},
+            {
+                "id": "thug-style",
+                "moves": ["guard", "swing"],
+                "patterns": [{"sequence": ["swing"]}],
+            },
+        ],
+    )
+    # Drain the thug by hand, then let it draw a move it cannot pay for.
+    result = start(library)
+    state = result.state
+    state.entities["brawl:thug"].pools["stamina"] = 0.0
+    result = answer(state, library, "block")
+    tell = next(e.payload() for e in result.events if e.kind == "combat.tell")
+    assert tell["opening"] is True
+    assert tell["text"] == "Thug stops to catch its breath."
+
+
+def test_the_opening_offers_press_and_recover_with_no_clock(tmp_path: Path) -> None:
+    opened = until_opening(wheezy_pack(tmp_path))
+    offered = next(e.payload() for e in opened.events if e.kind == "combat.responses")
+    assert offered["opening"] is True
+    assert [o["response"] for o in offered["options"]] == ["press", "recover"]
+    assert all(o["cost"] == 0 for o in offered["options"])
+    assert offered["options"][1]["regain"] > 0
+    assert all(o["affordable"] for o in offered["options"])
+
+
+def test_an_opening_has_no_clock_in_any_mode(tmp_path: Path) -> None:
+    for mode in ("reflex", "tactical"):
+        opened = until_opening(wheezy_pack(tmp_path / mode, mode=mode))
+        tell = fight_in(opened).tell
+        assert tell is not None and tell.opening and tell.window_ms == 0
+
+
+def test_pressing_the_attack_is_a_free_hit(tmp_path: Path) -> None:
+    library = wheezy_pack(tmp_path)
+    opened = until_opening(library)
+    hero = opened.state.protagonist.pools["hitpoints"]
+    foe = opened.state.entities["brawl:thug"].pools["hitpoints"]
+    taken = step(opened.state, Respond("press"), library)
+
+    landed = resolved(taken)
+    assert landed["opening"] is True
+    assert landed["response"] == "press" and landed["result"] == "counter"
+    assert landed["damageTaken"] == 0 and landed["damageDealt"] > 0
+    assert taken.state.protagonist.pools["hitpoints"] == hero
+    assert taken.state.entities["brawl:thug"].pools["hitpoints"] < foe
+
+
+def test_pressing_the_attack_counts_as_a_read_for_the_streak(tmp_path: Path) -> None:
+    library = wheezy_pack(tmp_path)
+    opened = until_opening(library)
+    before = fight_in(opened).combatants[0]
+    streak, momentum = before.streak, before.momentum
+    taken = step(opened.state, Respond("press"), library)
+    after = fight_in(taken).combatants[0]
+    assert after.streak == streak + 1
+    assert after.momentum == min(momentum + 1, len(resolution.MOMENTUM_LADDER) - 1)
+
+
+def test_catching_your_breath_regains_stamina_and_takes_no_blow(
+    tmp_path: Path,
+) -> None:
+    library = wheezy_pack(tmp_path)
+    opened = until_opening(library)
+    hero = opened.state.protagonist
+    hero.pools["stamina"] = 5.0
+    hp = hero.pools["hitpoints"]
+    taken = step(opened.state, Respond("recover"), library)
+
+    landed = resolved(taken)
+    assert landed["opening"] is True and landed["result"] == "rest"
+    assert landed["damageTaken"] == 0 and landed["damageDealt"] == 0
+    assert taken.state.protagonist.pools["hitpoints"] == hp
+    assert taken.state.protagonist.pools["stamina"] > 5.0 + 30 * combat.RECOVER_REGEN
+
+
+def test_an_opening_refuses_every_other_answer(tmp_path: Path) -> None:
+    library = wheezy_pack(tmp_path)
+    opened = until_opening(library)
+    for wrong in ("block", "dodge", "flee"):
+        refused = step(opened.state, Respond(wrong), library)
+        assert [e.kind for e in refused.events] == ["engine.rule-failed"]
+        assert "opening" in refused.events[0].payload()["message"]
+
+
+def test_the_drawn_move_comes_next_once_the_attacker_has_rested(
+    tmp_path: Path,
+) -> None:
+    """Patterns stay learnable: being winded must not eat a step of one."""
+    library = wheezy_pack(tmp_path)
+    opened = until_opening(library)
+    # The opening came where `jab` was due; once it has rested it is `jab`.
+    assert not fight_in(opened).tell.move
+    after = step(opened.state, Respond("recover"), library)
+    tell = fight_in(after).tell
+    assert tell is not None and not tell.opening
+    assert tell.move == "brawl:jab"
+
+
+def test_a_winded_attacker_stays_winded_until_it_can_pay(tmp_path: Path) -> None:
+    """One breather is not always enough: it stops again if it must."""
+    library = wheezy_pack(tmp_path, stamina=9)
+    result = start(library)
+    seen = []
+    for _ in range(12):
+        tell = fight_in(result).tell
+        if tell is None:
+            break
+        seen.append(tell.opening)
+        if tell.opening:
+            result = step(result.state, Respond("recover"), library)
+        else:
+            right = "block" if tell.move.endswith("swing") else "dodge"
+            result = answer(result.state, library, right)
+    assert True in seen and False in seen
+
+
+def test_auto_mode_plays_the_opening_for_the_player(tmp_path: Path) -> None:
+    library = wheezy_pack(tmp_path, mode="auto")
+    result = start(library)
+    openings = [
+        e.payload()
+        for e in result.events
+        if e.kind == "combat.resolve" and e.payload()["opening"]
+    ]
+    assert openings, "the thug should have run out of breath at some point"
+    assert all(o["response"] in {"press", "recover"} for o in openings)
+    assert any(o["response"] == "press" for o in openings)
+    assert "combat.end" in kinds(result)
+
+
+def test_tiredness_slows_the_windup_and_says_so(tmp_path: Path) -> None:
+    library = wheezy_pack(tmp_path, stamina=14)
+    result = start(library)
+    first = next(e.payload() for e in result.events if e.kind == "combat.tell")
+    offered = next(e.payload() for e in result.events if e.kind == "combat.responses")
+    assert first["windowMs"] == 1000
+    assert "flagging" not in first["text"]
+    assert offered["foes"][0]["tired"] is False
+
+    result = answer(result.state, library, "block")
+    second = next(e.payload() for e in result.events if e.kind == "combat.tell")
+    offered = next(e.payload() for e in result.events if e.kind == "combat.responses")
+    assert not second["opening"]
+    # A tired attacker is easier to read: 25% more time, and its own hint.
+    assert second["windowMs"] == pytest.approx(1000 * combat.TIRED_WINDUP, rel=0.01)
+    assert second["text"].endswith("He is flagging.")
+    assert offered["foes"][0]["tired"] is True
+
+
+def test_the_view_marks_a_foe_that_cannot_afford_another_swing(
+    tmp_path: Path,
+) -> None:
+    opened = until_opening(wheezy_pack(tmp_path))
+    # `foes` describes who is still standing, however the beat came about.
+    offered = next(e.payload() for e in opened.events if e.kind == "combat.responses")
+    (foe,) = offered["foes"]
+    assert foe["actor"] == "brawl:thug"
+    assert 0.0 <= foe["stamina"] <= 1.0
+
+
+def test_a_winded_fight_replays_identically(tmp_path: Path) -> None:
+    library = wheezy_pack(tmp_path)
+
+    def run() -> list[Any]:
+        result = start(library)
+        stream = list(result.records())
+        for _ in range(30):
+            tell = fight_in(result).tell if result.state.combat else None
+            if tell is None:
+                break
+            if tell.opening:
+                result = step(result.state, Respond("press"), library)
+            else:
+                result = answer(result.state, library, "block")
+            stream.extend(result.records())
+        return stream
+
+    assert run() == run()

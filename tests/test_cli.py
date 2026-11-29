@@ -416,7 +416,7 @@ def test_a_player_out_of_stamina_is_told_so_rather_than_that_they_misread(
     assert "[r]ecover   [f]lee" in printed  # recover is never marked
     assert "stamina 0/40  exhausted" in printed
     assert "answers failed because you were out of stamina" in printed
-    assert "5 answers failed" in printed
+    assert "4 answers failed" in printed
 
 
 def test_a_fight_does_not_repeat_the_status_line_every_exchange(
@@ -802,3 +802,59 @@ def test_play_says_a_deal_at_a_stall_once() -> None:
         ]
     )
     assert out.getvalue().strip() == "Bought 1 grain for 11 coin."
+
+
+def test_play_shows_a_winded_enemys_opening_and_what_pressing_did() -> None:
+    import io
+
+    from mace.cli.play import Renderer
+    from mace.engine.events import CombatBegan, CombatResolved, CombatTell
+
+    out = io.StringIO()
+    renderer = Renderer(out, interactive=False, player="hero")
+    renderer.show(
+        [
+            CombatBegan(
+                combat="c#1",
+                combatants=(
+                    ("hero", "You", "player", "", 40.0, 40.0, ()),
+                    ("troll", "The troll", "enemy", "", 80.0, 80.0, ()),
+                ),
+            ),
+            CombatTell(
+                combat="c#1",
+                attacker="troll",
+                defender="hero",
+                move="",
+                text="The troll leans on its club, heaving for breath.",
+                opening=True,
+            ),
+            CombatResolved(
+                combat="c#1",
+                exchange=1,
+                attacker="troll",
+                defender="hero",
+                move="",
+                response="press",
+                read="correct",
+                result="counter",
+                damage_dealt=12.0,
+                opening=True,
+            ),
+            CombatResolved(
+                combat="c#1",
+                exchange=2,
+                attacker="troll",
+                defender="hero",
+                move="",
+                response="recover",
+                result="rest",
+                opening=True,
+            ),
+        ]
+    )
+    said = out.getvalue()
+    assert "The troll leans on its club, heaving for breath." in said
+    assert "The troll is winded — your opening!" in said
+    assert "You press the attack. Your opening lands for 12." in said
+    assert "You catch your breath, and nothing comes." in said

@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 
 import type { GameEvent } from "./protocol";
 import { menuOf, statusOf, transcribe } from "./transcript";
-import { afterStep, fight, opening } from "./test/wire";
+import { afterStep, fight, opening, winded } from "./test/wire";
 
 describe("transcribe", () => {
   it("reads the opening prose in the order it was narrated", () => {
@@ -200,7 +200,7 @@ describe("an exchange", () => {
   });
 
   it("says what a blow cost", () => {
-    expect(lines().some((one) => one.includes("You take 13.7."))).toBe(true);
+    expect(lines().some((one) => one.includes("You take 15."))).toBe(true);
   });
 
   it("names who the fight is with", () => {
@@ -279,6 +279,12 @@ describe("an exchange", () => {
       },
     ];
     expect(transcribe(events)[0]?.text).toContain("It was a feint.");
+  });
+
+  it("says what pressing a winded enemy's opening did, in the terminal's words", () => {
+    const said = transcribe(winded.at(-1)?.frame.events ?? []).map((one) => one.text);
+    const pattern = /^You press the attack\. (Your opening lands|Critical opening) for \d/;
+    expect(said.some((one) => pattern.test(one))).toBe(true);
   });
 
   it("says how a fight ended, in the terminal's words", () => {

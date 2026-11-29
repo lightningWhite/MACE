@@ -223,7 +223,7 @@ class Respond(BaseAction):
     ----------
     response : str
         A defense type from the last `combat.responses` event — or `recover`
-        or `flee`.
+        or `flee`, or `press` on a winded enemy's opening.
     elapsed_ms : int or None
         Milliseconds from the tell to the keypress. None in tactical mode,
         where no clock is running and precision is fixed.

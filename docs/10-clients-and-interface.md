@@ -126,10 +126,19 @@ order a player needs it. From [Combat](07-combat.md), what needs rendering:
 - Stamina and momentum, always visible, since they're the resources being managed.
   Each answer shows its stamina cost, and one the player cannot afford is
   marked "too tired — needs N" (muted but still pressable — the choice is
-  theirs). The stamina meter turns amber and reads "winded" below the cheapest
-  defense's cost, "exhausted" at zero; Recover is then emphasised with what it
-  gives back. A fight that is about to begin with stamina under ~30% warns
-  once, at the gate.
+  theirs). The stamina meter turns amber and reads "winded" as soon as any
+  answer is out of reach, "exhausted" when none is affordable; Recover is then
+  emphasised with what it gives back. A fight that is about to begin with
+  stamina under ~30% warns once, at the gate.
+- **Opponents tire too.** `combat.responses` carries `foes`, and the combat view
+  marks an opponent "tiring" (below 40% of its stamina) or "winded" (cannot
+  afford its cheapest attack) beside its name.
+- **A winded enemy's opening** (`combat.tell` and `combat.responses` with
+  `opening: true`) is a banner — "The troll is winded — your opening!" — over
+  two buttons, *Press the attack* and *Catch your breath*. There is no timing
+  bar, no footwork row and no pause, in any mode: it is a decision, not a
+  reflex. The answer is an ordinary `combat.input` (`press` or `recover`) with
+  no `elapsedMs`.
 - Per-exchange feedback that names *why*: "Clean parry — you read the thrust."
   Attribution is what turns outcomes into learning.
 
@@ -177,7 +186,8 @@ When the fight ends, the panel holds a **summary** until the player moves on:
 tells read against tells faced, average timing, damage, spoils, and the foe's
 moves tallied worst first, with what beats the ones the player kept missing — and,
 if any answers staggered, how many and how to avoid it (recover when the bar
-turns amber, eat before a fight, rest before setting out).
+turns amber, eat before a fight, rest before setting out — and that swinging
+tires an enemy too, so a winded one is worth pressing).
 
 In `tactical` mode the timing bar is absent and everything else is identical.
 

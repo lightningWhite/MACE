@@ -31,6 +31,9 @@ from mace.session import Session, frame
 #: Where the client's tests read it from.
 FIXTURE = Path(__file__).resolve().parents[1] / "web" / "src" / "test" / "frames.json"
 
+#: Recorded fights, for the one that reaches a winded enemy.
+GOLDEN = Path(__file__).resolve().parent / "golden"
+
 #: The playthrough that gets recorded. Chosen to reach a fight: opening prose,
 #: a menu, a journey with legs, an interruption, and a troll.
 SCRIPT: tuple[dict[str, Any], ...] = (
@@ -86,7 +89,48 @@ def recorded() -> dict[str, Any]:
         "steps": steps,
         "fight": (fought := _walk(fighting, FIGHT)),
         "keys": _keys(fought),
+        "winded": _winded(library),
     }
+
+
+def _winded(library: Any) -> list[dict[str, Any]]:
+    """A fight up to a winded troll's opening, and the answer to it.
+
+    Replays the first actions of the `winded-troll` golden recording (a real
+    fight where the troll runs out of breath) until the engine offers an
+    opening, then takes it. The client's tests need a real `combat.tell` and
+    `combat.responses` with `opening` set, and a real `combat.resolve` for
+    pressing the attack, rather than ones typed out by hand.
+
+    Parameters
+    ----------
+    library : Library
+        The loaded content.
+
+    Returns
+    -------
+    list of dict
+        One `{action, frame}` per step, ending on the frame that resolved the
+        opening.
+    """
+    recording = json.loads((GOLDEN / "winded-troll.json").read_text())
+    session = Session.begin(
+        library,
+        recording["pack"],
+        seed=recording["seed"],
+        combat_mode=recording["combatMode"],
+    )
+    walked: list[dict[str, Any]] = []
+    for action in recording["actions"]:
+        session.perform(decode(dict(action), offered=session.offered))
+        walked.append({"action": action, "frame": frame("fixture", session)})
+        combat = session.state.combat
+        if combat is not None and combat.tell is not None and combat.tell.opening:
+            break
+    taken = {"kind": "combat.input", "response": "press"}
+    session.perform(decode(dict(taken), offered=session.offered))
+    walked.append({"action": taken, "frame": frame("fixture", session)})
+    return walked
 
 
 def _keys(fought: list[dict[str, Any]]) -> dict[str, str]:
@@ -215,3 +259,27 @@ def test_the_fight_is_recorded_on_the_clock() -> None:
 
     resolved = [one for one in events if one["kind"] == "combat.resolve"]
     assert resolved, "the recording answers a tell, so it has to resolve one"
+
+
+def test_the_recording_reaches_a_winded_troll_and_takes_the_opening() -> None:
+    """The client has a real opening beat to render, not a hand-made one."""
+    walked = recorded()["winded"]
+    offered = next(
+        event
+        for event in walked[-2]["frame"]["events"]
+        if event["kind"] == "combat.responses"
+    )
+    assert offered["opening"] is True
+    assert [one["response"] for one in offered["options"]] == ["press", "recover"]
+    tell = next(
+        event
+        for event in walked[-2]["frame"]["events"]
+        if event["kind"] == "combat.tell"
+    )
+    assert tell["opening"] is True and tell["windowMs"] == 0
+    resolved = next(
+        event
+        for event in walked[-1]["frame"]["events"]
+        if event["kind"] == "combat.resolve"
+    )
+    assert resolved["opening"] is True and resolved["response"] == "press"

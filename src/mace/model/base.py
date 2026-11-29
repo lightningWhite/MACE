@@ -156,7 +156,7 @@ RESERVED_ACTORS = frozenset({"player"})
 #: dispatches on these names before a fighter's own moves ever get a look
 #: (`mace.engine.combat.roster.RESERVED_RESPONSES` is the same set, kept here
 #: because content validation cannot import the engine).
-RESERVED_RESPONSES = frozenset({"flee", "recover", "focus"})
+RESERVED_RESPONSES = frozenset({"flee", "recover", "focus", "press"})
 
 Version = Annotated[
     str,

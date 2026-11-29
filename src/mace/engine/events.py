@@ -1203,6 +1203,12 @@ class CombatTell(Event):
         Feet between attacker and defender right now, for a front-end that
         wants to show how far the answer's own `moveBy` has to close or open
         (docs/07-combat.md § Range).
+    opening : bool
+        Not a windup at all: `attacker` is winded, has stopped to catch its
+        breath, and the player has an opening (docs/07-combat.md §
+        Resources). `text` is the line saying so, `move` and `type` are
+        empty, `windowMs` is 0 — there is no clock — and the answers on
+        offer are `press` and `recover`.
     """
 
     kind: ClassVar[str] = "combat.tell"
@@ -1215,6 +1221,7 @@ class CombatTell(Event):
     window_ms: int = 0
     clear: bool = True
     distance: float = 0.0
+    opening: bool = False
 
     def payload(self) -> dict[str, Any]:
         return {
@@ -1227,6 +1234,7 @@ class CombatTell(Event):
             "windowMs": self.window_ms,
             "clear": self.clear,
             "distance": self.distance,
+            "opening": self.opening,
         }
 
 
@@ -1269,6 +1277,16 @@ class ResponseOffered(Event):
         right now, bare hands or a weapon. Published so a front-end can draw
         the band `moveBy` is spent moving inside, the same way `windowMs`
         lets it draw the timing door (docs/07-combat.md § Range).
+    foes : tuple of tuple
+        One `(actor, stamina, tired, winded)` per opponent still standing:
+        its effort pool as a share of its ceiling (1.0 when it has none),
+        whether it is below `TIRED_BELOW` of it, and whether it cannot
+        afford its cheapest attack. Display only — it is what lets a UI say
+        the troll is flagging before it stops to breathe.
+    opening : bool
+        This is the beat a winded enemy gives the player rather than an
+        answer to a windup: the options are `press` and `recover`, and no
+        clock runs, in any mode.
     """
 
     kind: ClassVar[str] = "combat.responses"
@@ -1280,6 +1298,8 @@ class ResponseOffered(Event):
     momentum: float = 1.0
     streak: int = 0
     weapon_range: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
+    foes: tuple[tuple[str, float, bool, bool], ...] = ()
+    opening: bool = False
 
     def payload(self) -> dict[str, Any]:
         low, high, sweet_low, sweet_high = self.weapon_range
@@ -1309,6 +1329,11 @@ class ResponseOffered(Event):
                 "sweetMin": sweet_low,
                 "sweetMax": sweet_high,
             },
+            "foes": [
+                {"actor": actor, "stamina": share, "tired": tired, "winded": winded}
+                for actor, share, tired, winded in self.foes
+            ],
+            "opening": self.opening,
         }
 
 
@@ -1363,6 +1388,10 @@ class CombatResolved(Event):
     move_by : float
         Feet the defender actually closed (positive) or opened (negative),
         after their own speed clamped what was asked for.
+    opening : bool
+        This resolved a winded enemy's opening rather than a windup:
+        `response` is `press` (a free hit, `result` `counter`) or `recover`
+        (`result` `rest`), `move` is empty, and nothing was taken.
     """
 
     kind: ClassVar[str] = "combat.resolve"
@@ -1385,6 +1414,7 @@ class CombatResolved(Event):
     feint: bool = False
     distance: float = 0.0
     move_by: float = 0.0
+    opening: bool = False
 
     def payload(self) -> dict[str, Any]:
         return {
@@ -1407,6 +1437,7 @@ class CombatResolved(Event):
             "feint": self.feint,
             "distance": self.distance,
             "moveBy": self.move_by,
+            "opening": self.opening,
         }
 
 

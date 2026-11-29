@@ -214,6 +214,7 @@ export function Aftermath({ fought, onContinue }: { fought: Fought; onContinue: 
         <p className="aftermath-tired">
           {tired} {tired === 1 ? "answer" : "answers"} failed because you were out of stamina.
           Recover when the bar turns amber, eat before a fight, and rest before setting out.
+          Swinging tires an enemy too: when it is winded, press the attack.
         </p>
       )}
 

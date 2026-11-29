@@ -123,3 +123,20 @@ def test_a_profile_round_trips_through_its_authored_shape() -> None:
     }
     profile = CombatProfile.model_validate(authored)
     assert profile.authored() == authored
+
+
+def test_a_profile_may_say_what_a_tiring_fighter_looks_like() -> None:
+    profile = CombatProfile.model_validate(
+        {
+            "id": "troll",
+            "windedText": "The troll leans on its club, heaving for breath.",
+            "tiredText": "Its swings are getting heavier.",
+        }
+    )
+    assert profile.winded_text == "The troll leans on its club, heaving for breath."
+    assert profile.tired_text == "Its swings are getting heavier."
+
+
+def test_tiredness_text_is_optional() -> None:
+    profile = CombatProfile.model_validate({"id": "troll"})
+    assert profile.winded_text is None and profile.tired_text is None

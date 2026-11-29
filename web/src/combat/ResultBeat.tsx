@@ -17,7 +17,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { CombatResolved, CombatTell, Counter } from "../protocol";
-import { amount, RESULTS, tiredFor, timing } from "../transcript";
+import { amount, opened, RESULTS, tiredFor, timing } from "../transcript";
 import { IDEAL, OPENS } from "./TimingBar";
 
 /** How long the beat holds after a good read, and after a bad one — a miss
@@ -32,6 +32,7 @@ export const BEAT_MS = { read: 1400, misread: 2600 } as const;
  * "Clean counter" twice.
  */
 function said(event: CombatResolved, label: string, had: number | null): string {
+  if (event.opening) return opened(event);
   if (event.staggered) {
     // The read and the timing did not matter, and the player should hear it.
     const parts = [
@@ -86,7 +87,8 @@ export function ResultBeat({
   holdMs: number;
   onDone: () => void;
 }) {
-  const good = resolved.read === "correct";
+  // An opening is never a misread: nothing was asked of the player's read.
+  const good = resolved.read === "correct" || resolved.opening;
   const [started] = useState(() => performance.now());
   const [left, setLeft] = useState(holdMs);
   const done = useRef(false);
@@ -135,9 +137,13 @@ export function ResultBeat({
   const type = answered !== null && answered.type !== "" ? answered.type : null;
   const counters =
     type === null ? null : (matrix.find((row) => row.type === type)?.beatenBy ?? null);
-  const headline = good
-    ? (RESULTS[resolved.result] ?? resolved.result)
-    : resolved.staggered
+  const headline = resolved.opening
+    ? resolved.response === "press"
+      ? "Pressed the attack"
+      : "Caught your breath"
+    : good
+      ? (RESULTS[resolved.result] ?? resolved.result)
+      : resolved.staggered
       ? "Too tired"
       : "Misread";
 
@@ -159,10 +165,12 @@ export function ResultBeat({
               {amount(resolved.damageTaken)}
             </dd>
           </div>
-          <div>
-            <dt>timing</dt>
-            <dd>{Math.round(resolved.precision * 100)}%</dd>
-          </div>
+          {!resolved.opening && (
+            <div>
+              <dt>timing</dt>
+              <dd>{Math.round(resolved.precision * 100)}%</dd>
+            </div>
+          )}
         </dl>
       </div>
 

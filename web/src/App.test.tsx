@@ -586,7 +586,7 @@ describe("combat", () => {
     const user = userEvent.setup();
     await reach(user);
 
-    expect(await screen.findByText(/The troll shifts its weight/)).toBeTruthy();
+    expect(await screen.findByText(/The troll drops its weight low/)).toBeTruthy();
     expect(screen.getByRole("button", { name: /dodge/ })).toBeTruthy();
     // The world's options are gone: this is a fight now.
     expect(screen.queryByRole("button", { name: /Turn back to Fenmoor/ })).toBeNull();
@@ -603,7 +603,7 @@ describe("combat", () => {
       await screen.findByRole("button", { name: /Refuse, and put a hand/ }),
     );
 
-    expect(await screen.findByText(/The troll shifts its weight/)).toBeTruthy();
+    expect(await screen.findByText(/The troll drops its weight low/)).toBeTruthy();
     expect(screen.queryByRole("timer")).toBeNull();
     // Visible so a reader can find it by hand before the clock starts, but
     // inert until they do.
@@ -622,7 +622,7 @@ describe("combat", () => {
   it("turns the top bar into the fight bar, with both pools, and puts the tab bar away", async () => {
     const user = userEvent.setup();
     await reach(user);
-    await screen.findByText(/The troll shifts its weight/);
+    await screen.findByText(/The troll drops its weight low/);
     const bar = document.querySelector(".topbar .fightbar");
     expect(bar).not.toBeNull();
     expect(bar!.querySelectorAll("[role=meter]").length).toBeGreaterThanOrEqual(3);
@@ -636,14 +636,14 @@ describe("combat", () => {
   it("draws the window, because this recording is on the clock", async () => {
     const user = userEvent.setup();
     await reach(user);
-    await screen.findByText(/The troll shifts its weight/);
+    await screen.findByText(/The troll drops its weight low/);
     expect(document.querySelector(".timing")).toBeTruthy();
   });
 
   it("says why an exchange went the way it did", async () => {
     const user = userEvent.setup();
     await reach(user);
-    await screen.findByText(/The troll shifts its weight/);
+    await screen.findByText(/The troll drops its weight low/);
 
     await user.click(screen.getByRole("button", { name: /dodge/ }));
 
@@ -657,30 +657,30 @@ describe("combat", () => {
   it("holds the outcome in the fight panel before the next tell", async () => {
     const user = userEvent.setup();
     await reach(user);
-    await screen.findByText(/The troll shifts its weight/);
+    await screen.findByText(/The troll drops its weight low/);
 
     await user.click(screen.getByRole("button", { name: /dodge/ }));
     expect(await screen.findByRole("status")).toBeTruthy();
     expect(screen.getByText("Clean counter")).toBeTruthy();
     // No tell, no clock, no live answers while the beat holds.
-    expect(screen.queryByText(/hauls the club up over its head/)).toBeNull();
+    expect(screen.queryByText(/heaves its club high over its head/)).toBeNull();
     expect(document.querySelector(".timing[role=timer]")).toBeNull();
     expect(screen.getByRole("button", { name: /dodge/ }).hasAttribute("disabled")).toBe(true);
 
     await user.click(screen.getByRole("button", { name: /tap to go now/ }));
-    expect(await screen.findByText(/hauls the club up over its head/)).toBeTruthy();
+    expect(await screen.findByText(/heaves its club high over its head/)).toBeTruthy();
     expect(screen.getByRole("button", { name: /dodge/ }).hasAttribute("disabled")).toBe(false);
   });
 
   it("carries the fight's mode and matrix across exchanges", async () => {
     const user = userEvent.setup();
     await reach(user);
-    await screen.findByText(/The troll shifts its weight/);
+    await screen.findByText(/The troll drops its weight low/);
 
     await user.click(screen.getByRole("button", { name: /dodge/ }));
     await user.click(await screen.findByRole("button", { name: /tap to go now/ }));
     // The next tell arrives without another `combat.begin`.
-    await screen.findByText(/hauls the club up over its head/);
+    await screen.findByText(/heaves its club high over its head/);
     expect(document.querySelector(".timing")).toBeTruthy();
     expect(screen.getByRole("button", { name: "What beats what" })).toBeTruthy();
   });

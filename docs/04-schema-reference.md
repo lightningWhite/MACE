@@ -842,7 +842,16 @@ Collection: `combatProfiles`. Detailed in [Combat](07-combat.md).
 | `feintChance` | number? | 0–1. Higher = harder to read. |
 | `tellClarity` | number? | 0–1. How obvious the telegraph is. Lowers with difficulty. |
 | `fleeThreshold` | number? | Fraction of vital pool at which it tries to run. 0 never runs. |
+| `windedText` | str? | Said when it cannot afford the move it drew and stops to catch its breath: "The troll leans on its club, heaving for breath." Without one the engine says "<name> stops to catch its breath." The player is given an opening ([Combat § Resources](07-combat.md#a-winded-attacker-stops-and-gives-you-an-opening)). |
+| `tiredText` | str? | Appended to its tells while it is below 40% of its stamina: "Its swings are getting heavier." Optional; a tired fighter winds up slower either way. |
 | `tags` | [Tag]? | |
+
+```yaml
+combatProfiles:
+  - id: bridge-troll-profile
+    windedText: "The troll leans on its club, heaving for breath."
+    tiredText: "Its swings are getting heavier."
+```
 
 ### Pattern
 
@@ -863,11 +872,11 @@ Collection: `moves`.
 | `kind` | `attack` \| `defense` | Whether it is telegraphed or is the answer. Default `attack`. |
 | `type` | str | `thrust`, `slash`, `overhead`, `sweep`, `grapple` for attacks; `parry`, `dodge`, `block` for defenses. Author-defined — an attack's `counters` names defense `type`s, which is the whole counter matrix. |
 | `tell` | Description | Attacks only, required: "The troll winds up, club over its head." |
-| `vagueTell` | Description? | What a low `tellClarity` shows instead. Without one, an unclear tell is withheld. |
+| `vagueTell` | Description? | What a low `tellClarity` shows instead: a partial but honest hint that still points toward the right answer ("The troll's arms start to rise." for an overhead), never a meaningless one. Without one, an unclear tell is withheld. |
 | `windupMs` | int | How long the defender has, before their speed widens it. Default 5000. |
 | `counters` | [str] | Defense types that beat this attack. |
 | `damage` | {min, max, type?}? | What it does when it lands. A *defense* may carry damage too — that is what `strike` is. `min`/`max` may each be a plain number or `RelativeValue` (see [Stat](#stat)). |
-| `cost` | number | Effort-pool cost. |
+| `cost` | number | Effort-pool cost, spent by whoever uses the move: an attack drains the attacker, a defense the defender. An attacker that cannot afford it stops to catch its breath instead of swinging. |
 | `mitigation` | number | Defenses only, 0–1. The share of damage stopped when the read was right but the timing was not. |
 | `feint` | bool | A windup that means nothing. Its `counters` is the one right answer. |
 | `effects` | [Effect]? | Applied to the defender when it lands. |

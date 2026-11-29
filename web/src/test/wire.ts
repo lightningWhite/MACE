@@ -18,6 +18,11 @@ interface Recording {
   fight: Array<{ action: Record<string, unknown>; frame: Frame }>;
   /** Which key the *terminal* binds to each answer in that fight. */
   keys: Record<string, string>;
+  /**
+   * A fight up to a winded troll's opening, and the free hit taken on it —
+   * the last step is the answer, the one before it is the offer.
+   */
+  winded: Array<{ action: Record<string, unknown>; frame: Frame }>;
 }
 
 const wire = recording as unknown as Recording;
@@ -26,6 +31,7 @@ export const opening: Frame = wire.opening;
 export const steps = wire.steps;
 export const fight = wire.fight;
 export const terminalKeys = wire.keys;
+export const winded = wire.winded;
 
 /** The frame the nth action of the recorded fight produced. */
 export function afterFight(index: number): Frame {

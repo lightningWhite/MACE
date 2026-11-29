@@ -289,6 +289,13 @@ export interface CombatTell {
   clear: boolean;
   /** Feet between attacker and defender right now. */
   distance: number;
+  /**
+   * Not a windup: the attacker is winded and has stopped to catch its breath,
+   * and this is the player's opening. `text` says so, `move` and `type` are
+   * empty, `windowMs` is 0 (no clock runs, in any mode) and the answers on
+   * offer are `press` and `recover`.
+   */
+  opening: boolean;
 }
 
 export interface CombatResponse {
@@ -321,6 +328,21 @@ export interface ResponsesOffered {
   streak: number;
   /** What `strike` reads right now — bare hands or whatever's equipped. */
   weaponRange: Reach;
+  /** How each opponent still standing is holding up. Display only. */
+  foes: Foe[];
+  /** These options answer a winded enemy's opening, not a windup. */
+  opening: boolean;
+}
+
+/** One opponent's wind, as `combat.responses` reports it. */
+export interface Foe {
+  actor: string;
+  /** Effort pool as a share of its ceiling, 0 to 1 (1 when it has none). */
+  stamina: number;
+  /** Below the point where its windups slow down and its profile says so. */
+  tired: boolean;
+  /** Cannot afford its cheapest attack: its next beat is spent breathing. */
+  winded: boolean;
 }
 
 export interface CombatResolved {
@@ -352,6 +374,12 @@ export interface CombatResolved {
   distance: number;
   /** Feet the defender actually closed (positive) or opened (negative). */
   moveBy: number;
+  /**
+   * This resolved a winded enemy's opening rather than a windup: `response`
+   * is `press` (result `counter`, a free hit) or `recover` (result `rest`),
+   * and `move` is empty.
+   */
+  opening: boolean;
 }
 
 export interface Spoil {

@@ -58,44 +58,47 @@ moves:
   - id: club-overhead
     name: "Overhead smash"
     type: overhead
-    tell: "The troll hauls the club up over its head."
-    vagueTell: "The troll's shoulders bunch."
+    tell: "The troll heaves its club high over its head — it's going to smash straight down."
+    vagueTell: "The troll's arms start to rise."
     windupMs: 7000
     counters: [dodge]
     range: {min: 2, max: 7, sweetMin: 3, sweetMax: 6}
-    damage: {min: 9, max: 15, type: bludgeon}
+    damage: {min: 10, max: 16, type: bludgeon}
     cost: 10
 
   - id: club-sweep
     name: "Low sweep"
     type: sweep
-    tell: "The club drops low and comes round at your knees."
-    vagueTell: "The troll shifts its weight onto its back foot."
+    tell: "The troll drops its weight and swings the club round low — it's going to sweep at your knees."
+    vagueTell: "The troll drops its weight low."
     windupMs: 4500
     counters: [jump, dodge]
     range: {min: 1, max: 6, sweetMin: 2, sweetMax: 5}
-    damage: {min: 5, max: 9, type: bludgeon}
+    damage: {min: 6, max: 10, type: bludgeon}
     cost: 7
 
   - id: troll-grab
     name: "Grab"
     type: grapple
-    tell: "It reaches for you with its free hand, slow and certain."
-    vagueTell: "It leans in."
+    tell: "The troll reaches for you with its free hand, slow and certain — it means to grab you."
+    vagueTell: "The troll's free hand starts to reach for you."
     windupMs: 5500
     counters: [strike]
     # Shorter than a full club swing — it has to close enough to actually
     # take hold of you, not just reach you with a length of wood.
     range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
-    damage: {min: 4, max: 7, type: crush}
+    damage: {min: 5, max: 8, type: crush}
     cost: 8
 
   - id: troll-roar
     name: "Roar"
     type: feint
     feint: true
-    tell: "It draws a breath that fills the whole hollow of the bridge."
-    vagueTell: "It draws a breath."
+    # Deliberately reads like the start of a grab, vague or clear — that is
+    # what makes it a feint. Both are answered by a strike, so the hint is
+    # honest either way.
+    tell: "The troll leans in, free hand twitching, and draws a breath that fills the whole hollow of the bridge — it looks like the start of a grab."
+    vagueTell: "The troll leans toward you, its free hand twitching."
     windupMs: 3500
     counters: [strike]
     # A feint still has to look like something real — this one reads as the
@@ -107,12 +110,12 @@ moves:
     name: "Slash"
     type: slash
     tell: "The blade comes round in a wide, unhurried arc."
-    vagueTell: "The blade moves."
+    vagueTell: "The blade starts to swing wide."
     windupMs: 4000
     counters: [block]
     range: {min: 1, max: 5, sweetMin: 2.5, sweetMax: 4.5}
     damage: {min: 6, max: 11, type: slash}
-    cost: 7
+    cost: 5
 
   - id: sword-thrust
     name: "Thrust"
@@ -123,68 +126,68 @@ moves:
     counters: [parry]
     range: {min: 1, max: 5, sweetMin: 2.5, sweetMax: 4.5}
     damage: {min: 7, max: 12, type: pierce}
-    cost: 8
+    cost: 6
 
   - id: shield-shove
     name: "Shield shove"
     type: grapple
     tell: "He drops his shoulder behind the shield and comes on."
-    vagueTell: "He steps in."
+    vagueTell: "He steps in, shield first."
     windupMs: 3750
     counters: [strike]
     # A bull-rush, not a reach weapon — it wants you a lot closer than a
     # blade does.
     range: {min: 0, max: 4, sweetMin: 0.5, sweetMax: 3}
     damage: {min: 3, max: 6, type: crush}
-    cost: 6
+    cost: 4
 
   - id: duelist-feint
     name: "Feint"
     type: feint
     feint: true
     tell: "The blade twitches high — or does it."
-    vagueTell: "The blade twitches."
+    vagueTell: "The blade twitches, as if for a wide cut."
     windupMs: 2750
     counters: [strike]
     # Reads as the slash it's pretending to be.
     range: {min: 1, max: 5, sweetMin: 2.5, sweetMax: 4.5}
-    cost: 4
+    cost: 2
 
   - id: bite
     name: "Bite"
     type: thrust
     tell: "It comes off its haunches, jaws first."
-    vagueTell: "It gathers itself."
+    vagueTell: "It crouches, jaws opening."
     windupMs: 3250
     counters: [parry, dodge]
     range: {min: 0, max: 4, sweetMin: 0.5, sweetMax: 2.5}
     damage: {min: 4, max: 8, type: pierce}
-    cost: 6
+    cost: 3
 
   - id: lunge
     name: "Lunge"
     type: slash
     tell: "It rakes in low and wide, herding you."
-    vagueTell: "It circles."
+    vagueTell: "It circles, angling in wide."
     windupMs: 3750
     counters: [block]
     # Longer than the bite that usually follows it in a pack hunter's
     # pattern — the lunge is what closes the gap the bite needs.
     range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
     damage: {min: 3, max: 6, type: slash}
-    cost: 5
+    cost: 2
 
   - id: fists
     name: "Swing"
     type: slash
     tell: "A wide, artless swing."
-    vagueTell: "He moves."
+    vagueTell: "His arm draws back."
     windupMs: 5000
     counters: [block, dodge]
     # No `range` of its own on purpose — a bare-fisted swing is exactly the
     # melee default every unarmed move already falls back to.
     damage: {min: 2, max: 5, type: bludgeon}
-    cost: 5
+    cost: 3
 
 
 # A profile is temperament. `patterns` are the whole reason an enemy is worth
@@ -219,6 +222,10 @@ combatProfiles:
     feintChance: 0.10
     tellClarity: 0.8
     fleeThreshold: 0.15
+    # Every swing costs it breath, and a troll that has spent itself stops to
+    # get it back — which is the player's opening.
+    windedText: "The troll leans on its club, heaving for breath."
+    tiredText: "Its swings are getting heavier."
     # It likes to swing twice high and then go low. That is the sentence a
     # player should be able to say out loud after three fights.
     patterns:

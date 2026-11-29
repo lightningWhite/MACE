@@ -190,6 +190,16 @@ class CombatProfile(ContentModel):
         0 to 1. How legibly it telegraphs. A veteran shows you very little.
     flee_threshold : float
         The share of its vital pool at which it tries to run. 0 never runs.
+    winded_text : str or None
+        What to say when it cannot afford the move it drew and stops to
+        catch its breath — "The troll leans on its club, heaving for
+        breath." Without one the engine says "<name> stops to catch its
+        breath." Attacks cost the attacker effort, so this is the line a
+        tiring fighter earns (docs/07-combat.md § Resources).
+    tired_text : str or None
+        A hint shown alongside the tell once it is running low — "Its
+        swings are getting heavier." Optional; without one a tired fighter
+        still winds up slower, it just does not say so.
     tags : tuple of str
         Free-form labels.
     """
@@ -205,6 +215,9 @@ class CombatProfile(ContentModel):
     feint_chance: float = Field(default=0.0, ge=0.0, le=1.0)
     tell_clarity: float = Field(default=1.0, ge=0.0, le=1.0)
     flee_threshold: float = Field(default=0.0, ge=0.0, le=1.0)
+
+    winded_text: str | None = None
+    tired_text: str | None = None
 
     tags: tuple[Tag, ...] = ()
 

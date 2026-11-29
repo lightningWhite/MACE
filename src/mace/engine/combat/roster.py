@@ -25,7 +25,7 @@ from mace.engine.stats import effective, pool_bounds
 from mace.model import CombatProfile, Damage, Entity, ItemProps, Move, Range
 from mace.model.base import RESERVED_RESPONSES
 
-__all__ = ["FLEE", "RECOVER", "RESERVED_RESPONSES", "Fighter", "fighter_for"]
+__all__ = ["FLEE", "PRESS", "RECOVER", "RESERVED_RESPONSES", "Fighter", "fighter_for"]
 
 #: Responses the engine supplies rather than content. `flee` is always
 #: available where fleeing is allowed at all, and `recover` is the exchange
@@ -52,7 +52,11 @@ USE = "use"
 #: (docs/07-combat.md § Range).
 EQUIP = "equip"
 
-assert RESERVED_RESPONSES == frozenset({FLEE, RECOVER, FOCUS})
+#: Take the free hit a winded enemy leaves you. Only ever offered on an
+#: opening beat (docs/07-combat.md § Resources), alongside `recover`.
+PRESS = "press"
+
+assert RESERVED_RESPONSES == frozenset({FLEE, RECOVER, FOCUS, PRESS})
 
 #: The stats combat reads directly, by name, regardless of what a pack calls
 #: everything else. Left undeclared, these fall back to `NEUTRAL_STAT` rather

@@ -692,8 +692,12 @@ class PendingTell:
     clear : bool
         Whether the telegraph was legible. A vague tell withholds the move's
         type, which is the whole of what `tellClarity` costs the reader.
-    window_ms : int
+    window_ms: int
         How long the defender has, their speed already taken into account.
+    opening : bool
+        Not a move at all: the attacker was winded and stopped to catch its
+        breath, and what is pending is the player's opening — `press` or
+        `recover`. `move` is empty and `window_ms` is 0.
     """
 
     attacker: str
@@ -702,6 +706,7 @@ class PendingTell:
     feint: bool = False
     clear: bool = True
     window_ms: int = 0
+    opening: bool = False
 
 
 @dataclass(slots=True)

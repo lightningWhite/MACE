@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TextIO
 
@@ -112,6 +112,9 @@ class Renderer:
     staggered: int = 0
     #: In auto mode nobody chose the answers, so nobody is advised about them.
     auto: bool = False
+    #: Instance id to name for everyone in the fight, from `combat.begin`, so
+    #: "the troll is winded" can say who without reaching into the engine.
+    names: dict[str, str] = field(default_factory=dict)
 
     def show(self, events: Iterable[Event]) -> None:
         """Render a step's events in order.
@@ -202,6 +205,7 @@ class Renderer:
             self.awaiting_start = True
             self.staggered = 0
             self.auto = payload["mode"] == "auto"
+            self.names = {c["actor"]: c["name"] for c in payload["combatants"]}
             self.line("")
             self.line(RULE)
             against = ", ".join(
@@ -217,7 +221,10 @@ class Renderer:
         if event.kind == "combat.tell":
             self.line("")
             self.line(f"  {payload['text']}")
-            if payload["type"]:
+            if payload["opening"]:
+                who = self.names.get(str(payload["attacker"]), "It")
+                self.line(f"  {who} is winded — your opening!")
+            elif payload["type"]:
                 self.line(f"  ({payload['type']})")
             return
 
@@ -282,6 +289,16 @@ class Renderer:
         payload : dict
             The fields of a `combat.resolve` event.
         """
+        if payload.get("opening"):
+            if payload["response"] == "press":
+                hit = (
+                    "Critical opening" if payload["critical"] else "Your opening lands"
+                )
+                dealt = _number(payload["damageDealt"])
+                self.line(f"  You press the attack. {hit} for {dealt}.")
+            else:
+                self.line("  You catch your breath, and nothing comes.")
+            return
         result = RESULTS.get(str(payload["result"]), str(payload["result"]))
         if payload.get("staggered"):
             if not self.auto and (
@@ -333,7 +350,8 @@ class Renderer:
             self.line(
                 f"  {self.staggered} answer{'s' * (self.staggered != 1)} failed "
                 "because you were out of stamina. Recover when it runs low, eat "
-                "before a fight, and rest before setting out."
+                "before a fight, and rest before setting out. Swinging tires an "
+                "enemy too: when it is winded, press the attack."
             )
         self.staggered = 0
 
@@ -683,6 +701,13 @@ def fight(renderer: Renderer, session: Session, timed: bool) -> Action | None:
         for option in offered["options"]
         if not option["affordable"]
     }
+    opening = bool(offered.get("opening"))
+    for foe in () if opening else offered.get("foes", ()):
+        name = renderer.names.get(str(foe["actor"]), "It")
+        if foe["winded"]:
+            renderer.line(f"  {name} is winded.")
+        elif foe["tired"]:
+            renderer.line(f"  {name} is tiring.")
     renderer.line("")
     renderer.line(
         "  "
@@ -708,11 +733,12 @@ def fight(renderer: Renderer, session: Session, timed: bool) -> Action | None:
         f"   momentum ×{offered['momentum']}"
         + (f"   streak {offered['streak']}" if offered["streak"] else "")
     )
-    if tell is not None:
+    if tell is not None and not opening:
         stats += f"   distance {_number(float(tell['distance']))}ft [+/-]"
     renderer.line(stats)
 
-    if not timed:
+    # An opening has no clock, in any mode: it is a decision, not a reflex.
+    if not timed or opening:
         return _untimed(renderer, bound)
     return _timed(renderer, bound, combat.tell.window_ms)
 

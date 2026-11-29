@@ -1,0 +1,3335 @@
+{
+  "name": "winded-troll",
+  "summary": "Refuse the toll, reflex mode, and win a long fight: the troll's swings cost it breath, it stops to recover with its pattern step kept, and the player takes both openings it leaves, once catching their own breath and once pressing the free hit. No clock runs on an opening, so those actions carry no elapsed time.",
+  "pack": "peasants-quest",
+  "seed": "winded-355",
+  "combatMode": "reflex",
+  "packs": {
+    "mace.core": "0.1.0",
+    "fantasy.core": "0.1.0",
+    "peasants-quest": "0.1.0"
+  },
+  "actions": [
+    {
+      "kind": "choose",
+      "prompt": "Take the north road"
+    },
+    {
+      "kind": "choose",
+      "prompt": "Speak to the troll"
+    },
+    {
+      "kind": "choose",
+      "prompt": "Refuse, and put a hand on your hook"
+    },
+    {
+      "kind": "combat.input",
+      "response": "dodge",
+      "elapsedMs": 3693
+    },
+    {
+      "kind": "combat.input",
+      "response": "dodge",
+      "elapsedMs": 4537
+    },
+    {
+      "kind": "combat.input",
+      "response": "jump",
+      "elapsedMs": 2783
+    },
+    {
+      "kind": "combat.input",
+      "response": "jump",
+      "elapsedMs": 1730
+    },
+    {
+      "kind": "combat.input",
+      "response": "dodge",
+      "elapsedMs": 4136
+    },
+    {
+      "kind": "combat.input",
+      "response": "jump",
+      "elapsedMs": 3126
+    },
+    {
+      "kind": "combat.input",
+      "response": "dodge",
+      "elapsedMs": 4409
+    },
+    {
+      "kind": "combat.input",
+      "response": "strike",
+      "elapsedMs": 1740
+    },
+    {
+      "kind": "combat.input",
+      "response": "jump",
+      "elapsedMs": 2442
+    },
+    {
+      "kind": "combat.input",
+      "response": "strike",
+      "elapsedMs": 3077
+    },
+    {
+      "kind": "combat.input",
+      "response": "recover",
+      "elapsedMs": 4660
+    },
+    {
+      "kind": "combat.input",
+      "response": "recover"
+    },
+    {
+      "kind": "combat.input",
+      "response": "dodge",
+      "elapsedMs": 4757
+    },
+    {
+      "kind": "combat.input",
+      "response": "jump",
+      "elapsedMs": 5067
+    },
+    {
+      "kind": "combat.input",
+      "response": "press"
+    },
+    {
+      "kind": "combat.input",
+      "response": "dodge",
+      "elapsedMs": 7050
+    },
+    {
+      "kind": "choose",
+      "prompt": "Carry on to Hagan's Castle"
+    }
+  ],
+  "stream": [
+    {
+      "action": null,
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "You are a peasant. You have worked your old friend's farm for twenty-five years.",
+          "pause": false,
+          "role": "introduction"
+        },
+        {
+          "kind": "narrate",
+          "text": "One morning, as you cut barley in the low field, a host of the king's guard rides through the standing crop as though it were water.",
+          "pause": false,
+          "role": "introduction"
+        },
+        {
+          "kind": "narrate",
+          "text": "They tell you the king has called every man between twenty-two and thirty-five to the Dark Mountain. You have seven days to reach Hagan's Castle.",
+          "pause": true,
+          "role": "introduction"
+        },
+        {
+          "kind": "moved",
+          "from": null,
+          "to": "peasants-quest:fenmoor",
+          "route": null,
+          "ticks": 0
+        },
+        {
+          "kind": "weather.changed",
+          "region": "peasants-quest:the-lowlands",
+          "condition": "fantasy.core:clear",
+          "name": "clear",
+          "intensity": 0.8344,
+          "tags": [],
+          "visibility": 1.0,
+          "temperature": 14.57,
+          "temperatureUnit": "celsius",
+          "text": "The cloud breaks up and the sky comes through behind it."
+        },
+        {
+          "kind": "narrate",
+          "text": "Fenmoor",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "Six houses, a well, and more geese than people. The barley stands unfinished in the low field.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "scene.entered",
+          "scene": "peasants-quest:fenmoor-arrival"
+        },
+        {
+          "kind": "narrate",
+          "text": "The geese scatter. Nobody else looks up.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Deal with Mereth over the barley",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Say goodbye to Hallam",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Travel to Trader's Post",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take the north road",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Use Bread",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 20,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "10:00",
+          "location": "peasants-quest:fenmoor",
+          "place": "Fenmoor",
+          "region": "peasants-quest:the-lowlands",
+          "weather": "fantasy.core:clear",
+          "sky": "clear",
+          "temperature": 14.57,
+          "temperatureUnit": "celsius",
+          "light": 1.0,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Take the north road"
+      },
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "You set out on the rutted track north, under oaks that have given up their leaves.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "travel.leg",
+          "route": "peasants-quest:north-road",
+          "leg": 1,
+          "of": 6,
+          "waypoint": null,
+          "text": "The road climbs, and the barley country falls away behind you."
+        },
+        {
+          "kind": "encounter",
+          "table": "peasants-quest:forest-road",
+          "entry": "nothing-much",
+          "chance": 0.3,
+          "where": "peasants-quest:north-road"
+        },
+        {
+          "kind": "scene.entered",
+          "scene": "fantasy.core:nothing-much-happens"
+        },
+        {
+          "kind": "narrate",
+          "text": "A long stretch of nothing. Somewhere out of sight, water.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "weather.front",
+          "front": "still-air#1",
+          "definition": "fantasy.core:still-air",
+          "phase": "formed",
+          "at": "peasants-quest:the-lowlands",
+          "ahead": "peasants-quest:the-northwood",
+          "intensity": 0.5607
+        },
+        {
+          "kind": "travel.leg",
+          "route": "peasants-quest:north-road",
+          "leg": 2,
+          "of": 6,
+          "waypoint": null,
+          "text": "Crows argue in the branches overhead."
+        },
+        {
+          "kind": "travel.leg",
+          "route": "peasants-quest:north-road",
+          "leg": 3,
+          "of": 6,
+          "waypoint": "peasants-quest:troll-bridge",
+          "text": "Crows argue in the branches overhead."
+        },
+        {
+          "kind": "narrate",
+          "text": "The Old Bridge",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "A stone span over black water, older than the road it carries.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "travel.interrupted",
+          "route": "peasants-quest:north-road",
+          "at": "peasants-quest:troll-bridge",
+          "destination": "peasants-quest:hagans-castle",
+          "remaining": 2.938,
+          "reason": "the way is barred"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Rest a while",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Sleep until morning",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Speak to the troll",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Carry on to Hagan's Castle",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Turn back to Fenmoor",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Use Bread",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Speak to the troll"
+      },
+      "events": [
+        {
+          "kind": "scene.entered",
+          "scene": "peasants-quest:talk-to-gorm"
+        },
+        {
+          "kind": "narrate",
+          "text": "The troll unfolds itself from beneath the bridge, and the bridge seems glad to be rid of the weight.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "narrate",
+          "text": "\"Toll,\" it says. \"Ten gold, or swim.\"",
+          "pause": true,
+          "role": "say"
+        },
+        {
+          "kind": "flag.changed",
+          "entity": "peasants-quest:gorm",
+          "flag": "has-spoken",
+          "value": true
+        },
+        {
+          "kind": "choices",
+          "scene": "peasants-quest:talk-to-gorm",
+          "options": [
+            {
+              "prompt": "Pay the toll (10 gold)",
+              "available": false,
+              "hint": "You don't have ten gold."
+            },
+            {
+              "prompt": "Try to talk it down",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Offer it your bread (4 loaves)",
+              "available": false,
+              "hint": "You have nothing like four loaves."
+            },
+            {
+              "prompt": "Ask about the road north",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Refuse, and put a hand on your hook",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Refuse, and put a hand on your hook"
+      },
+      "events": [
+        {
+          "kind": "scene.entered",
+          "scene": "peasants-quest:fight-gorm"
+        },
+        {
+          "kind": "narrate",
+          "text": "\"Swim, then,\" it says, and reaches for the club.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "narrate",
+          "text": "It is a great deal bigger than you, and it has done this before.",
+          "pause": true,
+          "role": "say"
+        },
+        {
+          "kind": "combat.begin",
+          "combat": "combat#1",
+          "mode": "reflex",
+          "combatants": [
+            {
+              "actor": "peasants-quest:letholin",
+              "name": "Letholin",
+              "side": "player",
+              "profile": "fantasy.core:adventurer",
+              "vital": {
+                "stat": "hitpoints",
+                "value": 50.0,
+                "maximum": 50.0,
+                "role": "vital"
+              },
+              "reads": []
+            },
+            {
+              "actor": "peasants-quest:gorm",
+              "name": "Gorm",
+              "side": "enemy",
+              "profile": "fantasy.core:bridge-troll-profile",
+              "vital": {
+                "stat": "hitpoints",
+                "value": 80.0,
+                "maximum": 80.0,
+                "role": "vital"
+              },
+              "reads": []
+            }
+          ],
+          "canFlee": true,
+          "matrix": [
+            {
+              "type": "feint",
+              "beatenBy": [
+                "strike"
+              ]
+            },
+            {
+              "type": "grapple",
+              "beatenBy": [
+                "strike"
+              ]
+            },
+            {
+              "type": "overhead",
+              "beatenBy": [
+                "dodge"
+              ]
+            },
+            {
+              "type": "sweep",
+              "beatenBy": [
+                "jump",
+                "dodge"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -7.0,
+          "value": 53.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-overhead",
+          "type": "overhead",
+          "text": "The troll heaves its club high over its head \u2014 it's going to smash straight down.",
+          "windowMs": 6685,
+          "clear": true,
+          "distance": 3.5,
+          "opening": false
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "dodge",
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "block",
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "parry",
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "jump",
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "strike",
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "recover",
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            },
+            {
+              "response": "flee",
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "use:fantasy.core:bread",
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            }
+          ],
+          "stamina": 40.0,
+          "staminaMax": 40.0,
+          "momentum": 1.0,
+          "streak": 0,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.88,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "dodge",
+        "elapsedMs": 3693
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "hitpoints",
+          "delta": -3.3,
+          "value": 76.7,
+          "reason": "your opening"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": -2.0,
+          "value": 38.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 1,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-overhead",
+          "response": "dodge",
+          "read": "correct",
+          "staggered": false,
+          "needed": 4.0,
+          "result": "counter",
+          "precision": 0.625,
+          "damageTaken": 0.0,
+          "damageDealt": 3.3,
+          "critical": false,
+          "momentum": 1.15,
+          "stamina": 38.0,
+          "feint": false,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -7.0,
+          "value": 46.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-overhead",
+          "type": "overhead",
+          "text": "The troll heaves its club high over its head \u2014 it's going to smash straight down.",
+          "windowMs": 6718,
+          "clear": true,
+          "distance": 3.5,
+          "opening": false
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "dodge",
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "block",
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "parry",
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "jump",
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "strike",
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "recover",
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            },
+            {
+              "response": "flee",
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "use:fantasy.core:bread",
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            }
+          ],
+          "stamina": 38.0,
+          "staminaMax": 40.0,
+          "momentum": 1.15,
+          "streak": 1,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.77,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "dodge",
+        "elapsedMs": 4537
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "hitpoints",
+          "delta": -8.1,
+          "value": 68.6,
+          "reason": "your opening"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": -2.0,
+          "value": 36.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 2,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-overhead",
+          "response": "dodge",
+          "read": "correct",
+          "staggered": false,
+          "needed": 4.0,
+          "result": "counter",
+          "precision": 0.8601,
+          "damageTaken": 0.0,
+          "damageDealt": 8.1,
+          "critical": false,
+          "momentum": 1.3,
+          "stamina": 36.0,
+          "feint": false,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -4.0,
+          "value": 42.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-sweep",
+          "type": "sweep",
+          "text": "The troll drops its weight and swings the club round low \u2014 it's going to sweep at your knees.",
+          "windowMs": 4340,
+          "clear": true,
+          "distance": 3.5,
+          "opening": false
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "dodge",
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "block",
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "parry",
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "jump",
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "strike",
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "recover",
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            },
+            {
+              "response": "flee",
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "use:fantasy.core:bread",
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            }
+          ],
+          "stamina": 36.0,
+          "staminaMax": 40.0,
+          "momentum": 1.3,
+          "streak": 2,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.7,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "jump",
+        "elapsedMs": 2783
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "hitpoints",
+          "delta": -8.6,
+          "value": 60.0,
+          "reason": "your opening"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": -3.0,
+          "value": 33.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 3,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-sweep",
+          "response": "jump",
+          "read": "correct",
+          "staggered": false,
+          "needed": 5.0,
+          "result": "counter",
+          "precision": 0.7945,
+          "damageTaken": 0.0,
+          "damageDealt": 8.6,
+          "critical": false,
+          "momentum": 1.5,
+          "stamina": 33.0,
+          "feint": false,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -4.0,
+          "value": 38.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-sweep",
+          "type": "sweep",
+          "text": "The troll drops its weight and swings the club round low \u2014 it's going to sweep at your knees.",
+          "windowMs": 4362,
+          "clear": true,
+          "distance": 3.5,
+          "opening": false
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "dodge",
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "block",
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "parry",
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "jump",
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "strike",
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "recover",
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            },
+            {
+              "response": "flee",
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "use:fantasy.core:bread",
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            }
+          ],
+          "stamina": 33.0,
+          "staminaMax": 40.0,
+          "momentum": 1.5,
+          "streak": 3,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.63,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "jump",
+        "elapsedMs": 1730
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "hitpoints",
+          "delta": -6.5,
+          "value": 43.5,
+          "reason": "Low sweep"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": -3.0,
+          "value": 30.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 4,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-sweep",
+          "response": "jump",
+          "read": "correct",
+          "staggered": false,
+          "needed": 5.0,
+          "result": "absorbed",
+          "precision": 0.3398,
+          "damageTaken": 6.5,
+          "damageDealt": 0.0,
+          "critical": false,
+          "momentum": 1.5,
+          "stamina": 30.0,
+          "feint": false,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -7.0,
+          "value": 31.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-overhead",
+          "type": "overhead",
+          "text": "The troll heaves its club high over its head \u2014 it's going to smash straight down.",
+          "windowMs": 6819,
+          "clear": true,
+          "distance": 3.5,
+          "opening": false
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "dodge",
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "block",
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "parry",
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "jump",
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "strike",
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "recover",
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            },
+            {
+              "response": "flee",
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "use:fantasy.core:bread",
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            }
+          ],
+          "stamina": 30.0,
+          "staminaMax": 40.0,
+          "momentum": 1.5,
+          "streak": 4,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.52,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "dodge",
+        "elapsedMs": 4136
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "hitpoints",
+          "delta": -10.6,
+          "value": 49.4,
+          "reason": "your opening"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": -2.0,
+          "value": 28.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 5,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-overhead",
+          "response": "dodge",
+          "read": "correct",
+          "staggered": false,
+          "needed": 4.0,
+          "result": "counter",
+          "precision": 0.7343,
+          "damageTaken": 0.0,
+          "damageDealt": 10.6,
+          "critical": false,
+          "momentum": 1.5,
+          "stamina": 28.0,
+          "feint": false,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -4.0,
+          "value": 27.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-sweep",
+          "type": "sweep",
+          "text": "The troll drops its weight and swings the club round low \u2014 it's going to sweep at your knees.",
+          "windowMs": 4405,
+          "clear": true,
+          "distance": 3.5,
+          "opening": false
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "dodge",
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "block",
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "parry",
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "jump",
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "strike",
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "recover",
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            },
+            {
+              "response": "flee",
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "use:fantasy.core:bread",
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            }
+          ],
+          "stamina": 28.0,
+          "staminaMax": 40.0,
+          "momentum": 1.5,
+          "streak": 5,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.45,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "jump",
+        "elapsedMs": 3126
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "hitpoints",
+          "delta": -11.5,
+          "value": 37.9,
+          "reason": "your opening"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": -3.0,
+          "value": 25.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 6,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-sweep",
+          "response": "jump",
+          "read": "correct",
+          "staggered": false,
+          "needed": 5.0,
+          "result": "counter",
+          "precision": 0.9273,
+          "damageTaken": 0.0,
+          "damageDealt": 11.5,
+          "critical": false,
+          "momentum": 1.5,
+          "stamina": 25.0,
+          "feint": false,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -7.0,
+          "value": 20.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-overhead",
+          "type": "overhead",
+          "text": "The troll heaves its club high over its head \u2014 it's going to smash straight down. Its swings are getting heavier.",
+          "windowMs": 8607,
+          "clear": true,
+          "distance": 3.5,
+          "opening": false
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "dodge",
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "block",
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "parry",
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "jump",
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "strike",
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "recover",
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            },
+            {
+              "response": "flee",
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "use:fantasy.core:bread",
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            }
+          ],
+          "stamina": 25.0,
+          "staminaMax": 40.0,
+          "momentum": 1.5,
+          "streak": 6,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.33,
+              "tired": true,
+              "winded": false
+            }
+          ],
+          "opening": false
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "dodge",
+        "elapsedMs": 4409
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "hitpoints",
+          "delta": -10.2,
+          "value": 33.3,
+          "reason": "Overhead smash"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": -2.0,
+          "value": 23.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 7,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-overhead",
+          "response": "dodge",
+          "read": "correct",
+          "staggered": false,
+          "needed": 4.0,
+          "result": "absorbed",
+          "precision": 0.562,
+          "damageTaken": 10.2,
+          "damageDealt": 0.0,
+          "critical": false,
+          "momentum": 1.5,
+          "stamina": 23.0,
+          "feint": false,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:troll-roar",
+          "type": "feint",
+          "text": "The troll leans in, free hand twitching, and draws a breath that fills the whole hollow of the bridge \u2014 it looks like the start of a grab. Its swings are getting heavier.",
+          "windowMs": 4324,
+          "clear": true,
+          "distance": 3.5,
+          "opening": false
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "dodge",
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "block",
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "parry",
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "jump",
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "strike",
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "recover",
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            },
+            {
+              "response": "flee",
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "use:fantasy.core:bread",
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            }
+          ],
+          "stamina": 23.0,
+          "staminaMax": 40.0,
+          "momentum": 1.5,
+          "streak": 7,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.33,
+              "tired": true,
+              "winded": false
+            }
+          ],
+          "opening": false
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "strike",
+        "elapsedMs": 1740
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": -9.0,
+          "value": 14.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 8,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:troll-roar",
+          "response": "strike",
+          "read": "correct",
+          "staggered": false,
+          "needed": 11.0,
+          "result": "absorbed",
+          "precision": 0.3621,
+          "damageTaken": 0.0,
+          "damageDealt": 0.0,
+          "critical": false,
+          "momentum": 1.5,
+          "stamina": 14.0,
+          "feint": true,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -4.0,
+          "value": 16.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-sweep",
+          "type": "sweep",
+          "text": "The troll drops its weight and swings the club round low \u2014 it's going to sweep at your knees. Its swings are getting heavier.",
+          "windowMs": 5587,
+          "clear": true,
+          "distance": 3.5,
+          "opening": false
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "dodge",
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "block",
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "parry",
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "jump",
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "strike",
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "recover",
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            },
+            {
+              "response": "flee",
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "use:fantasy.core:bread",
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            }
+          ],
+          "stamina": 14.0,
+          "staminaMax": 40.0,
+          "momentum": 1.5,
+          "streak": 8,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.27,
+              "tired": true,
+              "winded": false
+            }
+          ],
+          "opening": false
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "jump",
+        "elapsedMs": 2442
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "hitpoints",
+          "delta": -7.7,
+          "value": 25.6,
+          "reason": "Low sweep"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": -3.0,
+          "value": 11.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 9,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-sweep",
+          "response": "jump",
+          "read": "correct",
+          "staggered": false,
+          "needed": 5.0,
+          "result": "absorbed",
+          "precision": 0.4276,
+          "damageTaken": 7.7,
+          "damageDealt": 0.0,
+          "critical": false,
+          "momentum": 1.5,
+          "stamina": 11.0,
+          "feint": false,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -5.0,
+          "value": 11.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:troll-grab",
+          "type": "grapple",
+          "text": "The troll reaches for you with its free hand, slow and certain \u2014 it means to grab you. Its swings are getting heavier.",
+          "windowMs": 6861,
+          "clear": true,
+          "distance": 3.5,
+          "opening": false
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "dodge",
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "block",
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "parry",
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "jump",
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "strike",
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "recover",
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            },
+            {
+              "response": "flee",
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "use:fantasy.core:bread",
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            }
+          ],
+          "stamina": 11.0,
+          "staminaMax": 40.0,
+          "momentum": 1.5,
+          "streak": 9,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.18,
+              "tired": true,
+              "winded": false
+            }
+          ],
+          "opening": false
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "strike",
+        "elapsedMs": 3077
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "hitpoints",
+          "delta": -7.5,
+          "value": 18.1,
+          "reason": "Grab"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": -9.0,
+          "value": 2.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 10,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:troll-grab",
+          "response": "strike",
+          "read": "correct",
+          "staggered": false,
+          "needed": 11.0,
+          "result": "absorbed",
+          "precision": 0.4524,
+          "damageTaken": 7.5,
+          "damageDealt": 0.0,
+          "critical": false,
+          "momentum": 1.5,
+          "stamina": 2.0,
+          "feint": false,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -7.0,
+          "value": 4.0,
+          "reason": null
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-overhead",
+          "type": "overhead",
+          "text": "The troll heaves its club high over its head \u2014 it's going to smash straight down. Its swings are getting heavier.",
+          "windowMs": 8774,
+          "clear": true,
+          "distance": 3.5,
+          "opening": false
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "dodge",
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": false
+            },
+            {
+              "response": "block",
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": false
+            },
+            {
+              "response": "parry",
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": false
+            },
+            {
+              "response": "jump",
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": false
+            },
+            {
+              "response": "strike",
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": false
+            },
+            {
+              "response": "recover",
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            },
+            {
+              "response": "flee",
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "use:fantasy.core:bread",
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            }
+          ],
+          "stamina": 2.0,
+          "staminaMax": 40.0,
+          "momentum": 1.5,
+          "streak": 10,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.07,
+              "tired": true,
+              "winded": false
+            }
+          ],
+          "opening": false
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "recover",
+        "elapsedMs": 4660
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "hitpoints",
+          "delta": -16.4,
+          "value": 1.7,
+          "reason": "Overhead smash"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": 13.2,
+          "value": 15.2,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 11,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-overhead",
+          "response": "recover",
+          "read": "wrong",
+          "staggered": false,
+          "needed": 0.0,
+          "result": "clean",
+          "precision": 0.0,
+          "damageTaken": 16.4,
+          "damageDealt": 0.0,
+          "critical": false,
+          "momentum": 1.0,
+          "stamina": 15.2,
+          "feint": false,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": 16.8,
+          "value": 20.8,
+          "reason": null
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "",
+          "type": "",
+          "text": "The troll leans on its club, heaving for breath.",
+          "windowMs": 0,
+          "clear": true,
+          "distance": 3.5,
+          "opening": true
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "press",
+              "label": "Press the attack",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "recover",
+              "label": "Catch your breath",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            }
+          ],
+          "stamina": 15.2,
+          "staminaMax": 40.0,
+          "momentum": 1.0,
+          "streak": 0,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.35,
+              "tired": true,
+              "winded": false
+            }
+          ],
+          "opening": true
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "recover"
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": 13.2,
+          "value": 28.4,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 12,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "",
+          "response": "recover",
+          "read": "wrong",
+          "staggered": false,
+          "needed": 0.0,
+          "result": "rest",
+          "precision": 0.0,
+          "damageTaken": 0.0,
+          "damageDealt": 0.0,
+          "critical": false,
+          "momentum": 1.0,
+          "stamina": 28.4,
+          "feint": false,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": true
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -7.0,
+          "value": 13.8,
+          "reason": null
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-overhead",
+          "type": "",
+          "text": "The troll's arms start to rise. Its swings are getting heavier.",
+          "windowMs": 8774,
+          "clear": false,
+          "distance": 3.5,
+          "opening": false
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "dodge",
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "block",
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "parry",
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "jump",
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "strike",
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "recover",
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            },
+            {
+              "response": "flee",
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "use:fantasy.core:bread",
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            }
+          ],
+          "stamina": 28.4,
+          "staminaMax": 40.0,
+          "momentum": 1.0,
+          "streak": 0,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.23,
+              "tired": true,
+              "winded": false
+            }
+          ],
+          "opening": false
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "dodge",
+        "elapsedMs": 4757
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "hitpoints",
+          "delta": -8.3,
+          "value": 29.6,
+          "reason": "your opening"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": -2.0,
+          "value": 26.4,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 13,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-overhead",
+          "response": "dodge",
+          "read": "correct",
+          "staggered": false,
+          "needed": 4.0,
+          "result": "counter",
+          "precision": 0.6242,
+          "damageTaken": 0.0,
+          "damageDealt": 8.3,
+          "critical": false,
+          "momentum": 1.15,
+          "stamina": 26.4,
+          "feint": false,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -4.0,
+          "value": 9.8,
+          "reason": null
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-sweep",
+          "type": "sweep",
+          "text": "The troll drops its weight and swings the club round low \u2014 it's going to sweep at your knees. Its swings are getting heavier.",
+          "windowMs": 5667,
+          "clear": true,
+          "distance": 3.5,
+          "opening": false
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "dodge",
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "block",
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "parry",
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "jump",
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "strike",
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "recover",
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            },
+            {
+              "response": "flee",
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "use:fantasy.core:bread",
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            }
+          ],
+          "stamina": 26.4,
+          "staminaMax": 40.0,
+          "momentum": 1.15,
+          "streak": 1,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.16,
+              "tired": true,
+              "winded": false
+            }
+          ],
+          "opening": false
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "jump",
+        "elapsedMs": 5067
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "hitpoints",
+          "delta": -6.0,
+          "value": 23.6,
+          "reason": "your opening"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": -3.0,
+          "value": 23.4,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 14,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-sweep",
+          "response": "jump",
+          "read": "correct",
+          "staggered": false,
+          "needed": 5.0,
+          "result": "counter",
+          "precision": 0.739,
+          "damageTaken": 0.0,
+          "damageDealt": 6.0,
+          "critical": false,
+          "momentum": 1.3,
+          "stamina": 23.4,
+          "feint": false,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": 16.8,
+          "value": 26.6,
+          "reason": null
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "",
+          "type": "",
+          "text": "The troll leans on its club, heaving for breath.",
+          "windowMs": 0,
+          "clear": true,
+          "distance": 3.5,
+          "opening": true
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "press",
+              "label": "Press the attack",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "recover",
+              "label": "Catch your breath",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            }
+          ],
+          "stamina": 23.4,
+          "staminaMax": 40.0,
+          "momentum": 1.3,
+          "streak": 2,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.44,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": true
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "press"
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "hitpoints",
+          "delta": -7.8,
+          "value": 15.8,
+          "reason": "your opening"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": 2.0,
+          "value": 25.4,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 15,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "",
+          "response": "press",
+          "read": "correct",
+          "staggered": false,
+          "needed": 0.0,
+          "result": "counter",
+          "precision": 1.0,
+          "damageTaken": 0.0,
+          "damageDealt": 7.8,
+          "critical": false,
+          "momentum": 1.5,
+          "stamina": 25.4,
+          "feint": false,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": true
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -7.0,
+          "value": 19.6,
+          "reason": null
+        },
+        {
+          "kind": "combat.tell",
+          "combat": "combat#1",
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-overhead",
+          "type": "overhead",
+          "text": "The troll heaves its club high over its head \u2014 it's going to smash straight down. Its swings are getting heavier.",
+          "windowMs": 8858,
+          "clear": true,
+          "distance": 3.5,
+          "opening": false
+        },
+        {
+          "kind": "combat.responses",
+          "combat": "combat#1",
+          "options": [
+            {
+              "response": "dodge",
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "block",
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "parry",
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "jump",
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "strike",
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "recover",
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
+            },
+            {
+              "response": "flee",
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            },
+            {
+              "response": "use:fantasy.core:bread",
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
+            }
+          ],
+          "stamina": 25.4,
+          "staminaMax": 40.0,
+          "momentum": 1.5,
+          "streak": 3,
+          "weaponRange": {
+            "min": 1.0,
+            "max": 5.0,
+            "sweetMin": 2.0,
+            "sweetMax": 3.5
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.33,
+              "tired": true,
+              "winded": false
+            }
+          ],
+          "opening": false
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "combat.input",
+        "response": "dodge",
+        "elapsedMs": 7050
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "hitpoints",
+          "delta": -14.9,
+          "value": 0.9,
+          "reason": "your opening"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:letholin",
+          "stat": "stamina",
+          "delta": -2.0,
+          "value": 23.4,
+          "reason": null
+        },
+        {
+          "kind": "combat.resolve",
+          "combat": "combat#1",
+          "exchange": 16,
+          "attacker": "peasants-quest:gorm",
+          "defender": "peasants-quest:letholin",
+          "move": "fantasy.core:club-overhead",
+          "response": "dodge",
+          "read": "correct",
+          "staggered": false,
+          "needed": 4.0,
+          "result": "counter",
+          "precision": 0.9175,
+          "damageTaken": 0.0,
+          "damageDealt": 14.9,
+          "critical": false,
+          "momentum": 1.5,
+          "stamina": 23.4,
+          "feint": false,
+          "distance": 3.5,
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "combat.end",
+          "combat": "combat#1",
+          "outcome": "won",
+          "exchanges": 16,
+          "spoils": []
+        },
+        {
+          "kind": "scene.entered",
+          "scene": "peasants-quest:gorm-beaten"
+        },
+        {
+          "kind": "narrate",
+          "text": "The troll sits down in the shallows, which is what trolls do instead of falling.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "narrate",
+          "text": "\"Cross, then,\" it says, to nobody in particular.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "flag.changed",
+          "entity": "peasants-quest:gorm",
+          "flag": "has-been-paid",
+          "value": true
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Rest a while",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Sleep until morning",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Speak to the troll",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Carry on to Hagan's Castle",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Turn back to Fenmoor",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Use Bread",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Carry on to Hagan's Castle"
+      },
+      "events": [
+        {
+          "kind": "travel.leg",
+          "route": "peasants-quest:north-road",
+          "leg": 4,
+          "of": 6,
+          "waypoint": null,
+          "text": "The road climbs, and the barley country falls away behind you."
+        },
+        {
+          "kind": "encounter",
+          "table": "peasants-quest:forest-road",
+          "entry": "nothing-much",
+          "chance": 0.2067,
+          "where": "peasants-quest:north-road"
+        },
+        {
+          "kind": "scene.entered",
+          "scene": "fantasy.core:nothing-much-happens"
+        },
+        {
+          "kind": "narrate",
+          "text": "A long stretch of nothing. Somewhere out of sight, water.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "weather.changed",
+          "region": "peasants-quest:the-northwood",
+          "condition": "fantasy.core:clear",
+          "name": "clear",
+          "intensity": 0.8823,
+          "tags": [],
+          "visibility": 1.0,
+          "temperature": 12.43,
+          "temperatureUnit": "celsius",
+          "text": "The cloud breaks up and the sky comes through behind it."
+        },
+        {
+          "kind": "travel.leg",
+          "route": "peasants-quest:north-road",
+          "leg": 5,
+          "of": 6,
+          "waypoint": null,
+          "text": "Crows argue in the branches overhead."
+        },
+        {
+          "kind": "travel.leg",
+          "route": "peasants-quest:north-road",
+          "leg": 6,
+          "of": 6,
+          "waypoint": null,
+          "text": "Crows argue in the branches overhead."
+        },
+        {
+          "kind": "world.time",
+          "tick": 30,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "elapsed": 5
+        },
+        {
+          "kind": "moved",
+          "from": "peasants-quest:troll-bridge",
+          "to": "peasants-quest:hagans-castle",
+          "route": "peasants-quest:north-road",
+          "ticks": 5
+        },
+        {
+          "kind": "narrate",
+          "text": "Hagan's Castle",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "Grey walls on a grey hill, and a muster yard full of men who look as unwilling as you feel.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "scene.entered",
+          "scene": "peasants-quest:castle-arrival"
+        },
+        {
+          "kind": "narrate",
+          "text": "The muster yard is full of men who look as unwilling as you feel. It is a small comfort, and it does not last.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "quest.updated",
+          "quest": "peasants-quest:the-kings-summons",
+          "status": "active",
+          "stage": "report",
+          "journal": "Find the captain of the guard and answer the muster."
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Report to the captain",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Sell to the quartermaster",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take the road south again",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Use Bread",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 30,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "15:00",
+          "location": "peasants-quest:hagans-castle",
+          "place": "Hagan's Castle",
+          "region": "peasants-quest:the-marches",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": -3.58,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    }
+  ]
+}

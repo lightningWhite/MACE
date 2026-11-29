@@ -1197,7 +1197,7 @@
     },
     "CombatProfile": {
       "additionalProperties": false,
-      "description": "How a fighter fights: its moves, its habits, and its nerve.\n\nAttributes\n----------\nid, name : str\n    Identity.\nextends : str or None\n    A profile to inherit from. A veteran duelist is a duelist that feints\n    more and telegraphs less.\nmoves : tuple of str\n    Every move this fighter can use, attacks and defenses both. A\n    defender's answers come from here, so a fighter with no defense moves\n    can only take the hit.\npatterns : tuple of Pattern\n    Weighted sequences. Empty means moves are drawn at random, which is\n    legal, cheap, and unlearnable \u2014 see ADR-0006.\naggression : float\n    0 to 1. How readily it presses an attack it cannot really afford.\nfeint_chance : float\n    0 to 1. How often a windup means nothing.\ntell_clarity : float\n    0 to 1. How legibly it telegraphs. A veteran shows you very little.\nflee_threshold : float\n    The share of its vital pool at which it tries to run. 0 never runs.\ntags : tuple of str\n    Free-form labels.",
+      "description": "How a fighter fights: its moves, its habits, and its nerve.\n\nAttributes\n----------\nid, name : str\n    Identity.\nextends : str or None\n    A profile to inherit from. A veteran duelist is a duelist that feints\n    more and telegraphs less.\nmoves : tuple of str\n    Every move this fighter can use, attacks and defenses both. A\n    defender's answers come from here, so a fighter with no defense moves\n    can only take the hit.\npatterns : tuple of Pattern\n    Weighted sequences. Empty means moves are drawn at random, which is\n    legal, cheap, and unlearnable \u2014 see ADR-0006.\naggression : float\n    0 to 1. How readily it presses an attack it cannot really afford.\nfeint_chance : float\n    0 to 1. How often a windup means nothing.\ntell_clarity : float\n    0 to 1. How legibly it telegraphs. A veteran shows you very little.\nflee_threshold : float\n    The share of its vital pool at which it tries to run. 0 never runs.\nwinded_text : str or None\n    What to say when it cannot afford the move it drew and stops to\n    catch its breath \u2014 \"The troll leans on its club, heaving for\n    breath.\" Without one the engine says \"<name> stops to catch its\n    breath.\" Attacks cost the attacker effort, so this is the line a\n    tiring fighter earns (docs/07-combat.md \u00a7 Resources).\ntired_text : str or None\n    A hint shown alongside the tell once it is running low \u2014 \"Its\n    swings are getting heavier.\" Optional; without one a tired fighter\n    still winds up slower, it just does not say so.\ntags : tuple of str\n    Free-form labels.",
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -1287,6 +1287,30 @@
           "minimum": 0.0,
           "title": "Fleethreshold",
           "type": "number"
+        },
+        "windedText": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Windedtext"
+        },
+        "tiredText": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tiredtext"
         },
         "tags": {
           "default": [],

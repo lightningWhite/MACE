@@ -23,6 +23,11 @@
  * In `tactical` mode there is no clock at all: no bar, no elapsed time, and
  * the engine gives the answer its untimed precision. Everything else is
  * identical, which is the whole accessibility argument for the mode.
+ *
+ * An enemy that runs out of breath stops swinging, and the player is given
+ * the beat (`tell.opening`): a banner and two buttons, press the attack or
+ * catch your breath, with no clock in any mode. It is a decision, not a
+ * reflex, so there is no bar, no footwork and no pause.
  */
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -34,6 +39,7 @@ import type {
   CombatResolved,
   CombatTell,
   Counter,
+  Foe,
   Gauge,
   ResponsesOffered,
 } from "../protocol";
@@ -110,6 +116,7 @@ function Side({
   gauge,
   tone,
   hit = 0,
+  wind,
   children,
 }: {
   who: string;
@@ -119,6 +126,8 @@ function Side({
   tone: "self" | "foe";
   /** Damage this side just took, shown as a chip during the result beat. */
   hit?: number;
+  /** How this side's wind is holding up, for a foe: shown beside its name. */
+  wind?: Foe | undefined;
   children?: ReactNode;
 }) {
   const cap = gauge.maximum ?? gauge.value;
@@ -130,7 +139,13 @@ function Side({
         </span>
       )}
       <div className="side-head">
-        <span className="side-who">{who}</span>
+        <span className="side-who">
+          {who}
+          {wind?.winded === true && <span className="side-wind side-wind-out">winded</span>}
+          {wind?.winded !== true && wind?.tired === true && (
+            <span className="side-wind side-wind-tired">tiring</span>
+          )}
+        </span>
         <span className="side-count">
           {Math.round(gauge.value)}
           <span className="dim"> / {Math.round(cap)}</span>
@@ -241,7 +256,10 @@ export function Combat({
   // Paused: the player took the blow to stop the clock (see `pause`) and the
   // fight holds, showing no tell, until they resume.
   const [paused, setPaused] = useState(false);
-  const timed = fight.began.mode === "reflex";
+  // A winded enemy's opening is a decision, not a reflex: no clock runs on it
+  // in any mode, so nothing below that is about the clock applies.
+  const opening = fight.tell.opening;
+  const timed = fight.began.mode === "reflex" && !opening;
 
   // A timed fight opens with the clock already draining the instant its tell
   // reaches this component — plenty of warning in a slow-paced exchange, none
@@ -300,10 +318,10 @@ export function Combat({
 
   const nudge = useCallback(
     (by: number) => {
-      if (busy || held) return;
+      if (busy || held || opening) return;
       setMoveBy((current) => current + by);
     },
-    [busy, held],
+    [busy, held, opening],
   );
 
   const answer = useCallback(
@@ -315,10 +333,10 @@ export function Combat({
         kind: "combat.input",
         response,
         ...(timed ? { elapsedMs } : {}),
-        ...(moveBy ? { moveBy } : {}),
+        ...(moveBy && !opening ? { moveBy } : {}),
       });
     },
-    [busy, held, onAnswer, timed, openedAt, moveBy, fight.tell.windowMs],
+    [busy, held, onAnswer, timed, opening, openedAt, moveBy, fight.tell.windowMs],
   );
 
   // The window ran out, or the player stopped the clock — both take the blow
@@ -394,10 +412,14 @@ export function Combat({
   const self = fight.began.combatants.find((one) => one.side === "player") ?? null;
   const vital = self ? (fight.vitals[self.actor] ?? self.vital) : null;
   const beats = beatsOf(fight.began.matrix);
-  const tired = tiredness(fight.responses);
+  // An opening's options cost nothing, so there is nothing to read the
+  // player's wind from; the number beside the meter says it.
+  const tired = opening ? "fresh" : tiredness(fight.responses);
+  const winder = fight.began.combatants.find((one) => one.actor === fight.tell.attacker);
   const regain = fight.responses.options.find((one) => one.response === "recover")?.regain ?? 0;
-  const reads = bound.filter((one) => !isAside(one.response));
-  const asides = bound.filter((one) => isAside(one.response));
+  // Both answers to an opening are the main event, not asides.
+  const reads = bound.filter((one) => opening || !isAside(one.response));
+  const asides = bound.filter((one) => !opening && isAside(one.response));
   const distance = Math.max(0, fight.tell.distance - moveBy);
   const reach = fight.responses.weaponRange;
   const inReach = distance >= reach.min && distance <= reach.max;
@@ -418,14 +440,18 @@ export function Combat({
     const spent = option !== undefined && !option.affordable;
     const breather = one.response === "recover";
     const catching = breather && tired !== "fresh";
-    const note = spent
-      ? `too tired — needs ${amount(cost)}`
-      : [
-          beaten.length > 0 ? `beats ${beaten.join(", ")}` : "",
-          cost > 0 ? `${amount(cost)} stamina` : "",
-        ]
-          .filter((part) => part !== "")
-          .join(" · ");
+    const note = opening
+      ? one.response === "press"
+        ? "a free hit"
+        : "no blow lands"
+      : spent
+        ? `too tired — needs ${amount(cost)}`
+        : [
+            beaten.length > 0 ? `beats ${beaten.join(", ")}` : "",
+            cost > 0 ? `${amount(cost)} stamina` : "",
+          ]
+            .filter((part) => part !== "")
+            .join(" · ");
     const classes = ["answer", aside ? "answer-aside" : "", spent ? "answer-tired" : ""];
     if (catching) classes.push("answer-urgent");
     return (
@@ -471,6 +497,7 @@ export function Combat({
             gauge={gauge}
             tone="foe"
             hit={hitOn(one.actor)}
+            wind={fight.responses.foes.find((foe) => foe.actor === one.actor)}
           >
             {one.reads.length > 0 && <p className="side-read">{one.reads.join(" ")}</p>}
           </Side>
@@ -523,7 +550,22 @@ export function Combat({
           />
         )}
 
-        {last === null && !paused && (
+        {last === null && !paused && opening && (
+          <div className="tell-stage tell-opening">
+            <p className="opening-banner" role="status">
+              {winder?.name ?? "It"} is winded — your opening!
+            </p>
+            <p className="tell" aria-live="assertive">
+              {fight.tell.text}
+            </p>
+            <p className="dim">
+              No clock is running. Press the attack for a free hit, or catch your breath
+              (+{amount(regain)} stamina) while it does the same.
+            </p>
+          </div>
+        )}
+
+        {last === null && !paused && !opening && (
           <div className="tell-stage">
             {fight.tell.type !== "" && <p className="tell-type">({fight.tell.type})</p>}
             <p className="tell" aria-live="assertive">
@@ -602,33 +644,35 @@ export function Combat({
           />
         )}
 
-        <div className="range-row">
-          <button
-            type="button"
-            className="range-step"
-            disabled={busy || held}
-            onClick={() => nudge(MOVE_STEP)}
-            aria-label="close the distance"
-          >
-            −
-          </button>
-          <div className="range-middle">
-            <RangeBar range={reach} distance={distance} />
-            <span className="range-says">
-              distance {Math.round(distance * 10) / 10}ft ·{" "}
-              {inReach ? "in your reach" : "out of your reach"}
-            </span>
+        {!opening && (
+          <div className="range-row">
+            <button
+              type="button"
+              className="range-step"
+              disabled={busy || held}
+              onClick={() => nudge(MOVE_STEP)}
+              aria-label="close the distance"
+            >
+              −
+            </button>
+            <div className="range-middle">
+              <RangeBar range={reach} distance={distance} />
+              <span className="range-says">
+                distance {Math.round(distance * 10) / 10}ft ·{" "}
+                {inReach ? "in your reach" : "out of your reach"}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="range-step"
+              disabled={busy || held}
+              onClick={() => nudge(-MOVE_STEP)}
+              aria-label="open the distance"
+            >
+              +
+            </button>
           </div>
-          <button
-            type="button"
-            className="range-step"
-            disabled={busy || held}
-            onClick={() => nudge(-MOVE_STEP)}
-            aria-label="open the distance"
-          >
-            +
-          </button>
-        </div>
+        )}
 
         <ul className="answers">{reads.map((one) => button(one, false))}</ul>
         <ul className="answers answers-aside">

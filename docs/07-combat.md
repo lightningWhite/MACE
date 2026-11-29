@@ -20,7 +20,8 @@ Combat is a sequence of **exchanges**. Each exchange:
 
 ```
    1. TELL          The enemy telegraphs its next move.
-                    "The troll hauls the club up over its head."
+                    "The troll heaves its club high over its head — it's
+                    going to smash straight down."
                     ▸ move type: overhead   ▸ window: 7000ms   ▸ range: 3-6ft
 
    2. READ          You choose a response. The right response depends on
@@ -279,16 +280,15 @@ Two things fall out of range riding on `strike` and on attack moves this way:
 - **A ranged enemy can kite — bounded by the same effort pool everything
   else spends.** An archer whose sweet spot is 20–40 ft now has a real
   reason to retreat instead of standing still, and footwork in `_close_in`
-  costs `MOVE_COST` of the mover's own effort pool, charged outright. An
-  attacker's own pool is otherwise untouched all fight (only a *defender's*
-  chosen response ever spends effort), so in a fight where it never gets to
-  answer anything, retreating is a one-way drain: it runs dry, stands, and
-  catches its breath instead — the same fallback as having no attack to
-  draw at all — before it can afford to run again. `RECOVER_REGEN`
-  outstrips `MOVE_COST`, so one rest refills enough for several more
-  retreats: this throttles kiting into a running-and-resting rhythm rather
-  than forbidding it, and it's the standing beats that let a pursuer close
-  the gap for good.
+  costs `MOVE_COST` of the mover's own effort pool, charged outright, on top
+  of what its [attacks cost](#resources--why-you-cant-just-spam). A kiter
+  that never gets answered is a one-way drain: it runs dry, stands, and
+  stops to catch its breath — the same beat, and the same line, as an
+  attacker too [winded to swing](#a-winded-attacker-stops-and-gives-you-an-opening)
+  — before it can afford to run again. `RECOVER_REGEN` outstrips
+  `MOVE_COST`, so one rest refills enough for several more retreats: this
+  throttles kiting into a running-and-resting rhythm rather than forbidding
+  it, and it's the standing beats that let a pursuer close the gap for good.
 
 ### Moving is part of the answer, not a separate turn
 
@@ -363,10 +363,89 @@ closed on" — not a hardcoded fallback, a real decision that costs a beat.
 
 ## Resources — why you can't just spam
 
-**Stamina** (`effortPool`) is spent by every action. Attacks cost most, defenses
-cost by weight (blocking a heavy overhead is expensive, dodging is cheap but has
-a recovery window), and a *wrong* defense costs extra. Stamina regenerates
-slowly between exchanges and faster if you spend an exchange doing nothing.
+**Stamina** (`effortPool`) is spent by every action, **by whoever takes it** —
+the player and the monster draw on the same kind of pool. Attacks cost most,
+defenses cost by weight (blocking a heavy overhead is expensive, dodging is
+cheap but has a recovery window), and a *wrong* defense costs extra. Stamina
+regenerates slowly between exchanges and faster if you spend an exchange doing
+nothing.
+
+**Attacks cost the attacker.** When a combatant — enemy or ally — telegraphs a
+move it is charged the move's `cost` from its own effort pool, feints
+included (a feint's cost is just small). Each time it acts it also regains
+`PASSIVE_REGEN` of its pool, the same 5% a defender gets back per exchange, so
+it drains gradually instead of falling off a cliff. This is the same in every
+mode: `reflex`, `tactical` and `auto` all run the one loop. A fighter that has
+no effort pool at all (a stat block that never declared one) pays nothing and
+never tires, and a move dearer than a fighter's whole pool is charged at the
+pool's ceiling, so it is a move it can throw at full strength rather than one
+it can never throw. A player who watches a troll swing for the tenth time
+without it ever flagging is watching a monster that cheats; this is what stops
+that.
+
+### A winded attacker stops, and gives you an opening
+
+If a fighter cannot afford the move it drew, **it does not swing.** The drawn
+move is put back — the pattern step is not consumed, so the same move is what
+comes next once it has rested, and patterns stay learnable — and the beat is
+spent catching its breath (`RECOVER_REGEN` of its pool, the same beat
+`_close_in` spends when it cannot afford to move). The line saying so comes from
+the profile's optional `windedText` (*"The troll leans on its club, heaving for
+breath."*); without one the engine says *"<name> stops to catch its breath."*.
+
+When it was an **enemy that was going to hit the player**, that pause is the
+player's opening. They are offered a beat with two answers and **no clock, in
+any mode** (it is a decision, not a reflex — no windup timer, no `elapsedMs`,
+no footwork, no pause):
+
+| Answer | What it does |
+|---|---|
+| **Press the attack** (`press`) | A free hit, dealt like a counter's opening: the same damage, the same momentum multiplier, the same criticals and ammunition use, and the player takes nothing. If their weapon cannot reach, they step into its range first, as far as speed allows. It counts as a correct read for the streak and the momentum ladder — noticing that the troll is out of breath *is* reading it — but it teaches no weapon skill and no familiarity, which are earned by answering an actual move. |
+| **Catch your breath** (`recover`) | The player regains `RECOVER_REGEN` of their own pool (plus the ordinary `PASSIVE_REGEN`) and takes no blow. Streak and momentum stay where they were. |
+
+Either way the exchange counts toward `MAX_EXCHANGES`. If the troll is still
+short of breath after one rest it stops again, and another opening follows.
+
+On the wire, the beat is a `combat.tell` with `opening: true` (`text` is the
+winded line, `move` and `type` are empty, `windowMs` is 0) followed by a
+`combat.responses` with `opening: true` and the options `press` and `recover`.
+The player answers with an ordinary `combat.input`. It resolves as a
+`combat.resolve` with `opening: true`, `move` empty, and `result` `counter`
+(pressing) or `rest` (breathing). `press` is reserved, like `recover` and
+`flee`: a defense may not use it as its `type`.
+
+In `auto` mode the stand-in player presses unless it is itself winded — below
+its cheapest defense — in which case it takes the breath. When an *ally* is
+winded, or an enemy is winded while it was after an ally, nothing is offered:
+the line is narrated and the fight carries on.
+
+### Showing that something is tiring
+
+The pause should never come out of nowhere:
+
+- **A tired attacker winds up slower.** Below `TIRED_BELOW` (40%) of its pool,
+  its windups run `TIRED_WINDUP` (×1.25) longer, so a flagging monster is easier
+  to read and to answer — modestly, not a different fight.
+- **The tell can say so.** A profile's optional `tiredText` (*"Its swings are
+  getting heavier."*) is appended to the tell's prose while the attacker is
+  tired. Nothing else about the tell changes.
+- **The view says so.** `combat.responses` carries `foes`: for each opponent
+  still standing, its stamina as a share of its pool, whether it is `tired`
+  (below `TIRED_BELOW`) and whether it is `winded` (cannot afford its cheapest
+  attack — its next beat will be spent breathing). Front-ends mark the
+  opponent; the engine only reports.
+
+```yaml
+combatProfiles:
+  - id: bridge-troll-profile
+    windedText: "The troll leans on its club, heaving for breath."
+    tiredText: "Its swings are getting heavier."
+```
+
+Authoring note: a move's `cost` is now spent by whoever uses it, so it is the
+dial for how soon something tires. A fighter should last roughly a fair fight
+and a half before it stops — long enough that it only ever happens to a fight
+that has gone on, short enough to happen at all.
 
 A defense you cannot afford **staggers**: it fails automatically, whatever the
 read and timing. The engine says so rather than leaving a player to wonder —
@@ -383,14 +462,15 @@ passively, **Recover** gives back 28% but you take the blow, and food eaten
 from the small row (bread, +6) restores it too. Between fights, "Rest a while"
 gives some back for an hour or so and "Sleep until morning" restores the pools,
 at any safe place that offers them. The fight UI turns the stamina meter amber
-and reads "winded" below the cheapest defense's cost, emphasises Recover then,
-and the summary after a fight counts the answers that failed this way and
-repeats this advice.
+and reads "winded" as soon as any answer is out of reach, emphasises Recover
+then, and the summary after a fight counts the answers that failed this way and
+repeats this advice — adding that swinging tires an enemy too.
 
 At zero stamina you can only stagger — defenses fail automatically. So combat has
 a rhythm: pressure, recover, pressure. It stops being "press the right key
 twenty times" and becomes pacing, which is a second, slower skill on top of the
-per-exchange one.
+per-exchange one — and the monster keeps the same rhythm, which is how you
+learn when to push.
 
 **Momentum** rewards streaks: each consecutive successful read multiplies damage
 (1.0 → 1.15 → 1.3 → 1.5, capped) and grants openings. A clean hit taken resets it
@@ -494,26 +574,30 @@ attached.
 Measured against the shipped `fantasy.core` profiles, with `peasants-quest`'s
 protagonist — a peasant with 50 hitpoints, strength 32, and a reaping hook.
 Four simulated players, identical character sheets, differing only in how often
-they pick the right counter and how tightly they hit the sweet spot. 120 fights
-per cell; win rate over mean exchanges.
+they pick the right counter and how tightly they hit the sweet spot. 150 fights
+per cell; win rate over mean exchanges. (Re-measured when attacks began costing
+the attacker their own stamina — see [Resources](#resources--why-you-cant-just-spam).
+The simulated players press a winded enemy's opening and never choose to
+recover, so the table says nothing about pacing.)
 
 | | novice `.30/.25` | learning `.60/.55` | veteran `.85/.80` | expert `.98/.95` |
 |---|---|---|---|---|
-| Gorm the bridge troll | 1% / 8.5 | 25% / 9.6 | 69% / 8.1 | 92% / 6.6 |
-| one wolf | 30% / 11.1 | 86% / 4.7 | 98% / 3.0 | 100% / 2.5 |
-| two wolves | 4% / 14.5 | 49% / 10.5 | 85% / 6.5 | 98% / 4.7 |
-| Captain Orin | 0% / 9.1 | 25% / 9.1 | 57% / 7.4 | 81% / 5.9 |
+| Gorm the bridge troll | 1% / 8.2 | 28% / 10.2 | 72% / 8.4 | 92% / 6.8 |
+| one wolf | 58% / 16.1 | 98% / 4.5 | 100% / 2.8 | 100% / 2.6 |
+| two wolves | 12% / 24.8 | 67% / 14.2 | 93% / 7.2 | 100% / 4.8 |
+| Captain Orin | 1% / 10.2 | 20% / 10.6 | 55% / 8.5 | 80% / 6.5 |
 
-`auto` mode — the stats-only baseline, no player at all — wins 2% against Gorm,
-70% against one wolf, 24% against two, and 2% against Orin. It sits between
-novice and learning, which is what a stats-only baseline should do.
+`auto` mode — the stats-only baseline, no player at all — wins 0% against Gorm,
+85% against one wolf, 41% against two, and 6% against Orin.
 
 Three things to read off this:
 
 - **The gradient is monotone in every matchup**, which is the acceptance test
   passing rather than a claim about it. `test_reading_an_enemy_wins_fights`
   guards it.
-- **A lone wolf is a fair fight for someone who has never fought.** Gorm and
+- **A lone wolf is a fair fight for someone who has never fought** — and a
+  long one: wolves have only 30 stamina, so a novice who survives long enough
+  finds it winded. Gorm and
   Orin are not: they are things to talk past, pay off, or come back to. A
   library whose every enemy is beatable by a novice has no difficulty dial.
 - **Perfect play takes no damage at all** and finishes Gorm in exactly eight
@@ -563,7 +647,9 @@ moves:
   - id: club-overhead
     kind: attack
     type: overhead
-    tell: "The troll hauls the club up over its head."
+    tell: "The troll heaves its club high over its head — it's going to smash straight down."
+    vagueTell: "The troll's arms start to rise."
+    cost: 10
     damage:
       min: {relativeToPlayer: {stat: hitpoints, factor: 0.15}}
       max: {relativeToPlayer: {stat: hitpoints, factor: 0.25}}

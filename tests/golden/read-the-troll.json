@@ -472,16 +472,25 @@
           ]
         },
         {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -7.0,
+          "value": 53.0,
+          "reason": null
+        },
+        {
           "kind": "combat.tell",
           "combat": "combat#1",
           "attacker": "peasants-quest:gorm",
           "defender": "peasants-quest:letholin",
           "move": "fantasy.core:club-overhead",
           "type": "overhead",
-          "text": "The troll hauls the club up over its head.",
+          "text": "The troll heaves its club high over its head \u2014 it's going to smash straight down.",
           "windowMs": 6638,
           "clear": true,
-          "distance": 3.5
+          "distance": 3.5,
+          "opening": false
         },
         {
           "kind": "combat.responses",
@@ -553,7 +562,16 @@
             "max": 5.0,
             "sweetMin": 2.0,
             "sweetMax": 3.5
-          }
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.88,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
         },
         {
           "kind": "world.status",
@@ -617,7 +635,16 @@
           "stamina": 38.0,
           "feint": false,
           "distance": 3.5,
-          "moveBy": 0.0
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -7.0,
+          "value": 46.0,
+          "reason": null
         },
         {
           "kind": "combat.tell",
@@ -626,10 +653,11 @@
           "defender": "peasants-quest:letholin",
           "move": "fantasy.core:club-overhead",
           "type": "overhead",
-          "text": "The troll hauls the club up over its head.",
+          "text": "The troll heaves its club high over its head \u2014 it's going to smash straight down.",
           "windowMs": 6672,
           "clear": true,
-          "distance": 3.5
+          "distance": 3.5,
+          "opening": false
         },
         {
           "kind": "combat.responses",
@@ -701,7 +729,16 @@
             "max": 5.0,
             "sweetMin": 2.0,
             "sweetMax": 3.5
-          }
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.77,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
         },
         {
           "kind": "world.status",
@@ -765,7 +802,16 @@
           "stamina": 36.0,
           "feint": false,
           "distance": 3.5,
-          "moveBy": 0.0
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -4.0,
+          "value": 42.0,
+          "reason": null
         },
         {
           "kind": "combat.tell",
@@ -774,10 +820,11 @@
           "defender": "peasants-quest:letholin",
           "move": "fantasy.core:club-sweep",
           "type": "sweep",
-          "text": "The club drops low and comes round at your knees.",
+          "text": "The troll drops its weight and swings the club round low \u2014 it's going to sweep at your knees.",
           "windowMs": 4310,
           "clear": true,
-          "distance": 3.5
+          "distance": 3.5,
+          "opening": false
         },
         {
           "kind": "combat.responses",
@@ -849,7 +896,16 @@
             "max": 5.0,
             "sweetMin": 2.0,
             "sweetMax": 3.5
-          }
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.7,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
         },
         {
           "kind": "world.status",
@@ -913,7 +969,16 @@
           "stamina": 33.0,
           "feint": false,
           "distance": 3.5,
-          "moveBy": 0.0
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -7.0,
+          "value": 35.0,
+          "reason": null
         },
         {
           "kind": "combat.tell",
@@ -922,10 +987,11 @@
           "defender": "peasants-quest:letholin",
           "move": "fantasy.core:club-overhead",
           "type": "",
-          "text": "The troll's shoulders bunch.",
+          "text": "The troll's arms start to rise.",
           "windowMs": 6738,
           "clear": false,
-          "distance": 3.5
+          "distance": 3.5,
+          "opening": false
         },
         {
           "kind": "combat.responses",
@@ -997,7 +1063,16 @@
             "max": 5.0,
             "sweetMin": 2.0,
             "sweetMax": 3.5
-          }
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.58,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
         },
         {
           "kind": "world.status",
@@ -1061,7 +1136,16 @@
           "stamina": 31.0,
           "feint": false,
           "distance": 3.5,
-          "moveBy": 0.0
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -7.0,
+          "value": 28.0,
+          "reason": null
         },
         {
           "kind": "combat.tell",
@@ -1070,10 +1154,11 @@
           "defender": "peasants-quest:letholin",
           "move": "fantasy.core:club-overhead",
           "type": "overhead",
-          "text": "The troll hauls the club up over its head.",
+          "text": "The troll heaves its club high over its head \u2014 it's going to smash straight down.",
           "windowMs": 6771,
           "clear": true,
-          "distance": 3.5
+          "distance": 3.5,
+          "opening": false
         },
         {
           "kind": "combat.responses",
@@ -1145,7 +1230,16 @@
             "max": 5.0,
             "sweetMin": 2.0,
             "sweetMax": 3.5
-          }
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.47,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
         },
         {
           "kind": "world.status",
@@ -1209,7 +1303,16 @@
           "stamina": 29.0,
           "feint": false,
           "distance": 3.5,
-          "moveBy": 0.0
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -4.0,
+          "value": 24.0,
+          "reason": null
         },
         {
           "kind": "combat.tell",
@@ -1218,10 +1321,11 @@
           "defender": "peasants-quest:letholin",
           "move": "fantasy.core:club-sweep",
           "type": "sweep",
-          "text": "The club drops low and comes round at your knees.",
+          "text": "The troll drops its weight and swings the club round low \u2014 it's going to sweep at your knees.",
           "windowMs": 4374,
           "clear": true,
-          "distance": 3.5
+          "distance": 3.5,
+          "opening": false
         },
         {
           "kind": "combat.responses",
@@ -1293,7 +1397,16 @@
             "max": 5.0,
             "sweetMin": 2.0,
             "sweetMax": 3.5
-          }
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.4,
+              "tired": false,
+              "winded": false
+            }
+          ],
+          "opening": false
         },
         {
           "kind": "world.status",
@@ -1357,7 +1470,16 @@
           "stamina": 26.0,
           "feint": false,
           "distance": 3.5,
-          "moveBy": 0.0
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -4.0,
+          "value": 20.0,
+          "reason": null
         },
         {
           "kind": "combat.tell",
@@ -1366,10 +1488,11 @@
           "defender": "peasants-quest:letholin",
           "move": "fantasy.core:club-sweep",
           "type": "sweep",
-          "text": "The club drops low and comes round at your knees.",
-          "windowMs": 4396,
+          "text": "The troll drops its weight and swings the club round low \u2014 it's going to sweep at your knees. Its swings are getting heavier.",
+          "windowMs": 5494,
           "clear": true,
-          "distance": 3.5
+          "distance": 3.5,
+          "opening": false
         },
         {
           "kind": "combat.responses",
@@ -1441,7 +1564,16 @@
             "max": 5.0,
             "sweetMin": 2.0,
             "sweetMax": 3.5
-          }
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.33,
+              "tired": true,
+              "winded": false
+            }
+          ],
+          "opening": false
         },
         {
           "kind": "world.status",
@@ -1505,7 +1637,16 @@
           "stamina": 23.0,
           "feint": false,
           "distance": 3.5,
-          "moveBy": 0.0
+          "moveBy": 0.0,
+          "opening": false
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "peasants-quest:gorm",
+          "stat": "stamina",
+          "delta": -7.0,
+          "value": 13.0,
+          "reason": null
         },
         {
           "kind": "combat.tell",
@@ -1514,10 +1655,11 @@
           "defender": "peasants-quest:letholin",
           "move": "fantasy.core:club-overhead",
           "type": "",
-          "text": "The troll's shoulders bunch.",
-          "windowMs": 6871,
+          "text": "The troll's arms start to rise. Its swings are getting heavier.",
+          "windowMs": 8588,
           "clear": false,
-          "distance": 3.5
+          "distance": 3.5,
+          "opening": false
         },
         {
           "kind": "combat.responses",
@@ -1589,7 +1731,16 @@
             "max": 5.0,
             "sweetMin": 2.0,
             "sweetMax": 3.5
-          }
+          },
+          "foes": [
+            {
+              "actor": "peasants-quest:gorm",
+              "stamina": 0.22,
+              "tired": true,
+              "winded": false
+            }
+          ],
+          "opening": false
         },
         {
           "kind": "world.status",
@@ -1653,7 +1804,8 @@
           "stamina": 21.0,
           "feint": false,
           "distance": 3.5,
-          "moveBy": 0.0
+          "moveBy": 0.0,
+          "opening": false
         },
         {
           "kind": "combat.end",

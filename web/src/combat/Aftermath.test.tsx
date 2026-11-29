@@ -52,6 +52,7 @@ function exchange(
       feint: false,
       distance: 3.5,
       moveBy: 0,
+      opening: false,
       ...numbers,
     },
   };

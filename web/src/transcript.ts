@@ -103,6 +103,7 @@ function exchangeTone(event: CombatResolved): Tone {
  * read the overhead" tells a player what to do again, and "-8 hp" does not.
  */
 export function exchange(event: CombatResolved): string {
+  if (event.opening) return opened(event);
   const result = RESULTS[event.result] ?? event.result;
   const parts = event.staggered
     ? [`${result} — Too tired — ${tiredFor(event)}.`]
@@ -116,6 +117,16 @@ export function exchange(event: CombatResolved): string {
   }
   if (event.feint && event.read !== "correct") parts.push("It was a feint.");
   return parts.join(" ");
+}
+
+/**
+ * How a winded enemy's opening went, in the terminal's own words. Pressing is
+ * a free hit; the other answer is a breath, and nothing comes.
+ */
+export function opened(event: CombatResolved): string {
+  if (event.response !== "press") return "You catch your breath, and nothing comes.";
+  const hit = event.critical ? "Critical opening" : "Your opening lands";
+  return `You press the attack. ${hit} for ${amount(event.damageDealt)}.`;
 }
 
 /**
