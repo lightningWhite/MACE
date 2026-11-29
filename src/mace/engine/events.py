@@ -1252,6 +1252,14 @@ class ResponseOffered(Event):
         front-end that worked it out would be reading content.
     stamina : float
         What the player has left to spend.
+    stamina_max : float
+        The ceiling of that pool, so a UI can show it as a fraction.
+    costs : tuple of tuple
+        One `(cost, regain)` per option, in the same order: the stamina the
+        answer would spend, and the stamina `recover` would give back. Both
+        are zero for items and equipment. An answer is affordable when
+        `stamina >= cost`; an unaffordable one is still pressable (the choice
+        is the player's) but staggers: it fails whatever the read and timing.
     momentum : float
         The damage multiplier a streak has earned, 1.0 at rest.
     streak : int
@@ -1267,6 +1275,8 @@ class ResponseOffered(Event):
     combat: str
     options: tuple[tuple[str, str], ...] = ()
     stamina: float = 0.0
+    stamina_max: float = 0.0
+    costs: tuple[tuple[float, float], ...] = ()
     momentum: float = 1.0
     streak: int = 0
     weapon_range: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
@@ -1276,10 +1286,21 @@ class ResponseOffered(Event):
         return {
             "combat": self.combat,
             "options": [
-                {"response": response, "label": label}
-                for response, label in self.options
+                {
+                    "response": response,
+                    "label": label,
+                    "cost": cost,
+                    "regain": regain,
+                    "affordable": self.stamina >= cost,
+                }
+                for (response, label), (cost, regain) in zip(
+                    self.options,
+                    self.costs or ((0.0, 0.0),) * len(self.options),
+                    strict=True,
+                )
             ],
             "stamina": self.stamina,
+            "staminaMax": self.stamina_max,
             "momentum": self.momentum,
             "streak": self.streak,
             "weaponRange": {
@@ -1312,7 +1333,16 @@ class CombatResolved(Event):
     response : str
         What the defender answered with.
     read : str
-        `correct` or `wrong`.
+        `correct` or `wrong`. A staggered answer reads `wrong` (it did not
+        answer the move) — `staggered` says why.
+    staggered : bool
+        The defender chose a defense they could not afford, so it failed
+        whatever the read and timing. Outcomes are unchanged by this flag; it
+        only explains them.
+    needed : float
+        The stamina the chosen answer costs; 0 for `recover` and `caught`.
+        Set against what `combat.responses` said they had, enough to say
+        "Parry needs 8, you had 3".
     result : str
         `counter`, `absorbed`, `glancing`, or `clean`.
     precision : float
@@ -1343,6 +1373,8 @@ class CombatResolved(Event):
     move: str
     response: str
     read: str = "wrong"
+    staggered: bool = False
+    needed: float = 0.0
     result: str = "clean"
     precision: float = 0.0
     damage_taken: float = 0.0
@@ -1363,6 +1395,8 @@ class CombatResolved(Event):
             "move": self.move,
             "response": self.response,
             "read": self.read,
+            "staggered": self.staggered,
+            "needed": self.needed,
             "result": self.result,
             "precision": self.precision,
             "damageTaken": self.damage_taken,

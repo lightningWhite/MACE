@@ -2590,3 +2590,62 @@ def test_an_ally_attached_until_something_leaves_when_it_happens(
 
     result = step(result.state, Choose(1), library)
     assert result.state.entities["brawl:escort"].ally is False
+
+
+def responses_of(result: StepResult) -> dict[str, Any]:
+    """The payload of a step's `combat.responses` event.
+
+    Parameters
+    ----------
+    result : StepResult
+        The step.
+
+    Returns
+    -------
+    dict
+        The payload.
+    """
+    return next(e.payload() for e in result.events if e.kind == "combat.responses")
+
+
+def test_an_unaffordable_answer_is_marked_before_and_explained_after(
+    tmp_path: Path,
+) -> None:
+    """Out of stamina, the offer says so, and so does the verdict."""
+    library = brawl_pack(tmp_path)
+    result = start(library)
+    offered = responses_of(result)
+    block = next(o for o in offered["options"] if o["response"] == "block")
+    assert offered["staminaMax"] == 30
+    assert block["cost"] > 0 and block["affordable"] is True
+
+    result.state.protagonist.pools["stamina"] = block["cost"] - 1
+    result = answer(result.state, library, "block")
+    payload = resolved(result)
+    assert payload["staggered"] is True
+    assert payload["needed"] == block["cost"]
+    assert payload["read"] == "wrong"  # the right read, which did not count
+    assert payload["precision"] == 0.0
+    assert payload["result"] != "counter"
+
+
+def test_a_staggered_answer_changes_nothing_but_the_words(tmp_path: Path) -> None:
+    """Same read, same timing: only stamina decides, and only `staggered` shows it."""
+    library = brawl_pack(tmp_path)
+    fresh = answer(start(library).state, library, "block")
+    assert resolved(fresh)["staggered"] is False
+
+    started = start(library)
+    started.state.protagonist.pools["stamina"] = 0.0
+    tired = answer(started.state, library, "block")
+    payload = resolved(tired)
+    assert payload["staggered"] is True
+    assert payload["needed"] == resolved(fresh)["needed"] > 0
+
+
+def test_recover_and_the_offer_report_what_they_regain(tmp_path: Path) -> None:
+    library = brawl_pack(tmp_path)
+    offered = responses_of(start(library))
+    recover = next(o for o in offered["options"] if o["response"] == "recover")
+    assert recover["cost"] == 0.0
+    assert recover["regain"] == pytest.approx(30 * combat.RECOVER_REGEN, abs=0.01)

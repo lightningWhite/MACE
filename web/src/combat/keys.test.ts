@@ -24,25 +24,25 @@ function offered(): ResponsesOffered {
 describe("keysFor", () => {
   it("takes the first letter when it is free", () => {
     const bound = keysFor([
-      { response: "dodge", label: "dodge" },
-      { response: "parry", label: "parry" },
+      { response: "dodge", label: "dodge", cost: 0, regain: 0, affordable: true },
+      { response: "parry", label: "parry", cost: 0, regain: 0, affordable: true },
     ]);
     expect(bound.map((one) => one.key)).toEqual(["d", "p"]);
   });
 
   it("moves along the word when the obvious letter is taken", () => {
     const bound = keysFor([
-      { response: "block", label: "block" },
-      { response: "use:bread", label: "Bread" },
+      { response: "block", label: "block", cost: 0, regain: 0, affordable: true },
+      { response: "use:bread", label: "Bread", cost: 0, regain: 0, affordable: true },
     ]);
     expect(bound.map((one) => one.key)).toEqual(["b", "r"]);
   });
 
   it("falls back to a digit when every letter is spoken for", () => {
     const bound = keysFor([
-      { response: "a", label: "ab" },
-      { response: "b", label: "ba" },
-      { response: "c", label: "ab" },
+      { response: "a", label: "ab", cost: 0, regain: 0, affordable: true },
+      { response: "b", label: "ba", cost: 0, regain: 0, affordable: true },
+      { response: "c", label: "ab", cost: 0, regain: 0, affordable: true },
     ]);
     expect(bound[2]?.key).toBe("3");
   });

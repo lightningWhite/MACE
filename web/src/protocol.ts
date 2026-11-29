@@ -294,6 +294,12 @@ export interface CombatTell {
 export interface CombatResponse {
   response: string;
   label: string;
+  /** Stamina the answer spends; 0 for items, equipment and `recover`. */
+  cost: number;
+  /** Stamina `recover` gives back; 0 for everything else. */
+  regain: number;
+  /** `stamina >= cost`. An unaffordable answer is pressable but staggers. */
+  affordable: boolean;
 }
 
 /** A reach in feet — a weapon's or a move's — the band and the sweet spot. */
@@ -309,6 +315,8 @@ export interface ResponsesOffered {
   combat: string;
   options: CombatResponse[];
   stamina: number;
+  /** The pool's ceiling, so the meter can read as a fraction. */
+  staminaMax: number;
   momentum: number;
   streak: number;
   /** What `strike` reads right now — bare hands or whatever's equipped. */
@@ -324,6 +332,13 @@ export interface CombatResolved {
   move: string;
   response: string;
   read: "correct" | "wrong" | string;
+  /**
+   * The chosen answer cost more stamina than the defender had, so it failed
+   * whatever the read and timing. `read` is still "wrong" — this says why.
+   */
+  staggered: boolean;
+  /** The chosen answer's stamina cost; 0 for `recover` and `caught`. */
+  needed: number;
   result: string;
   /** 0 to 1. How close to the sweet spot the answer landed. */
   precision: number;

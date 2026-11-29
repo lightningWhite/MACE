@@ -46,6 +46,8 @@ function exchange(
       damageDealt: read === "correct" ? 5 : 0,
       critical: false,
       momentum: 1,
+      staggered: false,
+      needed: 0,
       stamina: 30,
       feint: false,
       distance: 3.5,

@@ -390,6 +390,35 @@ def test_an_exchange_says_why_it_went_that_way(
     assert "you misread it" in printed
 
 
+def test_a_player_out_of_stamina_is_told_so_rather_than_that_they_misread(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The answer was fine; the legs were not. Say which."""
+    scripted(monkeypatch, ["4", "3", "5", *"b" * 12, "q"])
+    assert (
+        main(
+            [
+                "play",
+                "packs",
+                "--pack",
+                "peasants-quest",
+                "--combat",
+                "tactical",
+                "--seed",
+                "mace",
+            ]
+        )
+        == 0
+    )
+    printed = capsys.readouterr().out
+    assert "Too tired — Block needs 9 stamina, you had 5.5." in printed
+    assert "[b]lock (too tired: needs 9)" in printed
+    assert "[r]ecover   [f]lee" in printed  # recover is never marked
+    assert "stamina 0/40  exhausted" in printed
+    assert "answers failed because you were out of stamina" in printed
+    assert "5 answers failed" in printed
+
+
 def test_a_fight_does_not_repeat_the_status_line_every_exchange(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

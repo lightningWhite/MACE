@@ -613,6 +613,8 @@ def _resolve(
             move=tell.move,
             response=response,
             read="correct" if exchange.correct else "wrong",
+            staggered=staggered,
+            needed=chosen[1].cost if chosen is not None else 0.0,
             result=outcome.value,
             precision=precision,
             damage_taken=exchange.taken,
@@ -1320,11 +1322,16 @@ def _next_tell(context: RuleContext, events: list[Event]) -> None:
         _telegraph(context, fight, attacker, target, chosen, events)
         if target.actor == state.player and fight.mode != "auto":
             span = target.weapon_range
+            offered = labelled(target, fight, context)
             events.append(
                 ResponseOffered(
                     combat=fight.id,
-                    options=labelled(target, fight, context),
+                    options=offered,
                     stamina=round(target.pool(context.game.rules.effort_pool), 2),
+                    stamina_max=round(
+                        target.pool_max(context.game.rules.effort_pool), 2
+                    ),
+                    costs=_costs(target, offered, context),
                     momentum=resolution.multiplier(target.combatant.momentum),
                     streak=target.combatant.streak,
                     weapon_range=(
@@ -1906,6 +1913,38 @@ def labelled(
         (response, names.get(response, response))
         for response in responses_for(fighter, fight, context)
     )
+
+
+def _costs(
+    fighter: Fighter,
+    offered: tuple[tuple[str, str], ...],
+    context: RuleContext,
+) -> tuple[tuple[float, float], ...]:
+    """What each offered response spends and gives back, for the event.
+
+    Parameters
+    ----------
+    fighter : Fighter
+        Who is answering.
+    offered : tuple of tuple
+        Response and label, as `labelled` returned them.
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    tuple of tuple
+        `(cost, regain)` per response, in the same order. Display only: the
+        resolution reads the defense itself.
+    """
+    effort = context.game.rules.effort_pool
+    found: list[tuple[float, float]] = []
+    for response, _label in offered:
+        chosen = fighter.defense(response)
+        cost = chosen[1].cost if chosen is not None else 0.0
+        regain = _share(fighter, effort, RECOVER_REGEN) if response == RECOVER else 0.0
+        found.append((cost, round(regain, 2)))
+    return tuple(found)
 
 
 def _settled(context: RuleContext, events: list[Event]) -> bool:

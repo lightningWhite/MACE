@@ -489,38 +489,63 @@
           "options": [
             {
               "response": "dodge",
-              "label": "dodge"
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "block",
-              "label": "block"
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "parry",
-              "label": "parry"
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "jump",
-              "label": "jump"
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "strike",
-              "label": "strike"
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "recover",
-              "label": "recover"
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
             },
             {
               "response": "flee",
-              "label": "flee"
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "use:fantasy.core:bread",
-              "label": "Bread"
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             }
           ],
           "stamina": 40.0,
+          "staminaMax": 40.0,
           "momentum": 1.0,
           "streak": 0,
           "weaponRange": {
@@ -581,6 +606,8 @@
           "move": "fantasy.core:club-overhead",
           "response": "dodge",
           "read": "correct",
+          "staggered": false,
+          "needed": 4.0,
           "result": "counter",
           "precision": 0.8105,
           "damageTaken": 0.0,
@@ -610,38 +637,63 @@
           "options": [
             {
               "response": "dodge",
-              "label": "dodge"
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "block",
-              "label": "block"
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "parry",
-              "label": "parry"
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "jump",
-              "label": "jump"
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "strike",
-              "label": "strike"
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "recover",
-              "label": "recover"
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
             },
             {
               "response": "flee",
-              "label": "flee"
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "use:fantasy.core:bread",
-              "label": "Bread"
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             }
           ],
           "stamina": 38.0,
+          "staminaMax": 40.0,
           "momentum": 1.15,
           "streak": 1,
           "weaponRange": {
@@ -702,6 +754,8 @@
           "move": "fantasy.core:club-overhead",
           "response": "dodge",
           "read": "correct",
+          "staggered": false,
+          "needed": 4.0,
           "result": "counter",
           "precision": 0.8114,
           "damageTaken": 0.0,
@@ -731,38 +785,63 @@
           "options": [
             {
               "response": "dodge",
-              "label": "dodge"
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "block",
-              "label": "block"
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "parry",
-              "label": "parry"
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "jump",
-              "label": "jump"
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "strike",
-              "label": "strike"
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "recover",
-              "label": "recover"
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
             },
             {
               "response": "flee",
-              "label": "flee"
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "use:fantasy.core:bread",
-              "label": "Bread"
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             }
           ],
           "stamina": 36.0,
+          "staminaMax": 40.0,
           "momentum": 1.3,
           "streak": 2,
           "weaponRange": {
@@ -823,6 +902,8 @@
           "move": "fantasy.core:club-sweep",
           "response": "jump",
           "read": "correct",
+          "staggered": false,
+          "needed": 5.0,
           "result": "counter",
           "precision": 0.8123,
           "damageTaken": 0.0,
@@ -852,38 +933,63 @@
           "options": [
             {
               "response": "dodge",
-              "label": "dodge"
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "block",
-              "label": "block"
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "parry",
-              "label": "parry"
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "jump",
-              "label": "jump"
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "strike",
-              "label": "strike"
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "recover",
-              "label": "recover"
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
             },
             {
               "response": "flee",
-              "label": "flee"
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "use:fantasy.core:bread",
-              "label": "Bread"
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             }
           ],
           "stamina": 33.0,
+          "staminaMax": 40.0,
           "momentum": 1.5,
           "streak": 3,
           "weaponRange": {
@@ -944,6 +1050,8 @@
           "move": "fantasy.core:club-overhead",
           "response": "dodge",
           "read": "correct",
+          "staggered": false,
+          "needed": 4.0,
           "result": "counter",
           "precision": 0.8131,
           "damageTaken": 0.0,
@@ -973,38 +1081,63 @@
           "options": [
             {
               "response": "dodge",
-              "label": "dodge"
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "block",
-              "label": "block"
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "parry",
-              "label": "parry"
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "jump",
-              "label": "jump"
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "strike",
-              "label": "strike"
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "recover",
-              "label": "recover"
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
             },
             {
               "response": "flee",
-              "label": "flee"
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "use:fantasy.core:bread",
-              "label": "Bread"
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             }
           ],
           "stamina": 31.0,
+          "staminaMax": 40.0,
           "momentum": 1.5,
           "streak": 4,
           "weaponRange": {
@@ -1065,6 +1198,8 @@
           "move": "fantasy.core:club-overhead",
           "response": "dodge",
           "read": "correct",
+          "staggered": false,
+          "needed": 4.0,
           "result": "counter",
           "precision": 0.814,
           "damageTaken": 0.0,
@@ -1094,38 +1229,63 @@
           "options": [
             {
               "response": "dodge",
-              "label": "dodge"
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "block",
-              "label": "block"
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "parry",
-              "label": "parry"
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "jump",
-              "label": "jump"
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "strike",
-              "label": "strike"
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "recover",
-              "label": "recover"
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
             },
             {
               "response": "flee",
-              "label": "flee"
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "use:fantasy.core:bread",
-              "label": "Bread"
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             }
           ],
           "stamina": 29.0,
+          "staminaMax": 40.0,
           "momentum": 1.5,
           "streak": 5,
           "weaponRange": {
@@ -1186,6 +1346,8 @@
           "move": "fantasy.core:club-sweep",
           "response": "jump",
           "read": "correct",
+          "staggered": false,
+          "needed": 5.0,
           "result": "counter",
           "precision": 0.8148,
           "damageTaken": 0.0,
@@ -1215,38 +1377,63 @@
           "options": [
             {
               "response": "dodge",
-              "label": "dodge"
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "block",
-              "label": "block"
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "parry",
-              "label": "parry"
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "jump",
-              "label": "jump"
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "strike",
-              "label": "strike"
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "recover",
-              "label": "recover"
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
             },
             {
               "response": "flee",
-              "label": "flee"
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "use:fantasy.core:bread",
-              "label": "Bread"
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             }
           ],
           "stamina": 26.0,
+          "staminaMax": 40.0,
           "momentum": 1.5,
           "streak": 6,
           "weaponRange": {
@@ -1307,6 +1494,8 @@
           "move": "fantasy.core:club-sweep",
           "response": "jump",
           "read": "correct",
+          "staggered": false,
+          "needed": 5.0,
           "result": "counter",
           "precision": 0.8157,
           "damageTaken": 0.0,
@@ -1336,38 +1525,63 @@
           "options": [
             {
               "response": "dodge",
-              "label": "dodge"
+              "label": "dodge",
+              "cost": 4.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "block",
-              "label": "block"
+              "label": "block",
+              "cost": 9.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "parry",
-              "label": "parry"
+              "label": "parry",
+              "cost": 6.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "jump",
-              "label": "jump"
+              "label": "jump",
+              "cost": 5.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "strike",
-              "label": "strike"
+              "label": "strike",
+              "cost": 11.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "recover",
-              "label": "recover"
+              "label": "recover",
+              "cost": 0.0,
+              "regain": 11.2,
+              "affordable": true
             },
             {
               "response": "flee",
-              "label": "flee"
+              "label": "flee",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             },
             {
               "response": "use:fantasy.core:bread",
-              "label": "Bread"
+              "label": "Bread",
+              "cost": 0.0,
+              "regain": 0.0,
+              "affordable": true
             }
           ],
           "stamina": 23.0,
+          "staminaMax": 40.0,
           "momentum": 1.5,
           "streak": 7,
           "weaponRange": {
@@ -1428,6 +1642,8 @@
           "move": "fantasy.core:club-overhead",
           "response": "dodge",
           "read": "correct",
+          "staggered": false,
+          "needed": 4.0,
           "result": "counter",
           "precision": 0.8165,
           "damageTaken": 0.0,

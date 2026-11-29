@@ -105,6 +105,13 @@ class Renderer:
     #: `combat.begin` entirely, the same as the web client's `Fight.began`
     #: staying the same object across exchanges in `App.tsx`'s `absorb`.
     awaiting_start: bool = False
+    #: What the player had when last asked for an answer, so a staggered
+    #: exchange can say "you had 3" (`combat.resolve` only knows the stamina
+    #: left afterwards), and how many answers failed that way this fight.
+    had: float = 0.0
+    staggered: int = 0
+    #: In auto mode nobody chose the answers, so nobody is advised about them.
+    auto: bool = False
 
     def show(self, events: Iterable[Event]) -> None:
         """Render a step's events in order.
@@ -193,6 +200,8 @@ class Renderer:
         if event.kind == "combat.begin":
             self.fighting = True
             self.awaiting_start = True
+            self.staggered = 0
+            self.auto = payload["mode"] == "auto"
             self.line("")
             self.line(RULE)
             against = ", ".join(
@@ -210,6 +219,10 @@ class Renderer:
             self.line(f"  {payload['text']}")
             if payload["type"]:
                 self.line(f"  ({payload['type']})")
+            return
+
+        if event.kind == "combat.responses":
+            self.had = float(payload["stamina"])
             return
 
         if event.kind == "combat.resolve":
@@ -270,9 +283,25 @@ class Renderer:
             The fields of a `combat.resolve` event.
         """
         result = RESULTS.get(str(payload["result"]), str(payload["result"]))
-        read = "read" if payload["read"] == "correct" else "misread"
-        timing = _timing(float(payload["precision"]))
-        parts = [f"  {result} — you {read} it, {timing}."]
+        if payload.get("staggered"):
+            if not self.auto and (
+                self.player is None or payload["defender"] == self.player
+            ):
+                self.staggered += 1
+            answer = str(payload["response"]).split(":")[-1].capitalize()
+            needs = _number(float(payload["needed"]))
+            # Auto mode never offered the player a menu, so what they had
+            # going in was never reported; say only what the answer needed.
+            why = (
+                f"{answer} needs {needs}"
+                if self.auto
+                else f"{answer} needs {needs} stamina, you had {_number(self.had)}"
+            )
+            parts = [f"  {result} — Too tired — {why}."]
+        else:
+            read = "read" if payload["read"] == "correct" else "misread"
+            timing = _timing(float(payload["precision"]))
+            parts = [f"  {result} — you {read} it, {timing}."]
         if payload["damageTaken"]:
             parts.append(f"You take {_number(payload['damageTaken'])}.")
         if payload["damageDealt"]:
@@ -299,6 +328,14 @@ class Renderer:
         self.line(f"  {told.get(str(payload['outcome']), str(payload['outcome']))}")
         for taken in payload["spoils"]:
             self.line(f"    +{taken['qty']} {_local(str(taken['item']))}")
+        if self.staggered:
+            self.line("")
+            self.line(
+                f"  {self.staggered} answer{'s' * (self.staggered != 1)} failed "
+                "because you were out of stamina. Recover when it runs low, eat "
+                "before a fight, and rest before setting out."
+            )
+        self.staggered = 0
 
     def status(self, payload: dict[str, Any]) -> None:
         """Print the standing line: when it is, where you are, what the sky is doing.
@@ -641,12 +678,28 @@ def fight(renderer: Renderer, session: Session, timed: bool) -> Action | None:
         (str(option["response"]), str(option["label"])) for option in offered["options"]
     ]
     bound = keys_for(options)
+    tired = {
+        str(option["response"]): float(option["cost"])
+        for option in offered["options"]
+        if not option["affordable"]
+    }
     renderer.line("")
     renderer.line(
-        "  " + "   ".join(_marked(key, label) for key, (_r, label) in bound.items())
+        "  "
+        + "   ".join(
+            _marked(key, label)
+            + (f" (too tired: needs {_number(tired[r])})" if r in tired else "")
+            for key, (r, label) in bound.items()
+        )
+    )
+    winded = (
+        "  winded"
+        if offered["stamina"] and offered["stamina"] < _cheapest(offered["options"])
+        else "  exhausted" if not offered["stamina"] else ""
     )
     stats = (
-        f"  stamina {_number(offered['stamina'])}"
+        f"  stamina {_number(offered['stamina'])}/{_number(offered['staminaMax'])}"
+        f"{winded}"
         f"   momentum ×{offered['momentum']}"
         + (f"   streak {offered['streak']}" if offered["streak"] else "")
     )
@@ -657,6 +710,22 @@ def fight(renderer: Renderer, session: Session, timed: bool) -> Action | None:
     if not timed:
         return _untimed(renderer, bound)
     return _timed(renderer, bound, combat.tell.window_ms)
+
+
+def _cheapest(options: list[dict[str, Any]]) -> float:
+    """The least stamina any defense on offer costs.
+
+    Parameters
+    ----------
+    options : list of dict
+        The option records from a `combat.responses` event.
+
+    Returns
+    -------
+    float
+        The cheapest positive cost, or 0 if nothing on offer costs anything.
+    """
+    return min((float(o["cost"]) for o in options if o["cost"] > 0), default=0.0)
 
 
 def _untimed(renderer: Renderer, bound: dict[str, tuple[str, str]]) -> Action | None:
