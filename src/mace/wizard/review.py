@@ -215,6 +215,7 @@ def ensure_baseline(project: Project) -> bool:
             landing = target / path.relative_to(project.root)
             landing.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, landing)
+            _APPROVED.pop(landing, None)
     return True
 
 
@@ -347,6 +348,7 @@ class _Baseline:
         """Write the documents that changed."""
         for home in sorted(self.changed):
             write_document(self.root / home, self.docs[home])
+            _APPROVED.pop(self.root / home, None)
         self.changed.clear()
 
 
@@ -393,6 +395,56 @@ def _read_plain(path: Path) -> Any:
         return None
 
 
+#: Approved documents as plain data, by file, with the size and mtime they
+#: were read at. The task list asks what is waiting for review on every
+#: screen, and re-parsing the whole baseline each time cost about half a
+#: second natively and several under WebAssembly. The baseline only moves
+#: when something is accepted, which rewrites the file and changes its stamp.
+_APPROVED: dict[Path, tuple[tuple[int, int], Mapping[str, Any]]] = {}
+
+
+def _approved_documents(root: Path) -> dict[Path, Mapping[str, Any]]:
+    """The baseline's content documents as plain data, read through a cache.
+
+    Parameters
+    ----------
+    root : Path
+        The project directory.
+
+    Returns
+    -------
+    dict
+        File (relative to the baseline) to its plain body.
+    """
+    base = root / REVIEWED_PATH
+    found: dict[Path, Mapping[str, Any]] = {}
+    if not base.is_dir():
+        return found
+    for path in sorted(base.rglob("*")):
+        if (
+            not path.is_file()
+            or path.suffix not in {".yml", ".yaml"}
+            or path.relative_to(base) == PACK_FILE
+        ):
+            continue
+        status = path.stat()
+        stamp = (status.st_size, status.st_mtime_ns)
+        cached = _APPROVED.get(path)
+        if cached is None or cached[0] != stamp:
+            try:
+                body = load_document(path)
+            except ContentError:
+                _APPROVED.pop(path, None)
+                continue
+            if not isinstance(body, Mapping):
+                _APPROVED.pop(path, None)
+                continue
+            cached = (stamp, plain(body))
+            _APPROVED[path] = cached
+        found[path.relative_to(base)] = cached[1]
+    return found
+
+
 def _baseline_index(project: Project) -> dict[str, tuple[Any, Path]]:
     """Every approved object, including the manifest.
 
@@ -406,7 +458,7 @@ def _baseline_index(project: Project) -> dict[str, tuple[Any, Path]]:
     dict
         Reference to (the object as plain data, its file).
     """
-    found = _Baseline(project.root).index()
+    found = refs_in(_approved_documents(project.root))
     approved = project.root / REVIEWED_PATH / PACK_FILE
     if approved.is_file():
         found[PACK_REF] = (_read_plain(approved), PACK_FILE)
