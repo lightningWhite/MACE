@@ -609,8 +609,8 @@ export function Combat({
         {gated && (
           <div className="fight-gate">
             <p className="dim">
-              Read the tell, then begin — the window opens on your mark. The
-              answers below are already laid out so you can find them first.
+              Read the tell, find your answer below, then begin. The clock
+              starts on your mark.
             </p>
             {fight.responses.staminaMax > 0 &&
               fight.responses.stamina < WINDED_SHARE * fight.responses.staminaMax && (
@@ -625,28 +625,46 @@ export function Combat({
           </div>
         )}
 
-        {fight.began.matrix.length > 0 && (
-          <div className="matrix">
-            <button
-              type="button"
-              className="matrix-toggle"
-              aria-expanded={matrixOpen}
-              onClick={() => setMatrixOpen((on) => !on)}
-            >
-              {matrixOpen ? "Hide what beats what" : "What beats what"}
-            </button>
-            {matrixOpen && (
-              <dl className="counters">
-                {fight.began.matrix.map((row) => (
-                  <div key={row.type} className="counter">
-                    <dt>{row.type}</dt>
-                    <dd>{row.beatenBy.join(" or ") || "nothing you have"}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
-        )}
+        {/* Reference, not answers: the matrix and the how-to-play sheet share
+            one quiet row above the dock, so the dock keeps its slots for
+            things that are part of the exchange. */}
+        <div className="fight-tools">
+          {fight.began.matrix.length > 0 && (
+            <div className="matrix">
+              <button
+                type="button"
+                className="matrix-toggle"
+                aria-expanded={matrixOpen}
+                onClick={() => setMatrixOpen((on) => !on)}
+              >
+                {matrixOpen ? "Hide what beats what" : "What beats what"}
+              </button>
+              {matrixOpen && (
+                <dl className="counters">
+                  {fight.began.matrix.map((row) => (
+                    <div key={row.type} className="counter">
+                      <dt>{row.type}</dt>
+                      <dd>{row.beatenBy.join(" or ") || "nothing you have"}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+          )}
+          <button
+            type="button"
+            className="link-button fight-help"
+            disabled={busy || help}
+            onClick={showHelp}
+            title={
+              timed && !held
+                ? "How to play — stops the clock, at the cost of taking the blow"
+                : "How to play"
+            }
+          >
+            Help
+          </button>
+        </div>
       </div>
 
       {/* Pinned to the foot of the screen: the window, the footwork and the
@@ -700,21 +718,6 @@ export function Combat({
         <ul className="answers">{reads.map((one) => button(one, false))}</ul>
         <ul className="answers answers-aside">
           {asides.map((one) => button(one, true))}
-          <li>
-            <button
-              type="button"
-              className="answer answer-aside"
-              disabled={busy || help}
-              onClick={showHelp}
-              title={
-                timed && !held
-                  ? "How to play — stops the clock, at the cost of taking the blow"
-                  : "How to play"
-              }
-            >
-              <span className="answer-label">Help</span>
-            </button>
-          </li>
           {timed && (
             <li>
               <button

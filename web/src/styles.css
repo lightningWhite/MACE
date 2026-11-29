@@ -4096,3 +4096,56 @@ button:disabled {
   overflow-wrap: anywhere;
   font-size: 0.85rem;
 }
+
+/* ── The fight's middle on a small screen ────────────────────────────────── */
+
+/* Nothing in the middle may shrink below its own content. A long tell used to
+   squeeze into a box shorter than its text and spill, centred, over the
+   momentum pill above it and the gate's note below. Now the middle scrolls
+   instead, and only when it truly has to. */
+.fight-middle > * {
+  flex-shrink: 0;
+}
+
+.fight-middle .tell-stage {
+  flex: 1 0 auto;
+}
+
+.fight-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.fight-tools .matrix {
+  flex: 1 1 auto;
+}
+
+.fight-help {
+  margin-inline-start: auto;
+  font-size: 0.85rem;
+}
+
+/* A phone has no keyboard, so a key badge on each answer is width spent on
+   nothing. Without it, "beats ram, strafe · 4 stamina" fits on one line far
+   more often, and the dock is a row or two shorter. */
+@media (hover: none) and (pointer: coarse) {
+  .fight-dock .answer {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "label"
+      "beats";
+    padding-inline: 0.6rem;
+  }
+
+  .fight-dock .answer-key {
+    display: none;
+  }
+
+  .fight-dock .answer-aside {
+    justify-items: center;
+    text-align: center;
+  }
+}
