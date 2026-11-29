@@ -1,0 +1,56 @@
+# The spine's own table. It inherits the quiet-corridor mix from scifi.core and
+# then makes the corridor worse: a higher `chance`, and entries that are
+# actually dangerous. `$append` keeps the inherited atmosphere entries, which
+# is the point: they are what make the bot land.
+encounterTables:
+
+  - id: spine-patrol
+    extends: scifi.core:quiet-corridor
+    name: "The Spine"
+    chance: 0.30
+    minGapTicks: 5
+    entries:
+      - $append
+      - id: something-in-the-ducts
+        weight: 14
+        when: [{weatherTag: [dark, thin-air]}]
+        cooldownTicks: 40
+        scene: scratching-in-the-ducts
+
+      # No scene: a feral bot in the dark needs no ceremony, and a `combat:`
+      # entry is what an author writes when a scene would only be one.
+      - id: a-bot-gone-wrong
+        weight: 8
+        when: [{weatherTag: [dark]}]
+        cooldownTicks: 60
+        maxPerGame: 2
+        combat: {against: [scifi.core:maintenance-bot]}
+
+      - id: raiders-in-the-spine
+        weight: 5
+        cooldownTicks: 90
+        maxPerGame: 1
+        scene: raiders-on-the-deck
+
+      - id: the-all-clear-that-isnt
+        weight: 8
+        once: true
+        scene: a-recorded-announcement
+
+  - id: the-quiet-concourse
+    extends: scifi.core:quiet-corridor
+    name: "The Galley Run"
+    chance: 0.12
+
+  - id: hull-patrol
+    extends: scifi.core:quiet-hull
+    name: "The Hull Walk"
+    chance: 0.25
+    minGapTicks: 4
+    entries:
+      - $append
+      - id: a-raider-on-the-hull
+        weight: 10
+        cooldownTicks: 80
+        maxPerGame: 1
+        combat: {against: [scifi.core:boarding-raider]}

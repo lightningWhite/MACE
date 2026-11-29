@@ -1,0 +1,43 @@
+# Pressure events build toward a threshold with jitter, so the player can only
+# read the omens. Here the omens are the station's own: a seam letting go, and
+# the pressure sagging as it does. Genre-neutral machinery, different noises.
+pressureEvents:
+
+  # A small event, and where most of the value is: it leaves the spine
+  # permanently longer. Thin air is what builds it, so a bad week genuinely
+  # raises the odds, and the omen is honest about it.
+  - id: bulkhead-failure
+    name: "The Seam"
+    scope: route
+    route: the-spine
+    regions: [kestrel-deck]
+    earliestDay: 2
+    pressure:
+      ratePerTick: 0.004
+      variance: 0.5
+      modifiers:
+        - {when: {weatherTag: [thin-air]}, mult: 3.0}
+        - {when: {season: [coasting]}, mult: 1.4}
+    omens:
+      - {atPressure: 0.45, weight: 50,
+         text: "A weld seam in the spine's ceiling has started to weep a thin white line of frost."}
+      - {atPressure: 0.75, weight: 70,
+         text: "There is a crack along the bulkhead that you would swear was not there on the way down."}
+    imminentAtPressure: 0.92
+    imminent:
+      announce:
+        - "Somewhere over your head the hull makes a sound like a knuckle cracking, and does not finish."
+    onset:
+      announce:
+        - "The bulkhead behind you slams down, and the air on the far side of it leaves for good."
+    activeTicks: 12
+    while:
+      travelMultiplier: 1.6
+    aftermath:
+      - {setRouteTicks: {route: the-spine, ticks: 9}}
+      # Three ticks longer is three ticks less trade, so the dock's food gets
+      # dear on its own. The shock is the rest: whatever was in the sealed
+      # section is not coming through.
+      - {marketShock: {region: kestrel-deck, category: life-support, mult: 1.6,
+                       decayTicks: 200, reason: "the seam let go"}}
+      - {setVar: {name: theSeamFailed, value: true}}

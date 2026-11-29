@@ -1,0 +1,84 @@
+# One Entity type covers the player, the people, and the things. `extends`
+# takes the shared work from scifi.core and leaves only what is ours.
+entities:
+
+  - id: rook
+    kind: actor
+    playable: true
+    name: "Rook"
+    description: "Four years on the relay have left you better with a cable than with a corridor."
+    tags: [human, technician]
+    stats:
+      integrity: {base: 50, max: 50}
+      reserve:   {base: 40, max: 40, growth: normal}
+      strength:  {base: 30, customizable: true, growth: slow}
+      speed:     {base: 42, customizable: true, growth: slow}
+      endurance: {base: 30, customizable: true, growth: normal}
+      charisma:  {base: 28, customizable: true}
+      stealth:   {base: 20, customizable: true}
+    combat: {profile: scifi.core:spacer}
+    inventory:
+      - {item: scifi.core:credits, qty: 20}
+      - {item: scifi.core:ration-bar, qty: 2}
+      - {item: scifi.core:stun-baton, qty: 1}
+    equipment:
+      mainHand: scifi.core:stun-baton
+    skills:
+      scifi.core:stun-baton: 15
+
+  - id: juno-okafor
+    extends: scifi.core:deckhand
+    name: "Juno Okafor"
+    description: "Dock chief, three days without sleep, and holding the whole of Dock Nine together with a clipboard."
+    scenes: [talk-to-juno, take-the-keycard]
+
+  - id: fenn
+    extends: scifi.core:dock-trader
+    name: "Fenn"
+    description: "A crate for a counter, a handheld ledger, and a way of not looking at the amber lights."
+    merchant:
+      spread: 0.25
+      prompt: "Look over Fenn's crate"
+      capital: 80
+      restockTicks: 48
+      maxSwing: 0.2
+      patience: 3
+      remarks:
+        - text: "\"Air?\" He laughs, and it is not a good laugh. \"Everyone wants air. Take it, and don't tell Okafor the price.\""
+          when: [{priceOf: {good: scifi.core:oxygen, above: 1.4}}]
+        - text: "\"Food I've got,\" he says, looking at the empty slips. \"Nobody to feed it to.\""
+          when: [{priceOf: {good: scifi.core:ration-pack, below: 0.9}}]
+        - "\"Have a look,\" he says, and goes back to watching the amber lights."
+
+  # The garden end of the trade. Neither of them is a shop: they deal for the
+  # shelves of the place they stand in, so Ito is cheap because hydroponics
+  # grows food and Fenn is dear because the dock does not.
+  - id: gardener-ito
+    extends: scifi.core:deckhand
+    name: "Gardener Ito"
+    description: "Gloves, a pruning knife, and a moustache that has taken on the colour of the grow-lights."
+    merchant:
+      spread: 0.15
+      prompt: "Deal with Ito over the harvest"
+      maxSwing: 0.1
+      patience: 1
+      remarks:
+        - text: "\"Take it,\" says Ito. \"It'll only bolt in the racks.\""
+          when: [{priceOf: {good: scifi.core:ration-pack, below: 0.9}}]
+        - "Ito uncovers a rack of lettuce with the air of somebody doing you a favour."
+    scenes: [talk-to-ito]
+
+  - id: sentinel-seven
+    extends: scifi.core:security-drone
+    name: "Sentinel Seven"
+    description: "A flat grey disc on four ducted fans, patrolling the same four metres of junction with enormous, indifferent patience."
+    tags: [$append, named]
+    stats:
+      strength: {base: 65}
+    scenes: [face-the-sentinel]
+
+  - id: relay-core
+    kind: fixture
+    name: "The Relay Core"
+    description: "A rack of dark hardware around a single blinking cursor."
+    scenes: [reboot-the-relay]

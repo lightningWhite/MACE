@@ -1,0 +1,43 @@
+# Who Rook was before the relay went quiet. The player picks one at character
+# creation and then spends game.player.creationPoints on the stats marked
+# `customizable`. The flags are the interesting part: each one is a door in a
+# scene somewhere along the spine.
+backgrounds:
+
+  - id: relay-tech
+    name: "Relay Technician"
+    description: "Four years on the relay. You know every cable in it by its colour and its faults."
+    stats:
+      charisma: 4
+      endurance: 4
+      strength: -3
+    inventory:
+      - {item: scifi.core:repair-kit, qty: 1}
+    grantsFlag: knows-the-relay
+
+  - id: ex-security
+    name: "Ex-Security"
+    description: "You wore the grey for six years, before you wore the coveralls."
+    stats:
+      strength: 6
+      endurance: 6
+      charisma: -4
+    inventory:
+      - {item: scifi.core:pulse-sidearm, qty: 1}
+    skills:
+      scifi.core:pulse-sidearm: 20
+    grantsFlag: served-security
+
+  - id: salvager
+    name: "Salvager"
+    description: "You know hulls the way other people know faces. Mostly the backs of them."
+    stats:
+      stealth: 12
+      speed: 5
+      charisma: -4
+    inventory:
+      - {item: scifi.core:plasma-cutter, qty: 1}
+      - {item: scifi.core:oxygen-canister, qty: 1}
+    skills:
+      scifi.core:plasma-cutter: 20
+    grantsFlag: knows-the-hull

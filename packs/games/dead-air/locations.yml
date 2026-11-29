@@ -1,0 +1,75 @@
+# Five places. The spine is the way to the relay room whether you like it or
+# not; the garden is a detour that costs you half a day and might be worth it;
+# and the hull is the long way round, in a suit with no weather report.
+locations:
+
+  - id: dock-nine
+    name: "Dock Nine"
+    type: settlement
+    region: kestrel-deck
+    safe: true
+    indoors: true
+    description:
+      - "Three empty slips, a trader's stall bolted to the deck, and a row of status lights that have all gone amber together."
+    entities: [fenn, juno-okafor]
+    onArrive: dock-arrival
+    scenes: [scifi.core:catch-your-breath, scifi.core:sleep-a-watch]
+    mapPosition: {x: 0, y: 120}
+    exits:
+      - {to: hydroponics, route: galley-run}
+      - {to: relay-control, route: the-spine, label: "Take the spine corridor"}
+      - {to: eva-gantry, route: airlock-cycle, label: "Cycle the outer airlock"}
+
+  - id: hydroponics
+    name: "The Hydroponics Ring"
+    type: settlement
+    region: kestrel-deck
+    safe: true
+    indoors: true
+    description:
+      - "Racks of lettuce under violet light, a pump somewhere keeping time, and the only air on the station that smells of anything."
+    entities: [gardener-ito]
+    scenes: [scifi.core:catch-your-breath, scifi.core:sleep-a-watch]
+    mapPosition: {x: -60, y: 160}
+    exits:
+      - {to: dock-nine, route: galley-run}
+
+  - id: drone-junction
+    name: "The Spine Junction"
+    type: wilderness
+    region: kestrel-deck
+    description:
+      - "Four service corridors meet here under a cage of cable, and the floor is scuffed with the wide arcs of something that patrols."
+    entities: [sentinel-seven]
+    scenes: [scifi.core:catch-your-breath]
+    mapPosition: {x: 10, y: 60}
+    # No exits of its own: the middle of a junction is not somewhere with roads
+    # leading off it. The journey you are on is the way out, in either direction.
+    visible: false
+
+  - id: eva-gantry
+    name: "The Outer Gantry"
+    type: wilderness
+    region: outer-hull
+    description:
+      - "A lattice of struts hanging off the hull, and below your boots the whole dark. A tether-rail leads aft toward the relay housing."
+    scenes: [scifi.core:catch-your-breath]
+    mapPosition: {x: 60, y: 40}
+    exits:
+      - {to: relay-control, route: hull-walk, label: "Walk the hull to the relay housing"}
+      - {to: dock-nine, route: airlock-cycle, label: "Cycle back inside"}
+
+  - id: relay-control
+    name: "Relay Control"
+    type: settlement
+    region: kestrel-deck
+    safe: true
+    indoors: true
+    discovered: true
+    description:
+      - "A round room full of dead consoles, and one console that is not dead, only waiting."
+    entities: [relay-core]
+    onArrive: relay-arrival
+    mapPosition: {x: 20, y: 0}
+    exits:
+      - {to: dock-nine, route: the-spine, label: "Take the spine back"}

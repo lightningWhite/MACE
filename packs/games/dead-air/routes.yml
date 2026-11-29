@@ -1,0 +1,62 @@
+# The spine is one route with a waypoint on it, and the waypoint is the drone.
+# Six ticks is three hours. The hull walk is shorter on paper and worse in a
+# flare, which is the choice: long way in the air, short way in the dark.
+routes:
+
+  - id: the-spine
+    name: "The Spine"
+    from: dock-nine
+    to: relay-control
+    ticks: 6
+    terrain: scifi.core:service-corridor
+    dangerLevel: 5
+    encounters: spine-patrol
+    waypoints:
+      # The drone stops you. Getting past it is the only way through, and until
+      # you have, every trip down the spine ends at the junction.
+      - location: drone-junction
+        atTick: 3
+        stopIf: [{flag: {entity: sentinel-seven, flag: stood-down, is: false}}]
+    description:
+      - {text: "You duck into the spine under a ceiling of flickering light.",
+         when: {weatherTag: [dark]}}
+      - "You step into the spine, and the dock falls away behind you in one long straight line."
+    legDescriptions:
+      - {text: "Emergency strips glow along the floor. Everything else is a rumour.",
+         when: {weatherTag: [dark]}}
+      - {text: "The air is thin, and every breath costs a little more than the last.",
+         when: {weatherTag: [thin-air]}}
+      - "Conduit runs along the wall at shoulder height, humming faintly."
+
+  - id: galley-run
+    name: "The Galley Run"
+    from: dock-nine
+    to: hydroponics
+    ticks: 2
+    terrain: scifi.core:main-concourse
+    dangerLevel: 1
+    encounters: the-quiet-concourse
+    legDescriptions:
+      - "Handrails, a mural of somebody's home planet, and a gap in the wall where a vending machine used to be."
+
+  - id: airlock-cycle
+    name: "The Airlock"
+    from: dock-nine
+    to: eva-gantry
+    ticks: 1
+    terrain: scifi.core:service-corridor
+    description:
+      - "The inner door seals behind you, and the pump takes the air away in a long breath. Then the outer door opens on stars."
+
+  - id: hull-walk
+    name: "The Hull Walk"
+    from: eva-gantry
+    to: relay-control
+    ticks: 4
+    terrain: scifi.core:eva-hull-walk
+    dangerLevel: 6
+    encounters: hull-patrol
+    description:
+      - "You clip your tether to the rail and start aft, one hand over the other, under a sky that does not care."
+    legDescriptions:
+      - "The station's long shadow falls across the plating, and your helmet lamp is the only warm thing in it."

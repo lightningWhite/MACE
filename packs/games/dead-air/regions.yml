@@ -1,0 +1,18 @@
+# Two regions: the pressurised ring, and the hull outside it. Weather runs per
+# region, so the flare that has the hull walk lit up like a stove is not
+# automatically the weather in the spine.
+regions:
+
+  - id: kestrel-deck
+    name: "Kestrel Reach"
+    climate: scifi.core:station-deck
+    neighbors: [outer-hull]
+    description:
+      - "Ring decks, spine corridors, and the persistent smell of recycled everything."
+
+  - id: outer-hull
+    name: "The Outer Hull"
+    climate: scifi.core:vacuum
+    neighbors: [kestrel-deck]
+    description:
+      - "A curve of plating under a sky of stars, and no air in any direction."

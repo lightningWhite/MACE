@@ -1,0 +1,45 @@
+game:
+  name: "Dead Air"
+  tagline: "Five days of air, one corridor, no comms."
+  authors: ["lightningWhite"]
+  difficulty: standard
+  estimatedMinutes: 15
+
+  introduction:
+    - "You are the relay technician on Kestrel Reach, and for four hours the relay has said nothing at all."
+    - "No orders, no weather, no word from the planet. Then the scrubbers on the ring began to cough, one by one, and nobody has been able to tell Operations."
+    - {text: "The station's own estimate is five days of breathable air. The relay room is at the far end of the spine, and the spine has a security drone in it that has stopped answering to anyone.", pause: true}
+
+  player:
+    entity: rook
+    startLocation: dock-nine
+    creationPoints: 15
+    backgrounds: [relay-tech, ex-security, salvager]
+
+  world:
+    minutesPerTick: 30
+    calendar: scifi.core:ship-cycle
+    startTick: 6
+    startSeason: sunward
+    startRegion: kestrel-deck
+
+  rules:
+    # The pools are this game's to name; scifi.core's people all carry them.
+    vitalPool: integrity
+    effortPool: reserve
+    combatMode: reflex
+    deathIsPermanent: false
+    economy: market
+    currency: scifi.core:credits
+
+  quests: [restore-the-relay]
+
+  winConditions:
+    - {questComplete: restore-the-relay}
+
+  loseConditions:
+    - {questFailed: restore-the-relay}
+    - {expr: "player.pools.integrity.current <= 0"}
+
+  onWin: victory
+  onLose: defeat

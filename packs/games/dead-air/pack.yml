@@ -1,0 +1,15 @@
+id: dead-air
+name: "Dead Air"
+version: 0.1.0
+kind: game
+maceVersion: "^0.1"
+authors: ["lightningWhite"]
+license: CC-BY-4.0
+description: >
+  The relay went quiet four hours ago, and the air scrubbers on Kestrel Reach
+  have started to fail. You have five days of breathable atmosphere and one
+  corridor between you and the relay room, and something in it is awake.
+tags: [scifi, station, short, genre-check]
+requires:
+  - {id: mace.core, version: "^0.1"}
+  - {id: scifi.core, version: "^0.1"}

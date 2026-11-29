@@ -1,0 +1,18 @@
+quests:
+  - id: restore-the-relay
+    name: "Restore the Relay"
+    summary: "Reach Relay Control and bring the relay back up within five days."
+    stages:
+      - id: travel
+        journal: "Get to Relay Control. The air will last five days, and you have already used one."
+        complete:
+          - {atLocation: {actor: player, location: relay-control}}
+        fail:
+          - {expr: "world.day > 5"}
+
+      - id: reboot
+        journal: "Wake the relay core. Somebody at Operations has to hear this."
+        complete:
+          - {flag: {entity: relay-core, flag: rebooted}}
+        fail:
+          - {expr: "world.day > 5"}

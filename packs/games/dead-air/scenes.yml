@@ -1,0 +1,182 @@
+# Scenes are named and flat. Branching is `goto`, and every condition and
+# effect is structured, as in every other game in this repo.
+scenes:
+
+  # ── Dock Nine ─────────────────────────────────────────────────────────────
+  - id: dock-arrival
+    say:
+      - "The status lights are all amber, and the dock is quieter than it has any right to be."
+    once: true
+
+  - id: talk-to-juno
+    prompt: "Talk to Juno Okafor"
+    say:
+      - "\"The relay's down,\" she says, without looking up from the clipboard. \"And the scrubbers are going one by one. We've got five days. Maybe.\""
+      - "\"The spine's the way to Relay Control. There's a drone in it that was supposed to be keeping the peace.\""
+      - {text: "\"I can give you a keycard. It won't open the relay room. It might make the drone remember who it works for.\"", pause: true}
+    effects:
+      - {setFlag: {entity: juno-okafor, flag: has-spoken}}
+
+  - id: take-the-keycard
+    prompt: "Ask for the keycard"
+    when:
+      - {flag: {entity: juno-okafor, flag: has-spoken}}
+    say:
+      - "She presses a cracked plastic card into your palm and closes your fingers over it."
+      - "\"Don't lose it. Don't get shot.\""
+    effects:
+      - {giveItem: {actor: player, item: scifi.core:salvaged-keycard, qty: 1}}
+    once: true
+
+  - id: talk-to-ito
+    prompt: "Talk to Ito"
+    say:
+      - "\"The air's fine in here,\" Ito says, \"because I don't let the filters think about it.\""
+      - "\"But the ring's going. If you've a medkit to spare, think of me.\""
+    effects:
+      - {setFlag: {entity: gardener-ito, flag: has-spoken}}
+
+  # ── The junction ──────────────────────────────────────────────────────────
+  - id: face-the-sentinel
+    prompt: "Face the drone"
+    when:
+      - {flag: {entity: sentinel-seven, flag: stood-down, is: false}}
+    say:
+      - "The drone turns on its fans with a long, wet whirr, and a green light finds your forehead."
+      - {text: "\"CORRIDOR CLOSED,\" it says, in a voice with all the feeling taken out. \"SECURITY LOCKDOWN. IDENTIFY OR WITHDRAW.\"", pause: true}
+    effects:
+      - {setFlag: {entity: sentinel-seven, flag: has-spoken}}
+    choices:
+      - prompt: "Present the keycard"
+        when: [{hasItem: {actor: player, item: scifi.core:salvaged-keycard, qty: 1}}]
+        showWhenUnavailable: true
+        unavailableHint: "You have no keycard."
+        goto: show-the-keycard
+      - prompt: "Talk it down (charisma)"
+        goto: talk-down-the-drone
+      - prompt: "Ask what happened"
+        goto: ask-the-drone
+      - prompt: "Fight it"
+        goto: fight-the-drone
+    else: the-drone-has-stood-down
+
+  - id: show-the-keycard
+    say:
+      - "The drone scans the card, once, twice. The light on your forehead goes out."
+      - "\"CREDENTIALS CONFIRMED. LOCKDOWN LIFTED.\""
+    effects:
+      - {setFlag: {entity: sentinel-seven, flag: stood-down}}
+      - {setDisposition: {actor: sentinel-seven, to: friendly}}
+
+  - id: talk-down-the-drone
+    when:
+      - {statAtLeast: {actor: player, stat: charisma, value: 40}}
+    say:
+      - "You explain, calmly, that the relay is dead, the air is going, and that its lockdown has cost the ring more than any intruder could."
+      - "The drone considers this for a long, mechanical moment."
+      - "\"RECALCULATING,\" it says, and drops its gun-pod."
+    effects:
+      - {setFlag: {entity: sentinel-seven, flag: stood-down}}
+      - {setDisposition: {actor: sentinel-seven, to: friendly}}
+    else: the-drone-is-unmoved
+
+  - id: the-drone-is-unmoved
+    say:
+      - "\"IDENTIFY OR WITHDRAW,\" it repeats, and its fans spin up a note."
+
+  - id: ask-the-drone
+    say:
+      - "\"RELAY INTEGRITY LOST,\" says the drone. \"LOCKDOWN INITIATED. NO FURTHER ORDERS RECEIVED.\""
+      - "It has been waiting, you realise, for somebody to tell it to stop."
+    effects:
+      - {setVar: {name: learnedAboutLockdown, value: true}}
+
+  - id: fight-the-drone
+    say:
+      - "You put a hand on the baton. The drone's lens turns very slowly toward it."
+      - {text: "\"HOSTILE INTENT,\" it says, and the fans spin up.", pause: true}
+    effects:
+      # `onFlee` is the whole reason fleeing is worth writing: running away is
+      # allowed, costs you the corridor, and leaves you somewhere with a story.
+      - startCombat:
+          against: sentinel-seven
+          canFlee: true
+          onWin: drone-down
+          onLose: beaten-by-drone
+          onFlee: fled-from-drone
+
+  - id: drone-down
+    visible: false
+    say:
+      - "The drone sinks to the floor on its failing fans and its lens dims to a single green pixel."
+      - "\"... STANDING DOWN,\" it says, to nobody in particular."
+    effects:
+      - {setFlag: {entity: sentinel-seven, flag: stood-down}}
+      - {setDisposition: {actor: sentinel-seven, to: neutral}}
+
+  - id: beaten-by-drone
+    visible: false
+    say:
+      - "You wake in a maintenance alcove, a long way back down the spine, with a medic's tape across your ribs and nobody's name for it."
+      - "The drone is a light at the far end of the corridor, and it is not looking for you."
+    effects:
+      # Losing a fight is a setback, not an ending: the game's own lose
+      # conditions decide what death means, and this one leaves you alive.
+      - {setStat: {actor: player, stat: integrity, value: 8}}
+      - {move: {actor: player, to: dock-nine}}
+
+  - id: fled-from-drone
+    visible: false
+    say:
+      - "You are two bulkheads back down the spine before you decide to be. The drone does not follow."
+      - "The junction is still there. So is it."
+
+  - id: the-drone-has-stood-down
+    say:
+      - "The drone watches you pass, and goes back to its patrol, which now includes you."
+
+  # ── Relay Control ─────────────────────────────────────────────────────────
+  - id: relay-arrival
+    say:
+      - "The relay room is dark, round and cold. Every console is blank but one."
+    once: true
+
+  - id: reboot-the-relay
+    prompt: "Reboot the relay"
+    say:
+      - "You plug into the core with a cable you have not used in four years and feel the old fault, like a loose tooth."
+      - {text: "The console clears, thinks, and then every screen in the room lights at once.", pause: true}
+      - text: "You know where the fault is. You have always known. You fix it in ninety seconds."
+        when: [{flag: {entity: player, flag: knows-the-relay}}]
+      - "A voice, thin and clipped, from nine thousand kilometres away: \"Kestrel Reach, this is Operations. Say again, Kestrel Reach?\""
+    effects:
+      - {setFlag: {entity: relay-core, flag: rebooted}}
+    once: true
+
+  # ── Endings: ordinary scenes, no special machinery ────────────────────────
+  - id: victory
+    say:
+      - "Operations has been trying to reach you for twenty-six hours. They have a lot to say, and one thing first: a tug is on the way."
+      - "Behind you the scrubbers are still failing. They will be fixed by morning."
+
+  - id: defeat
+    say:
+      - "The station keeps what it takes."
+
+  # ── Encounters on the spine ───────────────────────────────────────────────
+  - id: scratching-in-the-ducts
+    visible: false
+    say:
+      - "Something scrapes along the inside of the ceiling for twenty metres, then stops."
+      - {text: "You do not see it. You hear it decide against you.", pause: true}
+
+  - id: raiders-on-the-deck
+    visible: false
+    say:
+      - "Two figures in mismatched hardsuits cross the far end of the corridor, rifles low. They do not see you."
+      - {text: "Neither of you breathes for a while.", pause: true}
+
+  - id: a-recorded-announcement
+    visible: false
+    say:
+      - "The speakers crackle: \"ALL CREW REMAIN IN PLACE. THE SITUATION IS UNDER CONTROL.\" The recording loops, and it is the most frightening thing you have ever heard."

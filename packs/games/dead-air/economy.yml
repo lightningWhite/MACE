@@ -1,0 +1,37 @@
+# Two markets on one station, and the same shape as the valley: the thing that
+# is cheap where it is made is dear where it is breathed. Hydroponics makes air
+# and food and cannot afford much else; Dock Nine makes nothing and takes
+# whatever the ring will sell it. The goods live in `scifi.core`, so this pack
+# only says where they are made and used. See docs/08-economy.md.
+markets:
+
+  - id: hydroponics-market
+    location: hydroponics
+    size: village
+    wealth: 0.3
+    tags: [hydroponics, recycler, galley, habitat]
+    produces:
+      - {good: scifi.core:ration-pack, perTick: 1.6}
+      - {good: scifi.core:oxygen, perTick: 0.8}
+    consumes:
+      - {good: scifi.core:power-cells, perTick: 0.15}
+    stock:
+      scifi.core:ration-pack: {initial: 200, capacity: 400}
+      scifi.core:oxygen: {initial: 60, capacity: 150}
+      scifi.core:power-cells: {initial: 10, capacity: 40}
+
+  - id: dock-market
+    location: dock-nine
+    size: village
+    wealth: 0.5
+    tags: [habitat, airlock, drydock]
+    produces:
+      - {good: scifi.core:power-cells, perTick: 0.4}
+    consumes:
+      - {good: scifi.core:ration-pack, perTick: 0.5}
+      - {good: scifi.core:oxygen, perTick: 0.3}
+    trades: [scifi.core:scrap]
+    stock:
+      scifi.core:ration-pack: {initial: 50, capacity: 200}
+      scifi.core:oxygen: {initial: 20, capacity: 100}
+      scifi.core:power-cells: {initial: 20, capacity: 60}
