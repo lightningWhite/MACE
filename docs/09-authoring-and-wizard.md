@@ -628,7 +628,9 @@ make stubs real and link beats to what carries them out, give a reason for
 each object in `.mace/changes.yml`, then run `mace validate` and
 `mace story chart` and fix what they find before handing back. It never marks
 anything reviewed. The open author client notices the files changing and the
-review count goes up as Claude works.
+review count goes up as Claude works. `mace claude <folder>` installs the
+skill and a short `CLAUDE.md` into an author's own projects folder (single
+source: `mace.wizard.claude_kit`; never exported, always backed up).
 
 **With a claude.ai chat** (it can only hand back text): paste the brief and
 your pitch, and Claude answers with a **bundle**, one YAML document of

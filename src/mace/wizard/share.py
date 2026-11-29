@@ -115,6 +115,8 @@ def export_pack(project: Project, into: Path | None = None) -> Path:
         for path in content_files(root):
             if path.resolve().is_relative_to(private):
                 continue
+            if path.resolve().relative_to(root).parts[0] == ".claude":
+                continue  # Claude Code's kit is authoring, not the pack
             writing.write(path, str(path.resolve().relative_to(root)))
     return archive
 
@@ -421,8 +423,8 @@ def extract_archive(
     root : Path
         Where it goes.
     max_bytes : int or None
-        The most it may unpack to (default `MAX_ARCHIVE_BYTES`). Counted as bytes are written, not trusted
-        from the header.
+        The most it may unpack to (default `MAX_ARCHIVE_BYTES`). Counted as bytes
+        are written, not trusted from the header.
     max_entries : int or None
         The most entries it may hold (default `MAX_ARCHIVE_ENTRIES`).
 

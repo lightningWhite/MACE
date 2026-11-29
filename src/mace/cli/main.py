@@ -12,6 +12,7 @@ from mace import __version__
 from mace.cli.author import author
 from mace.cli.brief import write_brief
 from mace.cli.bundle import bundle
+from mace.cli.claude import install_kit
 from mace.cli.create import parse_spend
 from mace.cli.play import play
 from mace.cli.story import chart
@@ -469,6 +470,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     briefer.set_defaults(run=run_brief)
 
+    kitter = commands.add_parser(
+        "claude",
+        help="let Claude Code draft games in your projects folder",
+        description=(
+            "Write the draft-mace-story skill and a short CLAUDE.md into a "
+            "folder that holds your game projects, so Claude Code run there "
+            "knows how to draft for them. Run it once per folder; running it "
+            "again is harmless. An existing CLAUDE.md is never modified."
+        ),
+    )
+    kitter.add_argument("directory", type=Path, help="the folder that holds your games")
+    kitter.set_defaults(run=run_claude)
+
     teller = commands.add_parser(
         "story",
         help="read a game's story as its content really has it",
@@ -498,6 +512,22 @@ def build_parser() -> argparse.ArgumentParser:
     )
     drawn.set_defaults(run=run_chart)
     return parser
+
+
+def run_claude(options: argparse.Namespace) -> int:
+    """Run `mace claude`.
+
+    Parameters
+    ----------
+    options : argparse.Namespace
+        Parsed arguments.
+
+    Returns
+    -------
+    int
+        The process exit code.
+    """
+    return install_kit(options.directory)
 
 
 def run_brief(options: argparse.Namespace) -> int:
@@ -545,9 +575,38 @@ def run_author(options: argparse.Namespace) -> int:
     int
         The process exit code.
     """
+    _offer_kit(options.directory)
     if not options.web:
         return author(options.directory, options.packs)
     return _author_on_the_web(options)
+
+
+def _offer_kit(pack: Path) -> None:
+    """Put the Claude Code kit in the folder holding the pack, if it is missing.
+
+    Said once, on the run that writes it. Not written when a folder above the
+    pack already has the skill (the MACE checkout, or a folder `mace claude`
+    was run on), and never for a path that is not a pack.
+
+    Parameters
+    ----------
+    pack : Path
+        The pack directory being authored.
+    """
+    from mace.wizard.claude_kit import kit_in_reach, write_kit  # noqa: PLC0415
+
+    folder = pack.resolve().parent
+    if not (pack / "pack.yml").is_file() or kit_in_reach(folder):
+        return
+    try:
+        write_kit(folder)
+    except OSError:
+        return
+    print(
+        f"claude  wrote the Claude Code kit to {folder} "
+        "(run Claude Code there to have it draft your games)",
+        file=sys.stderr,
+    )
 
 
 def _author_on_the_web(options: argparse.Namespace) -> int:

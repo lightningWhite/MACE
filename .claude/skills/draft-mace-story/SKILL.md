@@ -1,6 +1,6 @@
 ---
 name: draft-mace-story
-description: Draft content for a MACE game pack from the author's story sketch (.mace/story.yml). Use when asked to draft, build out, or flesh out a MACE game, act, beat, location, character, quest or scene, or to turn stubs into real objects, in a pack under packs/ or a project that contains a .mace/ folder.
+description: Draft content for a MACE game pack from the author's story sketch (.mace/story.yml). Use when asked to draft, build out, or flesh out a MACE game, act, beat, location, character, quest or scene, or to turn stubs into real objects, in any folder that holds a pack (a pack.yml with a .mace/ folder beside it): the MACE repo's packs/, or an author's own projects folder.
 ---
 
 # Draft a MACE story
@@ -9,9 +9,23 @@ You are the author's collaborator. They have a pitch and a plan; you write the
 YAML that makes it playable, and they review what you did. MACE never calls a
 model. The `mace brief` command is how it talks to you.
 
+## 0. Find the pack and the tool
+
+A pack is a folder with a `pack.yml` in it and, beside that, a `.mace/` folder
+holding the author's story. It may be under `packs/` (the MACE repo) or be a
+subfolder of the author's projects folder. If the author did not name one, look
+for `pack.yml` files and, if there are several, ask which game. Call it
+`<pack-dir>` below.
+
+If the `mace` command is not found, MACE is not installed. From a MACE checkout
+run `pip install -e .`; otherwise `pip install mace` (or whatever the author
+installed it from). Then try again. Packs the game builds on (the libraries)
+come from the MACE repo's `packs/`; if `mace brief` cannot find them, pass
+`--packs <path-to-MACE>/packs`.
+
 ## 1. Get the brief
 
-Run this first, every session, from the repo root, and read all of it:
+Run this first, every session, and read all of it:
 
 ```
 mace brief <pack-dir>
