@@ -82,6 +82,45 @@ describe("the game picker", () => {
     expect(onOpened).toHaveBeenCalledWith(OPENED_FRAME);
   });
 
+  it("offers the shipped games the author has no copy of, and copies one", async () => {
+    const user = userEvent.setup();
+    const onOpened = vi.fn();
+    let copied: unknown = null;
+    stub({
+      "GET /api/author/games": () => ({
+        games: [{ id: "castle-quest", name: "Castle Quest", path: "/x" }],
+        open: null,
+        examples: [{ id: "dead-air", name: "Dead Air", path: "/mace/packs/dead-air" }],
+      }),
+      "GET /api/author/libraries": () => ({ libraries: [] }),
+      "POST /api/author/examples": (body) => {
+        copied = body;
+        return OPENED_FRAME;
+      },
+    });
+
+    render(<GamePicker onOpened={onOpened} />);
+    expect(await screen.findByText("Start from a game MACE ships")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Copy Dead Air" }));
+
+    expect(copied).toEqual({ pack: "dead-air", discard: false });
+    expect(onOpened).toHaveBeenCalledWith(OPENED_FRAME);
+  });
+
+  it("shows no shipped-games section when there is nothing to offer", async () => {
+    stub({
+      "GET /api/author/games": () => ({
+        games: [{ id: "castle-quest", name: "Castle Quest", path: "/x" }],
+        open: null,
+      }),
+      "GET /api/author/libraries": () => ({ libraries: [] }),
+    });
+
+    render(<GamePicker onOpened={vi.fn()} />);
+    await screen.findByRole("button", { name: "Castle Quest" });
+    expect(screen.queryByText("Start from a game MACE ships")).toBeNull();
+  });
+
   it("creates a new game with the libraries picked", async () => {
     const user = userEvent.setup();
     const onOpened = vi.fn();

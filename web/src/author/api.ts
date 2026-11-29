@@ -295,6 +295,16 @@ export function openGame(pack: string, discard = false): Promise<Frame> {
   return ask<Frame>("/open", sending({ pack, discard }));
 }
 
+/**
+ * Copy a game MACE ships into the author's own games, and open the copy.
+ *
+ * Refused while the pack open now has unsaved edits, unless `discard` says
+ * to lose them.
+ */
+export function copyExample(pack: string, discard = false): Promise<Frame> {
+  return ask<Frame>("/examples", sending({ pack, discard }));
+}
+
 /** One section's contents. */
 export function section(id: string): Promise<Frame> {
   return ask<Frame>(`/sections/${encodeURIComponent(id)}`);

@@ -314,6 +314,25 @@ an author's projects live in the tab, and the network is needed only to save
 to GitHub, publish, or play someone else's game by link. The
 shell below is what a *hosted* deployment can do — which is less, and says so.
 
+The author's games in the tab are their own projects, not the games MACE
+ships. The first visit copies one shipped game in so the picker is not empty.
+After that, the picker's *Start from a game MACE ships* lists every bundled
+game the author has no copy of, including ones a later release adds, and
+copies one in on request (`GET /api/author/games` carries `examples`; `POST
+/api/author/examples` copies one and opens it). Under `mace dev` the shipped
+games already are the author's games, so the list is empty.
+
+The service worker fetches what it caches with `cache: "no-cache"`. GitHub
+Pages serves every file with `max-age=600`, and `mace-bundle.zip` keeps its
+name from one build to the next, so a plain fetch in the ten minutes after a
+deploy could cache last build's worlds under the new build's client. A
+client and engine that disagree about the wire crash. The root error boundary
+(`Crashed.tsx`) then shows a Reload button rather than a blank page.
+
+Moving between the game and the wizard is a page load (`./?author`,
+`./?play`; see `frontEnds.ts`). The two share one worker, and a page load is
+what lets the wizard's unsaved-changes warning ask first.
+
 The client is installable: a manifest, an icon, and a service worker written
 by hand rather than generated, because what it has to do is small and a
 build-time precache manifest is a dependency and a moving part between a

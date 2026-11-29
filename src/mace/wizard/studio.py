@@ -31,6 +31,7 @@ See docs/09-authoring-and-wizard.md § CLI and web parity.
 
 from __future__ import annotations
 
+import shutil
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -1649,6 +1650,77 @@ class Desk:
             for entry in self._packs_of_kind(place, "game"):
                 found.setdefault(entry["id"], entry)
         return sorted(found.values(), key=lambda one: one["id"])
+
+    def examples(self) -> list[dict[str, str]]:
+        """Shipped games under `search` the author does not have a copy of.
+
+        In the browser the author's games are their own projects, and the
+        games MACE ships live only in the bundle. One of them is copied in on
+        first use; this is how the rest (and any added in a later release)
+        can be picked up too. Under `mace dev` the shipped games are the
+        author's games already, so the list is empty.
+
+        Returns
+        -------
+        list of dict
+            `{id, name, path}` per game, sorted by id. Empty when no
+            dependency directory is configured.
+        """
+        if self.search is None:
+            return []
+        try:
+            have = {entry["id"] for entry in self.games()}
+        except ContentError:
+            have = set()
+        shipped = self._packs_of_kind(self.search, "game")
+        mine = {
+            Path(entry["path"]).resolve()
+            for place in (self.root, self.staging)
+            if place is not None
+            for entry in self._packs_of_kind(place, "game")
+        }
+        return [
+            entry
+            for entry in shipped
+            if entry["id"] not in have and Path(entry["path"]).resolve() not in mine
+        ]
+
+    def copy_example(self, pack_id: str, *, discard: bool = False) -> Studio:
+        """Copy a shipped game into the author's games and open it.
+
+        Parameters
+        ----------
+        pack_id : str
+            The game's id, as `examples()` lists it.
+        discard : bool
+            Go ahead even though the open pack has unsaved edits, and lose
+            them.
+
+        Returns
+        -------
+        Studio
+            The copy, open.
+
+        Raises
+        ------
+        ContentError
+            If it is not on offer, a pack is already where the copy would go,
+            or the open pack has unsaved edits and `discard` was not asked for.
+        """
+        found = next((one for one in self.examples() if one["id"] == pack_id), None)
+        if found is None:
+            raise ContentError(f"there is no shipped game `{pack_id}` to copy")
+        new_games = self.staging if self.staging is not None else self.root
+        if new_games is None:
+            raise ContentError("no games directory is configured")
+        if not discard:
+            self._refuse_if_dirty()
+        target = new_games / pack_id
+        if target.exists():
+            raise ContentError(f"there is already a game at {target.name}")
+        new_games.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(Path(found["path"]), target)
+        return self.open(pack_id, discard=True)
 
     def libraries(self) -> list[dict[str, str]]:
         """Every library pack under `search`, for a new game to depend on.

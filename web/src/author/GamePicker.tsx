@@ -39,6 +39,7 @@ export function GamePicker({
   github?: ReactNode;
 }) {
   const [games, setGames] = useState<AuthorableGame[] | null>(null);
+  const [examples, setExamples] = useState<AuthorableGame[]>([]);
   const [libraries, setLibraries] = useState<AuthorableGame[]>([]);
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -56,7 +57,10 @@ export function GamePicker({
   useEffect(() => {
     void api
       .games()
-      .then(({ games: found }) => setGames(found))
+      .then(({ games: found, examples: shipped }) => {
+        setGames(found);
+        setExamples(shipped ?? []);
+      })
       .catch((error: unknown) =>
         setFailure(
           error instanceof StudioError ? error.message : "could not list games",
@@ -175,6 +179,33 @@ export function GamePicker({
             </li>
           ))}
         </ul>
+      )}
+
+      {examples.length > 0 && (
+        <section className="examples" aria-labelledby="examples-heading">
+          <h2 id="examples-heading">Start from a game MACE ships</h2>
+          <p className="dim">
+            Make your own copy to read, change or pull apart. The original stays as it is.
+          </p>
+          <ul className="games">
+            {examples.map((game) => (
+              <li key={game.id}>
+                <button
+                  type="button"
+                  className="game"
+                  disabled={busy}
+                  onClick={() =>
+                    settle(api.copyExample(game.id), () =>
+                      settle(api.copyExample(game.id, true)),
+                    )
+                  }
+                >
+                  <span className="game-name">Copy {game.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {creating ? (

@@ -698,6 +698,12 @@ export interface AuthorableGame {
 export interface AuthorableGames {
   games: AuthorableGame[];
   open: string | null;
+  /**
+   * Games MACE ships that the author has no copy of yet, to start from. Empty
+   * under `mace dev`, where the shipped games are the author's already.
+   * Optional so a client never breaks on an engine that predates it.
+   */
+  examples?: AuthorableGame[];
 }
 
 /** Every library pack a new game could depend on. */

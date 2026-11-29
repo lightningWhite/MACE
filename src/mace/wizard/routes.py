@@ -572,7 +572,8 @@ def games(desk: Desk) -> dict[str, Any]:
     Returns
     -------
     dict
-        `games`, and which one (if any) is open right now.
+        `games`, which one (if any) is open right now, and `examples`: the
+        shipped games the author has no copy of yet (see `Desk.examples`).
 
     Raises
     ------
@@ -584,7 +585,7 @@ def games(desk: Desk) -> dict[str, Any]:
     except ContentError as error:
         raise RouteError(404, str(error)) from error
     opened = None if desk.studio is None else desk.studio.project.manifest.id
-    return {"games": listed, "open": opened}
+    return {"games": listed, "open": opened, "examples": desk.examples()}
 
 
 def libraries(desk: Desk) -> dict[str, Any]:
@@ -635,6 +636,34 @@ def new_game(desk: Desk, body: NewGame) -> dict[str, Any]:
     """
     try:
         desk.create(body.name, body.requires, discard=body.discard)
+    except ContentError as error:
+        raise RouteError(400, str(error)) from error
+    return screened(desk)
+
+
+def copy_example(desk: Desk, body: OpenGame) -> dict[str, Any]:
+    """Copy a shipped game into the author's games and open it.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+    body : OpenGame
+        Which one, by id, as `examples` lists it.
+
+    Returns
+    -------
+    dict
+        The frame, with the copy's task list.
+
+    Raises
+    ------
+    RouteError
+        400 if it cannot be copied — including unsaved edits in whatever was
+        open before.
+    """
+    try:
+        desk.copy_example(body.pack, discard=body.discard)
     except ContentError as error:
         raise RouteError(400, str(error)) from error
     return screened(desk)
@@ -2129,6 +2158,7 @@ _TABLE: list[tuple[str, str, _Handler]] = [
     ("GET", "/libraries", lambda d, a, b, r: libraries(d)),
     ("POST", "/games", lambda d, a, b, r: new_game(d, _parsed(NewGame, b))),
     ("POST", "/open", lambda d, a, b, r: open_game(d, _parsed(OpenGame, b))),
+    ("POST", "/examples", lambda d, a, b, r: copy_example(d, _parsed(OpenGame, b))),
     ("GET", "", lambda d, a, b, r: overview(d)),
     ("GET", "/vocabulary", lambda d, a, b, r: vocabulary(d)),
     ("GET", "/map", lambda d, a, b, r: atlas(d)),
