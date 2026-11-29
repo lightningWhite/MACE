@@ -33,6 +33,16 @@ from pydantic.alias_generators import to_camel
 from mace.content import ContentError
 from mace.session import Session
 from mace.session import frame as frame_of
+from mace.wizard.generators import FLAVOURS
+from mace.wizard.guide import (
+    SHAPES,
+    GuideState,
+    apply_shape,
+    guide_start,
+    guide_step,
+    shape_outline,
+    spark,
+)
 from mace.wizard.notes import PlaytestSetup
 from mace.wizard.playtest import start_from
 from mace.wizard.share import (
@@ -55,7 +65,10 @@ __all__ = [
     "Road",
     "RouteError",
     "StoryEdit",
+    "StoryGuide",
     "StoryPlan",
+    "StoryShape",
+    "StorySpark",
     "Trial",
     "dispatch",
 ]
@@ -299,6 +312,57 @@ class StoryPlan(Request):
     plan: dict[str, Any] | None = None
     answer: str = ""
     beat: str | None = None
+
+
+class StoryGuide(Request):
+    """One step of the Creator's Guide.
+
+    Attributes
+    ----------
+    state : dict or None
+        The state the last reply carried, or None to begin.
+    answer : str
+        What the author typed.
+    move : str
+        `next`, `skip` or `back`.
+    """
+
+    state: dict[str, Any] | None = None
+    answer: str = ""
+    move: str = "next"
+
+
+class StoryShape(Request):
+    """Seed the story with a shape.
+
+    Attributes
+    ----------
+    shape : str
+        Which one, from `GET /story/shapes`.
+    flavour : str or None
+        The naming palette.
+    seed : str or int
+        The seed, so the same names can be got back.
+    """
+
+    shape: str
+    flavour: str | None = None
+    seed: str | int = "mace"
+
+
+class StorySpark(Request):
+    """Ask for a spark.
+
+    Attributes
+    ----------
+    flavour : str or None
+        Which list to draw from.
+    seed : str or int
+        Which line; the next seed is "another".
+    """
+
+    flavour: str | None = None
+    seed: str | int = 0
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────
@@ -658,6 +722,150 @@ def plan_story(desk: Desk, body: StoryPlan) -> dict[str, Any]:
     except ValueError as error:
         raise RouteError(400, str(error)) from error
     return screened(desk, {**current(desk).story(), **step})
+
+
+def _writable_story(desk: Desk) -> Any:
+    """The open project, when its story can be written to.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+
+    Returns
+    -------
+    Project
+        The project.
+
+    Raises
+    ------
+    RouteError
+        400 when `story.yml` cannot be read, since nothing written would be kept.
+    """
+    project = current(desk).project
+    if project.story_error:
+        raise RouteError(
+            400, f"story.yml cannot be read ({project.story_error}); fix the file first"
+        )
+    return project
+
+
+def guide_story(desk: Desk, body: StoryGuide) -> dict[str, Any]:
+    """Take one step of the Creator's Guide, saving what the answer writes.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+    body : StoryGuide
+        The state so far, the answer, and whether to move rather than answer.
+
+    Returns
+    -------
+    dict
+        The frame, with the story as its screen plus `guide` (the state to
+        send back) and `prompt`.
+
+    Raises
+    ------
+    RouteError
+        400 for a state or move the guide did not give out.
+    """
+    project = _writable_story(desk)
+    if body.move not in {"next", "skip", "back"}:
+        raise RouteError(400, f"`{body.move}` is not a move of the guide")
+    try:
+        if body.state is None:
+            state, prompt = guide_start(project.story)
+        else:
+            story, state, prompt = guide_step(
+                project.story,
+                GuideState.read(body.state),
+                body.answer,
+                move=body.move,  # type: ignore[arg-type]
+            )
+            project.tell(story)
+    except ValueError as error:
+        raise RouteError(400, str(error)) from error
+    return screened(
+        desk,
+        {**current(desk).story(), "guide": state.record(), "prompt": prompt.record()},
+    )
+
+
+def story_shapes(desk: Desk) -> dict[str, Any]:  # noqa: ARG001 — needs no pack
+    """The story shapes on offer, as cards.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk (unused: shapes are the same for every pack).
+
+    Returns
+    -------
+    dict
+        `shapes`, each with `id`, `name`, `blurb`, `beats` and `stubs`, and
+        `flavours`, the naming palettes.
+    """
+    return {
+        "shapes": [shape_outline(one) for one in SHAPES],
+        "flavours": [{"id": one.id, "label": one.label} for one in FLAVOURS],
+    }
+
+
+def apply_story_shape(desk: Desk, body: StoryShape) -> dict[str, Any]:
+    """Seed the story with a shape, keeping what is there.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+    body : StoryShape
+        Which shape, and the palette and seed for its names.
+
+    Returns
+    -------
+    dict
+        The frame, with the story as its screen.
+
+    Raises
+    ------
+    RouteError
+        400 for a shape or flavour that does not exist.
+    """
+    project = _writable_story(desk)
+    try:
+        project.tell(apply_shape(project.story, body.shape, body.flavour, body.seed))
+    except KeyError as error:
+        raise RouteError(400, str(error.args[0])) from error
+    return screened(desk, current(desk).story())
+
+
+def story_spark(desk: Desk, body: StorySpark) -> dict[str, Any]:  # noqa: ARG001
+    """One line to push against.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk (unused: a spark needs no pack).
+    body : StorySpark
+        The palette and the seed.
+
+    Returns
+    -------
+    dict
+        `spark`, `flavour`, and `seed` echoed so "another" is `seed + 1`.
+
+    Raises
+    ------
+    RouteError
+        400 for a flavour that does not exist.
+    """
+    try:
+        line = spark(body.flavour, body.seed)
+    except KeyError as error:
+        raise RouteError(400, str(error.args[0])) from error
+    return {"spark": line, "flavour": body.flavour, "seed": body.seed}
 
 
 def link(desk: Desk, body: Road) -> dict[str, Any]:
@@ -1342,6 +1550,14 @@ _TABLE: list[tuple[str, str, _Handler]] = [
     ("GET", "/story", lambda d, a, b, r: story(d)),
     ("POST", "/story", lambda d, a, b, r: edit_story(d, _parsed(StoryEdit, b))),
     ("POST", "/story/plan", lambda d, a, b, r: plan_story(d, _parsed(StoryPlan, b))),
+    ("POST", "/story/guide", lambda d, a, b, r: guide_story(d, _parsed(StoryGuide, b))),
+    ("GET", "/story/shapes", lambda d, a, b, r: story_shapes(d)),
+    (
+        "POST",
+        "/story/shape",
+        lambda d, a, b, r: apply_story_shape(d, _parsed(StoryShape, b)),
+    ),
+    ("POST", "/story/spark", lambda d, a, b, r: story_spark(d, _parsed(StorySpark, b))),
     ("POST", "/roads", lambda d, a, b, r: link(d, _parsed(Road, b))),
     (
         "DELETE",

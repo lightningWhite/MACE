@@ -176,11 +176,16 @@ class Story(ContentModel):
         The plan, in the order the author thought of it.
     stubs : tuple of Stub
         What the plan needs that does not exist yet.
+    notes : str
+        Things the author has decided that no beat or stub holds: what the
+        world does while the player dawdles, what losing costs. The Creator's
+        Guide writes here, a line per answer.
     """
 
     format_version: int = FORMAT_VERSION
     pitch: str = ""
     goal: str = ""
+    notes: str = ""
     beats: tuple[Beat, ...] = ()
     stubs: tuple[Stub, ...] = ()
 
@@ -195,7 +200,7 @@ class Story(ContentModel):
         bool
             True for a story nobody has started.
         """
-        return not (self.pitch or self.goal or self.beats or self.stubs)
+        return not (self.pitch or self.goal or self.notes or self.beats or self.stubs)
 
     def beat(self, beat_id: str) -> Beat | None:
         """Look a beat up.
@@ -279,8 +284,14 @@ class Story(ContentModel):
 
     # ── Editing: each returns a new story ─────────────────────────────────
 
-    def say(self, *, pitch: str | None = None, goal: str | None = None) -> Story:
-        """Change the pitch and/or the goal.
+    def say(
+        self,
+        *,
+        pitch: str | None = None,
+        goal: str | None = None,
+        notes: str | None = None,
+    ) -> Story:
+        """Change the pitch, the goal and/or the notes.
 
         Parameters
         ----------
@@ -288,6 +299,8 @@ class Story(ContentModel):
             The new pitch, or None to leave it.
         goal : str or None
             The new goal, or None to leave it.
+        notes : str or None
+            The new notes, or None to leave them.
 
         Returns
         -------
@@ -298,6 +311,7 @@ class Story(ContentModel):
             update={
                 "pitch": self.pitch if pitch is None else pitch.strip(),
                 "goal": self.goal if goal is None else goal.strip(),
+                "notes": self.notes if notes is None else notes.strip(),
             }
         )
 
@@ -883,7 +897,7 @@ def apply_edit(story: Story, op: str, fields: Mapping[str, Any]) -> Story:
     story : Story
         The story.
     op : str
-        One of `EDIT_OPS`: `say` (`pitch`, `goal`), `addBeat` (`title`,
+        One of `EDIT_OPS`: `say` (`pitch`, `goal`, `notes`), `addBeat` (`title`,
         optional `notes`, `after`), `editBeat` (`id`, any of `title`, `notes`,
         `after`), `removeBeat` (`id`), `addStub` (`kind`, `name`, optional
         `notes`), `editStub` (`id`, any of `kind`, `name`, `notes`),
@@ -945,7 +959,7 @@ def apply_edit(story: Story, op: str, fields: Mapping[str, Any]) -> Story:
         return kind
 
     if op == "say":
-        return story.say(pitch=text("pitch"), goal=text("goal"))
+        return story.say(pitch=text("pitch"), goal=text("goal"), notes=text("notes"))
     if op == "addBeat":
         title = text("title", need=True) or ""
         after = texts("after") or ()

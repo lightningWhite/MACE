@@ -233,6 +233,8 @@ def _story_section(project: Project) -> str:
         return "\n".join(lines)
     lines.append(f"**Pitch:** {story.pitch or '(none yet)'}")
     lines.append(f"**Goal:** {story.goal or '(none yet)'}")
+    if story.notes:
+        lines.append(f"**Notes:** {' '.join(story.notes.splitlines())}")
     if story.beats:
         lines += ["", "**Beats** (indented under the beat they follow):", ""]
         for depth, beat in story.tree():

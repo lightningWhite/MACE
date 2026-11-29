@@ -8391,6 +8391,7 @@
       "screen": {
         "pitch": "A peasant on a road.",
         "goal": "Reach the king",
+        "notes": "",
         "done": false,
         "summary": "2 beats, 1 not built \u00b7 1 stub, 0 made",
         "error": null,
@@ -8828,6 +8829,7 @@
       "screen": {
         "pitch": "A peasant on a road.",
         "goal": "Reach the king",
+        "notes": "",
         "done": false,
         "summary": "2 beats, 1 not built \u00b7 1 stub, 0 made",
         "error": null,
@@ -9265,6 +9267,7 @@
       "screen": {
         "pitch": "A peasant on a road.",
         "goal": "Reach the king",
+        "notes": "",
         "done": false,
         "summary": "2 beats, 1 not built \u00b7 1 stub, 0 made",
         "error": null,
@@ -10666,5 +10669,1796 @@
       }
     },
     "said": "the player is carrying at least 10 Gold"
+  },
+  "guide": {
+    "started": {
+      "pack": {
+        "id": "peasants-quest",
+        "name": "A Peasant's Quest",
+        "kind": "game",
+        "version": "0.1.0"
+      },
+      "dirty": [
+        ".mace/story.yml",
+        "locations.yml"
+      ],
+      "unreadable": [],
+      "desk": {
+        "name": "A Peasant's Quest",
+        "percent": 64,
+        "problems": 3,
+        "errors": 0,
+        "tasks": [
+          {
+            "section": "game",
+            "title": "Game setup",
+            "help": "The title, the opening, who the player is, and what winning means.",
+            "state": "done",
+            "summary": "name, opening, player, win and lose",
+            "note": "",
+            "errors": 0,
+            "flow": "game",
+            "collections": []
+          },
+          {
+            "section": "world",
+            "title": "World map",
+            "help": "Places, the roads between them, and the regions weather happens to.",
+            "state": "started",
+            "summary": "5 locations, 2 routes, 3 regions \u2014 1 unfinished",
+            "note": "has no exits, is on no route, and nothing here moves the player on \u2014 a playthrough that arrives cannot leave",
+            "errors": 0,
+            "flow": "locations",
+            "collections": [
+              "locations",
+              "routes",
+              "regions"
+            ]
+          },
+          {
+            "section": "characters",
+            "title": "Characters",
+            "help": "Everyone the player can talk to, fight, or travel with.",
+            "state": "done",
+            "summary": "7 characters",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "items",
+            "title": "Items",
+            "help": "Everything the player can carry, wear, or spend.",
+            "state": "done",
+            "summary": "2 items",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "scenes",
+            "title": "Scenes",
+            "help": "Every conversation, every choice, every ending.",
+            "state": "done",
+            "summary": "28 scenes",
+            "note": "",
+            "errors": 0,
+            "flow": "scenes",
+            "collections": [
+              "scenes"
+            ]
+          },
+          {
+            "section": "quests",
+            "title": "Quests",
+            "help": "What the player is doing, in stages, with a journal.",
+            "state": "done",
+            "summary": "1 quest",
+            "note": "",
+            "errors": 0,
+            "flow": "quests",
+            "collections": [
+              "quests"
+            ]
+          },
+          {
+            "section": "encounters",
+            "title": "Encounters",
+            "help": "What the roads might throw at somebody walking down them.",
+            "state": "done",
+            "summary": "2 encounter tables",
+            "note": "",
+            "errors": 0,
+            "flow": "encounterTables",
+            "collections": [
+              "encounterTables"
+            ]
+          },
+          {
+            "section": "weather",
+            "title": "Weather & climate",
+            "help": "Often a library's job \u2014 a game that defines none of these takes the ones its dependencies bring \u2014 but every one of them can be authored here too.",
+            "state": "empty",
+            "summary": "using whatever the libraries bring",
+            "note": "",
+            "errors": 0,
+            "flow": "weatherConditions",
+            "collections": [
+              "climates",
+              "weatherConditions",
+              "weatherFronts",
+              "terrains"
+            ]
+          },
+          {
+            "section": "player",
+            "title": "Player setup",
+            "help": "Who the protagonist could have been, and what they get to choose.",
+            "state": "done",
+            "summary": "3 backgrounds",
+            "note": "",
+            "errors": 0,
+            "flow": "backgrounds",
+            "collections": [
+              "backgrounds"
+            ]
+          },
+          {
+            "section": "moves",
+            "title": "Moves",
+            "help": "What a fighter can do \u2014 a swing, a dodge, a roar that means nothing.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "moves",
+            "collections": [
+              "moves"
+            ]
+          },
+          {
+            "section": "combatProfiles",
+            "title": "Combat profiles",
+            "help": "Which moves something knows, and how it favors using them.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "combatProfiles",
+            "collections": [
+              "combatProfiles"
+            ]
+          }
+        ],
+        "story": {
+          "section": "story",
+          "title": "Story",
+          "help": "The pitch, the goal, the beats between, and what you still need to make.",
+          "state": "started",
+          "summary": "2 beats, 1 not built \u00b7 1 stub, 0 made",
+          "note": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
+          "errors": 0
+        }
+      },
+      "screen": {
+        "pitch": "A peasant on a road.",
+        "goal": "Reach the king",
+        "notes": "",
+        "done": false,
+        "summary": "2 beats, 1 not built \u00b7 1 stub, 0 made",
+        "error": null,
+        "beats": [
+          {
+            "id": "cross-the-river",
+            "title": "Cross the river",
+            "notes": "",
+            "after": [],
+            "realizedBy": [],
+            "built": false,
+            "depth": 0
+          },
+          {
+            "id": "talk-to-gorm",
+            "title": "Talk to Gorm",
+            "notes": "",
+            "after": [],
+            "realizedBy": [
+              "scenes/talk-to-gorm"
+            ],
+            "built": true,
+            "depth": 0
+          }
+        ],
+        "stubs": [
+          {
+            "id": "ferryman",
+            "kind": "character",
+            "name": "Ferryman",
+            "notes": "Needed for \u201cCross the river\u201d.",
+            "becomes": null
+          }
+        ],
+        "problems": [
+          {
+            "severity": "note",
+            "message": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "cross-the-river",
+            "field": "realizedBy"
+          },
+          {
+            "severity": "note",
+            "message": "the character \u201cFerryman\u201d is planned but not made yet",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "ferryman",
+            "field": "becomes"
+          }
+        ],
+        "linkable": [
+          {
+            "collection": "scenes",
+            "options": [
+              {
+                "value": "scenes/a-traveller-with-news",
+                "label": "a traveller with news"
+              },
+              {
+                "value": "scenes/beaten-by-gorm",
+                "label": "beaten by gorm"
+              },
+              {
+                "value": "scenes/buy-bread",
+                "label": "buy bread"
+              },
+              {
+                "value": "scenes/buy-rope",
+                "label": "buy rope"
+              },
+              {
+                "value": "scenes/cannot-afford",
+                "label": "cannot afford"
+              },
+              {
+                "value": "scenes/castle-arrival",
+                "label": "castle arrival"
+              },
+              {
+                "value": "scenes/defeat",
+                "label": "defeat"
+              },
+              {
+                "value": "scenes/fenmoor-arrival",
+                "label": "fenmoor arrival"
+              },
+              {
+                "value": "scenes/fight-gorm",
+                "label": "fight gorm"
+              },
+              {
+                "value": "scenes/fled-from-gorm",
+                "label": "fled from gorm"
+              },
+              {
+                "value": "scenes/gorm-beaten",
+                "label": "gorm beaten"
+              },
+              {
+                "value": "scenes/gorm-has-been-paid",
+                "label": "gorm has been paid"
+              },
+              {
+                "value": "scenes/gorm-on-the-road",
+                "label": "gorm on the road"
+              },
+              {
+                "value": "scenes/gorm-refuses-to-haggle",
+                "label": "gorm refuses to haggle"
+              },
+              {
+                "value": "scenes/haggle-with-gorm",
+                "label": "haggle with gorm"
+              },
+              {
+                "value": "scenes/nothing-to-sell",
+                "label": "nothing to sell"
+              },
+              {
+                "value": "scenes/pay-in-bread",
+                "label": "pay in bread"
+              },
+              {
+                "value": "scenes/pay-the-toll",
+                "label": "pay the toll"
+              },
+              {
+                "value": "scenes/report-to-orin",
+                "label": "report to orin"
+              },
+              {
+                "value": "scenes/riders-going-north",
+                "label": "riders going north"
+              },
+              {
+                "value": "scenes/say-goodbye-to-hallam",
+                "label": "say goodbye to hallam"
+              },
+              {
+                "value": "scenes/sell-reaping-hook",
+                "label": "sell reaping hook"
+              },
+              {
+                "value": "scenes/sell-rope",
+                "label": "sell rope"
+              },
+              {
+                "value": "scenes/talk-to-gorm",
+                "label": "talk to gorm"
+              },
+              {
+                "value": "scenes/talk-to-peddler",
+                "label": "talk to peddler"
+              },
+              {
+                "value": "scenes/the-wolves-decide-otherwise",
+                "label": "the wolves decide otherwise"
+              },
+              {
+                "value": "scenes/victory",
+                "label": "victory"
+              },
+              {
+                "value": "scenes/wolves-on-the-road",
+                "label": "wolves on the road"
+              }
+            ]
+          },
+          {
+            "collection": "quests",
+            "options": [
+              {
+                "value": "quests/the-kings-summons",
+                "label": "The King's Summons"
+              }
+            ]
+          },
+          {
+            "collection": "locations",
+            "options": [
+              {
+                "value": "locations/fenmoor",
+                "label": "Fenmoor"
+              },
+              {
+                "value": "locations/hagans-castle",
+                "label": "Hagan's Castle"
+              },
+              {
+                "value": "locations/the-long-moor",
+                "label": "The Long Moor"
+              },
+              {
+                "value": "locations/traders-post",
+                "label": "Trader's Post"
+              },
+              {
+                "value": "locations/troll-bridge",
+                "label": "The Old Bridge"
+              }
+            ]
+          },
+          {
+            "collection": "entities",
+            "options": [
+              {
+                "value": "entities/captain-orin",
+                "label": "Captain Orin"
+              },
+              {
+                "value": "entities/gorm",
+                "label": "Gorm"
+              },
+              {
+                "value": "entities/kings-token",
+                "label": "The King's Token"
+              },
+              {
+                "value": "entities/letholin",
+                "label": "Letholin"
+              },
+              {
+                "value": "entities/mereth-the-reeve",
+                "label": "Mereth the Reeve"
+              },
+              {
+                "value": "entities/old-hallam",
+                "label": "Old Hallam"
+              },
+              {
+                "value": "entities/peddler",
+                "label": "The Peddler"
+              },
+              {
+                "value": "entities/quartermaster-bel",
+                "label": "Quartermaster Bel"
+              },
+              {
+                "value": "entities/reaping-hook",
+                "label": "Reaping Hook"
+              }
+            ]
+          }
+        ],
+        "guide": {
+          "step": 0,
+          "said": {},
+          "plan": null
+        },
+        "prompt": {
+          "kind": "ask",
+          "step": 1,
+          "total": 8,
+          "id": "who",
+          "title": "Someone who wants something",
+          "text": "Who is the player, and what do they want badly enough to leave home for?",
+          "help": "Every journey starts with a want. It does not have to be noble \u2014 a debt, a grudge, a promise made at a graveside \u2014 only strong enough to get them out of the door.",
+          "example": "A ferry-hand's apprentice who needs her master's debt cleared before the harvest fair.",
+          "feedsText": "Opens the pitch.",
+          "note": ""
+        }
+      }
+    },
+    "stepped": {
+      "pack": {
+        "id": "peasants-quest",
+        "name": "A Peasant's Quest",
+        "kind": "game",
+        "version": "0.1.0"
+      },
+      "dirty": [
+        ".mace/story.yml",
+        "locations.yml"
+      ],
+      "unreadable": [],
+      "desk": {
+        "name": "A Peasant's Quest",
+        "percent": 64,
+        "problems": 3,
+        "errors": 0,
+        "tasks": [
+          {
+            "section": "game",
+            "title": "Game setup",
+            "help": "The title, the opening, who the player is, and what winning means.",
+            "state": "done",
+            "summary": "name, opening, player, win and lose",
+            "note": "",
+            "errors": 0,
+            "flow": "game",
+            "collections": []
+          },
+          {
+            "section": "world",
+            "title": "World map",
+            "help": "Places, the roads between them, and the regions weather happens to.",
+            "state": "started",
+            "summary": "5 locations, 2 routes, 3 regions \u2014 1 unfinished",
+            "note": "has no exits, is on no route, and nothing here moves the player on \u2014 a playthrough that arrives cannot leave",
+            "errors": 0,
+            "flow": "locations",
+            "collections": [
+              "locations",
+              "routes",
+              "regions"
+            ]
+          },
+          {
+            "section": "characters",
+            "title": "Characters",
+            "help": "Everyone the player can talk to, fight, or travel with.",
+            "state": "done",
+            "summary": "7 characters",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "items",
+            "title": "Items",
+            "help": "Everything the player can carry, wear, or spend.",
+            "state": "done",
+            "summary": "2 items",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "scenes",
+            "title": "Scenes",
+            "help": "Every conversation, every choice, every ending.",
+            "state": "done",
+            "summary": "28 scenes",
+            "note": "",
+            "errors": 0,
+            "flow": "scenes",
+            "collections": [
+              "scenes"
+            ]
+          },
+          {
+            "section": "quests",
+            "title": "Quests",
+            "help": "What the player is doing, in stages, with a journal.",
+            "state": "done",
+            "summary": "1 quest",
+            "note": "",
+            "errors": 0,
+            "flow": "quests",
+            "collections": [
+              "quests"
+            ]
+          },
+          {
+            "section": "encounters",
+            "title": "Encounters",
+            "help": "What the roads might throw at somebody walking down them.",
+            "state": "done",
+            "summary": "2 encounter tables",
+            "note": "",
+            "errors": 0,
+            "flow": "encounterTables",
+            "collections": [
+              "encounterTables"
+            ]
+          },
+          {
+            "section": "weather",
+            "title": "Weather & climate",
+            "help": "Often a library's job \u2014 a game that defines none of these takes the ones its dependencies bring \u2014 but every one of them can be authored here too.",
+            "state": "empty",
+            "summary": "using whatever the libraries bring",
+            "note": "",
+            "errors": 0,
+            "flow": "weatherConditions",
+            "collections": [
+              "climates",
+              "weatherConditions",
+              "weatherFronts",
+              "terrains"
+            ]
+          },
+          {
+            "section": "player",
+            "title": "Player setup",
+            "help": "Who the protagonist could have been, and what they get to choose.",
+            "state": "done",
+            "summary": "3 backgrounds",
+            "note": "",
+            "errors": 0,
+            "flow": "backgrounds",
+            "collections": [
+              "backgrounds"
+            ]
+          },
+          {
+            "section": "moves",
+            "title": "Moves",
+            "help": "What a fighter can do \u2014 a swing, a dodge, a roar that means nothing.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "moves",
+            "collections": [
+              "moves"
+            ]
+          },
+          {
+            "section": "combatProfiles",
+            "title": "Combat profiles",
+            "help": "Which moves something knows, and how it favors using them.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "combatProfiles",
+            "collections": [
+              "combatProfiles"
+            ]
+          }
+        ],
+        "story": {
+          "section": "story",
+          "title": "Story",
+          "help": "The pitch, the goal, the beats between, and what you still need to make.",
+          "state": "started",
+          "summary": "2 beats, 1 not built \u00b7 1 stub, 0 made",
+          "note": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
+          "errors": 0
+        }
+      },
+      "screen": {
+        "pitch": "A peasant on a road. A tinker on a long road.",
+        "goal": "Reach the king",
+        "notes": "",
+        "done": false,
+        "summary": "2 beats, 1 not built \u00b7 1 stub, 0 made",
+        "error": null,
+        "beats": [
+          {
+            "id": "cross-the-river",
+            "title": "Cross the river",
+            "notes": "",
+            "after": [],
+            "realizedBy": [],
+            "built": false,
+            "depth": 0
+          },
+          {
+            "id": "talk-to-gorm",
+            "title": "Talk to Gorm",
+            "notes": "",
+            "after": [],
+            "realizedBy": [
+              "scenes/talk-to-gorm"
+            ],
+            "built": true,
+            "depth": 0
+          }
+        ],
+        "stubs": [
+          {
+            "id": "ferryman",
+            "kind": "character",
+            "name": "Ferryman",
+            "notes": "Needed for \u201cCross the river\u201d.",
+            "becomes": null
+          }
+        ],
+        "problems": [
+          {
+            "severity": "note",
+            "message": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "cross-the-river",
+            "field": "realizedBy"
+          },
+          {
+            "severity": "note",
+            "message": "the character \u201cFerryman\u201d is planned but not made yet",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "ferryman",
+            "field": "becomes"
+          }
+        ],
+        "linkable": [
+          {
+            "collection": "scenes",
+            "options": [
+              {
+                "value": "scenes/a-traveller-with-news",
+                "label": "a traveller with news"
+              },
+              {
+                "value": "scenes/beaten-by-gorm",
+                "label": "beaten by gorm"
+              },
+              {
+                "value": "scenes/buy-bread",
+                "label": "buy bread"
+              },
+              {
+                "value": "scenes/buy-rope",
+                "label": "buy rope"
+              },
+              {
+                "value": "scenes/cannot-afford",
+                "label": "cannot afford"
+              },
+              {
+                "value": "scenes/castle-arrival",
+                "label": "castle arrival"
+              },
+              {
+                "value": "scenes/defeat",
+                "label": "defeat"
+              },
+              {
+                "value": "scenes/fenmoor-arrival",
+                "label": "fenmoor arrival"
+              },
+              {
+                "value": "scenes/fight-gorm",
+                "label": "fight gorm"
+              },
+              {
+                "value": "scenes/fled-from-gorm",
+                "label": "fled from gorm"
+              },
+              {
+                "value": "scenes/gorm-beaten",
+                "label": "gorm beaten"
+              },
+              {
+                "value": "scenes/gorm-has-been-paid",
+                "label": "gorm has been paid"
+              },
+              {
+                "value": "scenes/gorm-on-the-road",
+                "label": "gorm on the road"
+              },
+              {
+                "value": "scenes/gorm-refuses-to-haggle",
+                "label": "gorm refuses to haggle"
+              },
+              {
+                "value": "scenes/haggle-with-gorm",
+                "label": "haggle with gorm"
+              },
+              {
+                "value": "scenes/nothing-to-sell",
+                "label": "nothing to sell"
+              },
+              {
+                "value": "scenes/pay-in-bread",
+                "label": "pay in bread"
+              },
+              {
+                "value": "scenes/pay-the-toll",
+                "label": "pay the toll"
+              },
+              {
+                "value": "scenes/report-to-orin",
+                "label": "report to orin"
+              },
+              {
+                "value": "scenes/riders-going-north",
+                "label": "riders going north"
+              },
+              {
+                "value": "scenes/say-goodbye-to-hallam",
+                "label": "say goodbye to hallam"
+              },
+              {
+                "value": "scenes/sell-reaping-hook",
+                "label": "sell reaping hook"
+              },
+              {
+                "value": "scenes/sell-rope",
+                "label": "sell rope"
+              },
+              {
+                "value": "scenes/talk-to-gorm",
+                "label": "talk to gorm"
+              },
+              {
+                "value": "scenes/talk-to-peddler",
+                "label": "talk to peddler"
+              },
+              {
+                "value": "scenes/the-wolves-decide-otherwise",
+                "label": "the wolves decide otherwise"
+              },
+              {
+                "value": "scenes/victory",
+                "label": "victory"
+              },
+              {
+                "value": "scenes/wolves-on-the-road",
+                "label": "wolves on the road"
+              }
+            ]
+          },
+          {
+            "collection": "quests",
+            "options": [
+              {
+                "value": "quests/the-kings-summons",
+                "label": "The King's Summons"
+              }
+            ]
+          },
+          {
+            "collection": "locations",
+            "options": [
+              {
+                "value": "locations/fenmoor",
+                "label": "Fenmoor"
+              },
+              {
+                "value": "locations/hagans-castle",
+                "label": "Hagan's Castle"
+              },
+              {
+                "value": "locations/the-long-moor",
+                "label": "The Long Moor"
+              },
+              {
+                "value": "locations/traders-post",
+                "label": "Trader's Post"
+              },
+              {
+                "value": "locations/troll-bridge",
+                "label": "The Old Bridge"
+              }
+            ]
+          },
+          {
+            "collection": "entities",
+            "options": [
+              {
+                "value": "entities/captain-orin",
+                "label": "Captain Orin"
+              },
+              {
+                "value": "entities/gorm",
+                "label": "Gorm"
+              },
+              {
+                "value": "entities/kings-token",
+                "label": "The King's Token"
+              },
+              {
+                "value": "entities/letholin",
+                "label": "Letholin"
+              },
+              {
+                "value": "entities/mereth-the-reeve",
+                "label": "Mereth the Reeve"
+              },
+              {
+                "value": "entities/old-hallam",
+                "label": "Old Hallam"
+              },
+              {
+                "value": "entities/peddler",
+                "label": "The Peddler"
+              },
+              {
+                "value": "entities/quartermaster-bel",
+                "label": "Quartermaster Bel"
+              },
+              {
+                "value": "entities/reaping-hook",
+                "label": "Reaping Hook"
+              }
+            ]
+          }
+        ],
+        "guide": {
+          "step": 1,
+          "said": {
+            "who": "A tinker on a long road"
+          },
+          "plan": null
+        },
+        "prompt": {
+          "kind": "ask",
+          "step": 2,
+          "total": 8,
+          "id": "ending",
+          "title": "How it ends",
+          "text": "What does winning look like?",
+          "help": "Say it as a picture you could see: a door opening, a ship leaving, a name cleared. It becomes the goal, and later the game's real win condition.",
+          "example": "She stands at the fair with the debt-book burned and the ferry hers.",
+          "feedsText": "Becomes the goal, and goes in the pitch.",
+          "note": "Noted."
+        }
+      }
+    },
+    "shapes": {
+      "shapes": [
+        {
+          "id": "fetch-chain",
+          "name": "A fetch chain",
+          "blurb": "Everybody has what you need, and wants something else first.",
+          "beats": [
+            {
+              "title": "Hear who has [what the player is really after]",
+              "after": []
+            },
+            {
+              "title": "Find [what the holder wants first] in [the far place the first thing is found]",
+              "after": [
+                "learn"
+              ]
+            },
+            {
+              "title": "Trade [what the holder wants first] to [whoever holds the prize] for [what the player is really after]",
+              "after": [
+                "learn",
+                "token"
+              ]
+            },
+            {
+              "title": "Bring [what the player is really after] home to [where it starts and ends]",
+              "after": [
+                "trade"
+              ]
+            }
+          ],
+          "stubs": [
+            {
+              "kind": "place",
+              "role": "where it starts and ends"
+            },
+            {
+              "kind": "place",
+              "role": "the far place the first thing is found"
+            },
+            {
+              "kind": "character",
+              "role": "whoever holds the prize"
+            },
+            {
+              "kind": "item",
+              "role": "what the holder wants first"
+            },
+            {
+              "kind": "item",
+              "role": "what the player is really after"
+            }
+          ]
+        },
+        {
+          "id": "locked-valley",
+          "name": "A locked valley",
+          "blurb": "One way in, one gate, and the world behind it is the prize.",
+          "beats": [
+            {
+              "title": "Find out why [the way in, shut] is shut",
+              "after": []
+            },
+            {
+              "title": "Win the trust of [whoever can open the gate]",
+              "after": [
+                "shut"
+              ]
+            },
+            {
+              "title": "Get [what opens it] from [whoever can open the gate]",
+              "after": [
+                "trust"
+              ]
+            },
+            {
+              "title": "Open [the way in, shut] with [what opens it]",
+              "after": [
+                "key"
+              ]
+            },
+            {
+              "title": "Cross into [what lies behind the gate]",
+              "after": [
+                "open"
+              ]
+            }
+          ],
+          "stubs": [
+            {
+              "kind": "place",
+              "role": "the safe place at the start"
+            },
+            {
+              "kind": "place",
+              "role": "the way in, shut"
+            },
+            {
+              "kind": "place",
+              "role": "what lies behind the gate"
+            },
+            {
+              "kind": "character",
+              "role": "whoever can open the gate"
+            },
+            {
+              "kind": "item",
+              "role": "what opens it"
+            }
+          ]
+        },
+        {
+          "id": "race-against-time",
+          "name": "A race against time",
+          "blurb": "It ends whether or not you are ready. Every day counts.",
+          "beats": [
+            {
+              "title": "Learn what is coming from [someone who knows how long there is]",
+              "after": []
+            },
+            {
+              "title": "Gather [what must be got there in time]",
+              "after": [
+                "warned"
+              ]
+            },
+            {
+              "title": "Reach [where the answer is] before [the moment it is too late]",
+              "after": [
+                "gather"
+              ]
+            },
+            {
+              "title": "Be back at [where the clock is felt] in time",
+              "after": [
+                "go"
+              ]
+            }
+          ],
+          "stubs": [
+            {
+              "kind": "place",
+              "role": "where the clock is felt"
+            },
+            {
+              "kind": "place",
+              "role": "where the answer is"
+            },
+            {
+              "kind": "character",
+              "role": "someone who knows how long there is"
+            },
+            {
+              "kind": "item",
+              "role": "what must be got there in time"
+            },
+            {
+              "kind": "flag",
+              "role": "the moment it is too late"
+            }
+          ]
+        },
+        {
+          "id": "three-clues",
+          "name": "A mystery with three clues",
+          "blurb": "Something happened. Three places each hold a piece of it.",
+          "beats": [
+            {
+              "title": "Find the first clue at [the first clue lies here]",
+              "after": []
+            },
+            {
+              "title": "Find the second clue at [the second clue lies here]",
+              "after": []
+            },
+            {
+              "title": "Find the third clue at [the third clue lies here]",
+              "after": []
+            },
+            {
+              "title": "Piece the clues together",
+              "after": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            {
+              "title": "Confront [who it turns out to be]",
+              "after": [
+                "truth"
+              ]
+            }
+          ],
+          "stubs": [
+            {
+              "kind": "place",
+              "role": "the first clue lies here"
+            },
+            {
+              "kind": "place",
+              "role": "the second clue lies here"
+            },
+            {
+              "kind": "place",
+              "role": "the third clue lies here"
+            },
+            {
+              "kind": "character",
+              "role": "who it turns out to be"
+            },
+            {
+              "kind": "character",
+              "role": "someone who saw, and is afraid"
+            }
+          ]
+        },
+        {
+          "id": "escort",
+          "name": "An escort",
+          "blurb": "Somebody has to get there alive, and it is not you they trust.",
+          "beats": [
+            {
+              "title": "Meet [who must be kept alive] at [where the charge is met] and agree terms",
+              "after": []
+            },
+            {
+              "title": "Get [who must be kept alive] past [the bad stretch of the road]",
+              "after": [
+                "meet"
+              ]
+            },
+            {
+              "title": "Shake off [who would rather they were not] on the road",
+              "after": [
+                "meet"
+              ]
+            },
+            {
+              "title": "Deliver [who must be kept alive] to [where the charge is going]",
+              "after": [
+                "past",
+                "foe"
+              ]
+            }
+          ],
+          "stubs": [
+            {
+              "kind": "place",
+              "role": "where the charge is met"
+            },
+            {
+              "kind": "place",
+              "role": "the bad stretch of the road"
+            },
+            {
+              "kind": "place",
+              "role": "where the charge is going"
+            },
+            {
+              "kind": "character",
+              "role": "who must be kept alive"
+            },
+            {
+              "kind": "character",
+              "role": "who would rather they were not"
+            }
+          ]
+        }
+      ],
+      "flavours": [
+        {
+          "id": "settled-land",
+          "label": "A settled land \u2014 villages, a market town, a road out"
+        },
+        {
+          "id": "frontier",
+          "label": "A frontier \u2014 a landing, a few holds, and everything else"
+        },
+        {
+          "id": "stations",
+          "label": "Stations \u2014 a hub, its outposts, and the dark between"
+        }
+      ]
+    },
+    "shaped": {
+      "pack": {
+        "id": "peasants-quest",
+        "name": "A Peasant's Quest",
+        "kind": "game",
+        "version": "0.1.0"
+      },
+      "dirty": [
+        ".mace/story.yml",
+        "locations.yml"
+      ],
+      "unreadable": [],
+      "desk": {
+        "name": "A Peasant's Quest",
+        "percent": 64,
+        "problems": 13,
+        "errors": 0,
+        "tasks": [
+          {
+            "section": "game",
+            "title": "Game setup",
+            "help": "The title, the opening, who the player is, and what winning means.",
+            "state": "done",
+            "summary": "name, opening, player, win and lose",
+            "note": "",
+            "errors": 0,
+            "flow": "game",
+            "collections": []
+          },
+          {
+            "section": "world",
+            "title": "World map",
+            "help": "Places, the roads between them, and the regions weather happens to.",
+            "state": "started",
+            "summary": "5 locations, 2 routes, 3 regions \u2014 1 unfinished",
+            "note": "has no exits, is on no route, and nothing here moves the player on \u2014 a playthrough that arrives cannot leave",
+            "errors": 0,
+            "flow": "locations",
+            "collections": [
+              "locations",
+              "routes",
+              "regions"
+            ]
+          },
+          {
+            "section": "characters",
+            "title": "Characters",
+            "help": "Everyone the player can talk to, fight, or travel with.",
+            "state": "done",
+            "summary": "7 characters",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "items",
+            "title": "Items",
+            "help": "Everything the player can carry, wear, or spend.",
+            "state": "done",
+            "summary": "2 items",
+            "note": "",
+            "errors": 0,
+            "flow": "entities",
+            "collections": [
+              "entities"
+            ]
+          },
+          {
+            "section": "scenes",
+            "title": "Scenes",
+            "help": "Every conversation, every choice, every ending.",
+            "state": "done",
+            "summary": "28 scenes",
+            "note": "",
+            "errors": 0,
+            "flow": "scenes",
+            "collections": [
+              "scenes"
+            ]
+          },
+          {
+            "section": "quests",
+            "title": "Quests",
+            "help": "What the player is doing, in stages, with a journal.",
+            "state": "done",
+            "summary": "1 quest",
+            "note": "",
+            "errors": 0,
+            "flow": "quests",
+            "collections": [
+              "quests"
+            ]
+          },
+          {
+            "section": "encounters",
+            "title": "Encounters",
+            "help": "What the roads might throw at somebody walking down them.",
+            "state": "done",
+            "summary": "2 encounter tables",
+            "note": "",
+            "errors": 0,
+            "flow": "encounterTables",
+            "collections": [
+              "encounterTables"
+            ]
+          },
+          {
+            "section": "weather",
+            "title": "Weather & climate",
+            "help": "Often a library's job \u2014 a game that defines none of these takes the ones its dependencies bring \u2014 but every one of them can be authored here too.",
+            "state": "empty",
+            "summary": "using whatever the libraries bring",
+            "note": "",
+            "errors": 0,
+            "flow": "weatherConditions",
+            "collections": [
+              "climates",
+              "weatherConditions",
+              "weatherFronts",
+              "terrains"
+            ]
+          },
+          {
+            "section": "player",
+            "title": "Player setup",
+            "help": "Who the protagonist could have been, and what they get to choose.",
+            "state": "done",
+            "summary": "3 backgrounds",
+            "note": "",
+            "errors": 0,
+            "flow": "backgrounds",
+            "collections": [
+              "backgrounds"
+            ]
+          },
+          {
+            "section": "moves",
+            "title": "Moves",
+            "help": "What a fighter can do \u2014 a swing, a dodge, a roar that means nothing.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "moves",
+            "collections": [
+              "moves"
+            ]
+          },
+          {
+            "section": "combatProfiles",
+            "title": "Combat profiles",
+            "help": "Which moves something knows, and how it favors using them.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "combatProfiles",
+            "collections": [
+              "combatProfiles"
+            ]
+          }
+        ],
+        "story": {
+          "section": "story",
+          "title": "Story",
+          "help": "The pitch, the goal, the beats between, and what you still need to make.",
+          "state": "started",
+          "summary": "7 beats, 6 not built \u00b7 6 stubs, 0 made",
+          "note": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
+          "errors": 0
+        }
+      },
+      "screen": {
+        "pitch": "A peasant on a road. A tinker on a long road.",
+        "goal": "Reach the king",
+        "notes": "",
+        "done": false,
+        "summary": "7 beats, 6 not built \u00b7 6 stubs, 0 made",
+        "error": null,
+        "beats": [
+          {
+            "id": "cross-the-river",
+            "title": "Cross the river",
+            "notes": "",
+            "after": [],
+            "realizedBy": [],
+            "built": false,
+            "depth": 0
+          },
+          {
+            "id": "talk-to-gorm",
+            "title": "Talk to Gorm",
+            "notes": "",
+            "after": [],
+            "realizedBy": [
+              "scenes/talk-to-gorm"
+            ],
+            "built": true,
+            "depth": 0
+          },
+          {
+            "id": "find-the-first-clue-at-fenmoor",
+            "title": "Find the first clue at Fenmoor",
+            "notes": "",
+            "after": [],
+            "realizedBy": [],
+            "built": false,
+            "depth": 0
+          },
+          {
+            "id": "piece-the-clues-together",
+            "title": "Piece the clues together",
+            "notes": "",
+            "after": [
+              "find-the-first-clue-at-fenmoor",
+              "find-the-second-clue-at-netherby",
+              "find-the-third-clue-at-the-high-moor"
+            ],
+            "realizedBy": [],
+            "built": false,
+            "depth": 1
+          },
+          {
+            "id": "confront-tam-fletcher",
+            "title": "Confront Tam Fletcher",
+            "notes": "",
+            "after": [
+              "piece-the-clues-together"
+            ],
+            "realizedBy": [],
+            "built": false,
+            "depth": 2
+          },
+          {
+            "id": "find-the-second-clue-at-netherby",
+            "title": "Find the second clue at Netherby",
+            "notes": "",
+            "after": [],
+            "realizedBy": [],
+            "built": false,
+            "depth": 0
+          },
+          {
+            "id": "find-the-third-clue-at-the-high-moor",
+            "title": "Find the third clue at The High Moor",
+            "notes": "",
+            "after": [],
+            "realizedBy": [],
+            "built": false,
+            "depth": 0
+          }
+        ],
+        "stubs": [
+          {
+            "id": "ferryman",
+            "kind": "character",
+            "name": "Ferryman",
+            "notes": "Needed for \u201cCross the river\u201d.",
+            "becomes": null
+          },
+          {
+            "id": "fenmoor",
+            "kind": "place",
+            "name": "Fenmoor",
+            "notes": "The first clue lies here. From \u201cA mystery with three clues\u201d.",
+            "becomes": null
+          },
+          {
+            "id": "netherby",
+            "kind": "place",
+            "name": "Netherby",
+            "notes": "The second clue lies here. From \u201cA mystery with three clues\u201d.",
+            "becomes": null
+          },
+          {
+            "id": "the-high-moor",
+            "kind": "place",
+            "name": "The High Moor",
+            "notes": "The third clue lies here. From \u201cA mystery with three clues\u201d.",
+            "becomes": null
+          },
+          {
+            "id": "tam-fletcher",
+            "kind": "character",
+            "name": "Tam Fletcher",
+            "notes": "Who it turns out to be. From \u201cA mystery with three clues\u201d.",
+            "becomes": null
+          },
+          {
+            "id": "brother-aldous",
+            "kind": "character",
+            "name": "Brother Aldous",
+            "notes": "Someone who saw, and is afraid. From \u201cA mystery with three clues\u201d.",
+            "becomes": null
+          }
+        ],
+        "problems": [
+          {
+            "severity": "note",
+            "message": "the beat \u201cCross the river\u201d is not built yet \u2014 nothing in the game makes it happen",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "cross-the-river",
+            "field": "realizedBy"
+          },
+          {
+            "severity": "note",
+            "message": "the beat \u201cFind the first clue at Fenmoor\u201d is not built yet \u2014 nothing in the game makes it happen",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "find-the-first-clue-at-fenmoor",
+            "field": "realizedBy"
+          },
+          {
+            "severity": "note",
+            "message": "the beat \u201cFind the second clue at Netherby\u201d is not built yet \u2014 nothing in the game makes it happen",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "find-the-second-clue-at-netherby",
+            "field": "realizedBy"
+          },
+          {
+            "severity": "note",
+            "message": "the beat \u201cFind the third clue at The High Moor\u201d is not built yet \u2014 nothing in the game makes it happen",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "find-the-third-clue-at-the-high-moor",
+            "field": "realizedBy"
+          },
+          {
+            "severity": "note",
+            "message": "the beat \u201cPiece the clues together\u201d is not built yet \u2014 nothing in the game makes it happen",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "piece-the-clues-together",
+            "field": "realizedBy"
+          },
+          {
+            "severity": "note",
+            "message": "the beat \u201cConfront Tam Fletcher\u201d is not built yet \u2014 nothing in the game makes it happen",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "confront-tam-fletcher",
+            "field": "realizedBy"
+          },
+          {
+            "severity": "note",
+            "message": "the character \u201cFerryman\u201d is planned but not made yet",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "ferryman",
+            "field": "becomes"
+          },
+          {
+            "severity": "note",
+            "message": "the place \u201cFenmoor\u201d is planned but not made yet",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "fenmoor",
+            "field": "becomes"
+          },
+          {
+            "severity": "note",
+            "message": "the place \u201cNetherby\u201d is planned but not made yet",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "netherby",
+            "field": "becomes"
+          },
+          {
+            "severity": "note",
+            "message": "the place \u201cThe High Moor\u201d is planned but not made yet",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "the-high-moor",
+            "field": "becomes"
+          },
+          {
+            "severity": "note",
+            "message": "the character \u201cTam Fletcher\u201d is planned but not made yet",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "tam-fletcher",
+            "field": "becomes"
+          },
+          {
+            "severity": "note",
+            "message": "the character \u201cBrother Aldous\u201d is planned but not made yet",
+            "pack": "peasants-quest",
+            "path": null,
+            "collection": "story",
+            "object": "brother-aldous",
+            "field": "becomes"
+          }
+        ],
+        "linkable": [
+          {
+            "collection": "scenes",
+            "options": [
+              {
+                "value": "scenes/a-traveller-with-news",
+                "label": "a traveller with news"
+              },
+              {
+                "value": "scenes/beaten-by-gorm",
+                "label": "beaten by gorm"
+              },
+              {
+                "value": "scenes/buy-bread",
+                "label": "buy bread"
+              },
+              {
+                "value": "scenes/buy-rope",
+                "label": "buy rope"
+              },
+              {
+                "value": "scenes/cannot-afford",
+                "label": "cannot afford"
+              },
+              {
+                "value": "scenes/castle-arrival",
+                "label": "castle arrival"
+              },
+              {
+                "value": "scenes/defeat",
+                "label": "defeat"
+              },
+              {
+                "value": "scenes/fenmoor-arrival",
+                "label": "fenmoor arrival"
+              },
+              {
+                "value": "scenes/fight-gorm",
+                "label": "fight gorm"
+              },
+              {
+                "value": "scenes/fled-from-gorm",
+                "label": "fled from gorm"
+              },
+              {
+                "value": "scenes/gorm-beaten",
+                "label": "gorm beaten"
+              },
+              {
+                "value": "scenes/gorm-has-been-paid",
+                "label": "gorm has been paid"
+              },
+              {
+                "value": "scenes/gorm-on-the-road",
+                "label": "gorm on the road"
+              },
+              {
+                "value": "scenes/gorm-refuses-to-haggle",
+                "label": "gorm refuses to haggle"
+              },
+              {
+                "value": "scenes/haggle-with-gorm",
+                "label": "haggle with gorm"
+              },
+              {
+                "value": "scenes/nothing-to-sell",
+                "label": "nothing to sell"
+              },
+              {
+                "value": "scenes/pay-in-bread",
+                "label": "pay in bread"
+              },
+              {
+                "value": "scenes/pay-the-toll",
+                "label": "pay the toll"
+              },
+              {
+                "value": "scenes/report-to-orin",
+                "label": "report to orin"
+              },
+              {
+                "value": "scenes/riders-going-north",
+                "label": "riders going north"
+              },
+              {
+                "value": "scenes/say-goodbye-to-hallam",
+                "label": "say goodbye to hallam"
+              },
+              {
+                "value": "scenes/sell-reaping-hook",
+                "label": "sell reaping hook"
+              },
+              {
+                "value": "scenes/sell-rope",
+                "label": "sell rope"
+              },
+              {
+                "value": "scenes/talk-to-gorm",
+                "label": "talk to gorm"
+              },
+              {
+                "value": "scenes/talk-to-peddler",
+                "label": "talk to peddler"
+              },
+              {
+                "value": "scenes/the-wolves-decide-otherwise",
+                "label": "the wolves decide otherwise"
+              },
+              {
+                "value": "scenes/victory",
+                "label": "victory"
+              },
+              {
+                "value": "scenes/wolves-on-the-road",
+                "label": "wolves on the road"
+              }
+            ]
+          },
+          {
+            "collection": "quests",
+            "options": [
+              {
+                "value": "quests/the-kings-summons",
+                "label": "The King's Summons"
+              }
+            ]
+          },
+          {
+            "collection": "locations",
+            "options": [
+              {
+                "value": "locations/fenmoor",
+                "label": "Fenmoor"
+              },
+              {
+                "value": "locations/hagans-castle",
+                "label": "Hagan's Castle"
+              },
+              {
+                "value": "locations/the-long-moor",
+                "label": "The Long Moor"
+              },
+              {
+                "value": "locations/traders-post",
+                "label": "Trader's Post"
+              },
+              {
+                "value": "locations/troll-bridge",
+                "label": "The Old Bridge"
+              }
+            ]
+          },
+          {
+            "collection": "entities",
+            "options": [
+              {
+                "value": "entities/captain-orin",
+                "label": "Captain Orin"
+              },
+              {
+                "value": "entities/gorm",
+                "label": "Gorm"
+              },
+              {
+                "value": "entities/kings-token",
+                "label": "The King's Token"
+              },
+              {
+                "value": "entities/letholin",
+                "label": "Letholin"
+              },
+              {
+                "value": "entities/mereth-the-reeve",
+                "label": "Mereth the Reeve"
+              },
+              {
+                "value": "entities/old-hallam",
+                "label": "Old Hallam"
+              },
+              {
+                "value": "entities/peddler",
+                "label": "The Peddler"
+              },
+              {
+                "value": "entities/quartermaster-bel",
+                "label": "Quartermaster Bel"
+              },
+              {
+                "value": "entities/reaping-hook",
+                "label": "Reaping Hook"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "sparked": {
+      "spark": "a debt nobody will admit to",
+      "flavour": "settled-land",
+      "seed": 1
+    }
   }
 }

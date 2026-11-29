@@ -7,7 +7,7 @@
   "properties": {
     "story": {
       "additionalProperties": false,
-      "description": "The contents of `.mace/story.yml`, under its `story:` key.\n\nAttributes\n----------\nformat_version : int\n    The sidecar format.\npitch : str\n    The game in a few sentences. Read by authors, and by a collaborator\n    who is asked to help \u2014 it is what makes \"make me a ferryman\" make\n    sense.\ngoal : str\n    What winning is, in words. The game's real `winConditions` are\n    content; this is the intention they have to live up to.\nbeats : tuple of Beat\n    The plan, in the order the author thought of it.\nstubs : tuple of Stub\n    What the plan needs that does not exist yet.",
+      "description": "The contents of `.mace/story.yml`, under its `story:` key.\n\nAttributes\n----------\nformat_version : int\n    The sidecar format.\npitch : str\n    The game in a few sentences. Read by authors, and by a collaborator\n    who is asked to help \u2014 it is what makes \"make me a ferryman\" make\n    sense.\ngoal : str\n    What winning is, in words. The game's real `winConditions` are\n    content; this is the intention they have to live up to.\nbeats : tuple of Beat\n    The plan, in the order the author thought of it.\nstubs : tuple of Stub\n    What the plan needs that does not exist yet.\nnotes : str\n    Things the author has decided that no beat or stub holds: what the\n    world does while the player dawdles, what losing costs. The Creator's\n    Guide writes here, a line per answer.",
       "properties": {
         "formatVersion": {
           "default": 1,
@@ -22,6 +22,11 @@
         "goal": {
           "default": "",
           "title": "Goal",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
           "type": "string"
         },
         "beats": {

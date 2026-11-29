@@ -26,7 +26,8 @@ from typing import Any
 
 import pytest
 
-from mace.wizard.studio import Studio, frame
+from mace.wizard.routes import dispatch
+from mace.wizard.studio import Desk, Studio, frame
 
 #: Where the client's tests read it from.
 FIXTURE = Path(__file__).resolve().parents[1] / "web" / "src" / "test" / "author.json"
@@ -108,6 +109,9 @@ def recorded(root: Path) -> dict[str, Any]:
         "built": studio.build(
             "conditions", "hasItem", {"item": "fantasy.core:gold", "qty": 10}
         ),
+        # The Creator's Guide, a story shape and a spark. Last, because they
+        # write into the story the chart above has already been drawn from.
+        "guide": _guide(studio),
     }
 
 
@@ -139,6 +143,44 @@ def _story(studio: Studio) -> dict[str, Any]:
         "started": frame(studio, {**studio.story(), **started}),
         "stepped": frame(studio, {**studio.story(), **stepped}),
         "screen": frame(studio, studio.story()),
+    }
+
+
+def _guide(studio: Studio) -> dict[str, Any]:
+    """Take the guide's first two steps, apply a shape, and ask for a spark.
+
+    Parameters
+    ----------
+    studio : Studio
+        The open pack.
+
+    Returns
+    -------
+    dict
+        `started`, `stepped`, `shapes` (the list), `shaped` (the story after
+        applying one) and `sparked`, each exactly as the route replies.
+    """
+    desk = Desk(studio)
+    started = dispatch(desk, "POST", "/story/guide", {})
+    stepped = dispatch(
+        desk,
+        "POST",
+        "/story/guide",
+        {"state": started["screen"]["guide"], "answer": "A tinker on a long road"},
+    )
+    return {
+        "started": started,
+        "stepped": stepped,
+        "shapes": dispatch(desk, "GET", "/story/shapes"),
+        "shaped": dispatch(
+            desk,
+            "POST",
+            "/story/shape",
+            {"shape": "three-clues", "flavour": "settled-land", "seed": 1},
+        ),
+        "sparked": dispatch(
+            desk, "POST", "/story/spark", {"flavour": "settled-land", "seed": 1}
+        ),
     }
 
 

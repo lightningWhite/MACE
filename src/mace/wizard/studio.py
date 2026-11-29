@@ -517,6 +517,7 @@ class Studio:
         return {
             "pitch": story.pitch,
             "goal": story.goal,
+            "notes": story.notes,
             "done": "story" in project.notes.completed,
             "summary": story_summary(story),
             "error": project.story_error,

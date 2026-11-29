@@ -12,6 +12,16 @@ from typing import TYPE_CHECKING
 
 from mace.cli.author import Leave, _short, _wrap
 from mace.wizard.flows import FLOWS
+from mace.wizard.generators import FLAVOURS
+from mace.wizard.guide import (
+    SHAPES,
+    SPARK_FLAVOURS,
+    apply_shape,
+    guide_start,
+    guide_step,
+    shape_outline,
+    spark,
+)
 from mace.wizard.planning import KIND_WORDS, plan_start, plan_step
 from mace.wizard.query import Query
 from mace.wizard.story import Beat, Stub
@@ -25,7 +35,8 @@ __all__ = ["StoryScreen"]
 _ACTIONS = (
     "[p] pitch   [g] goal   [a] add beat   [e] edit beat   [r] remove beat",
     "[l] link beat to content   [n] new stub   [m] edit stub   [d] drop stub",
-    "[b] plan backwards   [c] mark done   [q] back",
+    "[G] the Creator's Guide   [s] story shape   [k] spark   [b] plan backwards",
+    "[c] mark done   [q] back",
 )
 
 
@@ -56,9 +67,13 @@ class StoryScreen:
         """
         while True:
             self.draw()
-            typed = self.ask().lower()
+            raw = self.ask()
+            typed = raw.lower()
             if typed in {"", "q", "back"}:
                 raise Leave
+            if raw == "G" or typed == "guide":
+                self._guide()
+                continue
             if typed == "p":
                 self._words("pitch")
             elif typed == "g":
@@ -77,6 +92,10 @@ class StoryScreen:
                 self._edit_stub()
             elif typed == "d":
                 self._drop_stub()
+            elif typed == "s":
+                self._shape()
+            elif typed == "k":
+                self._spark()
             elif typed == "b":
                 self._plan_backwards()
             elif typed == "c":
@@ -97,7 +116,9 @@ class StoryScreen:
         self._paragraph(story.goal, "(not written yet)")
         self.say("")
         self.say("  Beats")
-        if not story.beats:
+        if story.empty:
+            self.say("    (nothing yet — start with [G], the Creator's Guide)")
+        elif not story.beats:
             self.say("    (none yet — try [b] to plan backwards from the goal)")
         for number, (depth, beat) in enumerate(self._ordered(), start=1):
             mark = "✓" if beat.realized_by else "○"
@@ -400,6 +421,78 @@ class StoryScreen:
             return
         self.project.tell(self.project.story.without_stub(stub.id))
         self.say(f"  Dropped “{stub.name}”.")
+
+    # ── The Creator's Guide, shapes and sparks ────────────────────────────
+
+    def _guide(self) -> None:
+        """Walk the eight questions. Blank skips one; `<` goes back; `q` stops."""
+        state, prompt = guide_start(self.project.story)
+        self.say("")
+        self.say("  THE CREATOR'S GUIDE — blank skips a question, < goes back, q stops")
+        while prompt.kind != "done":
+            self.say("")
+            if prompt.note:
+                self.say(f"  ✓ {prompt.note}")
+            self.say(f"  {prompt.step} of {prompt.total} — {prompt.title}")
+            for line in _wrap(prompt.help, 64):
+                self.say(f"    {line}")
+            self.say(f"    e.g. {prompt.example}")
+            typed = self.ask(f"  {prompt.text}\n  > ").strip()
+            if typed.lower() == "q":
+                self.say("  Stopped. What you have written is kept.")
+                return
+            back = typed == "<"
+            story, state, prompt = guide_step(
+                self.project.story,
+                state,
+                "" if back else typed,
+                move="back" if back else "next",
+            )
+            self.project.tell(story)
+        self.say("")
+        for line in _wrap(prompt.text, 64):
+            self.say(f"  {line}")
+
+    def _shape(self) -> None:
+        """Pick a story shape, see its beats, and add it on confirmation."""
+        self.say("")
+        for number, shape in enumerate(SHAPES, start=1):
+            self.say(f"  {number}. {shape.name} — {shape.blurb}")
+        typed = self.ask("  Which shape? (number, blank to cancel)  ").strip()
+        if not typed.isdigit() or not 1 <= int(typed) <= len(SHAPES):
+            return
+        shape = SHAPES[int(typed) - 1]
+        for beat in shape_outline(shape)["beats"]:
+            self.say(f"    ○ {beat['title']}")
+        for number, palette in enumerate(FLAVOURS, start=1):
+            self.say(f"  {number}. {palette.label}")
+        picked = self.ask("  Names from which? (number, blank for 1)  ").strip()
+        index = int(picked) - 1 if picked.isdigit() else 0
+        flavour = FLAVOURS[index if 0 <= index < len(FLAVOURS) else 0].id
+        if (
+            self.ask("  Add these beats and stubs to your story? [y/N]  ").lower()
+            != "y"
+        ):
+            self.say("  Left alone.")
+            return
+        self.project.tell(apply_shape(self.project.story, shape.id, flavour))
+        self.say(f"  Added “{shape.name}”. Rename anything — they are only names.")
+
+    def _spark(self) -> None:
+        """Show sparks one at a time: Enter for another, q to stop."""
+        flavours = list(SPARK_FLAVOURS)
+        picked = self.ask(
+            f"  A spark from which flavour? ({', '.join(flavours)}; "
+            f"blank for {flavours[0]})  "
+        ).strip()
+        flavour = picked if picked in flavours else flavours[0]
+        seed = 0
+        while True:
+            line = spark(flavour, seed)
+            self.say(f"\n    ✦ {line[0].upper()}{line[1:]}.")
+            if self.ask("  Enter for another, q to stop  ").lower() == "q":
+                return
+            seed += 1
 
     # ── Planning backwards ────────────────────────────────────────────────
 

@@ -42,7 +42,10 @@ from mace.wizard.routes import (
     Road,
     RouteError,
     StoryEdit,
+    StoryGuide,
     StoryPlan,
+    StoryShape,
+    StorySpark,
     Trial,
 )
 from mace.wizard.studio import Desk, Studio
@@ -55,7 +58,10 @@ __all__ = [
     "OpenGame",
     "Road",
     "StoryEdit",
+    "StoryGuide",
     "StoryPlan",
+    "StoryShape",
+    "StorySpark",
     "Trial",
     "author_routes",
 ]
@@ -175,6 +181,26 @@ def author_routes(studio: Studio | Desk, registry: Registry | None = None) -> AP
     def plan_story(body: Annotated[StoryPlan, Body()]) -> dict[str, Any]:
         """Take one step of planning backwards."""
         return _answered(lambda: desk_routes.plan_story(held, body))
+
+    @router.post("/story/guide")
+    def guide_story(body: Annotated[StoryGuide, Body()]) -> dict[str, Any]:
+        """Take one step of the Creator's Guide."""
+        return _answered(lambda: desk_routes.guide_story(held, body))
+
+    @router.get("/story/shapes")
+    def story_shapes() -> dict[str, Any]:
+        """The story shapes on offer."""
+        return _answered(lambda: desk_routes.story_shapes(held))
+
+    @router.post("/story/shape")
+    def apply_story_shape(body: Annotated[StoryShape, Body()]) -> dict[str, Any]:
+        """Seed the story with a shape."""
+        return _answered(lambda: desk_routes.apply_story_shape(held, body))
+
+    @router.post("/story/spark")
+    def story_spark(body: Annotated[StorySpark, Body()]) -> dict[str, Any]:
+        """One line to push against."""
+        return _answered(lambda: desk_routes.story_spark(held, body))
 
     @router.post("/roads", status_code=201)
     def link(body: Annotated[Road, Body()]) -> dict[str, Any]:

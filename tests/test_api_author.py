@@ -680,3 +680,30 @@ def test_planning_backwards_over_http(client: TestClient) -> None:
         "/api/author/story/plan", json={"plan": plan, "answer": "Cross the bridge"}
     )
     assert second.json()["screen"]["beats"][0]["title"] == "Cross the bridge"
+
+
+def test_the_guide_shapes_and_sparks_over_http(client: TestClient) -> None:
+    first = client.post("/api/author/story/guide", json={})
+    assert first.status_code == 200, first.text
+    assert first.json()["screen"]["prompt"]["id"] == "who"
+    second = client.post(
+        "/api/author/story/guide",
+        json={"state": first.json()["screen"]["guide"], "answer": "A wanderer"},
+    )
+    assert second.json()["screen"]["pitch"] == "A wanderer."
+    bad = client.post("/api/author/story/guide", json={"state": {"step": 99}})
+    assert bad.status_code == 400
+
+    assert len(got(client, "/api/author/story/shapes")["shapes"]) == 5
+    applied = client.post(
+        "/api/author/story/shape", json={"shape": "escort", "flavour": "stations"}
+    )
+    assert applied.status_code == 200, applied.text
+    assert applied.json()["screen"]["beats"]
+    unknown = client.post("/api/author/story/shape", json={"shape": "x"})
+    assert unknown.status_code == 400
+
+    spark = client.post("/api/author/story/spark", json={"seed": 2})
+    assert spark.status_code == 200 and spark.json()["spark"]
+    western = client.post("/api/author/story/spark", json={"flavour": "western"})
+    assert western.status_code == 400
