@@ -15,9 +15,17 @@ from mace.cli.bundle import bundle
 from mace.cli.claude import install_kit
 from mace.cli.create import parse_spend
 from mace.cli.play import play
+from mace.cli.smoke import smoke
 from mace.cli.story import chart
-from mace.content import ContentError, Severity, load_best_effort, validate_paths
+from mace.content import (
+    ContentError,
+    Severity,
+    load_best_effort,
+    load_library,
+    validate_paths,
+)
 from mace.engine.creation import Character
+from mace.session import choose_game
 from mace.wizard.project import Project
 from mace.wizard.share import import_pack
 
@@ -102,6 +110,29 @@ def build_parser() -> argparse.ArgumentParser:
         help="report only what breaks the game, hiding warnings and notes",
     )
     validate.set_defaults(run=run_validate)
+
+    smoker = commands.add_parser(
+        "smoke",
+        help="play a game with a seeded random agent and report crashes",
+        description=(
+            "Play a game several times with a random-but-seeded agent in auto "
+            "combat. Exits non-zero if any playthrough crashes or the player "
+            "is left with a menu they cannot pick from."
+        ),
+    )
+    smoker.add_argument(
+        "paths",
+        nargs="*",
+        type=Path,
+        default=[Path("packs")],
+        help="pack directories to load (default: packs/)",
+    )
+    smoker.add_argument("--pack", help="the game to play, if there is more than one")
+    smoker.add_argument("--runs", type=int, default=5, help="playthroughs (default 5)")
+    smoker.add_argument(
+        "--steps", type=int, default=400, help="actions per playthrough (default 400)"
+    )
+    smoker.set_defaults(run=run_smoke)
 
     player = commands.add_parser(
         "play",
@@ -982,6 +1013,34 @@ def run_validate(options: argparse.Namespace) -> int:
     stream = sys.stdout if report.ok else sys.stderr
     print(report.format(include=include), file=stream)
     return 0 if report.ok else 1
+
+
+def run_smoke(options: argparse.Namespace) -> int:
+    """Run `mace smoke`.
+
+    Parameters
+    ----------
+    options : argparse.Namespace
+        Parsed arguments.
+
+    Returns
+    -------
+    int
+        0 when every playthrough ran clean, 1 otherwise.
+    """
+    try:
+        pack_id = options.pack or choose_game(load_library(*options.paths))
+        results, failures = smoke(
+            options.paths, pack_id, runs=options.runs, max_steps=options.steps
+        )
+    except ContentError as error:
+        print(f"mace: {error}", file=sys.stderr)
+        return 1
+    for run in results:
+        print(f"seed {run.seed}: {run.outcome} after {run.steps} actions")
+    for line in failures:
+        print(f"PROBLEM {line}", file=sys.stderr)
+    return 1 if failures else 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
