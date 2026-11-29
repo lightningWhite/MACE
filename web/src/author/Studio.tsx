@@ -26,6 +26,7 @@ import { Playtest } from "./Playtest";
 import { Preview } from "./Preview";
 import { SceneGraph } from "./SceneGraph";
 import { StoryChart } from "./StoryChart";
+import { StoryEditor } from "./StoryEditor";
 import { download } from "./files";
 import { Kept } from "./Kept";
 import { useUnsavedWarning } from "./unsaved";
@@ -33,11 +34,14 @@ import {
   isObject,
   isOpen,
   isSection,
+  isStory,
   type Frame,
   type NothingOpen,
   type ObjectScreen,
   type Problem,
+  type PlanScreen,
   type SectionScreen,
+  type StoryRow,
   type Task,
 } from "./protocol";
 
@@ -55,6 +59,7 @@ type Where =
   | { at: "desk" }
   | { at: "section"; section: string }
   | { at: "chart" }
+  | { at: "story" }
   | {
       at: "object";
       collection: string;
@@ -106,17 +111,19 @@ export function Studio() {
    * it was: being told a name is taken should not lose the form.
    */
   const run = useCallback(
-    async (call: () => Promise<Frame>, next?: Where) => {
+    async (call: () => Promise<Frame>, next?: Where): Promise<Frame | null> => {
       setBusy(true);
       setFailure(null);
       try {
         const answered = await call();
         setFrame(answered);
         if (next !== undefined) setWhere(next);
+        return answered;
       } catch (error) {
         setFailure(
           error instanceof StudioError ? error.message : "something went wrong",
         );
+        return null;
       } finally {
         setBusy(false);
       }
@@ -166,7 +173,7 @@ export function Studio() {
   const screen = frame.screen;
 
   return (
-    <main className="studio">
+    <main className={where.at === "chart" ? "studio studio-wide" : "studio"}>
       <Header
         frame={frame}
         busy={busy}
@@ -291,11 +298,33 @@ export function Studio() {
         />
       ) : null}
 
+      {where.at === "story" && isStory(screen) ? (
+        <StoryEditor
+          story={screen}
+          busy={busy}
+          onEdit={async (op, fields) =>
+            (await run(() => api.editStory(op, fields))) !== null
+          }
+          onPlan={async (plan, answer, beat) => {
+            const reply = await run(() => api.planStory(plan, answer, beat));
+            const next = reply?.screen;
+            return next !== undefined && next !== null && "prompt" in next
+              ? (next as unknown as PlanScreen)
+              : null;
+          }}
+        />
+      ) : null}
+
       {where.at === "desk" ? (
         <Desk
           tasks={frame.desk.tasks}
+          story={frame.desk.story ?? null}
           onChart={() => setWhere({ at: "chart" })}
           onOpen={(task) => {
+            if (task.section === "story") {
+              void run(() => api.story(), { at: "story" });
+              return;
+            }
             if (task.section === "game") {
               void run(() => api.object("game"), {
                 at: "object",
@@ -457,13 +486,20 @@ function Header({
 
 function Desk({
   tasks,
+  story,
   onOpen,
   onChart,
 }: {
   tasks: Task[];
+  story: StoryRow | null;
   onOpen: (task: Task) => void;
   onChart: () => void;
 }) {
+  // The Story row leads, like the terminal's: it is where an author starts
+  // when they know the ending before they know the map. It is not a section,
+  // so it carries no collections and does not count toward "complete".
+  const rows: Task[] =
+    story === null ? tasks : [{ ...story, flow: null, collections: [] }, ...tasks];
   return (
     <>
       {/* A link to the repo, not a relative path: this page is served from a
@@ -486,7 +522,7 @@ function Desk({
         aren't obvious from the task list alone.
       </p>
       <ul className="task-list">
-        {tasks.map((task) => (
+        {rows.map((task) => (
           <li key={task.section}>
             <button
               type="button"

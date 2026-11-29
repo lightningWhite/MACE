@@ -300,3 +300,128 @@ def test_the_chart_needs_an_open_pack(root: Path) -> None:
     with pytest.raises(RouteError) as caught:
         dispatch(empty, "GET", "/chart")
     assert caught.value.status == 409
+
+
+# ── The story ─────────────────────────────────────────────────────────────
+
+
+def _edit(desk: Desk, op: str, **fields: Any) -> dict[str, Any]:
+    return dispatch(desk, "POST", "/story", {"op": op, "fields": fields})
+
+
+def test_an_empty_story_reads_as_nothing_yet(desk: Desk) -> None:
+    reply = dispatch(desk, "GET", "/story")
+    story = reply["screen"]
+    assert story["summary"] == "nothing yet"
+    assert story["beats"] == [] and story["stubs"] == []
+    assert reply["desk"]["story"]["state"] == "empty"
+    assert {one["collection"] for one in story["linkable"]} >= {"locations"}
+
+
+def test_story_edits_land_and_mark_the_pack_dirty(desk: Desk) -> None:
+    _edit(desk, "say", pitch="A tiny tale.", goal="Reach the castle")
+    _edit(desk, "addBeat", title="Walk to the castle")
+    _edit(desk, "addStub", kind="person", name="Gatekeeper", notes="guards it")
+    reply = _edit(desk, "link", id="walk-to-the-castle", reference="locations/castle")
+    story = reply["screen"]
+    assert story["goal"] == "Reach the castle"
+    assert story["beats"][0]["built"] is True
+    assert story["stubs"][0]["kind"] == "character"
+    assert any(path.endswith("story.yml") for path in reply["dirty"])
+    assert reply["desk"]["story"]["summary"] == story["summary"]
+
+
+def test_beats_nest_by_after_and_removal_lets_go(desk: Desk) -> None:
+    _edit(desk, "addBeat", title="Arrive")
+    _edit(desk, "addBeat", title="Set out", after=["arrive"])
+    beats = dispatch(desk, "GET", "/story")["screen"]["beats"]
+    assert [(one["id"], one["depth"]) for one in beats] == [
+        ("arrive", 0),
+        ("set-out", 1),
+    ]
+    _edit(desk, "editBeat", id="set-out", title="Leave home", notes="at dawn")
+    reply = _edit(desk, "removeBeat", id="arrive")
+    only = reply["screen"]["beats"]
+    assert [(one["title"], one["after"], one["depth"]) for one in only] == [
+        ("Leave home", [], 0)
+    ]
+
+
+def test_a_stub_can_be_edited_and_dropped(desk: Desk) -> None:
+    _edit(desk, "addStub", kind="item", name="Rope")
+    _edit(desk, "editStub", id="rope", name="Long rope", kind="quest")
+    stub = dispatch(desk, "GET", "/story")["screen"]["stubs"][0]
+    assert (stub["kind"], stub["name"]) == ("quest", "Long rope")
+    assert _edit(desk, "removeStub", id="rope")["screen"]["stubs"] == []
+
+
+@pytest.mark.parametrize(
+    "op, fields",
+    [
+        ("dance", {}),
+        ("addBeat", {"title": "  "}),
+        ("removeBeat", {"id": "nope"}),
+        ("addStub", {"kind": "dragon", "name": "Smaug"}),
+        ("link", {"id": "x", "reference": "no"}),
+    ],
+)
+def test_a_story_edit_that_makes_no_sense_is_a_400(
+    desk: Desk, op: str, fields: dict[str, Any]
+) -> None:
+    _edit(desk, "addBeat", title="x")
+    with pytest.raises(RouteError) as caught:
+        _edit(desk, op, **fields)
+    assert caught.value.status == 400
+
+
+def test_planning_backwards_round_trips_its_state(desk: Desk) -> None:
+    _edit(desk, "say", goal="Reach the castle")
+    first = dispatch(desk, "POST", "/story/plan", {})
+    assert first["screen"]["prompt"]["kind"] == "need"
+    assert "Reach the castle" in first["screen"]["prompt"]["text"]
+    plan = first["screen"]["plan"]
+    asked = dispatch(
+        desk, "POST", "/story/plan", {"plan": plan, "answer": "Find the road"}
+    )
+    assert asked["screen"]["prompt"]["kind"] == "make"
+    assert asked["screen"]["beats"][0]["title"] == "Find the road"
+    made = dispatch(
+        desk,
+        "POST",
+        "/story/plan",
+        {"plan": asked["screen"]["plan"], "answer": "place the crossroads"},
+    )
+    assert made["screen"]["stubs"][0]["name"] == "Crossroads"
+    back = dispatch(desk, "POST", "/story/plan", {"plan": made["screen"]["plan"]})
+    assert back["screen"]["prompt"]["kind"] == "need"
+    done = dispatch(desk, "POST", "/story/plan", {"plan": back["screen"]["plan"]})
+    assert done["screen"]["prompt"]["kind"] == "done"
+
+
+def test_a_plan_state_nobody_gave_out_is_a_400(desk: Desk) -> None:
+    with pytest.raises(RouteError) as caught:
+        dispatch(desk, "POST", "/story/plan", {"plan": {"stage": "sideways"}})
+    assert caught.value.status == 400
+
+
+def test_marking_the_story_done_is_remembered(desk: Desk) -> None:
+    _edit(desk, "addBeat", title="Only beat")
+    assert _edit(desk, "done", value=True)["screen"]["done"] is True
+    assert _edit(desk, "done", value=False)["screen"]["done"] is False
+
+
+def test_the_chart_carries_the_plan_layer(desk: Desk) -> None:
+    _edit(desk, "addBeat", title="Reach the castle")
+    _edit(desk, "link", id="reach-the-castle", reference="locations/castle")
+    plan = dispatch(desk, "GET", "/chart")["plan"]
+    beat = plan["beats"][0]
+    assert beat["realized"] is True
+    assert "place:tiny:castle" in beat["nodes"]
+
+
+def test_story_routes_need_an_open_pack(root: Path) -> None:
+    empty = Desk(studio=None, root=root.parent, search=root.parent)
+    for method, path in (("GET", "/story"), ("POST", "/story/plan")):
+        with pytest.raises(RouteError) as caught:
+            dispatch(empty, method, path, {})
+        assert caught.value.status == 409

@@ -11,7 +11,10 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ChartView, StoryChart, layout } from "./StoryChart";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+import { ChartView, StoryChart, layout, planBeats } from "./StoryChart";
 import { Studio } from "./Studio";
 import type { Chart } from "./protocol";
 import { chart as recorded, fakeStudio } from "../test/authorWire";
@@ -113,8 +116,46 @@ describe("the story chart", () => {
       />,
     );
     expect(container.querySelectorAll(".chart-unbuilt")).toHaveLength(1);
-    expect(screen.getByText("not built yet")).toBeTruthy();
-    expect(screen.getByText(/planned, not built yet/)).toBeTruthy();
+    expect(screen.getByText("planned, not built yet")).toBeTruthy();
+    expect(screen.getByText(/dashed box: planned, not built yet/)).toBeTruthy();
+  });
+
+  it("draws the wizard's plan layer: an unbuilt beat dashed, a linked one solid", () => {
+    // `recorded.plan` is what the real wizard sent for a story with two
+    // beats, one linked to a scene the chart does not draw.
+    const beats = planBeats(recorded);
+    expect(beats.map((one) => one.id)).toEqual(["cross-the-river", "talk-to-gorm"]);
+    const { container } = render(
+      <ChartView chart={recorded} beats={beats} onOpen={() => undefined} />,
+    );
+    const unbuilt = container.querySelectorAll(".chart-unbuilt");
+    expect(unbuilt).toHaveLength(1);
+    expect(unbuilt[0]?.getAttribute("data-beat")).toBe("cross-the-river");
+    expect(
+      container.querySelector('[data-beat="talk-to-gorm"]')?.classList.contains("chart-unbuilt"),
+    ).toBe(false);
+    expect(screen.getByText("planned, not built yet")).toBeTruthy();
+  });
+
+  it("puts a beat in the column of the nodes that build it", () => {
+    const { container } = render(
+      <ChartView
+        chart={made}
+        onOpen={() => undefined}
+        beats={[
+          { id: "a", label: "Find the locket", after: [], built: ["item:tiny:locket"] },
+        ]}
+      />,
+    );
+    const beat = container.querySelector('[data-beat="a"] rect');
+    const node = container.querySelector('[data-node="item:tiny:locket"] rect');
+    expect(beat?.getAttribute("x")).toBe(node?.getAttribute("x"));
+  });
+
+  it("draws chart text at a readable size", () => {
+    const sheet = readFileSync(resolve(__dirname, "../styles.css"), "utf8");
+    const rule = /\.chart text \{\s*font-size: (\d+(?:\.\d+)?)px/.exec(sheet);
+    expect(Number(rule?.[1])).toBeGreaterThanOrEqual(13);
   });
 
   it("says there is no way to win when the game has no win conditions", async () => {

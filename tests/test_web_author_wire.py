@@ -87,7 +87,11 @@ def recorded(root: Path) -> dict[str, Any]:
         # terminal cannot.
         "atlas": studio.atlas(),
         "graph": studio.graph(),
-        # What it takes to win: the dependency chart's build layer.
+        # The Story screen, after an author has written a goal, planned one
+        # beat backwards with a stub, and linked a beat to a real scene; and
+        # the chart that follows, which carries the plan layer.
+        "story": _story(studio),
+        # What it takes to win: the dependency chart, both layers.
         "chart": studio.chart(),
         # The playtest form, whose pickers are resolved for the same reason a
         # `Select`'s are: a browser cannot ask the catalog where the bridge is
@@ -104,6 +108,37 @@ def recorded(root: Path) -> dict[str, Any]:
         "built": studio.build(
             "conditions", "hasItem", {"item": "fantasy.core:gold", "qty": 10}
         ),
+    }
+
+
+def _story(studio: Studio) -> dict[str, Any]:
+    """Plan a little, and record the Story screen's three replies.
+
+    Parameters
+    ----------
+    studio : Studio
+        The open pack.
+
+    Returns
+    -------
+    dict
+        `started` (the first question), `stepped` (a beat added) and
+        `screen` (the story after an edit and a link), each as a frame.
+    """
+    studio.edit_story(
+        "say", {"pitch": "A peasant on a road.", "goal": "Reach the king"}
+    )
+    started = studio.plan_story(None, "", None)
+    stepped = studio.plan_story(started["plan"], "Cross the river", None)
+    studio.plan_story(stepped["plan"], "character the ferryman", None)
+    studio.edit_story("addBeat", {"title": "Talk to Gorm"})
+    studio.edit_story(
+        "link", {"id": "talk-to-gorm", "reference": "scenes/talk-to-gorm"}
+    )
+    return {
+        "started": frame(studio, {**studio.story(), **started}),
+        "stepped": frame(studio, {**studio.story(), **stepped}),
+        "screen": frame(studio, studio.story()),
     }
 
 

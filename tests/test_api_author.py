@@ -653,3 +653,30 @@ def test_a_backup_comes_back_inline_and_restores(root: Path) -> None:
 def test_restoring_with_no_games_directory_is_a_404(client: TestClient) -> None:
     refused = client.post("/api/author/restore", json={"data": "AA=="})
     assert refused.status_code == 404
+
+
+# ── The story ─────────────────────────────────────────────────────────────────
+
+
+def test_the_story_is_a_route_and_edits_over_http(client: TestClient) -> None:
+    assert got(client, "/api/author/story")["screen"]["summary"] == "nothing yet"
+    sent = client.post(
+        "/api/author/story",
+        json={"op": "addBeat", "fields": {"title": "Reach the castle"}},
+    )
+    assert sent.status_code == 200, sent.text
+    assert sent.json()["screen"]["beats"][0]["id"] == "reach-the-castle"
+    assert any(path.endswith("story.yml") for path in sent.json()["dirty"])
+    refused = client.post("/api/author/story", json={"op": "dance"})
+    assert refused.status_code == 400
+    assert client.post("/api/author/story", json={}).status_code == 422
+
+
+def test_planning_backwards_over_http(client: TestClient) -> None:
+    first = client.post("/api/author/story/plan", json={})
+    assert first.status_code == 200, first.text
+    plan = first.json()["screen"]["plan"]
+    second = client.post(
+        "/api/author/story/plan", json={"plan": plan, "answer": "Cross the bridge"}
+    )
+    assert second.json()["screen"]["beats"][0]["title"] == "Cross the bridge"

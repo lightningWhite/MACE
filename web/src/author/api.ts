@@ -25,6 +25,7 @@ import type {
   Graph,
   NothingOpen,
   Preview,
+  PlanState,
   Problem,
   Rehearsal,
   Setup,
@@ -295,7 +296,45 @@ export function graph(): Promise<Graph> {
   return ask<Graph>("/graph");
 }
 
-/** What it takes to win: the dependency chart's build layer. */
+/** The Story screen: pitch, goal, beats, stubs. */
+export function story(): Promise<Frame> {
+  return ask<Frame>("/story");
+}
+
+/**
+ * Make one small edit to the story.
+ *
+ * `op` is one of `say`, `addBeat`, `editBeat`, `removeBeat`, `addStub`,
+ * `editStub`, `removeStub`, `link`, `unlink`, `done`; the wizard answers with
+ * the story as it now is, so the screen never works out the result itself.
+ */
+export function editStory(
+  op: string,
+  fields: Record<string, unknown> = {},
+): Promise<Frame> {
+  return ask<Frame>("/story", {
+    method: "POST",
+    body: JSON.stringify({ op, fields }),
+  });
+}
+
+/**
+ * One step of planning backwards. Send `plan: null` to begin (optionally
+ * before one beat), then the state each reply carried with the author's
+ * answer; nothing is held on the other side between calls.
+ */
+export function planStory(
+  plan: PlanState | null,
+  answer: string,
+  beat: string | null = null,
+): Promise<Frame> {
+  return ask<Frame>("/story/plan", {
+    method: "POST",
+    body: JSON.stringify({ plan, answer, beat }),
+  });
+}
+
+/** What it takes to win: the dependency chart, both layers. */
 export function chart(): Promise<Chart> {
   return ask<Chart>("/chart");
 }

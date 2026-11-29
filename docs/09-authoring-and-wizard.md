@@ -332,8 +332,8 @@ determinism.
 
 ## The story layer
 
-*(model, stubs, planning backwards and the CLI Story screen **built**; the
-Story screen in the web client and the drawn chart are not —
+*(model, stubs, planning backwards, the CLI Story screen and the web Story
+screen **built**, and the drawn chart with both layers —
 [ADR-0011](decisions/0011-story-first-authoring.md))*
 
 The sections above are how a game is **stored**. This is how a game is
@@ -455,7 +455,32 @@ In the terminal the Story row is `0.` at the top of the task list
 `after` (`✓` built, `○` not), the stubs (`not made yet` or `→ entities/ferryman`),
 and keys to edit all of them, link a beat to content, and plan backwards.
 
-### The dependency chart *(analysis, `mace story chart` and the build layer in the author client built; the plan layer is not)*
+In the author client the Story row leads the task list too, and opens the same
+screen *(built)*: the pitch and goal as text boxes kept on request, the beats
+as an indented tree (`✓ built` / `○ not built yet`, with what each is linked
+to and a way to unlink), the stubs (`not made yet` / `→ made`), and a form for
+each to add, edit and remove, plus *Link to content* (a picker of the pack's
+scenes, quests, locations and entities). *Plan backwards from the goal* — or
+*Plan before this* on a beat — is one question at a time: an input with *Add
+a beat* and *Stop*, then, for the beat just made, a kind and a name with *Add a
+stub* and *Nothing to make*. The wizard holds the conversation; the client
+only sends the state of the last reply back with each answer. Three routes
+serve it from the one dispatcher (`mace.wizard.routes`), so `mace author
+--web` and the in-tab worker behave alike:
+
+- `GET /story` returns the screen: `pitch`, `goal`, `done`, `summary`, `beats`
+  in tree order (each with `depth`, `after`, `realizedBy`, `built`), `stubs`,
+  the story's own `problems`, and `linkable` (what a beat can point at).
+- `POST /story` takes one operation, `{op, fields}`: `say`, `addBeat`,
+  `editBeat`, `removeBeat`, `addStub`, `editStub`, `removeStub`, `link`,
+  `unlink`, `done`. They are applied by `mace.wizard.story.apply_edit`, saved
+  through the project like any answer (so the pack is unsaved and *Save*
+  writes `.mace/story.yml`), and answered with the screen as it now is.
+- `POST /story/plan` takes `{plan, answer, beat}` — `plan: null` to begin —
+  and answers with the screen plus the new `plan` state and the next
+  `prompt`. Nothing is held between calls.
+
+### The dependency chart *(analysis, `mace story chart`, and both layers in the author client built)*
 
 Two layers on one canvas, read left to right from the start to the goal:
 
@@ -493,9 +518,16 @@ goal on the right; keys are pills with a glyph per kind, gates are boxes, a
 missing key or deadlock is red and says so in words, `any` alternatives are
 dashed lines, and a condition the reading cannot see through is written under
 its node. A node that is an object of the game opens in the editor on a click.
-The chart scrolls inside its own box at phone width. The plan layer is the
-part still to come: `StoryChart` takes optional beats and draws any that nothing
-realises dashed, so it only needs `story.yml` to feed it.
+The chart scrolls inside its own box at phone width. Its text is body-size
+(13px) and it uses the full width of the window; it opens scrolled to the
+goal, with *the start* and *the goal* links to jump between the ends.
+
+The plan layer is drawn above the build: `GET /chart` carries `plan` (what
+`chart_join` returns), and `StoryChart` lays each beat in the column of the
+chart nodes that make it real, with dashed lines between beats that follow one
+another. A beat linked to nothing is a dashed box labelled *planned, not built yet* —
+the word as well as the line; one that is linked but whose content the chart
+does not draw stays a solid box, labelled *planned, built*.
 
 The chart comes from the same validator `mace validate` runs, so the chart
 and the problem list always agree. It also works on a game with no

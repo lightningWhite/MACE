@@ -162,6 +162,28 @@ const edited = author("POST", "/answers", {
 assert(edited.status === 200, "an answer lands");
 const saved = author("POST", "/save", {});
 assert(saved.status === 200, "and saves, through ruamel.yaml, to the in-memory filesystem");
+
+// The story layer: read it, plan one step backwards, and save the sidecar.
+const story = author("GET", "/story");
+assert(
+  story.status === 200 && Array.isArray(story.body.screen.beats),
+  "GET /story answers on the seeded game",
+);
+const began = author("POST", "/story/plan", {});
+assert(began.body.screen.prompt.kind === "need", "planning backwards asks what comes first");
+const planned = author("POST", "/story/plan", {
+  plan: began.body.screen.plan,
+  answer: "Find the road",
+});
+assert(
+  planned.status === 200 && planned.body.screen.beats.length === 1 && planned.body.dirty.length > 0,
+  "an answer adds a beat and marks the story dirty",
+);
+const storySaved = author("POST", "/save", {});
+assert(
+  storySaved.body.screen.saved.some((one) => one.endsWith("story.yml")),
+  "and the story is saved with the pack",
+);
 const refused = author("GET", "/no-such-route");
 assert(refused.status === 404 && typeof refused.detail === "string", "a refusal carries its status");
 

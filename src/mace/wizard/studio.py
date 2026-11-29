@@ -67,8 +67,11 @@ from mace.wizard.flow import Flow, Step, answered, dig, slug
 from mace.wizard.flows import FLOWS, GAME
 from mace.wizard.language import Names, say_conditions, say_effects
 from mace.wizard.notes import PlaytestSetup, ProjectNotes
+from mace.wizard.planning import Plan, plan_start, plan_step
 from mace.wizard.project import Project
 from mace.wizard.query import Catalog, Option, Query
+from mace.wizard.story import apply_edit, chart_join
+from mace.wizard.story import summary as story_summary
 from mace.wizard.tasks import SECTIONS, Section, TaskList, review
 
 __all__ = ["Desk", "Studio", "Unknown", "frame", "vocabulary"]
@@ -230,6 +233,7 @@ class Studio:
                 }
                 for task in listed.tasks
             ],
+            "story": None if listed.story is None else _story_row(listed.story),
         }
 
     def section(self, section_id: str) -> dict[str, Any]:
@@ -427,8 +431,10 @@ class Studio:
                 if problem.collection is not None and problem.object_id is not None
             }
         )
+        analysis = None
         try:
-            record = analyze_project(self.project).record()
+            analysis = analyze_project(self.project)
+            record = analysis.record()
         except ContentError as error:
             record = {
                 "pack": self.project.manifest.id,
@@ -439,7 +445,153 @@ class Studio:
                 "problems": [],
             }
             unreadable.append(str(error))
-        return {**record, "unreadable": unreadable, "dropped": dropped}
+        return {
+            **record,
+            "plan": chart_join(self.project.story, analysis),
+            "unreadable": unreadable,
+            "dropped": dropped,
+        }
+
+    # ── The story ─────────────────────────────────────────────────────────
+
+    def story(self) -> dict[str, Any]:
+        """The Story screen: the plan, beside how much of it is built.
+
+        Returns
+        -------
+        dict
+            JSON-safe: `pitch`, `goal`, `done`, `beats` in tree order each with
+            its `depth`, `stubs`, the one-line `summary`, the story's own
+            `problems`, `error` when `story.yml` could not be read, and
+            `linkable` — what a beat can be linked to, by collection.
+        """
+        project = self.project
+        story = project.story
+        pickable = []
+        for collection in ("scenes", "quests", "locations", "entities"):
+            if collection not in FLOWS:
+                continue
+            options = Query(collection, scope="project").options(self.catalog)
+            if options:
+                pickable.append(
+                    {
+                        "collection": collection,
+                        "options": [
+                            {"value": f"{collection}/{one.value}", "label": one.label}
+                            for one in options
+                        ],
+                    }
+                )
+        return {
+            "pitch": story.pitch,
+            "goal": story.goal,
+            "done": "story" in project.notes.completed,
+            "summary": story_summary(story),
+            "error": project.story_error,
+            "beats": [
+                {
+                    "id": beat.id,
+                    "title": beat.title,
+                    "notes": beat.notes,
+                    "after": list(beat.after),
+                    "realizedBy": list(beat.realized_by),
+                    "built": bool(beat.realized_by),
+                    "depth": depth,
+                }
+                for depth, beat in story.tree()
+            ],
+            "stubs": [
+                {
+                    "id": one.id,
+                    "kind": one.kind,
+                    "name": one.name,
+                    "notes": one.notes,
+                    "becomes": one.becomes,
+                }
+                for one in story.stubs
+            ],
+            "problems": [
+                _problem(one)
+                for one in self.project.report().problems
+                if one.collection == "story"
+            ],
+            "linkable": pickable,
+        }
+
+    def edit_story(self, op: str, fields: Mapping[str, Any]) -> None:
+        """Make one edit to the story and mark it for saving.
+
+        Parameters
+        ----------
+        op : str
+            The operation; see `mace.wizard.story.apply_edit`, plus `done`
+            (`value`: whether the author calls the story finished).
+        fields : mapping
+            Its arguments.
+
+        Raises
+        ------
+        ValueError
+            When the edit makes no sense.
+        """
+        if self.project.story_error:
+            raise ValueError(
+                f"story.yml cannot be read ({self.project.story_error}); "
+                "fix the file first, or nothing here would be kept"
+            )
+        if op == "done":
+            notes = self.project.notes
+            rest = tuple(one for one in notes.completed if one != "story")
+            completed = (*rest, "story") if fields.get("value") else rest
+            self.project.remember(notes.model_copy(update={"completed": completed}))
+            return
+        self.project.tell(apply_edit(self.project.story, op, fields))
+
+    def plan_story(
+        self, plan: Mapping[str, Any] | None, answer: str, beat: str | None
+    ) -> dict[str, Any]:
+        """Take one step of planning backwards.
+
+        State round-trips through the client: nothing is held here between
+        calls, so a worker and a service behave identically.
+
+        Parameters
+        ----------
+        plan : mapping or None
+            The state the last call returned, or None to begin.
+        answer : str
+            What the author typed (ignored when beginning).
+        beat : str or None
+            When beginning, the beat to plan before; None for the goal.
+
+        Returns
+        -------
+        dict
+            `plan` (`stage`, `target`) and `prompt` (`kind`, `text`, `note`).
+
+        Raises
+        ------
+        ValueError
+            When the state sent back is not one this flow gave out.
+        """
+        if self.project.story_error:
+            raise ValueError("story.yml cannot be read; fix the file first")
+        if plan is None:
+            state, prompt = plan_start(self.project.story, beat)
+        else:
+            stage, target = plan.get("stage"), plan.get("target")
+            if stage not in {"need", "make", "done"} or not (
+                target is None or isinstance(target, str)
+            ):
+                raise ValueError("that is not a plan state")
+            story, state, prompt = plan_step(
+                self.project.story, Plan(stage, target), answer
+            )
+            self.project.tell(story)
+        return {
+            "plan": {"stage": state.stage, "target": state.target},
+            "prompt": {"kind": prompt.kind, "text": prompt.text, "note": prompt.note},
+        }
 
     def link(
         self,
@@ -1826,6 +1978,31 @@ def _option(option: Option) -> dict[str, str]:
         "label": option.label,
         "note": option.note,
         "scope": option.scope,
+    }
+
+
+def _story_row(task: Any) -> dict[str, Any]:
+    """The Story row of the task list, as a client shows it.
+
+    Parameters
+    ----------
+    task : Task
+        The row `review` made.
+
+    Returns
+    -------
+    dict
+        JSON-safe: the same fields as a section's row, minus the collections
+        it covers (the story covers none).
+    """
+    return {
+        "section": task.section.id,
+        "title": task.section.title,
+        "help": task.section.help,
+        "state": task.state.value,
+        "summary": task.summary,
+        "note": task.note,
+        "errors": task.errors,
     }
 
 

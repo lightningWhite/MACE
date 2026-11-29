@@ -28,6 +28,7 @@ tests need no disk.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -52,6 +53,7 @@ __all__ = [
     "Story",
     "Stub",
     "StubKind",
+    "apply_edit",
     "chart_join",
     "problems",
     "realize",
@@ -775,7 +777,7 @@ def summary(story: Story) -> str:
     return " · ".join(parts) or "pitch and goal only"
 
 
-def chart_join(story: Story, analysis: Analysis) -> dict[str, Any]:
+def chart_join(story: Story, analysis: Analysis | None) -> dict[str, Any]:
     """Lay the plan over the dependency chart, for a chart that draws both.
 
     The dependency chart (`Analysis.record`) is what the content really needs;
@@ -792,8 +794,9 @@ def chart_join(story: Story, analysis: Analysis) -> dict[str, Any]:
     ----------
     story : Story
         The story.
-    analysis : Analysis
-        The dependency reading of the same project.
+    analysis : Analysis or None
+        The dependency reading of the same project, or None when it could not
+        be made — every beat then maps to no node.
 
     Returns
     -------
@@ -801,13 +804,16 @@ def chart_join(story: Story, analysis: Analysis) -> dict[str, Any]:
         JSON-safe: `beats` (each with `nodes`, the chart node ids it maps to),
         `edges` between beats (from the earlier to the later), and `stubs`.
     """
-    nodes = [one["id"] for one in analysis.record()["nodes"]]
+    nodes = (
+        [] if analysis is None else [one["id"] for one in analysis.record()["nodes"]]
+    )
+    pack = "" if analysis is None else analysis.pack
     beats = []
     for beat in story.beats:
         mapped: list[str] = []
         for ref in beat.realized_by:
             local = ref.partition("/")[2]
-            qualified = local if ":" in local else f"{analysis.pack}:{local}"
+            qualified = local if ":" in local else f"{pack}:{local}"
             for node in nodes:
                 rest = node.partition(":")[2]
                 if (
@@ -847,3 +853,165 @@ def chart_join(story: Story, analysis: Analysis) -> dict[str, Any]:
             for one in story.stubs
         ],
     }
+
+
+# ── Edits from a client ───────────────────────────────────────────────────
+
+#: The operations `apply_edit` knows, for a client that sends one at a time.
+EDIT_OPS = (
+    "say",
+    "addBeat",
+    "editBeat",
+    "removeBeat",
+    "addStub",
+    "editStub",
+    "removeStub",
+    "link",
+    "unlink",
+)
+
+
+def apply_edit(story: Story, op: str, fields: Mapping[str, Any]) -> Story:
+    """Apply one small edit named by a client, and return the new story.
+
+    The terminal's Story screen edits with the `Story` methods directly; the
+    browser sends operations, and this is the one place they are turned into
+    those same calls.
+
+    Parameters
+    ----------
+    story : Story
+        The story.
+    op : str
+        One of `EDIT_OPS`: `say` (`pitch`, `goal`), `addBeat` (`title`,
+        optional `notes`, `after`), `editBeat` (`id`, any of `title`, `notes`,
+        `after`), `removeBeat` (`id`), `addStub` (`kind`, `name`, optional
+        `notes`), `editStub` (`id`, any of `kind`, `name`, `notes`),
+        `removeStub` (`id`), `link` (`id`, `reference`), `unlink` (`id`, and
+        optionally the `reference` to drop; none drops them all).
+    fields : mapping
+        The operation's arguments.
+
+    Returns
+    -------
+    Story
+        The edited story.
+
+    Raises
+    ------
+    ValueError
+        When the operation is unknown or an argument is missing or wrong.
+    """
+
+    def text(key: str, *, need: bool = False) -> str | None:
+        value = fields.get(key)
+        if value is None:
+            if need:
+                raise ValueError(f"`{key}` is needed")
+            return None
+        if not isinstance(value, str):
+            raise ValueError(f"`{key}` must be text")
+        value = value.strip() if key in {"title", "name", "kind"} else value
+        if need and not value:
+            raise ValueError(f"`{key}` is needed")
+        return value
+
+    def texts(key: str) -> tuple[str, ...] | None:
+        value = fields.get(key)
+        if value is None:
+            return None
+        if not isinstance(value, list) or not all(isinstance(x, str) for x in value):
+            raise ValueError(f"`{key}` must be a list of text")
+        return tuple(dict.fromkeys(value))
+
+    def beat_of() -> Beat:
+        found = story.beat(text("id", need=True) or "")
+        if found is None:
+            raise ValueError(f"there is no beat `{fields.get('id')}`")
+        return found
+
+    def stub_of() -> Stub:
+        found = story.stub(text("id", need=True) or "")
+        if found is None:
+            raise ValueError(f"there is no stub `{fields.get('id')}`")
+        return found
+
+    def kind_of(value: str) -> StubKind:
+        from mace.wizard.planning import KIND_WORDS
+
+        kind = KIND_WORDS.get(value.lower())
+        if kind is None:
+            raise ValueError("a stub is a character, item, place, quest or flag")
+        return kind
+
+    if op == "say":
+        return story.say(pitch=text("pitch"), goal=text("goal"))
+    if op == "addBeat":
+        title = text("title", need=True) or ""
+        after = texts("after") or ()
+        beat = Beat(
+            id=story.fresh_beat_id(title),
+            title=title,
+            notes=text("notes") or "",
+            after=after,
+        )
+        return story.with_beat(beat)
+    if op == "editBeat":
+        beat = beat_of()
+        update: dict[str, Any] = {}
+        if (new_title := text("title")) is not None:
+            if not new_title:
+                raise ValueError("`title` is needed")
+            update["title"] = new_title
+        if (new_notes := text("notes")) is not None:
+            update["notes"] = new_notes
+        if (new_after := texts("after")) is not None:
+            update["after"] = tuple(one for one in new_after if one != beat.id)
+        return story.with_beat(beat.model_copy(update=update))
+    if op == "removeBeat":
+        return story.without_beat(beat_of().id)
+    if op == "addStub":
+        name = text("name", need=True) or ""
+        stub = Stub(
+            id=story.fresh_stub_id(name),
+            kind=kind_of(text("kind", need=True) or ""),
+            name=name,
+            notes=text("notes") or "",
+        )
+        return story.with_stub(stub)
+    if op == "editStub":
+        stub = stub_of()
+        if stub.becomes:
+            raise ValueError(f"it is already {stub.becomes}; edit that one instead")
+        update = {}
+        if (new_kind := text("kind")) is not None:
+            update["kind"] = kind_of(new_kind)
+        if (new_name := text("name")) is not None:
+            if not new_name:
+                raise ValueError("`name` is needed")
+            update["name"] = new_name
+        if (new_notes := text("notes")) is not None:
+            update["notes"] = new_notes
+        return story.with_stub(stub.model_copy(update=update))
+    if op == "removeStub":
+        return story.without_stub(stub_of().id)
+    if op == "link":
+        beat = beat_of()
+        reference = text("reference", need=True) or ""
+        if not re.match(REFERENCE, reference):
+            raise ValueError("a link looks like `scenes/the-gate`")
+        if reference in beat.realized_by:
+            return story
+        return story.with_beat(
+            beat.model_copy(update={"realized_by": (*beat.realized_by, reference)})
+        )
+    if op == "unlink":
+        beat = beat_of()
+        dropped = text("reference")
+        kept = (
+            ()
+            if dropped is None
+            else tuple(one for one in beat.realized_by if one != dropped)
+        )
+        return story.with_beat(beat.model_copy(update={"realized_by": kept}))
+    raise ValueError(f"`{op}` is not something a story can do")

@@ -17,6 +17,7 @@ import type {
   Graph,
   Preview,
   Rehearsal,
+  StoryScreen,
   Vocabulary,
 } from "../author/protocol";
 
@@ -34,6 +35,8 @@ interface Recording {
   atlas: Atlas;
   graph: Graph;
   chart: Chart;
+  /** The Story screen's replies: first question, a beat added, the screen. */
+  story: { started: Frame; stepped: Frame; screen: Frame };
   rehearsal: Rehearsal;
   preview: Preview;
   vocabulary: Vocabulary;
@@ -54,6 +57,7 @@ export const made = wire.made;
 export const atlas = wire.atlas;
 export const graph = wire.graph;
 export const chart = wire.chart;
+export const story = wire.story;
 export const rehearsal = wire.rehearsal;
 export const preview = wire.preview;
 export const vocabulary = wire.vocabulary;
@@ -100,6 +104,51 @@ export function fakeStudio(options: { refuse?: string; absent?: boolean } = {}) 
     if (path.endsWith("/map")) return reply(atlas);
     if (path.endsWith("/graph")) return reply(graph);
     if (path.endsWith("/chart")) return reply(chart);
+    if (path.endsWith("/story/plan")) {
+      // Planning backwards, as a script: the first question, then whatever
+      // is answered adds a beat and asks what to make, then blank is done.
+      const sent = body as { plan: { stage: string } | null; answer: string };
+      if (sent.plan === null) return reply(story.started);
+      if (sent.plan.stage === "need" && sent.answer !== "") {
+        return reply(story.stepped);
+      }
+      const made = story.stepped.screen as unknown as Record<string, unknown>;
+      return reply({
+        ...story.stepped,
+        screen: {
+          ...made,
+          plan: { stage: "done", target: null },
+          prompt: { kind: "done", text: "That is the plan so far.", note: "" },
+        },
+      });
+    }
+    if (path.endsWith("/story")) {
+      if (method === "GET") return reply(story.screen);
+      const sent = body as { op: string; fields: Record<string, string> };
+      const shown = story.screen.screen as unknown as StoryScreen;
+      if (sent.op === "addBeat") {
+        return reply({
+          ...story.screen,
+          dirty: ["story.yml"],
+          screen: {
+            ...shown,
+            beats: [
+              ...shown.beats,
+              {
+                id: "new",
+                title: sent.fields.title,
+                notes: "",
+                after: [],
+                realizedBy: [],
+                built: false,
+                depth: 0,
+              },
+            ],
+          },
+        });
+      }
+      return reply({ ...story.screen, dirty: ["story.yml"] });
+    }
     if (path.endsWith("/playtest")) {
       if (method !== "POST") return reply(rehearsal);
       if (options.refuse !== undefined) {

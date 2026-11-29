@@ -28,6 +28,9 @@ export interface Task {
   collections: string[];
 }
 
+/** The Story row: a task without the collections it covers — it covers none. */
+export type StoryRow = Omit<Task, "flow" | "collections">;
+
 /** The task list, as a header and a set of rows. */
 export interface Desk {
   name: string;
@@ -35,6 +38,8 @@ export interface Desk {
   problems: number;
   errors: number;
   tasks: Task[];
+  /** The Story row, kept apart from `tasks`; null from an older wizard. */
+  story?: StoryRow | null;
 }
 
 /** One thing the validator found. */
@@ -210,6 +215,7 @@ export interface SavedScreen {
 }
 
 export type Screen =
+  | StoryScreen
   | SectionScreen
   | ObjectScreen
   | Step
@@ -367,7 +373,76 @@ export interface Chart {
   unreadable: string[];
   /** `collection/id` of objects that will not compile, so are not charted. */
   dropped: string[];
+  /** The author's plan laid over the build; absent from an older wizard. */
+  plan?: {
+    beats: Array<{
+      id: string;
+      title: string;
+      after: string[];
+      realizedBy: string[];
+      realized: boolean;
+      /** Chart node ids that make it real. */
+      nodes: string[];
+    }>;
+  };
 }
+
+/** One beat of the story, in tree order. */
+export interface StoryBeat {
+  id: string;
+  title: string;
+  notes: string;
+  after: string[];
+  /** `collection/id` of the content that makes it real. */
+  realizedBy: string[];
+  built: boolean;
+  /** How far down the tree it sits, by what it follows. */
+  depth: number;
+}
+
+/** Something the story needs that nobody has made yet. */
+export interface StoryStub {
+  id: string;
+  kind: string;
+  name: string;
+  notes: string;
+  /** `collection/id` once it is real. */
+  becomes: string | null;
+}
+
+/** The Story screen. */
+export interface StoryScreen {
+  pitch: string;
+  goal: string;
+  done: boolean;
+  summary: string;
+  /** Why `story.yml` could not be read, when it could not. */
+  error: string | null;
+  beats: StoryBeat[];
+  stubs: StoryStub[];
+  problems: Problem[];
+  /** What a beat can be linked to. */
+  linkable: Array<{
+    collection: string;
+    options: Array<{ value: string; label: string }>;
+  }>;
+}
+
+/** Where planning backwards is; handed back unchanged with the next answer. */
+export interface PlanState {
+  stage: "need" | "make" | "done";
+  target: string | null;
+}
+
+/** What planning backwards asks next. */
+export interface PlanPrompt {
+  kind: "need" | "make" | "done";
+  text: string;
+  note: string;
+}
+
+/** The Story screen as `POST /story/plan` answers it. */
+export type PlanScreen = StoryScreen & { plan: PlanState; prompt: PlanPrompt };
 
 /** One way of building a condition or an effect. */
 export interface Recipe {
@@ -480,6 +555,10 @@ export function isOpen(reply: Frame | NothingOpen): reply is Frame {
 
 export function isSection(screen: Screen): screen is SectionScreen {
   return screen !== null && "objects" in screen;
+}
+
+export function isStory(screen: Screen): screen is StoryScreen {
+  return screen !== null && "beats" in screen && "stubs" in screen;
 }
 
 export function isObject(screen: Screen): screen is ObjectScreen {

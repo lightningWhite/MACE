@@ -1903,6 +1903,7 @@ button:focus-visible {
 
 .studio-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
@@ -1923,8 +1924,22 @@ button:focus-visible {
 
 .studio-actions {
   display: flex;
-  gap: 0.5rem;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
+  min-width: 0;
+}
+
+.studio-head > div {
+  min-width: 0;
+}
+
+.studio-head p {
+  overflow-wrap: anywhere;
+}
+
+/* The chart wants the whole window, not the reading column. */
+.studio-wide {
+  max-width: 100rem;
 }
 
 .studio-actions button,
@@ -2630,6 +2645,12 @@ button:disabled {
   margin: 0.5rem 0 1.5rem;
 }
 
+.chart-jump {
+  margin: 0 0 0.3rem;
+  display: flex;
+  justify-content: space-between;
+}
+
 .chart-scroll {
   max-width: 100%;
   overflow-x: auto;
@@ -2654,7 +2675,7 @@ button:disabled {
 }
 
 .chart text {
-  font-size: 9.5px;
+  font-size: 13px;
   fill: var(--ink);
 }
 
@@ -2705,13 +2726,19 @@ button:disabled {
 
 .chart text.chart-flag {
   fill: var(--loss);
-  font-size: 8.5px;
+  font-size: 12px;
   font-weight: bold;
+}
+
+.chart text.chart-flag-plan {
+  fill: var(--ink-dim);
+  font-weight: normal;
+  font-style: italic;
 }
 
 .chart text.chart-note {
   fill: var(--ink-dim);
-  font-size: 8px;
+  font-size: 12px;
   font-style: italic;
 }
 
@@ -3066,4 +3093,162 @@ button:disabled {
 .fight-middle .fight-gate p {
   margin: 0;
   font-size: 0.8rem;
+}
+
+/*
+ * The Story screen.
+ *
+ * Plain on purpose, like the rest of the studio. The tree is indented by the
+ * depth the wizard sent; a state is a word as well as a mark.
+ */
+
+.story-screen h3 {
+  font-size: 1rem;
+  margin: 1.6rem 0 0.5rem;
+}
+
+.story-words {
+  margin: 0 0 1.1rem;
+}
+
+.story-words label {
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.story-label {
+  font-weight: 600;
+}
+
+.story-words textarea,
+.story-edit textarea,
+.story-edit input,
+.story-edit select {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  font: inherit;
+}
+
+.story-screen button {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--ground-raised);
+  border: 1px solid var(--edge);
+  border-radius: 0.3rem;
+  padding: 0.35rem 0.8rem;
+  cursor: pointer;
+}
+
+.story-screen button.quiet {
+  background: none;
+}
+
+.story-screen button.link-button {
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+.story-plan {
+  border: 1px solid var(--warm);
+  border-radius: 0.35rem;
+  padding: 0.7rem 0.9rem;
+  margin: 0 0 1rem;
+  background: var(--ground-raised);
+}
+
+.story-plan-note {
+  color: var(--cold);
+  margin: 0 0 0.3rem;
+}
+
+.story-plan-question {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.story-plan .make {
+  flex-wrap: wrap;
+  margin: 0.4rem 0 0;
+}
+
+.story-tree,
+.story-stub-list,
+.story-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.story-beat,
+.story-stub {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--edge);
+}
+
+.story-beat-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+}
+
+.story-mark {
+  width: 1.1rem;
+}
+
+.story-beat-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.story-links {
+  font-size: 0.9rem;
+  color: var(--ink-dim);
+  margin: 0.2rem 0 0 1.7rem;
+}
+
+.story-notes {
+  margin: 0.2rem 0 0 1.7rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.story-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.4rem;
+  margin: 0.4rem 0 0 1.7rem;
+}
+
+.story-screen .make {
+  flex-wrap: wrap;
+  margin: 0.8rem 0;
+}
+
+.story-screen .make .field-input {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.story-edit {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.6rem 0 0 1.7rem;
+}
+
+.story-edit fieldset {
+  border: 1px solid var(--edge);
+  border-radius: 0.3rem;
+}
+
+.story-check {
+  display: block;
+}
+
+.story-done {
+  display: block;
+  margin-top: 1.4rem;
 }

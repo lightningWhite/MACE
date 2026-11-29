@@ -41,6 +41,8 @@ from mace.wizard.routes import (
     OpenGame,
     Road,
     RouteError,
+    StoryEdit,
+    StoryPlan,
     Trial,
 )
 from mace.wizard.studio import Desk, Studio
@@ -52,6 +54,8 @@ __all__ = [
     "NewGame",
     "OpenGame",
     "Road",
+    "StoryEdit",
+    "StoryPlan",
     "Trial",
     "author_routes",
 ]
@@ -156,6 +160,21 @@ def author_routes(studio: Studio | Desk, registry: Registry | None = None) -> AP
     def chart() -> dict[str, Any]:
         """What it takes to win: the dependency chart."""
         return _answered(lambda: desk_routes.chart(held))
+
+    @router.get("/story")
+    def story() -> dict[str, Any]:
+        """The Story screen: pitch, goal, beats and stubs."""
+        return _answered(lambda: desk_routes.story(held))
+
+    @router.post("/story")
+    def edit_story(body: Annotated[StoryEdit, Body()]) -> dict[str, Any]:
+        """Make one edit to the story."""
+        return _answered(lambda: desk_routes.edit_story(held, body))
+
+    @router.post("/story/plan")
+    def plan_story(body: Annotated[StoryPlan, Body()]) -> dict[str, Any]:
+        """Take one step of planning backwards."""
+        return _answered(lambda: desk_routes.plan_story(held, body))
 
     @router.post("/roads", status_code=201)
     def link(body: Annotated[Road, Body()]) -> dict[str, Any]:

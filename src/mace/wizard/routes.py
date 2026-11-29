@@ -54,6 +54,8 @@ __all__ = [
     "Request",
     "Road",
     "RouteError",
+    "StoryEdit",
+    "StoryPlan",
     "Trial",
     "dispatch",
 ]
@@ -264,6 +266,39 @@ class Built(Request):
     kind: str
     tag: str
     answers: dict[str, Any] = {}  # noqa: RUF012 — pydantic copies per instance
+
+
+class StoryEdit(Request):
+    """One small change to the story.
+
+    Attributes
+    ----------
+    op : str
+        Which: see `mace.wizard.story.apply_edit`, plus `done`.
+    fields : dict
+        Its arguments, camelCase as the wire has them.
+    """
+
+    op: str
+    fields: dict[str, Any] = {}  # noqa: RUF012 — pydantic copies per instance
+
+
+class StoryPlan(Request):
+    """One step of planning backwards.
+
+    Attributes
+    ----------
+    plan : dict or None
+        The state the last reply carried, or None to begin.
+    answer : str
+        What the author typed.
+    beat : str or None
+        When beginning, the beat to plan before; None for the goal.
+    """
+
+    plan: dict[str, Any] | None = None
+    answer: str = ""
+    beat: str | None = None
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────
@@ -553,6 +588,76 @@ def chart(desk: Desk) -> dict[str, Any]:
         The dependency chart: the build layer, from the goal back.
     """
     return current(desk).chart()
+
+
+def story(desk: Desk) -> dict[str, Any]:
+    """The Story screen: pitch, goal, beats, stubs, and what is unfinished.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+
+    Returns
+    -------
+    dict
+        The frame, with the story as its screen.
+    """
+    return screened(desk, current(desk).story())
+
+
+def edit_story(desk: Desk, body: StoryEdit) -> dict[str, Any]:
+    """Make one edit to the story, and answer with the story as it now is.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+    body : StoryEdit
+        The operation and its arguments.
+
+    Returns
+    -------
+    dict
+        The frame, with the story as its screen.
+
+    Raises
+    ------
+    RouteError
+        400 for an edit that makes no sense.
+    """
+    try:
+        current(desk).edit_story(body.op, body.fields)
+    except ValueError as error:
+        raise RouteError(400, str(error)) from error
+    return screened(desk, current(desk).story())
+
+
+def plan_story(desk: Desk, body: StoryPlan) -> dict[str, Any]:
+    """Take one step of planning backwards, saving what it adds.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+    body : StoryPlan
+        The state so far, and the answer.
+
+    Returns
+    -------
+    dict
+        The frame, with the story as its screen plus `plan` and `prompt`.
+
+    Raises
+    ------
+    RouteError
+        400 for a state that is not one the flow gave out.
+    """
+    try:
+        step = current(desk).plan_story(body.plan, body.answer, body.beat)
+    except ValueError as error:
+        raise RouteError(400, str(error)) from error
+    return screened(desk, {**current(desk).story(), **step})
 
 
 def link(desk: Desk, body: Road) -> dict[str, Any]:
@@ -1234,6 +1339,9 @@ _TABLE: list[tuple[str, str, _Handler]] = [
     ),
     ("GET", "/graph", lambda d, a, b, r: graph(d)),
     ("GET", "/chart", lambda d, a, b, r: chart(d)),
+    ("GET", "/story", lambda d, a, b, r: story(d)),
+    ("POST", "/story", lambda d, a, b, r: edit_story(d, _parsed(StoryEdit, b))),
+    ("POST", "/story/plan", lambda d, a, b, r: plan_story(d, _parsed(StoryPlan, b))),
     ("POST", "/roads", lambda d, a, b, r: link(d, _parsed(Road, b))),
     (
         "DELETE",

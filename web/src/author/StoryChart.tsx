@@ -12,40 +12,62 @@
  * is from the goal and the goal sits at the far right. Start of the game on
  * the left, goal on the right, read in that order.
  *
- * The plan layer is a seam, not a feature yet. `beats` is optional; when the
- * story file exists it passes what the author planned, and a beat that none
- * of the built nodes realises is drawn dashed ("not built yet"). With no
+ * The plan layer is the author's story laid over the build. `beats` is
+ * optional; `StoryChart` makes it from the wizard's `plan` (`planBeats`), and
+ * a beat that nothing realises is drawn dashed ("not built yet"). With no
  * beats the chart is the build layer alone, which is also what a game with no
  * story file gets.
+ *
+ * Text is drawn at body size (13px, user units equal pixels because the
+ * viewBox is the width): a chart nobody can read is not a chart. The scroll
+ * box opens scrolled to its right end so the goal is the first thing seen,
+ * and a chart narrower than the box simply fills it.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import * as api from "./api";
 import { StudioError } from "./api";
 import type { Chart, ChartNode } from "./protocol";
 
 /**
- * One planned beat, as the plan layer will hand it over.
- *
- * Provisional: the story model is being built elsewhere, and this is only
- * the part the chart needs to draw a beat and join it to the build.
+ * One planned beat, as the chart draws it.
  */
 export interface PlanBeat {
   id: string;
   label: string;
   /** Ids of beats that come before this one. */
   after: string[];
-  /** Ids of chart nodes that realise it. Empty means not built yet. */
+  /** Ids of chart nodes that realise it. */
   built: string[];
+  /**
+   * Whether the author linked it to content, even content the chart does not
+   * show. Absent means "built when it has nodes".
+   */
+  realized?: boolean;
 }
 
-const COLUMN = 195;
-const ROW = 54;
-const GATE_W = 165;
-const GATE_H = 38;
-const KEY_W = 150;
-const KEY_H = 32;
+/** The wizard's plan layer, as the chart's beats. */
+export function planBeats(chart: Chart): PlanBeat[] {
+  return (chart.plan?.beats ?? []).map((one) => ({
+    id: one.id,
+    label: one.title,
+    after: one.after,
+    built: one.nodes,
+    realized: one.realized,
+  }));
+}
+
+function isBuilt(beat: PlanBeat): boolean {
+  return beat.realized ?? beat.built.length > 0;
+}
+
+const COLUMN = 252;
+const ROW = 88;
+const GATE_W = 224;
+const GATE_H = 50;
+const KEY_W = 204;
+const KEY_H = 40;
 const PAD = 16;
 const WRAP = 26;
 
@@ -174,6 +196,15 @@ export function ChartView({
   const placed = layout(chart);
   const at = new Map(placed.map((one) => [one.node.id, one]));
 
+  // Open at the right-hand end, where the goal is. A chart that fits has
+  // nothing to scroll, so this costs it nothing.
+  const box = useRef<HTMLDivElement>(null);
+  const reach = placed.length;
+  useEffect(() => {
+    const one = box.current;
+    if (one !== null) one.scrollLeft = one.scrollWidth;
+  }, [reach]);
+
   // The plan band sits above the build, one lane of rows, so a beat and the
   // nodes that realise it read as two layers of one picture.
   const lane = new Map<string, { x: number; y: number }>();
@@ -207,7 +238,7 @@ export function ChartView({
     lane.set(beat.id, { x: PAD + col * COLUMN, y: PAD + row * ROW });
   }
   const planRows = Math.max(0, ...beatRow.values());
-  const shift = planRows === 0 ? 0 : planRows * ROW + 12;
+  const shift = planRows === 0 ? 0 : planRows * ROW + 8;
 
   const columns = Math.max(0, ...placed.map((one) => one.col), ...beatCol.values());
   const width = PAD * 2 + columns * COLUMN + GATE_W;
@@ -247,7 +278,26 @@ export function ChartView({
         </p>
       )}
 
-      <div className="chart-scroll">
+      <p className="chart-jump">
+        <button
+          type="button"
+          className="link-button"
+          onClick={() => box.current?.scrollTo({ left: 0, behavior: "smooth" })}
+        >
+          ← the start
+        </button>{" "}
+        <button
+          type="button"
+          className="link-button"
+          onClick={() =>
+            box.current?.scrollTo({ left: box.current.scrollWidth, behavior: "smooth" })
+          }
+        >
+          the goal →
+        </button>
+      </p>
+
+      <div className="chart-scroll" ref={box} tabIndex={0} aria-label="Chart, scrolls sideways">
         <svg
           className="chart"
           width={width}
@@ -263,6 +313,26 @@ export function ChartView({
               ? []
               : [link(from, to, edge.alt === "True")];
           })}
+
+          {beats.flatMap((beat) =>
+            beat.after.flatMap((id) => {
+              const before = lane.get(id);
+              const one = lane.get(beat.id);
+              if (before === undefined || one === undefined) return [];
+              if (before.x >= one.x) return [];
+              const y1 = before.y + GATE_H / 2;
+              const y2 = one.y + GATE_H / 2;
+              const x1 = before.x + GATE_W;
+              const bend = Math.max(24, (one.x - x1) / 2);
+              return [
+                <path
+                  key={`${id}=>${beat.id}`}
+                  className="chart-edge chart-edge-alt"
+                  d={`M${x1},${y1} C${x1 + bend},${y1} ${one.x - bend},${y2} ${one.x},${y2}`}
+                />,
+              ];
+            }),
+          )}
 
           {beats.flatMap((beat) =>
             beat.built.flatMap((id) => {
@@ -285,22 +355,31 @@ export function ChartView({
           {beats.map((beat) => {
             const one = lane.get(beat.id);
             if (one === undefined) return null;
-            const unbuilt = beat.built.length === 0;
+            const unbuilt = !isBuilt(beat);
             return (
               <g
                 key={`beat-${beat.id}`}
                 className={"chart-beat" + (unbuilt ? " chart-unbuilt" : "")}
+                data-beat={beat.id}
               >
                 <title>{unbuilt ? `${beat.label} (not built yet)` : beat.label}</title>
                 <rect x={one.x} y={one.y} width={GATE_W} height={GATE_H} rx={4} />
-                <text x={one.x + 8} y={one.y + 16}>
-                  {wrap(beat.label)[0]}
-                </text>
-                {unbuilt ? (
-                  <text x={one.x + 8} y={one.y + 29} className="chart-note">
-                    not built yet
+                {wrap(beat.label).map((line, index, all) => (
+                  <text
+                    key={line}
+                    x={one.x + 10}
+                    y={one.y + (all.length === 1 ? 29 : 21 + index * 16)}
+                  >
+                    {line}
                   </text>
-                ) : null}
+                ))}
+                <text
+                  x={one.x + 4}
+                  y={one.y + GATE_H + 14}
+                  className={unbuilt ? "chart-flag chart-flag-plan" : "chart-note"}
+                >
+                  {unbuilt ? "planned, not built yet" : "planned, built"}
+                </text>
               </g>
             );
           })}
@@ -325,9 +404,9 @@ export function ChartView({
                 </title>
                 {node.kind === "goal" ? (
                   <polygon
-                    points={`${one.x},${one.y + one.h / 2} ${one.x + 18},${one.y} ${
+                    points={`${one.x},${one.y + one.h / 2} ${one.x + 22},${one.y} ${
                       one.x + one.w
-                    },${one.y} ${one.x + one.w},${one.y + one.h} ${one.x + 18},${
+                    },${one.y} ${one.x + one.w},${one.y + one.h} ${one.x + 22},${
                       one.y + one.h
                     }`}
                   />
@@ -343,12 +422,12 @@ export function ChartView({
                 {lines.map((line, index) => (
                   <text
                     key={line}
-                    x={one.x + 12}
+                    x={one.x + 14}
                     y={
                       one.y +
                       (lines.length === 1
-                        ? one.h / 2 + 3
-                        : (one.h === KEY_H ? 13 : 15) + index * 11)
+                        ? one.h / 2 + 5
+                        : (one.h === KEY_H ? 16 : 21) + index * 16)
                     }
                   >
                     {index === 0 && glyph !== "" ? `${glyph} ` : ""}
@@ -356,7 +435,7 @@ export function ChartView({
                   </text>
                 ))}
                 {says === undefined ? null : (
-                  <text x={one.x + 4} y={one.y + one.h + 9} className="chart-flag">
+                  <text x={one.x + 4} y={one.y + one.h + 14} className="chart-flag">
                     {says}
                   </text>
                 )}
@@ -364,10 +443,10 @@ export function ChartView({
                   <text
                     key={note}
                     x={one.x + 4}
-                    y={one.y + one.h + (says === undefined ? 9 : 18)}
+                    y={one.y + one.h + (says === undefined ? 14 : 28)}
                     className="chart-note"
                   >
-                    {note.length > 44 ? `${note.slice(0, 43)}…` : note}
+                    {note.length > 34 ? `${note.slice(0, 33)}…` : note}
                   </text>
                 ))}
               </>
@@ -469,7 +548,11 @@ export function StoryChart({
         <p className="studio-failure">{chart.unreadable.join("; ")}</p>
       )}
       {chart.hasGoal ? (
-        <ChartView chart={chart} onOpen={onOpen} {...(beats === undefined ? {} : { beats })} />
+        <ChartView
+          chart={chart}
+          onOpen={onOpen}
+          beats={beats ?? planBeats(chart)}
+        />
       ) : (
         <p className="empty">
           This game has no way to win yet — set win conditions in Game setup.

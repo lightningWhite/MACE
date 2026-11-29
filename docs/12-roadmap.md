@@ -308,14 +308,17 @@ runs in the tab as well as the terminal
       JSON Schema; the Story screen in the CLI; stubs in pickers, made real
       on first use; planning backwards as a flow. (`mace.wizard.story` and
       `.planning`; `Story` is a row of its own on the task list rather than
-      a `Section`, so the web wire is unchanged; the Story screen in the web
-      client is the next item's neighbour, not yet built)
+      a `Section`, so the web `sections` are unchanged)
+- [x] The Story screen in the author client: `GET`/`POST /story` and
+      `POST /story/plan` over the one dispatcher, a Story row first on the
+      task list, pitch and goal, the beat tree, stubs, linking a beat to
+      content, and planning backwards one question at a time
 - [x] The dependency chart in the author client, build layer: `GET /chart`,
       goal at the right, red missing keys and deadlocks, dashed `any`
       alternatives, click-through to the editor
-- [ ] The dependency chart, plan layer: beats from `story.yml` drawn above the
-      build, dashed where nothing realises them (`StoryChart` already takes
-      optional `beats`)
+- [x] The dependency chart, plan layer: beats from `story.yml` drawn above the
+      build (`/chart` carries `plan`, from `chart_join`), dashed where nothing
+      realises them; chart text at body size, opening scrolled to the goal
 - [x] `mace brief` + *Copy brief for Claude*, vocabulary generated from the
       code with a completeness test; the `draft-mace-story` Claude Code skill
       (`mace brief` and `mace.wizard.brief.brief(project)`, the pure function
