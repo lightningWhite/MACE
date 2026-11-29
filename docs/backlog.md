@@ -14,8 +14,7 @@ before every push: `env/bin/pytest -q`, `env/bin/mace validate packs/`,
 
 1. Pull-request checks (CI)
 2. How-to-play panel (done)
-3. In-app game gallery (best after the owner's GitHub setup, so there are real
-   games to list)
+3. In-app game gallery (done)
 4. The small leftovers, in any order
 5. The larger roadmap features
 
@@ -47,12 +46,9 @@ is `docs/07-combat.md`. Keep the text in presentation, not the engine.
 
 ## 3. In-app game gallery
 
-`games.json` (the published-games index, see `mace.wizard.share` and
-`web/src/remote.ts`) is built, but players can only reach a game through its
-link. Add a "Browse games" page to the web client that reads the index and
-opens each game through the existing play-link path. Roadmap Phase 7:
-"Game gallery in the web client, driven by pack manifests". See ADR-0014 and
-`docs/gallery-setup.md`.
+- [x] Done: the main menu's "Browse games" page (`web/src/panels/Browse.tsx`)
+      lists the bundled games and reads an author's `games.json`. See
+      `docs/10-clients-and-interface.md`.
 
 ## 4. Small leftovers
 

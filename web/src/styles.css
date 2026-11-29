@@ -3882,4 +3882,46 @@ button:disabled {
 
 .howto-link {
   align-self: center;
+
+/* ── Browse games ────────────────────────────────────────────────────────── */
+
+.browse a.game {
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.browse a.game:hover,
+.browse button.game:hover {
+  border-color: var(--warm);
+}
+
+.author-lookup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.author-lookup label {
+  flex: 1 1 12rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--ink-dim);
+}
+
+.author-lookup input {
+  min-inline-size: 0;
+  padding: 0.5rem 0.6rem;
+  background: var(--ground-raised);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 0.35rem;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.browse .games {
+  margin-block-start: 0.75rem;
 }

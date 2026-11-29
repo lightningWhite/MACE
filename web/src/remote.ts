@@ -336,10 +336,19 @@ interface Listed {
   files: string[];
 }
 
-function listed(link: GameLink, text: string): Listed {
+/**
+ * Parse `games.json` down to its entries: the one reader of that file, for
+ * playing a game and for browsing a repo alike.
+ *
+ * @param text - the file's text.
+ * @param label - where it came from, for the message.
+ * @returns the entries, each known to be an object with a string `id`.
+ * @throws {LinkError} if the file is not what MACE writes.
+ */
+function indexEntries(text: string, label: string): { id: string; [key: string]: unknown }[] {
   const bad = () =>
     new LinkError(
-      `The games.json in ${where(link)} is not something MACE wrote, so no game can be read from it.`,
+      `The games.json in ${label} is not something MACE wrote, so no game can be read from it.`,
       "game",
     );
   let parsed: unknown;
@@ -355,6 +364,16 @@ function listed(link: GameLink, text: string): Listed {
       typeof one === "object" && one !== null && typeof (one as { id?: unknown }).id === "string",
   );
   if (entries.length !== games.length) throw bad();
+  return entries;
+}
+
+function listed(link: GameLink, text: string): Listed {
+  const bad = () =>
+    new LinkError(
+      `The games.json in ${where(link)} is not something MACE wrote, so no game can be read from it.`,
+      "game",
+    );
+  const entries = indexEntries(text, where(link));
   const entry = entries.find((one) => one.id === link.id);
   if (entry === undefined) {
     const have = entries.map((one) => one.id).slice(0, 8);
@@ -446,6 +465,85 @@ export async function downloadPublished(
       if (room < 0) throw tooBig();
       found.push(one);
     }
+  }
+  return found;
+}
+
+/** One game in an author's `games.json`, as a list shows it. All text is untrusted. */
+export interface IndexedGame {
+  id: string;
+  name: string;
+  version: string;
+  description: string | null;
+  /** The address that plays it, relative to this page. */
+  href: string;
+}
+
+/**
+ * Read a GitHub username, or `owner/mace-games`, as typed.
+ *
+ * @param typed - what the player wrote.
+ * @returns the owner.
+ * @throws {LinkError} of kind `invalid`, before anything has been fetched.
+ */
+export function parseAuthor(typed: string): string {
+  const [owner, repo, ...extra] = typed.trim().replace(/^@/, "").split("/");
+  if (owner === undefined || !OWNER.test(owner) || owner.endsWith("-") || extra.length > 0) {
+    throw new LinkError(
+      "That does not look like a GitHub username: letters, numbers and single dashes, " +
+        "up to 39 of them. Try something like “ada”.",
+      "invalid",
+    );
+  }
+  if (repo !== undefined && repo !== GAMES_REPO) {
+    throw new LinkError(
+      `Games are published to a repository called ${GAMES_REPO}, so that is the only one ` +
+        "MACE can browse. Just the username will do.",
+      "invalid",
+    );
+  }
+  return owner;
+}
+
+/**
+ * List the games an author has published: their `mace-games/games.json`.
+ *
+ * Same caps and the same reader as playing a game; entries whose id could not
+ * be made into a play link are left out rather than shown unplayable.
+ *
+ * @param owner - a checked GitHub name; see `parseAuthor`.
+ * @param base - where raw files are read from; see `rawBase`.
+ * @param fetcher - `fetch`, replaceable for tests.
+ * @returns the games, in the order the author's index has them.
+ * @throws {LinkError} with a reason a player can act on.
+ */
+export async function browseAuthor(
+  owner: string,
+  base: string = RAW,
+  fetcher: typeof fetch = fetch,
+): Promise<IndexedGame[]> {
+  const label = `${owner}/${GAMES_REPO}`;
+  const index = await reach(`${base}/${owner}/${GAMES_REPO}/HEAD/games.json`, fetcher);
+  if (index.status === 404) {
+    throw new LinkError(
+      `There is no games.json in ${label}. Either ${owner} has not published anything yet, ` +
+        "the repository is private, or the name is spelled differently.",
+      "notfound",
+    );
+  }
+  if (!index.ok) throw new LinkError(`GitHub answered ${index.status} ${index.statusText}.`, "http");
+  const body = new TextDecoder().decode(await readWithin(index, MAX_INDEX_BYTES));
+  const found: IndexedGame[] = [];
+  const text = (value: unknown) => (typeof value === "string" ? value : null);
+  for (const entry of indexEntries(body, label)) {
+    if (!GAME_ID.test(entry.id)) continue;
+    found.push({
+      id: entry.id,
+      name: text(entry.name) ?? entry.id,
+      version: text(entry.version) ?? "",
+      description: text(entry.description),
+      href: `?game=github:${owner}/${GAMES_REPO}/${entry.id}`,
+    });
   }
   return found;
 }

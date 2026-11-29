@@ -368,7 +368,8 @@ contributions safely.
 - [x] Autoplay smoke tests over every pack (`mace smoke --all packs/` in
       `checks.yml`)
 - [ ] Balance report as a PR comment
-- [ ] Game gallery in the web client, driven by pack manifests
+- [x] Game gallery in the web client, driven by pack manifests (the main
+      menu's *Browse games*)
 - [x] Games in their authors' repos
       ([ADR-0014](decisions/0014-games-live-in-their-authors-repos.md)).
       In order:

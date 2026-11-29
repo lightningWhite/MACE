@@ -21,6 +21,7 @@ import { useOffline } from "../offline";
 import { HowToPlay } from "./HowToPlay";
 import type { CreationOffer, GameSummary, Made, SaveRecord } from "../protocol";
 import { COMBAT_MODES, SPEED_DEFAULT, SPEED_MAX, SPEED_MIN } from "../protocol";
+import { Browse } from "./Browse";
 
 export function Opening({
   service,
@@ -69,6 +70,7 @@ export function Opening({
     speed <= SPEED_MAX;
   const [combatMode, setCombatMode] = useState<string | null>(null);
   const [trouble, setTrouble] = useState<string | null>(null);
+  const [browsing, setBrowsing] = useState(false);
   const offline = useOffline();
   const [help, setHelp] = useState(false);
 
@@ -115,6 +117,20 @@ export function Opening({
     offer !== null &&
     speedValid &&
     (!offer.asksAnything || offer.backgrounds.length === 0 || background !== null);
+
+  if (browsing && games !== null) {
+    return (
+      <Browse
+        games={games}
+        onBack={() => setBrowsing(false)}
+        onPick={(id) => {
+          setPack(id);
+          setBackground(null);
+          setBrowsing(false);
+        }}
+      />
+    );
+  }
 
   return (
     <main className="opening">
@@ -169,6 +185,15 @@ export function Opening({
 
       {games === null && trouble === null && progress === null && (
         <p className="empty">Looking…</p>
+      )}
+
+      {games !== null && (
+        <p className="dim aside">
+          <button type="button" className="link-button" onClick={() => setBrowsing(true)}>
+            Browse games
+          </button>{" "}
+          — the featured worlds, or whatever a friend has published.
+        </p>
       )}
 
       {chooser && (

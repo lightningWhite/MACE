@@ -403,6 +403,31 @@ A developer can try the whole path without a real repo: on a page served from
 `raw.githubusercontent.com` as the place raw files are read from. It is refused
 on any other host, and for any target that is not itself local.
 
+### Browsing games
+
+The main menu has a **Browse games** link (`web/src/panels/Browse.tsx`) for
+players who have no link to follow. It has two shelves:
+
+- **Featured** lists the games that ship in this copy of MACE (the gallery:
+  accepted submissions are merged into `packs/games/community/`), with the name,
+  description and version the engine already sends in `GameSummary`. Choosing
+  one returns to the main menu with that game picked, to start exactly as a
+  game chosen there. Nothing about the wire changed for this.
+- **Games by an author** takes a GitHub username (or `owner/mace-games`),
+  checks it against GitHub's own name rules *before* fetching anything, and
+  reads `https://raw.githubusercontent.com/<owner>/mace-games/HEAD/games.json`
+  through the same code as playing a published game (`browseAuthor` in
+  `remote.ts`: same 1 MB cap, same `games.json` reader). Each entry shows its
+  name, description and version and is a plain link to
+  `?game=github:<owner>/mace-games/<id>`, so opening it is the play-link path
+  above and no other. Entries whose id could not form a play link are left
+  out. Everything fetched is rendered as text. A repo with no `games.json`, a
+  `games.json` MACE did not write, a server error and a network failure each
+  get their own plain-words message.
+
+Like linked games, an author's games are not reviewed by MACE, and the page
+says so.
+
 ### The session service
 
 `mace serve packs/` runs it. It is a front-end like the terminal is a
