@@ -181,10 +181,56 @@ A game doesn't have to be in the gallery to be played. A game in any public
 GitHub repo plays from a link to its Share zip, read from
 `raw.githubusercontent.com` with no API and no token (see
 [Playing from a link](10-clients-and-interface.md#playing-from-a-link), and
-[Share a game with a link](14-how-tos.md#share-a-game-with-a-link)). Once
-`mace publish` exists the link will also be able to name a published game by
-id, via `games.json`. The gallery is the curated list on top: being in it means
-being *featured*, not being *playable*.
+[Share a game with a link](14-how-tos.md#share-a-game-with-a-link)). A game
+published to its author's `mace-games` repo plays from a shorter link that
+names it by id (`?game=github:<owner>/mace-games/<id>`), via `games.json`. The
+gallery is the curated list on top: being in it means being *featured*, not
+being *playable*.
+
+### Published games: the layout and `games.json`
+
+*Publish* in the author client and `mace publish <pack> <dir>` in the terminal
+write the same layout, because one function makes it
+(`mace.wizard.share.published_pack`; the browser asks for it through
+`POST /published`). Into the root of a `mace-games` repo (a local clone, for the
+terminal; the repo itself, for the browser, in one commit):
+
+```
+games.json
+<id>/pack.yml        what Share would carry: the pack, never `.mace/`
+<id>/locations.yml
+...
+```
+
+`games.json` is authoring/publishing metadata that MACE writes and a static
+page reads without the GitHub API. It is never edited by hand; MACE refuses to
+overwrite one it did not write.
+
+```json
+{
+  "games": [
+    {
+      "id": "tiny",
+      "name": "Tiny",
+      "version": "0.1.0",
+      "description": null,
+      "license": "CC0-1.0",
+      "requires": [{ "id": "fantasy.core", "version": ">=0.1" }],
+      "files": ["game.yml", "locations.yml", "pack.yml"]
+    }
+  ]
+}
+```
+
+- `games` is sorted by `id`; publishing a game again replaces its entry. The
+  file is two-space-indented JSON with a trailing newline, so a republish of an
+  unchanged game changes nothing.
+- `files` is every file of the game, sorted, as a path under `<id>/`. A client
+  fetches exactly these and nothing else, so a stray file in the folder is
+  never loaded.
+- `requires` are the manifest's, as written. A linked game may need only the
+  libraries in MACE's bundle.
+- Files the game no longer has are removed from `<id>/` on the next publish.
 
 ## The long road to multiplayer
 

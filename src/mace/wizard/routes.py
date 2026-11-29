@@ -23,7 +23,6 @@ import binascii
 import re
 import shutil
 import tempfile
-import zipfile
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
@@ -54,6 +53,7 @@ from mace.wizard.share import (
     backup_project,
     export_pack,
     import_pack,
+    published_pack,
     read_manifest,
     restore_open_project,
     restore_project,
@@ -292,6 +292,18 @@ class Sent(Request):
     files: list[dict[str, str]] = []  # noqa: RUF012 — pydantic copies per instance
     deleted: list[str] = []  # noqa: RUF012 — pydantic copies per instance
     pack: str | None = None
+
+
+class Listing(Request):
+    """What a games repository already lists, for `POST /published`.
+
+    Attributes
+    ----------
+    index : str or None
+        The text of its `games.json`, or None if it has none yet.
+    """
+
+    index: str | None = None
 
 
 class Built(Request):
@@ -1652,55 +1664,58 @@ def project_files(desk: Desk, *, save: bool = True) -> dict[str, Any]:
     return {"id": project.manifest.id, "files": files}
 
 
-def published_files(desk: Desk) -> dict[str, Any]:
-    """The files *Share* would put in its zip, unpacked, for publishing.
+def published_files(desk: Desk, body: Listing) -> dict[str, Any]:
+    """The game laid out for a public games repository, ready to commit.
 
-    Follows `export_pack`'s rules exactly, so errors block it and `.mace/`
-    never goes: it is that function's zip, read back.
+    The one place that layout is made (`mace.wizard.share.published_pack`);
+    `mace publish` calls the same function, so the browser and the terminal
+    write the same files. Follows Share's rules: errors block it and `.mace/`
+    never goes.
 
     Parameters
     ----------
     desk : Desk
         The desk.
+    body : Listing
+        The `games.json` already in the games repository, if any.
 
     Returns
     -------
     dict
-        `id`, `files` as for `project_files`, and `manifest`: the manifest
-        fields a gallery index lists.
+        `id`; `manifest`, the fields a gallery index lists; `files` as for
+        `project_files`; `entry`, this game's `games.json` entry; and `index`,
+        the whole new `games.json` text.
 
     Raises
     ------
     RouteError
-        400 with the errors, when the pack has any.
+        400 with the errors, when the pack has any; 422 when the `games.json`
+        given is not one MACE wrote.
     """
     project = current(desk).project
-    files: list[dict[str, str]] = []
     try:
-        with tempfile.TemporaryDirectory() as scratch:
-            archive = export_pack(project, Path(scratch))
-            with zipfile.ZipFile(archive) as reading:
-                for info in sorted(reading.infolist(), key=lambda one: one.filename):
-                    if info.is_dir():
-                        continue
-                    data = base64.b64encode(reading.read(info)).decode("ascii")
-                    files.append({"path": info.filename, "data": data})
-    except (ContentError, OSError) as error:
+        made = published_pack(project, body.index)
+    except ContentError as error:
+        status = 422 if "games.json" in str(error) else 400
+        raise RouteError(status, str(error)) from error
+    except OSError as error:
         raise RouteError(400, str(error)) from error
     manifest = project.manifest
     return {
-        "id": manifest.id,
+        "id": made.id,
         "manifest": {
             "name": manifest.name,
-            "version": manifest.version,
+            "version": str(manifest.version),
             "description": manifest.description,
             "license": manifest.license,
-            "requires": [
-                {"id": need.id, "version": str(need.version)}
-                for need in manifest.requires
-            ],
+            "requires": made.entry["requires"],
         },
-        "files": files,
+        "files": [
+            {"path": path, "data": base64.b64encode(data).decode("ascii")}
+            for path, data in made.files
+        ],
+        "entry": made.entry,
+        "index": made.index,
     }
 
 
@@ -2195,7 +2210,7 @@ _TABLE: list[tuple[str, str, _Handler]] = [
     ("GET", "/files", lambda d, a, b, r: project_files(d)),
     ("GET", "/files/disk", lambda d, a, b, r: project_files(d, save=False)),
     ("POST", "/files", lambda d, a, b, r: write_files(d, _parsed(Sent, b))),
-    ("GET", "/published", lambda d, a, b, r: published_files(d)),
+    ("POST", "/published", lambda d, a, b, r: published_files(d, _parsed(Listing, b))),
 ]
 
 _ROUTES: list[tuple[str, re.Pattern[str], _Handler]] = [

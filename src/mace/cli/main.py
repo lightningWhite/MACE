@@ -27,7 +27,7 @@ from mace.content import (
 from mace.engine.creation import Character
 from mace.session import choose_game
 from mace.wizard.project import Project
-from mace.wizard.share import import_pack
+from mace.wizard.share import import_pack, publish_to_directory
 
 # Mirrors `SPEED_MIN`/`SPEED_MAX` in `web/src/protocol.ts` — a player who
 # read one front-end's bounds should find the other one agrees.
@@ -430,6 +430,30 @@ def build_parser() -> argparse.ArgumentParser:
     )
     taker.set_defaults(run=run_import)
 
+    publisher = commands.add_parser(
+        "publish",
+        help="lay a game out for your public games repository",
+        description=(
+            "Write what Share would carry for a pack into a local clone of "
+            "your `mace-games` repository, as `<dir>/<id>/`, and update "
+            "`<dir>/games.json`. It refuses, like Share, if the pack has "
+            "errors. It commits nothing: look at the result, then commit and "
+            "push it yourself. The link to play it is then "
+            "?game=github:<you>/mace-games/<id>."
+        ),
+    )
+    publisher.add_argument("pack", type=Path, help="the pack directory")
+    publisher.add_argument(
+        "directory", type=Path, help="your local clone of mace-games"
+    )
+    publisher.add_argument(
+        "--packs",
+        type=Path,
+        default=Path("packs"),
+        help="where the packs it requires live (default: packs/)",
+    )
+    publisher.set_defaults(run=run_publish)
+
     writer = commands.add_parser(
         "author",
         help="build a game without writing YAML",
@@ -771,6 +795,38 @@ def run_import(options: argparse.Namespace) -> int:
         for problem in mine:
             print(problem, file=sys.stderr)
         return 1
+    return 0
+
+
+def run_publish(options: argparse.Namespace) -> int:
+    """Run `mace publish`.
+
+    Parameters
+    ----------
+    options : argparse.Namespace
+        Parsed arguments.
+
+    Returns
+    -------
+    int
+        The process exit code.
+    """
+    try:
+        project = Project.open(options.pack, options.packs)
+        made = publish_to_directory(project, options.directory)
+    except (ContentError, OSError) as error:
+        print(f"error   {error}", file=sys.stderr)
+        return 1
+    print(
+        f"wrote   {options.directory / made.id} ({len(made.files)} files) "
+        f"and {options.directory / 'games.json'}",
+        flush=True,
+    )
+    print(
+        "next    commit and push it, then play it at "
+        f"?game=github:<you>/mace-games/{made.id}",
+        flush=True,
+    )
     return 0
 
 

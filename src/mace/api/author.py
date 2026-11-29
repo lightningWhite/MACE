@@ -37,6 +37,7 @@ from mace.wizard.routes import (
     Built,
     Handover,
     Judgement,
+    Listing,
     Made,
     NewGame,
     OpenGame,
@@ -350,9 +351,9 @@ def author_routes(studio: Studio | Desk, registry: Registry | None = None) -> AP
         """Write files that arrived from elsewhere into a project."""
         return _answered(lambda: desk_routes.write_files(held, body))
 
-    @router.get("/published")
-    def published() -> dict[str, Any]:
-        """The files Share would put in its zip, unpacked."""
-        return _answered(lambda: desk_routes.published_files(held))
+    @router.post("/published")
+    def published(body: Annotated[Listing, Body()]) -> dict[str, Any]:
+        """The game laid out for a public games repository."""
+        return _answered(lambda: desk_routes.published_files(held, body))
 
     return router

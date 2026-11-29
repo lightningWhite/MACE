@@ -75,7 +75,7 @@ def test_the_disk_listing_saves_nothing(desk: Desk, root: Path) -> None:
 
 
 def test_published_files_leave_mace_behind(desk: Desk) -> None:
-    reply = dispatch(desk, "GET", "/published")
+    reply = dispatch(desk, "POST", "/published", {})
     paths = {one["path"] for one in reply["files"]}
     assert "pack.yml" in paths
     assert not any(path.startswith(".mace") for path in paths)
@@ -238,7 +238,7 @@ def test_nothing_open_is_a_409(root: Path) -> None:
     for method, path, body in (
         ("GET", "/files", None),
         ("POST", "/files", {"files": []}),
-        ("GET", "/published", None),
+        ("POST", "/published", {}),
     ):
         with pytest.raises(RouteError) as caught:
             dispatch(empty, method, path, body)

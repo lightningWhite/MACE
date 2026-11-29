@@ -34,10 +34,11 @@ function wizard(files: Record<string, string> = TINY) {
   const author = {
     projectFiles: vi.fn(async (_save?: boolean) => ({ id: "tiny", files: wire(files) })),
     sendFiles: vi.fn(async (_files: unknown, _deleted?: string[], _pack?: string) => frame),
-    publishedFiles: vi.fn(async () => ({
+    publishedFiles: vi.fn(async (_existing?: string | null) => ({
       id: "tiny",
       manifest: { name: "Tiny", version: "0.1.0", description: null, license: null, requires: [] },
       files: wire({ "pack.yml": "id: tiny\n" }),
+      index: '{"games": [{"id": "tiny"}]}\n',
     })),
   };
   return { author: author as unknown as Author & typeof author, frame };

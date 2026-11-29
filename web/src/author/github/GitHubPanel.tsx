@@ -262,7 +262,6 @@ function Connected({
   const publishNow = () =>
     act(async (gh) => {
       if (account === null) return;
-      const published = await author.publishedFiles();
       const repo = await gh.repo(account.login, GAMES_REPO);
       if (repo === null) {
         setNeedsGames(true);
@@ -276,13 +275,13 @@ function Connected({
         return;
       }
       setNeedsGames(false);
-      const done = await publish(gh, repo, published);
+      const done = await publish(gh, repo, (existing) => author.publishedFiles(existing));
       setNote({
         kind: "ok",
         text:
           done.outcome === "nothing"
             ? "Your published games already have this version."
-            : `Published ${published.manifest.name}.`,
+            : `Published ${done.published.manifest.name}.`,
         link: { href: repo.url, label: "See your published games" },
       });
     });

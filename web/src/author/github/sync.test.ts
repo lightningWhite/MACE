@@ -247,58 +247,62 @@ describe("publish", () => {
     id: "tiny",
     manifest: { name: "Tiny", version: "0.1.0", description: null, license: "CC0-1.0", requires: [] },
     files: files({ "pack.yml": "id: tiny\n", "locations.yml": "locations: []\n" }),
+    index: '{"games": [{"id": "tiny"}]}\n',
+  };
+  /** A wizard stand-in: hands the layout back and remembers what index it was given. */
+  const asks: (string | null)[] = [];
+  const layout = (published: Published) => async (existing: string | null) => {
+    asks.push(existing);
+    return published;
   };
   let games: Repo;
 
   beforeEach(async () => {
+    asks.length = 0;
     fake.addRepo("mace-games", false);
     const found = await gh.repo("ada", "mace-games");
     if (found === null) throw new Error("missing");
     games = found;
   });
 
-  it("copies the pack, with no .mace, and lists it in games.json, in one commit", async () => {
-    const done = await publish(gh, games, PUBLISHED);
+  it("commits what the wizard laid out, with no .mace, and its games.json, in one commit", async () => {
+    const done = await publish(gh, games, layout(PUBLISHED));
     expect(done.outcome).toBe("published");
+    expect(asks).toEqual([null]);
     expect(fake.paths("mace-games")).toEqual(["README.md", "games.json", "tiny/locations.yml", "tiny/pack.yml"]);
-    const index = JSON.parse(fake.read("mace-games", "games.json") ?? "{}") as { games: { id: string; files: string[] }[] };
-    expect(index.games).toEqual([
-      {
-        id: "tiny",
-        name: "Tiny",
-        version: "0.1.0",
-        description: null,
-        license: "CC0-1.0",
-        requires: [],
-        files: ["locations.yml", "pack.yml"],
-      },
-    ]);
+    expect(fake.read("mace-games", "games.json")).toBe(PUBLISHED.index);
     expect(fake.commitCount("mace-games")).toBe(2);
   });
 
-  it("keeps other games in the index and replaces its own entry", async () => {
-    await publish(gh, games, PUBLISHED);
-    await publish(gh, games, { ...PUBLISHED, id: "aaa", manifest: { ...PUBLISHED.manifest, name: "Aaa" } });
-    await publish(gh, games, {
-      ...PUBLISHED,
-      files: files({ "pack.yml": "id: tiny\nv: 2\n" }),
-      manifest: { ...PUBLISHED.manifest, version: "0.2.0" },
-    });
-    const index = JSON.parse(fake.read("mace-games", "games.json") ?? "{}") as { games: { id: string; version: string }[] };
-    expect(index.games.map((g) => `${g.id}@${g.version}`)).toEqual(["aaa@0.1.0", "tiny@0.2.0"]);
+  it("hands the wizard the games.json that is already there, to merge into", async () => {
+    await publish(gh, games, layout(PUBLISHED));
+    await publish(gh, games, layout({ ...PUBLISHED, id: "aaa", index: "second\n" }));
+    expect(asks).toEqual([null, PUBLISHED.index]);
+    expect(fake.read("mace-games", "games.json")).toBe("second\n");
+  });
+
+  it("removes files the game no longer has", async () => {
+    await publish(gh, games, layout(PUBLISHED));
+    await publish(gh, games, layout({ ...PUBLISHED, files: files({ "pack.yml": "id: tiny\nv: 2\n" }) }));
     expect(fake.paths("mace-games")).not.toContain("tiny/locations.yml");
   });
 
   it("does nothing the second time", async () => {
-    await publish(gh, games, PUBLISHED);
+    await publish(gh, games, layout(PUBLISHED));
     const before = fake.commitCount("mace-games");
-    expect((await publish(gh, games, PUBLISHED)).outcome).toBe("nothing");
+    expect((await publish(gh, games, layout(PUBLISHED))).outcome).toBe("nothing");
     expect(fake.commitCount("mace-games")).toBe(before);
   });
 
-  it("will not overwrite a games.json it did not write", async () => {
+  it("commits nothing when the wizard refuses (errors, or a games.json it did not write)", async () => {
     await fake.push("mace-games", { "games.json": "not json" });
-    await expect(publish(gh, games, PUBLISHED)).rejects.toThrow(/left alone/);
+    const before = fake.commitCount("mace-games");
+    await expect(
+      publish(gh, games, async () => {
+        throw new Error("games.json in your published games is not something MACE wrote, so it was left alone.");
+      }),
+    ).rejects.toThrow(/left alone/);
     expect(fake.read("mace-games", "games.json")).toBe("not json");
+    expect(fake.commitCount("mace-games")).toBe(before);
   });
 });

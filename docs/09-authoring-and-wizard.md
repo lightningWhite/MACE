@@ -988,6 +988,11 @@ browser do not already, and clearing it would make the next save refuse as
 stale. To revoke the app everywhere, at once, on GitHub: Settings,
 Applications, Authorized GitHub Apps, MACE Authoring, Revoke.
 
+From the terminal, `mace publish <pack> <dir>` writes the same published layout
+(Share's files under `<dir>/<id>/` and an updated `<dir>/games.json`) into a
+local clone of `mace-games`. It refuses on errors, as Share does, and commits
+nothing: look, then commit and push it yourself.
+
 A published game plays from a link (`?game=github:<you>/mace-games/<id>`), so
 showing it to friends needs nobody's approval. **Submit to the gallery** files
 a pre-filled issue on the MACE repo. An Action validates the game, autoplays

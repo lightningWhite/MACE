@@ -719,7 +719,7 @@ def test_files_go_out_and_come_in_over_http(root: Path) -> None:
     out = client.get("/api/author/files")
     assert out.status_code == 200, out.text
     assert "pack.yml" in {one["path"] for one in out.json()["files"]}
-    assert client.get("/api/author/published").status_code == 200
+    assert client.post("/api/author/published", json={}).status_code == 200
 
     bad = client.post(
         "/api/author/files", json={"files": [{"path": "../x", "data": "eA=="}]}

@@ -582,9 +582,12 @@ export function sendFiles(
   );
 }
 
-/** What Share would carry, unpacked, plus the manifest fields for an index. */
-export function publishedFiles(): Promise<Published> {
-  return ask<Published>("/published");
+/**
+ * The game laid out for the public games repository: what Share would carry,
+ * unpacked, and the new `games.json`, given the one already there (or null).
+ */
+export function publishedFiles(existingIndex: string | null = null): Promise<Published> {
+  return ask<Published>("/published", sending({ index: existingIndex }));
 }
 
 /** What is waiting for review, grouped by the beat it serves. */

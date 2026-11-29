@@ -378,8 +378,10 @@ contributions safely.
   - [ ] Play from a link, `games.json` form:
         `?game=github:<user>/mace-games/<id>[@sha]`, once `mace publish`
         writes the index
-  - [ ] `mace publish`: writes a pack and `games.json` into a `mace-games`
-        checkout, using `export_pack`'s rules
+  - [x] `mace publish <pack> <dir>`: writes a pack and `games.json` into a
+        `mace-games` checkout, using `export_pack`'s rules. The layout is made
+        once in `mace.wizard.share`, and the browser's *Publish* gets it from
+        `POST /published`, so the two are byte-identical (tested)
   - [x] The sign-in Worker (`worker/`, from Schema's) and the maintainer
         setup checklist ([github-setup.md](github-setup.md)). Registering
         the GitHub App and deploying the Worker are still the owner's to do

@@ -205,8 +205,12 @@ a decision.
   `<id>/` in `mace-games` plus a `games.json` entry (`id`, `name`, `version`,
   `description`, `license`, `requires`, `files`) in one commit, and refuses to
   publish into a private repo or to overwrite a `games.json` it did not write.
-  The `?game=github:<user>/mace-games/<id>` loader is not built yet, so
-  publishing does not yet give a play link.
+  **The layout is made in Python, once** (`mace.wizard.share.published_pack`):
+  the client sends the `games.json` text already in the repo to
+  `POST /published` and commits what comes back, and `mace publish <pack>
+  <dir>` writes the same files into a local clone. A test compares the two byte
+  for byte. The client asks for the layout before it writes anything, so a game
+  with errors leaves even an empty `mace-games` untouched.
 - **Off unless configured.** With no GitHub App, Worker address or slug in the
   build, the panel is not drawn and nothing calls GitHub. On localhost,
   `?gh=<local origin>` points the client at a stand-in server, the way `?raw=`

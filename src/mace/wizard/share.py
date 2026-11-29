@@ -29,11 +29,14 @@ left yourself at midnight.
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
+import tempfile
 import zipfile
+from dataclasses import dataclass
 from pathlib import Path
-from typing import IO, TYPE_CHECKING
+from typing import IO, TYPE_CHECKING, Any
 
 import yaml
 
@@ -47,13 +50,18 @@ if TYPE_CHECKING:  # pragma: no cover
     from mace.wizard.studio import Studio
 
 __all__ = [
+    "GAMES_INDEX",
     "MANIFEST_NAME",
     "MAX_ARCHIVE_BYTES",
     "MAX_ARCHIVE_ENTRIES",
+    "Published",
     "backup_project",
     "export_pack",
     "extract_archive",
     "import_pack",
+    "merge_games_index",
+    "publish_to_directory",
+    "published_pack",
     "read_manifest",
     "restore_open_project",
     "restore_project",
@@ -501,3 +509,169 @@ def _rename(manifest: Path, old: str, new: str) -> None:
     if count == 0:
         raise ContentError(f"cannot find the `id: {old}` line to rename")
     manifest.write_text(changed, encoding="utf-8")
+
+
+# ── Publishing ───────────────────────────────────────────────────────────────
+
+#: The index a `mace-games` repository carries at its root. See
+#: docs/11-library-and-community.md ("Published games").
+GAMES_INDEX = "games.json"
+
+
+@dataclass(frozen=True)
+class Published:
+    """A game laid out for a public games repository.
+
+    One implementation of the layout, used by the browser (through
+    `POST /published`) and by `mace publish`, so the two cannot drift.
+
+    Attributes
+    ----------
+    id : str
+        The game's id; its files go under `<id>/`.
+    entry : dict
+        Its entry in `games.json`: `id`, `name`, `version`, `description`,
+        `license`, `requires` and `files` (the sorted paths under `<id>/`).
+    files : list of (str, bytes)
+        What Share would carry, sorted by path. Never `.mace/`.
+    index : str
+        The whole `games.json` text, this entry merged into the one it was
+        given.
+    """
+
+    id: str
+    entry: dict[str, Any]
+    files: list[tuple[str, bytes]]
+    index: str
+
+
+def published_pack(project: Project, existing_index: str | None = None) -> Published:
+    """Lay a pack out for publishing: Share's files, plus its `games.json`.
+
+    Follows `export_pack`'s rules exactly, because it is that function's zip
+    read back: errors block it and `.mace/` never goes.
+
+    Parameters
+    ----------
+    project : Project
+        The pack.
+    existing_index : str or None
+        The `games.json` already in the games repository, or None if there is
+        not one yet.
+
+    Returns
+    -------
+    Published
+        The layout.
+
+    Raises
+    ------
+    ContentError
+        If the pack has errors, or `existing_index` is not something this
+        module wrote (so it is never overwritten).
+    """
+    files: list[tuple[str, bytes]] = []
+    with tempfile.TemporaryDirectory() as scratch:
+        archive = export_pack(project, Path(scratch))
+        with zipfile.ZipFile(archive) as reading:
+            for info in sorted(reading.infolist(), key=lambda one: one.filename):
+                if not info.is_dir():
+                    files.append((info.filename, reading.read(info)))
+    manifest = project.manifest
+    entry: dict[str, Any] = {
+        "id": manifest.id,
+        "name": manifest.name,
+        "version": str(manifest.version),
+        "description": manifest.description,
+        "license": manifest.license,
+        "requires": [
+            {"id": need.id, "version": str(need.version)} for need in manifest.requires
+        ],
+        "files": [path for path, _ in files],
+    }
+    return Published(
+        manifest.id, entry, files, merge_games_index(existing_index, entry)
+    )
+
+
+def merge_games_index(existing: str | None, entry: dict[str, Any]) -> str:
+    """Put one game's entry into a `games.json`, replacing any of the same id.
+
+    Parameters
+    ----------
+    existing : str or None
+        The current text, or None for a new index.
+    entry : dict
+        The game's entry; its `id` says which one it replaces.
+
+    Returns
+    -------
+    str
+        The new text: games sorted by id, two-space indent, trailing newline.
+
+    Raises
+    ------
+    ContentError
+        If `existing` is not an index of this shape. It is left alone rather
+        than guessed at.
+    """
+    games: list[dict[str, Any]] = []
+    if existing is not None:
+        try:
+            parsed = json.loads(existing)
+            listed = parsed["games"]
+            if not isinstance(listed, list) or not all(
+                isinstance(one, dict) and isinstance(one.get("id"), str)
+                for one in listed
+            ):
+                raise ValueError("no games list")
+        except (ValueError, KeyError, TypeError) as error:
+            raise ContentError(
+                f"{GAMES_INDEX} in your published games is not something MACE "
+                "wrote, so it was left alone."
+            ) from error
+        games = listed
+    kept = [one for one in games if one["id"] != entry["id"]]
+    ordered = sorted([*kept, entry], key=lambda one: str(one["id"]))
+    return json.dumps({"games": ordered}, indent=2, ensure_ascii=False) + "\n"
+
+
+def publish_to_directory(project: Project, directory: Path) -> Published:
+    """Write a pack's published layout into a local clone of a games repo.
+
+    `<directory>/<id>/` is made to hold exactly Share's files (files that are
+    no longer part of the game are removed) and `<directory>/games.json` is
+    updated. Nothing is written if the pack has errors or the existing
+    `games.json` is not one MACE wrote.
+
+    Parameters
+    ----------
+    project : Project
+        The pack.
+    directory : Path
+        The clone's root.
+
+    Returns
+    -------
+    Published
+        What was written.
+
+    Raises
+    ------
+    ContentError
+        As `published_pack`, or if `directory` does not exist.
+    """
+    if not directory.is_dir():
+        raise ContentError(f"{directory} is not a directory")
+    index_path = directory / GAMES_INDEX
+    existing = index_path.read_text(encoding="utf-8") if index_path.exists() else None
+    made = published_pack(project, existing)
+    game = directory / made.id
+    if game.exists():
+        shutil.rmtree(game)
+    for path, data in made.files:
+        landing = game / path
+        landing.parent.mkdir(parents=True, exist_ok=True)
+        landing.write_bytes(data)
+    index_path.write_text(made.index, encoding="utf-8")
+    return made

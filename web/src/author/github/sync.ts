@@ -293,7 +293,11 @@ export async function listGames(gh: GitHub, repo: Repo): Promise<string[]> {
 
 // ── Publish ─────────────────────────────────────────────────────────────────
 
-/** What `GET /published` hands back. */
+/**
+ * What `POST /published` hands back: the game laid out for the public games
+ * repository. Python makes the layout (`mace.wizard.share.published_pack`, the
+ * same code `mace publish` runs), so nothing here builds a `games.json`.
+ */
 export interface Published {
   id: string;
   manifest: {
@@ -304,62 +308,51 @@ export interface Published {
     requires: { id: string; version: string }[];
   };
   files: ProjectFile[];
+  /** The whole new `games.json`, this game merged into the one that was sent. */
+  index: string;
 }
 
 export interface Listed {
   outcome: "published" | "nothing";
   changed: number;
   synced: Synced;
+  published: Published;
 }
 
 /**
  * Copy a game, as Share would carry it, into the public games repository, and
  * list it in `games.json`. One commit. Only the author writes here, so there is
  * no stale check; if the branch moves under the commit it says so and stops.
+ *
+ * @param layout - asks the wizard for the game laid out, given the `games.json`
+ *   text already in the repository (null if none). It refuses, in words, a
+ *   `games.json` MACE did not write.
  */
-export async function publish(gh: GitHub, repo: Repo, published: Published): Promise<Listed> {
+export async function publish(
+  gh: GitHub,
+  repo: Repo,
+  layout: (existingIndex: string | null) => Promise<Published>,
+): Promise<Listed> {
+  // Ask for the layout before writing anything, so a game with errors (or a
+  // games.json that is not ours) leaves even an empty repository untouched.
+  const seen = await gh.head(repo);
+  const before = seen === null ? undefined : (await gh.files(repo, seen)).entries.find((one) => one.path === "games.json");
+  const published = await layout(before === undefined ? null : textOf(await gh.blob(repo, before.sha)));
   const head = await headOf(gh, repo, GAMES_README);
   const { tree, entries } = await gh.files(repo, head);
-  const pack = published.id;
-  const prefix = `${pack}/`;
+  const old = entries.find((one) => one.path === "games.json");
+  const prefix = `${published.id}/`;
   const remote = under(entries, prefix);
   const local = await shas(published.files);
 
-  const paths = published.files.map((one) => one.path).sort();
-  const wanted = {
-    id: pack,
-    name: published.manifest.name,
-    version: published.manifest.version,
-    description: published.manifest.description,
-    license: published.manifest.license,
-    requires: published.manifest.requires,
-    files: paths,
-  };
-  const old = entries.find((one) => one.path === "games.json");
-  let games: Record<string, unknown>[] = [];
-  if (old !== undefined) {
-    try {
-      const parsed = JSON.parse(textOf(await gh.blob(repo, old.sha))) as { games?: unknown };
-      if (!Array.isArray(parsed.games)) throw new Error("no games list");
-      games = parsed.games as Record<string, unknown>[];
-    } catch {
-      throw new GitHubError("games.json in your published games is not something MACE wrote, so it was left alone.", 422);
-    }
-  }
-  const index =
-    JSON.stringify(
-      { games: [...games.filter((one) => one.id !== pack), wanted].sort((a, b) => String(a.id).localeCompare(String(b.id))) },
-      null,
-      2,
-    ) + "\n";
-  const indexData = textToBase64(index);
+  const indexData = textToBase64(published.index);
   const indexSame = old !== undefined && old.sha === (await blobSha(indexData));
 
   const put = published.files.filter((one) => remote.get(one.path) !== local.get(one.path));
   const gone = [...remote.keys()].filter((path) => !local.has(path));
   const synced: Synced = { commit: head, files: Object.fromEntries(local) };
   if (put.length === 0 && gone.length === 0 && indexSame) {
-    return { outcome: "nothing", changed: 0, synced };
+    return { outcome: "nothing", changed: 0, synced, published };
   }
   const blobs = await inBatches(put, (one) => gh.createBlob(repo, one.data));
   const changes: TreeChange[] = [
@@ -367,9 +360,10 @@ export async function publish(gh: GitHub, repo: Repo, published: Published): Pro
     ...gone.map((path) => ({ path: prefix + path, sha: null })),
   ];
   if (!indexSame) changes.push({ path: "games.json", sha: await gh.createBlob(repo, indexData) });
+  const { name, version } = published.manifest;
   try {
-    const made = await commit(gh, repo, head, tree, changes, `Publish ${wanted.name} ${wanted.version}`);
-    return { outcome: "published", changed: changes.length, synced: { commit: made, files: synced.files } };
+    const made = await commit(gh, repo, head, tree, changes, `Publish ${name} ${version}`);
+    return { outcome: "published", changed: changes.length, synced: { commit: made, files: synced.files }, published };
   } catch (error) {
     if (error instanceof Moved) {
       throw new GitHubError("Your published games changed while publishing. Please try again.", 409);
