@@ -19,6 +19,8 @@ months later — and that if it *is* revisited, the reasons are on the table.
 | [0010](0010-linear-range-in-combat.md) | Linear range as a combat axis | Accepted |
 | [0011](0011-story-first-authoring.md) | Story-first authoring: the pitch, the spine, and the dependency chart | Accepted |
 | [0012](0012-claude-as-collaborator.md) | Working with Claude: a brief out, changes back, review before trust | Accepted |
+| [0013](0013-the-wizard-runs-in-the-tab.md) | The wizard runs in the tab, like the game | Accepted |
+| [0014](0014-games-live-in-their-authors-repos.md) | Games live in their authors' repos; the gallery takes submissions | Accepted |
 
 **Format:** Context (what problem), Decision (what we're doing), Alternatives
 (what we rejected and why), Consequences (what this costs us).

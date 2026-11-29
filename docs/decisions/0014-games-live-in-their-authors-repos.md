@@ -1,0 +1,155 @@
+# ADR-0014 — Games live in their authors' repos; the gallery takes submissions
+
+**Status:** Accepted
+
+## Context
+
+With the wizard in the tab ([ADR-0013](0013-the-wizard-runs-in-the-tab.md)),
+anyone can build a game in a browser. Three things are then missing:
+
+- **Somewhere durable to keep it.** Browser storage can be cleared, and a
+  zip in a downloads folder is easy to lose track of.
+- **A way to let someone play it.** Today a game is playable on the Pages
+  site only if it's in this repo's `packs/`.
+- **A way into the gallery.** [Library & community](../11-library-and-community.md)
+  describes forking, building, validating locally and opening a PR. That's
+  fine for a developer and impossible for most of the people the wizard is
+  for.
+
+The companion app *Schema* (`lightningWhite/my-schema`) already solved the
+first one for a static site with no server of its own: data in a repo the
+person owns, reached through a GitHub App limited to that repo, with a tiny
+Cloudflare Worker doing only the sign-in step a browser can't do. MACE
+reuses that design.
+
+## Decision
+
+### Two repos per author, like Schema's private and public schemas
+
+- **`<user>/mace-projects`, private: the author's backup.** It holds whole
+  projects: `<game-id>/pack.yml`, the content YAML and `.mace/` (project
+  file, `story.yml`, `changes.yml`, `reviewed/`), exactly as they'd sit on
+  disk under `mace author`. This is the author's own working copy, never
+  shared. It has to include `.mace/`, otherwise a second device would lose
+  the pitch and start with no review baseline. Under ADR-0012's "no baseline
+  means approved" rule, that would quietly approve Claude's unreviewed work.
+- **`<user>/mace-games`, public: what the author has published.** It holds
+  packs only, with no `.mace/`, exactly what the *Share* zip carries. At the
+  root is a generated `games.json` listing each game, its manifest fields and
+  its files, so a static page can load a game without the GitHub API (no
+  rate limit, no token). It's created the first time the author publishes.
+
+**Publish** copies a game from the project into `mace-games`. It follows
+`share.export_pack`'s rules: errors block it, warnings and unreviewed changes
+are pointed out but don't block, and `.mace/` never goes. Keeping drafts
+private until published is the same line ADR-0011 draws between the author's
+working notes (which carry spoilers) and the content players download.
+
+### Sign-in and saving, from Schema
+
+- **A MACE GitHub App** with only *Contents: read & write*, installed by the
+  author on *only select repositories*. Setup is two pre-filled GitHub pages
+  (create `mace-projects`, then install the app on it), and the same again
+  the first time they publish. The words "repository", "commit" and "branch"
+  stay out of the normal flow: the client says *your backup on GitHub* and
+  *your published games*.
+- **A sign-in Worker** (Cloudflare, free tier) that only swaps GitHub's
+  one-time code for a token. It holds the app's client secret, accepts
+  requests only from the Pages origin, and stores and logs nothing. Same code
+  as Schema's, separate deployment, because it's a separate app. The token
+  stays on the device.
+- **Saving is one commit**, using the Git Data API (tree, then commit, then
+  move the branch with `force: false`). It runs a few seconds after an edit,
+  and also on open and when the device comes back online. Browser storage
+  stays the working copy (ADR-0013), so saving never blocks the author and
+  works offline.
+- **No three-way merge, to start.** A game usually has one author on one
+  device at a time. If the branch moved since the last save, the client
+  pulls first and goes through ADR-0013's single reload: each object that
+  changed on both sides gets a *keep mine / keep theirs* question. Schema's
+  merge engine is there to borrow if this turns out to be common.
+- Every GitHub request is `cache: 'no-store'`, for the reason Schema's
+  design gives: a stale listing makes a file uploaded seconds ago look
+  deleted.
+
+**A bridge to Claude Code, for free.** `mace-projects` is an ordinary repo of
+ordinary MACE projects. An author can clone it, run Claude Code over a game
+the way ADR-0012 describes, and push. The tab's next pull brings the changes
+in, and because `.mace/reviewed/` came along unchanged, they show up as
+changes to review. That gives the browser the same review flow as the
+terminal without any new mechanism.
+
+### Playing from a link
+
+`…/MACE/?game=github:<user>/mace-games/<game-id>` (optionally `@<commit>`)
+reads `games.json` and the game's files from `raw.githubusercontent.com`,
+which allows cross-origin reads and needs no token. The pack loads in the
+worker next to the bundled libraries. **Sharing a game with friends no longer
+needs anyone's approval**: send the link. A linked game may `require` only the
+libraries in the bundle and other packs in the same `mace-games` repo.
+
+A linked pack is untrusted community content, which rule 5 already covers:
+the same loader, the same schema validation, no `eval`, and text rendered as
+text. The client caps how many files and bytes it will fetch.
+
+### Submitting to the gallery: an issue in, a PR out
+
+The author never opens a PR or forks anything.
+
+1. **Submit to the gallery** opens a pre-filled issue form on this repo: the
+   `mace-games` repo, the game id, the commit, the license from `pack.yml`,
+   and a checkbox confirming they made it ([content policy](../11-library-and-community.md#content-policy)).
+   The app needs no permission for this. It's a link.
+2. **A GitHub Action** triggered by that issue form:
+   - parses the form fields with a script and checks each one against a
+     strict pattern (owner, repo, id, a 40-character SHA). It **never puts
+     issue text into a shell command**;
+   - checks the person who filed the issue owns the source repo, so nobody
+     can submit someone else's game;
+   - fetches that exact commit and runs `mace validate` (including
+     ADR-0011's deadlock check) and the autoplay smoke test;
+   - on failure, comments on the issue in plain words with the validator's
+     problems;
+   - on success, copies the pack into `packs/games/community/<id>/` on a bot
+     branch, opens the PR linked to the issue, and posts the balance report
+     on it.
+3. **The maintainer reviews and merges.** Merging redeploys Pages, and the
+   game is in the gallery and the bundle.
+
+An update to a game already accepted is the same flow. The PR then shows
+what changed between versions.
+
+The developer path in docs/11 (fork, `mace validate`, open a PR) still works
+and runs the same checks.
+
+## Alternatives
+
+- **The browser opens the PR itself.** Rejected: it needs a fork of the whole
+  engine for one folder, and app permissions far wider than one repo's
+  contents. That breaks the one-repo promise that keeps the install screen
+  short and the worst case small.
+- **One public repo for everything.** Simpler setup, but the pitch, the
+  midnight notes and unreviewed drafts would all be public. ADR-0011 rejected
+  shipping those to players for good reason.
+- **A registry instead of in-tree copies** (the gallery lists repo links and
+  loads them at play time). Rejected for now: a game would disappear when its
+  author deletes a repo, and every update would skip review.
+  [Library & community](../11-library-and-community.md#repository-layout-for-the-community)
+  already says in-tree first, registry when the repo gets too big.
+  `games.json` and play-by-link keep that door open.
+- **Google Drive or Nextcloud for backup.** Possible later through the same
+  small store interface Schema uses, for authors without GitHub.
+  Publishing and the gallery would still need GitHub.
+
+## Consequences
+
+- Three pieces outside this repo that the maintainer sets up once: the
+  GitHub App, the Worker, and the Pages variables naming them. Schema's
+  `worker/README.md` is the checklist.
+- Without signing in, everything still works: the wizard, *Back up my
+  project*, *Share*, and playing links from other people.
+- The Action is the most security-sensitive code in the project. It handles
+  untrusted input with a write token, so it gets its own tests and the
+  narrowest permissions a workflow can declare.
+- The Pages bundle grows with every accepted game. That's the "good problem"
+  docs/11 already names.

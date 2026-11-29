@@ -484,6 +484,11 @@ objects, each with a `why:`. Paste that into *Import changes*, which writes
 it into the pack the same way Claude Code would have. From there the two
 routes are the same.
 
+In the browser the chat route works as it is, offline included. The Claude
+Code route reaches a browser author through GitHub: Claude Code works in a
+clone of `mace-projects` and pushes, and the tab pulls the changes into
+review ([ADR-0014](decisions/0014-games-live-in-their-authors-repos.md)).
+
 **Review.** `.mace/reviewed/` is a copy of the pack as you last approved it.
 The review screen is the difference between that and what's on disk now,
 grouped by beat. Each object is in English with its preview and its reason,
@@ -583,6 +588,16 @@ process, the way the terminal is one pack per window — a project holds unsaved
 edits in memory, and two behind one process would be two authors overwriting
 each other.
 
+**The same studio runs in the tab** *(designed, not yet built —
+[ADR-0013](decisions/0013-the-wizard-runs-in-the-tab.md))*. The route bodies
+are one plain dispatcher over a `Desk`. `mace.api.author` serves it over HTTP,
+and `mace.browser` serves it to the author client from the same Pyodide
+worker that runs the game. Projects live in the tab's filesystem, persisted
+to IndexedDB, with libraries read-only from the bundle. The author client
+picks a transport the way the game client does, and can't tell which one it
+has. So the Pages site authors as well as plays, offline once cached, with
+no server anywhere.
+
 ### Sharing a pack
 
 A pack is a directory of YAML and nothing else, so handing one to somebody is a
@@ -619,6 +634,36 @@ and the reason `fantasy.core` exists.
 
 `mace import` validates what it opened and says what is wrong with it. Finding
 that out at `mace play` time would be finding out too late.
+
+### Keeping, publishing and submitting a game
+
+*(designed, not yet built — [ADR-0013](decisions/0013-the-wizard-runs-in-the-tab.md),
+[ADR-0014](decisions/0014-games-live-in-their-authors-repos.md))*
+
+Sharing is one of four ways a game leaves the wizard, and the line between
+them is `.mace/`: the author's own notes go wherever the author's own copies
+go, and never anywhere else.
+
+| | Carries `.mace/` | Blocked by errors | Where it goes |
+|---|---|---|---|
+| **Share** (zip) | no | yes | whoever you hand it to |
+| **Back up my project** (zip) | yes | no | your downloads, and *Restore* brings it back |
+| **Save to GitHub** | yes | no | `<you>/mace-projects`, private |
+| **Publish** | no | yes | `<you>/mace-games`, public, playable by link |
+
+Saving to GitHub is optional and the wizard works without it. Setup is two
+pre-filled GitHub pages: create the backup, then let MACE use it, through a
+GitHub App that can see only the repos you pick. After that it's invisible,
+with a commit a few seconds after you stop typing. Changes that arrive from
+outside, such as another device or Claude Code working in a clone, come in
+through the same reload the studio uses for files changed on disk. Review
+counts them as unreviewed, because `.mace/reviewed/` came with them.
+
+A published game plays from a link (`?game=github:<you>/mace-games/<id>`), so
+showing it to friends needs nobody's approval. **Submit to the gallery** files
+a pre-filled issue on the MACE repo. An Action validates the game, autoplays
+it, and opens the pull request, so the author never forks anything. See
+[Library & community § contribution flow](11-library-and-community.md#contribution-flow).
 
 ### The map editor
 

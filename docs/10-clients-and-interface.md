@@ -235,6 +235,9 @@ See [ADR-0005](decisions/0005-python-core-with-pyodide.md).
 In a **static** deployment there is nothing to be offline from: the engine, the
 worlds and the runtime are all same-origin files, the service worker caches
 them on the first visit, and the second visit plays with the network off. The
+wizard joins it there ([ADR-0013](decisions/0013-the-wizard-runs-in-the-tab.md)):
+an author's projects live in the tab, and the network is needed only to save
+to GitHub, publish, or play someone else's game by link. The
 shell below is what a *hosted* deployment can do — which is less, and says so.
 
 The client is installable: a manifest, an icon, and a service worker written

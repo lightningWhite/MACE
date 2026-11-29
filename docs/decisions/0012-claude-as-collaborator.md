@@ -189,7 +189,12 @@ loads a project once and keeps it.
   and the review shows the problem against the object.
 - `.mace/reviewed/` roughly doubles a pack's size on disk. Packs are
   kilobytes of YAML, so that's acceptable. It's authoring metadata, so it's
-  never exported or shared.
+  never exported or shared. An author's own backups do carry it: the
+  whole-project zip and the private `mace-projects` repo
+  ([ADR-0013](0013-the-wizard-runs-in-the-tab.md),
+  [ADR-0014](0014-games-live-in-their-authors-repos.md)). Without it, a
+  restore would have no baseline and would silently approve what was waiting
+  for review.
 - The studio picks up a reload-on-change check, which is the one part of
   this that touches existing code paths rather than adding new ones.
 - The same machinery serves an author with no AI at all. A friend's bundle,

@@ -57,3 +57,7 @@ somewhere, that's a bug in the doc.
 | **Key** | Something one part of a game requires and another provides — an item, a flag, a quest stage, a place. The nodes of the dependency chart. |
 | **Brief** | What MACE hands Claude: everything it needs to draft content for a pack. |
 | **Review** | The difference between the pack as the author last approved it (`.mace/reviewed/`) and the pack on disk, accepted or rejected object by object. |
+| **Project repo** | `<user>/mace-projects`: an author's private GitHub backup of whole projects, `.mace/` included. |
+| **Games repo** | `<user>/mace-games`: an author's public, published packs, playable by link. |
+| **Publish** | Copy a game from the project into the games repo: packs only, errors block. |
+| **Submit** | Ask for a published game to join the gallery, by issue. An Action validates it and opens the PR. |

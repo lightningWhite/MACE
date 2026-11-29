@@ -185,8 +185,29 @@ writing YAML.
 - [x] Entity/item editors with live preview — the object as the engine sees
       it, `extends` resolved, saying which values the author wrote and which
       they inherited
-- [ ] Export a pack; import someone else's and remix it
-- [ ] One-click playtest from any point in the editor
+- [ ] The wizard in the tab, no server
+      ([ADR-0013](decisions/0013-the-wizard-runs-in-the-tab.md)). In order,
+      each step useful alone:
+  - [ ] The `/api/author` route bodies move into one plain dispatcher over
+        a `Desk`; `mace.api.author` becomes a thin adapter over it. Pure
+        refactor, existing tests unchanged
+  - [ ] `mace.browser` exposes the dispatcher, `mace bundle` ships
+        `mace.wizard`, and `web/src/author/api.ts` gets the local/remote
+        transport the game client has. Projects held in memory: demo-able
+        on Pages
+  - [ ] Projects persist to IndexedDB under `/projects/`, libraries
+        read-only from the bundle; `navigator.storage.persist`; a warning
+        before closing the tab with unsaved edits
+  - [ ] *Share* (the existing `export_pack` zip) and import in the author
+        client; *Back up my project* / *Restore*, a whole-project zip with
+        `.mace/` included
+  - [ ] One `Studio` reload for changes from outside (a restore, a pull),
+        shared with ADR-0012's reload-on-change, asking *keep mine / keep
+        theirs* when an unsaved edit collides
+- [ ] Export a pack; import someone else's and remix it (the web half is
+      the *Share* step above; the terminal half exists)
+- [ ] One-click playtest from any point in the editor, in the worker when
+      the wizard runs in the tab
 - [x] Playability pass on the web client, phone and desktop alike
   - [x] The fight reads top to bottom in the order a player needs it: both
         vital pools with numbers, the tell, the clock (labelled *now* and
@@ -239,7 +260,9 @@ draft, and see at a glance what's still missing to make it winnable.
 [Authoring § the story layer](09-authoring-and-wizard.md#the-story-layer))
 
 Ordered so every step is useful on its own, and the first one helps games
-that already exist:
+that already exist. Everything here is plain Python over a `Project`, so it
+runs in the tab as well as the terminal
+([ADR-0013](decisions/0013-the-wizard-runs-in-the-tab.md)):
 
 - [ ] Requires/provides analysis in `mace.wizard`: keys, missing-key,
       deadlock and dead-end problems in the validator, a guard test per
@@ -272,6 +295,23 @@ contributions safely.
 - [ ] Autoplay smoke tests over every pack
 - [ ] Balance report as a PR comment
 - [ ] Game gallery in the web client, driven by pack manifests
+- [ ] Games in their authors' repos
+      ([ADR-0014](decisions/0014-games-live-in-their-authors-repos.md)).
+      In order:
+  - [ ] Play from a link: `?game=github:<user>/mace-games/<id>[@sha]`,
+        read from `games.json` on `raw.githubusercontent.com`, with fetch
+        caps. Useful on its own, even for games built in the terminal
+  - [ ] `mace publish`: writes a pack and `games.json` into a `mace-games`
+        checkout, using `export_pack`'s rules
+  - [ ] The MACE GitHub App and sign-in Worker (from Schema's `worker/`);
+        maintainer setup checklist
+  - [ ] Save to `mace-projects` (private, whole projects): one commit per
+        save, `force: false`, pull and reload on conflict
+  - [ ] *Publish* in the author client, to `mace-games` (public, packs
+        only)
+  - [ ] *Submit to the gallery*: a pre-filled issue form, and the Action
+        that validates, autoplays, and opens the PR into
+        `packs/games/community/`
 - [ ] `packs/scifi.core` — the genre-neutrality proof
 - [ ] Hosted deployment
 

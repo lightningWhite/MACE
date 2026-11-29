@@ -83,9 +83,26 @@ which is a good problem and a long way off.
 
 ## Contribution flow
 
+There are two ways in, and both end at the same checks
+([ADR-0014](decisions/0014-games-live-in-their-authors-repos.md)).
+
+**From the wizard (most authors).** Build in the browser or the terminal,
+**Publish** to your public `mace-games` repo, and press **Submit to the
+gallery**. That opens a pre-filled issue on this repo naming the repo, the
+game and the exact commit, plus a checkbox confirming you made it. An Action
+picks the issue up and does everything below. On failure it comments on the
+issue with what to fix. On success it copies the pack into
+`packs/games/community/<id>/` and opens the PR itself. You never fork or
+touch git. The Action treats every form field as hostile: it pattern-checks
+each one, never puts issue text into a shell, and only accepts a game from
+the person who owns its repo.
+
+**From a fork (developers).**
+
 1. Fork, build with the wizard, `mace validate` locally.
 2. Open a PR with the pack.
-3. CI runs:
+
+Either way, CI runs:
    - **Schema validation** on every file.
    - **Reference integrity** — no dangling ids across the whole pack graph.
    - **Reachability** — the win condition is achievable via at least one path
@@ -124,6 +141,11 @@ Once there are more than a handful of games, the play menu (CLI and web) reads
 pack manifests to offer: name, tagline, author, tags, estimated play time,
 difficulty, and last update. All of that already exists in `pack.yml` — which is
 why those fields are in the schema from the start rather than added later.
+
+A game doesn't have to be in the gallery to be played. A published game plays
+from a link to its author's `mace-games` repo, read from `games.json` with no
+API and no token. The gallery is the curated list on top: being in it means
+being *featured*, not being *playable*.
 
 ## The long road to multiplayer
 
