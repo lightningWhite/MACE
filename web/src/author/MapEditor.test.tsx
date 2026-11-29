@@ -41,6 +41,7 @@ const ATLAS: Atlas = {
     { id: "road", name: "The Road", from: "home", to: "castle", ticks: 3, bidirectional: true },
   ],
   regions: [],
+  features: [],
 };
 
 interface Call {

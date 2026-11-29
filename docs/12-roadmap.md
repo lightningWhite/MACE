@@ -262,7 +262,7 @@ writing YAML.
   - [x] Story and choices as one column; a status strip (place, time,
         temperature, weather, vitals); map, character, pack and journal
         behind tabs — a sidebar on desktop, a bottom bar and sheets on a phone
-- [ ] Map features: rivers, coasts, forests and the like as lines and areas an
+- [x] Map features: rivers, coasts, forests and the like as lines and areas an
       author draws in the map editor, so a map can show the river the prose
       already talks about. Content today has places, routes and regions only,
       so this is a model + schema + docs + map-editor change

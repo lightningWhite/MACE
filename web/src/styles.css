@@ -2880,6 +2880,57 @@ button:disabled {
   flex: 0 0 4.5rem;
 }
 
+/* Map features in the editor. The grab line is a fat transparent stroke so a
+   thin river is something a fingertip can hit. */
+.author-feature polyline:not(.author-feature-grab) {
+  fill: none;
+  stroke: var(--good);
+  stroke-width: 2.5;
+  opacity: 0.6;
+}
+
+.author-feature polygon {
+  fill: var(--life);
+  fill-opacity: 0.14;
+  stroke: var(--life);
+  stroke-opacity: 0.5;
+}
+
+.author-feature text {
+  font-size: 8px;
+  font-style: italic;
+  fill: var(--ink-dim);
+  pointer-events: none;
+}
+
+.author-feature-grab {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  cursor: pointer;
+}
+
+.author-chosen-feature polyline:not(.author-feature-grab),
+.author-chosen-feature polygon {
+  stroke: var(--warm);
+  stroke-width: 3;
+}
+
+.author-sketch polyline {
+  fill: none;
+  stroke: var(--warm);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.author-sketch circle {
+  fill: var(--warm);
+}
+
+.map-feature-tools {
+  flex-wrap: wrap;
+}
+
 .road-list {
   list-style: none;
   margin: 0;

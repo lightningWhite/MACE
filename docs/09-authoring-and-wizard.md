@@ -1105,6 +1105,20 @@ convenience, not the only way in: `submapOf` is an ordinary wizard step,
 answerable — and readable by a screen reader — from a place's own form, same
 as any other field.
 
+**Drawing a feature.** The same canvas draws map features
+([ADR-0015](decisions/0015-map-features.md)). Pick a kind (river, forest, or
+any word), press *Draw*, tap or click the map to add points, then *Done*; *Undo
+point* removes the last one and *Cancel* drops the sketch. A drag still pans. A
+line needs two points and an area three, and *Done* is disabled until then.
+Tap a drawn feature to select it, then rename or rub it out. Everything goes
+through the ordinary wizard: `Studio.create("mapFeatures", ...)` with the kind
+and points as answers (`mapFeature.kind`, `mapFeature.points`), `answer` for a
+rename, and `delete`, so the YAML is written by the same ruamel round-trip as
+every other map edit and the author's comments survive. The points step is a
+single `Repeat` of `{x, y}`, because the web wizard cannot nest a `Repeat`
+inside another, which is why a feature is its own collection of one object per
+shape instead of a list of shapes inside one.
+
 ### The live preview
 
 Beside the form, the object **as the engine will see it**. The gap a form

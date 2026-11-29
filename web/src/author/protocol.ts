@@ -354,10 +354,21 @@ export interface MapRegion {
   name: string;
 }
 
+/** One river, forest or the like on the author's map. */
+export interface DrawnFeature {
+  id: string;
+  name: string | null;
+  kind: string;
+  /** Resolved by the wizard from the kind when the author left it out. */
+  shape: "line" | "area";
+  points: Array<{ x: number; y: number }>;
+}
+
 export interface Atlas {
   places: Drawn[];
   roads: Road[];
   regions: MapRegion[];
+  features: DrawnFeature[];
 }
 
 /** One line of an object's description, and when the player reads it. */

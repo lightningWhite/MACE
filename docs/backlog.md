@@ -89,7 +89,7 @@ GitHub panel cosmetics:
 
 ## 5. Larger roadmap features
 
-- [ ] Map features: rivers, coasts and forests as lines and areas drawn in the
+- [x] Map features: rivers, coasts and forests as lines and areas drawn in the
       map editor (model + schema + docs + map editor). Roadmap Phase 6.
 - [x] Playtest a beat: start a playtest at a story beat, with the beats before
       it already done. Roadmap Phase 6½.

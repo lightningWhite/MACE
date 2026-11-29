@@ -38,6 +38,49 @@ import { StudioError } from "./api";
 import { svgPoint, useSvgPanZoom } from "../panzoom";
 import type { Atlas, Drawn } from "./protocol";
 
+/** Kinds offered by name. Any word is valid; these are the ones drawn nicely. */
+const KINDS = [
+  "river",
+  "stream",
+  "coast",
+  "wall",
+  "cliff",
+  "ridge",
+  "border",
+  "forest",
+  "lake",
+  "sea",
+  "marsh",
+  "hills",
+  "mountains",
+  "desert",
+  "field",
+];
+
+/**
+ * Kinds drawn as lines. Mirrors `LINE_KINDS` in `mace.model.mapfeature` only so
+ * the Done button can say how many points are still wanted; the wizard is the
+ * authority and reports a short feature as a problem either way.
+ */
+const LINES = new Set(["river", "stream", "coast", "wall", "cliff", "ridge", "border"]);
+
+/** How many points a feature of this kind needs before it can be finished. */
+function needed(kind: string): number {
+  return LINES.has(kind) ? 2 : 3;
+}
+
+/** A name nobody has used yet, so a quick sketch never fails on a clash. */
+function freshName(base: string, taken: Set<string>): string {
+  const slug = (text: string) =>
+    text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  let name = base;
+  for (let count = 2; taken.has(slug(name)); count += 1) name = `${base} ${count}`;
+  return name;
+}
+
+/** How far a tap may wander and still be a tap rather than a pan. */
+const TAP = 6;
+
 /** Room around the outermost place, for its label. */
 const PAD = 60;
 
@@ -184,6 +227,12 @@ export function MapEditor({
   const [chosen, setChosen] = useState<string | null>(null);
   const [scope, setScope] = useState<string | null>(null);
   const [roomName, setRoomName] = useState("");
+  // Feature drawing: `sketch` is null when not drawing, else the points so far.
+  const [kind, setKind] = useState("river");
+  const [sketch, setSketch] = useState<Array<{ x: number; y: number }> | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState("");
+  const tapFrom = useRef<{ x: number; y: number } | null>(null);
   const surface = useRef<SVGSVGElement | null>(null);
 
   useEffect(() => {
@@ -267,6 +316,22 @@ export function MapEditor({
     void run(() => api.link(origin, destination, ticks));
   };
 
+  const finish = () => {
+    if (sketch === null || sketch.length < needed(kind)) return;
+    const points = sketch;
+    const taken = new Set(atlas.features.map((one) => one.id));
+    const name = freshName(kind.charAt(0).toUpperCase() + kind.slice(1), taken);
+    setSketch(null);
+    void run(() =>
+      api.create("mapFeatures", name, undefined, {
+        "mapFeature.kind": kind,
+        "mapFeature.points": points,
+      }),
+    );
+  };
+
+  const feature = atlas.features.find((one) => one.id === selected);
+
   const hub = scope === null ? null : atlas.places.find((one) => one.id === scope);
 
   const addRoom = () => {
@@ -309,7 +374,10 @@ export function MapEditor({
             ? `A map of ${visible.length} places and ${atlas.roads.length} roads`
             : `The small map inside ${hub?.name ?? scope}, with ${visible.length - 1} places`
         }
-        onPointerDown={pan.background.onPointerDown}
+        onPointerDown={(event) => {
+          tapFrom.current = { x: event.clientX, y: event.clientY };
+          pan.background.onPointerDown(event);
+        }}
         onPointerMove={(event) => {
           if (dragging !== null) {
             const point = pointAt(event);
@@ -319,6 +387,18 @@ export function MapEditor({
           pan.background.onPointerMove(event);
         }}
         onPointerUp={(event) => {
+          // Drawing a feature: a tap (not a pan) adds a point, mouse or touch.
+          const down = tapFrom.current;
+          tapFrom.current = null;
+          if (
+            sketch !== null &&
+            down !== null &&
+            Math.hypot(event.clientX - down.x, event.clientY - down.y) < TAP
+          ) {
+            const point = pointAt(event);
+            if (point !== null) setSketch([...sketch, point]);
+            return;
+          }
           if (dragging !== null) {
             drop(dragging.id);
             return;
@@ -327,6 +407,53 @@ export function MapEditor({
         }}
         onPointerLeave={() => setDragging(null)}
       >
+        {scope === null &&
+          atlas.features.map((one) => {
+            const path = one.points.map((point) => `${point.x},${point.y}`).join(" ");
+            const first = one.points[0];
+            return (
+              <g
+                key={one.id}
+                className={
+                  "author-feature author-feature-" +
+                  one.shape +
+                  (selected === one.id ? " author-chosen-feature" : "")
+                }
+                data-kind={one.kind}
+                onClick={() => {
+                  if (sketch !== null) return;
+                  setSelected(selected === one.id ? null : one.id);
+                  setRenaming(one.name ?? "");
+                }}
+              >
+                {one.shape === "area" ? (
+                  <polygon points={path} />
+                ) : (
+                  <polyline points={path} />
+                )}
+                <polyline
+                  points={one.shape === "area" && first !== undefined ? `${path} ${first.x},${first.y}` : path}
+                  className="author-feature-grab"
+                  vectorEffect="non-scaling-stroke"
+                />
+                {first !== undefined && (
+                  <text x={first.x + 4} y={first.y - 4}>
+                    {one.name ?? one.kind}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+
+        {sketch !== null && sketch.length > 0 && (
+          <g className="author-sketch">
+            <polyline points={sketch.map((point) => `${point.x},${point.y}`).join(" ")} />
+            {sketch.map((point, at) => (
+              <circle key={at} cx={point.x} cy={point.y} r={3} />
+            ))}
+          </g>
+        )}
+
         {regions.map((region) => (
           <g key={region.id} className="author-region">
             <ellipse cx={region.cx} cy={region.cy} rx={region.rx} ry={region.ry} />
@@ -381,7 +508,7 @@ export function MapEditor({
                 (drawing === one.place.id ? " author-drawing" : "")
               }
               onPointerDown={(event) => {
-                if (busy) return;
+                if (busy || sketch !== null) return;
                 (event.target as Element).setPointerCapture?.(event.pointerId);
                 setDragging({ id: one.place.id, x: held.x, y: held.y });
               }}
@@ -462,6 +589,106 @@ export function MapEditor({
           </label>
         )}
       </div>
+
+      {scope !== null ? null : (
+        <div className="map-tools map-feature-tools">
+          <label className="field-check">
+            <span className="dim">draw a</span>
+            <input
+              className="field-input"
+              type="text"
+              list="map-feature-kinds"
+              value={kind}
+              aria-label="What kind of feature to draw"
+              disabled={sketch !== null}
+              onChange={(event) =>
+                setKind(event.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, "-"))
+              }
+            />
+            <datalist id="map-feature-kinds">
+              {KINDS.map((one) => (
+                <option key={one} value={one} />
+              ))}
+            </datalist>
+          </label>
+          {sketch === null ? (
+            <button
+              type="button"
+              disabled={busy || kind === ""}
+              onClick={() => {
+                setSketch([]);
+                setSelected(null);
+                setChosen(null);
+              }}
+            >
+              Draw
+            </button>
+          ) : (
+            <>
+              <span className="dim">
+                tap the map to add points ({sketch.length} of {needed(kind)} at least)
+              </span>
+              <button
+                type="button"
+                disabled={sketch.length < needed(kind)}
+                onClick={finish}
+              >
+                Done
+              </button>
+              <button
+                type="button"
+                disabled={sketch.length === 0}
+                onClick={() => setSketch(sketch.slice(0, -1))}
+              >
+                Undo point
+              </button>
+              <button type="button" onClick={() => setSketch(null)}>
+                Cancel
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
+      {feature === undefined ? null : (
+        <div className="map-tools">
+          <input
+            className="field-input"
+            type="text"
+            value={renaming}
+            aria-label={`Rename ${feature.name ?? feature.kind}`}
+            onChange={(event) => setRenaming(event.target.value)}
+          />
+          <button
+            type="button"
+            disabled={busy || renaming.trim() === "" || renaming === feature.name}
+            onClick={() => {
+              const name = renaming.trim();
+              void run(() =>
+                api.answer("mapFeatures", "mapFeature.name", name, feature.id),
+              );
+            }}
+          >
+            Rename
+          </button>
+          <button type="button" onClick={() => onOpen(feature.id)}>
+            Open it
+          </button>
+          <button
+            type="button"
+            className="object-delete"
+            disabled={busy}
+            aria-label={`Rub out ${feature.name ?? feature.kind}`}
+            onClick={() => {
+              const which = feature.id;
+              setSelected(null);
+              void run(() => api.remove("mapFeatures", which));
+            }}
+          >
+            rub out
+          </button>
+        </div>
+      )}
 
       {chosen === null ? null : (
         <div className="map-tools">

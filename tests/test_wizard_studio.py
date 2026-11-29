@@ -1024,9 +1024,7 @@ def test_an_area_kind_resolves_to_an_area_and_shape_overrides(
     studio: Studio,
 ) -> None:
     studio.create("mapFeatures", "Wood", answers={"mapFeature.kind": "forest"})
-    studio.create(
-        "mapFeatures", "Wall", answers={"mapFeature.kind": "forest"}
-    )
+    studio.create("mapFeatures", "Wall", answers={"mapFeature.kind": "forest"})
     studio.answer("mapFeatures", "mapFeature.shape", "line", "wall")
     shapes = {one["id"]: one["shape"] for one in studio.atlas()["features"]}
     assert shapes == {"wood": "area", "wall": "line"}
