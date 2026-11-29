@@ -231,6 +231,20 @@ describe("an exchange", () => {
     expect(after.map((one) => one.text)).toEqual(["+4 stamina"]);
   });
 
+  it("still says what eating bread gave mid-fight", () => {
+    const fighting = { current: true };
+    const said = transcribe(
+      [
+        { kind: "stat.changed", actor: "hero", stat: "stamina", delta: 6, value: 20, reason: "bread" },
+        { kind: "inventory.changed", actor: "hero", item: "core:bread", delta: -1, quantity: 2 },
+        { kind: "stat.changed", actor: "hero", stat: "hp", delta: -3, value: 7, reason: "the troll" },
+      ],
+      fighting,
+      "hero",
+    );
+    expect(said.map((one) => one.text)).toEqual(["+6 stamina (bread)", "-1 bread"]);
+  });
+
   it("uses the words the terminal uses", () => {
     const events: GameEvent[] = [
       {

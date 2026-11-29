@@ -53,7 +53,7 @@ is `docs/07-combat.md`. Keep the text in presentation, not the engine.
 ## 4. Small leftovers
 
 Playing:
-- [ ] Eating bread (or any food) doesn't show the stamina gained in the log.
+- [x] Eating bread (or any food) doesn't show the stamina gained in the log.
 - [ ] During a playtest from the wizard, the way back to the wizard is hidden
       mid-fight.
 

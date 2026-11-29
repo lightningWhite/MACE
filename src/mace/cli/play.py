@@ -129,8 +129,19 @@ class Renderer:
         # A deal at a stall says what it was in one line of its own, so the
         # two pack changes it is made of would only say it again in pieces.
         traded = any(event.kind == "trade.done" for event in batch)
-        for event in batch:
+        for index, event in enumerate(batch):
             if traded and event.kind == "inventory.changed":
+                continue
+            if (
+                self.fighting
+                and event.kind == "stat.changed"
+                and event.payload()["actor"] == self.player
+                and _spent_after(batch, index)
+            ):
+                # Using an item mid-fight: the pool it moved is the point of
+                # using it, and `combat.resolve` does not mention it.
+                aside = _describe(event.kind, event.payload())
+                self.line(f"{ASIDES['stat.changed']}{aside}")
                 continue
             self.show_one(event)
 
@@ -465,6 +476,33 @@ def _exposure(level: float) -> str:
         if level >= threshold:
             return word
     return ""
+
+
+def _spent_after(batch: list[Event], index: int) -> bool:
+    """Whether a stat change is the effect of an item the player then spent.
+
+    `spend_item` emits an item's stat changes and then the pack change that
+    consumes it, with nothing between; a fight's own pool changes are
+    followed by `combat.resolve` instead.
+
+    Parameters
+    ----------
+    batch : list of Event
+        The step's events.
+    index : int
+        Position of the `stat.changed` event.
+
+    Returns
+    -------
+    bool
+        True if the run of stat changes it belongs to ends in the player's
+        pack losing an item.
+    """
+    for event in batch[index:]:
+        if event.kind == "stat.changed":
+            continue
+        return event.kind == "inventory.changed" and event.payload()["delta"] < 0
+    return False
 
 
 def _describe(kind: str, payload: dict[str, Any]) -> str:

@@ -238,6 +238,20 @@ export interface Fighting {
 }
 
 /**
+ * Whether a stat change is the effect of an item the player then spent: the
+ * engine emits an item's stat changes and then the pack change that consumes
+ * it, with nothing between, where a fight's own pool changes are followed by
+ * `combat.resolve`.
+ */
+function spentAfter(events: GameEvent[], index: number): boolean {
+  for (const event of events.slice(index)) {
+    if (isKind(event, "stat.changed")) continue;
+    return isKind(event, "inventory.changed") && event.delta < 0;
+  }
+  return false;
+}
+
+/**
  * Everything in a frame worth reading, in order.
  *
  * `stat.changed` and `world.status` are swallowed while a fight is on, the
@@ -281,11 +295,17 @@ export function transcribe(
   let repeatOf: string | null = null;
   let repeats = 1;
 
-  for (const event of events) {
+  for (const [index, event] of events.entries()) {
     if (isKind(event, "combat.begin")) fighting.current = true;
     else if (isKind(event, "combat.end")) fighting.current = false;
 
-    if (fighting.current && (event.kind === "stat.changed" || event.kind === "world.status")) {
+    if (
+      fighting.current &&
+      (event.kind === "stat.changed" || event.kind === "world.status") &&
+      // Using an item mid-fight (eating bread) moves a pool that
+      // `combat.resolve` does not account for, so that one is said.
+      !(isKind(event, "stat.changed") && event.actor === player && spentAfter(events, index))
+    ) {
       continue;
     }
     if (

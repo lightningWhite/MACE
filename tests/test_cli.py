@@ -894,3 +894,24 @@ def test_an_untimed_fight_offers_help_without_spending_the_answer(
     assert isinstance(action, Respond) and action.response == "dodge"
     assert any("How to play" in line for line in said)
     assert sum(len(text.split()) for _h, text in HOW_TO_PLAY) < 250
+
+
+def test_play_shows_the_stamina_bread_gives_mid_fight() -> None:
+    """A fight swallows pool changes; eating inside one is not a pool change
+    `combat.resolve` accounts for, so it has to be said."""
+    import io
+
+    from mace.cli.play import Renderer
+    from mace.engine.events import InventoryChanged, StatChanged
+
+    out = io.StringIO()
+    renderer = Renderer(out, interactive=False, player="hero")
+    renderer.fighting = True
+    renderer.show(
+        [
+            StatChanged("hero", "stamina", 6, 20, "bread"),
+            InventoryChanged("hero", "core:bread", -1, 2),
+            StatChanged("hero", "hp", -3, 7, "the troll"),
+        ]
+    )
+    assert out.getvalue().split("\n")[:-1] == ["  +6 stamina (bread)", "  -1 bread"]
