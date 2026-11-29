@@ -959,7 +959,9 @@ archive leaves nothing behind. Importing a *shared* pack drops any `.mace/` it
 carries. In the tab the client says one plain line: *Your work is kept in this
 browser. Back it up to keep it safe.*
 
-Saving to GitHub is optional and the wizard works without it. Setup is two
+Saving to GitHub is optional and the wizard works without it. The owner's
+one-time setup (GitHub App, Worker, Pages variables) is a checklist in
+[github-setup.md](github-setup.md). The author's setup is two
 pre-filled GitHub pages: create the backup, then let MACE use it, through a
 GitHub App that can see only the repos you pick. After that it's invisible,
 with a commit a few seconds after you stop typing. Changes that arrive from

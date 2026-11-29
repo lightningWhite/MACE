@@ -379,8 +379,9 @@ contributions safely.
         writes the index
   - [ ] `mace publish`: writes a pack and `games.json` into a `mace-games`
         checkout, using `export_pack`'s rules
-  - [ ] The MACE GitHub App and sign-in Worker (from Schema's `worker/`);
-        maintainer setup checklist
+  - [x] The sign-in Worker (`worker/`, from Schema's) and the maintainer
+        setup checklist ([github-setup.md](github-setup.md)). Registering
+        the GitHub App and deploying the Worker are still the owner's to do
   - [ ] Save to `mace-projects` (private, whole projects): one commit per
         save, `force: false`, pull and reload on conflict
   - [ ] *Publish* in the author client, to `mace-games` (public, packs
