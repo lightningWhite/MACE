@@ -38,6 +38,25 @@ const CACHE = "mace-shell-__MACE_BUILD__";
  */
 const BASE = new URL("./", self.registration.scope);
 
+/**
+ * Fetch something to keep, past the browser's own HTTP cache.
+ *
+ * GitHub Pages serves everything with `max-age=600`. The client's scripts
+ * are content-hashed, so a new build always asks for new names, but
+ * `mace-bundle.zip`, the runtime and the page itself keep theirs. A plain
+ * `fetch` in the first ten minutes after a deploy would get last build's
+ * bundle from the HTTP cache, and this worker would then keep that stale
+ * copy for the whole life of the new build: a new client with old worlds.
+ * `no-cache` revalidates with the server (an ETag check, so an unchanged
+ * file costs a 304 and no download).
+ */
+function fresh(request) {
+  // A navigation request cannot be re-issued with options (the browser
+  // throws), so the page itself is fetched again by its address.
+  const target = request.mode === "navigate" ? request.url : request;
+  return fetch(target, { cache: "no-cache" });
+}
+
 self.addEventListener("install", (event) => {
   // The document itself, so a cold offline start has something to open.
   event.waitUntil(
@@ -82,7 +101,7 @@ self.addEventListener("fetch", (event) => {
   // what is wrong rather than showing the browser's error page.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      fresh(request)
         .then((response) => {
           const copy = response.clone();
           void caches
@@ -104,7 +123,7 @@ self.addEventListener("fetch", (event) => {
     caches.match(request).then(
       (hit) =>
         hit ??
-        fetch(request).then((response) => {
+        fresh(request).then((response) => {
           if (response.ok) {
             const copy = response.clone();
             // Not awaited, and allowed to fail: the runtime is fourteen
