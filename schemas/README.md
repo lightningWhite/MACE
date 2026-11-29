@@ -13,6 +13,7 @@ python -m mace.model.jsonschema
 |---|---|
 | `pack.schema.json` | A pack's `pack.yml` manifest |
 | `content.schema.json` | Every other `.yml` file in a pack |
+| `story.schema.json` | `.mace/story.yml`, the wizard's story sketch (authoring metadata, not content) |
 
 These describe content **as authored**, before the loader has run: `extends` is
 still present, an inherited field may still be missing, and the `$append` and

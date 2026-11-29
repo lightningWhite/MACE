@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from pydantic import ValidationError
 
 from mace.content import ContentError, Library, load_pack_manifest
 from mace.content.discovery import (
@@ -52,9 +53,14 @@ from mace.content.validation import Report, as_problem, validate_library
 from mace.content.writing import document, load_document, write_document
 from mace.model import Pack
 from mace.model.jsonschema import UNMODELLED_COLLECTIONS
+from mace.wizard import story as storylayer
 from mace.wizard.notes import ProjectNotes
+from mace.wizard.story import STORY_KEY, STORY_PATH, Story
 
 __all__ = ["NOTES_PATH", "Project"]
+
+#: Where the story sidecar lives, as a `Path`, to compare against `dirty`.
+STORY_FILE = Path(STORY_PATH)
 
 #: Where the authoring sidecar lives, relative to the pack root.
 NOTES_PATH = Path(TOOLING_DIR) / "project.yml"
@@ -110,6 +116,12 @@ class Project:
         Which file the game manifest is written to.
     notes : ProjectNotes
         The authoring sidecar.
+    story : Story
+        The plan, from `.mace/story.yml`. Empty when there is no such file.
+    story_error : str or None
+        Why `story.yml` could not be read, when it could not. While this is
+        set the file is never written, so a hand-edit that tripped the reader
+        is not overwritten by an empty story.
     dependencies : Library
         The packs this one builds on, already loaded.
     unreadable : list of ContentError
@@ -128,6 +140,8 @@ class Project:
     unmodelled: dict[str, tuple[Any, ...]] = field(default_factory=dict)
     game_home: Path = Path("game.yml")
     notes: ProjectNotes = field(default_factory=ProjectNotes)
+    story: Story = field(default_factory=Story)
+    story_error: str | None = None
     dependencies: Library = field(default_factory=lambda: Library(()))
     unreadable: list[ContentError] = field(default_factory=list)
     dirty: set[Path] = field(default_factory=set)
@@ -255,6 +269,7 @@ class Project:
                 elif collection in COLLECTION_MODELS:
                     self._hold(str(collection), entries, home)
         self.notes = _read_notes(self.root)
+        self.story, self.story_error = _read_story(self.root)
 
     def _hold(self, collection: str, body: Any, home: Path) -> None:
         """Index one file's objects for a collection.
@@ -516,6 +531,19 @@ class Project:
         self.notes = notes
         self.dirty.add(NOTES_PATH)
 
+    def tell(self, story: Story) -> None:
+        """Replace the story, marking it for saving only if it changed.
+
+        Parameters
+        ----------
+        story : Story
+            The new story.
+        """
+        if story == self.story:
+            return
+        self.story = story
+        self.dirty.add(STORY_FILE)
+
     # ── Compiling and checking ────────────────────────────────────────────
 
     def compile(self) -> Loaded:
@@ -567,6 +595,7 @@ class Project:
             for problem in validate_library(loaded.library).problems
             if problem.pack == self.manifest.id
         )
+        problems.extend(storylayer.problems(self))
         return Report(tuple(problems))
 
     # ── Saving ────────────────────────────────────────────────────────────
@@ -584,7 +613,13 @@ class Project:
         """
         written: list[Path] = []
         for home in sorted(self.dirty):
-            if home == NOTES_PATH:
+            if home == STORY_FILE:
+                if self.story_error:
+                    continue
+                write_document(
+                    self.root / STORY_FILE, {STORY_KEY: self.story.authored()}
+                )
+            elif home == NOTES_PATH:
                 write_document(
                     self.root / NOTES_PATH, {NOTES_KEY: self.notes.authored()}
                 )
@@ -791,3 +826,36 @@ def _read_notes(root: Path) -> ProjectNotes:
         # A sidecar from a future wizard, or one somebody hand-edited wrong.
         # It holds notes, not work: starting fresh loses nothing that matters.
         return ProjectNotes()
+
+
+def _read_story(root: Path) -> tuple[Story, str | None]:
+    """Read the story sidecar, or start an empty one.
+
+    Parameters
+    ----------
+    root : Path
+        The pack directory.
+
+    Returns
+    -------
+    tuple of (Story, str or None)
+        The story, and why it could not be read when it could not. An absent
+        file is not a failure: it is a story nobody has begun.
+    """
+    path = root / STORY_FILE
+    if not path.is_file():
+        return Story(), None
+    try:
+        document = yaml.safe_load(path.read_text())
+    except yaml.YAMLError as error:
+        return Story(), f"not valid YAML: {str(error).splitlines()[0]}"
+    if document is None:
+        return Story(), None
+    if not isinstance(document, Mapping):
+        return Story(), "it is not a mapping"
+    try:
+        return Story.model_validate(document.get(STORY_KEY) or {}), None
+    except ValidationError as error:
+        first = error.errors()[0]
+        where = ".".join(str(one) for one in first["loc"])
+        return Story(), f"{where}: {first['msg']}"

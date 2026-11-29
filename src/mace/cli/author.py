@@ -198,13 +198,31 @@ class Wizard:
             if typed in {"e", "export"}:
                 self._export()
                 continue
+            if typed in {"0", "t", "story"}:
+                try:
+                    self._story()
+                except Leave:
+                    continue
+                continue
             if typed.isdigit() and 1 <= int(typed) <= len(listed.tasks):
                 try:
                     self.section(listed.tasks[int(typed) - 1])
                 except Leave:
                     continue
                 continue
-            self.say("  A number, or one of p / v / s / n / e / q.")
+            self.say("  A number, or one of t / p / v / s / n / e / q.")
+
+    def _story(self) -> None:
+        """Open the Story screen.
+
+        Raises
+        ------
+        Leave
+            When the author goes back.
+        """
+        from mace.cli.story_screen import StoryScreen
+
+        StoryScreen(self).run()
 
     def _task_list(self, listed: TaskList) -> None:
         """Draw the task list.
@@ -228,6 +246,13 @@ class Wizard:
         )
         self.say(RULE)
         self.say("")
+        if listed.story is not None:
+            story = listed.story
+            self.say(
+                f"   0. {story.state.mark}  {story.section.title:<20}"
+                f"{_short(story.summary, 38):<40}{_short(story.note, 46)}"
+            )
+            self.say("")
         for number, task in enumerate(listed.tasks, start=1):
             self.say(
                 f"  {number:>2}. {task.state.mark}  {task.section.title:<20}"

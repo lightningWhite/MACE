@@ -34,6 +34,7 @@ from typing import Any
 from mace.content.validation import Problem, Report, Severity
 from mace.wizard.flows import FLOWS, GAME
 from mace.wizard.project import Project
+from mace.wizard.story import summary as story_summary
 
 __all__ = ["Section", "SECTIONS", "State", "Task", "TaskList", "review"]
 
@@ -246,11 +247,16 @@ class TaskList:
         One per section, in order.
     report : Report
         Everything the validator found, including whatever no section claimed.
+    story : Task or None
+        The Story row, kept apart from `tasks`: the story is authoring
+        metadata rather than content, so it neither counts toward `percent`
+        nor appears among the sections a web client already lists.
     """
 
     name: str
     tasks: tuple[Task, ...]
     report: Report
+    story: Task | None = None
 
     @property
     def percent(self) -> int:
@@ -343,7 +349,53 @@ def review(project: Project) -> TaskList:
             for section in SECTIONS
         ),
         report=report,
+        story=_story_task(project, report.problems),
     )
+
+
+#: The Story row. Not in `SECTIONS`: it covers no collection, and adding it
+#: there would change the task list every client already renders.
+STORY_SECTION = Section(
+    id="story",
+    title="Story",
+    help="The pitch, the goal, the beats between, and what you still need to make.",
+)
+
+
+def _story_task(project: Project, problems: Sequence[Problem]) -> Task:
+    """The Story line: what is planned and how much of it is built.
+
+    Advisory like every section: the author can mark it done at any time, and
+    otherwise it reads as done only when there is a goal and nothing planned
+    is still unmade.
+
+    Parameters
+    ----------
+    project : Project
+        The open pack.
+    problems : sequence of Problem
+        Every problem; those about the story are the ones kept.
+
+    Returns
+    -------
+    Task
+        The task.
+    """
+    story = project.story
+    mine = tuple(_worst_first([one for one in problems if one.collection == "story"]))
+    text = story_summary(story)
+    if STORY_SECTION.id in project.notes.completed:
+        return Task(STORY_SECTION, State.DONE, text, mine)
+    if story.empty:
+        return Task(STORY_SECTION, State.EMPTY, text, mine)
+    unfinished = (
+        not story.goal
+        or not story.beats
+        or bool(story.unrealized())
+        or any(not beat.realized_by for beat in story.beats)
+        or any(one.severity is Severity.WARNING for one in mine)
+    )
+    return Task(STORY_SECTION, State.STARTED if unfinished else State.DONE, text, mine)
 
 
 def _task(project: Project, section: Section, problems: tuple[Problem, ...]) -> Task:

@@ -28,6 +28,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from mace.content.library import COLLECTION_MODELS, SINGULAR
 from mace.model.base import RESERVED_ACTORS
+from mace.wizard.story import STUB_PREFIX, stub_kinds_for
 
 if TYPE_CHECKING:  # pragma: no cover — import cycle, types only
     from mace.wizard.project import Project
@@ -260,6 +261,8 @@ class Catalog:
             )
         if query.scope in {"project", "project+libraries"}:
             found.extend(self._mine(query))
+        if query.scope == "project+libraries":
+            found.extend(self._planned(query))
         if query.scope in {"libraries", "project+libraries"}:
             found.extend(self._theirs(query))
         return tuple(found)
@@ -421,6 +424,39 @@ class Catalog:
                 )
             )
         return offered
+
+    def _planned(self, query: Query) -> list[Option]:
+        """The story's stubs that could fill this picker.
+
+        Offered as `stub:<id>`, marked `not made yet`, and only to a query
+        that spans the project and its libraries — a picker. A `project`-scope
+        query is a *listing* of what the pack holds (the task list's counts,
+        a section's objects), and a plan is not something it holds.
+
+        Choosing one is what makes it real: `Step.write` swaps the value for a
+        freshly made object (`mace.wizard.story.realize_stubs`), so content
+        never holds one.
+
+        Parameters
+        ----------
+        query : Query
+            What is being asked for.
+
+        Returns
+        -------
+        list of Option
+            One per unmade stub of a fitting kind.
+        """
+        kinds = stub_kinds_for(query.collection, query.where)
+        return [
+            Option(
+                value=f"{STUB_PREFIX}{stub.id}",
+                label=stub.name,
+                note="not made yet",
+            )
+            for stub in self.project.story.unrealized()
+            if stub.kind in kinds
+        ]
 
     def _reader(self, collection: str, authored: Mapping[str, Any]) -> Any:
         """Read a field off a raw authored object, the way the loader would.

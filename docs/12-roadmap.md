@@ -304,9 +304,12 @@ runs in the tab as well as the terminal
 - [x] Requires/provides analysis in `mace.wizard`: keys, missing-key,
       deadlock and dead-end problems in the validator, a guard test per
       condition/effect tag. `mace story chart` (text tree, `--mermaid`)
-- [ ] `.mace/story.yml`: pitch, goal, beats, stubs. Pydantic model +
+- [x] `.mace/story.yml`: pitch, goal, beats, stubs. Pydantic model +
       JSON Schema; the Story screen in the CLI; stubs in pickers, made real
-      on first use; planning backwards as a flow
+      on first use; planning backwards as a flow. (`mace.wizard.story` and
+      `.planning`; `Story` is a row of its own on the task list rather than
+      a `Section`, so the web wire is unchanged; the Story screen in the web
+      client is the next item's neighbour, not yet built)
 - [ ] The dependency chart in the author client: plan and build layers,
       dashed unbuilt beats, red missing keys, click-through
 - [ ] `mace brief` + *Copy brief for Claude*, vocabulary generated from the

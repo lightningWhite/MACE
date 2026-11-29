@@ -63,6 +63,7 @@ __all__ = [
     "UNMODELLED_COLLECTIONS",
     "content_schema",
     "pack_schema",
+    "story_schema",
     "write",
 ]
 
@@ -420,10 +421,45 @@ def pack_schema() -> dict[str, Any]:
     return _prune(document)
 
 
+def story_schema() -> dict[str, Any]:
+    """Build the schema for `.mace/story.yml`.
+
+    The story is authoring metadata rather than content — a game ships without
+    it and `mace validate` never reads it — but it is a file authors write, so
+    an editor gets the same completion for it. The document is the file as
+    written: a mapping with one `story` key.
+
+    Returns
+    -------
+    dict
+        A JSON Schema document.
+    """
+    from mace.wizard.story import Story
+
+    body = Story.model_json_schema(ref_template="#/$defs/{model}")
+    defs = body.pop("$defs", {})
+    body.pop("title", None)
+    return {
+        "$schema": DIALECT,
+        "$id": f"{BASE_URI}/story.schema.json",
+        "title": "MACE story sketch (.mace/story.yml)",
+        "description": (
+            "Authoring metadata, not content: the pitch, goal, beats and stubs "
+            "the wizard keeps beside a pack. Ignored by the engine and by "
+            "`mace validate`."
+        ),
+        "type": "object",
+        "properties": {"story": body},
+        "additionalProperties": False,
+        "$defs": defs,
+    }
+
+
 #: The files `python -m mace.model.jsonschema` writes.
 SCHEMA_FILES: dict[str, Any] = {
     "pack.schema.json": pack_schema,
     "content.schema.json": content_schema,
+    "story.schema.json": story_schema,
 }
 
 

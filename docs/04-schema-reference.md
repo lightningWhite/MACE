@@ -886,6 +886,63 @@ An item may grant moves too (`item.moves`): carrying a dagger is what makes
 
 ---
 
+## `.mace/story.yml` — Story sketch
+
+**Authoring metadata, not content.** It lives in the pack's `.mace/` folder
+beside `project.yml`, is never loaded for play, and is never read by
+`mace validate` (its problems appear only on the wizard's list). Schema:
+`schemas/story.schema.json`. The file is one `story:` key. See
+[Authoring § the story layer](09-authoring-and-wizard.md#the-story-layer).
+
+| Field | Type | Notes |
+|---|---|---|
+| `formatVersion` | int | Written by the wizard; currently `1`. |
+| `pitch` | str? | The game in prose. |
+| `goal` | str? | What winning is, in a sentence. |
+| `beats` | [Beat]? | The plan. |
+| `stubs` | [Stub]? | Things the plan needs that are not made yet. |
+
+### Beat
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | kebab-case | Unique in the story. |
+| `title` | str | |
+| `notes` | str? | |
+| `after` | [beat id]? | Beats that must come first. A missing id, or a loop, is a wizard warning. |
+| `realizedBy` | [`collection/id`]? | The content that makes it happen. None is a wizard note: not built yet. |
+
+### Stub
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | kebab-case | Unique among stubs; pickers offer it as `stub:<id>`. |
+| `kind` | `character` \| `item` \| `place` \| `quest` \| `flag` | Which pickers offer it, and what it becomes. `flag` is plan-only. |
+| `name` | str | Becomes the real object's `name` and id. |
+| `notes` | str? | Carried to the real object's authoring note when it is made. |
+| `becomes` | `collection/id`? | Set by the wizard when it is made real. |
+
+```yaml
+story:
+  formatVersion: 1
+  pitch: The river has flooded the only road out of Millbrook.
+  goal: Reach the far shore.
+  beats:
+    - id: cross-the-river
+      title: Cross the river
+      after: [find-the-locket]
+      realizedBy: [quests/the-crossing]
+    - id: find-the-locket
+      title: Find his daughter's locket
+  stubs:
+    - id: ferryman
+      kind: character
+      name: Ferryman
+      becomes: entities/ferryman
+```
+
+---
+
 ## Expressions (`expr`)
 
 Conditions and effects are structured (see

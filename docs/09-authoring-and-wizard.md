@@ -332,7 +332,9 @@ determinism.
 
 ## The story layer
 
-*(designed, not yet built — [ADR-0011](decisions/0011-story-first-authoring.md))*
+*(model, stubs, planning backwards and the CLI Story screen **built**; the
+Story screen in the web client and the drawn chart are not —
+[ADR-0011](decisions/0011-story-first-authoring.md))*
 
 The sections above are how a game is **stored**. This is how a game is
 **thought about**: a premise, a goal, and a chain of "you can't do this until
@@ -342,8 +344,12 @@ much faster than the game does.
 
 ### The pitch, the goal, and the spine
 
-`.mace/story.yml` sits next to `project.yml`. It holds authoring metadata and
-is never loaded for play:
+`.mace/story.yml` *(built; `mace.wizard.story`, schema at
+`schemas/story.schema.json`)* sits next to `project.yml`. It holds authoring
+metadata and is never loaded for play, and `mace validate` never reads it. A
+file with no `story.yml` is an empty story. It is written only when it
+changed, and a file that will not load is reported on the problem list and
+never overwritten:
 
 ```yaml
 story:
@@ -381,12 +387,35 @@ and as a collapsible strip above every object editor. A beat names the beats
 that come before it (`after`) and, once there is content for it, what carries
 it out (`realizedBy`).
 
-**Stubs** let you mention something before you've made it. They show up in
-every picker marked *not made yet*. Picking one creates the real object right
-then, with its name and notes already filled in, so content itself never
+**Stubs** *(built)* let you mention something before you've made it. They show
+up in every picker marked *not made yet*. Picking one creates the real object
+right then, with its name and notes already filled in, so content itself never
 points at something that doesn't exist.
 
-### Planning backwards
+In a picker an unmade stub is an `Option` whose value is `stub:<id>`
+(`stub:ferryman`) and whose note is `not made yet`. Which pickers offer it
+follows the stub's `kind`: a `character` stub in pickers of actors, an `item`
+in pickers of items, a `place` in pickers of locations, a `quest` in pickers of
+quests (a picker of any entity offers both characters and items). `flag` stubs
+are plan-only for now: there is no flag picker, so nothing offers them. Only
+pickers see stubs — the listings of what a pack holds (the task list's counts,
+a section's objects) never do.
+
+`Step.write` is where a stub becomes real. Any `stub:<id>` in an answer — bare,
+in a list, or inside a built condition or a repeat entry — is first made through
+`Studio.create`, the same path the web form and the terminal use for "new", so
+a character born from a stub has the starter stats of any other. Its notes go
+to the new object's authoring note in `project.yml`, the stub's `becomes` is
+set to `entities/ferryman`, and the real id is what gets written. If the author
+already made an object with that id by hand, the stub links to it instead of
+duplicating it.
+
+**Problems** *(built)*: an unmade stub and a beat with no `realizedBy` are
+*notes*; a beat that follows a beat that is not there, or any loop in `after`,
+is a *warning*. They appear on the wizard's problem list and in the Story row of
+the task list, and never in `mace validate`.
+
+### Planning backwards *(built)*
 
 The guided way to turn a pitch into a spine. Start from the goal and keep
 asking one question:
@@ -413,6 +442,19 @@ asking one question:
 Each answer is one small decision that follows from the one before. You can
 stop at any depth and come back.
 
+As built, the flow is a pure state machine in `mace.wizard.planning`:
+`plan_start(story, beat_id=None)` and `plan_step(story, plan, answer)` return
+the new story, the new state and the next prompt, so the terminal is a loop
+around it and the browser can call it once per answer. A stub is typed as its
+kind and name — `character the ferryman`, `item coin of passage` — and a blank
+answer moves on, then stops. Planning can start from any beat rather than the
+goal; the beats made are listed in `after` by the beat they were needed for.
+
+In the terminal the Story row is `0.` at the top of the task list
+(`mace author <pack>`, then `0`): the pitch and goal, the beats as a tree by
+`after` (`✓` built, `○` not), the stubs (`not made yet` or `→ entities/ferryman`),
+and keys to edit all of them, link a beat to content, and plan backwards.
+
 ### The dependency chart *(analysis and `mace story chart` built; the drawn chart in the client is not)*
 
 Two layers on one canvas, read left to right from the start to the goal:
@@ -435,7 +477,9 @@ Two layers on one canvas, read left to right from the start to the goal:
   item, a flag, a quest stage, a place). The game's `winConditions` is the
   goal node.
 
-Where a beat is linked to content, the two layers join. A beat with nothing
+Where a beat is linked to content, the two layers join *(the join is built:
+`mace.wizard.story.chart_join` maps each beat to the chart nodes of its
+`realizedBy` content, as JSON, for the client to draw)*. A beat with nothing
 behind it is drawn dashed. A key nothing provides is drawn red. A loop where
 the only way to get something already requires it (the chapel opens only if
 you have the locket, and the locket is in the chapel) is a **deadlock**, and

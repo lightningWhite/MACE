@@ -26,6 +26,7 @@ from typing import Any
 from mace.content import ContentError
 from mace.wizard.fields import Field, Text
 from mace.wizard.project import Project
+from mace.wizard.story import realize_stubs
 
 __all__ = ["Binding", "Flow", "Step", "answered", "dig", "plant", "slug"]
 
@@ -239,9 +240,10 @@ class Step:
         value : object
             The authored value.
         object_id : str or None
-            Which object the flow is editing.
+            Which object the flow is editing. A `stub:<id>` anywhere in the
+            value first becomes a real object, and the real id is written.
         """
-        self.binding.write(project, object_id, value)
+        self.binding.write(project, object_id, realize_stubs(project, value))
 
 
 @dataclass(frozen=True, slots=True)

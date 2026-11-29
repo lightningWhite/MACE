@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/lightningWhite/MACE/main/schemas/story.schema.json",
+  "title": "MACE story sketch (.mace/story.yml)",
+  "description": "Authoring metadata, not content: the pitch, goal, beats and stubs the wizard keeps beside a pack. Ignored by the engine and by `mace validate`.",
+  "type": "object",
+  "properties": {
+    "story": {
+      "additionalProperties": false,
+      "description": "The contents of `.mace/story.yml`, under its `story:` key.\n\nAttributes\n----------\nformat_version : int\n    The sidecar format.\npitch : str\n    The game in a few sentences. Read by authors, and by a collaborator\n    who is asked to help \u2014 it is what makes \"make me a ferryman\" make\n    sense.\ngoal : str\n    What winning is, in words. The game's real `winConditions` are\n    content; this is the intention they have to live up to.\nbeats : tuple of Beat\n    The plan, in the order the author thought of it.\nstubs : tuple of Stub\n    What the plan needs that does not exist yet.",
+      "properties": {
+        "formatVersion": {
+          "default": 1,
+          "title": "Formatversion",
+          "type": "integer"
+        },
+        "pitch": {
+          "default": "",
+          "title": "Pitch",
+          "type": "string"
+        },
+        "goal": {
+          "default": "",
+          "title": "Goal",
+          "type": "string"
+        },
+        "beats": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Beat"
+          },
+          "title": "Beats",
+          "type": "array"
+        },
+        "stubs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Stub"
+          },
+          "title": "Stubs",
+          "type": "array"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Beat": {
+      "additionalProperties": false,
+      "description": "One thing that happens on the way to the goal.\n\nAttributes\n----------\nid : str\n    Kebab-case, unique in the story.\ntitle : str\n    What the player does or what happens, in the author's words \u2014\n    \"cross the river\".\nnotes : str\n    Whatever the author wants to remember about it.\nafter : tuple of str\n    Ids of the beats that must come first. Planning backwards fills this\n    in: asking what the player needs before a beat makes a new beat that\n    this one lists here.\nrealized_by : tuple of str\n    The content that makes it real, as `collection/id` \u2014 a scene, a\n    quest, a location. A beat with none is a promise, not yet kept.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "after": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "After",
+          "type": "array"
+        },
+        "realizedBy": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z]+/[a-z0-9][a-z0-9:.-]*$",
+            "type": "string"
+          },
+          "title": "Realizedby",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "Beat",
+      "type": "object"
+    },
+    "Stub": {
+      "additionalProperties": false,
+      "description": "Something the story needs that nobody has made yet.\n\nAttributes\n----------\nid : str\n    Kebab-case, unique among stubs. This is what a picker offers as\n    `stub:<id>`.\nkind : str\n    `character`, `item`, `place`, `quest` or `flag` \u2014 which pickers offer\n    it, and what it becomes.\nname : str\n    What it is called. Becomes the real object's `name`, and its id.\nnotes : str\n    What the author knows about it so far. Carried to the real object's\n    authoring note when it is made.\nbecomes : str or None\n    Once made, the real object, as `collection/id`. A stub with this set\n    is no longer offered.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "character",
+            "item",
+            "place",
+            "quest",
+            "flag"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "becomes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "pattern": "^[A-Za-z]+/[a-z0-9][a-z0-9:.-]*$",
+          "title": "Becomes"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "title": "Stub",
+      "type": "object"
+    }
+  }
+}

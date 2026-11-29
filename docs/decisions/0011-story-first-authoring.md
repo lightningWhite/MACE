@@ -47,14 +47,20 @@ authoring note — and records on the stub what it became. So **content never
 references a stub**; the rule that dangling references cannot be created
 ([Authoring § the flow graph](../09-authoring-and-wizard.md#the-flow-graph))
 stands unchanged. A stub nothing has made real yet is a *note* on the problem
-list, not an error.
+list, not an error. *(As built: the picker value is `stub:<id>`, and the swap
+happens in `Step.write`, which makes the object through `Studio.create` — the
+path "new" uses — so nothing about a born-from-a-stub object differs from one
+made on purpose. `flag` stubs have no picker yet, so they stay plan-only. Only
+pickers offer stubs; listings of what a pack holds never do.)*
 
 **3. Planning backwards is a guided flow.** Starting from the goal, the wizard
 asks one question over and over — *what does the player need before they can
 do this?* — and each answer becomes a beat and the stubs it mentions. This is
 the adventure designer's puzzle dependency chart, built one small question at
 a time, and it is how a pitch gets broken down without the author facing a
-blank form.
+blank form. *(As built it is a pure state machine, `mace.wizard.planning`, and
+the stubs are typed as a kind and a name. The wrong-story rule is as written:
+a missing `after` target or a loop is a warning, never a refusal to load.)*
 
 **4. The dependency chart is computed from real content, and drawn.** *(The
 analysis and `mace story chart` are built: `mace.wizard.dependencies`. As built
