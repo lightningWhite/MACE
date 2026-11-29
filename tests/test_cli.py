@@ -858,3 +858,39 @@ def test_play_shows_a_winded_enemys_opening_and_what_pressing_did() -> None:
     assert "The troll is winded — your opening!" in said
     assert "You press the attack. Your opening lands for 12." in said
     assert "You catch your breath, and nothing comes." in said
+
+
+def test_play_explains_how_to_fight_on_request(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    scripted(monkeypatch, ["fenmoor", "?", "help", "q"])
+    assert main(["play", "packs", "--pack", "peasants-quest"]) == 0
+    printed = capsys.readouterr().out
+    assert printed.count("How to play") == 2
+    for heading in (
+        "READ THE TELL",
+        "STAMINA AND WIND",
+        "WHEN THE ENEMY TIRES",
+        "FLEEING",
+    ):
+        assert heading in printed
+
+
+def test_an_untimed_fight_offers_help_without_spending_the_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from mace.cli.howto import HOW_TO_PLAY
+    from mace.cli.play import _untimed
+    from mace.engine.actions import Respond
+
+    said: list[str] = []
+
+    class Quiet:
+        def line(self, text: str) -> None:
+            said.append(text)
+
+    scripted(monkeypatch, ["?", "d"])
+    action = _untimed(Quiet(), {"d": ("dodge", "Dodge")})  # type: ignore[arg-type]
+    assert isinstance(action, Respond) and action.response == "dodge"
+    assert any("How to play" in line for line in said)
+    assert sum(len(text.split()) for _h, text in HOW_TO_PLAY) < 250

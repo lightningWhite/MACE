@@ -13,7 +13,7 @@ before every push: `env/bin/pytest -q`, `env/bin/mace validate packs/`,
 ## Suggested order
 
 1. Pull-request checks (CI)
-2. How-to-play panel
+2. How-to-play panel (done)
 3. In-app game gallery (best after the owner's GitHub setup, so there are real
    games to list)
 4. The small leftovers, in any order
@@ -33,7 +33,10 @@ Today the tests run only in the local pre-push hook. `pages.yml` runs
       `.github/workflows/checks.yml`, with `mace smoke --all`.
 - [ ] Optional: balance report as a PR comment (roadmap Phase 7).
 
-## 2. How-to-play panel
+## 2. How-to-play panel (done)
+
+Shipped: a sheet reachable from the menu and the fight (web), and `?` / `help`
+in the terminal. See `10-clients-and-interface.md`. Original brief:
 
 There is no in-game explanation of the fight. Stamina, being winded, Recover,
 enemy tiring and the new opening beat (Press the attack / Catch your breath)

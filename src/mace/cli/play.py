@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from mace.cli.create import ask
+from mace.cli.howto import how_to_play
 from mace.cli.map import draw
 from mace.cli.timing import Keypress, raw_terminal_available, read_key
 from mace.content import ContentError, load_best_effort
@@ -770,6 +771,11 @@ def _untimed(renderer: Renderer, bound: dict[str, tuple[str, str]]) -> Action | 
             return None
         if typed in {"q", "quit", "exit"}:
             return None
+        if typed in {"?", "help"}:
+            # No clock runs here, so reading is free.
+            for line in how_to_play():
+                renderer.line(line)
+            continue
         typed, move_by = _split_move(typed)
         chosen = bound.get(typed[:1]) or next(
             (pair for pair in bound.values() if typed in {pair[0], pair[1].lower()}),
@@ -778,7 +784,9 @@ def _untimed(renderer: Renderer, bound: dict[str, tuple[str, str]]) -> Action | 
         if chosen is not None:
             return Respond(chosen[0], move_by=move_by)
         names = ", ".join(label for _r, label in bound.values())
-        renderer.line(f"  One of: {names}, `+N`/`-N` to move, or `q` to stop.")
+        renderer.line(
+            f"  One of: {names}, `+N`/`-N` to move, `?` for help, or `q` to stop."
+        )
 
 
 def _split_move(typed: str) -> tuple[str, float | None]:
@@ -958,6 +966,10 @@ def choose(renderer: Renderer, session: Session) -> Action | None:
             for line in draw(session.view().atlas):
                 renderer.line(line)
             continue
+        if typed in {"?", "help"}:
+            for line in how_to_play():
+                renderer.line(line)
+            continue
         if typed == "speed" or typed.startswith("speed "):
             action = _speed_command(typed, renderer, session)
             if action is not None:
@@ -973,7 +985,8 @@ def choose(renderer: Renderer, session: Session) -> Action | None:
         if not typed.isdigit():
             renderer.line(
                 "  Type the number of what you want to do, `m` for the map, "
-                "`speed`/`combat` to change settings, or `q` to stop."
+                "`speed`/`combat` to change settings, `?` for how to fight, "
+                "or `q` to stop."
             )
             continue
 

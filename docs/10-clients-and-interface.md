@@ -177,6 +177,20 @@ terminal has no pause and needs none, being turn-based, and its reflex mode
 has no natural equivalent. Taking the blow keeps every front-end's fight the
 same fight.
 
+**How to play** is a short modal sheet (a few paragraphs: reading the tell,
+the clock, stamina and wind, a tiring enemy and its opening, range, fleeing),
+reachable from the main menu and from a **Help** button in the fight's small
+row. Its text is presentation, not engine (`web/src/howToPlay.ts`, mirrored
+for the terminal in `mace/cli/howto.py`), and it does not name move types as
+universal, since the counter matrix is pack content. It closes with its
+button or Escape. Opening it mid-fight is never free time: with a window
+draining it goes through Pause, taking the same blow and holding; where no
+clock runs (the gate, a result beat, an opening, a tactical fight) it costs
+nothing but still holds the fight. In the terminal, `?` or `help` at the
+menu prompt and at an untimed fight's prompt prints the same text; in a
+timed fight a key is read against the deadline, so help is not offered there
+(read it from the menu first).
+
 A staggered answer's beat reads "Too tired", not "Wrong read", and says why:
 what the answer needed, what the player had, and that it failed whatever the
 timing. Without that, a player doing everything right just keeps losing and

@@ -44,6 +44,7 @@ import type {
   ResponsesOffered,
 } from "../protocol";
 import { amount } from "../transcript";
+import { HowToPlay } from "../panels/HowToPlay";
 import { keysFor } from "./keys";
 import { RangeBar } from "./RangeBar";
 import { BEAT_MS, ResultBeat } from "./ResultBeat";
@@ -256,6 +257,11 @@ export function Combat({
   // Paused: the player took the blow to stop the clock (see `pause`) and the
   // fight holds, showing no tell, until they resume.
   const [paused, setPaused] = useState(false);
+  // The how-to-play sheet. Opening it mid-fight goes through `pause` (see
+  // `showHelp`), so reading it is never free time on a running clock.
+  const [help, setHelp] = useState(false);
+  // Whether the pause cost a blow, for what the hold screen says.
+  const [pausedBlow, setPausedBlow] = useState(false);
   // A winded enemy's opening is a decision, not a reflex: no clock runs on it
   // in any mode, so nothing below that is about the clock applies.
   const opening = fight.tell.opening;
@@ -365,9 +371,22 @@ export function Combat({
   // way the next tell stays hidden and its window unopened until `resume`.
   const pause = useCallback(() => {
     if (busy || gated || paused) return;
-    if (timed && !beating) takeBlow();
+    const costly = timed && !beating;
+    if (costly) takeBlow();
+    setPausedBlow(costly);
     setPaused(true);
   }, [busy, gated, paused, timed, beating, takeBlow]);
+
+  // Help. Where no clock is running (the gate before a fight, the result
+  // beat, a breather, a tactical fight) it costs nothing but still holds the
+  // fight, so the beat cannot lapse into the next window behind the sheet.
+  // Where a window is draining it is the same deliberate blow Pause takes,
+  // then the hold: help is never a free pause.
+  const showHelp = useCallback(() => {
+    if (busy) return;
+    if (!gated && !paused) pause();
+    setHelp(true);
+  }, [busy, gated, paused, pause]);
 
   // Resume shows the next tell and opens its window now, the same move the
   // end of a result beat makes. Not while the blow is still in flight: until
@@ -383,7 +402,7 @@ export function Combat({
   const bound = keysFor(fight.responses.options);
 
   useEffect(() => {
-    if (busy || held) return undefined;
+    if (busy || held || help) return undefined;
     const keys = new Map(bound.map((one) => [one.key, one.response]));
     const pressed = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -405,7 +424,7 @@ export function Combat({
     };
     window.addEventListener("keydown", pressed);
     return () => window.removeEventListener("keydown", pressed);
-  }, [bound, answer, busy, held, nudge]);
+  }, [bound, answer, busy, held, help, nudge]);
 
   const foes = fight.began.combatants.filter((one) => one.side === "enemy");
   const enemies = foes.map((one) => one.name).join(", ");
@@ -576,7 +595,11 @@ export function Combat({
 
         {paused && (
           <div className="fight-paused" role="status">
-            <p>Paused — you took the blow to stop the clock. Resume when ready.</p>
+            <p>
+              {pausedBlow
+                ? "Paused — you took the blow to stop the clock. Resume when ready."
+                : "Paused. Resume when ready."}
+            </p>
             <button type="button" className="primary" onClick={resume} disabled={busy} autoFocus>
               Resume
             </button>
@@ -677,6 +700,21 @@ export function Combat({
         <ul className="answers">{reads.map((one) => button(one, false))}</ul>
         <ul className="answers answers-aside">
           {asides.map((one) => button(one, true))}
+          <li>
+            <button
+              type="button"
+              className="answer answer-aside"
+              disabled={busy || help}
+              onClick={showHelp}
+              title={
+                timed && !held
+                  ? "How to play — stops the clock, at the cost of taking the blow"
+                  : "How to play"
+              }
+            >
+              <span className="answer-label">Help</span>
+            </button>
+          </li>
           {timed && (
             <li>
               <button
@@ -692,6 +730,7 @@ export function Combat({
           )}
         </ul>
       </div>
+      {help && <HowToPlay onClose={() => setHelp(false)} />}
     </section>
   );
 }

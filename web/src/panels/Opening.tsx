@@ -18,6 +18,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import type { Service } from "../api";
 import type { Progress } from "../local/engine";
 import { useOffline } from "../offline";
+import { HowToPlay } from "./HowToPlay";
 import type { CreationOffer, GameSummary, Made, SaveRecord } from "../protocol";
 import { COMBAT_MODES, SPEED_DEFAULT, SPEED_MAX, SPEED_MIN } from "../protocol";
 
@@ -69,6 +70,7 @@ export function Opening({
   const [combatMode, setCombatMode] = useState<string | null>(null);
   const [trouble, setTrouble] = useState<string | null>(null);
   const offline = useOffline();
+  const [help, setHelp] = useState(false);
 
   useEffect(() => {
     if (service === null) return;
@@ -119,7 +121,11 @@ export function Opening({
       <header className="opening-lead">
         <h1>MACE</h1>
         <p className="dim tagline">Modular Adventure Creation Engine</p>
+        <button type="button" className="link-button howto-link" onClick={() => setHelp(true)}>
+          How to play
+        </button>
       </header>
+      {help && <HowToPlay onClose={() => setHelp(false)} />}
 
       {banner}
 
