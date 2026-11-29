@@ -239,3 +239,64 @@ def test_a_bad_upload_is_a_400_or_422(projects: Desk) -> None:
     with pytest.raises(RouteError) as notb64:
         dispatch(projects, "POST", "/restore", {"data": "***"})
     assert notb64.value.status == 422
+
+
+# ── The dependency chart ──────────────────────────────────────────────────────
+
+
+def _chart_desk(tmp_path: Path, win: list[dict[str, Any]] | None) -> Desk:
+    """A desk over the tiny pack with different win conditions.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Scratch space.
+    win : list of dict or None
+        The `winConditions`, or None to leave them out.
+
+    Returns
+    -------
+    Desk
+        A desk with the pack open.
+    """
+    game: dict[str, Any] = dict(PACK["game.yml"]["game"])
+    game.pop("winConditions")
+    if win is not None:
+        game["winConditions"] = win
+    files = {**PACK, "game.yml": {"game": game}}
+    root = write_pack(tmp_path / "packs" / "tiny", "tiny", kind="game", files=files)
+    return Desk(Studio.open(root, root.parent))
+
+
+def test_the_chart_runs_from_the_goal_back_to_what_opens(desk: Desk) -> None:
+    chart = dispatch(desk, "GET", "/chart")
+    assert chart["hasGoal"] is True
+    nodes = {one["id"]: one for one in chart["nodes"]}
+    assert nodes["goal"]["kind"] == "goal"
+    castle = nodes["place:tiny:castle"]
+    assert castle["where"] == {"collection": "locations", "id": "castle"}
+    edge = {"from": "place:tiny:castle", "to": "goal", "alt": "False"}
+    assert edge in chart["edges"]
+    assert chart["dropped"] == [] and chart["unreadable"] == []
+
+
+def test_a_key_nothing_gives_is_missing_and_still_opens(tmp_path: Path) -> None:
+    desk = _chart_desk(tmp_path, [{"hasItem": {"item": "hero"}}])
+    chart = dispatch(desk, "GET", "/chart")
+    missing = [one for one in chart["nodes"] if one["status"] == "missing"]
+    assert [one["id"] for one in missing] == ["item:tiny:hero"]
+    assert missing[0]["where"] == {"collection": "entities", "id": "hero"}
+    assert any(one["kind"] == "missing-key" for one in chart["problems"])
+
+
+def test_a_game_with_no_win_conditions_says_so(tmp_path: Path) -> None:
+    chart = dispatch(_chart_desk(tmp_path, None), "GET", "/chart")
+    assert chart["hasGoal"] is False
+    assert [one["id"] for one in chart["nodes"]] == ["goal"]
+
+
+def test_the_chart_needs_an_open_pack(root: Path) -> None:
+    empty = Desk(studio=None, root=root.parent, search=root.parent)
+    with pytest.raises(RouteError) as caught:
+        dispatch(empty, "GET", "/chart")
+    assert caught.value.status == 409

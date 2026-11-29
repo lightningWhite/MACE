@@ -12,6 +12,7 @@ import recording from "./author.json";
 import type {
   Atlas,
   Built,
+  Chart,
   Frame,
   Graph,
   Preview,
@@ -32,6 +33,7 @@ interface Recording {
   made: Frame;
   atlas: Atlas;
   graph: Graph;
+  chart: Chart;
   rehearsal: Rehearsal;
   preview: Preview;
   vocabulary: Vocabulary;
@@ -51,6 +53,7 @@ export const answered = wire.answered;
 export const made = wire.made;
 export const atlas = wire.atlas;
 export const graph = wire.graph;
+export const chart = wire.chart;
 export const rehearsal = wire.rehearsal;
 export const preview = wire.preview;
 export const vocabulary = wire.vocabulary;
@@ -96,6 +99,7 @@ export function fakeStudio(options: { refuse?: string; absent?: boolean } = {}) 
     if (path.endsWith("/vocabulary")) return reply(vocabulary);
     if (path.endsWith("/map")) return reply(atlas);
     if (path.endsWith("/graph")) return reply(graph);
+    if (path.endsWith("/chart")) return reply(chart);
     if (path.endsWith("/playtest")) {
       if (method !== "POST") return reply(rehearsal);
       if (options.refuse !== undefined) {

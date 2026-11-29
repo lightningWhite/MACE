@@ -539,6 +539,22 @@ def graph(desk: Desk) -> dict[str, Any]:
     return current(desk).graph()
 
 
+def chart(desk: Desk) -> dict[str, Any]:
+    """What it takes to win, as nodes and edges.
+
+    Parameters
+    ----------
+    desk : Desk
+        The desk.
+
+    Returns
+    -------
+    dict
+        The dependency chart: the build layer, from the goal back.
+    """
+    return current(desk).chart()
+
+
 def link(desk: Desk, body: Road) -> dict[str, Any]:
     """Draw a road between two places, and the ways onto it.
 
@@ -1217,6 +1233,7 @@ _TABLE: list[tuple[str, str, _Handler]] = [
         lambda d, a, b, r: preview(d, a["collection"], a["object_id"]),
     ),
     ("GET", "/graph", lambda d, a, b, r: graph(d)),
+    ("GET", "/chart", lambda d, a, b, r: chart(d)),
     ("POST", "/roads", lambda d, a, b, r: link(d, _parsed(Road, b))),
     (
         "DELETE",

@@ -87,6 +87,8 @@ def recorded(root: Path) -> dict[str, Any]:
         # terminal cannot.
         "atlas": studio.atlas(),
         "graph": studio.graph(),
+        # What it takes to win: the dependency chart's build layer.
+        "chart": studio.chart(),
         # The playtest form, whose pickers are resolved for the same reason a
         # `Select`'s are: a browser cannot ask the catalog where the bridge is
         # in the middle of drawing a form.
@@ -246,6 +248,17 @@ def test_the_graph_knows_what_leads_where(now: dict[str, Any]) -> None:
     assert graph["entrances"]
     assert all(one["reachable"] for one in graph["scenes"])
     assert any(one["leadsTo"] for one in graph["scenes"])
+
+
+def test_the_chart_runs_from_the_goal_and_opens_what_it_names(
+    now: dict[str, Any],
+) -> None:
+    """Nodes carry the object a click opens, so the client holds no mapping."""
+    chart = now["chart"]
+    assert chart["hasGoal"] is True
+    assert chart["nodes"][0]["kind"] == "goal"
+    assert any(one["where"] for one in chart["nodes"])
+    assert chart["edges"]
 
 
 def test_the_preview_shows_what_extends_hid(now: dict[str, Any]) -> None:

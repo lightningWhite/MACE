@@ -400,6 +400,47 @@ class Studio:
             "dropped": sorted(_dropped(loaded, "scenes")),
         }
 
+    def chart(self) -> dict[str, Any]:
+        """What it takes to win: the dependency chart, for a client to draw.
+
+        The same reading `mace story chart` prints and the validator's
+        missing-key and deadlock findings come from, projected as nodes and
+        edges. Nothing here writes. Objects that will not compile are not in
+        the reading, so they are named in `dropped` the way the scene graph
+        names them, and a pack the reading itself cannot be made of answers
+        with an empty chart and `unreadable` saying why rather than failing.
+
+        Returns
+        -------
+        dict
+            `Analysis.record()` plus `unreadable` and `dropped`.
+        """
+        from mace.content import ContentError
+        from mace.wizard.dependencies import analyze_project
+
+        loaded = self.project.compile()
+        unreadable = [str(error) for error in self.project.unreadable]
+        dropped = sorted(
+            {
+                f"{problem.collection}/{problem.object_id}"
+                for problem in loaded.problems
+                if problem.collection is not None and problem.object_id is not None
+            }
+        )
+        try:
+            record = analyze_project(self.project).record()
+        except ContentError as error:
+            record = {
+                "pack": self.project.manifest.id,
+                "hasGoal": False,
+                "tree": None,
+                "nodes": [],
+                "edges": [],
+                "problems": [],
+            }
+            unreadable.append(str(error))
+        return {**record, "unreadable": unreadable, "dropped": dropped}
+
     def link(
         self,
         origin: str,

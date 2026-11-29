@@ -152,6 +152,11 @@ def author_routes(studio: Studio | Desk, registry: Registry | None = None) -> AP
         """Every scene, what leads to it, and what it leads to."""
         return _answered(lambda: desk_routes.graph(held))
 
+    @router.get("/chart")
+    def chart() -> dict[str, Any]:
+        """What it takes to win: the dependency chart."""
+        return _answered(lambda: desk_routes.chart(held))
+
     @router.post("/roads", status_code=201)
     def link(body: Annotated[Road, Body()]) -> dict[str, Any]:
         """Draw a road between two places, and the ways onto it."""

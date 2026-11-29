@@ -375,6 +375,14 @@ def test_the_graph_is_a_route(client: TestClient) -> None:
     assert graph["entrances"] == []
 
 
+def test_the_chart_is_a_route(client: TestClient) -> None:
+    chart = got(client, "/api/author/chart")
+    assert chart["hasGoal"] is True
+    assert chart["tree"]["kind"] == "goal"
+    assert any(one["where"] for one in chart["nodes"])
+    assert chart["dropped"] == []
+
+
 # ── Playtest, and handing the pack on ─────────────────────────────────────────
 
 

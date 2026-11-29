@@ -334,6 +334,41 @@ export interface Graph {
   dropped: string[];
 }
 
+/** One thing on the dependency chart: a key, a gate, or the goal. */
+export interface ChartNode {
+  id: string;
+  label: string;
+  /** `goal`, `gate`, or a key's kind: item, flag, place, stage, complete, quest. */
+  kind: string;
+  /** `ok`, `missing`, `deadlock`, `blocked`, or `again` (drawn elsewhere). */
+  status: string;
+  /** Conditions the reading could not see through ("depends on …"). */
+  notes: string[];
+  /** The authored object a click opens, when it is one of this pack's own. */
+  where: { collection: string; id: string } | null;
+}
+
+/** What it takes to win, as nodes and edges. Edges run from giver to needer. */
+export interface Chart {
+  pack: string;
+  /** False when the game has no win conditions to chart back from. */
+  hasGoal: boolean;
+  nodes: ChartNode[];
+  /** `alt` is the string "True" when the source is one of several `any` ways. */
+  edges: Array<{ from: string; to: string; alt: string }>;
+  problems: Array<{
+    kind: string;
+    severity: string;
+    message: string;
+    collection: string | null;
+    id: string | null;
+    field: string | null;
+  }>;
+  unreadable: string[];
+  /** `collection/id` of objects that will not compile, so are not charted. */
+  dropped: string[];
+}
+
 /** One way of building a condition or an effect. */
 export interface Recipe {
   tag: string;

@@ -455,7 +455,7 @@ In the terminal the Story row is `0.` at the top of the task list
 `after` (`✓` built, `○` not), the stubs (`not made yet` or `→ entities/ferryman`),
 and keys to edit all of them, link a beat to content, and plan backwards.
 
-### The dependency chart *(analysis and `mace story chart` built; the drawn chart in the client is not)*
+### The dependency chart *(analysis, `mace story chart` and the build layer in the author client built; the plan layer is not)*
 
 Two layers on one canvas, read left to right from the start to the goal:
 
@@ -485,6 +485,17 @@ the only way to get something already requires it (the chapel opens only if
 you have the locket, and the locket is in the chapel) is a **deadlock**, and
 it's an error on the problem list as well as on the chart. A key that's
 provided but never required is a quiet note, since that's often on purpose.
+
+In the author client the build layer is built: **What it takes to win**, a link
+under the task list, draws it from `GET /chart` (the same reading, as nodes and
+edges). Columns run by steps from the goal, so the start is on the left and the
+goal on the right; keys are pills with a glyph per kind, gates are boxes, a
+missing key or deadlock is red and says so in words, `any` alternatives are
+dashed lines, and a condition the reading cannot see through is written under
+its node. A node that is an object of the game opens in the editor on a click.
+The chart scrolls inside its own box at phone width. The plan layer is the
+part still to come: `StoryChart` takes optional beats and draws any that nothing
+realises dashed, so it only needs `story.yml` to feed it.
 
 The chart comes from the same validator `mace validate` runs, so the chart
 and the problem list always agree. It also works on a game with no

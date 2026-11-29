@@ -2618,6 +2618,151 @@ button:disabled {
 }
 
 /*
+ * The story chart.
+ *
+ * The goal on the right, the start on the left. Wider than a phone, so the
+ * chart scrolls inside its own box and the page never does. A broken step is
+ * red *and* says so in words under it.
+ */
+
+.story-chart {
+  max-width: 100%;
+  margin: 0.5rem 0 1.5rem;
+}
+
+.chart-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--edge);
+  border-radius: 0.35rem;
+  background: var(--ground-raised);
+}
+
+.chart {
+  display: block;
+  max-width: none;
+}
+
+.chart-edge {
+  fill: none;
+  stroke: var(--ink-dim);
+  stroke-width: 1.2;
+}
+
+.chart-edge-alt {
+  stroke-dasharray: 5 4;
+}
+
+.chart text {
+  font-size: 9.5px;
+  fill: var(--ink);
+}
+
+.chart-node rect,
+.chart-node polygon,
+.chart-beat rect {
+  fill: var(--ground);
+  stroke: var(--ink-dim);
+  stroke-width: 1.2;
+}
+
+.chart-key rect {
+  stroke: var(--cold);
+}
+
+.chart-goal polygon {
+  fill: color-mix(in srgb, var(--warm) 25%, var(--ground));
+  stroke: var(--warm);
+  stroke-width: 2;
+}
+
+.chart-open {
+  cursor: pointer;
+}
+
+.chart-open:hover rect,
+.chart-open:hover polygon,
+.chart-open:focus-visible rect,
+.chart-open:focus-visible polygon {
+  stroke: var(--warm);
+  stroke-width: 2;
+}
+
+.chart-open:focus-visible {
+  outline: none;
+}
+
+.chart-broken rect,
+.chart-broken polygon {
+  stroke: var(--loss);
+  stroke-width: 2;
+  fill: color-mix(in srgb, var(--loss) 14%, var(--ground));
+}
+
+.chart-again {
+  opacity: 0.65;
+}
+
+.chart text.chart-flag {
+  fill: var(--loss);
+  font-size: 8.5px;
+  font-weight: bold;
+}
+
+.chart text.chart-note {
+  fill: var(--ink-dim);
+  font-size: 8px;
+  font-style: italic;
+}
+
+.chart-unbuilt rect {
+  stroke-dasharray: 5 3;
+  fill: none;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  font-size: 0.85rem;
+}
+
+.chart-swatch {
+  display: inline-block;
+  width: 1.1rem;
+  height: 0.7rem;
+  vertical-align: middle;
+  border: 1.5px solid var(--ink-dim);
+  border-radius: 3px;
+}
+
+.chart-swatch-goal {
+  width: auto;
+  height: auto;
+  border: 0;
+  color: var(--warm);
+}
+
+.chart-swatch-bad {
+  border-color: var(--loss);
+  background: color-mix(in srgb, var(--loss) 25%, transparent);
+}
+
+.chart-swatch-alt {
+  height: 0;
+  border-width: 0 0 1.5px;
+  border-style: dashed;
+  border-radius: 0;
+}
+
+.chart-swatch-plan {
+  border-style: dashed;
+}
+
+/*
  * The live preview.
  *
  * What the engine will see, beside the form that writes it. Inherited values

@@ -363,6 +363,9 @@ class Branch:
         Conditions the reading could not see through.
     children : list of Branch
         What this line rests on.
+    where : tuple of (str, str) or None
+        The authored object this line stands for, as `(collection, local id)`,
+        when it is one of this pack's own. A chart opens it on a click.
     """
 
     id: str
@@ -372,6 +375,7 @@ class Branch:
     status: str = "ok"
     notes: list[str] = field(default_factory=list)
     children: list[Branch] = field(default_factory=list)
+    where: tuple[str, str] | None = None
 
     def record(self) -> dict[str, Any]:
         """Project this branch as plain JSON-safe data.
@@ -388,6 +392,7 @@ class Branch:
             "kind": self.kind,
             "status": self.status,
             "notes": list(self.notes),
+            "where": _where_record(self.where),
             "children": [child.record() for child in self.children],
         }
 
@@ -455,16 +460,21 @@ class Analysis:
         Returns
         -------
         dict
-            `pack`, the chart `tree`, flat `nodes` and `edges` (edges run
-            from what gives to what needs), and the `problems`.
+            `pack`, whether the game `hasGoal` (any win conditions at all),
+            the chart `tree`, flat `nodes` and `edges` (edges run from what
+            gives to what needs), and the `problems`. A node's `where` is
+            `{"collection", "id"}` when it is an object of this pack, which a
+            client can open, and null otherwise.
         """
         tree = self.tree()
         nodes: dict[str, dict[str, Any]] = {}
         edges: list[dict[str, str]] = []
         if tree is not None:
             _flatten(tree, nodes, edges)
+        goal = self.by_id.get(self.goal) if self.goal is not None else None
         return {
             "pack": self.pack,
+            "hasGoal": goal is not None and goal.needs is not None,
             "tree": tree.record() if tree is not None else None,
             "nodes": list(nodes.values()),
             "edges": edges,
@@ -2069,6 +2079,7 @@ class _Tracer:
         else:
             status = "ok"
         branch = Branch(key.id, "needs", _phrase(key, names), key.kind, status)
+        branch.where = _key_where(key, self.analysis.pack)
         if key.id in path:
             branch.status = "again"
             branch.notes.append("a loop: already above")
@@ -2116,10 +2127,67 @@ class _Tracer:
             The gate's line.
         """
         branch = Branch(f"gate:{gate.id}", "given by", gate.label, "gate")
+        if (
+            gate.pack == self.analysis.pack
+            and gate.collection is not None
+            and gate.object_id is not None
+            and gate.collection != "game"
+        ):
+            branch.where = (gate.collection, gate.object_id)
         if gate.needs is not None:
             branch.notes = self._notes(gate.needs)
             branch.children = self._needs(gate.needs, path, depth)
         return branch
+
+
+def _where_record(where: tuple[str, str] | None) -> dict[str, str] | None:
+    """Project an object address for the wire.
+
+    Parameters
+    ----------
+    where : tuple of (str, str) or None
+        `(collection, local id)`.
+
+    Returns
+    -------
+    dict or None
+        `{"collection", "id"}`, or None.
+    """
+    return None if where is None else {"collection": where[0], "id": where[1]}
+
+
+def _key_where(key: Key, pack: str) -> tuple[str, str] | None:
+    """The object of this pack a key is, if it is one an author can open.
+
+    Parameters
+    ----------
+    key : Key
+        The key.
+    pack : str
+        The pack being charted; keys that belong to a library are not
+        openable from here.
+
+    Returns
+    -------
+    tuple of (str, str) or None
+        `(collection, local id)`; None for flags on the player, scenes, and
+        anything from another pack.
+    """
+    collection = {
+        "item": "entities",
+        "place": "locations",
+        "quest": "quests",
+        "stage": "quests",
+        "complete": "quests",
+        "flag": "entities",
+    }.get(key.kind)
+    if collection is None:
+        return None
+    qualified = key.ref.split("/", 1)[0]
+    owner, _, local = qualified.partition(":")
+    if not local or owner != pack:
+        return None
+    return collection, local
 
 
 def _flatten(
@@ -2145,6 +2213,7 @@ def _flatten(
                 "kind": branch.kind,
                 "status": branch.status,
                 "notes": list(branch.notes),
+                "where": _where_record(branch.where),
             },
         )
     for child in branch.children:

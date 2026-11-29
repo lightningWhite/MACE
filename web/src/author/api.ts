@@ -17,6 +17,7 @@ import type {
   AuthorableGames,
   AuthorableLibraries,
   Built,
+  Chart,
   Exported,
   Handed,
   Clash,
@@ -292,6 +293,11 @@ export function preview(collection: string, id: string): Promise<Preview> {
 /** Every scene, what leads to it, and what it leads to. */
 export function graph(): Promise<Graph> {
   return ask<Graph>("/graph");
+}
+
+/** What it takes to win: the dependency chart's build layer. */
+export function chart(): Promise<Chart> {
+  return ask<Chart>("/chart");
 }
 
 /**

@@ -8122,6 +8122,303 @@
     "unreadable": [],
     "dropped": []
   },
+  "chart": {
+    "pack": "peasants-quest",
+    "hasGoal": true,
+    "tree": {
+      "id": "goal",
+      "lead": "goal:",
+      "label": "win the game",
+      "kind": "goal",
+      "status": "ok",
+      "notes": [],
+      "where": null,
+      "children": [
+        {
+          "id": "complete:peasants-quest:the-kings-summons/",
+          "lead": "needs",
+          "label": "The King's Summons complete",
+          "kind": "complete",
+          "status": "ok",
+          "notes": [],
+          "where": {
+            "collection": "quests",
+            "id": "the-kings-summons"
+          },
+          "children": [
+            {
+              "id": "gate:stage:peasants-quest:the-kings-summons/report",
+              "lead": "given by",
+              "label": "finishing the `report` stage of The King's Summons",
+              "kind": "gate",
+              "status": "ok",
+              "notes": [],
+              "where": {
+                "collection": "quests",
+                "id": "the-kings-summons"
+              },
+              "children": [
+                {
+                  "id": "stage:peasants-quest:the-kings-summons/report",
+                  "lead": "needs",
+                  "label": "The King's Summons at the `report` stage",
+                  "kind": "stage",
+                  "status": "ok",
+                  "notes": [],
+                  "where": {
+                    "collection": "quests",
+                    "id": "the-kings-summons"
+                  },
+                  "children": [
+                    {
+                      "id": "gate:stage:peasants-quest:the-kings-summons/travel",
+                      "lead": "given by",
+                      "label": "finishing the `travel` stage of The King's Summons",
+                      "kind": "gate",
+                      "status": "ok",
+                      "notes": [],
+                      "where": {
+                        "collection": "quests",
+                        "id": "the-kings-summons"
+                      },
+                      "children": [
+                        {
+                          "id": "stage:peasants-quest:the-kings-summons/travel",
+                          "lead": "needs",
+                          "label": "The King's Summons at the `travel` stage",
+                          "kind": "stage",
+                          "status": "ok",
+                          "notes": [],
+                          "where": {
+                            "collection": "quests",
+                            "id": "the-kings-summons"
+                          },
+                          "children": [
+                            {
+                              "id": "gate:stage-in:peasants-quest:the-kings-summons",
+                              "lead": "given by",
+                              "label": "starting The King's Summons",
+                              "kind": "gate",
+                              "status": "ok",
+                              "notes": [],
+                              "where": {
+                                "collection": "quests",
+                                "id": "the-kings-summons"
+                              },
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "id": "place:peasants-quest:hagans-castle",
+                          "lead": "needs",
+                          "label": "being at Hagan's Castle",
+                          "kind": "place",
+                          "status": "ok",
+                          "notes": [],
+                          "where": {
+                            "collection": "locations",
+                            "id": "hagans-castle"
+                          },
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "flag:peasants-quest:captain-orin/has-spoken",
+                  "lead": "needs",
+                  "label": "the `has-spoken` flag on Captain Orin",
+                  "kind": "flag",
+                  "status": "ok",
+                  "notes": [],
+                  "where": {
+                    "collection": "entities",
+                    "id": "captain-orin"
+                  },
+                  "children": [
+                    {
+                      "id": "gate:scene:peasants-quest:report-to-orin",
+                      "lead": "given by",
+                      "label": "the scene `report-to-orin`",
+                      "kind": "gate",
+                      "status": "ok",
+                      "notes": [],
+                      "where": {
+                        "collection": "scenes",
+                        "id": "report-to-orin"
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "nodes": [
+      {
+        "id": "goal",
+        "label": "win the game",
+        "kind": "goal",
+        "status": "ok",
+        "notes": [],
+        "where": null
+      },
+      {
+        "id": "complete:peasants-quest:the-kings-summons/",
+        "label": "The King's Summons complete",
+        "kind": "complete",
+        "status": "ok",
+        "notes": [],
+        "where": {
+          "collection": "quests",
+          "id": "the-kings-summons"
+        }
+      },
+      {
+        "id": "gate:stage:peasants-quest:the-kings-summons/report",
+        "label": "finishing the `report` stage of The King's Summons",
+        "kind": "gate",
+        "status": "ok",
+        "notes": [],
+        "where": {
+          "collection": "quests",
+          "id": "the-kings-summons"
+        }
+      },
+      {
+        "id": "stage:peasants-quest:the-kings-summons/report",
+        "label": "The King's Summons at the `report` stage",
+        "kind": "stage",
+        "status": "ok",
+        "notes": [],
+        "where": {
+          "collection": "quests",
+          "id": "the-kings-summons"
+        }
+      },
+      {
+        "id": "gate:stage:peasants-quest:the-kings-summons/travel",
+        "label": "finishing the `travel` stage of The King's Summons",
+        "kind": "gate",
+        "status": "ok",
+        "notes": [],
+        "where": {
+          "collection": "quests",
+          "id": "the-kings-summons"
+        }
+      },
+      {
+        "id": "stage:peasants-quest:the-kings-summons/travel",
+        "label": "The King's Summons at the `travel` stage",
+        "kind": "stage",
+        "status": "ok",
+        "notes": [],
+        "where": {
+          "collection": "quests",
+          "id": "the-kings-summons"
+        }
+      },
+      {
+        "id": "gate:stage-in:peasants-quest:the-kings-summons",
+        "label": "starting The King's Summons",
+        "kind": "gate",
+        "status": "ok",
+        "notes": [],
+        "where": {
+          "collection": "quests",
+          "id": "the-kings-summons"
+        }
+      },
+      {
+        "id": "place:peasants-quest:hagans-castle",
+        "label": "being at Hagan's Castle",
+        "kind": "place",
+        "status": "ok",
+        "notes": [],
+        "where": {
+          "collection": "locations",
+          "id": "hagans-castle"
+        }
+      },
+      {
+        "id": "flag:peasants-quest:captain-orin/has-spoken",
+        "label": "the `has-spoken` flag on Captain Orin",
+        "kind": "flag",
+        "status": "ok",
+        "notes": [],
+        "where": {
+          "collection": "entities",
+          "id": "captain-orin"
+        }
+      },
+      {
+        "id": "gate:scene:peasants-quest:report-to-orin",
+        "label": "the scene `report-to-orin`",
+        "kind": "gate",
+        "status": "ok",
+        "notes": [],
+        "where": {
+          "collection": "scenes",
+          "id": "report-to-orin"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "complete:peasants-quest:the-kings-summons/",
+        "to": "goal",
+        "alt": "False"
+      },
+      {
+        "from": "gate:stage:peasants-quest:the-kings-summons/report",
+        "to": "complete:peasants-quest:the-kings-summons/",
+        "alt": "False"
+      },
+      {
+        "from": "stage:peasants-quest:the-kings-summons/report",
+        "to": "gate:stage:peasants-quest:the-kings-summons/report",
+        "alt": "False"
+      },
+      {
+        "from": "gate:stage:peasants-quest:the-kings-summons/travel",
+        "to": "stage:peasants-quest:the-kings-summons/report",
+        "alt": "False"
+      },
+      {
+        "from": "stage:peasants-quest:the-kings-summons/travel",
+        "to": "gate:stage:peasants-quest:the-kings-summons/travel",
+        "alt": "False"
+      },
+      {
+        "from": "gate:stage-in:peasants-quest:the-kings-summons",
+        "to": "stage:peasants-quest:the-kings-summons/travel",
+        "alt": "False"
+      },
+      {
+        "from": "place:peasants-quest:hagans-castle",
+        "to": "gate:stage:peasants-quest:the-kings-summons/travel",
+        "alt": "False"
+      },
+      {
+        "from": "flag:peasants-quest:captain-orin/has-spoken",
+        "to": "gate:stage:peasants-quest:the-kings-summons/report",
+        "alt": "False"
+      },
+      {
+        "from": "gate:scene:peasants-quest:report-to-orin",
+        "to": "flag:peasants-quest:captain-orin/has-spoken",
+        "alt": "False"
+      }
+    ],
+    "problems": [],
+    "unreadable": [],
+    "dropped": []
+  },
   "rehearsal": {
     "setup": {
       "seed": "mace",

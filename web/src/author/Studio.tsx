@@ -25,6 +25,7 @@ import { MapEditor } from "./MapEditor";
 import { Playtest } from "./Playtest";
 import { Preview } from "./Preview";
 import { SceneGraph } from "./SceneGraph";
+import { StoryChart } from "./StoryChart";
 import { download } from "./files";
 import { Kept } from "./Kept";
 import { useUnsavedWarning } from "./unsaved";
@@ -53,7 +54,15 @@ function opened(reply: Frame | NothingOpen): Frame {
 type Where =
   | { at: "desk" }
   | { at: "section"; section: string }
-  | { at: "object"; collection: string; id: string | null; section: string | null };
+  | { at: "chart" }
+  | {
+      at: "object";
+      collection: string;
+      id: string | null;
+      section: string | null;
+      /** Opened from the chart, so back returns to it. */
+      via?: "chart";
+    };
 
 const MARKS: Record<string, string> = {
   empty: "○",
@@ -259,16 +268,33 @@ export function Studio() {
                   at: "section",
                   section: where.section as string,
                 })
-              : run(() => api.desk().then(opened), { at: "desk" }))
+              : run(() => api.desk().then(opened), {
+                  at: where.at === "object" && where.via === "chart" ? "chart" : "desk",
+                }))
           }
         >
           ← back
         </button>
       ) : null}
 
+      {where.at === "chart" ? (
+        <StoryChart
+          onOpen={(collection, id) =>
+            void run(() => api.object(collection, id), {
+              at: "object",
+              collection,
+              id,
+              section: null,
+              via: "chart",
+            })
+          }
+        />
+      ) : null}
+
       {where.at === "desk" ? (
         <Desk
           tasks={frame.desk.tasks}
+          onChart={() => setWhere({ at: "chart" })}
           onOpen={(task) => {
             if (task.section === "game") {
               void run(() => api.object("game"), {
@@ -432,9 +458,11 @@ function Header({
 function Desk({
   tasks,
   onOpen,
+  onChart,
 }: {
   tasks: Task[];
   onOpen: (task: Task) => void;
+  onChart: () => void;
 }) {
   return (
     <>
@@ -478,6 +506,13 @@ function Desk({
           </li>
         ))}
       </ul>
+      <p className="dim">
+        <button type="button" className="link-button" onClick={onChart}>
+          What it takes to win
+        </button>{" "}
+        charts what the game's ending needs, step by step, and where a step is
+        missing or stuck.
+      </p>
     </>
   );
 }

@@ -310,8 +310,12 @@ runs in the tab as well as the terminal
       `.planning`; `Story` is a row of its own on the task list rather than
       a `Section`, so the web wire is unchanged; the Story screen in the web
       client is the next item's neighbour, not yet built)
-- [ ] The dependency chart in the author client: plan and build layers,
-      dashed unbuilt beats, red missing keys, click-through
+- [x] The dependency chart in the author client, build layer: `GET /chart`,
+      goal at the right, red missing keys and deadlocks, dashed `any`
+      alternatives, click-through to the editor
+- [ ] The dependency chart, plan layer: beats from `story.yml` drawn above the
+      build, dashed where nothing realises them (`StoryChart` already takes
+      optional `beats`)
 - [ ] `mace brief` + *Copy brief for Claude*, vocabulary generated from the
       code with a completeness test; the `draft-mace-story` Claude Code skill
 - [ ] Review: the `.mace/reviewed/` baseline, the review screen grouped by
