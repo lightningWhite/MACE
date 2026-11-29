@@ -382,10 +382,16 @@ contributions safely.
   - [x] The sign-in Worker (`worker/`, from Schema's) and the maintainer
         setup checklist ([github-setup.md](github-setup.md)). Registering
         the GitHub App and deploying the Worker are still the owner's to do
-  - [ ] Save to `mace-projects` (private, whole projects): one commit per
-        save, `force: false`, pull and reload on conflict
-  - [ ] *Publish* in the author client, to `mace-games` (public, packs
-        only)
+  - [x] Save to `mace-projects` (private, whole projects): one commit per
+        save, `force: false`, refuse and offer *Bring in their changes* when
+        GitHub has moved, pull through the studio's reload, *Open from
+        GitHub*. Built behind build-time config; inert until the owner does
+        the setup. Tried only against a stand-in for GitHub, not the real
+        thing
+  - [ ] Save automatically a few seconds after an edit, on open and when the
+        device comes back online (today it is a button)
+  - [x] *Publish* in the author client, to `mace-games` (public, packs
+        only) with `games.json`. Same caveat: not tried against real GitHub
   - [ ] *Submit to the gallery*: a pre-filled issue form, and the Action
         that validates, autoplays, and opens the PR into
         `packs/games/community/`

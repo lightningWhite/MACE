@@ -111,6 +111,9 @@ names, and `npm --prefix web run dev` will show the panel. Sign in from
 
 ## Part 4: test it
 
+None of this was tried against the real GitHub when it was written (only
+against a stand-in), so expect to fix a detail or two.
+
 1. Open https://lightningwhite.github.io/MACE/#author, open or create a game.
    A **GitHub** panel should now be under the header.
 2. Press **Sign in with GitHub**. GitHub asks to authorise the app and sends
@@ -135,7 +138,7 @@ names, and `npm --prefix web run dev` will show the panel. Sign in from
    **Bring in their changes**.
 8. **Open from GitHub** on a second browser profile (sign in again there)
    should list the game and open a copy.
-9. **Publish** (when present, see the roadmap) needs a public `mace-games`
+9. **Publish** needs a public `mace-games`
    repo made the same way, with the app installed on it as well (use **Only
    select repositories** and add it to the existing installation:
    github.com/settings/installations).

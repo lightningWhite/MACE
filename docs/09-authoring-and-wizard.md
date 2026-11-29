@@ -928,8 +928,10 @@ that out at `mace play` time would be finding out too late.
 
 ### Keeping, publishing and submitting a game
 
-*(**Share**, **Back up my project** and **Restore** are built; saving to
-GitHub and publishing are designed, not yet —
+*(**Share**, **Back up my project** and **Restore** are built, and so are
+**Save to GitHub**, **Bring in changes**, **Open from GitHub** and **Publish**,
+which stay hidden until the owner has done the one-time
+[setup](github-setup.md); submitting to the gallery is designed, not yet —
 [ADR-0013](decisions/0013-the-wizard-runs-in-the-tab.md),
 [ADR-0014](decisions/0014-games-live-in-their-authors-repos.md))*
 
@@ -963,8 +965,10 @@ Saving to GitHub is optional and the wizard works without it. The owner's
 one-time setup (GitHub App, Worker, Pages variables) is a checklist in
 [github-setup.md](github-setup.md). The author's setup is two
 pre-filled GitHub pages: create the backup, then let MACE use it, through a
-GitHub App that can see only the repos you pick. After that it's invisible,
-with a commit a few seconds after you stop typing. Changes that arrive from
+GitHub App that can see only the repos you pick. After that it is one button,
+*Save to GitHub* (saving on its own after an edit is still to come). If
+GitHub has changes this device has not brought in, saving says so and
+changes nothing; *Bring in their changes* takes them in. Changes that arrive from
 outside, such as another device or Claude Code working in a clone, come in
 through the same reload the studio uses for files changed on disk. Review
 counts them as unreviewed, because `.mace/reviewed/` came with them.

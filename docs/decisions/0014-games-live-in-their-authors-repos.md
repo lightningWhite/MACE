@@ -165,3 +165,49 @@ and runs the same checks.
   narrowest permissions a workflow can declare.
 - The Pages bundle grows with every accepted game. That's the "good problem"
   docs/11 already names.
+
+## As built (Save to GitHub)
+
+Where the first implementation refined the text above. Nothing here reverses
+a decision.
+
+- **The client does all the GitHub work** (`web/src/author/github/`). Python
+  stays filesystem-only: three routes (`GET /files`, `GET /files/disk`,
+  `POST /files`, plus `GET /published`) read and write the project directory,
+  and `POST /files` writes through the studio's own reload, so pulled files
+  arrive as changes to review and as keep-mine/keep-theirs questions. Paths are
+  confined to the project and the sizes are capped, because the body is
+  untrusted.
+- **"If the branch moved" is detected per game, not per branch.** Each device
+  remembers the file listing (path to git blob sha) of its last save or pull. A
+  save refuses when GitHub's listing for that game differs from it, whoever
+  moved the branch, and also when the branch moves under the commit
+  (`force: false`). Other games' commits do not get in the way. The message is
+  plain and the one offer is *Bring in their changes*.
+- **A pull lists the files on disk, not unsaved edits** (`GET /files/disk`).
+  Unsaved edits are protected by the studio's questions; saving them first
+  would make every one a whole-file conflict. Files changed on both sides
+  *on disk* are not chosen between: the author is shown the names and picks
+  *Use GitHub's version* or *Keep mine and replace GitHub's*.
+- **No auto-save yet.** Save is a button. The timer, save-on-open and
+  save-when-back-online are a later step.
+- **The token is kept in the browser's localStorage**, not refreshed. The
+  setup asks for non-expiring user tokens (as Schema does); if the app is set
+  to expire them anyway, the client notices the 401 (or `expires_in`, which the
+  Worker passes on; refresh tokens it never does) and asks the author to sign in
+  again.
+- **An empty repository cannot take blobs**, so the first save starts it with
+  a README through the Contents API.
+- **Creating a repository stays the author's job.** A GitHub App user token
+  cannot create one for the person, so the client links to GitHub's pre-filled
+  "new repository" page for both `mace-projects` and `mace-games`.
+- **Publish** writes the Share files (errors block it, no `.mace/`) under
+  `<id>/` in `mace-games` plus a `games.json` entry (`id`, `name`, `version`,
+  `description`, `license`, `requires`, `files`) in one commit, and refuses to
+  publish into a private repo or to overwrite a `games.json` it did not write.
+  The `?game=github:<user>/mace-games/<id>` loader is not built yet, so
+  publishing does not yet give a play link.
+- **Off unless configured.** With no GitHub App, Worker address or slug in the
+  build, the panel is not drawn and nothing calls GitHub. On localhost,
+  `?gh=<local origin>` points the client at a stand-in server, the way `?raw=`
+  does for linked games.
