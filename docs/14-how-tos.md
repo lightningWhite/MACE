@@ -428,6 +428,16 @@ that needs a library MACE does not have, or no connection. Your game may rely
 on `mace.core`, `fantasy.core` and the games on the site, and nothing else.
 Players' saves are kept on their own device.
 
+### Saving to GitHub by itself
+
+**Saving automatically.** Once a game is on your backup, *Save to GitHub
+automatically* (ticked by default, remembered per device) pushes it about 20
+seconds after you press the wizard's **Save**. A line under the buttons says
+what is happening: *Saved to GitHub 2 min ago*, *Saving…*, *Offline — will
+save to GitHub when you're back*, or *Waiting for you: GitHub has newer
+changes*. In that last case nothing is overwritten and automatic saving is
+paused until you press **Bring in their changes**.
+
 ## A complete example
 
 `packs/games/peasants-quest` is a real, playable, fully wizard-editable game —

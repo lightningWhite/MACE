@@ -23,6 +23,7 @@ import {
   startInstall,
   startSignIn,
 } from "./auth";
+import { readAutoSaveSetting, statusText, useAutoSave, writeAutoSaveSetting } from "./autosave";
 import { GitHub, GitHubError, TokenError, type Repo } from "./client";
 import {
   GAMES_REPO,
@@ -36,6 +37,7 @@ import {
   NothingThere,
   Stale,
   listGames,
+  movedOnGitHub,
   publish,
   pull,
   readSynced,
@@ -59,6 +61,10 @@ interface Props {
   fetcher?: typeof fetch;
   /** How to leave for GitHub's own pages; the browser's by default. */
   go?: (url: string) => void;
+  /** Bumped by the studio on every successful wizard Save: auto-save's cue. */
+  saves?: number;
+  /** Outside changes or a clash wait for the author; auto-save holds off. */
+  blocked?: boolean;
 }
 
 type Phase = "out" | "checking" | "setup" | "ready";
@@ -74,7 +80,9 @@ type Note =
   | { kind: "conflict"; paths: string[] };
 
 export function GitHubPanel({ config, ...rest }: Props) {
-  const here = config === undefined ? githubConfig() : config;
+  // One object for the life of the panel: a new one on every render would
+  // re-run the sign-in effect, and look at GitHub again, each time.
+  const here = useMemo(() => (config === undefined ? githubConfig() : config), [config]);
   if (here === null) return null;
   return <Connected config={here} {...rest} />;
 }
@@ -87,6 +95,8 @@ function Connected({
   author = api,
   fetcher,
   go,
+  saves = 0,
+  blocked = false,
 }: Props & { config: GitHubConfig }) {
   const hosts = useMemo(() => githubHosts(window.location), []);
   const [token, setToken] = useState<string | null>(() => loadToken());
@@ -98,6 +108,8 @@ function Connected({
   const [needsGames, setNeedsGames] = useState(false);
   const [shared, setShared] = useState(false);
   const [playLink, setPlayLink] = useState<{ id: string; url: string } | null>(null);
+  const [autoOn, setAutoOn] = useState(readAutoSaveSetting);
+  const [now, setNow] = useState(() => Date.now());
 
   const client = useCallback(
     (tok: string) => new GitHub(tok, hosts, fetcher),
@@ -196,12 +208,56 @@ function Connected({
     }
   }
 
+  // Auto-save only for a game already on GitHub: the first Save to GitHub is
+  // the author's own choice to put it there.
+  const repoNow = account?.repo ?? null;
+  const onGitHub = repoNow !== null && pack !== null && readSynced(repoNow, pack) !== null;
+  const auto = useAutoSave({
+    active: autoOn && phase === "ready" && token !== null && onGitHub,
+    saves,
+    blocked,
+    game: pack,
+    onToken: () => signedOut("Your GitHub sign-in ran out. Please sign in again."),
+    push: async () => {
+      if (token === null || repoNow === null || pack === null) return;
+      // What is saved (on disk), never what is still being typed.
+      const { files } = await author.projectFiles(false);
+      const done = await save(client(token), repoNow, pack, files, readSynced(repoNow, pack));
+      writeSynced(repoNow, pack, done.synced);
+    },
+    check: async () => {
+      if (token === null || repoNow === null || pack === null) return false;
+      return movedOnGitHub(client(token), repoNow, pack, readSynced(repoNow, pack));
+    },
+  });
+  const autoStatus = auto.status;
+
+  // The "2 min ago" moves on by itself.
+  useEffect(() => {
+    if (autoStatus.kind !== "saved") return undefined;
+    setNow(Date.now());
+    const tick = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(tick);
+  }, [autoStatus.kind]);
+
+  const chooseAuto = (on: boolean) => {
+    setAutoOn(on);
+    writeAutoSaveSetting(on);
+  };
+
   const saveNow = (overwrite = false) =>
     act(async (gh, repo) => {
       if (pack === null) return;
       const { files } = await author.projectFiles(true);
-      const done = await save(gh, repo, pack, files, readSynced(repo, pack), overwrite);
+      let done;
+      try {
+        done = await save(gh, repo, pack, files, readSynced(repo, pack), overwrite);
+      } catch (error) {
+        if (error instanceof Stale) auto.hold();
+        throw error;
+      }
       writeSynced(repo, pack, done.synced);
+      auto.saved();
       setNote({
         kind: "ok",
         text:
@@ -220,11 +276,13 @@ function Connected({
       const plan = await pull(gh, repo, pack, files, readSynced(repo, pack), useTheirs);
       if (plan.files.length === 0 && plan.deleted.length === 0) {
         writeSynced(repo, pack, plan.synced);
+        auto.release();
         setNote({ kind: "ok", text: "Nothing new on GitHub." });
         return;
       }
       const frame = await author.sendFiles(plan.files, plan.deleted);
       writeSynced(repo, pack, plan.synced);
+      auto.release();
       onFrame(frame);
       const count = plan.files.length + plan.deleted.length;
       const review = frame.desk.toReview ?? 0;
@@ -356,7 +414,11 @@ function Connected({
         <>
           <SignedIn login={account.login} onOut={signOut} />
           <div className="github-buttons">
-            <button type="button" disabled={working || pack === null} onClick={() => void saveNow()}>
+            <button
+              type="button"
+              disabled={working || pack === null || autoStatus.kind === "saving"}
+              onClick={() => void saveNow()}
+            >
               Save to GitHub
             </button>
             <button
@@ -380,6 +442,32 @@ function Connected({
               Publish
             </button>
           </div>
+          <label className="github-autosave-setting">
+            <input type="checkbox" checked={autoOn} onChange={(event) => chooseAuto(event.target.checked)} />{" "}
+            Save to GitHub automatically
+          </label>
+          {autoOn && pack !== null ? (
+            onGitHub ? (
+              <p className="github-autosave dim" role="status">
+                {statusText(autoStatus, now)}
+              </p>
+            ) : (
+              <p className="github-autosave dim" role="status">
+                Press Save to GitHub once; after that, saves here go to GitHub by themselves.
+              </p>
+            )
+          ) : null}
+          {autoStatus.kind === "waiting" && note?.kind !== "stale" ? (
+            <div className="github-stale" role="alert">
+              <p>
+                Your backup on GitHub has newer changes to this game (from another device, or Claude Code).
+                Automatic saving is paused so nothing is overwritten. Bring them in to carry on.
+              </p>
+              <button type="button" disabled={working} onClick={() => void pullNow()}>
+                Bring in their changes
+              </button>
+            </div>
+          ) : null}
         </>
       ) : null}
 

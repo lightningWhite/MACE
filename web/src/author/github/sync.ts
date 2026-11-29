@@ -223,6 +223,24 @@ export async function save(
   };
 }
 
+/**
+ * Whether GitHub has changes to this game that this device has not brought in.
+ *
+ * Cheap on purpose: one ref read, and only when the branch is not where this
+ * device left it, one tree read to see whether *this game's* files differ (the
+ * branch also moves when another game is saved). A game this device has never
+ * synced is never "moved": there is nothing it could have missed.
+ */
+export async function movedOnGitHub(gh: GitHub, repo: Repo, pack: string, synced: Synced | null): Promise<boolean> {
+  if (synced === null) return false;
+  const head = await gh.head(repo);
+  if (head === null || head === synced.commit) return false;
+  const { entries } = await gh.files(repo, head);
+  const remote = under(entries, `${pack}/`);
+  const paths = new Set([...remote.keys(), ...Object.keys(synced.files)]);
+  return [...paths].some((path) => remote.get(path) !== synced.files[path]);
+}
+
 // ── Pull and Open ───────────────────────────────────────────────────────────
 
 export interface Pulled {

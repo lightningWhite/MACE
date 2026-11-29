@@ -394,8 +394,12 @@ contributions safely.
         GitHub*. Built behind build-time config; inert until the owner does
         the setup. Tried only against a stand-in for GitHub, not the real
         thing
-  - [ ] Save automatically a few seconds after an edit, on open and when the
-        device comes back online (today it is a button)
+  - [x] Save automatically: after the wizard's Save, a push goes to
+        `mace-projects` after 20 quiet seconds (saves coalesce), on by
+        default per device, never over a refused state. On open and when
+        the device comes back online it checks (one ref read) whether
+        GitHub moved and offers *Bring in their changes* rather than
+        pulling. Tried only against the stand-in
   - [x] *Publish* in the author client, to `mace-games` (public, packs
         only) with `games.json`. Same caveat: not tried against real GitHub
   - [x] *Submit to the gallery*, the receiving end: the issue form
@@ -404,8 +408,7 @@ contributions safely.
         smoke-tests and opens the PR into `packs/games/community/`. Started
         by a maintainer label; split read-only and write jobs. Setup in
         [gallery-setup.md](gallery-setup.md). Not tried against live
-        GitHub; the author client's button that opens the pre-filled form is
-        a separate step
+        GitHub
 - [ ] `packs/scifi.core` — the genre-neutrality proof
 - [ ] Hosted deployment
 

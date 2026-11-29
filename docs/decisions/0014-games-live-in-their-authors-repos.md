@@ -189,8 +189,23 @@ a decision.
   would make every one a whole-file conflict. Files changed on both sides
   *on disk* are not chosen between: the author is shown the names and picks
   *Use GitHub's version* or *Keep mine and replace GitHub's*.
-- **No auto-save yet.** Save is a button. The timer, save-on-open and
-  save-when-back-online are a later step.
+- **Auto-save** (`autosave.ts`). The wizard's Save bumps a counter; the panel
+  turns it into one push after 20 quiet seconds (saves coalesce; a save during
+  a push queues one more). It pushes what is on disk (`GET /files/disk`), never
+  unsaved typing, and uses the same `force: false` save, so a refusal is the
+  same refusal: auto-save then *holds* (status "Waiting for you: GitHub has
+  newer changes", with *Bring in their changes*) until a pull or a manual save
+  succeeds. It also holds while changes from outside await review or a clash
+  is unanswered (the studio's own 409 cases). On open and on the browser's
+  `online` event it compares the branch head with the one this device last saw
+  and, only if different, that game's tree, so another game's saves do not
+  count; it never pulls by itself. Offline it queues and resumes on `online`.
+  A failure other than the refusal keeps the push queued for the next save; it
+  never loops. Only a game this device has already synced (a first manual
+  *Save to GitHub*, or *Open from GitHub*) is auto-saved: putting a game on
+  GitHub the first time stays the author's choice. The setting, "Save to
+  GitHub automatically", is per device in localStorage (`mace.github.autosave`,
+  on unless `off`).
 - **The token is kept in the browser's localStorage**, not refreshed. The
   setup asks for non-expiring user tokens (as Schema does); if the app is set
   to expire them anyway, the client notices the 401 (or `expires_in`, which the

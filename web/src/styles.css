@@ -3714,6 +3714,17 @@ button:disabled {
   font-size: 0.85rem;
 }
 
+.github-autosave-setting {
+  display: block;
+  margin: 0.4rem 0 0.2rem;
+  font-size: 0.9rem;
+}
+
+.github-autosave {
+  margin: 0.1rem 0 0.4rem;
+  font-size: 0.9rem;
+}
+
 .github-shared {
   display: block;
   margin: 0.2rem 0 0.4rem;

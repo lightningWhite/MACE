@@ -139,6 +139,8 @@ function Workshop({ onPlay }: { onPlay: (session: string) => void }) {
   // there is something to cancel back to only once one has ever opened.
   const [picking, setPicking] = useState(false);
   const [saved, setSaved] = useState<string[] | null>(null);
+  // Counts the wizard's successful Saves: the cue for saving to GitHub.
+  const [saves, setSaves] = useState(0);
   const waking = useWorking();
   // The playtest form, open or not; `from` is a place it was asked to start.
   const [trying, setTrying] = useState<{ from: string | null } | null>(null);
@@ -266,6 +268,7 @@ function Workshop({ onPlay }: { onPlay: (session: string) => void }) {
             setSaved(
               isSaved(done) ? done.screen.saved : [],
             );
+            setSaves((n) => n + 1);
             return done;
           })
         }
@@ -321,7 +324,16 @@ function Workshop({ onPlay }: { onPlay: (session: string) => void }) {
 
       <Kept />
 
-      <GitHubPanel pack={frame.pack.id} onFrame={take} onOpened={afterOpen} />
+      <GitHubPanel
+        pack={frame.pack.id}
+        onFrame={take}
+        onOpened={afterOpen}
+        saves={saves}
+        blocked={
+          (frame.desk.toReview ?? 0) > 0 ||
+          (frame.desk.reloaded?.collisions.length ?? 0) > 0
+        }
+      />
 
       <Outside
         files={noticed}
