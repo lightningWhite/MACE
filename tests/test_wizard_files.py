@@ -65,6 +65,15 @@ def test_the_listing_saves_unsaved_edits_first(desk: Desk, root: Path) -> None:
     assert "The Fortress" in base64.b64decode(text["data"]).decode()
 
 
+def test_the_disk_listing_saves_nothing(desk: Desk, root: Path) -> None:
+    rename(desk, "The Fortress")
+    reply = dispatch(desk, "GET", "/files/disk")
+    text = next(one for one in reply["files"] if one["path"] == "locations.yml")
+    assert "The Fortress" not in base64.b64decode(text["data"]).decode()
+    assert "The Fortress" not in (root / "locations.yml").read_text()
+    assert dispatch(desk, "GET", "")["dirty"] == ["locations.yml"]
+
+
 def test_published_files_leave_mace_behind(desk: Desk) -> None:
     reply = dispatch(desk, "GET", "/published")
     paths = {one["path"] for one in reply["files"]}

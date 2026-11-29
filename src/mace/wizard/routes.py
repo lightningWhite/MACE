@@ -1599,7 +1599,7 @@ def _inside(root: Path, relative: str) -> Path:
     return where
 
 
-def project_files(desk: Desk) -> dict[str, Any]:
+def project_files(desk: Desk, *, save: bool = True) -> dict[str, Any]:
     """Every file of the open project, `.mace/` included, for a client to keep.
 
     Unsaved edits are written first, as a backup does, so what is handed out is
@@ -1610,6 +1610,11 @@ def project_files(desk: Desk) -> dict[str, Any]:
     ----------
     desk : Desk
         The desk.
+    save : bool
+        Write unsaved edits first. False lists what is on disk now and leaves
+        them where they are, which is what a pull wants: edits not yet saved
+        are protected by the studio's own keep-mine/keep-theirs questions, and
+        saving them first would turn those into whole-file conflicts.
 
     Returns
     -------
@@ -1621,7 +1626,8 @@ def project_files(desk: Desk) -> dict[str, Any]:
     RouteError
         409 as for `save`, and 400 if the project is over the size caps.
     """
-    _saved(desk)
+    if save:
+        _saved(desk)
     project = current(desk).project
     root = project.root.resolve()
     files: list[dict[str, str]] = []
@@ -2187,6 +2193,7 @@ _TABLE: list[tuple[str, str, _Handler]] = [
     ),
     ("GET", "/brief", lambda d, a, b, r: brief(d)),
     ("GET", "/files", lambda d, a, b, r: project_files(d)),
+    ("GET", "/files/disk", lambda d, a, b, r: project_files(d, save=False)),
     ("POST", "/files", lambda d, a, b, r: write_files(d, _parsed(Sent, b))),
     ("GET", "/published", lambda d, a, b, r: published_files(d)),
 ]

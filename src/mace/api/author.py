@@ -340,6 +340,11 @@ def author_routes(studio: Studio | Desk, registry: Registry | None = None) -> AP
         """Every file of the open project, for a client to keep elsewhere."""
         return _answered(lambda: desk_routes.project_files(held))
 
+    @router.get("/files/disk")
+    def files_on_disk() -> dict[str, Any]:
+        """Every file as it is on disk now, saving nothing first."""
+        return _answered(lambda: desk_routes.project_files(held, save=False))
+
     @router.post("/files")
     def send_files(body: Annotated[Sent, Body()]) -> dict[str, Any]:
         """Write files that arrived from elsewhere into a project."""
