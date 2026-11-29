@@ -324,7 +324,8 @@ class StoryGuide(Request):
     answer : str
         What the author typed.
     move : str
-        `next`, `skip` or `back`.
+        `next`, `skip` or `back`; or `resume`, which answers nothing and
+        gives back the question the state was waiting on.
     """
 
     state: dict[str, Any] | None = None
@@ -772,17 +773,19 @@ def guide_story(desk: Desk, body: StoryGuide) -> dict[str, Any]:
         400 for a state or move the guide did not give out.
     """
     project = _writable_story(desk)
-    if body.move not in {"next", "skip", "back"}:
+    if body.move not in {"next", "skip", "back", "resume"}:
         raise RouteError(400, f"`{body.move}` is not a move of the guide")
     try:
         if body.state is None:
             state, prompt = guide_start(project.story)
+        elif body.move == "resume":
+            state, prompt = guide_start(project.story, GuideState.read(body.state))
         else:
             story, state, prompt = guide_step(
                 project.story,
                 GuideState.read(body.state),
                 body.answer,
-                move=body.move,  # type: ignore[arg-type]
+                move=body.move,  # type: ignore[arg-type]  # checked above
             )
             project.tell(story)
     except ValueError as error:

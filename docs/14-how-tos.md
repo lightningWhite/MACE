@@ -288,6 +288,28 @@ warning, an error and a note. If the chart says "depends on ...", the game
 asks something the reading cannot see through (an expression, a chance, a
 stat), so check that one by playing.
 
+### Stuck? Start with the Creator's Guide
+
+An empty Story screen is where most people stop, so there are three ways past it,
+and none is permanent: every line they write can be edited.
+
+- **The guide** asks eight short questions (who wants what, how it ends, what is
+  in the way, what it would take, where, who, how the world pushes back, what
+  losing costs). Each answer goes into your pitch, goal, beats, stubs or notes
+  as you give it, so stopping early keeps what you have. Blank skips a
+  question; you can go back and answer again, which replaces the first answer.
+  In the terminal: open Story and press `G`. In the author client: *Start with
+  the guide*.
+- **A story shape** (`s` in the terminal, *Pick a story shape* in the client)
+  seeds a spine you rename: a fetch chain, a locked valley, a race against
+  time, a mystery with three clues, an escort. It adds beats and stubs to what
+  you already have and never overwrites.
+- **A spark** (`k`, *Give me a spark*) is one line to push against. *Another*
+  gives the next one; the same number always gives the same line.
+
+When the guide finishes, you have a pitch. The next step is the brief:
+see *Get a first draft from Claude*, just below.
+
 ### Get a first draft from Claude
 
 You have a pitch and some beats in `.mace/story.yml` (the Story screen, or

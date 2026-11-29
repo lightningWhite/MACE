@@ -184,6 +184,29 @@ assert(
   storySaved.body.screen.saved.some((one) => one.endsWith("story.yml")),
   "and the story is saved with the pack",
 );
+// The Creator's Guide, a shape and a spark, under WebAssembly: the seeded
+// RNG has to give the same line here as it does anywhere.
+const guided = author("POST", "/story/guide", {});
+assert(
+  guided.body.screen.prompt.id === "who" && guided.body.screen.prompt.total === 8,
+  "the guide asks its first of eight questions",
+);
+const answeredGuide = author("POST", "/story/guide", {
+  state: guided.body.screen.guide,
+  answer: "A tinker on a long road",
+});
+assert(
+  answeredGuide.body.screen.prompt.id === "ending" &&
+    answeredGuide.body.screen.pitch.startsWith("A tinker"),
+  "an answer goes into the pitch and the guide moves on",
+);
+const shaped = author("POST", "/story/shape", { shape: "escort", flavour: "stations", seed: 2 });
+assert(shaped.status === 200 && shaped.body.screen.stubs.length >= 4, "a shape seeds beats and stubs");
+const sparked = author("POST", "/story/spark", { flavour: "frontier", seed: 3 });
+assert(
+  sparked.body.spark === "a water ration that is slightly more generous for one family",
+  "a spark is the very line CPython draws for the same seed",
+);
 const refused = author("GET", "/no-such-route");
 assert(refused.status === 404 && typeof refused.detail === "string", "a refusal carries its status");
 

@@ -684,7 +684,7 @@ version stays in memory, saving is refused, and `resolve(ref, "mine" |
 door (`share.restore_open_project`). If a file changed under the project
 between reading and saving, the save is refused until it is refreshed.
 
-### The Creator's Guide and story starters
+### The Creator's Guide and story starters *(built; `mace.wizard.guide`)*
 
 Breaking a pitch down is one problem. Not having a pitch yet is another, and
 the blank page is where most would-be authors stop. The **Creator's Guide**
@@ -724,6 +724,54 @@ Two things sit alongside the guide for an author who's stuck on a step:
 The guide's text is data in `mace.wizard`, so the terminal and the browser
 show the same guide. The last step points at the brief: *you have a pitch
 now, so if you'd like a first draft, here's how to ask Claude for one.*
+
+**As built.** The eight prompts are `mace.wizard.guide.GUIDE` (id, title,
+question, help, an example, and what the answer feeds). They are the list
+above with these ids: `who`, `ending`, `obstacle`, `take`, `places`, `faces`,
+`push-back`, `losing`. What each writes into `story.yml`:
+
+| Prompt | Writes |
+| ------ | ------ |
+| `who` | opens the pitch |
+| `ending` | the **goal**, and a sentence of the pitch |
+| `obstacle` | a sentence of the pitch |
+| `take` | beats, by *planning backwards* (its own questions, stubs included) |
+| `places` | a `place` stub per name; "It takes place around…" in the pitch |
+| `faces` | a `character` stub per name (`Name - what they are`); "The people who matter…" |
+| `push-back` | a line of **notes**, plus a reminder that climates and world events can do the pushing |
+| `losing` | a line of **notes**: the lose condition |
+
+`Story` gained a `notes` field for the last two (they are decisions no beat or
+stub holds; the brief carries them). The guide is a pure state machine like
+planning backwards: `guide_step(story, state, answer, move="next"|"skip"|
+"back")` returns the new story, the new state and the next prompt. The state
+is plain JSON (`step`, `said`, and the planning sub-state), sent back by the
+client with each answer, so a half-finished guide resumes (`move: "resume"`)
+and the terminal and browser hold no logic. A blank answer skips. Going back
+undoes nothing; answering a step again *replaces* what its first answer wrote
+rather than adding to it, and a stub planning backwards already made is not
+made twice.
+
+**Shapes** (`SHAPES`): a fetch chain, a locked valley, a race against time, a
+mystery with three clues, an escort. Each is beats with `after` links and
+stubs with named roles; `apply_shape(story, shape, flavour, seed)` fills the
+names from the same three flavours the world starter has (places from its
+palettes, plus people and things beside them), picking through the seeded RNG
+(`wizard.story-shape`). It adds to the story and never replaces: ids that
+collide are numbered, names already used by a stub are not picked again, and
+the goal is set only when empty. A test holds the shapes to the genre-neutral
+rule: the same structure in every flavour.
+
+**Sparks** (`SPARKS`, `spark(flavour, seed)`): 25 or more lines per flavour,
+drawn through the seeded RNG (`wizard.story-spark`). "Another" is the next
+seed; the same seed gives the same line.
+
+Wire: `POST /story/guide`, `GET /story/shapes`, `POST /story/shape`,
+`POST /story/spark` (spark is a POST because the dispatcher's GETs carry no
+query). Terminal: `G` (capital, since `g` is the goal), `s`, `k` on the Story
+screen, which suggests the guide when the story is empty. Author client: an
+empty story opens on a start panel (*Start with the guide / Pick a story
+shape / Give me a spark*); the same three stay beside a story under way.
 
 ## CLI and web parity
 

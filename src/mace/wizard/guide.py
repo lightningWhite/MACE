@@ -60,8 +60,9 @@ DEFAULT_FLAVOUR = "settled-land"
 #: Where the guide ends, and what it points at.
 _DONE_TEXT = (
     "You have a pitch now. If you would like a first draft of the game, "
-    "`mace brief` (or “Copy brief for Claude” in the author client) turns "
-    "what you have written into a request Claude can answer."
+    "run `mace brief` (the author client's “Copy brief for Claude” button "
+    "will do the same) and ask Claude for a first draft of the opening: it "
+    "turns what you have written into a request Claude can answer."
 )
 
 

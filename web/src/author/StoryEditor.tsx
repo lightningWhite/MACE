@@ -15,12 +15,22 @@
 import { useState } from "react";
 
 import type {
+  GuideState,
   PlanPrompt,
   PlanState,
   StoryBeat,
   StoryScreen,
   StoryStub,
+  Shapes,
 } from "./protocol";
+import {
+  Guide,
+  ShapePicker,
+  SparkCard,
+  StartPanel,
+  type StarterMode,
+  type Starters,
+} from "./StoryStarters";
 
 /** The kinds a stub can be, as the wizard words them. */
 const KINDS = ["character", "item", "place", "quest", "flag"];
@@ -43,12 +53,31 @@ export function StoryEditor({
   busy,
   onEdit,
   onPlan,
+  starters,
 }: {
   story: StoryScreen;
   busy: boolean;
   onEdit: EditStory;
   onPlan: PlanStep;
+  starters: Starters;
 }) {
+  const [mode, setMode] = useState<StarterMode>(null);
+  const [guideState, setGuideState] = useState<GuideState | null>(null);
+  const [shapes, setShapes] = useState<Shapes | null>(null);
+  const empty =
+    story.pitch === "" &&
+    story.goal === "" &&
+    story.notes === "" &&
+    story.beats.length === 0 &&
+    story.stubs.length === 0;
+
+  const pick = (next: Exclude<StarterMode, null>) => {
+    setMode(next);
+    if (next !== "guide" && shapes === null) {
+      void starters.onShapes().then((got) => got !== null && setShapes(got));
+    }
+  };
+
   const [planning, setPlanning] = useState<{
     plan: PlanState;
     prompt: PlanPrompt;
@@ -73,6 +102,37 @@ export function StoryEditor({
         </p>
       )}
 
+      {story.error !== null ? null : mode === null ? (
+        <StartPanel empty={empty} busy={busy} onPick={pick} />
+      ) : mode === "guide" ? (
+        <Guide
+          busy={busy}
+          resume={guideState}
+          onGuide={starters.onGuide}
+          onState={setGuideState}
+          onClose={() => setMode(null)}
+        />
+      ) : mode === "shapes" ? (
+        <ShapePicker
+          busy={busy}
+          seed={story.beats.length + story.stubs.length}
+          list={shapes}
+          onApply={async (shape, flavour, seed) => {
+            const done = await starters.onApplyShape(shape, flavour, seed);
+            if (done) setMode(null);
+            return done;
+          }}
+          onClose={() => setMode(null)}
+        />
+      ) : (
+        <SparkCard
+          busy={busy}
+          list={shapes}
+          onSpark={starters.onSpark}
+          onClose={() => setMode(null)}
+        />
+      )}
+
       <Words
         label="Pitch"
         help="The game in a few sentences."
@@ -90,6 +150,16 @@ export function StoryEditor({
         rows={2}
         busy={busy || story.error !== null}
         onSave={(text) => onEdit("say", { goal: text })}
+      />
+
+      <Words
+        label="Notes"
+        help="What the world does about it, and what losing costs."
+        placeholder="The river is rising. If the fair ends with the debt unpaid…"
+        value={story.notes}
+        rows={3}
+        busy={busy || story.error !== null}
+        onSave={(text) => onEdit("say", { notes: text })}
       />
 
       {planning === null ? (

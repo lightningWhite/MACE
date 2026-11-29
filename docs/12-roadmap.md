@@ -342,7 +342,9 @@ runs in the tab as well as the terminal
       writes a pasted bundle in as Claude Code would have and records the
       change set; the `i` screen takes a paste or a file path
 - [ ] Import changes, web: the paste box and its route
-- [ ] The Creator's Guide, story shapes and sparks
+- [x] The Creator's Guide, story shapes and sparks (`mace.wizard.guide`;
+      `[G]`/`[s]`/`[k]` in the terminal Story screen, a start panel in the
+      author client)
 - [ ] Playtest a beat: start with the beats before it already done
 
 ---

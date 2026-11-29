@@ -39,6 +39,7 @@ import {
   type NothingOpen,
   type ObjectScreen,
   type Problem,
+  type GuideScreen,
   type PlanScreen,
   type SectionScreen,
   type StoryRow,
@@ -110,6 +111,19 @@ export function Studio() {
    * has to remember to refresh it. A refusal leaves the screen exactly where
    * it was: being told a name is taken should not lose the form.
    */
+  /** A call that answers with something other than a frame (a list, a line):
+   * its refusal is shown the same way, and nothing on screen is replaced. */
+  const plain = useCallback(async <T,>(call: () => Promise<T>): Promise<T | null> => {
+    try {
+      return await call();
+    } catch (error) {
+      setFailure(
+        error instanceof StudioError ? error.message : "something went wrong",
+      );
+      return null;
+    }
+  }, []);
+
   const run = useCallback(
     async (call: () => Promise<Frame>, next?: Where): Promise<Frame | null> => {
       setBusy(true);
@@ -305,6 +319,19 @@ export function Studio() {
           onEdit={async (op, fields) =>
             (await run(() => api.editStory(op, fields))) !== null
           }
+          starters={{
+            onGuide: async (state, answer, move) => {
+              const reply = await run(() => api.guideStory(state, answer, move));
+              const next = reply?.screen;
+              return next !== undefined && next !== null && "guide" in next
+                ? (next as unknown as GuideScreen)
+                : null;
+            },
+            onShapes: () => plain(() => api.storyShapes()),
+            onApplyShape: async (shape, flavour, seed) =>
+              (await run(() => api.applyShape(shape, flavour, seed))) !== null,
+            onSpark: (flavour, seed) => plain(() => api.storySpark(flavour, seed)),
+          }}
           onPlan={async (plan, answer, beat) => {
             const reply = await run(() => api.planStory(plan, answer, beat));
             const next = reply?.screen;

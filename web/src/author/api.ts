@@ -22,6 +22,7 @@ import type {
   Handed,
   Clash,
   Frame,
+  GuideState,
   Graph,
   NothingOpen,
   Preview,
@@ -29,6 +30,8 @@ import type {
   Problem,
   Rehearsal,
   Setup,
+  Shapes,
+  Spark,
   Vocabulary,
 } from "./protocol";
 
@@ -331,6 +334,48 @@ export function planStory(
   return ask<Frame>("/story/plan", {
     method: "POST",
     body: JSON.stringify({ plan, answer, beat }),
+  });
+}
+
+/**
+ * One step of the Creator's Guide. Send `state: null` to begin; then the
+ * state each reply carried, with the answer, or a move (`skip`, `back`, or
+ * `resume` to be handed the question the state was waiting on). Nothing is
+ * held on the other side between calls.
+ */
+export function guideStory(
+  state: GuideState | null,
+  answer: string,
+  move: "next" | "skip" | "back" | "resume" = "next",
+): Promise<Frame> {
+  return ask<Frame>("/story/guide", {
+    method: "POST",
+    body: JSON.stringify({ state, answer, move }),
+  });
+}
+
+/** The story shapes on offer, and the palettes their names come from. */
+export function storyShapes(): Promise<Shapes> {
+  return ask<Shapes>("/story/shapes");
+}
+
+/** Seed the story with a shape; the wizard keeps whatever is already there. */
+export function applyShape(
+  shape: string,
+  flavour: string | null,
+  seed: number,
+): Promise<Frame> {
+  return ask<Frame>("/story/shape", {
+    method: "POST",
+    body: JSON.stringify({ shape, flavour, seed }),
+  });
+}
+
+/** One line to push against; the next seed is "another". */
+export function storySpark(flavour: string | null, seed: number): Promise<Spark> {
+  return ask<Spark>("/story/spark", {
+    method: "POST",
+    body: JSON.stringify({ flavour, seed }),
   });
 }
 

@@ -414,6 +414,8 @@ export interface StoryStub {
 export interface StoryScreen {
   pitch: string;
   goal: string;
+  /** What the world does about it, what losing costs: the guide writes here. */
+  notes: string;
   done: boolean;
   summary: string;
   /** Why `story.yml` could not be read, when it could not. */
@@ -443,6 +445,57 @@ export interface PlanPrompt {
 
 /** The Story screen as `POST /story/plan` answers it. */
 export type PlanScreen = StoryScreen & { plan: PlanState; prompt: PlanPrompt };
+
+/** Where the Creator's Guide is; handed back unchanged with the next answer. */
+export interface GuideState {
+  step: number;
+  said: Record<string, string>;
+  plan: PlanState | null;
+}
+
+/** One question of the Creator's Guide, or its last page. */
+export interface GuidePrompt {
+  kind: "ask" | "done";
+  /** Which question, 1-based. */
+  step: number;
+  total: number;
+  id: string;
+  title: string;
+  text: string;
+  help: string;
+  example: string;
+  /** What the answer becomes in the story file, in words. */
+  feedsText: string;
+  note: string;
+}
+
+/** The Story screen as `POST /story/guide` answers it. */
+export type GuideScreen = StoryScreen & {
+  guide: GuideState;
+  prompt: GuidePrompt;
+};
+
+/** One story shape, as a card: roles stand where names will go. */
+export interface ShapeCard {
+  id: string;
+  name: string;
+  blurb: string;
+  beats: Array<{ title: string; after: string[] }>;
+  stubs: Array<{ kind: string; role: string }>;
+}
+
+/** `GET /story/shapes`: the cards, and the naming palettes. */
+export interface Shapes {
+  shapes: ShapeCard[];
+  flavours: Array<{ id: string; label: string }>;
+}
+
+/** `POST /story/spark`. */
+export interface Spark {
+  spark: string;
+  flavour: string | null;
+  seed: number | string;
+}
 
 /** One way of building a condition or an effect. */
 export interface Recipe {

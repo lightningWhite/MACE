@@ -17,6 +17,8 @@ import type {
   Graph,
   Preview,
   Rehearsal,
+  Shapes,
+  Spark,
   StoryScreen,
   Vocabulary,
 } from "../author/protocol";
@@ -37,6 +39,14 @@ interface Recording {
   chart: Chart;
   /** The Story screen's replies: first question, a beat added, the screen. */
   story: { started: Frame; stepped: Frame; screen: Frame };
+  /** The Creator's Guide: two steps, the shapes, one applied, one spark. */
+  guide: {
+    started: Frame;
+    stepped: Frame;
+    shapes: Shapes;
+    shaped: Frame;
+    sparked: Spark;
+  };
   rehearsal: Rehearsal;
   preview: Preview;
   vocabulary: Vocabulary;
@@ -58,6 +68,21 @@ export const atlas = wire.atlas;
 export const graph = wire.graph;
 export const chart = wire.chart;
 export const story = wire.story;
+export const guide = wire.guide;
+
+/** The Story screen of a pack nobody has started a story for. */
+export const blankStory: Frame = {
+  ...story.screen,
+  screen: {
+    ...(story.screen.screen as unknown as StoryScreen),
+    pitch: "",
+    goal: "",
+    notes: "",
+    beats: [],
+    stubs: [],
+    summary: "nothing yet",
+  } as unknown as Frame["screen"],
+};
 export const rehearsal = wire.rehearsal;
 export const preview = wire.preview;
 export const vocabulary = wire.vocabulary;
@@ -77,7 +102,9 @@ export interface Call {
  * whole design of the task list is that an author visits things in whatever
  * order they like.
  */
-export function fakeStudio(options: { refuse?: string; absent?: boolean } = {}) {
+export function fakeStudio(
+  options: { refuse?: string; absent?: boolean; blank?: boolean } = {},
+) {
   const calls: Call[] = [];
 
   const fetcher = async (
@@ -104,6 +131,26 @@ export function fakeStudio(options: { refuse?: string; absent?: boolean } = {}) 
     if (path.endsWith("/map")) return reply(atlas);
     if (path.endsWith("/graph")) return reply(graph);
     if (path.endsWith("/chart")) return reply(chart);
+    if (path.endsWith("/story/guide")) {
+      // The guide as a script: the first question, then any answer is
+      // the second; back is the first again, resume is the second.
+      const sent = body as { state: unknown; move: string };
+      if (sent.state === null || sent.move === "back") return reply(guide.started);
+      if (sent.move === "resume") return reply(guide.stepped);
+      return reply({ ...guide.stepped, dirty: ["story.yml"] });
+    }
+    if (path.endsWith("/story/shapes")) return reply(guide.shapes);
+    if (path.endsWith("/story/shape")) {
+      return reply({ ...guide.shaped, dirty: ["story.yml"] });
+    }
+    if (path.endsWith("/story/spark")) {
+      const sent = body as { seed: number };
+      return reply({
+        ...guide.sparked,
+        seed: sent.seed,
+        spark: sent.seed === 1 ? guide.sparked.spark : `line number ${sent.seed}`,
+      });
+    }
     if (path.endsWith("/story/plan")) {
       // Planning backwards, as a script: the first question, then whatever
       // is answered adds a beat and asks what to make, then blank is done.
@@ -123,7 +170,7 @@ export function fakeStudio(options: { refuse?: string; absent?: boolean } = {}) 
       });
     }
     if (path.endsWith("/story")) {
-      if (method === "GET") return reply(story.screen);
+      if (method === "GET") return reply(options.blank ? blankStory : story.screen);
       const sent = body as { op: string; fields: Record<string, string> };
       const shown = story.screen.screen as unknown as StoryScreen;
       if (sent.op === "addBeat") {

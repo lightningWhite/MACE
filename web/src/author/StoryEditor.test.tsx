@@ -6,20 +6,23 @@
  * (`src/test/author.json`, made by `tests/test_web_author_wire.py`).
  */
 
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Studio } from "./Studio";
-import { fakeStudio } from "../test/authorWire";
+import { fakeStudio, guide } from "../test/authorWire";
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
-async function intoStory(user: ReturnType<typeof userEvent.setup>) {
-  const studio = fakeStudio();
+async function intoStory(
+  user: ReturnType<typeof userEvent.setup>,
+  options: { blank?: boolean } = {},
+) {
+  const studio = fakeStudio(options);
   vi.stubGlobal("fetch", studio.fetcher);
   render(<Studio />);
   await user.click(await screen.findByRole("button", { name: /^Story/ }));
@@ -170,5 +173,110 @@ describe("the story screen", () => {
     expect(
       studio.calls.some((call) => (call.body as { op?: string } | null)?.op === "removeBeat"),
     ).toBe(true);
+  });
+});
+
+describe("the ways out of the blank page", () => {
+  it("offers three ways in to a story nobody has started", async () => {
+    const user = userEvent.setup();
+    await intoStory(user, { blank: true });
+    const panel = screen.getByRole("group", { name: "Where to begin" });
+    expect(within(panel).getByRole("button", { name: "Start with the guide" })).toBeTruthy();
+    expect(within(panel).getByRole("button", { name: "Pick a story shape" })).toBeTruthy();
+    expect(within(panel).getByRole("button", { name: "Give me a spark" })).toBeTruthy();
+  });
+
+  it("keeps only a quiet row beside a story that is under way", async () => {
+    const user = userEvent.setup();
+    await intoStory(user);
+    expect(screen.queryByRole("group", { name: "Where to begin" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Start with the guide" })).toBeTruthy();
+  });
+
+  it("walks the guide a question at a time, sending its state back", async () => {
+    const user = userEvent.setup();
+    const studio = await intoStory(user, { blank: true });
+    await user.click(screen.getByRole("button", { name: "Start with the guide" }));
+
+    const first = guide.started.screen as unknown as {
+      prompt: { text: string; example: string; total: number };
+    };
+    expect(await screen.findByText(first.prompt.text)).toBeTruthy();
+    expect(screen.getByText(/Step 1 of 8/)).toBeTruthy();
+    expect(screen.getByText(first.prompt.example, { selector: "p" })).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Back" }) as HTMLButtonElement).disabled).toBe(true);
+
+    await user.type(screen.getByLabelText("Your answer"), "A tinker on a long road");
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(await screen.findByText(/Step 2 of 8/)).toBeTruthy();
+
+    const asked = studio.calls.filter((call) => call.path.endsWith("/story/guide"));
+    expect(asked[0]?.body).toMatchObject({ state: null });
+    expect(asked[1]?.body).toMatchObject({
+      answer: "A tinker on a long road",
+      move: "next",
+      state: { step: 0 },
+    });
+
+    await user.click(screen.getByRole("button", { name: "Skip" }));
+    expect(
+      studio.calls.filter((call) => call.path.endsWith("/story/guide")).at(-1)?.body,
+    ).toMatchObject({ move: "skip" });
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    expect(await screen.findByText(/Step 1 of 8/)).toBeTruthy();
+  });
+
+  it("puts the guide away and picks it up again where it was", async () => {
+    const user = userEvent.setup();
+    const studio = await intoStory(user, { blank: true });
+    await user.click(screen.getByRole("button", { name: "Start with the guide" }));
+    await screen.findByText(/Step 1 of 8/);
+    await user.type(screen.getByLabelText("Your answer"), "x");
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await screen.findByText(/Step 2 of 8/);
+    await user.click(screen.getByRole("button", { name: "Put the guide away" }));
+    await user.click(screen.getByRole("button", { name: "Start with the guide" }));
+    expect(await screen.findByText(/Step 2 of 8/)).toBeTruthy();
+    expect(
+      studio.calls.filter((call) => call.path.endsWith("/story/guide")).at(-1)?.body,
+    ).toMatchObject({ move: "resume" });
+  });
+
+  it("shows shapes as cards with their beats, and applies one", async () => {
+    const user = userEvent.setup();
+    const studio = await intoStory(user, { blank: true });
+    await user.click(screen.getByRole("button", { name: "Pick a story shape" }));
+    const first = guide.shapes.shapes[0];
+    expect(await screen.findByRole("heading", { name: first?.name ?? "" })).toBeTruthy();
+    expect(guide.shapes.shapes).toHaveLength(5);
+    expect(screen.getAllByRole("button", { name: /^Use / })).toHaveLength(5);
+    expect(screen.getByText(first?.beats[0]?.title ?? "")).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: `Use ${first?.name}` }));
+    await waitFor(() =>
+      expect(screen.queryByRole("group", { name: "Story shapes" })).toBeNull(),
+    );
+    const sent = studio.calls.find((call) => call.path.endsWith("/story/shape"));
+    expect(sent?.body).toMatchObject({
+      shape: first?.id,
+      flavour: guide.shapes.flavours[0]?.id,
+    });
+    expect(screen.getByText(/unsaved: story.yml/)).toBeTruthy();
+  });
+
+  it("gives a spark, and another with the next seed", async () => {
+    const user = userEvent.setup();
+    const studio = await intoStory(user, { blank: true });
+    await user.click(screen.getByRole("button", { name: "Give me a spark" }));
+    expect(await screen.findByText(/^Line number 0\.$/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Another" }));
+    const second = guide.sparked.spark;
+    expect(
+      await screen.findByText(`${second.charAt(0).toUpperCase()}${second.slice(1)}.`),
+    ).toBeTruthy();
+    const seeds = studio.calls
+      .filter((call) => call.path.endsWith("/story/spark"))
+      .map((call) => (call.body as { seed: number }).seed);
+    expect(seeds).toEqual([0, 1]);
   });
 });

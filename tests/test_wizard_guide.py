@@ -324,6 +324,24 @@ def test_the_guide_over_the_dispatcher_round_trips_and_marks_dirty(desk: Desk) -
     assert back["screen"]["prompt"]["id"] == "who"
 
 
+def test_a_guide_can_be_resumed_without_answering(desk: Desk) -> None:
+    first = dispatch(desk, "POST", "/story/guide", {})
+    second = dispatch(
+        desk,
+        "POST",
+        "/story/guide",
+        {"state": first["screen"]["guide"], "answer": "A wanderer"},
+    )
+    again = dispatch(
+        desk,
+        "POST",
+        "/story/guide",
+        {"state": second["screen"]["guide"], "move": "resume"},
+    )
+    assert again["screen"]["prompt"]["id"] == "ending"
+    assert again["screen"]["pitch"] == "A wanderer."
+
+
 def test_a_bad_guide_state_or_move_is_a_400(desk: Desk) -> None:
     for body in ({"state": {"step": 99}}, {"state": {"step": 1}, "move": "sideways"}):
         with pytest.raises(RouteError) as caught:
