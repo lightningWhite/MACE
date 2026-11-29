@@ -2,6 +2,11 @@
 
 **An engine and authoring toolkit for living, text-driven adventure worlds.**
 
+### ▶ [Play it now in your browser](https://lightningwhite.github.io/MACE/)
+
+No install and no account: the whole engine runs in the tab, on a phone or a
+desktop, and keeps working offline once it has loaded.
+
 MACE lets anyone build a text adventure by answering questions instead of writing
 code — and lets anyone else play it, in a terminal or a browser. Games are
 **data, not code**: a folder of YAML describing a map, its people, its weather,
