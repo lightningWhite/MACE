@@ -833,9 +833,7 @@ class Project:
             if home == STORY_FILE:
                 if self.story_error:
                     continue
-                write_document(
-                    self.root / STORY_FILE, self._story_document()
-                )
+                write_document(self.root / STORY_FILE, self._story_document())
             elif home == NOTES_PATH:
                 write_document(
                     self.root / NOTES_PATH, {NOTES_KEY: self.notes.authored()}

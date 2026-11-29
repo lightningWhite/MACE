@@ -200,10 +200,16 @@ def reconcile(old: Any, new: Any) -> Any:
         for index, value in enumerate(new):
             match = _claim(spare, value)
             if match is _NONE:
-                match = old[index] if index < len(old) and _unclaimed(spare, old[index]) else _NONE
+                match = (
+                    old[index]
+                    if index < len(old) and _unclaimed(spare, old[index])
+                    else _NONE
+                )
                 if match is not _NONE:
                     spare = [one for one in spare if one is not match]
-            merged_items.append(_plain(value) if match is _NONE else reconcile(match, value))
+            merged_items.append(
+                _plain(value) if match is _NONE else reconcile(match, value)
+            )
         if len(merged_items) != len(old) or any(
             a is not b for a, b in zip(merged_items, old, strict=True)
         ):

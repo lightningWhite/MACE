@@ -114,7 +114,12 @@ def test_saving_the_story_keeps_the_authors_comments(project: Project) -> None:
     assert [str(one) for one in opened.save()] == [".mace/story.yml"]
 
     text = path.read_text()
-    for kept in ("# my story, my notes", "# keep it short", "# the first thing", "# not yet"):
+    for kept in (
+        "# my story, my notes",
+        "# keep it short",
+        "# the first thing",
+        "# not yet",
+    ):
         assert kept in text
     assert yaml.safe_load(text)["story"]["goal"] == "a better goal"
     assert Project.open(project.root, project.root.parent).story == edited
