@@ -36,6 +36,7 @@ import { download } from "./files";
 import { Kept } from "./Kept";
 import { GitHubPanel } from "./github/GitHubPanel";
 import { Working, useWorking } from "./Working";
+import { frontEndHref } from "../frontEnds";
 import { useUnsavedWarning } from "./unsaved";
 import {
   isObject,
@@ -632,6 +633,9 @@ function Header({
         </p>
       </div>
       <div className="studio-actions">
+        <a className="front-end-link" href={frontEndHref("play")}>
+          Play games
+        </a>
         <button
           type="button"
           className="quiet"

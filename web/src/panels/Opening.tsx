@@ -21,6 +21,7 @@ import { useOffline } from "../offline";
 import { HowToPlay } from "./HowToPlay";
 import type { CreationOffer, GameSummary, Made, SaveRecord } from "../protocol";
 import { COMBAT_MODES, SPEED_DEFAULT, SPEED_MAX, SPEED_MIN } from "../protocol";
+import { frontEndHref } from "../frontEnds";
 import { Browse } from "./Browse";
 
 export function Opening({
@@ -137,9 +138,14 @@ export function Opening({
       <header className="opening-lead">
         <h1>MACE</h1>
         <p className="dim tagline">Modular Adventure Creation Engine</p>
-        <button type="button" className="link-button howto-link" onClick={() => setHelp(true)}>
-          How to play
-        </button>
+        <nav className="opening-links">
+          <button type="button" className="link-button howto-link" onClick={() => setHelp(true)}>
+            How to play
+          </button>
+          <a className="front-end-link" href={frontEndHref("author")}>
+            Build a game
+          </a>
+        </nav>
       </header>
       {help && <HowToPlay onClose={() => setHelp(false)} />}
 

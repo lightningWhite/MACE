@@ -9,6 +9,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import { frontEndHref } from "../frontEnds";
 
 import * as api from "./api";
 import { StudioError } from "./api";
@@ -135,6 +136,11 @@ export function GamePicker({
   return (
     <main className="studio">
       <h1>Which game?</h1>
+      <p>
+        <a className="front-end-link" href={frontEndHref("play")}>
+          ‹ Play games instead
+        </a>
+      </p>
       <Kept />
       {github}
       {failure === null ? null : (

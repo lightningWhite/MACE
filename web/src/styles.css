@@ -4071,3 +4071,28 @@ button:disabled {
 .browse .games {
   margin-block-start: 0.75rem;
 }
+
+/* ── Between the game and the wizard ─────────────────────────────────────── */
+
+.opening-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  justify-content: center;
+  align-items: center;
+}
+
+.front-end-link {
+  color: var(--warm);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  align-self: center;
+}
+
+/* ── A crash, caught ─────────────────────────────────────────────────────── */
+
+.crashed-detail {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+}

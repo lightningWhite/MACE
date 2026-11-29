@@ -2,9 +2,11 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./App";
+import { Crashed } from "./Crashed";
 import { LinkProblem, Linking } from "./Linked";
 import { asked } from "./remote";
 import { Studio } from "./author/Studio";
+import { arrival } from "./frontEnds";
 import { returningFromGitHub } from "./author/github/auth";
 import { githubConfig } from "./author/github/config";
 import { watchForUpdates } from "./updateBanner";
@@ -27,6 +29,13 @@ if (root === null) throw new Error("no #root to mount on");
 if (githubConfig() !== null && returningFromGitHub()) {
   window.history.replaceState(null, "", `${window.location.search}#author`);
 }
+// A link from one front-end to the other (`frontEnds.ts`) arrives as
+// `?author` or `?play`, a query only so the browser would load the page. Put
+// the address back the way the rest of this file reads it.
+const switched = arrival(window.location.search);
+if (switched !== null) {
+  window.history.replaceState(null, "", `${window.location.pathname}${switched.hash}`);
+}
 const fragment = window.location.hash.replace(/^#\/?/, "");
 
 // `#play/<id>` is a playthrough somebody else opened — in practice the
@@ -42,19 +51,21 @@ const linked = fragment === "author" ? null : asked(window.location.search);
 
 createRoot(root).render(
   <StrictMode>
-    {fragment === "author" ? (
-      <Studio />
-    ) : linked !== null ? (
-      "error" in linked ? (
-        <LinkProblem error={linked.error} />
+    <Crashed>
+      {fragment === "author" ? (
+        <Studio />
+      ) : linked !== null ? (
+        "error" in linked ? (
+          <LinkProblem error={linked.error} />
+        ) : (
+          <Linking link={linked.link} />
+        )
+      ) : handed === undefined ? (
+        <App />
       ) : (
-        <Linking link={linked.link} />
-      )
-    ) : handed === undefined ? (
-      <App />
-    ) : (
-      <App playtest={decodeURIComponent(handed)} />
-    )}
+        <App playtest={decodeURIComponent(handed)} />
+      )}
+    </Crashed>
   </StrictMode>,
 );
 
