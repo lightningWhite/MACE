@@ -362,9 +362,11 @@ runs in the tab as well as the terminal
 contributions safely.
 
 - [ ] `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, PR template
-- [ ] CI: schema validation, reference integrity, reachability
-- [ ] Autoplay smoke tests over every pack (`mace smoke` exists and the
-      gallery Action runs it; running it over `packs/` in CI is not wired yet)
+- [x] CI: schema validation, reference integrity, reachability
+      (`.github/workflows/checks.yml` runs `mace validate`, pytest, lint and
+      the web checks on every pull request and push to `main`)
+- [x] Autoplay smoke tests over every pack (`mace smoke --all packs/` in
+      `checks.yml`)
 - [ ] Balance report as a PR comment
 - [ ] Game gallery in the web client, driven by pack manifests
 - [x] Games in their authors' repos

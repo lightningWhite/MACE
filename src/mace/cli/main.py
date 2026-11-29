@@ -128,6 +128,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="pack directories to load (default: packs/)",
     )
     smoker.add_argument("--pack", help="the game to play, if there is more than one")
+    smoker.add_argument(
+        "--all",
+        action="store_true",
+        help="play every game that was loaded, one after another",
+    )
     smoker.add_argument("--runs", type=int, default=5, help="playthroughs (default 5)")
     smoker.add_argument(
         "--steps", type=int, default=400, help="actions per playthrough (default 400)"
@@ -1085,18 +1090,29 @@ def run_smoke(options: argparse.Namespace) -> int:
         0 when every playthrough ran clean, 1 otherwise.
     """
     try:
-        pack_id = options.pack or choose_game(load_library(*options.paths))
-        results, failures = smoke(
-            options.paths, pack_id, runs=options.runs, max_steps=options.steps
-        )
+        library = load_library(*options.paths)
+        if options.all:
+            pack_ids = [pack.id for pack in library.games]
+            if not pack_ids:
+                choose_game(library)  # raises the usual "no game packs" error
+        else:
+            pack_ids = [choose_game(library, options.pack)]
+        failed = False
+        for pack_id in pack_ids:
+            if len(pack_ids) > 1:
+                print(f"== {pack_id}")
+            results, failures = smoke(
+                options.paths, pack_id, runs=options.runs, max_steps=options.steps
+            )
+            for run in results:
+                print(f"seed {run.seed}: {run.outcome} after {run.steps} actions")
+            for line in failures:
+                print(f"PROBLEM {pack_id}: {line}", file=sys.stderr)
+            failed = failed or bool(failures)
     except ContentError as error:
         print(f"mace: {error}", file=sys.stderr)
         return 1
-    for run in results:
-        print(f"seed {run.seed}: {run.outcome} after {run.steps} actions")
-    for line in failures:
-        print(f"PROBLEM {line}", file=sys.stderr)
-    return 1 if failures else 0
+    return 1 if failed else 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:

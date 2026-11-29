@@ -25,11 +25,12 @@ Today the tests run only in the local pre-push hook. `pages.yml` runs
 `mace validate` plus `check:pyodide` on deploy, and `gallery.yml` runs
 `mace smoke` on gallery submissions only.
 
-- [ ] A workflow on `pull_request` and on `push` to `main` that runs pytest,
+- [x] A workflow on `pull_request` and on `push` to `main` that runs pytest,
       `mace validate packs/`, pre-commit (black, ruff, mypy), and the web
       `check` and `test`. Pin action SHAs the way `gallery.yml` does.
-- [ ] Run `mace smoke` over every game in `packs/games/` in that workflow
-      (roadmap Phase 7: "Autoplay smoke tests over every pack").
+- [x] Run `mace smoke` over every game in `packs/games/` in that workflow
+      (roadmap Phase 7: "Autoplay smoke tests over every pack"). Done:
+      `.github/workflows/checks.yml`, with `mace smoke --all`.
 - [ ] Optional: balance report as a PR comment (roadmap Phase 7).
 
 ## 2. How-to-play panel

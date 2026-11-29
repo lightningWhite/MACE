@@ -50,3 +50,13 @@ def test_cli_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> N
     assert main(["smoke", str(tmp_path), "--runs", "1", "--steps", "50"]) == 0
     assert "seed smoke-0" in capsys.readouterr().out
     assert main(["smoke", str(tmp_path), "--pack", "nope"]) == 1
+
+
+def test_cli_all_plays_every_game(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    game_pack(tmp_path / "one", pack_id="tiny-one")
+    game_pack(tmp_path / "two", pack_id="tiny-two")
+    assert main(["smoke", str(tmp_path), "--all", "--runs", "1", "--steps", "30"]) == 0
+    out = capsys.readouterr().out
+    assert "== tiny-one" in out and "== tiny-two" in out
