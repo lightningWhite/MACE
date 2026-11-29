@@ -36,7 +36,7 @@
 
 import { useRef, useState } from "react";
 
-import type { Atlas, Carried, Place } from "../protocol";
+import type { Atlas, Carried, Feature, Place } from "../protocol";
 import { useSvgPanZoom } from "../panzoom";
 import { fit, isAuthored, layout, type Positions } from "./layout";
 
@@ -58,6 +58,74 @@ function centre(positions: Positions, places: Place[]) {
     ...points.map((point) => Math.hypot(point.x - x, point.y - y)),
   );
   return { x, y, radius: reach + REGION_PAD };
+}
+
+/** Kinds the stylesheet has a look for; anything else is drawn plainly. */
+const STYLED_KINDS = new Set([
+  "river",
+  "stream",
+  "coast",
+  "wall",
+  "cliff",
+  "ridge",
+  "border",
+  "forest",
+  "lake",
+  "sea",
+  "marsh",
+  "hills",
+  "mountains",
+  "desert",
+  "field",
+]);
+
+/** A class a feature can be styled by — never the raw kind, which is free text. */
+function featureClass(feature: Feature): string {
+  const known = STYLED_KINDS.has(feature.kind) ? ` feature-${feature.kind}` : "";
+  return `feature feature-${feature.shape}${known}`;
+}
+
+/** Where to hang a feature's label: the middle of its points. */
+function middle(feature: Feature): { x: number; y: number } {
+  const xs = feature.points.map(([x]) => x);
+  const ys = feature.points.map(([, y]) => y);
+  return {
+    x: (Math.min(...xs) + Math.max(...xs)) / 2,
+    y: (Math.min(...ys) + Math.max(...ys)) / 2,
+  };
+}
+
+/**
+ * Rivers, forests and the like, under everything else.
+ *
+ * Drawn only on an authored layout: their points are `mapPosition`
+ * coordinates, and a force layout has none to put them in. Decorative, so the
+ * whole group is hidden from assistive tech and from the pointer.
+ */
+function Features({ features }: { features: Feature[] }) {
+  return (
+    <g className="features" aria-hidden="true">
+      {features.map((feature) => {
+        if (feature.points.length < 2) return null;
+        const path = feature.points.map(([x, y]) => `${x},${y}`).join(" ");
+        const at = feature.name === null ? null : middle(feature);
+        return (
+          <g key={feature.feature} className={featureClass(feature)} data-kind={feature.kind}>
+            {feature.shape === "area" ? (
+              <polygon points={path} />
+            ) : (
+              <polyline points={path} />
+            )}
+            {at !== null && (
+              <text x={at.x} y={at.y} className="feature-name">
+                {feature.name}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </g>
+  );
 }
 
 /** One shape per standing, hollow to solid as the player learns a place. */
@@ -183,6 +251,8 @@ export function MapView({
         aria-label={label}
         {...pan.background}
       >
+        {authored && <Features features={atlas.features} />}
+
         {/* Weather, per region, named rather than merely tinted. Elevation
             rides the same blob, as a tint plus a printed number — it's a
             geographic fact rather than a spoiler, so it's always shown. */}

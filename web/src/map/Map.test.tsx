@@ -73,7 +73,7 @@ describe("what is on it", () => {
   });
 
   it("says so when the player knows nowhere at all", () => {
-    draw({ here: null, places: [], roads: [], journey: null });
+    draw({ here: null, places: [], roads: [], journey: null, features: [] });
     expect(screen.getByText(/no idea where you are/)).toBeTruthy();
   });
 });
@@ -230,5 +230,58 @@ describe("prices the player has seen", () => {
     // that filled them in would be telling the player what they have not seen.
     expect(container.querySelectorAll(".price-blob")).toHaveLength(2);
     expect(REAL.places.length).toBeGreaterThan(2);
+  });
+});
+
+describe("map features", () => {
+  const river = {
+    feature: "p:wend",
+    name: "The Wend",
+    kind: "river",
+    shape: "line" as const,
+    points: [
+      [0, 0],
+      [40, 10],
+    ] as Array<[number, number]>,
+  };
+  const field = {
+    feature: "p:field",
+    name: null,
+    kind: "asteroid-field",
+    shape: "area" as const,
+    points: [
+      [0, 0],
+      [10, 0],
+      [10, 10],
+    ] as Array<[number, number]>,
+  };
+
+  it("draws the real game's forest", () => {
+    expect(REAL.features.length).toBeGreaterThan(0);
+    const { container } = draw(REAL);
+    expect(container.querySelector(".feature-forest polygon")).toBeTruthy();
+  });
+
+  it("draws a line as a polyline, an area as a polygon, and labels the named", () => {
+    const { container } = draw({ ...REAL, features: [river, field] });
+    expect(container.querySelector(".feature-river polyline")).toBeTruthy();
+    expect(container.querySelector(".feature-area polygon")).toBeTruthy();
+    expect(screen.getByText("The Wend")).toBeTruthy();
+    expect(container.querySelectorAll(".feature-name").length).toBe(1);
+  });
+
+  it("falls back to a plain style for a kind it does not know", () => {
+    const { container } = draw({ ...REAL, features: [field] });
+    const drawn = container.querySelector("[data-kind='asteroid-field']");
+    expect(drawn?.getAttribute("class")).toBe("feature feature-area");
+  });
+
+  it("does not draw them on a layout the client worked out itself", () => {
+    const { container } = draw({
+      ...REAL,
+      places: REAL.places.map((place) => ({ ...place, x: null, y: null })),
+      features: [river],
+    });
+    expect(container.querySelector(".features")).toBeNull();
   });
 });

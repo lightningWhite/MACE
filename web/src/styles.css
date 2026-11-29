@@ -1582,6 +1582,93 @@ h2 {
   pointer-events: none;
 }
 
+/* Map features: rivers, forests and the like, under everything. Theme tokens
+   only, so dark mode follows. Lines are stroked and areas filled, and the
+   name is always written, because a colour alone does not say "river". Like
+   the region tint, decoration the pointer must pass through. */
+.feature {
+  pointer-events: none;
+  --feature: var(--ink-dim);
+}
+
+.feature-river,
+.feature-stream,
+.feature-lake,
+.feature-sea {
+  --feature: var(--good);
+}
+
+.feature-forest,
+.feature-field {
+  --feature: var(--life);
+}
+
+.feature-marsh {
+  --feature: var(--cold);
+}
+
+.feature-hills,
+.feature-mountains,
+.feature-cliff,
+.feature-ridge,
+.feature-desert {
+  --feature: var(--warm);
+}
+
+.feature-coast {
+  --feature: var(--good);
+}
+
+.feature-wall,
+.feature-border {
+  --feature: var(--ink);
+}
+
+.feature polyline {
+  fill: none;
+  stroke: var(--feature);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+
+.feature-stream polyline {
+  stroke-width: 1.5;
+}
+
+.feature-wall polyline,
+.feature-border polyline,
+.feature-cliff polyline {
+  stroke-width: 2;
+  stroke-dasharray: 6 3;
+}
+
+.feature polygon {
+  fill: var(--feature);
+  fill-opacity: 0.14;
+  stroke: var(--feature);
+  stroke-opacity: 0.45;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.feature-marsh polygon,
+.feature-desert polygon {
+  stroke-dasharray: 2 3;
+}
+
+.feature-name {
+  fill: var(--feature);
+  font-size: 9px;
+  font-style: italic;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--ground);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
 .road line {
   stroke: var(--edge);
   stroke-width: 1.5;

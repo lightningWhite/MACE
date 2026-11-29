@@ -43,7 +43,13 @@ function road(id: string, from: string, to: string, ticks: number): Road {
 }
 
 function atlas(places: Place[], roads: Road[]): Atlas {
-  return { here: places[0]?.location ?? null, places, roads, journey: null };
+  return {
+    here: places[0]?.location ?? null,
+    places,
+    roads,
+    journey: null,
+    features: [],
+  };
 }
 
 describe("authored maps", () => {

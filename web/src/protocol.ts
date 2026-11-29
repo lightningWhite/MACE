@@ -531,11 +531,26 @@ export interface Underway {
   blockedAt: string | null;
 }
 
+/**
+ * A river, a forest or the like: a line or an area drawn under the places.
+ * Presentational only. `kind` is a free word, so an unfamiliar one is drawn
+ * plainly rather than refused.
+ */
+export interface Feature {
+  feature: string;
+  name: string | null;
+  kind: string;
+  shape: "line" | "area";
+  /** `[x, y]` pairs in the same coordinates as a place's `x` and `y`. */
+  points: Array<[number, number]>;
+}
+
 export interface Atlas {
   here: string | null;
   places: Place[];
   roads: Road[];
   journey: Underway | null;
+  features: Feature[];
 }
 
 export interface Sheet {

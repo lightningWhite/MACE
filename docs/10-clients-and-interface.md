@@ -97,6 +97,16 @@ option the player cannot afford is not a way out: it stays on the menu, where
 the author's hint says why, and the map does not pretend the place is
 reachable.
 
+Map features (rivers, coasts, forests; [schema](04-schema-reference.md#mapfeature))
+are drawn first, under everything: a line is a stroked path, an area is a tinted
+polygon, each styled by `kind` with theme tokens so dark mode works, and any
+unknown kind falls back to a neutral grey. They are presentational and the
+client holds no rule about them. They are drawn only on an authored layout,
+because their coordinates are `mapPosition` coordinates, which the force
+layout does not use. Which ones arrive is the projection's decision (a feature
+near a place the player knows), so there is nothing to hide on this side. The
+terminal map lists the named ones as a "lay of the land" line.
+
 In the force layout a road's rest length is proportional to its `ticks`, which
 is where "edge length reflects `ticks`" is literally true — a six-tick road
 settles about three times as long as a two-tick one. The layout is seeded from
