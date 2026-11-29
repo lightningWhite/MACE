@@ -18,12 +18,29 @@ import type { Ask, Authored, Body, Reply } from "./worker";
 /** What the engine is doing while it starts. Empty once it has. */
 export type Progress = string | null;
 
+/**
+ * What only the engine in this tab can do: take in a game that was fetched
+ * from somewhere else. The hosted service has no such door and should not.
+ */
+export interface Hosting {
+  /**
+   * Hand the engine a game's zip and make it the only game on offer.
+   *
+   * @param dir - where it unpacks in the worker's filesystem.
+   * @param bytes - the zip.
+   * @returns the game, as `listGames` describes it.
+   * @throws if the engine refuses it. The message is the engine's own plain
+   *   words, one problem per line.
+   */
+  addGame(dir: string, bytes: Uint8Array): Promise<GameSummary>;
+}
+
 /** The wizard's routes, answered by the engine in this tab. */
 export interface Authoring {
   request(method: string, path: string, body?: string): Promise<Authored>;
 }
 
-class Local implements Service, Authoring {
+class Local implements Service, Authoring, Hosting {
   readonly where = "here" as const;
 
   private worker: Worker | null = null;
@@ -33,6 +50,9 @@ class Local implements Service, Authoring {
   >();
   private next = 0;
   private booted: Promise<void> | null = null;
+  // Set once a linked game is in: the picker then offers that game alone,
+  // which is what following somebody's link means.
+  private only: string | null = null;
 
   constructor(private readonly onProgress: (progress: Progress) => void) {}
 
@@ -80,7 +100,16 @@ class Local implements Service, Authoring {
 
   async listGames(): Promise<{ games: GameSummary[] }> {
     await this.ready();
-    return this.send({ type: "games" });
+    const { games } = await this.send<{ games: GameSummary[] }>({ type: "games" });
+    const only = this.only;
+    return { games: only === null ? games : games.filter((game) => game.id === only) };
+  }
+
+  async addGame(dir: string, bytes: Uint8Array): Promise<GameSummary> {
+    await this.ready();
+    const game = await this.send<GameSummary>({ type: "remote", dir, bytes });
+    this.only = game.id;
+    return game;
   }
 
   async creationFor(pack: string, background?: string): Promise<CreationOffer> {
@@ -145,7 +174,9 @@ class Local implements Service, Authoring {
  *   and with null once it has. The first load is multi-megabyte, and a line
  *   saying which part is the difference between "slow" and "broken".
  */
-export function local(onProgress: (progress: Progress) => void): Service {
+export function local(
+  onProgress: (progress: Progress) => void,
+): Service & Hosting {
   return new Local(onProgress);
 }
 

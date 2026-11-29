@@ -2,6 +2,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./App";
+import { LinkProblem, Linking } from "./Linked";
+import { asked } from "./remote";
 import { Studio } from "./author/Studio";
 import { watchForUpdates } from "./updateBanner";
 import "./styles.css";
@@ -25,10 +27,21 @@ const fragment = window.location.hash.replace(/^#\/?/, "");
 // attaches to one instead of offering to start one.
 const handed = /^play\/(.+)$/.exec(fragment)?.[1];
 
+// `?game=github:…` is a game somebody linked to. A query rather than the
+// fragment because it is the page's address that is being shared, and it is
+// read once, here, before anything is mounted.
+const linked = fragment === "author" ? null : asked(window.location.search);
+
 createRoot(root).render(
   <StrictMode>
     {fragment === "author" ? (
       <Studio />
+    ) : linked !== null ? (
+      "error" in linked ? (
+        <LinkProblem error={linked.error} />
+      ) : (
+        <Linking link={linked.link} />
+      )
     ) : handed === undefined ? (
       <App />
     ) : (

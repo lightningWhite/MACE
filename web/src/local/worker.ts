@@ -27,6 +27,7 @@ export type Body =
   | { type: "act"; action: Action }
   | { type: "look" }
   | { type: "save" }
+  | { type: "remote"; dir: string; bytes: Uint8Array }
   | { type: "author"; method: string; path: string; body?: string };
 
 /**
@@ -129,6 +130,37 @@ json.dumps(_mace.handle(json.loads(_request)))
 }
 
 /**
+ * Put a game fetched from somebody's repo into the tab's filesystem and ask
+ * `Runtime.add_remote` to take it in.
+ *
+ * The zip is written under `/remote/` and nowhere else. `dir` comes from a
+ * link the main thread has already checked, but this is the last stop before
+ * a path is used, so it is checked again rather than trusted.
+ */
+function addRemote(request: { dir: string; bytes: Uint8Array }): unknown {
+  if (engine === null) throw new Error("the engine is not running");
+  const parts = request.dir.split("/");
+  if (
+    !/^\/remote\/[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)+$/.test(request.dir) ||
+    parts.some((part) => part === "." || part === "..")
+  ) {
+    throw new Error("that is not somewhere a game can be put");
+  }
+  engine.FS.mkdirTree("/remote-in");
+  engine.FS.writeFile("/remote-in/game.zip", request.bytes);
+  try {
+    return ask({ type: "remote", archive: "/remote-in/game.zip", into: request.dir });
+  } catch (error) {
+    // Python's own errors arrive wrapped in a traceback. What the engine
+    // *said* is the last part, and it is written for a person.
+    const said = /^(?:[\w.]*\.)?ContentError: ([\s\S]*)$/m.exec(String(error));
+    throw said?.[1] === undefined ? error : new Error(said[1].trim());
+  } finally {
+    engine.FS.unlink("/remote-in/game.zip");
+  }
+}
+
+/**
  * Open the wizard's desk, once: its writer needs `ruamel.yaml`, which a player
  * never does, so it is only loaded when somebody asks to author.
  */
@@ -190,7 +222,9 @@ self.onmessage = async (message: MessageEvent<Ask>) => {
         ? await boot()
         : request.type === "author"
           ? await author(request)
-          : ask(request as Record<string, unknown>);
+          : request.type === "remote"
+            ? addRemote(request)
+            : ask(request as Record<string, unknown>);
     self.postMessage({ id, ok: true, body } satisfies Reply);
   } catch (error) {
     self.postMessage({

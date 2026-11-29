@@ -2862,6 +2862,45 @@ button:disabled {
   padding-left: 1.1rem;
 }
 
+/* Whose game this is, when it came from a link rather than the bundle. */
+.remote-banner {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--warm);
+  border-radius: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+.remote-banner a {
+  color: inherit;
+}
+
+.link-problem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.link-problem h2 {
+  margin: 0;
+}
+
+.link-problem ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--loss);
+}
+
+.link-problem .button {
+  display: inline-block;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--warm);
+  border-radius: 0.4rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
 /* The offline shell's own banner (updateBanner.ts) — plain DOM, appended
    straight to `body`, so it can turn up over the picker or over a
    playthrough alike without either screen knowing it exists. */

@@ -16,10 +16,20 @@ import type { SaveRecord } from "./protocol";
 
 const KEY = "mace.save";
 
+/**
+ * Where a save lives. The games MACE ships share one slot, as they always
+ * have; a game played from somebody's repo gets a slot of its own, keyed by
+ * where it came from (`GameLink.key`), so it can never be offered as "carry
+ * on" for a different game, nor overwrite one.
+ */
+function slot(source?: string): string {
+  return source === undefined ? KEY : `${KEY}:${source}`;
+}
+
 /** Put the playthrough somewhere it survives a reload. */
-export function keep(save: SaveRecord): void {
+export function keep(save: SaveRecord, source?: string): void {
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(save));
+    window.localStorage.setItem(slot(source), JSON.stringify(save));
   } catch {
     // A private window, or storage that is full. Losing the save is a worse
     // game, not a broken one, and there is nothing useful to say about it
@@ -28,9 +38,9 @@ export function keep(save: SaveRecord): void {
 }
 
 /** The playthrough this browser was last in, if it kept one. */
-export function kept(): SaveRecord | null {
+export function kept(source?: string): SaveRecord | null {
   try {
-    const stored = window.localStorage.getItem(KEY);
+    const stored = window.localStorage.getItem(slot(source));
     if (stored === null) return null;
     const save = JSON.parse(stored) as SaveRecord;
     return typeof save.pack === "string" ? save : null;
@@ -40,9 +50,9 @@ export function kept(): SaveRecord | null {
 }
 
 /** Forget it — a new game, or one the service would no longer replay. */
-export function forget(): void {
+export function forget(source?: string): void {
   try {
-    window.localStorage.removeItem(KEY);
+    window.localStorage.removeItem(slot(source));
   } catch {
     // Nothing to do about it, and nothing depends on it having worked.
   }

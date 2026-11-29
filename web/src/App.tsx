@@ -43,6 +43,8 @@ import type {
   WorldStatus,
 } from "./protocol";
 import { isKind } from "./protocol";
+import type { Linked } from "./Linked";
+import { RemoteBanner } from "./panels/RemoteBanner";
 import { forget, keep, kept } from "./storage";
 import { useSplitGrid } from "./useSplitGrid";
 import {
@@ -127,7 +129,17 @@ interface Thread {
 
 const EMPTY_THREAD: Thread = { history: [], latest: [] };
 
-export function App({ playtest }: { playtest?: string } = {}) {
+export function App({
+  playtest,
+  linked,
+}: {
+  playtest?: string;
+  /** A game opened from a link, already loaded into the in-tab engine. */
+  linked?: Linked;
+} = {}) {
+  // A linked game keeps its save in a slot of its own, keyed by where it came
+  // from, so it can never be offered as "carry on" for a bundled game.
+  const slot = linked?.link.key;
   const [frame, setFrame] = useState<Frame | null>(null);
   const [thread, setThread] = useState<Thread>(EMPTY_THREAD);
   const [memoryOpen, setMemoryOpen] = useState(false);
@@ -146,7 +158,7 @@ export function App({ playtest }: { playtest?: string } = {}) {
   // `sheet` only matters on a phone — see `.sheet-open` in styles.css.
   const [panel, setPanel] = useState<PanelId>("map");
   const [sheet, setSheet] = useState(false);
-  const [saved, setSaved] = useState<SaveRecord | null>(() => kept());
+  const [saved, setSaved] = useState<SaveRecord | null>(() => kept(slot));
   const [service, setService] = useState<Service | null>(null);
   const [progress, setProgress] = useState<Progress>(null);
 
@@ -264,6 +276,12 @@ export function App({ playtest }: { playtest?: string } = {}) {
       setService(remote);
       return;
     }
+    // A linked game exists only in this tab's engine, so there is nothing to
+    // ask about either.
+    if (linked !== undefined) {
+      setService(linked.service);
+      return;
+    }
     let live = true;
     void serviceIsUp().then((up) => {
       if (live) setService(up ? remote : local(setProgress));
@@ -271,7 +289,7 @@ export function App({ playtest }: { playtest?: string } = {}) {
     return () => {
       live = false;
     };
-  }, [playtest]);
+  }, [playtest, linked]);
 
   /** Hold the connection open, and keep the save where a reload finds it. */
   const attach = useCallback(
@@ -312,7 +330,7 @@ export function App({ playtest }: { playtest?: string } = {}) {
     service
       .fetchSave(session)
       .then((save) => {
-        keep(save);
+        keep(save, slot);
         setSaved(save);
       })
       .catch(() => undefined);
@@ -403,7 +421,7 @@ export function App({ playtest }: { playtest?: string } = {}) {
   }
 
   function startOver(): void {
-    forget();
+    forget(slot);
     setSaved(null);
   }
 
@@ -471,6 +489,11 @@ export function App({ playtest }: { playtest?: string } = {}) {
         onResume={carryOn}
         onForget={startOver}
         failure={failure}
+        banner={
+          linked === undefined ? null : (
+            <RemoteBanner link={linked.link} name={linked.game.name} />
+          )
+        }
       />
     );
   }
@@ -677,6 +700,9 @@ export function App({ playtest }: { playtest?: string } = {}) {
               onChangeSpeed={changeSpeed}
               onChangeCombatMode={changeCombatMode}
             />
+            {linked !== undefined && (
+              <RemoteBanner link={linked.link} name={linked.game.name} />
+            )}
             {playtest === undefined && (
               <button type="button" className="link-button leave-game" onClick={leave}>
                 ‹ Choose a different game

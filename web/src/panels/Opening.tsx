@@ -13,7 +13,7 @@
  * deciding where his last five points go should be looking at his stealth.
  */
 
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import type { Service } from "../api";
 import type { Progress } from "../local/engine";
@@ -29,6 +29,7 @@ export function Opening({
   onResume,
   onForget,
   failure,
+  banner = null,
 }: {
   /** Where the game will run. Null until the client has worked out which. */
   service: Service | null;
@@ -44,6 +45,8 @@ export function Opening({
   onResume: (save: SaveRecord) => void;
   onForget: () => void;
   failure: string | null;
+  /** Whose game this is, when it is not one MACE ships. */
+  banner?: ReactNode;
 }) {
   const [games, setGames] = useState<GameSummary[] | null>(null);
   const [pack, setPack] = useState<string | null>(null);
@@ -117,6 +120,8 @@ export function Opening({
         <h1>MACE</h1>
         <p className="dim tagline">Modular Adventure Creation Engine</p>
       </header>
+
+      {banner}
 
       {offline && (
         <p className="trouble" role="status">

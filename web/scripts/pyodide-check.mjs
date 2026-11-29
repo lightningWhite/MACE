@@ -133,6 +133,72 @@ assert(
   "the save it writes is the playthrough it played",
 );
 
+// A game linked from somebody's repo: what the worker's `remote` message does.
+// No network here — the zips are made in Python from the bundled game and
+// written into the filesystem exactly where the worker writes a download.
+py.runPython(`
+import os, re, zipfile
+os.makedirs("/remote-in", exist_ok=True)
+src = "/mace/packs/peasants-quest"
+def build(name, rename=None, requires=None, extra=None):
+    with zipfile.ZipFile(f"/remote-in/{name}.zip", "w") as z:
+        for dirpath, _, files in os.walk(src):
+            for f in files:
+                full = os.path.join(dirpath, f)
+                arc = os.path.relpath(full, src)
+                data = open(full, "rb").read()
+                if arc == "pack.yml" and rename:
+                    text = data.decode()
+                    text = re.sub(r"^id: .*$", f"id: {rename}", text, count=1, flags=re.M)
+                    if requires:
+                        text += f"\\nrequires:\\n  - id: {requires}\\n    version: '^0.1'\\n"
+                    data = text.encode()
+                z.writestr(arc, data)
+        for k, v in (extra or {}).items():
+            z.writestr(k, v)
+build("good", rename="remote-quest")
+build("needy", rename="needy-quest", requires="elven.core")
+build("sneaky", rename="sneaky-quest", extra={"../../escaped.txt": "x"})
+`);
+function remoteGame(name, into) {
+  try {
+    return {
+      ok: true,
+      body: handle({ type: "remote", archive: `/remote-in/${name}.zip`, into }),
+    };
+  } catch (error) {
+    return { ok: false, error: String(error) };
+  }
+}
+const linked = remoteGame("good", "/remote/ada/games/good");
+if (!linked.ok) console.error(linked.error.slice(-600));
+assert(linked.ok && linked.body.id === "remote-quest", "a game written into the filesystem is taken in");
+const offered = handle({ type: "games" }).games.map((one) => one.id);
+assert(
+  offered.includes("remote-quest") && offered.includes("peasants-quest"),
+  "it is listed next to the bundled games",
+);
+const away = handle({
+  type: "open",
+  request: { pack: "remote-quest", seed: "mace", character: { background: "remote-quest:farmhand", spend: {} } },
+});
+assert(
+  away.warnings.length === 0 && away.events.length > 0,
+  "and plays under WebAssembly, through the same validators",
+);
+const needy = remoteGame("needy", "/remote/ada/games/needy");
+assert(
+  !needy.ok && /ContentError: this game needs the library `elven.core`/.test(needy.error),
+  "a missing library is refused, by name",
+);
+const sneaky = remoteGame("sneaky", "/remote/ada/games/sneaky");
+assert(
+  !sneaky.ok &&
+    /outside the (pack|project) directory/.test(sneaky.error) &&
+    !py.FS.analyzePath("/remote/escaped.txt").exists,
+  "a zip that tries to escape its directory is refused",
+);
+
 // The wizard in the tab: what the worker's `author` message does, against the
 // real runtime. The writer needs ruamel.yaml, which only a real load proves.
 py.runPython(`
