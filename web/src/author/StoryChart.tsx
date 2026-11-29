@@ -198,6 +198,14 @@ export function ChartView({
 }) {
   const placed = layout(chart);
   const marked = new Set(changed);
+  // A change can only be outlined where the chart draws its object. The rest
+  // are listed under the chart, so a change is never silently absent.
+  const drawn = new Set(
+    chart.nodes.flatMap((one) =>
+      one.where === null ? [] : [`${one.where.collection}/${one.where.id}`],
+    ),
+  );
+  const offChart = changed.filter((ref) => !drawn.has(ref));
   const at = new Map(placed.map((one) => [one.node.id, one]));
 
   // Open at the right-hand end, where the goal is. A chart that fits has
@@ -490,6 +498,28 @@ export function ChartView({
           })}
         </svg>
       </div>
+
+      {offChart.length === 0 ? null : (
+        <p className="chart-also-changed" aria-label="Also changed">
+          Also changed, not on the chart:{" "}
+          {offChart.map((ref, index) => {
+            const [collection = "", ...rest] = ref.split("/");
+            const id = rest.join("/");
+            return (
+              <span key={ref}>
+                {index === 0 ? "" : ", "}
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => onOpen(collection, id)}
+                >
+                  {ref}
+                </button>
+              </span>
+            );
+          })}
+        </p>
+      )}
 
       <ul className="chart-legend dim" aria-label="Legend">
         <li>

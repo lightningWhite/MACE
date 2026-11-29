@@ -7,7 +7,7 @@
  * they carry the same fields the wire does.
  */
 
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -198,6 +198,23 @@ describe("the story chart", () => {
     expect(outlined).toHaveLength(1);
     expect(outlined[0]?.getAttribute("data-node")).toBe("item:tiny:locket");
     expect(screen.getByText(/waiting for review/)).toBeTruthy();
+  });
+
+  it("lists a changed object the chart does not draw, and opens it", async () => {
+    const opened: string[] = [];
+    const { container } = render(
+      <ChartView
+        chart={made}
+        changed={["entities/locket", "locations/cellar"]}
+        onOpen={(collection, id) => opened.push(`${collection}/${id}`)}
+      />,
+    );
+    expect(container.querySelectorAll(".chart-changed")).toHaveLength(1);
+    const note = screen.getByLabelText("Also changed");
+    expect(note.textContent).toContain("locations/cellar");
+    expect(note.textContent).not.toContain("entities/locket");
+    await userEvent.click(within(note).getByRole("button", { name: "locations/cellar" }));
+    expect(opened).toEqual(["locations/cellar"]);
   });
 
   it("outlines nothing, and says nothing, when nothing is waiting", () => {

@@ -696,7 +696,11 @@ the validator's own message. **Accept** (`POST
 approves it) or **Reject** (`POST /review/reject`, with an optional note that
 goes into the next brief; it saves, as the terminal does). *Accept all* is at
 the top, and *See it on the chart* opens the chart with the changed steps
-outlined.
+outlined. The chart only draws what it takes to win, so a changed object that
+is not one of its steps (a cellar nobody needs) cannot be outlined; it is
+listed under the chart as "Also changed, not on the chart", each a link to its
+editor. That was chosen over outlining the nearest drawn ancestor, which would
+point at a step that did not change and need a rule for what "contains" means.
 
 - Your own edits in the wizard are approved as you save them. Review is only
   for changes made some other way: Claude, a pasted bundle, or hand-editing

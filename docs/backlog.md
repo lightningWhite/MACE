@@ -74,7 +74,7 @@ Wizard:
 - [x] Restoring a backup with "Keep both" doesn't rewrite the copy's
       references to itself, which still point at the original id.
 - [x] Saving `.mace/story.yml` drops YAML comments.
-- [ ] The story chart can only outline a changed node if that node is on the
+- [x] The story chart can only outline a changed node if that node is on the
       chart.
 
 GitHub panel cosmetics:
