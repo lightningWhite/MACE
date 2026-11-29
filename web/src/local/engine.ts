@@ -13,12 +13,17 @@
 
 import type { Handlers, Link, OpenRequest, Service } from "../api";
 import type { CreationOffer, Frame, GameSummary, SaveRecord } from "../protocol";
-import type { Ask, Body, Reply } from "./worker";
+import type { Ask, Authored, Body, Reply } from "./worker";
 
 /** What the engine is doing while it starts. Empty once it has. */
 export type Progress = string | null;
 
-class Local implements Service {
+/** The wizard's routes, answered by the engine in this tab. */
+export interface Authoring {
+  request(method: string, path: string, body?: string): Promise<Authored>;
+}
+
+class Local implements Service, Authoring {
   readonly where = "here" as const;
 
   private worker: Worker | null = null;
@@ -102,6 +107,16 @@ class Local implements Service {
     return this.send({ type: "save" });
   }
 
+  async request(method: string, path: string, body?: string): Promise<Authored> {
+    await this.ready();
+    return this.send({
+      type: "author",
+      method,
+      path,
+      ...(body === undefined ? {} : { body }),
+    });
+  }
+
   connect(_session: string, handlers: Handlers): Link {
     handlers.onTransport("local");
     return {
@@ -131,5 +146,16 @@ class Local implements Service {
  *   saying which part is the difference between "slow" and "broken".
  */
 export function local(onProgress: (progress: Progress) => void): Service {
+  return new Local(onProgress);
+}
+
+/**
+ * The wizard, running in this tab: `mace.wizard.routes` in a worker, over
+ * projects held in memory. What `web/src/author/api.ts` uses when nothing is
+ * serving `/api/author`.
+ *
+ * @param onProgress - as for `local`.
+ */
+export function localAuthoring(onProgress: (progress: Progress) => void): Authoring {
   return new Local(onProgress);
 }

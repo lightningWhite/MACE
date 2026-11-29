@@ -11,6 +11,7 @@
  * build has to work at the root and under a project subpath.
  */
 
+import { type Authoring, localAuthoring } from "../local/engine";
 import type {
   Atlas,
   AuthorableGames,
@@ -40,30 +41,100 @@ export class StudioError extends Error {
   }
 }
 
+/**
+ * Where the wizard is answering from.
+ *
+ * Decided by the first call, the way the game client decides (`serviceIsUp`),
+ * and for the same reason: one build serves two deployments. `mace author
+ * --web` answers `/api/author` over HTTP; the static build has nothing there
+ * (a host with no such file answers with a page, not JSON), so the same
+ * routes run in a worker in this tab. Sticky once chosen, so a page does not
+ * flip between two sets of projects.
+ */
+let transport: "remote" | "local" | null = null;
+let here: Authoring | null = null;
+
+/** Forget where the wizard answers from. For tests. */
+export function resetTransport(): void {
+  transport = null;
+  here = null;
+}
+
+/** Where calls are going, once the first has decided. */
+export function whereAuthoring(): "remote" | "local" | null {
+  return transport;
+}
+
+function asLocal(): Authoring {
+  here ??= localAuthoring(() => undefined);
+  return here;
+}
+
+/** The refusal's message, the way the service words it. */
+function detailOf(text: string, fallback: string): string {
+  try {
+    const body = JSON.parse(text) as { detail?: unknown };
+    return typeof body.detail === "string" ? body.detail : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+async function askLocal<T>(path: string, init?: RequestInit): Promise<T> {
+  const reply = await asLocal().request(
+    init?.method ?? "GET",
+    path,
+    typeof init?.body === "string" ? init.body : undefined,
+  );
+  if ("detail" in reply) throw new StudioError(reply.detail, reply.status);
+  return reply.body as T;
+}
+
 async function ask<T>(path: string, init?: RequestInit): Promise<T> {
-  let response: Response;
+  if (transport === "local") return askLocal<T>(path, init);
+
+  let response: Response | null = null;
   try {
     response = await fetch(`${API}${path}`, {
       headers: { "content-type": "application/json" },
       ...init,
     });
   } catch {
-    throw new StudioError(
-      "the wizard is not answering — is `mace author --web` running?",
-      0,
-    );
+    // Nothing is listening at all, which is what a static build opened from
+    // a file or an offline tab looks like.
   }
 
-  if (!response.ok) {
-    const detail = await response
-      .json()
-      .then((body: { detail?: unknown }) =>
-        typeof body.detail === "string" ? body.detail : response.statusText,
-      )
-      .catch(() => response.statusText);
-    throw new StudioError(detail, response.status);
+  if (response === null) {
+    if (transport === "remote") {
+      throw new StudioError(
+        "the wizard is not answering — is `mace author --web` still running?",
+        0,
+      );
+    }
+    transport = "local";
+    return askLocal<T>(path, init);
   }
-  return (await response.json()) as T;
+
+  const text = await response.text();
+  if (!response.ok) {
+    // A refusal that is not JSON did not come from the wizard: it is the
+    // static host saying it has no such file.
+    if (transport === null && !/^\s*[{[]/.test(text)) {
+      transport = "local";
+      return askLocal<T>(path, init);
+    }
+    throw new StudioError(detailOf(text, response.statusText), response.status);
+  }
+  try {
+    const body = JSON.parse(text) as T;
+    transport = "remote";
+    return body;
+  } catch {
+    // A 200 that is not JSON is a single-page host handing back its index.
+    if (transport !== null) throw new StudioError("the wizard sent something unreadable", 502);
+    transport = "local";
+    return askLocal<T>(path, init);
+  }
 }
 
 function sending(body: unknown): RequestInit {

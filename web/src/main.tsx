@@ -13,9 +13,10 @@ if (root === null) throw new Error("no #root to mount on");
 // is the wizard and everything else is the game. A fragment because the other
 // two ways cost something — a path needs the server to serve index.html for a
 // URL it has no file for, which a static host on GitHub Pages will not do,
-// and a router is a dependency for one decision. The wizard is only
-// *answered* when somebody ran `mace author --web`, so a hosted game stays a
-// game and nothing else.
+// and a router is a dependency for one decision. The wizard is
+// answered by `mace author --web` when that is running and by the engine in
+// this tab otherwise (`author/api.ts` picks), so it is reachable on the static
+// build too, over projects held in memory.
 const fragment = window.location.hash.replace(/^#\/?/, "");
 
 // `#play/<id>` is a playthrough somebody else opened — in practice the

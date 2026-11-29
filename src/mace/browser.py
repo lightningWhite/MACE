@@ -11,8 +11,13 @@ to, and neither can a bug report. What differs is only what a front-end can
 *be*: there is no registry here, because a tab plays one game at a time, and
 no eviction, because nothing is competing for the memory.
 
+The authoring wizard is the other thing this module hands a tab (`Authoring`).
+It is `mace.wizard.routes` with a JSON string on each side, so the worker is
+still only glue, and an `/api/author` call and a worker message are the same
+call.
+
 There are no imports here that a browser cannot satisfy — stdlib, pydantic and
-a YAML reader — which is the constraint ADR-0005 exists to keep, and the
+YAML readers and writers — which is the constraint ADR-0005 exists to keep, and the
 reason this module is in the package rather than written in JavaScript beside
 the worker that calls it.
 """
@@ -20,6 +25,7 @@ the worker that calls it.
 from __future__ import annotations
 
 import json
+import shutil
 import zipfile
 from io import BytesIO
 from pathlib import Path
@@ -31,8 +37,10 @@ from mace.engine.conditions import RuleError
 from mace.engine.creation import Character
 from mace.engine.creation import offer as creation_offer
 from mace.session import Save, Session, choose_game, frame, resume
+from mace.wizard.routes import RouteError, dispatch
+from mace.wizard.studio import Desk
 
-__all__ = ["MANIFEST", "Runtime", "unpack"]
+__all__ = ["MANIFEST", "Authoring", "Runtime", "unpack"]
 
 #: The manifest `mace bundle` writes into the zip.
 MANIFEST = "bundle.json"
@@ -344,3 +352,127 @@ class Runtime:
         if self.session is None:
             raise ContentError("no game is open — open one first")
         return self.session
+
+
+class Authoring:
+    """The wizard in a tab: a `Desk` over projects held in memory.
+
+    The routes are `mace.wizard.routes.dispatch`, the same ones `/api/author`
+    answers, so the client's transport is the only thing that differs. What is
+    different about *here* is where the files are: a project is a directory in
+    the worker's in-memory filesystem, and nothing carries it past a reload yet
+    (browser storage is the next roadmap step, ADR-0013).
+
+    Playtesting is off: a playtest hands its session to the game client by id,
+    and the tab's game client does not yet attach to a session its own worker
+    holds. Asking for one answers 409, the way a service with no registry does.
+
+    Attributes
+    ----------
+    desk : Desk
+        The authoring desk. Its games root is the in-memory projects directory;
+        the bundled packs are its search path, which only ever gets read.
+    """
+
+    def __init__(self, desk: Desk) -> None:
+        self.desk = desk
+
+    @classmethod
+    def install(
+        cls,
+        bundle: str | Path = "/mace",
+        projects: str | Path = "/projects",
+        seed: str = "peasants-quest",
+    ) -> Authoring:
+        """Open a desk over an unpacked bundle, with a game to open.
+
+        The first call copies the bundled `seed` game into `projects` so there
+        is something to open; a directory that already has games is left as it
+        is, so calling this twice never overwrites an author's edits.
+
+        Parameters
+        ----------
+        bundle : str or Path
+            Where the bundle was extracted.
+        projects : str or Path
+            The games directory. Created if it is not there.
+        seed : str
+            The directory name, in the bundle's `packs/`, of the game to copy
+            in. A bundle without it seeds nothing.
+
+        Returns
+        -------
+        Authoring
+            Ready to answer requests.
+
+        Raises
+        ------
+        ContentError
+            If there is no bundle at `bundle`.
+        """
+        here = Path(bundle)
+        try:
+            manifest = json.loads((here / MANIFEST).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            raise ContentError(f"no MACE bundle at {here}: {error}") from error
+
+        games = Path(projects)
+        games.mkdir(parents=True, exist_ok=True)
+        wanted = f"packs/{seed}"
+        if wanted in manifest["packs"] and not any(games.iterdir()):
+            shutil.copytree(here / wanted, games / seed)
+
+        # The search path is every bundled pack, games included: the desk only
+        # ever lists libraries from it, and a game that depends on another
+        # game's content can still find it.
+        return cls(Desk(studio=None, root=games, search=here / "packs"))
+
+    def handle(self, method: str, path: str, body: str | None = None) -> str:
+        """Answer one authoring request, as JSON in and JSON out.
+
+        Parameters
+        ----------
+        method : str
+            `GET`, `POST` or `DELETE`.
+        path : str
+            The path below `/api/author`; the empty string is the task list.
+        body : str or None
+            The request body as JSON text, camelCase as the wire has it.
+
+        Returns
+        -------
+        str
+            JSON. `{"status": 200, "body": ...}` for a route that answered, and
+            `{"status": N, "detail": "..."}` for one that refused — the status
+            and message the HTTP service would have sent, so a client treats
+            both the same way.
+        """
+        try:
+            asked = json.loads(body) if body else {}
+        except ValueError as error:
+            return _refusal(400, f"the request body is not JSON: {error}")
+        if not isinstance(asked, dict):
+            return _refusal(422, "the request body must be a JSON object")
+        try:
+            reply = dispatch(self.desk, method, path, asked)
+        except RouteError as error:
+            return _refusal(error.status, error.detail)
+        return json.dumps({"status": 200, "body": reply})
+
+
+def _refusal(status: int, detail: str) -> str:
+    """A refusal, in the shape `Authoring.handle` answers with.
+
+    Parameters
+    ----------
+    status : int
+        The HTTP status the service would have used.
+    detail : str
+        What to tell the author.
+
+    Returns
+    -------
+    str
+        JSON.
+    """
+    return json.dumps({"status": status, "detail": detail})

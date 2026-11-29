@@ -25,7 +25,16 @@ export type Body =
   | { type: "open"; request: Record<string, unknown> }
   | { type: "act"; action: Action }
   | { type: "look" }
-  | { type: "save" };
+  | { type: "save" }
+  | { type: "author"; method: string; path: string; body?: string };
+
+/**
+ * What an `author` ask answers with: the status and body the HTTP service would
+ * have sent, so `web/src/author/api.ts` maps a refusal the same way either way.
+ */
+export type Authored =
+  | { status: number; body: unknown }
+  | { status: number; detail: string };
 
 /** One of those, with something to answer it against. */
 export type Ask = Body & { id: number };
@@ -48,6 +57,7 @@ const RUNTIME = new URL("pyodide/", BASE).href;
 const BUNDLE = new URL("mace-bundle.zip", BASE).href;
 
 let engine: PyodideInterface | null = null;
+let authoring: Promise<void> | null = null;
 
 function say(progress: string): void {
   self.postMessage({ id: -1, progress } satisfies Reply);
@@ -116,11 +126,47 @@ json.dumps(_mace.handle(json.loads(_request)))
   );
 }
 
+/**
+ * Open the wizard's desk, once: its writer needs `ruamel.yaml`, which a player
+ * never does, so it is only loaded when somebody asks to author.
+ */
+function openDesk(py: PyodideInterface): Promise<void> {
+  authoring ??= (async () => {
+    say("loading the wizard…");
+    await py.loadPackage(["ruamel.yaml"]);
+    py.runPython(`
+from mace.browser import Authoring
+_wizard = Authoring.install("/mace", "/projects")
+`);
+  })();
+  return authoring;
+}
+
+/** Hand one authoring request to `mace.browser.Authoring`, JSON text both ways. */
+async function author(request: {
+  method: string;
+  path: string;
+  body?: string;
+}): Promise<Authored> {
+  if (engine === null) throw new Error("the engine is not running");
+  await openDesk(engine);
+  engine.globals.set("_method", request.method);
+  engine.globals.set("_path", request.path);
+  engine.globals.set("_body", request.body ?? null);
+  return JSON.parse(
+    engine.runPython("_wizard.handle(_method, _path, _body)") as string,
+  ) as Authored;
+}
+
 self.onmessage = async (message: MessageEvent<Ask>) => {
   const { id, ...request } = message.data;
   try {
     const body =
-      request.type === "boot" ? await boot() : ask(request as Record<string, unknown>);
+      request.type === "boot"
+        ? await boot()
+        : request.type === "author"
+          ? await author(request)
+          : ask(request as Record<string, unknown>);
     self.postMessage({ id, ok: true, body } satisfies Reply);
   } catch (error) {
     self.postMessage({

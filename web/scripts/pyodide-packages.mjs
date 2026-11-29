@@ -9,7 +9,7 @@
  */
 
 /** What `mace.browser` asks `loadPackage` for. */
-export const WANTED = ["pydantic", "pyyaml"];
+export const WANTED = ["pydantic", "pyyaml", "ruamel.yaml"];
 
 /** `WANTED`, followed through the lock file to everything it depends on. */
 export function packageFiles(lock) {
@@ -22,7 +22,7 @@ export function packageFiles(lock) {
     seen.add(name);
     // The lock file normalizes its own keys to hyphens but is not always
     // consistent about how it spells a *dependency*, so try both.
-    const info = lock.packages[name] ?? lock.packages[name.replaceAll("_", "-")];
+    const info = lock.packages[name] ?? lock.packages[name.replace(/[-_.]+/g, "-")];
     if (info === undefined) {
       throw new Error(`pyodide-lock.json has no package named "${name}"`);
     }

@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient
 
 from conftest import game_pack, write_pack
 from mace.api.app import create_app
-from mace.browser import MANIFEST, Runtime, unpack
+from mace.browser import MANIFEST, Authoring, Runtime, unpack
 from mace.cli.bundle import bundle
 from mace.content import ContentError, load_library
 from test_session_view import WORLD
@@ -263,3 +263,118 @@ def test_any_of_these_dicts_goes_over_a_wire(runtime: Runtime) -> None:
     ):
         body: Any = runtime.handle(request)
         assert json.loads(json.dumps(body)) == body
+
+
+# ── The wizard in the tab ─────────────────────────────────────────────────────
+
+
+@pytest.fixture
+def authoring(tmp_path: Path) -> Authoring:
+    """The wizard over an unpacked bundle of the `tiny` game, seeded.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Pytest's temporary directory.
+
+    Returns
+    -------
+    Authoring
+        What the worker holds.
+    """
+    game_pack(tmp_path / "packs", pack_id="tiny")
+    written, _ = bundle([tmp_path / "packs"], tmp_path / "wiz.zip")
+    unpack(written.read_bytes(), tmp_path / "mace")
+    return Authoring.install(tmp_path / "mace", tmp_path / "projects", seed="tiny")
+
+
+def _call(
+    authoring: Authoring, method: str, path: str, body: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Make a request the way the worker does: JSON text in, JSON text out."""
+    sent = None if body is None else json.dumps(body)
+    reply = json.loads(authoring.handle(method, path, sent))
+    assert isinstance(reply, dict)
+    return reply
+
+
+def test_the_seed_game_is_in_the_projects_directory(
+    authoring: Authoring, tmp_path: Path
+) -> None:
+    assert (tmp_path / "projects" / "tiny" / "pack.yml").is_file()
+    games = _call(authoring, "GET", "/games")
+    assert games["status"] == 200
+    assert [one["id"] for one in games["body"]["games"]] == ["tiny"]
+
+
+def test_installing_again_does_not_overwrite_an_authors_edits(
+    authoring: Authoring, tmp_path: Path
+) -> None:
+    marker = tmp_path / "projects" / "tiny" / "mine.txt"
+    marker.write_text("keep", encoding="utf-8")
+    Authoring.install(tmp_path / "mace", tmp_path / "projects", seed="tiny")
+    assert marker.read_text(encoding="utf-8") == "keep"
+
+
+def test_open_the_game_read_the_tasks_and_answer_a_step(
+    authoring: Authoring, tmp_path: Path
+) -> None:
+    assert _call(authoring, "GET", "") == {"status": 200, "body": {"open": False}}
+
+    opened = _call(authoring, "POST", "/open", {"pack": "tiny"})
+    assert opened["status"] == 200
+    assert opened["body"]["pack"]["id"] == "tiny"
+
+    desk = _call(authoring, "GET", "")
+    assert desk["body"]["pack"]["id"] == "tiny"
+    assert desk["body"]["desk"]
+
+    answered = _call(
+        authoring,
+        "POST",
+        "/answers",
+        {
+            "collection": "locations",
+            "object": "home",
+            "step": "location.name",
+            "value": "Hearth",
+        },
+    )
+    assert answered["status"] == 200
+    assert _call(authoring, "POST", "/save", {})["status"] == 200
+    written = tmp_path / "projects" / "tiny"
+    assert any(
+        "Hearth" in f.read_text(encoding="utf-8") for f in written.rglob("*.yml")
+    )
+
+
+def test_a_refusal_carries_the_status_and_detail_the_service_gives(
+    authoring: Authoring,
+) -> None:
+    nothing = _call(authoring, "GET", "/map")
+    assert nothing["status"] == 409
+    assert isinstance(nothing["detail"], str)
+    assert "body" not in nothing
+
+    assert _call(authoring, "GET", "/no-such-route")["status"] == 404
+    assert _call(authoring, "DELETE", "/games")["status"] == 405
+
+
+def test_a_body_that_does_not_fit_is_a_422(authoring: Authoring) -> None:
+    _call(authoring, "POST", "/open", {"pack": "tiny"})
+    assert _call(authoring, "POST", "/answers", {"nonsense": True})["status"] == 422
+
+
+def test_a_body_that_is_not_json_is_refused(authoring: Authoring) -> None:
+    assert json.loads(authoring.handle("POST", "/open", "{not json"))["status"] == 400
+    assert json.loads(authoring.handle("POST", "/open", "[1]"))["status"] == 422
+
+
+def test_playtesting_is_off_in_the_tab(authoring: Authoring) -> None:
+    _call(authoring, "POST", "/open", {"pack": "tiny"})
+    assert _call(authoring, "POST", "/playtest", {})["status"] == 409
+
+
+def test_no_bundle_is_an_error(tmp_path: Path) -> None:
+    with pytest.raises(ContentError, match="no MACE bundle"):
+        Authoring.install(tmp_path / "nothing", tmp_path / "projects")

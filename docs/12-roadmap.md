@@ -193,10 +193,19 @@ writing YAML.
         refactor, existing tests unchanged. It is `mace.wizard.routes`:
         one function per route, `dispatch(desk, method, path, body)`, and
         `RouteError` (status + detail) for the adapter to map
-  - [ ] `mace.browser` exposes the dispatcher, `mace bundle` ships
+  - [x] `mace.browser` exposes the dispatcher, `mace bundle` ships
         `mace.wizard`, and `web/src/author/api.ts` gets the local/remote
         transport the game client has. Projects held in memory: demo-able
-        on Pages
+        on Pages. `mace.browser.Authoring` holds a `Desk` over `/projects/`
+        (seeded with a copy of `peasants-quest`) and answers
+        `handle(method, path, body_json)` with `{status, body}` or
+        `{status, detail}`; the worker's `author` message calls it and loads
+        `ruamel.yaml` on first use (`mace bundle` already shipped the whole
+        package, `mace.wizard` included). The client probes `/api/author`
+        with its first call and falls through to the tab when the answer is
+        not JSON. Playtest answers 409 in the tab until the game client can
+        attach to a session its own worker holds (the one-click playtest
+        item below)
   - [ ] Projects persist to IndexedDB under `/projects/`, libraries
         read-only from the bundle; `navigator.storage.persist`; a warning
         before closing the tab with unsaved edits

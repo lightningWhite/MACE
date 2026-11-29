@@ -247,7 +247,10 @@ never does, so a hosted game has no way to reach a filesystem. See
   **The client is not told which it has; it asks.** It probes `/api/games`,
   and falls through to the engine in the tab when nothing answers. One build
   serves the hosted deployment and the static one, and an offline tab in a
-  static deployment simply plays.
+  static deployment simply plays. The author client (`#author`) decides the
+  same way with its first call: JSON from `/api/author` means `mace author
+  --web` is serving it, anything else means the wizard runs in the worker
+  (`mace.browser.Authoring`), so the static build needs no server to author.
 - **Later, if needed** — a TypeScript port of the engine, verified against the
   Python one by the golden replay tests. Only worth doing if Pyodide's download
   size proves to be a real barrier; the decision can wait for data.

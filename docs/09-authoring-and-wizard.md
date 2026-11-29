@@ -588,14 +588,17 @@ process, the way the terminal is one pack per window — a project holds unsaved
 edits in memory, and two behind one process would be two authors overwriting
 each other.
 
-**The same studio runs in the tab** *(designed, not yet built —
+**The same studio runs in the tab** *(built except persistence and
+playtest —
 [ADR-0013](decisions/0013-the-wizard-runs-in-the-tab.md))*. The route bodies
-are one plain dispatcher over a `Desk` — `mace.wizard.routes`, built, with
+are one plain dispatcher over a `Desk` — `mace.wizard.routes`, with
 `RouteError` carrying the status each refusal has always had and no import a
 browser cannot satisfy. `mace.api.author` serves it over HTTP,
-and `mace.browser` serves it to the author client from the same Pyodide
-worker that runs the game. Projects live in the tab's filesystem, persisted
-to IndexedDB, with libraries read-only from the bundle. The author client
+and `mace.browser.Authoring` serves it to the author client from the same
+Pyodide worker that runs the game, JSON text in and out. Projects live in the
+tab's filesystem (`/projects/`, seeded with a bundled game) — today only in
+memory, so a reload loses them; IndexedDB persistence is next — with libraries
+read-only from the bundle. Playtest is off in the tab for now (409). The author client
 picks a transport the way the game client does, and can't tell which one it
 has. So the Pages site authors as well as plays, offline once cached, with
 no server anywhere.

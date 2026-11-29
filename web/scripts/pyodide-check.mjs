@@ -65,7 +65,7 @@ if (
 
 const started = Date.now();
 const py = await loadPyodide({ indexURL: `${runtime}/` });
-await py.loadPackage(["pydantic", "pyyaml"]);
+await py.loadPackage(["pydantic", "pyyaml", "ruamel.yaml"]);
 const booted = Date.now() - started;
 
 py.FS.writeFile("/bundle.zip", readFileSync(bundle));
@@ -132,6 +132,38 @@ assert(
   handle({ type: "save" }).actions.length === recorded.steps.length,
   "the save it writes is the playthrough it played",
 );
+
+// The wizard in the tab: what the worker's `author` message does, against the
+// real runtime. The writer needs ruamel.yaml, which only a real load proves.
+py.runPython(`
+from mace.browser import Authoring
+_wizard = Authoring.install("/mace", "/projects")
+`);
+function author(method, path, body) {
+  py.globals.set("_a", JSON.stringify([method, path, body ?? null]));
+  return JSON.parse(py.runPython(`
+import json
+_m, _p, _b = json.loads(_a)
+_wizard.handle(_m, _p, None if _b is None else json.dumps(_b))
+`));
+}
+const games = author("GET", "/games");
+assert(
+  games.status === 200 && games.body.games.some((one) => one.id === "peasants-quest"),
+  "the wizard lists the game seeded into /projects",
+);
+const desk = author("POST", "/open", { pack: "peasants-quest" });
+assert(desk.status === 200 && desk.body.pack.id === "peasants-quest", "the wizard opens it");
+const edited = author("POST", "/answers", {
+  collection: "game",
+  step: "game.name",
+  value: "Peasant's Quest, Revised",
+});
+assert(edited.status === 200, "an answer lands");
+const saved = author("POST", "/save", {});
+assert(saved.status === 200, "and saves, through ruamel.yaml, to the in-memory filesystem");
+const refused = author("GET", "/no-such-route");
+assert(refused.status === 404 && typeof refused.detail === "string", "a refusal carries its status");
 
 console.log(
   `\npyodide booted in ${(booted / 1000).toFixed(1)}s, engine ready in ${(ready / 1000).toFixed(1)}s`,
