@@ -12921,7 +12921,7 @@
                   },
                   {
                     "field": "safe",
-                    "was": "true",
+                    "was": "yes",
                     "now": "(not set)"
                   },
                   {
@@ -12931,7 +12931,7 @@
                   },
                   {
                     "field": "entities",
-                    "was": "[old-hallam, mereth-the-reeve]",
+                    "was": "old-hallam\nmereth-the-reeve",
                     "now": "(not set)"
                   },
                   {
@@ -12941,12 +12941,12 @@
                   },
                   {
                     "field": "mapPosition",
-                    "was": "{x: 0, y: 120}",
+                    "was": "x: 0\ny: 120",
                     "now": "(not set)"
                   },
                   {
                     "field": "exits",
-                    "was": "[{to: traders-post, route: south-track}, {to: hagans-castle, route: north-road, label: Take the north road}]",
+                    "was": "to: traders-post; route: south-track\nto: hagans-castle; route: north-road; label: Take the north road",
                     "now": "(not set)"
                   }
                 ],
@@ -13259,7 +13259,7 @@
                   },
                   {
                     "field": "safe",
-                    "was": "true",
+                    "was": "yes",
                     "now": "(not set)"
                   },
                   {
@@ -13269,7 +13269,7 @@
                   },
                   {
                     "field": "entities",
-                    "was": "[old-hallam, mereth-the-reeve]",
+                    "was": "old-hallam\nmereth-the-reeve",
                     "now": "(not set)"
                   },
                   {
@@ -13279,12 +13279,12 @@
                   },
                   {
                     "field": "mapPosition",
-                    "was": "{x: 0, y: 120}",
+                    "was": "x: 0\ny: 120",
                     "now": "(not set)"
                   },
                   {
                     "field": "exits",
-                    "was": "[{to: traders-post, route: south-track}, {to: hagans-castle, route: north-road, label: Take the north road}]",
+                    "was": "to: traders-post; route: south-track\nto: hagans-castle; route: north-road; label: Take the north road",
                     "now": "(not set)"
                   }
                 ],

@@ -684,8 +684,14 @@ row whenever `desk.toReview` is above zero. The screen (`GET /review`) lists
 each change under its beat (*Not tied to a beat* last) with a `+`, `~` or `-`,
 its name, what it is, and its reason in quotes, or *no reason given, edited
 outside the wizard*. A row opens to before and after side by side (stacked on a
-phone), in the wizard's English where it has some and YAML where it does not,
-and a changed object also lists which fields moved. **Accept** (`POST
+phone), in the wizard's English where it has some, and a changed object also
+lists which fields moved, each value read as lines (a list is one line per
+item, a mapping is `key: value`, a description's conditions are spelled out the
+way the preview says them) and never as a Python repr. The YAML for each side
+is behind a small *Show YAML* disclosure, open by default only where there is
+no English to read. A bundle that will not parse is refused in a sentence that
+names the object and the field (``locations/x is missing `why` ``), not with
+the validator's own message. **Accept** (`POST
 /review/accept`), **Edit** (the object's ordinary editor; saving there
 approves it) or **Reject** (`POST /review/reject`, with an optional note that
 goes into the next brief; it saves, as the terminal does). *Accept all* is at

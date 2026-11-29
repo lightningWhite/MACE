@@ -491,7 +491,7 @@ def screened(desk: Desk, screen: dict[str, Any] | None = None) -> dict[str, Any]
     if noticed is not None or collisions:
         made["desk"]["reloaded"] = {
             "files": [] if noticed is None else list(noticed.files),
-            "collisions": [collision_view(one) for one in collisions],
+            "collisions": [collision_view(one, studio) for one in collisions],
         }
     return made
 

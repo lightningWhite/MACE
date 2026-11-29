@@ -2223,6 +2223,23 @@ button:disabled {
   text-decoration: line-through;
 }
 
+/* A list is one line each, so the line breaks in a value are real. */
+.review-was,
+.review-now {
+  white-space: pre-line;
+  min-width: 0;
+}
+
+.review-yaml-toggle summary {
+  cursor: pointer;
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+}
+
+.review-yaml-toggle .review-yaml {
+  margin-top: 0.3rem;
+}
+
 .review-yaml {
   margin: 0;
   padding: 0.5rem;
@@ -3640,4 +3657,9 @@ button:disabled {
   border-left: 3px solid var(--warm);
   font-size: 1.15rem;
   font-style: italic;
+}
+
+.review-facts li {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }

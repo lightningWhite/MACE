@@ -77,6 +77,7 @@ export function ImportChanges({
       {error === null ? null : (
         <p className="studio-failure import-error" role="alert">
           {error}
+          {/[.!?]$/.test(error) ? "" : "."}
           <span className="dim"> Nothing was written.</span>
         </p>
       )}

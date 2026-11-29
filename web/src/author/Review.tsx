@@ -48,7 +48,16 @@ function SideView({ title, side }: { title: string; side: Side }) {
           ))}
         </ul>
       )}
-      <pre className="review-yaml">{side.text}</pre>
+      {/* The English above is what a reader wants; the file's own text is for
+          the one who wants to check it, so it is there but closed — unless
+          there is no English to read, when it is all there is. */}
+      <details
+        className="review-yaml-toggle"
+        open={side.reads.length === 0 && side.facts.length === 0}
+      >
+        <summary>Show YAML</summary>
+        <pre className="review-yaml">{side.text}</pre>
+      </details>
     </div>
   );
 }

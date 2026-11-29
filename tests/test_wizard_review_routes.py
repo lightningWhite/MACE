@@ -418,3 +418,96 @@ def test_http_reload_collision_and_409(client: TestClient, root: Path) -> None:
     assert client.post("/api/author/resolve", json=body).status_code == 200
     assert client.post("/api/author/save").status_code == 200
     assert client.post("/api/author/resolve", json=body).status_code == 400
+
+
+# ── Reading a change without reading Python ───────────────────────────────
+
+
+def test_readable_never_shows_a_python_repr() -> None:
+    from mace.wizard.review_view import readable
+
+    assert readable(None) == "(not set)"
+    assert readable(["Grey walls rise.", "Rain on slate."]) == (
+        "Grey walls rise.\nRain on slate."
+    )
+    assert readable({"strength": 4, "sneaky": True}) == "strength: 4\nsneaky: yes"
+    assert readable({"to": "castle", "cost": ["a", "b"]}) == "to: castle\ncost: a, b"
+    assert readable([{"to": "castle", "days": 2}]) == "to: castle; days: 2"
+    for shown in (
+        readable(["a", "b"]),
+        readable({"k": ["a"], "j": {"x": 1}}),
+        readable([{"x": [1, 2]}]),
+    ):
+        assert "[" not in shown and "{" not in shown and "'" not in shown
+
+
+WALLS = """\
+changes:
+  title: Walls
+  objects:
+    locations:
+      - id: castle
+        why: Say more about it.
+        value:
+          name: The Castle
+          description:
+            - Grey walls rise out of the mist.
+            - text: Torches burn in the arrow slits.
+              when: {timeOfDay: night}
+      - id: home
+        why: A second way out.
+        value:
+          name: Home
+          exits:
+            - to: castle
+            - to: home
+"""
+
+
+def test_a_list_and_a_mapping_diff_read_as_lines(desk: Desk) -> None:
+    imported(desk, WALLS)
+    by_ref = changes(dispatch(desk, "GET", "/review"))
+    castle = {one["field"]: one for one in by_ref["locations/castle"]["diff"]}
+    assert castle["description"]["was"] == "A big keep."
+    now = castle["description"]["now"].split("\n")
+    assert now[0] == "Grey walls rise out of the mist."
+    assert now[1].startswith("Torches burn in the arrow slits. (if ")
+    assert "{" not in now[1] and "'" not in now[1]
+
+    home = {one["field"]: one for one in by_ref["locations/home"]["diff"]}
+    assert home["exits"]["was"] == "to: castle"
+    assert home["exits"]["now"] == "to: castle\nto: home"
+
+
+def test_a_bundle_missing_why_says_which_object_and_field(desk: Desk) -> None:
+    text = """\
+changes:
+  title: Half done
+  objects:
+    locations:
+      - id: drowned-chapel
+        value: {name: The Drowned Chapel}
+"""
+    with pytest.raises(RouteError) as caught:
+        imported(desk, text)
+    assert caught.value.status == 400
+    said = caught.value.detail
+    assert "`locations/drowned-chapel`" in said
+    assert "is missing `why`" in said
+    assert "[type=" not in said and "\n" not in said
+
+
+def test_other_bundle_mistakes_read_as_sentences(desk: Desk) -> None:
+    nameless = (
+        "changes:\n  title: T\n  objects:\n    locations:\n"
+        "      - why: w\n        value: {}\n"
+    )
+    for text, wanted in (
+        ("this: is not a bundle", "the bundle needs a `changes`"),
+        ("changes:\n  summary: x\n", "the bundle needs a `changes.title`"),
+        (nameless, "object 1 under `locations` is missing `id`"),
+    ):
+        with pytest.raises(RouteError) as caught:
+            imported(desk, text)
+        assert wanted in caught.value.detail
+        assert "[type=" not in caught.value.detail

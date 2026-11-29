@@ -27,7 +27,7 @@ from mace.wizard.review import PACK_REF, Change
 if TYPE_CHECKING:  # pragma: no cover — types only
     from mace.wizard.studio import Studio
 
-__all__ = ["UNTIED", "collision_view", "compact", "review_screen"]
+__all__ = ["UNTIED", "collision_view", "compact", "readable", "review_screen"]
 
 #: The heading for changes that serve no beat. Sorted last.
 UNTIED = "Not tied to a beat"
@@ -74,6 +74,91 @@ def compact(value: Any, *, block: bool = False) -> str:
     if not block and len(text) > WIDTH:
         return text[: WIDTH - 1] + "…"
     return text
+
+
+def readable(value: Any, studio: Studio | None = None, field: str | None = None) -> str:
+    """A field's value as plain English-ish lines, never as a Python repr.
+
+    A list of strings is one line each; a mapping is `key: value` per line; a
+    description is its lines with their conditions spelled out the way the
+    preview says them (that needs `studio`; without it the condition is shown
+    as it was written).
+
+    Parameters
+    ----------
+    value : object
+        Anything authored.
+    studio : Studio or None
+        The open pack, for the conditions' English.
+    field : str or None
+        The field the value belongs to, which decides how a list of mappings
+        reads (a `description` is lines of prose with conditions).
+
+    Returns
+    -------
+    str
+        Lines separated by newlines. `(not set)` for None.
+    """
+    if value is None:
+        return "(not set)"
+    if field == "description":
+        lines = _described(studio, value)
+        if lines:
+            return "\n".join(
+                (
+                    line["text"]
+                    if line["when"] == "always"
+                    else f"{line['text']} (if {line['when']})"
+                )
+                for line in lines
+            )
+    return _lines(value)
+
+
+def _inline(value: Any) -> str:
+    """A value that has to sit on one line: after a `key:` or in a list item.
+
+    Parameters
+    ----------
+    value : object
+        Anything authored.
+
+    Returns
+    -------
+    str
+        Scalars as themselves, lists as `a, b, c`, mappings as `k: v; k: v`.
+    """
+    if value is None:
+        return "(not set)"
+    if isinstance(value, bool):
+        return "yes" if value else "no"
+    if isinstance(value, str):
+        return value
+    if isinstance(value, Mapping):
+        return "; ".join(f"{key}: {_inline(inner)}" for key, inner in value.items())
+    if isinstance(value, Sequence):
+        return ", ".join(_inline(inner) for inner in value)
+    return str(value)
+
+
+def _lines(value: Any) -> str:
+    """The multi-line reading of a value; see `readable`.
+
+    Parameters
+    ----------
+    value : object
+        Anything authored.
+
+    Returns
+    -------
+    str
+        Lines separated by newlines.
+    """
+    if isinstance(value, Mapping):
+        return "\n".join(f"{key}: {_inline(inner)}" for key, inner in value.items())
+    if isinstance(value, Sequence) and not isinstance(value, str):
+        return "\n".join(_inline(item) for item in value)
+    return _inline(value)
 
 
 def review_screen(studio: Studio) -> dict[str, Any]:
@@ -141,7 +226,7 @@ def _one(studio: Studio, change: Change, loaded: Any) -> dict[str, Any]:
         **record,
         "label": f"{WORDS[change.kind]} {change.noun}",
         "editable": _editable(change),
-        "diff": _diff(change),
+        "diff": _diff(change, studio),
         "was": _side(studio, change, change.before, None),
         "now": _side(studio, change, change.after, loaded),
     }
@@ -166,13 +251,15 @@ def _editable(change: Change) -> bool:
     return change.collection == GAME_KEY or change.collection in FLOWS
 
 
-def collision_view(one: Collision) -> dict[str, Any]:
+def collision_view(one: Collision, studio: Studio | None = None) -> dict[str, Any]:
     """A collision, with both versions given for reading.
 
     Parameters
     ----------
     one : Collision
         An object changed both here and outside the wizard.
+    studio : Studio or None
+        The open pack, for the English of a description's conditions.
 
     Returns
     -------
@@ -188,8 +275,8 @@ def collision_view(one: Collision) -> dict[str, Any]:
         fields = [
             {
                 "field": str(key),
-                "mine": compact(mine.get(key)),
-                "theirs": compact(theirs.get(key)),
+                "mine": readable(mine.get(key), studio, str(key)),
+                "theirs": readable(theirs.get(key), studio, str(key)),
             }
             for key in [*mine, *(k for k in theirs if k not in mine)]
             if mine.get(key) != theirs.get(key)
@@ -204,18 +291,21 @@ def collision_view(one: Collision) -> dict[str, Any]:
     }
 
 
-def _diff(change: Change) -> list[dict[str, str]]:
+def _diff(change: Change, studio: Studio) -> list[dict[str, str]]:
     """What differs between the two versions of a changed object.
 
     Parameters
     ----------
     change : Change
         The change.
+    studio : Studio
+        The open pack, for the English of conditions.
 
     Returns
     -------
     list of dict
-        `{field, was, now}` per field that differs, each value as one line.
+        `{field, was, now}` per field that differs, each value read as lines
+        (`readable`), never as a repr.
         Empty unless the object was changed.
     """
     if change.kind != "changed":
@@ -224,8 +314,8 @@ def _diff(change: Change) -> list[dict[str, str]]:
     return [
         {
             "field": str(key),
-            "was": compact(before.get(key)),
-            "now": compact(after.get(key)),
+            "was": readable(before.get(key), studio, str(key)),
+            "now": readable(after.get(key), studio, str(key)),
         }
         for key in [*before, *(k for k in after if k not in before)]
         if before.get(key) != after.get(key)
@@ -280,12 +370,12 @@ def _side(
     return {"text": compact(body, block=True), "reads": reads, "facts": facts}
 
 
-def _described(studio: Studio, description: Any) -> list[dict[str, str]]:
+def _described(studio: Studio | None, description: Any) -> list[dict[str, str]]:
     """Read a raw `description` field in English.
 
     Parameters
     ----------
-    studio : Studio
+    studio : Studio or None
         The open pack, for the conditions' English.
     description : object
         A string, or a list of strings and `{text, when}` lines.
@@ -308,10 +398,10 @@ def _described(studio: Studio, description: Any) -> list[dict[str, str]]:
             try:
                 said = (
                     studio.say("conditions", when if isinstance(when, list) else [when])
-                    if when
-                    else "always"
+                    if when and studio is not None
+                    else _inline(when) if when else "always"
                 )
             except (ContentError, ValueError, TypeError, KeyError):
-                said = compact(when)
+                said = _inline(when)
             lines.append({"text": str(item["text"]), "when": said})
     return lines

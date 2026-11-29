@@ -129,6 +129,66 @@ describe("the review screen", () => {
     expect(screen.getByText("description")).toBeTruthy();
   });
 
+  it("keeps the YAML behind a disclosure when there is English to read", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <Review
+        screen={listed}
+        busy={false}
+        onAccept={vi.fn()}
+        onAcceptAll={vi.fn()}
+        onReject={vi.fn()}
+        onEdit={vi.fn()}
+        onChart={vi.fn()}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Fenmoor, changed place" }));
+
+    const boxes = [...container.querySelectorAll("details.review-yaml-toggle")];
+    expect(boxes.length).toBe(2);
+    expect(boxes.every((box) => !(box as HTMLDetailsElement).open)).toBe(true);
+    expect(screen.getAllByText("Show YAML").length).toBe(2);
+
+    await user.click(screen.getAllByText("Show YAML")[1]!);
+    expect((boxes[1] as HTMLDetailsElement).open).toBe(true);
+    expect(boxes[1]?.querySelector("pre")?.textContent).toMatch(/name: Fenmoor/);
+  });
+
+  it("never draws a Python or flow-style repr in a field diff", () => {
+    const shown = listed.groups.flatMap((group) =>
+      group.changes.flatMap((change) => change.diff.flatMap((one) => [one.was, one.now])),
+    );
+    expect(shown.length).toBeGreaterThan(0);
+    for (const text of shown) expect(text).not.toMatch(/[[\]{}']/);
+  });
+
+  it("draws a list as lines", async () => {
+    const changed = listed.groups[0]!.changes[0]!;
+    drawn({
+      screen: {
+        ...listed,
+        groups: [
+          {
+            ...listed.groups[0]!,
+            changes: [
+              {
+                ...changed,
+                kind: "changed",
+                diff: [{ field: "entities", was: "(not set)", now: "old-hallam\nmereth" }],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: new RegExp(changed.name) }));
+    // The line break is in the text; `.review-now` keeps it (`pre-line`).
+    const now = document.querySelector(".review-diff .review-now");
+    expect(now?.textContent).toBe("old-hallam\nmereth");
+  });
+
   it("shows only the new side of an added object", async () => {
     const user = userEvent.setup();
     drawn();

@@ -277,4 +277,133 @@ def read_bundle(text: str) -> Bundle:
     try:
         return Bundle.model_validate(document)
     except ValidationError as error:
-        raise ValueError(str(error)) from error
+        raise ValueError(_plainly(error, document)) from error
+
+
+#: How many problems a refused bundle names before "and N more".
+_NAMED = 3
+
+
+def _plainly(error: ValidationError, document: Any) -> str:
+    """Say what is wrong with a bundle in sentences a person can act on.
+
+    Pydantic's own message is a page of `Field required [type=missing,
+    input_value=..., input_type=dict]` and a link. What an author (or the chat
+    that wrote the bundle) needs is which object, and which field.
+
+    Parameters
+    ----------
+    error : ValidationError
+        What the model said.
+    document : object
+        The parsed YAML, for naming the object an error is inside.
+
+    Returns
+    -------
+    str
+        One short sentence per problem, the first few of them.
+    """
+    said: list[str] = []
+    for one in error.errors():
+        sentence = _sentence(
+            tuple(one["loc"]), str(one["type"]), str(one["msg"]), document
+        )
+        if sentence not in said:
+            said.append(sentence)
+    shown = "; ".join(said[:_NAMED])
+    return shown + (f"; and {len(said) - _NAMED} more" if len(said) > _NAMED else "")
+
+
+def _sentence(loc: tuple[Any, ...], kind: str, message: str, document: Any) -> str:
+    """One validation error as a sentence.
+
+    Parameters
+    ----------
+    loc : tuple
+        Where in the bundle, as pydantic reports it.
+    kind : str
+        Pydantic's error type, `missing` and the like.
+    message : str
+        Pydantic's own message, used when nothing friendlier is known.
+    document : object
+        The parsed YAML.
+
+    Returns
+    -------
+    str
+        The sentence.
+    """
+    if not loc:
+        return "the bundle should be a `changes:` document"
+    # `changes.objects.locations.0.why` is "the location `x`, its `why`".
+    if (
+        len(loc) >= 5
+        and loc[0] == "changes"
+        and loc[1] == "objects"
+        and isinstance(loc[3], int)
+    ):
+        collection, index = str(loc[2]), loc[3]
+        given = _walk(document, loc[:4])
+        named = given.get("id") if isinstance(given, Mapping) else None
+        who = (
+            f"`{collection}/{named}`"
+            if isinstance(named, str)
+            else f"object {index + 1} under `{collection}`"
+        )
+        field = ".".join(str(part) for part in loc[4:])
+        return f"{who} {_complaint(kind, field, message)}"
+    where = ".".join(str(part) for part in loc)
+    if kind == "missing":
+        return f"the bundle needs a `{where}`"
+    if kind == "extra_forbidden":
+        return f"`{where}` is not something a bundle can say"
+    return f"`{where}` is the wrong kind of thing: {message.lower()}"
+
+
+def _complaint(kind: str, field: str, message: str) -> str:
+    """The predicate of a sentence about one object's field.
+
+    Parameters
+    ----------
+    kind : str
+        Pydantic's error type.
+    field : str
+        The field.
+    message : str
+        Pydantic's message, as the fallback.
+
+    Returns
+    -------
+    str
+        For example ``is missing `why` ``.
+    """
+    if kind == "missing":
+        reason = " (the reason it was changed)" if field == "why" else ""
+        return f"is missing `{field}`{reason}"
+    if kind == "extra_forbidden":
+        return f"has `{field}`, which an object in a bundle does not take"
+    return f"has a bad `{field}`: {message.lower()}"
+
+
+def _walk(document: Any, path: tuple[Any, ...]) -> Any:
+    """Follow a pydantic location through parsed YAML.
+
+    Parameters
+    ----------
+    document : object
+        The parsed YAML.
+    path : tuple
+        Keys and indexes.
+
+    Returns
+    -------
+    object
+        What is there, or None where the path leaves the document.
+    """
+    here = document
+    for step in path:
+        try:
+            here = here[step]
+        except (KeyError, IndexError, TypeError):
+            return None
+    return here
