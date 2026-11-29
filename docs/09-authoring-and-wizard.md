@@ -973,6 +973,21 @@ outside, such as another device or Claude Code working in a clone, come in
 through the same reload the studio uses for files changed on disk. Review
 counts them as unreviewed, because `.mace/reviewed/` came with them.
 
+**What signing in lets MACE do, and how to take it back.** The token can
+read and write file contents in only the repositories you installed the app on
+(your backup, and your published games once you publish), and nothing else: no
+account settings, no other repositories, no issues or workflows. It stays in
+this browser. The panel always says *Signed in to GitHub as <you>* with a
+**Sign out** button, which deletes the token from this browser. On a computer
+other people use, tick **This is a shared computer — forget me when I close the
+tab** before signing in: the token is then kept for that tab only and is gone
+when it closes. Sign out leaves one thing behind on purpose: the per-game list
+of file names and content hashes that tells a later save whether GitHub has
+changes you have not seen. It holds nothing the game's own files in this
+browser do not already, and clearing it would make the next save refuse as
+stale. To revoke the app everywhere, at once, on GitHub: Settings,
+Applications, Authorized GitHub Apps, MACE Authoring, Revoke.
+
 A published game plays from a link (`?game=github:<you>/mace-games/<id>`), so
 showing it to friends needs nobody's approval. **Submit to the gallery** files
 a pre-filled issue on the MACE repo. An Action validates the game, autoplays

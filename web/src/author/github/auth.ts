@@ -8,8 +8,10 @@
  * a browser cannot do, swapping the code for a token, goes through the tiny
  * Worker in `worker/`, which holds the app's client secret.
  *
- * The token stays on this device, in this browser's storage. Nothing here
- * reaches GitHub except by navigating the page there, and the Worker.
+ * The token stays on this device, in this browser's storage: localStorage
+ * normally, or sessionStorage only when the author said this is a shared
+ * computer, so closing the tab forgets it. Nothing here reaches GitHub except
+ * by navigating the page there, and the Worker.
  */
 
 import type { GitHubConfig, Hosts } from "./config";
@@ -22,6 +24,8 @@ interface Pending {
   state: string;
   verifier: string | null;
   at: number;
+  /** The "shared computer" choice, carried across GitHub's redirect. */
+  shared?: boolean;
 }
 
 interface Stored {
@@ -53,12 +57,23 @@ function base64url(bytes: Uint8Array): string {
  * sessionStorage: on phones GitHub often sends people back into a different
  * tab than the one they left from, and sessionStorage is per tab.
  */
-function savePending(state: string, verifier: string | null): void {
-  const value = JSON.stringify({ state, verifier, at: Date.now() } satisfies Pending);
+function savePending(state: string, verifier: string | null, shared: boolean): void {
+  const value = JSON.stringify({ state, verifier, at: Date.now(), shared } satisfies Pending);
+  // A shared computer's marker goes in sessionStorage too, so a sign-in that is
+  // never finished leaves nothing behind when the tab closes. (The redirect
+  // comes back to the same tab; that is what sessionStorage keeps.)
+  if (!shared) {
+    try {
+      localStorage.setItem(PENDING, value);
+      return;
+    } catch {
+      // fall through
+    }
+  }
   try {
-    localStorage.setItem(PENDING, value);
-  } catch {
     sessionStorage.setItem(PENDING, value);
+  } catch {
+    // no storage at all: the sign-in will say it is out of date
   }
 }
 
@@ -145,30 +160,38 @@ export function authorizeUrl(
   return url.toString();
 }
 
-/** Step 2 of first-time setup: let MACE use the repository. */
+/**
+ * Step 2 of first-time setup: let MACE use the repository. The install trip
+ * ends in a sign-in too, so it keeps the mode this device is already in.
+ */
 export function startInstall(
   config: GitHubConfig,
   hosts: Hosts,
   go: (url: string) => void = (url) => location.assign(url),
 ): void {
   const state = random(16);
-  savePending(state, null);
+  savePending(state, null, isShared());
   go(installUrl(config, hosts, state));
 }
 
-/** Sign in, with PKCE. */
+/**
+ * Sign in, with PKCE.
+ *
+ * @param shared - this is a shared computer: keep the token in this tab only.
+ */
 export async function startSignIn(
   config: GitHubConfig,
   hosts: Hosts,
   go: (url: string) => void = (url) => location.assign(url),
   redirect: string = redirectUri(),
+  shared = false,
 ): Promise<void> {
   const verifier = random(32);
   const state = random(16);
   const challenge = base64url(
     new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))),
   );
-  savePending(state, verifier);
+  savePending(state, verifier, shared);
   go(authorizeUrl(config, hosts, redirect, state, challenge));
 }
 
@@ -249,34 +272,53 @@ async function finish(config: GitHubConfig): Promise<{ token: string; fromInstal
     throw new SignInError("Couldn't finish signing in with GitHub. Please try again.");
   }
   if (!body.access_token) throw new SignInError("Couldn't finish signing in with GitHub. Please try again.");
-  keepToken(body.access_token, body.expires_in);
+  keepToken(body.access_token, body.expires_in, pending.shared === true);
   return { token: body.access_token, fromInstall };
 }
 
-function keepToken(token: string, expiresIn?: number): void {
+function keepToken(token: string, expiresIn: number | undefined, shared: boolean): void {
   const value: Stored = {
     token,
     ...(typeof expiresIn === "number" ? { expiresAt: Date.now() + expiresIn * 1000 } : {}),
   };
+  // One home for the token, never two: whichever mode this sign-in chose, the
+  // other store is cleared, so an old remembered token cannot outlive a
+  // shared-computer sign-in.
+  forgetToken();
+  const keep = safe(shared ? "session" : "local");
   try {
-    localStorage.setItem(TOKEN, JSON.stringify(value));
+    keep?.setItem(TOKEN, JSON.stringify(value));
   } catch {
     // Storage blocked: the token lives for this page only.
     memory = value;
   }
 }
 
+function safe(which: "local" | "session"): Storage | null {
+  try {
+    return which === "local" ? localStorage : sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
 let memory: Stored | null = null;
 
-/** The kept token, or null if there is none or it has run out. */
-export function loadToken(): string | null {
-  let stored: Stored | null = memory;
-  try {
-    const raw = localStorage.getItem(TOKEN);
-    if (raw !== null) stored = JSON.parse(raw) as Stored;
-  } catch {
-    // unreadable: treat as signed out
+function readStored(): Stored | null {
+  for (const which of ["session", "local"] as const) {
+    try {
+      const raw = safe(which)?.getItem(TOKEN);
+      if (raw !== null && raw !== undefined) return JSON.parse(raw) as Stored;
+    } catch {
+      // unreadable: try the other one
+    }
   }
+  return memory;
+}
+
+/** The kept token, or null if there is none or it has run out. Looks in both stores. */
+export function loadToken(): string | null {
+  const stored = readStored();
   if (stored === null || typeof stored.token !== "string") return null;
   if (stored.expiresAt !== undefined && Date.now() >= stored.expiresAt) {
     forgetToken();
@@ -285,12 +327,28 @@ export function loadToken(): string | null {
   return stored.token;
 }
 
-/** Sign out of this browser. Uninstalling the app on GitHub revokes it everywhere. */
+/** Whether the token is kept for this tab only (the shared-computer choice). */
+export function isShared(): boolean {
+  try {
+    return sessionStorage.getItem(TOKEN) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Sign out of this browser: the token goes from both stores, and so does any
+ * half-finished sign-in marker. Uninstalling the app on GitHub revokes it
+ * everywhere.
+ */
 export function forgetToken(): void {
   memory = null;
-  try {
-    localStorage.removeItem(TOKEN);
-  } catch {
-    // nothing kept
+  for (const which of ["local", "session"] as const) {
+    try {
+      safe(which)?.removeItem(TOKEN);
+    } catch {
+      // nothing kept
+    }
   }
+  dropPending();
 }

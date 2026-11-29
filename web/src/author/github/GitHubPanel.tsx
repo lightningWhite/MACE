@@ -18,6 +18,7 @@ import {
   createRepoUrl,
   finishSignInIfReturning,
   forgetToken,
+  isShared,
   loadToken,
   startInstall,
   startSignIn,
@@ -95,6 +96,7 @@ function Connected({
   const [working, setWorking] = useState(false);
   const [games, setGames] = useState<string[] | null>(null);
   const [needsGames, setNeedsGames] = useState(false);
+  const [shared, setShared] = useState(false);
 
   const client = useCallback(
     (tok: string) => new GitHub(tok, hosts, fetcher),
@@ -105,9 +107,22 @@ function Connected({
     forgetToken();
     setToken(null);
     setAccount(null);
+    setGames(null);
+    setNeedsGames(false);
     setPhase("out");
     setNote({ kind: "error", text });
   }, []);
+
+  /** The author's own choice: say so plainly, not as an error. */
+  const signOut = () => {
+    forgetToken();
+    setToken(null);
+    setAccount(null);
+    setGames(null);
+    setNeedsGames(false);
+    setPhase("out");
+    setNote({ kind: "ok", text: "Signed out of GitHub on this device." });
+  };
 
   const look = useCallback(
     async (tok: string) => {
@@ -276,7 +291,10 @@ function Connected({
     return (
       <section className="github-panel" aria-label="GitHub">
         <p className="dim" role="status">
-          Looking for your backup on GitHub…
+          Looking for your backup on GitHub…{" "}
+          <button type="button" className="link-button" onClick={signOut}>
+            Sign out
+          </button>
         </p>
       </section>
     );
@@ -293,19 +311,21 @@ function Connected({
             Keep your games safe in your own GitHub account, and pick them up on any device.
           </p>
           <div className="github-buttons">
-            <button type="button" onClick={() => void startSignIn(config, hosts, go)}>
+            <button type="button" onClick={() => void startSignIn(config, hosts, go, undefined, shared)}>
               Sign in with GitHub
             </button>
           </div>
+          <label className="github-shared">
+            <input type="checkbox" checked={shared} onChange={(event) => setShared(event.target.checked)} />{" "}
+            This is a shared computer — forget me when I close the tab
+          </label>
         </>
       ) : null}
 
       {phase === "setup" && account !== null ? (
         <>
-          <p>
-            Signed in as <strong>{account.login}</strong>, but MACE cannot see your backup yet.
-            Two steps, once:
-          </p>
+          <SignedIn login={account.login} onOut={signOut} />
+          <p>MACE cannot see your backup yet. Two steps, once:</p>
           <ol className="github-steps">
             <li>
               <a href={createRepoUrl(hosts, PROJECTS_REPO, true)} target="_blank" rel="noopener noreferrer">
@@ -324,16 +344,13 @@ function Connected({
             <button type="button" disabled={working} onClick={() => token !== null && void look(token)}>
               Check again
             </button>
-            <SignOut onOut={() => signedOut("Signed out.")} />
           </div>
         </>
       ) : null}
 
       {phase === "ready" && account !== null ? (
         <>
-          <p className="dim">
-            Signed in as <strong>{account.login}</strong>.
-          </p>
+          <SignedIn login={account.login} onOut={signOut} />
           <div className="github-buttons">
             <button type="button" disabled={working || pack === null} onClick={() => void saveNow()}>
               Save to GitHub
@@ -358,7 +375,6 @@ function Connected({
             >
               Publish
             </button>
-            <SignOut onOut={() => signedOut("Signed out.")} />
           </div>
         </>
       ) : null}
@@ -453,11 +469,16 @@ function Connected({
   );
 }
 
-function SignOut({ onOut }: { onOut: () => void }) {
+/** Who is signed in, always in view, with the way out. */
+function SignedIn({ login, onOut }: { login: string; onOut: () => void }) {
   return (
-    <button type="button" className="link-button" onClick={onOut}>
-      Sign out
-    </button>
+    <p className="github-signed-in">
+      Signed in to GitHub as <strong>{login}</strong>
+      {isShared() ? <span className="dim"> (this tab only)</span> : null}.{" "}
+      <button type="button" className="link-button" onClick={onOut}>
+        Sign out
+      </button>
+    </p>
   );
 }
 

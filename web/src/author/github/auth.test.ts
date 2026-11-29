@@ -14,6 +14,7 @@ import {
   createRepoUrl,
   finishSignInIfReturning,
   forgetToken,
+  isShared,
   loadToken,
   resetReturn,
   returningFromGitHub,
@@ -232,6 +233,82 @@ describe("the kept token", () => {
     expect(loadToken()).toBeNull();
     localStorage.setItem("mace.github.token", JSON.stringify({ token: "t", expiresAt: Date.now() + 60_000 }));
     expect(loadToken()).toBe("t");
+  });
+});
+
+describe("a shared computer", () => {
+  async function signIn(shared: boolean, token = "ghu_shared") {
+    const go = vi.fn();
+    await startSignIn(CONFIG, HOSTS, go, "http://localhost:3000/MACE/", shared);
+    const state = new URL(go.mock.calls[0]?.[0] as string).searchParams.get("state");
+    history.replaceState(null, "", `/MACE/?code=c&state=${state}`);
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ access_token: token }), { status: 200 }));
+    resetReturn();
+    await finishSignInIfReturning(CONFIG);
+  }
+
+  it("keeps the token in this tab only, and nowhere persistent, through the redirect", async () => {
+    const go = vi.fn();
+    await startSignIn(CONFIG, HOSTS, go, "http://localhost:3000/MACE/", true);
+    // The choice rides the redirect in the tab's own storage, and no token exists yet.
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.getItem("mace.github.signin")).toContain('"shared":true');
+    const state = new URL(go.mock.calls[0]?.[0] as string).searchParams.get("state");
+    history.replaceState(null, "", `/MACE/?code=c&state=${state}`);
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ access_token: "ghu_shared" }), { status: 200 }));
+    await finishSignInIfReturning(CONFIG);
+
+    expect(loadToken()).toBe("ghu_shared");
+    expect(isShared()).toBe(true);
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.getItem("mace.github.signin")).toBeNull();
+  });
+
+  it("is signed in again on a reload of the tab, and signed out in a fresh one", async () => {
+    await signIn(true);
+    expect(loadToken()).toBe("ghu_shared"); // same tab, a reload
+    sessionStorage.clear(); // closing the tab and opening another
+    expect(loadToken()).toBeNull();
+  });
+
+  it("is not the default: an ordinary sign-in goes to localStorage only", async () => {
+    await signIn(false, "ghu_mine");
+    expect(JSON.parse(localStorage.getItem("mace.github.token") ?? "{}").token).toBe("ghu_mine");
+    expect(sessionStorage.getItem("mace.github.token")).toBeNull();
+    expect(isShared()).toBe(false);
+  });
+
+  it("replaces a remembered token rather than leaving it behind", async () => {
+    await signIn(false, "ghu_old");
+    await signIn(true, "ghu_new");
+    expect(localStorage.getItem("mace.github.token")).toBeNull();
+    expect(loadToken()).toBe("ghu_new");
+  });
+
+  it("reads the token from either store", () => {
+    localStorage.setItem("mace.github.token", JSON.stringify({ token: "from-local" }));
+    expect(loadToken()).toBe("from-local");
+    localStorage.clear();
+    sessionStorage.setItem("mace.github.token", JSON.stringify({ token: "from-session" }));
+    expect(loadToken()).toBe("from-session");
+  });
+
+  it("signs out of both stores, and drops a half-finished sign-in", async () => {
+    localStorage.setItem("mace.github.token", JSON.stringify({ token: "a" }));
+    sessionStorage.setItem("mace.github.token", JSON.stringify({ token: "b" }));
+    await startSignIn(CONFIG, HOSTS, vi.fn(), "http://localhost/", false);
+    forgetToken();
+    expect(loadToken()).toBeNull();
+    expect(localStorage.getItem("mace.github.token")).toBeNull();
+    expect(sessionStorage.getItem("mace.github.token")).toBeNull();
+    expect(localStorage.getItem("mace.github.signin")).toBeNull();
+  });
+
+  it("keeps the mode when the install trip (which signs in too) goes out", () => {
+    sessionStorage.setItem("mace.github.token", JSON.stringify({ token: "b" }));
+    startInstall(CONFIG, HOSTS, vi.fn());
+    expect(sessionStorage.getItem("mace.github.signin")).toContain('"shared":true');
+    expect(localStorage.getItem("mace.github.signin")).toBeNull();
   });
 });
 

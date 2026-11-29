@@ -3700,6 +3700,16 @@ button:disabled {
   list-style: none;
 }
 
+.github-signed-in {
+  margin: 0 0 0.4rem;
+}
+
+.github-shared {
+  display: block;
+  margin: 0.2rem 0 0.4rem;
+  font-size: 0.9rem;
+}
+
 .github-stale {
   margin: 0.6rem 0 0;
   padding: 0.5rem 0.7rem;

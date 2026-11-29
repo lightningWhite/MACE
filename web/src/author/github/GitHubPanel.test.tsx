@@ -125,6 +125,50 @@ describe("signing in", () => {
   });
 });
 
+describe("signing out and the shared-computer option", () => {
+  it("shows who is signed in, and Sign out forgets the token and returns to signed-out", async () => {
+    signedIn();
+    fake.addRepo("mace-projects");
+    const user = userEvent.setup();
+    panel();
+    expect((await screen.findByText(/Signed in to GitHub as/)).textContent).toMatch(/ada/);
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+    expect(await screen.findByRole("button", { name: "Sign in with GitHub" })).toBeTruthy();
+    expect(screen.queryByText(/Signed in to GitHub as/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Save to GitHub" })).toBeNull();
+    expect(localStorage.getItem("mace.github.token")).toBeNull();
+    expect(sessionStorage.getItem("mace.github.token")).toBeNull();
+  });
+
+  it("shows Sign out in the setup state too", async () => {
+    signedIn();
+    const user = userEvent.setup();
+    panel();
+    expect((await screen.findByText(/Signed in to GitHub as/)).textContent).toMatch(/ada/);
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+    expect(localStorage.getItem("mace.github.token")).toBeNull();
+  });
+
+  it("offers a shared-computer box, off by default, and signs in for this tab only when ticked", async () => {
+    const user = userEvent.setup();
+    const { go } = panel();
+    const box = await screen.findByRole("checkbox", { name: /shared computer/ });
+    expect((box as HTMLInputElement).checked).toBe(false);
+    await user.click(box);
+    await user.click(screen.getByRole("button", { name: "Sign in with GitHub" }));
+    await waitFor(() => expect(go).toHaveBeenCalled());
+    expect(sessionStorage.getItem("mace.github.signin")).toContain('"shared":true');
+    expect(localStorage.getItem("mace.github.signin")).toBeNull();
+  });
+
+  it("says when the token is for this tab only", async () => {
+    sessionStorage.setItem("mace.github.token", JSON.stringify({ token: "tok" }));
+    fake.addRepo("mace-projects");
+    panel();
+    expect(await screen.findByText(/this tab only/)).toBeTruthy();
+  });
+});
+
 describe("saving", () => {
   beforeEach(() => {
     signedIn();

@@ -152,8 +152,27 @@ for the first time they publish. After that, **Save to GitHub** is one button.
 The words "repository", "commit" and "branch" stay out of the panel; it says
 *your backup on GitHub*.
 
-Uninstalling the app on GitHub revokes MACE's access everywhere at once.
-**Sign out** in the panel only forgets the token on that device.
+**What the token can do.** Only read and write file contents, and only in the
+repositories the author installed the app on (their backup, and their published
+games once they publish). It cannot see their other repositories or account
+settings. It is kept in that browser and nowhere else.
+
+**Shared computers.** The panel always shows *Signed in to GitHub as <login>*
+with a **Sign out** button, which deletes the token from that browser. Before
+signing in there is a checkbox, *This is a shared computer — forget me when I
+close the tab*: when ticked the token is kept for that tab only and is gone
+when it closes. (Sign out keeps each game's remembered file list, names and
+content hashes only, so the next save can tell whether GitHub has changes; it
+holds nothing the game's own files in that browser do not.)
+
+**Revoking.** Sign out only forgets the token on one device. To cut MACE off
+everywhere at once, the author uses GitHub, Settings, Applications, Authorized
+GitHub Apps, MACE Authoring, Revoke, or uninstalls the app from their
+repositories (Settings, Applications, Installed GitHub Apps).
+
+**For the maintainer:** every site on `lightningwhite.github.io` shares one
+origin's browser storage, so another project page there could read MACE's
+saved token; serving MACE from a custom domain would isolate it.
 
 ## If something goes wrong
 
