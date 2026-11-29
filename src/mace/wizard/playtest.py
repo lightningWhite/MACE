@@ -21,10 +21,14 @@ worth testing.
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
+from typing import Any
+
 from mace.content import ContentError, Library
 from mace.engine.creation import Character
 from mace.engine.step import context_for
 from mace.session import Session
+from mace.wizard.beats import derive
 from mace.wizard.notes import PlaytestSetup
 from mace.wizard.project import Project
 
@@ -36,7 +40,9 @@ __all__ = ["OPENING_INTENSITY", "start", "start_from"]
 OPENING_INTENSITY = 0.6
 
 
-def start_from(project: Project, setup: PlaytestSetup) -> Session:
+def start_from(
+    project: Project, setup: PlaytestSetup, *, beat: str | None = None
+) -> Session:
     """Open a session on the project as it stands, unsaved changes included.
 
     Parameters
@@ -45,6 +51,10 @@ def start_from(project: Project, setup: PlaytestSetup) -> Session:
         The pack being authored.
     setup : PlaytestSetup
         Where and how to begin.
+    beat : str or None
+        A story beat to start at, with the beats before it already done
+        (`mace.wizard.beats`). The place the beat points at, if any, replaces
+        the setup's start location; the steps are recorded with the session.
 
     Returns
     -------
@@ -55,14 +65,28 @@ def start_from(project: Project, setup: PlaytestSetup) -> Session:
     Raises
     ------
     ContentError
-        If the project is not a playable game, or the setup names something
-        that does not exist.
+        If the project is not a playable game, the setup names something that
+        does not exist, or the beat is unknown or has nothing to set up.
     """
     loaded = project.compile()
-    return start(loaded.library, project.manifest.id, setup)
+    steps: Sequence[Mapping[str, Any]] = ()
+    if beat is not None:
+        found = derive(loaded.library, project.manifest.id, project.story, beat)
+        if not found.playable:
+            raise ContentError(found.message, pack=project.manifest.id)
+        steps = found.steps
+        if found.start_at is not None:
+            setup = setup.model_copy(update={"start_location": found.start_at})
+    return start(loaded.library, project.manifest.id, setup, steps=steps)
 
 
-def start(library: Library, pack_id: str, setup: PlaytestSetup) -> Session:
+def start(
+    library: Library,
+    pack_id: str,
+    setup: PlaytestSetup,
+    *,
+    steps: Sequence[Mapping[str, Any]] = (),
+) -> Session:
     """Open a session set up the way an author asked for.
 
     The kit and the weather are applied to the opening state rather than
@@ -80,6 +104,10 @@ def start(library: Library, pack_id: str, setup: PlaytestSetup) -> Session:
         Which game.
     setup : PlaytestSetup
         Where and how to begin.
+    steps : sequence of mapping
+        A beat's setup (`mace.wizard.beats`). Unlike the kit and the weather
+        these are `Session.begin` parameters, so they *are* recorded and a
+        save of the session reopens with them.
 
     Returns
     -------
@@ -103,6 +131,7 @@ def start(library: Library, pack_id: str, setup: PlaytestSetup) -> Session:
         character=character,
         start_at=setup.start_location,
         start_tick=setup.start_tick,
+        setup=steps,
     )
 
     _stock(library, pack_id, session, setup)

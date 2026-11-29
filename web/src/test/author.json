@@ -8414,7 +8414,14 @@
             "after": [],
             "realizedBy": [],
             "built": false,
-            "depth": 0
+            "depth": 0,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": []
+            }
           },
           {
             "id": "talk-to-gorm",
@@ -8425,7 +8432,14 @@
               "scenes/talk-to-gorm"
             ],
             "built": true,
-            "depth": 0
+            "depth": 0,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": []
+            }
           }
         ],
         "stubs": [
@@ -8853,7 +8867,14 @@
             "after": [],
             "realizedBy": [],
             "built": false,
-            "depth": 0
+            "depth": 0,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": []
+            }
           },
           {
             "id": "talk-to-gorm",
@@ -8864,7 +8885,14 @@
               "scenes/talk-to-gorm"
             ],
             "built": true,
-            "depth": 0
+            "depth": 0,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": []
+            }
           }
         ],
         "stubs": [
@@ -9292,7 +9320,14 @@
             "after": [],
             "realizedBy": [],
             "built": false,
-            "depth": 0
+            "depth": 0,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": []
+            }
           },
           {
             "id": "talk-to-gorm",
@@ -9303,7 +9338,14 @@
               "scenes/talk-to-gorm"
             ],
             "built": true,
-            "depth": 0
+            "depth": 0,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": []
+            }
           }
         ],
         "stubs": [
@@ -10875,7 +10917,14 @@
             "after": [],
             "realizedBy": [],
             "built": false,
-            "depth": 0
+            "depth": 0,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": []
+            }
           },
           {
             "id": "talk-to-gorm",
@@ -10886,7 +10935,14 @@
               "scenes/talk-to-gorm"
             ],
             "built": true,
-            "depth": 0
+            "depth": 0,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": []
+            }
           }
         ],
         "stubs": [
@@ -11322,7 +11378,14 @@
             "after": [],
             "realizedBy": [],
             "built": false,
-            "depth": 0
+            "depth": 0,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": []
+            }
           },
           {
             "id": "talk-to-gorm",
@@ -11333,7 +11396,14 @@
               "scenes/talk-to-gorm"
             ],
             "built": true,
-            "depth": 0
+            "depth": 0,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": []
+            }
           }
         ],
         "stubs": [
@@ -12056,7 +12126,14 @@
             "after": [],
             "realizedBy": [],
             "built": false,
-            "depth": 0
+            "depth": 0,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": []
+            }
           },
           {
             "id": "talk-to-gorm",
@@ -12067,7 +12144,14 @@
               "scenes/talk-to-gorm"
             ],
             "built": true,
-            "depth": 0
+            "depth": 0,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": []
+            }
           },
           {
             "id": "find-the-first-clue-at-fenmoor",
@@ -12076,7 +12160,14 @@
             "after": [],
             "realizedBy": [],
             "built": false,
-            "depth": 0
+            "depth": 0,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": []
+            }
           },
           {
             "id": "piece-the-clues-together",
@@ -12089,7 +12180,18 @@
             ],
             "realizedBy": [],
             "built": false,
-            "depth": 1
+            "depth": 1,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": [
+                "Find the first clue at Fenmoor",
+                "Find the second clue at Netherby",
+                "Find the third clue at The High Moor"
+              ]
+            }
           },
           {
             "id": "confront-tam-fletcher",
@@ -12100,7 +12202,19 @@
             ],
             "realizedBy": [],
             "built": false,
-            "depth": 2
+            "depth": 2,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": [
+                "Find the first clue at Fenmoor",
+                "Find the second clue at Netherby",
+                "Find the third clue at The High Moor",
+                "Piece the clues together"
+              ]
+            }
           },
           {
             "id": "find-the-second-clue-at-netherby",
@@ -12109,7 +12223,14 @@
             "after": [],
             "realizedBy": [],
             "built": false,
-            "depth": 0
+            "depth": 0,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": []
+            }
           },
           {
             "id": "find-the-third-clue-at-the-high-moor",
@@ -12118,7 +12239,14 @@
             "after": [],
             "realizedBy": [],
             "built": false,
-            "depth": 0
+            "depth": 0,
+            "rehearsal": {
+              "playable": false,
+              "message": "This beat isn't linked to anything the game can set up yet. Link it, or the beats before it, to a scene, quest or place.",
+              "lines": [],
+              "startAt": null,
+              "unlinked": []
+            }
           }
         ],
         "stubs": [

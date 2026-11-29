@@ -15,6 +15,10 @@ A recording that starts as somebody in particular carries `character`, because
 character creation is session setup: which background and where the creation
 points went are as much part of what a seed replays as the seed itself.
 
+A recording that began as a playtest from a story beat carries `setup`: the
+quiet state changes (flags raised, quests moved on) made before the first
+frame, which are part of how that session opened exactly as the seed is.
+
 A combat recording carries `combatMode` and its `combat.input` actions carry
 the elapsed milliseconds that were measured live. That is the point of
 ADR-0004's quantization rule: a replay resolves against the number that was
@@ -40,6 +44,7 @@ import pytest
 from mace.content import Library, load_library
 from mace.engine.actions import decode
 from mace.engine.creation import Character
+from mace.engine.rehearsal import parse
 from mace.engine.step import StepResult, begin, step
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -71,6 +76,8 @@ def replay(library: Library, recording: dict[str, Any]) -> list[dict[str, Any]]:
         recording["pack"],
         seed=recording["seed"],
         combat_mode=recording.get("combatMode"),
+        start_at=recording.get("startAt"),
+        setup=parse(recording.get("setup", ())),
         character=(
             None
             if made is None

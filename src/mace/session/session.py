@@ -25,11 +25,13 @@ See docs/02-architecture.md § Determinism and randomness.
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
 from mace.content import ContentError, Library
 from mace.engine.actions import Action, Choose, decode
+from mace.engine import rehearsal
 from mace.engine.creation import Character
 from mace.engine.events import Event
 from mace.engine.state import GameState, Outcome
@@ -70,6 +72,9 @@ class Session:
         Where the session opened, when that was not the game's own start.
     start_tick : int or None
         The tick it opened on, when that was not zero.
+    setup : tuple of dict
+        The rehearsal's setup steps (authored-form effects) applied before
+        the first frame. Empty for every ordinary playthrough.
     """
 
     library: Library
@@ -83,6 +88,7 @@ class Session:
     character: Character | None = None
     start_at: str | None = None
     start_tick: int | None = None
+    setup: tuple[dict[str, Any], ...] = ()
 
     @classmethod
     def begin(
@@ -96,6 +102,7 @@ class Session:
         character: Character | None = None,
         start_at: str | None = None,
         start_tick: int | None = None,
+        setup: Sequence[Mapping[str, Any]] = (),
     ) -> Session:
         """Open a new playthrough.
 
@@ -119,6 +126,11 @@ class Session:
             Open somewhere other than the game's start location.
         start_tick : int or None
             Open at some other tick.
+        setup : sequence of mapping
+            Quiet state changes made before the first frame, as recorded
+            effects (`mace.engine.rehearsal`). Playtest-only: a game client
+            never supplies it. It is remembered on the session so a save of
+            it replays.
 
         Returns
         -------
@@ -136,6 +148,7 @@ class Session:
         # the world — sees only `chosen` and what it requires, never a
         # sibling game that happens to share the process.
         scoped = library.reachable(chosen)
+        steps = tuple(dict(record) for record in setup)
         opened = begin(
             scoped,
             chosen,
@@ -145,6 +158,7 @@ class Session:
             character=character,
             start_at=start_at,
             start_tick=start_tick,
+            setup=rehearsal.parse(steps),
         )
         return cls(
             library=scoped,
@@ -157,6 +171,7 @@ class Session:
             character=character,
             start_at=start_at,
             start_tick=start_tick,
+            setup=steps,
         )
 
     @property

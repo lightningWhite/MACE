@@ -208,9 +208,12 @@ class Trial(Request):
         Where the creation points went.
     combat_mode : str or None
         Which combat presentation to use.
+    beat : str or None
+        A story beat to start at, with the beats before it already done.
     """
 
     seed: str = "mace"
+    beat: str | None = None
     start_location: str | None = None
     start_tick: int | None = None
     weather: str | None = None
@@ -1300,7 +1303,7 @@ def playtest(desk: Desk, body: Trial, register: Register | None) -> dict[str, An
                 "combatMode": body.combat_mode,
             }
         )
-        session = start_from(current(desk).project, setup)
+        session = start_from(current(desk).project, setup, beat=body.beat)
     except (ContentError, ValueError) as error:
         raise RouteError(400, str(error)) from error
     # Remembered only once it has opened, so a setup that will not start is

@@ -14,7 +14,7 @@ the v0 model unreadable.
 
 from __future__ import annotations
 
-from collections.abc import Container
+from collections.abc import Container, Sequence
 from dataclasses import dataclass
 from typing import Any, get_args
 
@@ -42,6 +42,7 @@ from mace.engine.creation import offer as creation_offer
 from mace.engine.economy import haggle as bargaining
 from mace.engine.economy import trade as market_trade
 from mace.engine.effects import EffectOutcome, apply_all
+from mace.engine.rehearsal import SETUP_TAGS
 from mace.engine.encounter import Rolled, roll, table_for
 from mace.engine.events import (
     CharacterCreated,
@@ -183,6 +184,7 @@ def begin(
     character: Character | None = None,
     start_at: str | None = None,
     start_tick: int | None = None,
+    setup: Sequence[Effect] = (),
 ) -> StepResult:
     """Start a playthrough.
 
@@ -214,6 +216,11 @@ def begin(
         playtest is still a replayable session rather than a special mode.
     start_tick : int or None
         Open at some other tick. "At midnight" is the other half of it.
+    setup : sequence of Effect
+        State changes made before the first frame, quietly: the rehearsal's
+        "these beats are already done". Only the tags in
+        `mace.engine.rehearsal.SETUP_TAGS` are allowed. Part of how the
+        session opens, like the seed, so a save carries it.
 
     Returns
     -------
@@ -224,8 +231,8 @@ def begin(
     Raises
     ------
     ContentError
-        If the pack is not a playable game, or the allocation is not one the
-        game offers.
+        If the pack is not a playable game, the allocation is not one the
+        game offers, or a setup step cannot be applied.
     """
     pack = library.pack(pack_id)
     if pack.game is None:
@@ -245,6 +252,9 @@ def begin(
     context = _context(library, state, pack.game)
     events: list[Event] = []
 
+    if setup:
+        _rehearse(setup, context, pack_id)
+
     if character is not None and (character.background or character.spend):
         events.append(
             CharacterCreated(background=state.background, spend=dict(character.spend))
@@ -259,6 +269,34 @@ def begin(
     _arrive(where, context, events, instead=opening)
     _after_action(context, events)
     return StepResult(state, tuple(events))
+
+
+def _rehearse(setup: Sequence[Effect], context: RuleContext, pack_id: str) -> None:
+    """Apply a rehearsal's setup to the opening state, saying nothing.
+
+    Parameters
+    ----------
+    setup : sequence of Effect
+        The steps, in order.
+    context : RuleContext
+        The playthrough, just built.
+    pack_id : str
+        The game pack, for error messages.
+
+    Raises
+    ------
+    ContentError
+        If a step is not an allowed one, or names something that is not there.
+    """
+    for effect in setup:
+        if effect.tag not in SETUP_TAGS:
+            raise ContentError(
+                f"`{effect.tag}` is not something a setup may do", pack=pack_id
+            )
+        try:
+            apply_all((effect,), context)
+        except RuleError as error:
+            raise ContentError(f"setup: {error.message}", pack=pack_id) from error
 
 
 def step(state: GameState, action: Action, library: Library) -> StepResult:

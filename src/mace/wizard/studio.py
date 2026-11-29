@@ -41,6 +41,7 @@ from mace.content.discovery import MANIFEST_NAME, find_packs, read_yaml
 from mace.content.loader import Loaded
 from mace.content.validation import Problem, Severity
 from mace.wizard import review as reviewing
+from mace.wizard.beats import derive
 from mace.wizard.builders import (
     CONDITIONS,
     EFFECTS,
@@ -516,6 +517,7 @@ class Studio:
                         ],
                     }
                 )
+        rehearsals = self._rehearsals()
         return {
             "pitch": story.pitch,
             "goal": story.goal,
@@ -532,6 +534,7 @@ class Studio:
                     "realizedBy": list(beat.realized_by),
                     "built": bool(beat.realized_by),
                     "depth": depth,
+                    "rehearsal": rehearsals[beat.id],
                 }
                 for depth, beat in story.tree()
             ],
@@ -551,6 +554,35 @@ class Studio:
                 if one.collection == "story"
             ],
             "linkable": pickable,
+        }
+
+    def _rehearsals(self) -> dict[str, dict[str, Any]]:
+        """What a playtest from each beat would set up, for the Story screen.
+
+        Returns
+        -------
+        dict
+            Beat id to `mace.wizard.beats.BeatSetup.record`. A pack that will
+            not even compile yet answers "not playable" with the reason,
+            rather than hiding the button.
+        """
+        story = self.project.story
+        try:
+            library = self.project.compile().library
+        except ContentError as error:
+            return {
+                one.id: {
+                    "playable": False,
+                    "message": str(error),
+                    "lines": [],
+                    "startAt": None,
+                    "unlinked": [],
+                }
+                for one in story.beats
+            }
+        pack = self.project.manifest.id
+        return {
+            one.id: derive(library, pack, story, one.id).record() for one in story.beats
         }
 
     def edit_story(self, op: str, fields: Mapping[str, Any]) -> None:

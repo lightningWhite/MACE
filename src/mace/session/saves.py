@@ -72,6 +72,9 @@ class Save:
         Where the session opened, when that was not the game's own start.
     start_tick : int or None
         The tick it opened on, when that was not zero.
+    setup : tuple of dict
+        A rehearsal's setup steps, when it had any, so the save opens in the
+        same place the playtest did.
     """
 
     pack: str
@@ -83,6 +86,7 @@ class Save:
     character: Character | None = None
     start_at: str | None = None
     start_tick: int | None = None
+    setup: tuple[dict[str, Any], ...] = ()
 
     @classmethod
     def of(cls, session: Session) -> Save:
@@ -110,6 +114,7 @@ class Save:
             character=session.character,
             start_at=session.start_at,
             start_tick=session.start_tick,
+            setup=tuple(dict(step) for step in session.setup),
         )
 
     def record(self) -> dict[str, Any]:
@@ -142,6 +147,8 @@ class Save:
             written["startAt"] = self.start_at
         if self.start_tick is not None:
             written["startTick"] = self.start_tick
+        if self.setup:
+            written["setup"] = [dict(step) for step in self.setup]
         written["actions"] = [dict(record) for record in self.actions]
         return written
 
@@ -198,6 +205,7 @@ class Save:
             ),
             start_at=record.get("startAt"),
             start_tick=record.get("startTick"),
+            setup=tuple(dict(step) for step in (record.get("setup") or ())),
         )
 
 
@@ -261,7 +269,9 @@ def read(path: Path) -> Save:
     return Save.restore(record)
 
 
-def resume(save: Save, library: Library) -> tuple[Session, list[str]]:
+def resume(
+    save: Save, library: Library, *, rehearsal: bool = False
+) -> tuple[Session, list[str]]:
     """Replay a save into a running session.
 
     Parameters
@@ -270,6 +280,11 @@ def resume(save: Save, library: Library) -> tuple[Session, list[str]]:
         The recorded playthrough.
     library : Library
         The loaded content to replay it against.
+    rehearsal : bool
+        Whether a save that opens with a playtest's setup (see
+        `mace.engine.rehearsal`) may be replayed. False for the game
+        services, where a player must not be able to write themselves a head
+        start into a save; True for a local file the person owns.
 
     Returns
     -------
@@ -284,6 +299,11 @@ def resume(save: Save, library: Library) -> tuple[Session, list[str]]:
         If the game pack is not loaded, or an action no longer means anything,
         which is what content changing under a save looks like.
     """
+    if save.setup and not rehearsal:
+        raise SaveError(
+            "this save was made in an author's playtest (it opens with some "
+            "of the story already done), and a game does not take those"
+        )
     warnings = _drifted(save, library)
 
     try:
@@ -296,6 +316,7 @@ def resume(save: Save, library: Library) -> tuple[Session, list[str]]:
             character=save.character,
             start_at=save.start_at,
             start_tick=save.start_tick,
+            setup=save.setup,
         )
     except ContentError as error:
         raise SaveError(f"this save cannot be opened: {error}") from error
@@ -332,7 +353,7 @@ def load(path: Path, library: Library) -> tuple[Session, list[str]]:
     SaveError
         If the save cannot be read or cannot be replayed.
     """
-    return resume(read(path), library)
+    return resume(read(path), library, rehearsal=True)
 
 
 def _drifted(save: Save, library: Library) -> list[str]:
