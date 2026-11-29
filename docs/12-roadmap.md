@@ -206,9 +206,19 @@ writing YAML.
         not JSON. Playtest answers 409 in the tab until the game client can
         attach to a session its own worker holds (the one-click playtest
         item below)
-  - [ ] Projects persist to IndexedDB under `/projects/`, libraries
+  - [x] Projects persist to IndexedDB under `/projects/`, libraries
         read-only from the bundle; `navigator.storage.persist`; a warning
-        before closing the tab with unsaved edits
+        before closing the tab with unsaved edits. The worker mounts IDBFS
+        at `/projects` and pulls storage into memory *before*
+        `Authoring.install` seeds (which only seeds an empty directory), then
+        pushes after every authoring request that is not a GET and succeeded;
+        syncs never overlap (`web/src/local/persist.ts`, which falls back to
+        plain memory when there is no IndexedDB). The client asks
+        `navigator.storage.persist()` once, the first time it runs in the tab,
+        and remembers it asked. `beforeunload` is armed while the studio's
+        `dirty` list is non-empty, for both transports. `check:pyodide` runs
+        under Node, which has no IndexedDB, so it covers the wizard against
+        in-memory files only; IDBFS itself was checked in headless Chromium
   - [ ] *Share* (the existing `export_pack` zip) and import in the author
         client; *Back up my project* / *Restore*, a whole-project zip with
         `.mace/` included

@@ -65,8 +65,36 @@ export function whereAuthoring(): "remote" | "local" | null {
   return transport;
 }
 
+const ASKED_TO_KEEP = "mace.author.askedToKeep";
+
+/**
+ * Ask the browser not to clear this site's storage, once.
+ *
+ * The projects live in IndexedDB, which a browser may evict under pressure
+ * unless the site is persistent. Some browsers answer silently, some ask; a
+ * remembered flag keeps it to a single question either way, so a refusal is
+ * never nagged. Not being granted changes nothing but how safe the work is,
+ * which is what *Back up my project* is for.
+ */
+function askToKeep(): void {
+  try {
+    if (localStorage.getItem(ASKED_TO_KEEP) !== null) return;
+    localStorage.setItem(ASKED_TO_KEEP, "1");
+  } catch {
+    // Storage blocked: ask anyway, once, for this page.
+  }
+  try {
+    void navigator.storage?.persist?.().catch(() => undefined);
+  } catch {
+    // No storage manager here.
+  }
+}
+
 function asLocal(): Authoring {
-  here ??= localAuthoring(() => undefined);
+  if (here === null) {
+    here = localAuthoring(() => undefined);
+    askToKeep();
+  }
   return here;
 }
 

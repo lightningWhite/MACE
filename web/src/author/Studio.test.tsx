@@ -269,6 +269,39 @@ describe("one object", () => {
     });
   });
 
+  it("asks before the tab closes while an edit is unsaved, and stops once saved", async () => {
+    const user = userEvent.setup();
+    // The recorded wire does not track dirtiness, so say what the real wizard
+    // does: once an answer lands, every frame lists the file it touched.
+    const base = fakeStudio();
+    let edited = false;
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      const reply = await base.fetcher(input, init);
+      if (String(input).endsWith("/answers")) edited = true;
+      if (String(input).endsWith("/save")) edited = false;
+      if (!edited || !String(input).includes("/objects/")) return reply;
+      const frame = (await reply.json()) as object;
+      return new Response(JSON.stringify({ ...frame, dirty: ["locations.yml"] }), {
+        status: reply.status,
+      });
+    });
+    await opened();
+    await intoFenmoor(user);
+
+    const leaving = () => {
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(leaving()).toBe(false);
+
+    await user.selectOptions(screen.getByLabelText(/Which region/), "the-marches");
+    await vi.waitFor(() => expect(leaving()).toBe(true));
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect(leaving()).toBe(false));
+  });
+
   it("sends a cleared field as nothing, not as an empty string", async () => {
     const user = userEvent.setup();
     const studio = fakeStudio();

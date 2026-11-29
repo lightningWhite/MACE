@@ -16,6 +16,7 @@
 import type { PyodideInterface } from "pyodide";
 
 import type { Action, Frame, SaveRecord } from "../protocol";
+import { type PersistentFS, Projects } from "./persist";
 
 /** What the main thread asks for. The request types are the service's routes. */
 export type Body =
@@ -58,6 +59,7 @@ const BUNDLE = new URL("mace-bundle.zip", BASE).href;
 
 let engine: PyodideInterface | null = null;
 let authoring: Promise<void> | null = null;
+let projects: Projects | null = null;
 
 function say(progress: string): void {
   self.postMessage({ id: -1, progress } satisfies Reply);
@@ -134,12 +136,29 @@ function openDesk(py: PyodideInterface): Promise<void> {
   authoring ??= (async () => {
     say("loading the wizard…");
     await py.loadPackage(["ruamel.yaml"]);
+    // Mounted and loaded *before* the install, which seeds a starter game
+    // only into an empty directory: seeding first would bury the author's own
+    // projects under a fresh copy on every reload.
+    projects = await Projects.open(py.FS as unknown as PersistentFS, "/projects");
     py.runPython(`
 from mace.browser import Authoring
 _wizard = Authoring.install("/mace", "/projects")
 `);
+    await keep();
   })();
   return authoring;
+}
+
+/**
+ * Write the projects out to browser storage. A failure is not the author's to
+ * handle: the work is still in the tab, and the next write tries again.
+ */
+async function keep(): Promise<void> {
+  try {
+    await projects?.flush();
+  } catch (error) {
+    say(`could not save to this browser: ${String(error)}`);
+  }
 }
 
 /** Hand one authoring request to `mace.browser.Authoring`, JSON text both ways. */
@@ -153,9 +172,14 @@ async function author(request: {
   engine.globals.set("_method", request.method);
   engine.globals.set("_path", request.path);
   engine.globals.set("_body", request.body ?? null);
-  return JSON.parse(
+  const reply = JSON.parse(
     engine.runPython("_wizard.handle(_method, _path, _body)") as string,
   ) as Authored;
+  // Anything that was not a read may have written files (a save, a new game, a
+  // restore), and it is cheap to sync when nothing changed. The answer waits
+  // for it, so a reload straight after *Save* finds the save.
+  if (request.method.toUpperCase() !== "GET" && reply.status === 200) await keep();
+  return reply;
 }
 
 self.onmessage = async (message: MessageEvent<Ask>) => {

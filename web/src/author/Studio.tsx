@@ -25,6 +25,7 @@ import { MapEditor } from "./MapEditor";
 import { Playtest } from "./Playtest";
 import { Preview } from "./Preview";
 import { SceneGraph } from "./SceneGraph";
+import { useUnsavedWarning } from "./unsaved";
 import {
   isObject,
   isOpen,
@@ -82,6 +83,9 @@ export function Studio() {
   // on demand and never touches the disk, which is what makes a preview of
   // unsaved work true rather than approximately true.
   const [written, setWritten] = useState(0);
+  // Closing the tab with edits the wizard has not written is the one way to
+  // lose work without having done anything wrong.
+  useUnsavedWarning((frame?.dirty.length ?? 0) > 0);
 
   /**
    * Run one call and take in what came back.

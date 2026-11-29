@@ -131,3 +131,45 @@ describe("refusals", () => {
     ).rejects.toMatchObject({ status: 409, message: "playtesting is off" });
   });
 });
+
+describe("asking the browser to keep the work", () => {
+  function storage(persist: () => Promise<boolean>) {
+    vi.stubGlobal("navigator", { storage: { persist } });
+    const kept = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => kept.get(key) ?? null,
+      setItem: (key: string, value: string) => void kept.set(key, value),
+    });
+  }
+
+  it("asks once when the wizard first runs in the tab, and not again", async () => {
+    const persist = vi.fn(async () => true);
+    storage(persist);
+    vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
+    fakeTab(() => ({ status: 200, body: {} }));
+
+    await api.games();
+    await api.libraries();
+    expect(persist).toHaveBeenCalledTimes(1);
+
+    // A new page load remembers it was asked.
+    api.resetTransport();
+    await api.games();
+    expect(persist).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not ask when the server has the projects", async () => {
+    const persist = vi.fn(async () => true);
+    storage(persist);
+    vi.stubGlobal("fetch", fakeStudio().fetcher);
+    await api.desk();
+    expect(persist).not.toHaveBeenCalled();
+  });
+
+  it("carries on when the browser has no storage manager", async () => {
+    vi.stubGlobal("navigator", {});
+    vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
+    fakeTab(() => ({ status: 200, body: { games: [] } }));
+    await expect(api.games()).resolves.toEqual({ games: [] });
+  });
+});
