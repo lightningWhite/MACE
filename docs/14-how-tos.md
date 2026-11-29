@@ -346,8 +346,11 @@ mace brief packs/games/my-game -o brief.md
 
 Paste `brief.md` into a new chat, then say what to draft ("the first act").
 Claude answers with one YAML **bundle** (a `changes:` block of objects, each
-with an `id`, a `why` and its `value`, plus optional `story:` updates). Paste
-that into *Import changes*. In the terminal (`mace author packs/games/my-game`)
+with an `id`, a `why` and its `value`, plus optional `story:` updates). An
+object that already exists is replaced whole, so a changed object must come
+with every field — the brief tells Claude so, and Review shows any field that
+went missing as *(not set)* so you can reject it. Paste that into *Import
+changes*. In the terminal (`mace author packs/games/my-game`)
 that is the `i` key on the task list: paste the bundle and finish with a line
 holding only `.`, or type the path of a file you saved it in. Each object is
 written into the pack, the story updates are applied, and the reasons are
