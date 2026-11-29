@@ -35,6 +35,6 @@ export const HOW_TO_PLAY: HowToSection[] = [
   },
   {
     heading: "Fleeing",
-    text: "You can always run, but never for free: it costs stamina, and if the foe is faster you give it a free blow.",
+    text: "Running is never free: it costs stamina, the fastest foe gets a chance to stop you, and a failed break hands it a free blow.",
   },
 ];
