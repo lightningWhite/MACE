@@ -67,8 +67,13 @@ Combat polish (from the enemies-tire change, c271cd3):
       Both are narrated only. A winded ally is tested now. An enemy winded
       against an ally can't happen today, because `_target` sends enemies at
       the player while they stand; a test pins that instead.
-- [ ] Web edge case: an opening as a fight's very first tell would skip the
-      begin gate. Believed unreachable, since it needs a near-empty pool.
+- [x] Web edge case: an opening as a fight's very first tell would skip the
+      begin gate. Looked at 2026-11-29 and left as is, on purpose. It is
+      reachable (an enemy's pools persist, so one you fled from earlier can
+      start a fight winded). But the opening has no clock, and answering it
+      brings the ordinary result beat before the first timed tell. By then the
+      player has the fight screen in front of them, exactly as in any
+      mid-fight exchange, which is what the gate exists to provide.
 
 Wizard:
 - [x] Restoring a backup with "Keep both" doesn't rewrite the copy's
