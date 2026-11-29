@@ -13,6 +13,7 @@ from mace.cli.author import author
 from mace.cli.bundle import bundle
 from mace.cli.create import parse_spend
 from mace.cli.play import play
+from mace.cli.story import chart
 from mace.content import ContentError, Severity, load_best_effort, validate_paths
 from mace.engine.creation import Character
 from mace.wizard.project import Project
@@ -439,7 +440,52 @@ def build_parser() -> argparse.ArgumentParser:
         help="a built web client to serve alongside --web (usually web/dist)",
     )
     writer.set_defaults(run=run_author)
+
+    teller = commands.add_parser(
+        "story",
+        help="read a game's story as its content really has it",
+        description="Tools for seeing the shape of a game's story.",
+    )
+    story_commands = teller.add_subparsers(dest="story_command", required=True)
+    drawn = story_commands.add_parser(
+        "chart",
+        help="what the game needs to be won, and what gives it",
+        description=(
+            "Print the dependency chart backwards from the goal: what winning "
+            "needs, what gives each thing, and what nothing gives. Computed "
+            "from the real content by the same reading `mace validate` uses."
+        ),
+    )
+    drawn.add_argument("directory", type=Path, help="the pack to chart")
+    drawn.add_argument(
+        "--packs",
+        type=Path,
+        default=Path("packs"),
+        help="where the packs it builds on live (default: packs/)",
+    )
+    drawn.add_argument(
+        "--mermaid",
+        action="store_true",
+        help="print Mermaid flowchart source instead of a tree",
+    )
+    drawn.set_defaults(run=run_chart)
     return parser
+
+
+def run_chart(options: argparse.Namespace) -> int:
+    """Run `mace story chart`.
+
+    Parameters
+    ----------
+    options : argparse.Namespace
+        Parsed arguments.
+
+    Returns
+    -------
+    int
+        The process exit code.
+    """
+    return chart(options.directory, options.packs, mermaid=options.mermaid)
 
 
 def run_author(options: argparse.Namespace) -> int:

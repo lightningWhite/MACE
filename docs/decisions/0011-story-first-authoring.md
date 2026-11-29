@@ -56,7 +56,11 @@ the adventure designer's puzzle dependency chart, built one small question at
 a time, and it is how a pitch gets broken down without the author facing a
 blank form.
 
-**4. The dependency chart is computed from real content, and drawn.** A pure
+**4. The dependency chart is computed from real content, and drawn.** *(The
+analysis and `mace story chart` are built: `mace.wizard.dependencies`. As built
+it reads the compiled pack rather than raw mappings, keys flags per entity, and
+is optimistic about anything it cannot place; see
+[Authoring § the dependency chart](../09-authoring-and-wizard.md#the-dependency-chart).)** A pure
 function in `mace.wizard` walks every condition and effect in the project and
 builds a requires/provides graph over **keys**:
 

@@ -436,7 +436,42 @@ def validate_library(library: Library) -> Report:
         problems.extend(_check_combat(library, pack))
         problems.extend(_check_economy(library, pack))
         problems.extend(_check_notes(library, pack))
+        problems.extend(_check_dependencies(library, pack))
     return Report(tuple(problems))
+
+
+def _check_dependencies(library: Library, pack: LoadedPack) -> Iterator[Problem]:
+    """What the game needs against what gives it: keys, deadlocks, dead ends.
+
+    The reading itself lives in `mace.wizard.dependencies`, which the
+    dependency chart draws from, so the two cannot disagree. It is imported
+    here rather than at the top because the wizard package imports this module.
+
+    Parameters
+    ----------
+    library : Library
+        The loaded packs.
+    pack : LoadedPack
+        The pack to check. A library pack has no start and no goal, so it is
+        skipped for the same reason `_check_reachable_scenes` skips it.
+
+    Yields
+    ------
+    Problem
+        A warning per missing key, an error per certain deadlock, a note per
+        flag nothing checks.
+    """
+    from mace.wizard.dependencies import analyze  # noqa: PLC0415
+
+    for finding in analyze(library, pack).findings:
+        yield Problem(
+            severity=Severity(finding.severity),
+            message=finding.message,
+            pack=finding.pack,
+            collection=finding.collection,
+            object_id=finding.object_id,
+            field=finding.field,
+        )
 
 
 def _each_definition(

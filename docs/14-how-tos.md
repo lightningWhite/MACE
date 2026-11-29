@@ -273,6 +273,21 @@ reported by a `stat.max-raised` event a front-end can turn into "Your
 stamina capacity has grown!" the same way `stat.changed` becomes an
 ordinary heal or hit.
 
+### See what the game needs to be won
+
+```bash
+mace story chart packs/games/peasants-quest          # an indented tree
+mace story chart packs/games/peasants-quest --mermaid # paste into GitHub
+```
+
+The chart starts at the win conditions and works backwards: what winning
+needs, and what gives each thing. A line marked `MISSING` is something a scene
+asks for that nothing in the game gives; `DEADLOCK` is something that can only
+be had by already having it. `mace validate` reports the same findings as a
+warning, an error and a note. If the chart says "depends on ...", the game
+asks something the reading cannot see through (an expression, a chance, a
+stat), so check that one by playing.
+
 ## A complete example
 
 `packs/games/peasants-quest` is a real, playable, fully wizard-editable game —

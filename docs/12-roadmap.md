@@ -279,7 +279,7 @@ that already exist. Everything here is plain Python over a `Project`, so it
 runs in the tab as well as the terminal
 ([ADR-0013](decisions/0013-the-wizard-runs-in-the-tab.md)):
 
-- [ ] Requires/provides analysis in `mace.wizard`: keys, missing-key,
+- [x] Requires/provides analysis in `mace.wizard`: keys, missing-key,
       deadlock and dead-end problems in the validator, a guard test per
       condition/effect tag. `mace story chart` (text tree, `--mermaid`)
 - [ ] `.mace/story.yml`: pitch, goal, beats, stubs. Pydantic model +

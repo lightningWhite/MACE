@@ -413,7 +413,7 @@ asking one question:
 Each answer is one small decision that follows from the one before. You can
 stop at any depth and come back.
 
-### The dependency chart
+### The dependency chart *(analysis and `mace story chart` built; the drawn chart in the client is not)*
 
 Two layers on one canvas, read left to right from the start to the goal:
 
@@ -445,9 +445,68 @@ provided but never required is a quiet note, since that's often on purpose.
 The chart comes from the same validator `mace validate` runs, so the chart
 and the problem list always agree. It also works on a game with no
 `story.yml` at all, where it shows the build layer alone. Clicking a node
-opens it. The terminal gets `mace story chart`, which prints the same graph
-backwards from the goal as an indented tree, and `--mermaid`, which exports
-it as text that renders on GitHub and that Claude can read.
+opens it. The terminal gets `mace story chart` *(built)*, which prints the same
+graph backwards from the goal as an indented tree, and `--mermaid`, which
+exports it as text that renders on GitHub and that Claude can read:
+
+```
+$ mace story chart packs/games/peasants-quest
+GOAL  win the game
+└─ needs The King's Summons complete
+   └─ given by finishing the `report` stage of The King's Summons
+      ├─ needs The King's Summons at the `report` stage
+      │  └─ given by finishing the `travel` stage of The King's Summons
+      │     ├─ needs The King's Summons at the `travel` stage
+      │     │  └─ given by starting The King's Summons
+      │     └─ needs being at Hagan's Castle
+      └─ needs the `has-spoken` flag on Captain Orin
+         └─ given by the scene `report-to-orin`
+```
+
+**How it reads the content *(built; `mace.wizard.dependencies`)*.** It reads the
+*compiled* pack, not the raw YAML, so `extends`, qualified ids and
+dependencies are already settled, and it follows the same rule everywhere:
+every tag is classified (`CONDITION_ROLES`, `EFFECT_ROLES`), and a test fails
+if a tag is added without saying whether it is a key.
+
+- **Keys** are an item, a flag *on an entity* (the captain's `has-spoken` is not
+  the peddler's; the protagonist is always `player`), a quest stage, a quest
+  complete, a place, and two the chart mostly hides: a quest having started and
+  a scene having been reached.
+- **Gates** are scenes, choices, quest stages finishing, exits, routes, portals,
+  things lying in a place, the start of the game, and the goal. A condition is
+  a requirement on its gate; an effect is a provision.
+- `hasItem`, `flag`, `questStage`, `questComplete` and `atLocation` (for the
+  player) are keys. `all` is all of them, `any` is alternatives, `not` and
+  `flag ... is: false` require nothing. `expr`, `chance`, stat and price
+  conditions are *opaque*: counted as met, and printed on the chart as
+  "depends on ...". Weather, season and day part are *world*: the same.
+  `questFailed` is deliberately not a key.
+- The reading plays the graph forward **optimistically** — opaque conditions
+  pass, any provider anywhere counts — to find every key that can be had at
+  all. Anything it cannot place behind a gate is treated as given freely by
+  "the world": an item somebody carries, sells, or that sits in a container, a
+  scene that an effect somewhere plays, an effect inside an item's `use`. That
+  is generous on purpose; it is how the analysis stays honest about being a
+  reading rather than a solver.
+
+The three problems, as built:
+
+- **Missing key** (warning) is raised for items, flags, quest stages and quest
+  completion only. Places and scenes are reached in too many ways for
+  "nothing leads here" to be worth saying (unreached scenes already have their
+  own warning). An `any` group is only a problem when every alternative is.
+- **Deadlock** (error) is deliberately strict, because it fails builds. A key is
+  deadlocked only if it cannot be had even optimistically, *every* gate that
+  gives it is held shut by a chain of keys that leads back to it, and nothing
+  in that chain is a key nobody gives (that is a missing key instead). Partial
+  or "probably" cases are not reported at all.
+- **Dead end** (note) is flags only, and a flag counts as checked if any condition
+  mentions it (including under `not`) or any expression's text contains its
+  name, since an expression can read a flag in ways a condition does not show.
+
+`mace.wizard.dependencies.Analysis.record()` is the JSON-safe projection the
+client chart will draw: the tree, flat nodes and edges, and the problems.
 
 ### Working with Claude
 
