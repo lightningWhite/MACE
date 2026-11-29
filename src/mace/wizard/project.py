@@ -52,7 +52,7 @@ from mace.content.library import COLLECTION_MODELS
 from mace.content.loader import Loaded, compile_pack, load_library
 from mace.content.tolerance import collecting
 from mace.content.validation import Report, as_problem, validate_library
-from mace.content.writing import document, load_document, write_document
+from mace.content.writing import document, load_document, reconcile, write_document
 from mace.model import Pack
 from mace.model.jsonschema import UNMODELLED_COLLECTIONS
 from mace.wizard import story as storylayer
@@ -834,7 +834,7 @@ class Project:
                 if self.story_error:
                     continue
                 write_document(
-                    self.root / STORY_FILE, {STORY_KEY: self.story.authored()}
+                    self.root / STORY_FILE, self._story_document()
                 )
             elif home == NOTES_PATH:
                 write_document(
@@ -1020,6 +1020,25 @@ class Project:
         return Reloaded(
             tuple(str(home) for home in sorted(every)), tuple(self.collisions)
         )
+
+    def _story_document(self) -> Any:
+        """The story as it should be written, in the file's own words.
+
+        The story is held as a model, so a save would otherwise render it from
+        nothing and lose every comment the author wrote in `story.yml`. The
+        file as it stands is read in round-trip mode and brought up to date.
+
+        Returns
+        -------
+        object
+            The document to write, comments of the existing file attached.
+        """
+        body = {STORY_KEY: self.story.authored()}
+        try:
+            existing = load_document(self.root / STORY_FILE)
+        except ContentError:
+            return body
+        return reconcile(existing, body) if existing is not None else body
 
     def _reload_story(self) -> None:
         """Re-read `story.yml`, unless the author has unsaved story edits."""

@@ -33,7 +33,7 @@ meaning anywhere.
 from __future__ import annotations
 
 import io
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping, MutableMapping, MutableSequence, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -43,7 +43,7 @@ if TYPE_CHECKING:
     from ruamel.yaml import YAML
     from ruamel.yaml.comments import CommentedMap
 
-__all__ = ["document", "dump", "load_document", "write_document"]
+__all__ = ["document", "dump", "load_document", "reconcile", "write_document"]
 
 #: How wide a line may get before the dumper folds it. Effectively unlimited:
 #: prose is the bulk of a content file, and a sentence wrapped mid-word is much
@@ -154,6 +154,125 @@ def write_document(path: Path, body: Mapping[str, Any]) -> None:
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(dump(body))
+
+
+def reconcile(old: Any, new: Any) -> Any:
+    """Bring a loaded document up to date with new data, keeping its comments.
+
+    For a file the wizard holds as a model rather than as the document it read
+    (the story sketch), so a save has plain new data and the old text on disk.
+    Mappings are updated key by key, and lists item by item, matching items
+    that carry an `id` by id and the rest by position. Whatever has not changed
+    is left as the same object, which is where its comments live.
+
+    Parameters
+    ----------
+    old : object
+        What `load_document` returned, or anything else when there is nothing
+        to keep.
+    new : object
+        The data the file should now hold.
+
+    Returns
+    -------
+    object
+        `old`, edited in place, when the two have the same shape; otherwise
+        `new`, made renderable.
+    """
+    if isinstance(old, MutableMapping) and isinstance(new, Mapping):
+        for key in [one for one in old if one not in new]:
+            del old[key]
+        for key, value in new.items():
+            if key not in old:
+                old[key] = _plain(value)
+                continue
+            merged = reconcile(old[key], value)
+            if merged is not old[key]:
+                old[key] = merged
+        return old
+    if (
+        isinstance(old, MutableSequence)
+        and isinstance(new, Sequence)
+        and not isinstance(new, str | bytes)
+    ):
+        spare = list(old)
+        merged_items = []
+        for index, value in enumerate(new):
+            match = _claim(spare, value)
+            if match is _NONE:
+                match = old[index] if index < len(old) and _unclaimed(spare, old[index]) else _NONE
+                if match is not _NONE:
+                    spare = [one for one in spare if one is not match]
+            merged_items.append(_plain(value) if match is _NONE else reconcile(match, value))
+        if len(merged_items) != len(old) or any(
+            a is not b for a, b in zip(merged_items, old, strict=True)
+        ):
+            old[:] = merged_items
+        return old
+    return old if _same(old, new) else _plain(new)
+
+
+_NONE = object()
+
+
+def _claim(spare: list[Any], value: Any) -> Any:
+    """Take the old list item that has the same `id` as a new one.
+
+    Parameters
+    ----------
+    spare : list
+        Old items not yet matched; the match is removed from it.
+    value : object
+        The new item.
+
+    Returns
+    -------
+    object
+        The old item, or `_NONE` when `value` has no id or none matches.
+    """
+    if not isinstance(value, Mapping) or "id" not in value:
+        return _NONE
+    for one in spare:
+        if isinstance(one, Mapping) and one.get("id") == value["id"]:
+            spare.remove(one)
+            return one
+    return _NONE
+
+
+def _unclaimed(spare: list[Any], item: Any) -> bool:
+    """Whether an old item is still free to be matched by position.
+
+    Parameters
+    ----------
+    spare : list
+        Old items not yet matched.
+    item : object
+        The candidate.
+
+    Returns
+    -------
+    bool
+        True if `item` is in `spare` and has no id to match by.
+    """
+    return any(one is item for one in spare) and not (
+        isinstance(item, Mapping) and "id" in item
+    )
+
+
+def _same(old: Any, new: Any) -> bool:
+    """Whether a loaded scalar already says what the new data says.
+
+    Parameters
+    ----------
+    old, new : object
+        The loaded and the new value.
+
+    Returns
+    -------
+    bool
+        True if they are equal and the same kind (`1` is not `True`).
+    """
+    return bool(old == new) and isinstance(old, bool) == isinstance(new, bool)
 
 
 def _plain(value: Any) -> Any:

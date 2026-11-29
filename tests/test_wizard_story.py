@@ -92,6 +92,34 @@ def test_a_story_that_will_not_load_is_never_overwritten(project: Project) -> No
     assert "dragon" in path.read_text()
 
 
+def test_saving_the_story_keeps_the_authors_comments(project: Project) -> None:
+    path = project.root / ".mace" / "story.yml"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(
+        "# my story, my notes\n"
+        "story:\n"
+        "  formatVersion: 1\n"
+        "  pitch: p  # keep it short\n"
+        "  goal: g\n"
+        "  beats:\n"
+        "    # the first thing\n"
+        "    - id: cross\n"
+        "      title: Cross  # not yet\n"
+        "    - id: pay\n"
+        "      title: Pay\n"
+    )
+    opened = Project.open(project.root, project.root.parent)
+    edited = opened.story.model_copy(update={"goal": "a better goal"})
+    opened.tell(edited)
+    assert [str(one) for one in opened.save()] == [".mace/story.yml"]
+
+    text = path.read_text()
+    for kept in ("# my story, my notes", "# keep it short", "# the first thing", "# not yet"):
+        assert kept in text
+    assert yaml.safe_load(text)["story"]["goal"] == "a better goal"
+    assert Project.open(project.root, project.root.parent).story == edited
+
+
 def test_the_schema_accepts_what_the_model_writes_and_rejects_nonsense() -> None:
     check = Draft202012Validator(story_schema())
     good = {"story": story_of(Beat(id="a-b", title="A")).authored()}
