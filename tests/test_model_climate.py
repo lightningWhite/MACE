@@ -46,8 +46,10 @@ def test_climate_season_finds_the_matching_row() -> None:
             ],
         }
     )
-    assert climate.season("winter") is not None
-    assert climate.season("winter").temperature.min == -10
+    winter = climate.season("winter")
+    assert winter is not None
+    assert winter.temperature is not None
+    assert winter.temperature.min == -10
     assert climate.season("summer") is None
 
 
