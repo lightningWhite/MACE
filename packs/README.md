@@ -6,7 +6,9 @@ Content. No code lives here.
 |---|---|---|
 | `mace.core` | library | Genre-neutral scenes any game can reach into. Nothing here knows what century it is. |
 | `fantasy.core` | library | Trolls, bread, gold, and the archetypes a fantasy game extends. |
+| `scifi.core` | library | Station decks, hard vacuum, ion storms, drones, and a counter matrix of `duck` and `jam`. The genre-neutrality proof. |
 | `games/peasants-quest` | game | Four locations, a troll who wants paying, and seven days to reach the castle. |
+| `games/dead-air` | game | A dead relay, a failing station, one corridor, and a drone that has stopped taking orders. Built on `scifi.core` alone. |
 
 ```bash
 mace validate packs/                              # what CI runs

@@ -63,6 +63,9 @@ def replay(library: Library, recording: dict[str, Any]) -> list[dict[str, Any]]:
         The event records, in order, with the action that caused each batch.
     """
     made = recording.get("character")
+    # Narrowed the way `Session.begin` narrows it: a playthrough sees only its
+    # own game and what it requires, never a sibling game that shares packs/.
+    library = library.reachable(recording["pack"])
     result = begin(
         library,
         recording["pack"],
@@ -144,7 +147,7 @@ def test_replay_matches_the_recording(path: Path) -> None:
     recording = json.loads(path.read_text())
     library = load_library(PACKS)
     actual = replay(library, recording)
-    versions = pack_versions(library)
+    versions = pack_versions(library.reachable(recording["pack"]))
 
     if os.environ.get("MACE_UPDATE_GOLDEN"):  # pragma: no cover — a tool, not a test
         recording["packs"] = versions

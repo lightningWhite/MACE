@@ -415,7 +415,8 @@ contributions safely.
   - [x] *Submit to the gallery* in the author client: after a Publish, a
         button opens the pre-filled form on the MACE repo (configurable with
         `VITE_GALLERY_REPO`), naming the publish commit
-- [ ] `packs/scifi.core` — the genre-neutrality proof
+- [x] `packs/scifi.core` — the genre-neutrality proof (and `games/dead-air`).
+      Findings, all follow-ups: [docs/11](11-library-and-community.md#what-building-scificore-found)
 - [ ] Hosted deployment
 
 ---

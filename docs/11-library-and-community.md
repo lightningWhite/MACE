@@ -27,6 +27,117 @@ mace.core          Genre-neutral. Stat conventions, day parts, calendars,
 requires touching the engine, the engine has fantasy assumptions baked in and
 that's a bug. It's a deliberate design check, not just content.
 
+## What building `scifi.core` found
+
+`packs/scifi.core` is built, and so is a small game on top of it,
+`packs/games/dead-air` (a relay technician, a dead station, five days of air,
+and a security drone in the only corridor). It requires `mace.core` and
+nothing else. **No engine change was needed to make it play**, and
+`mace smoke --all` runs it clean. Everything in fantasy.core has a counterpart:
+three climates (a pressurised deck, hard vacuum, a dust moon) with eleven
+"weather" conditions and four fronts, a watch-based calendar, six terrains
+from concourse to hull walk, four traded goods, items (baton, plasma cutter,
+a sidearm with four rounds of `ammo`, ration bar, medkit, oxygen canister),
+a different counter matrix (`duck`, `brace`, `deflect`, `jam` against
+`strafe`, `lock-on`, `ram`; `shock` and `fire` as the damage-carrying answers),
+four combat profiles (security drone, boarding raider, feral bot, and the
+player's `spacer`), crew archetypes, two quiet encounter tables and their
+scenes.
+
+The check was also a success in the thing it was for: weather fronts, the
+counter matrix, pressure events, markets and encounter tables all took a
+sci-fi vocabulary as pure content. The weather model in particular never cared
+that it was weather. What it did turn up is below. These are findings, not
+fixes: the engine was deliberately left alone, and each is a follow-up.
+
+**Assumptions the engine or `mace.core` makes about the world**
+
+1. **Five stat ids are an unwritten contract.** Combat reads `strength` and
+   `speed` by name (`engine/combat/fight.py`, with a neutral fallback in
+   `roster.py`), exposure resistance and skill growth read `endurance`
+   (`environment.py`, `fight.py`), and haggling reads `charisma`
+   (`economy/haggle.py`). Those names are genre-free enough, but nothing says
+   they are reserved, and a sci-fi author who calls the stat `brawn` loses a
+   rule with no warning. Follow-up: list them in docs/04, and let a pack give
+   them a display label.
+2. **The wire calls the effort pool `stamina` whatever the pack calls it.**
+   `rules.effortPool: reserve` works in the engine, but combat payloads still
+   carry `stamina`/`staminaMax` (`engine/events.py`), and the terminal
+   (`cli/play.py`) and web client (`combat/Combat.tsx`, `protocol.ts`,
+   `transcript.ts`, `Aftermath.tsx`) print the word "stamina", "winded" and
+   "catch your breath" regardless. Dead Air's UI says stamina. Follow-up:
+   rename the payload fields to `effort`, and render the pool's own name.
+3. **`mace.core`'s rest scenes are not neutral.** `rest-a-while` and
+   `sleep-until-morning` hard-code the stat `stamina` and speak of wind, legs,
+   and weather tags `wet`/`cold`. A pack with another effort pool gets the
+   wrong stat and a walker's prose. `scifi.core` ships its own
+   `catch-your-breath` and `sleep-a-watch`. Follow-up: either parametrise the
+   stat on `rules.effortPool` or move the two scenes to `fantasy.core`.
+4. **`mace.core`'s default calendar is Earth-diurnal.** `standard-year` has
+   `dawn`/`day`/`dusk`/`night` and four seasons, and fantasy.core's encounter
+   tables and the wizard key on those day-part ids. A station has watches and
+   an orbit, so `scifi.core` ships `ship-cycle`. Worse, **climates key their
+   weights by season id and nothing checks the match**: pointing Dead Air at
+   `mace.core:standard-year` validates and smokes clean while its climates have
+   no weights for any of the game's seasons. Likewise a `dayPart: [dawn]`
+   condition is never checked against the game's calendar. Follow-up: validator
+   warnings for both. (`scifi.core`'s own tables match on weather tags instead
+   of day parts, so they survive any calendar; that is the pattern to copy.)
+5. **Exposure knows three words.** The survival meter reads the tags `cold`,
+   `wet` and `severe` from a hard-coded set (`environment.py`
+   `EXPOSURE_TAGS`), the rule ids `exposure` and `rest` are fixed, and the
+   damage reason falls back to "the cold". Vacuum, radiation and thin air only
+   hurt because the conditions were also tagged `severe`; there is no way to
+   say "this tag hurts, unless you are suited". Follow-up: let a game declare
+   which tags hurt (`rules.exposureTags`), and make the fallback reason
+   neutral.
+6. **Climates assume a planet.** `freezingPoint`, `freezesTo`, `lapseRate`
+   and region `elevation` are always present. `scifi.core` neutralises them
+   (`freezingPoint: -273`, `lapseRate: 0`) and the model copes, but an
+   interior climate that has to say "never freezes" is a smell. Low priority:
+   make them optional, with "none" as a default.
+7. **`Library` is not scoped inside the engine, only inside `Session`.**
+   `Session.begin` narrows the library with `reachable()` so a game never sees
+   a sibling's content, but `engine.begin()` and `step()` do not, and the loops
+   that build the starting world (`for pack in library.packs`: entities,
+   revealed locations, regions to simulate, events) walk everything loaded.
+   Landing a second game in `packs/` changed two peasants-quest golden
+   streams, because the replay harness called `begin()` on the whole of
+   `packs/` and the new game's regions joined the weather simulation. **This
+   one did cost a test change** (`tests/test_golden_replay.py` now scopes with
+   `reachable()`; the recordings are untouched). Follow-up: have `begin()`
+   scope itself, so no caller can forget.
+8. **Schema enums with a flavour.** Market `size` is
+   `hamlet`/`village`/`town`/`city` (`model/economy.py`); a station has an
+   outpost, a hub, a ring. Dead Air uses `village` for a dock. The meaning
+   (how big a market is) is neutral; the words are not. Follow-up: accept free
+   ids with these as the documented defaults, or alias them.
+9. **Defaults and examples lean fantasy.** `mace init --requires` defaults to
+   `fantasy.core` (`cli/main.py`), the wizard's task list reads "using
+   fantasy.core defaults" (`wizard/tasks.py`), and its examples and
+   placeholders say `hitpoints`/`stamina` (`wizard/examples.py`,
+   `wizard/builders.py`). `wizard/studio.py` already reads the pool names from
+   the game's rules, which is the right pattern. Follow-up: a genre choice at
+   project creation, and the same rule-derived names everywhere.
+10. **A little English in the engine.** `combat/fight.py` narrates "You draw
+    the {name}.", "You break off and run." and "You turn to run, and it is on
+    you before you can." Fine in sci-fi; just prose that belongs in content
+    like everything else, and untranslatable where it is.
+11. **Docs and docstrings name the fantasy answers as the engine's.** The
+    damage-carrying defense is called `strike` throughout docs/07, the model
+    docstrings and the web client's comments, though the engine finds it by
+    its `damage` field and `scifi.core` calls it `shock` and `fire`. Reserved
+    response ids (`recover`, `flee`, `focus`, `press`, and the `use:` and
+    `equip:` prefixes) are the only combat words the engine does own.
+
+**What was fine, and worth saying** (each was a worry going in): the counter
+matrix, defense and attack types, move ids, damage types, profile names, item
+slots, weapon `ammo`, location and route types, weather tags beyond the three
+above, fronts and their omens, pressure events, goods, market tags,
+currencies, and quest and win conditions are all free vocabulary. A pack
+chooses `vitalPool` and `effortPool` itself, and `game.currency` takes any
+item. That is most of the claim, and it holds.
+
 ## What belongs in a library
 
 The test: **would a second author plausibly want this exact thing?**

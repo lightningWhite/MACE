@@ -246,9 +246,10 @@ MACE/
 ├── packs/
 │   ├── mace.core/              Genre-neutral primitives (stats, day parts, base weather)
 │   ├── fantasy.core/           Shared fantasy library — trolls, taverns, temperate climate
-│   ├── scifi.core/             Later. Proves genre-neutrality.
+│   ├── scifi.core/             Station decks, vacuum, drones. Proves genre-neutrality.
 │   └── games/
-│       └── peasants-quest/     A complete playable game pack
+│       ├── peasants-quest/     A complete playable game pack
+│       └── dead-air/           A small sci-fi game, on scifi.core alone
 ├── src/mace/
 │   ├── model/                  Frozen pydantic content models
 │   ├── content/                Pack discovery, id resolution, inheritance, validation

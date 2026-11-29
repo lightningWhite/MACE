@@ -94,7 +94,14 @@ GitHub panel cosmetics:
 - [ ] Playtest a beat: start a playtest at a story beat, with the beats before
       it already done. Roadmap Phase 6½.
 - [x] `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, PR template. Roadmap Phase 7.
-- [ ] `packs/scifi.core`, the genre-neutrality proof. Roadmap Phase 7.
+- [x] `packs/scifi.core`, the genre-neutrality proof. Roadmap Phase 7. Built,
+      with `packs/games/dead-air`; the engine assumptions it found are listed in
+      docs/11.
+- [ ] Genre-neutrality follow-ups from `scifi.core`: the eleven findings in
+      docs/11 ("What building `scifi.core` found"). Worth doing first: scope
+      the library inside `engine.begin()`, send the effort pool's real name on
+      the wire and in the UIs, and validator warnings for a climate with no
+      weights for the game's seasons.
 - [ ] Phase 8, shared worlds. Far off. The direction is settled in
       open question 10.
 
