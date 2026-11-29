@@ -334,8 +334,9 @@ def restore_project(
         Replace a project of the same id already there, outright.
     keep_both : bool
         Unpack beside it under a free id (`<id>-2`), rewriting the manifest's
-        `id` so the two do not collide. Content that names its own pack by
-        id (`<id>:thing`) is not rewritten. Wins over `overwrite`.
+        `id` so the two do not collide. The copy's own references to itself
+        (`<id>:thing`, in its content and its `.mace/` files) are rewritten to
+        the new id; nothing else is touched. Wins over `overwrite`.
 
     Returns
     -------
@@ -371,6 +372,7 @@ def restore_project(
         extract_archive(archive, staging)
         if target_id != manifest.id:
             _rename(staging / MANIFEST_NAME, manifest.id, target_id)
+            _retarget(staging, manifest.id, target_id)
         if destination.exists():
             shutil.rmtree(destination)
         staging.rename(destination)
@@ -509,6 +511,31 @@ def _rename(manifest: Path, old: str, new: str) -> None:
     if count == 0:
         raise ContentError(f"cannot find the `id: {old}` line to rename")
     manifest.write_text(changed, encoding="utf-8")
+
+
+def _retarget(root: Path, old: str, new: str) -> None:
+    """Point a copied pack's references to itself at its new id.
+
+    The rewrite is textual, so comments and layout survive. It only touches a
+    namespaced id (`old:thing`) that is not part of a longer word, which leaves
+    a key like `pack-old: x` and a reference into another pack alone. Only YAML
+    files are read; the pack's own copy is all that is changed.
+
+    Parameters
+    ----------
+    root : Path
+        The unpacked copy.
+    old, new : str
+        The id the references have and the id they should have.
+    """
+    pattern = re.compile(r"(?<![\w.:-])" + re.escape(old) + r":(?=[A-Za-z0-9])")
+    for path in sorted(root.rglob("*")):
+        if path.suffix not in (".yml", ".yaml") or not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        changed = pattern.sub(f"{new}:", text)
+        if changed != text:
+            path.write_text(changed, encoding="utf-8")
 
 
 # ── Publishing ───────────────────────────────────────────────────────────────

@@ -10,6 +10,7 @@ The third property is quieter and would be missed only once, by the author who
 discovered their notes-to-self in somebody else's copy of their game.
 """
 
+import shutil
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -320,6 +321,35 @@ def test_keeping_both_gives_the_copy_a_free_id(
     assert yaml.safe_load((second / "pack.yml").read_text())["id"] == "tiny-2"
     assert yaml.safe_load((into / "tiny" / "pack.yml").read_text())["id"] == "tiny"
     assert not [one for one in into.iterdir() if one.name.startswith(".")]
+
+
+def test_keeping_both_rewrites_the_copys_references_to_itself(
+    project: Project, tmp_path: Path
+) -> None:
+    into = tmp_path / "theirs"
+    original = into / "tiny"
+    shutil.copytree(project.root, original)
+    (original / "refs.yml").write_text(
+        "# see tiny:gate\nthings:\n  - id: x\n    to: tiny:gate\n"
+        "    far: other:tiny:gate\n    near: [tiny:a, tiny:b]\n"
+        "    pack: tiny\n    key-tiny: tiny:\n"
+    )
+    (original / ".mace").mkdir(exist_ok=True)
+    (original / ".mace" / "story.yml").write_text(
+        "story:\n  beats:\n    - becomes: tiny:gate\n"
+    )
+    archive = backup_project(Project.open(original, into), tmp_path / "out")
+
+    copy = restore_project(archive, into, keep_both=True)
+
+    text = (copy / "refs.yml").read_text()
+    assert "to: tiny-2:gate" in text
+    assert "[tiny-2:a, tiny-2:b]" in text
+    assert "# see tiny-2:gate" in text
+    assert "far: other:tiny:gate" in text
+    assert "pack: tiny\n" in text and "key-tiny: tiny:\n" in text
+    assert "tiny-2:gate" in (copy / ".mace" / "story.yml").read_text()
+    assert "to: tiny:gate" in (original / "refs.yml").read_text()
 
 
 @pytest.mark.parametrize(
