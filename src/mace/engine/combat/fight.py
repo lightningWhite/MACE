@@ -1871,25 +1871,35 @@ def _is_winded(context: RuleContext, fighter: Fighter) -> bool:
 
 
 def _with_tiredness(text: str, attacker: Fighter, tired: bool) -> str:
-    """Add a tired fighter's own hint to the end of its tell.
+    """Add a tired fighter's own hint to the end of its tell, once.
+
+    The hint is told on the first tell of each tired stretch only: the
+    slower windup carries on for the whole stretch, but the line saying so
+    would just repeat. Getting its breath back clears the mark.
 
     Parameters
     ----------
     text : str
         The tell as authored.
     attacker : Fighter
-        Who is winding up.
+        Who is winding up. Its combatant's `tired_said` is updated.
     tired : bool
         Whether it is flagging.
 
     Returns
     -------
     str
-        The tell, with the profile's `tiredText` after it when there is one.
+        The tell, with the profile's `tiredText` after it when there is one
+        and it has not been said this stretch.
     """
-    hint = None if attacker.profile is None else attacker.profile.tired_text
-    if not tired or not hint:
+    combatant = attacker.combatant
+    if not tired:
+        combatant.tired_said = False
         return text
+    hint = None if attacker.profile is None else attacker.profile.tired_text
+    if not hint or combatant.tired_said:
+        return text
+    combatant.tired_said = True
     return f"{text} {hint}" if text else hint
 
 

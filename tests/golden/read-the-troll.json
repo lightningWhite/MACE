@@ -1655,7 +1655,7 @@
           "defender": "peasants-quest:letholin",
           "move": "fantasy.core:club-overhead",
           "type": "",
-          "text": "The troll's arms start to rise. Its swings are getting heavier.",
+          "text": "The troll's arms start to rise.",
           "windowMs": 8588,
           "clear": false,
           "distance": 3.5,

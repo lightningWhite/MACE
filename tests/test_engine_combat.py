@@ -3009,6 +3009,30 @@ def test_tiredness_slows_the_windup_and_says_so(tmp_path: Path) -> None:
     assert offered["foes"][0]["tired"] is True
 
 
+def test_the_tired_hint_is_said_once_per_tired_stretch(tmp_path: Path) -> None:
+    library = wheezy_pack(tmp_path, stamina=14)
+    result = start(library)
+    tells: list[dict[str, Any]] = []
+    for _ in range(12):
+        tells += [
+            e.payload()
+            for e in result.events
+            if e.kind == "combat.tell" and not e.payload()["opening"]
+        ]
+        if result.state.combat is None:
+            break
+        pending = result.state.combat.tell
+        reply = "recover" if pending is not None and pending.opening else "block"
+        result = answer(result.state, library, reply)
+    slow = round(1000 * combat.TIRED_WINDUP)
+    tired = [abs(t["windowMs"] - slow) <= 20 for t in tells]
+    hinted = [t["text"].endswith("He is flagging.") for t in tells]
+    assert sum(tired) >= 2, "the thug should stay tired for several tells"
+    for i, (is_tired, has_hint) in enumerate(zip(tired, hinted, strict=True)):
+        # Said on the first tired tell of a stretch, and never again in it.
+        assert has_hint == (is_tired and (i == 0 or not tired[i - 1]))
+
+
 def test_the_view_marks_a_foe_that_cannot_afford_another_swing(
     tmp_path: Path,
 ) -> None:

@@ -655,6 +655,10 @@ class Combatant:
         made and leaves alone what it found: two wolves conjured by a road
         leave when they are beaten, and the troll who lives under the bridge
         is still under the bridge afterwards.
+    tired_said : bool
+        Whether its profile's `tiredText` has been told this tired stretch.
+        The hint is news once; on every tell after that it is noise. Cleared
+        when it gets its breath back, so a second stretch says it again.
     """
 
     actor: str
@@ -669,6 +673,7 @@ class Combatant:
     routed: bool = False
     defeated: bool = False
     spawned: bool = False
+    tired_said: bool = False
 
 
 @dataclass(slots=True)

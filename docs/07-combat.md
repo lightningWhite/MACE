@@ -427,8 +427,10 @@ The pause should never come out of nowhere:
   its windups run `TIRED_WINDUP` (×1.25) longer, so a flagging monster is easier
   to read and to answer — modestly, not a different fight.
 - **The tell can say so.** A profile's optional `tiredText` (*"Its swings are
-  getting heavier."*) is appended to the tell's prose while the attacker is
-  tired. Nothing else about the tell changes.
+  getting heavier."*) is appended to the tell's prose on the first tell of
+  each tired stretch — once, not on every tell while it stays tired, since the
+  second time it is noise. Getting back above `TIRED_BELOW` clears it, so a
+  second stretch says it again. Nothing else about the tell changes.
 - **The view says so.** `combat.responses` carries `foes`: for each opponent
   still standing, its stamina as a share of its pool, whether it is `tired`
   (below `TIRED_BELOW`) and whether it is `winded` (cannot afford its cheapest
