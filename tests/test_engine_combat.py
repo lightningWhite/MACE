@@ -3062,3 +3062,74 @@ def test_a_winded_fight_replays_identically(tmp_path: Path) -> None:
         return stream
 
     assert run() == run()
+
+
+def starved_escort_fight(
+    library: Library, starve: set[str], exchanges: int = 30
+) -> list[Any]:
+    """Fight alongside the escort, emptying some sides' wind before each beat.
+
+    Parameters
+    ----------
+    library : Library
+        `escort_pack`.
+    starve : set of str
+        Sides (`player` for the escort only, never the hero; `enemy`) whose
+        stamina is set to zero before every answer.
+    exchanges : int
+        How many answers to give at most.
+
+    Returns
+    -------
+    list of Event
+        Everything the fight emitted.
+    """
+    result = begin(library, "brawl", seed="escort")
+    result = step(result.state, Choose(0), library)  # hire
+    result = step(result.state, Choose(1), library)  # fight
+    events = list(result.events)
+    for _ in range(exchanges):
+        fight = result.state.combat
+        if fight is None or fight.tell is None:
+            break
+        for one in fight.combatants:
+            if one.actor != result.state.player and one.side in starve:
+                result.state.entities[one.actor].pools["stamina"] = 0.0
+        reply = "recover" if fight.tell.opening else "block"
+        result = answer(result.state, library, reply)
+        events += result.events
+    return events
+
+
+def test_a_winded_ally_is_narrated_and_offers_nothing(tmp_path: Path) -> None:
+    events = starved_escort_fight(escort_pack(tmp_path), {"player"})
+    first = next(
+        i
+        for i, e in enumerate(events)
+        if e.kind == "narrate" and "Escort" in e.payload()["text"]
+    )
+    assert "breath" in events[first].payload()["text"]
+    tells = [e.payload() for e in events[first:] if e.kind == "combat.tell"]
+    # With no wind the escort never swings, and its pause is nobody's opening.
+    assert tells, "the fight should have gone on after the escort stopped"
+    assert all(t["attacker"] != "brawl:escort" for t in tells)
+    assert all(not t["opening"] for t in tells)
+
+
+def test_an_enemys_winded_beat_is_always_against_the_player(tmp_path: Path) -> None:
+    """An enemy winded "while after an ally" cannot happen today.
+
+    `_target` sends every enemy at the player while the player stands, so a
+    winded enemy's pause is always the player's opening. This pins that: if
+    targeting ever changes, the narrated-only branch in `_advance_meters`
+    becomes reachable and needs its own test.
+    """
+    events = starved_escort_fight(escort_pack(tmp_path), {"enemy"})
+    tells = [
+        e.payload()
+        for e in events
+        if e.kind == "combat.tell" and e.payload()["attacker"].startswith("brawl:thug")
+    ]
+    openings = [t for t in tells if t["opening"]]
+    assert openings, "a starved thug should have left the hero an opening"
+    assert all(t["defender"] == "brawl:hero" for t in tells)

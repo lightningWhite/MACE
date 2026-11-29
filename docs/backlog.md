@@ -63,8 +63,10 @@ Combat polish (from the enemies-tire change, c271cd3):
 - [x] Only the bridge troll has `windedText`/`tiredText`. Write them for
       `quick-duelist`, `shield-line`, `pack-hunter` and `brawler` in
       `packs/fantasy.core/combat.yml`. The others use the generic engine line.
-- [ ] No test for a winded ally, or an enemy winded while targeting an ally.
-      Both are narrated only.
+- [x] No test for a winded ally, or an enemy winded while targeting an ally.
+      Both are narrated only. A winded ally is tested now. An enemy winded
+      against an ally can't happen today, because `_target` sends enemies at
+      the player while they stand; a test pins that instead.
 - [ ] Web edge case: an opening as a fight's very first tell would skip the
       begin gate. Believed unreachable, since it needs a near-empty pool.
 
