@@ -1110,7 +1110,7 @@ def test_a_road_from_a_place_to_itself_is_refused(studio: Studio) -> None:
 def test_a_road_that_is_already_there_is_refused(studio: Studio) -> None:
     studio.create("locations", "Moor")
     studio.link("home", "moor", 5)
-    with pytest.raises(ContentError, match="already a location"):
+    with pytest.raises(ContentError, match="already there"):
         studio.link("home", "moor", 5)
 
 

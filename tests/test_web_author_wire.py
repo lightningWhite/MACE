@@ -336,7 +336,7 @@ def test_the_recording_covers_every_field_kind_the_client_draws(
     }
     assert {
         "text",
-        "text-list",
+        "lines",
         "number",
         "select",
         "multi-select",
