@@ -73,6 +73,96 @@ ASIDES = {
 }
 
 
+#: How many ticks a single action must move the clock before the transcript
+#: says so. One tick is the ordinary rhythm of play, not a skip.
+TIME_SKIP_TICKS = 2
+
+
+def _duration(minutes: int) -> str:
+    """Say how long a stretch of world time was, the way a person would.
+
+    Parameters
+    ----------
+    minutes : int
+        World minutes.
+
+    Returns
+    -------
+    str
+        "45 minutes", "an hour", "20 hours", "3 days".
+    """
+    if minutes < 60:
+        return f"{minutes} minutes"
+    hours = round(minutes / 60)
+    if hours <= 1:
+        return "an hour"
+    if hours < 48:
+        return f"{hours} hours"
+    return f"{round(hours / 24)} days"
+
+
+def _time_marker(batch: list[Event]) -> str:
+    """The quiet line that says time passed, from a batch's `world.time`.
+
+    Parameters
+    ----------
+    batch : list of Event
+        One step's events.
+
+    Returns
+    -------
+    str
+        For example `— 20 hours pass · Day 2, dawn —`.
+    """
+    stamp = next(e for e in batch if e.kind == "world.time").payload()
+    road = any(e.kind == "travel.leg" for e in batch)
+    how = (
+        f"{_duration(stamp['minutes'])} on the road"
+        if road
+        else (f"{_duration(stamp['minutes'])} pass")
+    )
+    return f"— {how} · Day {stamp['day']}, {stamp['dayPart']} —"
+
+
+def _time_plan(batch: list[Event]) -> tuple[int | None, set[int]]:
+    """Decide where the time marker goes and which weather lines it replaces.
+
+    A skip (a rest, a long scene) runs the weather tick by tick, and said line
+    by line that reads as nonsense. So a skip says time passed, then only
+    where the weather ended up. A journey keeps its weather, which is part of
+    the road, and just closes with the marker.
+
+    Parameters
+    ----------
+    batch : list of Event
+        One step's events.
+
+    Returns
+    -------
+    tuple
+        The index to put the marker before (or None), and the indices to
+        leave unsaid.
+    """
+    clock = [
+        (i, e)
+        for i, e in enumerate(batch)
+        if e.kind == "world.time" and e.payload()["elapsed"] >= TIME_SKIP_TICKS
+    ]
+    if not clock:
+        return None, set()
+    stamp_at = clock[0][0]
+    if any(e.kind == "travel.leg" for e in batch):
+        return stamp_at + 1, set()
+    weather = [
+        i
+        for i, e in enumerate(batch)
+        if e.kind == "weather.changed" and e.payload()["text"]
+    ]
+    if not weather:
+        return stamp_at, set()
+    return weather[0], set(weather[:-1])
+
+
 @dataclass(slots=True)
 class Renderer:
     """Turns events into lines on a terminal.
@@ -129,7 +219,13 @@ class Renderer:
         # A deal at a stall says what it was in one line of its own, so the
         # two pack changes it is made of would only say it again in pieces.
         traded = any(event.kind == "trade.done" for event in batch)
+        marker_at, dropped = _time_plan(batch)
         for index, event in enumerate(batch):
+            if index == marker_at:
+                self.line("")
+                self.line(_time_marker(batch))
+            if index in dropped:
+                continue
             if traded and event.kind == "inventory.changed":
                 continue
             if (
@@ -144,6 +240,9 @@ class Renderer:
                 self.line(f"{ASIDES['stat.changed']}{aside}")
                 continue
             self.show_one(event)
+        if marker_at == len(batch):
+            self.line("")
+            self.line(_time_marker(batch))
 
     def show_one(self, event: Event) -> None:
         """Render one event.
@@ -178,7 +277,8 @@ class Renderer:
 
         if event.kind == "travel.leg":
             if payload["text"]:
-                self.line(str(payload["text"]))
+                cue = f" · {payload['time']}" if payload.get("time") else ""
+                self.line(f"{payload['text']}{cue}")
             return
 
         if event.kind == "travel.interrupted":

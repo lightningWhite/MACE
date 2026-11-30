@@ -11,7 +11,12 @@
  * of those.
  */
 
-import type { CombatResolved, CombatStateChanged, GameEvent } from "./protocol";
+import type {
+  CombatResolved,
+  CombatStateChanged,
+  GameEvent,
+  TimePassed,
+} from "./protocol";
 import { isKind } from "./protocol";
 
 /** How a line reads, which is all a stylesheet needs to know about it. */
@@ -21,6 +26,7 @@ export type Tone =
   | "description"
   | "journey"
   | "weather"
+  | "time"
   | "aside"
   | "exchange"
   | "exchange-taken"
@@ -158,6 +164,33 @@ export const FINISHED: Record<string, string> = {
   fled: "You are away, and it is behind you.",
 };
 
+/** How many ticks one action must move the clock before the story says so. */
+export const TIME_SKIP_TICKS = 2;
+
+/**
+ * How long a stretch of world time was, the way a person would say it.
+ *
+ * The same words as `_duration` in `mace/cli/play.py`.
+ */
+export function duration(minutes: number): string {
+  if (minutes < 60) return `${minutes} minutes`;
+  const hours = Math.round(minutes / 60);
+  if (hours <= 1) return "an hour";
+  if (hours < 48) return `${hours} hours`;
+  return `${Math.round(hours / 24)} days`;
+}
+
+/**
+ * The quiet line that says time passed: "— 20 hours pass · Day 2, dawn —".
+ * A journey says "on the road" instead, since the legs above it already did
+ * the passing.
+ */
+export function timeMarker(stamp: TimePassed, road: boolean): string {
+  const span = duration(stamp.minutes ?? 0);
+  const how = road ? `${span} on the road` : `${span} pass`;
+  return `— ${how} · Day ${stamp.day}, ${stamp.dayPart} —`;
+}
+
 /**
  * Render one event, or decline to.
  *
@@ -176,7 +209,11 @@ function describe(event: GameEvent): Line | null {
     return line("prose", event.text);
   }
   if (isKind(event, "travel.leg")) {
-    return event.text === null ? null : line("journey", event.text);
+    if (event.text === null) return null;
+    // A small clock reading, so legs that say the same thing still read as
+    // the road going by.
+    const cue = event.time ? ` · ${event.time}` : "";
+    return line("journey", `${event.text}${cue}`);
   }
   if (isKind(event, "travel.interrupted")) {
     return line("journey", `The journey stops: ${event.reason}.`);
@@ -369,7 +406,40 @@ export function transcribe(
     repeatOf = rendered.tone === "journey" ? rendered.text : null;
     repeats = 1;
   }
-  return written;
+  return foldTime(events, written);
+}
+
+/**
+ * Say that time passed, and fold the weather it ran through.
+ *
+ * A rest or a long scene runs the weather tick by tick, and printed line by
+ * line ("the sky closes over... the rain sets in...") that reads as nonsense
+ * with no sign that hours went by. So a skip becomes one quiet marker, then
+ * only where the weather ended up. A journey keeps its weather, which is part
+ * of the road, and just closes with the marker. One tick is the ordinary
+ * rhythm of play and says nothing.
+ *
+ * Presentation only: the engine's events, and their order, are untouched.
+ */
+function foldTime(events: GameEvent[], written: Line[]): Line[] {
+  const stamp = events.find(
+    (event): event is TimePassed =>
+      event.kind === "world.time" && Number(event.elapsed) >= TIME_SKIP_TICKS,
+  );
+  if (stamp === undefined) return written;
+  const road = events.some((event) => event.kind === "travel.leg");
+  const marker = line("time", timeMarker(stamp, road));
+  if (road) return [...written, marker];
+  const weather = written.filter((one) => one.tone === "weather");
+  if (weather.length === 0) return [...written, marker];
+  const last = weather[weather.length - 1];
+  const first = written.indexOf(weather[0] as Line);
+  const out: Line[] = [];
+  written.forEach((one, at) => {
+    if (at === first) out.push(marker);
+    if (one.tone !== "weather" || one === last) out.push(one);
+  });
+  return out;
 }
 
 /** The last standing line in a frame, if it carried one. */

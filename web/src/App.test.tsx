@@ -277,7 +277,7 @@ describe("the game", () => {
     await user.click(screen.getByRole("button", { name: /Choose a different game/ }));
 
     // Back at the picker — nothing was sent to close or discard the session.
-    expect(await screen.findByRole("button", { name: "Begin" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Continue" })).toBeTruthy();
     expect(service.calls.some((call) => call.path.includes("/actions"))).toBe(false);
   });
 });
@@ -747,9 +747,9 @@ describe("the save", () => {
     await play(user);
 
     await waitFor(() =>
-      expect(window.localStorage.getItem("mace.save")).not.toBeNull(),
+      expect(window.localStorage.getItem("mace.game.save:peasants-quest")).not.toBeNull(),
     );
-    const kept = JSON.parse(window.localStorage.getItem("mace.save")!) as {
+    const kept = JSON.parse(window.localStorage.getItem("mace.game.save:peasants-quest")!) as {
       pack: string;
     };
     expect(kept.pack).toBe("peasants-quest");
@@ -769,8 +769,8 @@ describe("the save", () => {
     stub(fakeService());
     render(<App />);
 
-    expect(await screen.findByRole("button", { name: "Carry on" })).toBeTruthy();
-    expect(screen.getByText(/after 1 action/)).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Continue" })).toBeTruthy();
+    expect(screen.getByText(/In progress · 1 move/)).toBeTruthy();
   });
 
   it("carries a playthrough on without re-reading the whole thing", async () => {
@@ -788,7 +788,7 @@ describe("the save", () => {
     stub(fakeService());
     render(<App />);
 
-    await user.click(await screen.findByRole("button", { name: "Carry on" }));
+    await user.click(await screen.findByRole("button", { name: "Continue" }));
     expect(await screen.findByText(/You are a peasant/)).toBeTruthy();
   });
 });
@@ -803,7 +803,7 @@ describe("memory across a resume", () => {
     await screen.findByText(/The journey stops:/);
 
     await waitFor(() => {
-      const stored = window.localStorage.getItem("mace.save:memory");
+      const stored = window.localStorage.getItem("mace.game.memory:peasants-quest");
       expect(stored).not.toBeNull();
       const memory = JSON.parse(stored!) as { lines: Array<{ text: string }> };
       expect(memory.lines.some((line) => /You are a peasant/.test(line.text))).toBe(true);
@@ -826,7 +826,7 @@ describe("memory across a resume", () => {
     stub(fakeService());
     render(<App />);
 
-    await user.click(await screen.findByRole("button", { name: "Carry on" }));
+    await user.click(await screen.findByRole("button", { name: "Continue" }));
     await screen.findByText(/You are a peasant/);
     await user.click(screen.getByRole("button", { name: "Memory" }));
     expect(screen.getByText(/the miller warned you/)).toBeTruthy();
@@ -848,7 +848,7 @@ describe("memory across a resume", () => {
     stub(fakeService());
     render(<App />);
 
-    await user.click(await screen.findByRole("button", { name: "Carry on" }));
+    await user.click(await screen.findByRole("button", { name: "Continue" }));
     await screen.findByText(/You are a peasant/);
     await user.click(screen.getByRole("button", { name: "Memory" }));
     expect(screen.queryByText(/some other point in time/)).toBeNull();

@@ -17,6 +17,8 @@ export interface GameSummary {
   name: string;
   version: string;
   description: string | null;
+  /** The pack's own tags; "short" and "long" say how big a game it is. */
+  tags?: string[];
 }
 
 /** One background on offer at character creation, already phrased. */
@@ -148,6 +150,19 @@ export interface TravelLeg {
   of: number;
   waypoint: string | null;
   text: string | null;
+  /** The clock at the end of the leg (`HH:MM`); absent in older recordings. */
+  time?: string | null;
+}
+
+/** The clock moved. `minutes` is how much world time that was. */
+export interface TimePassed {
+  kind: "world.time";
+  tick: number;
+  day: number;
+  dayPart: string;
+  season: string;
+  elapsed: number;
+  minutes?: number;
 }
 
 export interface TravelInterrupted {
@@ -434,6 +449,7 @@ export type GameEvent =
   | ChoicesOffered
   | WorldStatus
   | TravelLeg
+  | TimePassed
   | TravelInterrupted
   | WeatherChanged
   | Moved

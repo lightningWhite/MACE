@@ -89,7 +89,7 @@ describe("a linked game that opens", () => {
     render(<Linking link={link} base="https://raw.test" fetcher={raw(new Response(ZIP))} />);
 
     await screen.findByRole("button", { name: /Farmhand/ });
-    expect(screen.queryByRole("button", { name: "Carry on" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
   });
 
   it("offers its own save back", async () => {
@@ -99,7 +99,7 @@ describe("a linked game that opens", () => {
     );
     render(<Linking link={link} base="https://raw.test" fetcher={raw(new Response(ZIP))} />);
 
-    expect(await screen.findByRole("button", { name: "Carry on" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Continue" })).toBeTruthy();
   });
 });
 

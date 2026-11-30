@@ -23,11 +23,13 @@ import type { CreationOffer, GameSummary, Made, SaveRecord } from "../protocol";
 import { COMBAT_MODES, SPEED_DEFAULT, SPEED_MAX, SPEED_MIN } from "../protocol";
 import { frontEndHref } from "../frontEnds";
 import { Browse } from "./Browse";
+import { flavours, length, standing, tagline } from "./gameList";
+import type { SavedGame } from "../storage";
 
 export function Opening({
   service,
   progress,
-  saved,
+  saves,
   onBegin,
   onResume,
   onForget,
@@ -38,7 +40,8 @@ export function Opening({
   service: Service | null;
   /** What the in-tab engine is doing while it starts, if that is the one. */
   progress: Progress;
-  saved: SaveRecord | null;
+  /** What this device has kept, by game id: one slot per game. */
+  saves: Record<string, SavedGame>;
   onBegin: (
     pack: string,
     character: Made | null,
@@ -46,7 +49,7 @@ export function Opening({
     combatMode: string | null,
   ) => void;
   onResume: (save: SaveRecord) => void;
-  onForget: () => void;
+  onForget: (pack: string) => void;
   failure: string | null;
   /** Whose game this is, when it is not one MACE ships. */
   banner?: ReactNode;
@@ -74,6 +77,10 @@ export function Opening({
   const [browsing, setBrowsing] = useState(false);
   const offline = useOffline();
   const [help, setHelp] = useState(false);
+  // A game with a save asks before offering a fresh start: the setup is one
+  // tap further in, so "Continue" is never a click away from being lost.
+  const [fresh, setFresh] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     if (service === null) return;
@@ -112,7 +119,6 @@ export function Opening({
     onBegin(pack, asked ? { background, spend } : null, speed, combatMode);
   }
 
-  const chooser = games !== null && games.length > 1;
   const ready =
     pack !== null &&
     offer !== null &&
@@ -133,12 +139,35 @@ export function Opening({
     );
   }
 
+  const game = games?.find((one) => one.id === pack) ?? null;
+  const mine = pack === null ? undefined : saves[pack];
+  const state = standing(mine);
+  const resumable = mine !== undefined && state.kind !== "finished";
+  const setupOpen = pack !== null && (fresh || !resumable);
+  const canGoBack = games !== null && games.length > 1;
+
+  function open(id: string): void {
+    setPack(id);
+    setBackground(null);
+    setFresh(false);
+    setConfirmDelete(false);
+  }
+
+  function back(): void {
+    setPack(null);
+    setOffer(null);
+    setFresh(false);
+    setConfirmDelete(false);
+  }
+
   return (
     <main className="opening">
       <header className="opening-lead">
-        <h1>MACE</h1>
-        <p className="dim tagline">Modular Adventure Creation Engine</p>
-        <nav className="opening-links">
+        <div className="opening-title">
+          <h1>MACE</h1>
+          <p className="dim tagline">Modular Adventure Creation Engine</p>
+        </div>
+        <nav className="opening-links" aria-label="More">
           <button type="button" className="link-button howto-link" onClick={() => setHelp(true)}>
             How to play
           </button>
@@ -161,24 +190,6 @@ export function Opening({
       {trouble !== null && <p className="trouble">{trouble}</p>}
       {failure !== null && <p className="trouble">{failure}</p>}
 
-      {saved !== null && (
-        <section className="resume">
-          <p>
-            You left a playthrough of <strong>{saved.pack}</strong> after{" "}
-            {saved.actions.length}{" "}
-            {saved.actions.length === 1 ? "action" : "actions"}.
-          </p>
-          <div className="row">
-            <button type="button" className="primary" onClick={() => onResume(saved)}>
-              Carry on
-            </button>
-            <button type="button" onClick={onForget}>
-              Start again
-            </button>
-          </div>
-        </section>
-      )}
-
       {progress !== null && (
         <p className="progress" role="status">
           {progress}
@@ -193,41 +204,115 @@ export function Opening({
         <p className="empty">Looking…</p>
       )}
 
-      {games !== null && (
-        <p className="dim aside">
-          <button type="button" className="link-button" onClick={() => setBrowsing(true)}>
-            Browse games
-          </button>{" "}
-          — the featured worlds, or whatever a friend has published.
-        </p>
-      )}
-
-      {chooser && (
-        <section>
-          <h2>Choose a world</h2>
-          <ul className="games">
-            {games.map((game) => (
-              <li key={game.id}>
-                <button
-                  type="button"
-                  className={game.id === pack ? "game chosen" : "game"}
-                  aria-pressed={game.id === pack}
-                  onClick={() => {
-                    setPack(game.id);
-                    setBackground(null);
-                  }}
-                >
-                  <span className="game-name">{game.name}</span>
-                  {game.description !== null && (
-                    <span className="game-blurb">{game.description}</span>
-                  )}
-                </button>
-              </li>
-            ))}
+      {pack === null && games !== null && (
+        <section className="library" aria-label="Games">
+          <h2>Your games</h2>
+          <ul className="games shelf">
+            {games.map((one) => {
+              const there = standing(saves[one.id]);
+              const size = length(one);
+              return (
+                <li key={one.id}>
+                  <button type="button" className="game shelf-game" onClick={() => open(one.id)}>
+                    <span className="shelf-top">
+                      <span className="game-name">{one.name}</span>
+                      <span className={`badge badge-${there.kind}`}>{there.label}</span>
+                    </span>
+                    {tagline(one) !== "" && <span className="game-blurb">{tagline(one)}</span>}
+                    {size !== null && <span className="shelf-meta">{size} game</span>}
+                  </button>
+                </li>
+              );
+            })}
           </ul>
+          <p className="dim aside">
+            <button type="button" className="link-button" onClick={() => setBrowsing(true)}>
+              Browse games
+            </button>{" "}
+            — the featured worlds, or whatever a friend has published.
+          </p>
         </section>
       )}
 
+      {pack !== null && game !== null && (
+        <section className="game-page" aria-label={game.name}>
+          {canGoBack && (
+            <button type="button" className="link-button game-back" onClick={back}>
+              ‹ All games
+            </button>
+          )}
+          <h2 className="game-title">{game.name}</h2>
+          <p className="shelf-badges">
+            <span className={`badge badge-${state.kind}`}>{state.label}</span>
+            {length(game) !== null && <span className="shelf-meta">{length(game)} game</span>}
+          </p>
+          {game.description !== null && <p className="game-about">{game.description}</p>}
+          {flavours(game).length > 0 && (
+            <p className="dim aside">{flavours(game).join(" · ")}</p>
+          )}
+
+          {mine !== undefined && (
+            <div className="resume">
+              {resumable ? (
+                <p>
+                  You are partway through this one
+                  {mine.glance === null ? "" : ` — day ${mine.glance.day}`}
+                  {mine.glance === null || mine.glance.place === ""
+                    ? ""
+                    : `, at ${mine.glance.place}`}
+                  .
+                </p>
+              ) : (
+                <p>You finished this one. Start again whenever you like.</p>
+              )}
+              <div className="row">
+                {resumable && (
+                  <button
+                    type="button"
+                    className="primary"
+                    onClick={() => onResume(mine.save)}
+                  >
+                    Continue
+                  </button>
+                )}
+                {resumable && !fresh && (
+                  <button type="button" onClick={() => setFresh(true)}>
+                    New game
+                  </button>
+                )}
+                {!confirmDelete ? (
+                  <button type="button" className="link-button" onClick={() => setConfirmDelete(true)}>
+                    Delete save
+                  </button>
+                ) : (
+                  <span className="row confirm-delete">
+                    <span>Forget this playthrough?</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onForget(pack);
+                        setConfirmDelete(false);
+                        setFresh(false);
+                      }}
+                    >
+                      Yes, delete it
+                    </button>
+                    <button type="button" className="link-button" onClick={() => setConfirmDelete(false)}>
+                      Keep it
+                    </button>
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {setupOpen && (
+      <div className="setup">
+      {mine !== undefined && resumable && (
+        <p className="dim aside">A new game replaces this one's save.</p>
+      )}
       {offer?.asksAnything === true && (
         <>
           {offer.backgrounds.length > 0 && (
@@ -351,6 +436,17 @@ export function Opening({
       <button type="button" className="primary begin" disabled={!ready} onClick={begin}>
         Begin
       </button>
+      </div>
+      )}
+
+      {pack !== null && !canGoBack && (
+        <p className="dim aside">
+          <button type="button" className="link-button" onClick={() => setBrowsing(true)}>
+            Browse games
+          </button>{" "}
+          — the featured worlds, or whatever a friend has published.
+        </p>
+      )}
 
       {service !== null && (
         <p className="dim aside">

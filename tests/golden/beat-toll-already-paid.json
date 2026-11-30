@@ -251,7 +251,8 @@
           "leg": 1,
           "of": 6,
           "waypoint": null,
-          "text": "Crows argue in the branches overhead."
+          "text": "Crows argue in the branches overhead.",
+          "time": "11:30"
         },
         {
           "kind": "travel.leg",
@@ -259,7 +260,8 @@
           "leg": 2,
           "of": 6,
           "waypoint": null,
-          "text": "The road climbs, and the barley country falls away behind you."
+          "text": "The road climbs, and the barley country falls away behind you.",
+          "time": "13:00"
         },
         {
           "kind": "travel.leg",
@@ -267,7 +269,8 @@
           "leg": 3,
           "of": 6,
           "waypoint": "peasants-quest:troll-bridge",
-          "text": "The rain finds every gap in your cloak."
+          "text": "The rain finds every gap in your cloak.",
+          "time": "14:30"
         },
         {
           "kind": "encounter",
@@ -304,7 +307,8 @@
           "leg": 4,
           "of": 6,
           "waypoint": null,
-          "text": "Crows argue in the branches overhead."
+          "text": "Crows argue in the branches overhead.",
+          "time": "15:30"
         },
         {
           "kind": "travel.leg",
@@ -312,7 +316,8 @@
           "leg": 5,
           "of": 6,
           "waypoint": null,
-          "text": "Crows argue in the branches overhead."
+          "text": "Crows argue in the branches overhead.",
+          "time": "16:00"
         },
         {
           "kind": "travel.leg",
@@ -320,7 +325,8 @@
           "leg": 6,
           "of": 6,
           "waypoint": null,
-          "text": "Crows argue in the branches overhead."
+          "text": "Crows argue in the branches overhead.",
+          "time": "17:00"
         },
         {
           "kind": "world.time",
@@ -328,7 +334,8 @@
           "day": 1,
           "dayPart": "day",
           "season": "autumn",
-          "elapsed": 14
+          "elapsed": 14,
+          "minutes": 420
         },
         {
           "kind": "moved",

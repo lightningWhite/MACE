@@ -1578,6 +1578,7 @@ def _walk(route: Route, context: RuleContext, events: list[Event]) -> bool:
                     of=length,
                     waypoint=reached[0] if reached is not None else None,
                     text=_leg_line(route, context),
+                    time=context.clock.clock_time(context.state.tick),
                 )
             )
 
@@ -3526,6 +3527,7 @@ def _announce_time(context: RuleContext, ticks: int, events: list[Event]) -> Non
             day_part=context.clock.day_part(state.tick),
             season=context.clock.season(state.tick).id,
             elapsed=ticks,
+            minutes=ticks * context.clock.minutes_per_tick,
         )
     )
 

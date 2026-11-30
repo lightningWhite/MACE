@@ -338,6 +338,7 @@ class Runtime:
             "name": manifest.name,
             "version": str(manifest.version),
             "description": manifest.description,
+            "tags": list(manifest.tags),
         }
 
     def add_remote_files(
@@ -455,6 +456,7 @@ class Runtime:
                     "name": pack.manifest.name,
                     "version": str(pack.manifest.version),
                     "description": pack.manifest.description,
+                    "tags": list(pack.manifest.tags),
                 }
                 for pack in self.library.games
             ]

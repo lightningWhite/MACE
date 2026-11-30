@@ -4249,3 +4249,154 @@ button:disabled {
   padding: 0.4rem 0;
   font-weight: 600;
 }
+
+/* A quiet marker that time passed: smaller than prose, centred, no weight. */
+.line-time {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: var(--ink-dim);
+  margin-block: 0.4rem 0.9rem;
+}
+
+/* ── The home page: header, shelf, a game's own page ─────────────────────── */
+
+/* The title block and the links are two rows in a column, never one row of
+   two things: at 360px with a large system font they cannot share a line
+   without the subtitle running under a button. */
+.opening-lead {
+  gap: 0.75rem;
+}
+
+.opening-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
+.opening h1 {
+  font-size: clamp(1.8rem, 9vw, 2.5rem);
+  letter-spacing: 0.25em;
+  overflow-wrap: anywhere;
+}
+
+.opening .tagline {
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.opening-links {
+  justify-content: flex-start;
+  gap: 0.25rem 1.25rem;
+}
+
+.shelf {
+  gap: 0.65rem;
+}
+
+.shelf-game {
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+}
+
+.shelf-game:hover,
+.shelf-game:focus-visible {
+  border-color: var(--warm);
+}
+
+.shelf-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 0.75rem;
+}
+
+.shelf-top .game-name {
+  font-size: 1.15rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.shelf-meta {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.badge {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  color: var(--ink-dim);
+}
+
+/* Never colour alone: each badge also says its state in words. */
+.badge-new {
+  color: var(--cold);
+  border-color: var(--cold);
+}
+
+.badge-progress {
+  color: var(--warm);
+  border-color: var(--warm);
+}
+
+.badge-finished {
+  color: var(--life);
+  border-color: var(--life);
+}
+
+.game-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.game-page .game-title {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.shelf-badges {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+}
+
+.game-about {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.game-back {
+  align-self: flex-start;
+}
+
+.resume .row {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.confirm-delete {
+  flex-wrap: wrap;
+}
+
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
