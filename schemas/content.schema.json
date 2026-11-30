@@ -2129,6 +2129,18 @@
         {
           "type": "object",
           "properties": {
+            "equip": {
+              "$ref": "#/$defs/Equip"
+            }
+          },
+          "required": [
+            "equip"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "fireEvent": {
               "$ref": "#/$defs/FireEvent"
             }
@@ -2423,6 +2435,18 @@
           },
           "required": [
             "transferContents"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unequip": {
+              "$ref": "#/$defs/Unequip"
+            }
+          },
+          "required": [
+            "unequip"
           ],
           "additionalProperties": false
         }
@@ -2962,6 +2986,28 @@
         "when"
       ],
       "title": "EnvResponse",
+      "type": "object"
+    },
+    "Equip": {
+      "additionalProperties": false,
+      "description": "Put on or wield an item the actor holds, dressing them for the scene.\n\nGives nothing: the actor must already carry the item (a `giveItem` just\nbefore it will do). Whatever was in the item's `equipSlot` goes back in\nthe pack. Quiet \u2014 a scene that wants to say so, says so.\n\nAttributes\n----------\nitem : str\n    The item to equip. Must have an `equipSlot`.\nactor : str\n    Who. The player by default.",
+      "properties": {
+        "item": {
+          "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Item",
+          "type": "string"
+        },
+        "actor": {
+          "default": "player",
+          "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Actor",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item"
+      ],
+      "title": "Equip",
       "type": "object"
     },
     "EventPhaseBody": {
@@ -3759,6 +3805,17 @@
           ],
           "default": null,
           "title": "Basevalue"
+        },
+        "worn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WornEffects"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "title": "ItemProps",
@@ -7096,6 +7153,46 @@
       "title": "Transition",
       "type": "object"
     },
+    "Unequip": {
+      "additionalProperties": false,
+      "description": "Take something off, back into the pack.\n\nAttributes\n----------\nslot : str or None\n    Empty this slot.\nitem : str or None\n    Or take this item off, wherever it is worn. Exactly one of the two.\nactor : str\n    Who. The player by default.",
+      "properties": {
+        "slot": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-zA-Z0-9]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slot"
+        },
+        "item": {
+          "anyOf": [
+            {
+              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Item"
+        },
+        "actor": {
+          "default": "player",
+          "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Actor",
+          "type": "string"
+        }
+      },
+      "title": "Unequip",
+      "type": "object"
+    },
     "WaitUntil": {
       "additionalProperties": false,
       "description": "Where a wait ends: the next time the clock reaches a day part or season.\n\nExactly one of the two. The wait ends on the first tick that *starts* a\nlisted day part (or season): if the clock is already inside one, that is\nthe next time it comes round, not now. A wait is capped at one full day\n(one full year for seasons), so a name no calendar part carries cannot\nhang the clock.\n\nAttributes\n----------\nday_part : tuple of str or None\n    Day part ids, as `dayPart` conditions name them. One id may be written\n    bare: `dayPart: night`.\nseason : tuple of str or None\n    Season ids.",
@@ -7596,6 +7693,35 @@
         }
       },
       "title": "WorldSetup",
+      "type": "object"
+    },
+    "WornEffects": {
+      "additionalProperties": false,
+      "description": "What an item does for as long as it is equipped (`item.worn`).\n\nAttributes\n----------\nmodify : tuple of StatModifier\n    Stat modifiers held while the item is worn, the way `env.modify`\n    holds them while a condition does. Put on, they apply; taken off,\n    they go. They compose with every other modifier in the order they\n    were applied (docs/03-content-model.md \u00a7 Worn gear).\nstates : tuple of str\n    Combat states (`obscured`, `warded`, `hastened`) that are active for\n    the whole of any fight while it is worn \u2014 including one it is put on\n    in the middle of, from the exchange it is put on. They never lapse\n    and take no exchange count; taking the item off ends them.",
+      "properties": {
+        "modify": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StatModifier"
+          },
+          "title": "Modify",
+          "type": "array"
+        },
+        "states": {
+          "default": [],
+          "items": {
+            "enum": [
+              "obscured",
+              "warded",
+              "hastened"
+            ],
+            "type": "string"
+          },
+          "title": "States",
+          "type": "array"
+        }
+      },
+      "title": "WornEffects",
       "type": "object"
     }
   }

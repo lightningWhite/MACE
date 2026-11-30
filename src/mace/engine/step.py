@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from typing import Any, get_args
 
 from mace.content import ContentError, Library
-from mace.engine import environment
+from mace.engine import environment, gear
 from mace.engine.actions import (
     Action,
     ChangeCombatMode,
@@ -559,6 +559,17 @@ def _choose(action: Choose, context: RuleContext, events: list[Event]) -> bool:
     if option.use is not None:
         return _use(option.use, context, events)
 
+    if option.equip is not None:
+        drawn = equip_item(option.equip, context, events)
+        verb = "wield" if is_weapon(drawn) else "put on"
+        events.append(Narrated(f"You {verb} the {drawn.name}.", pause=False))
+        return False
+
+    if option.unequip is not None:
+        removed = unequip_worn(option.unequip, context, events)
+        events.append(Narrated(f"You take off the {removed.name}.", pause=False))
+        return False
+
     if option.travel is not None:
         return _travel(option.travel, context, events)
 
@@ -897,12 +908,13 @@ def usable(context: RuleContext) -> list[tuple[str, Entity]]:
 
 
 def equippable(context: RuleContext) -> list[tuple[str, Entity]]:
-    """Everything in the player's pack that could be drawn instead of what's equipped.
+    """Everything in the player's pack that could be put on or wielded.
 
-    A weapon — `damage` set — with an `equipSlot`, that isn't already the one
-    occupying that slot. What the item grants beyond damage (`parry`,
-    `strike`, its own `range`) is what actually changes when it's drawn; this
-    just says which items are candidates (docs/07-combat.md § Range).
+    Any item with an `equipSlot` that isn't already the one occupying that
+    slot — weapons and worn gear alike. What the item grants beyond that
+    (`damage`, `armor`, `parry`, `worn`) is what actually changes when it goes
+    on; this just says which items are candidates (docs/07-combat.md
+    § Worn gear).
 
     Parameters
     ----------
@@ -924,7 +936,7 @@ def equippable(context: RuleContext) -> list[tuple[str, Entity]]:
         except RuleError:  # pragma: no cover — inventory ids come from content
             continue
         props = definition.item
-        if props is None or props.damage is None or props.equip_slot is None:
+        if props is None or props.equip_slot is None:
             continue
         if player.equipment.get(props.equip_slot) == item_id:
             continue
@@ -932,17 +944,40 @@ def equippable(context: RuleContext) -> list[tuple[str, Entity]]:
     return found
 
 
-def equip_weapon(item_id: str, context: RuleContext, events: list[Event]) -> Entity:
-    """Draw a weapon from the pack, and put whatever was in its slot back.
+def worn(context: RuleContext) -> list[tuple[str, Entity]]:
+    """Everything the player has on, in slot order.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    list of tuple
+        Qualified item id and definition, sorted by slot name so a menu and a
+        combat response list agree with each other.
+    """
+    found: list[tuple[str, Entity]] = []
+    for _slot, item_id in sorted(context.state.protagonist.equipment.items()):
+        try:
+            found.append((item_id, _item(item_id, context)))
+        except RuleError:  # pragma: no cover — equipment ids come from content
+            continue
+    return found
+
+
+def equip_item(item_id: str, context: RuleContext, events: list[Event]) -> Entity:
+    """Put something on or wield it, and put whatever was in its slot back.
 
     Public for the same reason `spend_item` is: a fight reaches for it too,
-    and `equip:<item>` as a combat response draws the same way this does
-    anywhere else weapons are managed.
+    and `equip:<item>` as a combat response does the same thing this does
+    anywhere else gear is managed.
 
     Parameters
     ----------
     item_id : str
-        Qualified entity id of the weapon to draw.
+        Qualified entity id of the item.
     context : RuleContext
         The playthrough.
     events : list of Event
@@ -951,47 +986,57 @@ def equip_weapon(item_id: str, context: RuleContext, events: list[Event]) -> Ent
     Returns
     -------
     Entity
-        The drawn weapon's definition, so a caller can name it without a
-        second lookup.
+        The item's definition, so a caller can name it without a second
+        lookup.
 
     Raises
     ------
     RuleError
-        If the player has none of it, or it isn't a weapon with a slot.
+        If the player has none of it, or it has no slot.
     """
-    player = context.state.protagonist
-    definition = _item(item_id, context)
-    props = definition.item
-    if props is None or props.damage is None or props.equip_slot is None:
-        raise RuleError(f"`{definition.name}` is not a weapon you can wield")
-    if player.inventory.get(item_id, 0) < 1:
-        raise RuleError(f"you have no {definition.name}")
+    return gear.equip(context.state.protagonist, item_id, context.library, events)
 
-    slot = props.equip_slot
-    previous = player.equipment.get(slot)
 
-    left = player.inventory.get(item_id, 0) - 1
-    if left > 0:
-        player.inventory[item_id] = left
-    else:
-        player.inventory.pop(item_id, None)
-    events.append(
-        InventoryChanged(
-            actor=player.instance_id, item=item_id, delta=-1, quantity=max(left, 0)
-        )
-    )
+def unequip_worn(item_id: str, context: RuleContext, events: list[Event]) -> Entity:
+    """Take something the player is wearing off, back into the pack.
 
-    player.equipment[slot] = item_id
+    Parameters
+    ----------
+    item_id : str
+        Qualified entity id of the item.
+    context : RuleContext
+        The playthrough.
+    events : list of Event
+        Accumulator.
 
-    if previous is not None and previous != item_id:
-        gained = player.inventory.get(previous, 0) + 1
-        player.inventory[previous] = gained
-        events.append(
-            InventoryChanged(
-                actor=player.instance_id, item=previous, delta=1, quantity=gained
-            )
-        )
-    return definition
+    Returns
+    -------
+    Entity
+        The item's definition.
+
+    Raises
+    ------
+    RuleError
+        If it is not being worn.
+    """
+    gear.unequip_item(context.state.protagonist, item_id, context.library, events)
+    return _item(item_id, context)
+
+
+def is_weapon(definition: Entity) -> bool:
+    """Whether an item is wielded (it deals `damage`) rather than worn.
+
+    Parameters
+    ----------
+    definition : Entity
+        The item.
+
+    Returns
+    -------
+    bool
+        True when it has `damage`.
+    """
+    return definition.item is not None and definition.item.damage is not None
 
 
 # ── Trading ───────────────────────────────────────────────────────────────────
@@ -2787,6 +2832,15 @@ def _offer_options(context: RuleContext, events: list[Event]) -> None:
         # is what a terminal has.
         for item_id, definition in usable(context):
             options.append(PendingChoice(prompt=f"Use {definition.name}", use=item_id))
+        for item_id, definition in equippable(context):
+            verb = "Wield" if is_weapon(definition) else "Wear"
+            options.append(
+                PendingChoice(prompt=f"{verb} {definition.name}", equip=item_id)
+            )
+        for item_id, definition in worn(context):
+            options.append(
+                PendingChoice(prompt=f"Take off {definition.name}", unequip=item_id)
+            )
 
     state.pending = PendingChoices(OPTIONS_MENU, tuple(options))
     events.append(
@@ -3116,16 +3170,23 @@ def _instantiate(
         if isinstance(stat.max, RelativeStat)
     }
 
+    equipment = {
+        slot: library.resolve(item, "entities", within=within)
+        for slot, item in (definition.equipment or {}).items()
+    }
+
     return EntityState(
         instance_id=_instance_id(definition_id, taken),
         definition=definition_id,
         location=location,
         pools=starting_pools(definition, library, player),
         inventory=inventory,
-        equipment={
-            slot: library.resolve(item, "entities", within=within)
-            for slot, item in (definition.equipment or {}).items()
-        },
+        equipment=equipment,
+        modifiers=[
+            modifier
+            for item in equipment.values()
+            for modifier in gear.worn_modifiers(item, gear.item_named(item, library))
+        ],
         flags=set(definition.flags),
         disposition=definition.disposition,
         skills={

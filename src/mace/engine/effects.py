@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from mace.content import ContentError
-from mace.engine import economy
+from mace.engine import economy, gear
 from mace.engine.conditions import RuleError, all_hold
 from mace.engine.context import RuleContext
 from mace.engine.events import (
@@ -62,6 +62,7 @@ from mace.model.effects import (
     CloseRoute,
     DealDamage,
     DismissAlly,
+    Equip,
     FireEvent,
     ItemTransfer,
     MarketShock,
@@ -86,6 +87,7 @@ from mace.model.effects import (
     StartCombat,
     TellNews,
     TransferContents,
+    Unequip,
 )
 
 __all__ = ["EffectOutcome", "apply", "apply_all"]
@@ -277,6 +279,22 @@ def apply(
         item = _item(payload.item, context)
         delta = payload.qty if effect.tag == "giveItem" else -payload.qty
         _move_items(actor, item, delta, outcome)
+        return
+
+    if isinstance(payload, Equip):
+        actor = _actor(payload.actor, context)
+        gear.equip(actor, _item(payload.item, context), context.library, outcome.events)
+        return
+
+    if isinstance(payload, Unequip):
+        actor = _actor(payload.actor, context)
+        if payload.item is not None:
+            gear.unequip_item(
+                actor, _item(payload.item, context), context.library, outcome.events
+            )
+        else:
+            assert payload.slot is not None  # the model guarantees one target
+            gear.unequip_slot(actor, payload.slot, outcome.events)
         return
 
     if isinstance(payload, TransferContents):

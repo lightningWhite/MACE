@@ -61,6 +61,7 @@ EffectTag = Literal[
     "damage",
     "dismissAlly",
     "endGame",
+    "equip",
     "fireEvent",
     "giveItem",
     "marketShock",
@@ -86,6 +87,7 @@ EffectTag = Literal[
     "takeItem",
     "tellNews",
     "transferContents",
+    "unequip",
 ]
 
 
@@ -233,6 +235,50 @@ class ItemTransfer(EffectPayload):
     actor: EntityRef = "player"
     item: EntityRef
     qty: int = Field(default=1, ge=1)
+
+
+class Equip(EffectPayload):
+    """Put on or wield an item the actor holds, dressing them for the scene.
+
+    Gives nothing: the actor must already carry the item (a `giveItem` just
+    before it will do). Whatever was in the item's `equipSlot` goes back in
+    the pack. Quiet — a scene that wants to say so, says so.
+
+    Attributes
+    ----------
+    item : str
+        The item to equip. Must have an `equipSlot`.
+    actor : str
+        Who. The player by default.
+    """
+
+    item: EntityRef
+    actor: EntityRef = "player"
+
+
+class Unequip(EffectPayload):
+    """Take something off, back into the pack.
+
+    Attributes
+    ----------
+    slot : str or None
+        Empty this slot.
+    item : str or None
+        Or take this item off, wherever it is worn. Exactly one of the two.
+    actor : str
+        Who. The player by default.
+    """
+
+    slot: SlotName | None = None
+    item: EntityRef | None = None
+    actor: EntityRef = "player"
+
+    @model_validator(mode="after")
+    def _one_target(self) -> Unequip:
+        """Say which slot, or which item — not both, not neither."""
+        if (self.slot is None) == (self.item is None):
+            raise ValueError("unequip needs exactly one of `slot` or `item`")
+        return self
 
 
 class TransferContents(EffectPayload):
@@ -736,6 +782,7 @@ EFFECT_PAYLOADS: dict[EffectTag, type[EffectPayload]] = {
     "damage": DealDamage,
     "dismissAlly": DismissAlly,
     "endGame": NoArguments,
+    "equip": Equip,
     "fireEvent": FireEvent,
     "giveItem": ItemTransfer,
     "marketShock": MarketShock,
@@ -761,6 +808,7 @@ EFFECT_PAYLOADS: dict[EffectTag, type[EffectPayload]] = {
     "takeItem": ItemTransfer,
     "tellNews": TellNews,
     "transferContents": TransferContents,
+    "unequip": Unequip,
 }
 
 

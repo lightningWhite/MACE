@@ -98,6 +98,11 @@
             "prompt": "Use Bread",
             "available": true,
             "hint": null
+          },
+          {
+            "prompt": "Take off Reaping Hook",
+            "available": true,
+            "hint": null
           }
         ]
       },
@@ -125,7 +130,8 @@
       "Say goodbye to Hallam",
       "Travel to Trader's Post",
       "Take the north road",
-      "Use Bread"
+      "Use Bread",
+      "Take off Reaping Hook"
     ],
     "view": {
       "pack": "peasants-quest",
@@ -418,6 +424,11 @@
                 "prompt": "Use Bread",
                 "available": true,
                 "hint": null
+              },
+              {
+                "prompt": "Take off Reaping Hook",
+                "available": true,
+                "hint": null
               }
             ]
           },
@@ -446,7 +457,8 @@
           "Speak to the troll",
           "Carry on to Hagan's Castle",
           "Turn back to Fenmoor",
-          "Use Bread"
+          "Use Bread",
+          "Take off Reaping Hook"
         ],
         "view": {
           "pack": "peasants-quest",
@@ -1186,6 +1198,13 @@
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
               }
             ],
             "stamina": 40.0,
@@ -1570,6 +1589,11 @@
                 "prompt": "Use Bread",
                 "available": true,
                 "hint": null
+              },
+              {
+                "prompt": "Take off Reaping Hook",
+                "available": true,
+                "hint": null
               }
             ]
           },
@@ -1598,7 +1622,8 @@
           "Speak to the troll",
           "Carry on to Hagan's Castle",
           "Turn back to Fenmoor",
-          "Use Bread"
+          "Use Bread",
+          "Take off Reaping Hook"
         ],
         "view": {
           "pack": "peasants-quest",
@@ -2338,6 +2363,13 @@
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
               }
             ],
             "stamina": 40.0,
@@ -2748,6 +2780,13 @@
               {
                 "response": "use:fantasy.core:bread",
                 "label": "Bread",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true
@@ -3164,6 +3203,13 @@
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
               }
             ],
             "stamina": 26.5,
@@ -3457,7 +3503,8 @@
     "strike": "s",
     "recover": "r",
     "flee": "f",
-    "use:fantasy.core:bread": "e"
+    "use:fantasy.core:bread": "e",
+    "unequip:peasants-quest:reaping-hook": "t"
   },
   "winded": [
     {
@@ -3584,6 +3631,11 @@
                 "prompt": "Use Bread",
                 "available": true,
                 "hint": null
+              },
+              {
+                "prompt": "Take off Reaping Hook",
+                "available": true,
+                "hint": null
               }
             ]
           },
@@ -3612,7 +3664,8 @@
           "Speak to the troll",
           "Carry on to Hagan's Castle",
           "Turn back to Fenmoor",
-          "Use Bread"
+          "Use Bread",
+          "Take off Reaping Hook"
         ],
         "view": {
           "pack": "peasants-quest",
@@ -4352,6 +4405,13 @@
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
               }
             ],
             "stamina": 40.0,
@@ -4762,6 +4822,13 @@
               {
                 "response": "use:fantasy.core:bread",
                 "label": "Bread",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true
@@ -5178,6 +5245,13 @@
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
               }
             ],
             "stamina": 36.0,
@@ -5588,6 +5662,13 @@
               {
                 "response": "use:fantasy.core:bread",
                 "label": "Bread",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true
@@ -6004,6 +6085,13 @@
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
               }
             ],
             "stamina": 30.0,
@@ -6414,6 +6502,13 @@
               {
                 "response": "use:fantasy.core:bread",
                 "label": "Bread",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true
@@ -6830,6 +6925,13 @@
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
               }
             ],
             "stamina": 25.0,
@@ -7235,6 +7337,13 @@
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
               }
             ],
             "stamina": 23.0,
@@ -7637,6 +7746,13 @@
               {
                 "response": "use:fantasy.core:bread",
                 "label": "Bread",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true
@@ -8053,6 +8169,13 @@
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
               }
             ],
             "stamina": 11.0,
@@ -8463,6 +8586,13 @@
               {
                 "response": "use:fantasy.core:bread",
                 "label": "Bread",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true
@@ -9238,6 +9368,13 @@
               {
                 "response": "use:fantasy.core:bread",
                 "label": "Bread",
+                "cost": 0.0,
+                "regain": 0.0,
+                "affordable": true
+              },
+              {
+                "response": "unequip:peasants-quest:reaping-hook",
+                "label": "Take off Reaping Hook",
                 "cost": 0.0,
                 "regain": 0.0,
                 "affordable": true

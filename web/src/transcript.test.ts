@@ -338,6 +338,11 @@ describe("combat states", () => {
       "hero is no longer warded.",
     ]);
   });
+
+  it("says a worn state, which has no length, without one", () => {
+    const events: GameEvent[] = [{ ...base, state: "obscured", phase: "begin", exchanges: 0 }];
+    expect(transcribe(events).map((one) => one.text)).toEqual(["hero is obscured."]);
+  });
 });
 
 describe("menuOf", () => {

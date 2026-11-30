@@ -377,6 +377,18 @@ def say_effect(effect: Effect, names: Names) -> str:
             f"{names.of(get('actor'), 'entities')} {verb} "
             f"{item if qty == 1 else f'{qty} {item}'}"
         )
+    if tag == "equip":
+        return (
+            f"{names.of(get('actor'), 'entities')} puts on "
+            f"{names.of(get('item'), 'entities')}"
+        )
+    if tag == "unequip":
+        what = (
+            names.of(get("item"), "entities")
+            if get("item")
+            else f"whatever is in their {get('slot')} slot"
+        )
+        return f"{names.of(get('actor'), 'entities')} takes off {what}"
     if tag == "transferContents":
         source = names.of(get("source"), "entities")
         return f"everything {source} has moves to {names.of(get('target'), 'entities')}"

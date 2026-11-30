@@ -38,6 +38,8 @@ CONDITION_EXAMPLES: dict[str, dict[str, Any]] = {
 EFFECT_EXAMPLES: dict[str, dict[str, Any]] = {
     "giveItem": {"item": "gold"},
     "takeItem": {"item": "gold"},
+    "equip": {"item": "mail-shirt"},
+    "unequip": {"item": "ring-of-shadows"},
     "transferContents": {"from": "gorm"},
     "setDisposition": {"actor": "gorm", "to": "friendly"},
     "adjustStat": {"stat": "hitpoints", "delta": -8},

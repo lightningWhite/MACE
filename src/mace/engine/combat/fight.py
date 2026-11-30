@@ -35,6 +35,7 @@ from mace.engine.combat.roster import (
     PRESS,
     RECOVER,
     UNARMED_RANGE,
+    UNEQUIP,
     USE,
     Fighter,
     fighter_for,
@@ -342,6 +343,13 @@ def begin(
             vital_pool=vital,
         )
     )
+    for fighter in roster.values():
+        for name in sorted(fighter.worn_states):
+            events.append(
+                CombatStateChanged(
+                    combat=fight.id, actor=fighter.actor, state=name, phase="begin"
+                )
+            )
 
     if fight.mode == "auto":
         _run_auto(context, events)
@@ -488,9 +496,9 @@ def _soften(
     float
         Damage after states, rounded to a tenth.
     """
-    if amount <= 0.0 or not target.combatant.states:
+    if amount <= 0.0 or not (target.combatant.states or target.worn_states):
         return amount
-    if OBSCURED in target.combatant.states:
+    if target.has_state(OBSCURED):
         stream = context.state.rng.stream(f"combat.{fight.id}.obscured")
         if stream.chance(OBSCURED_MISS):
             events.append(
@@ -502,7 +510,7 @@ def _soften(
                 )
             )
             return 0.0
-    if WARDED in target.combatant.states:
+    if target.has_state(WARDED):
         amount = round(amount * WARDED_DAMAGE, 1)
     return amount
 
@@ -683,8 +691,8 @@ def respond(
         _reach_for_it(context, fight, roster, response, events, move_by=applied)
         return
 
-    if response.startswith(f"{EQUIP}:"):
-        _draw_weapon(context, fight, roster, response, events, move_by=applied)
+    if response.startswith((f"{EQUIP}:", f"{UNEQUIP}:")):
+        _change_gear(context, fight, roster, response, events, move_by=applied)
         return
 
     _resolve(context, roster, tell, response, elapsed_ms, events, move_by=applied)
@@ -1296,7 +1304,7 @@ def _reach_for_it(
     _next_tell(context, events)
 
 
-def _draw_weapon(
+def _change_gear(
     context: RuleContext,
     fight: CombatState,
     roster: dict[str, Fighter],
@@ -1305,13 +1313,16 @@ def _draw_weapon(
     *,
     move_by: float = 0.0,
 ) -> None:
-    """Spend the exchange switching weapons instead of answering.
+    """Spend the exchange putting something on, wielding it, or taking it off.
 
     The actual fix for a ranged loadout caught at melee range — `strike`
     reads its range from whatever's equipped, so a bow-wielder grappled at
     2 ft draws the dagger rather than trusting a fallback that doesn't exist
-    (docs/07-combat.md § Range). Priced the same as `use:` and an order: the
-    move that was coming lands unanswered.
+    (docs/07-combat.md § Range) — and how a ring of shadows goes on with a
+    troll winding up. Priced the same as `use:` and an order: the move that
+    was coming lands unanswered, *but* against the gear as it now is, so a
+    ring put on this exchange already turns that blow (docs/07-combat.md
+    § Worn gear).
 
     Parameters
     ----------
@@ -1320,18 +1331,47 @@ def _draw_weapon(
     fight : CombatState
         The fight.
     roster : dict
-        Instance id to fighter.
+        Instance id to fighter, from before the change.
     response : str
-        The response, `equip:` and a qualified item id.
+        The response, `equip:` or `unequip:` and a qualified item id.
     events : list of Event
         Accumulator.
     move_by : float
         Feet already closed or opened this exchange, for the event.
     """
-    from mace.engine.step import equip_weapon  # noqa: PLC0415
+    from mace.engine.step import equip_item, is_weapon, unequip_worn  # noqa: PLC0415
 
-    drawn = equip_weapon(response.split(":", 1)[1], context, events)
-    events.append(Narrated(f"You draw the {drawn.name}.", pause=False))
+    verb, item_id = response.split(":", 1)
+    before = roster[context.state.player].worn_states
+    if verb == EQUIP:
+        item = equip_item(item_id, context, events)
+        text = "draw" if is_weapon(item) else "put on"
+    else:
+        item = unequip_worn(item_id, context, events)
+        text = "take off"
+    events.append(Narrated(f"You {text} the {item.name}.", pause=False))
+
+    # The blow that was coming meets the player as they now are.
+    roster = _roster(fight, context)
+    after = roster[context.state.player].worn_states
+    for name in sorted(after - before):
+        events.append(
+            CombatStateChanged(
+                combat=fight.id,
+                actor=context.state.player,
+                state=name,
+                phase="begin",
+            )
+        )
+    for name in sorted(before - after):
+        events.append(
+            CombatStateChanged(
+                combat=fight.id,
+                actor=context.state.player,
+                state=name,
+                phase="end",
+            )
+        )
 
     tell = fight.tell
     assert tell is not None
@@ -1595,7 +1635,7 @@ def _telegraph(
     ease /= max(context.state.time_pressure, MIN_TIME_PRESSURE)
     tired = _is_tired(context, attacker)
     windup = round(move.windup_ms * TIRED_WINDUP) if tired else move.windup_ms
-    if HASTENED in target.combatant.states:
+    if target.has_state(HASTENED):
         ease *= HASTENED_SPEED
     window = resolution.window_ms(windup, target.stat("speed"), ease)
     clear = _is_clear(context, fight, attacker, target)
@@ -1654,7 +1694,7 @@ def _advance_meters(
     rates = {
         c.actor: max(roster[c.actor].stat("speed"), MIN_SPEED)
         / METER_SCALE
-        * (HASTENED_SPEED if HASTENED in c.states else 1.0)
+        * (HASTENED_SPEED if roster[c.actor].has_state(HASTENED) else 1.0)
         for c in standing
     }
     for _beat in range(MAX_BEATS):
@@ -2571,10 +2611,11 @@ def responses_for(
     if allies and len(fight.standing("enemy")) > 1:
         options.append(FOCUS)
     if context is not None:
-        from mace.engine.step import equippable, usable  # noqa: PLC0415
+        from mace.engine.step import equippable, usable, worn  # noqa: PLC0415
 
         options.extend(f"{USE}:{item_id}" for item_id, _found in usable(context))
         options.extend(f"{EQUIP}:{item_id}" for item_id, _found in equippable(context))
+        options.extend(f"{UNEQUIP}:{item_id}" for item_id, _found in worn(context))
     return tuple(options)
 
 
@@ -2597,11 +2638,27 @@ def labelled(
     tuple of tuple
         Response and label, in presentation order.
     """
-    from mace.engine.step import equippable, usable  # noqa: PLC0415
+    from mace.engine.step import (  # noqa: PLC0415
+        equippable,
+        is_weapon,
+        usable,
+        worn,
+    )
 
     names = {f"{USE}:{item_id}": found.name for item_id, found in usable(context)}
     names.update(
-        {f"{EQUIP}:{item_id}": found.name for item_id, found in equippable(context)}
+        {
+            f"{EQUIP}:{item_id}": (
+                f"Wield {found.name}" if is_weapon(found) else f"Put on {found.name}"
+            )
+            for item_id, found in equippable(context)
+        }
+    )
+    names.update(
+        {
+            f"{UNEQUIP}:{item_id}": f"Take off {found.name}"
+            for item_id, found in worn(context)
+        }
     )
     return tuple(
         (response, names.get(response, response))
