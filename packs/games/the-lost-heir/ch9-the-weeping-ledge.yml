@@ -458,6 +458,8 @@ scenes:
       - "You take the ring in your fingers, and slide it onto the third finger of your right hand. It goes home like a key in a lock, onto the pale band, exactly. It was too big once. It fits now. Edran the scholar would not have fitted it, but you do."
     effects:
       - {setFlag: {entity: player, flag: remembers-all}}
+      # The stranger has a name again. Everything from here on calls him by it.
+      - {setName: {name: "Edran"}}
     goto: vesk-above-the-shelf
 
   - id: vesk-above-the-shelf

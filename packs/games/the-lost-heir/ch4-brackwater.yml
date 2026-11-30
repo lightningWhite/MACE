@@ -577,13 +577,13 @@ scenes:
         when: [{dayPart: [dawn, day]}]
         goto: watch-the-landing
         effects:
-          - {advanceTime: {ticks: 22}}
+          - {advanceTime: {until: {dayPart: [night]}}}
           - {say: ["You lie among the reeds with your face in the mud while the day goes by like a long slow cloud. Mosquitoes find you, and a heron, and once a rat."]}
       - prompt: "Lie still until the light is gone"
         when: [{dayPart: [dusk]}]
         goto: watch-the-landing
         effects:
-          - {advanceTime: {ticks: 4}}
+          - {advanceTime: {until: {dayPart: [night]}}}
           - {say: ["The light goes out of the sky by degrees, and at last the world is quiet."]}
       - prompt: "Watch the night crossing"
         when:
@@ -666,7 +666,7 @@ scenes:
           - {flag: {entity: player, flag: watched-the-crossing}}
           - {dayPart: [dawn, day, dusk]}
         effects:
-          - {advanceTime: {ticks: 22}}
+          - {advanceTime: {until: {dayPart: [night]}}}
           - {say: ["You lie low in the reeds, and the day goes by, until the stars are out."]}
       - prompt: "Fire the boats"
         when:

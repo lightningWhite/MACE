@@ -180,9 +180,9 @@ entities:
     disposition: hostile
     combat: {profile: malgrath-sorcerer-profile}
     stats:
-      hitpoints: {base: 160, max: 160}
+      hitpoints: {base: 240, max: 240}
       stamina:   {base: 120, max: 120}
-      strength:  {base: 55}
+      strength:  {base: 72}
       speed:     {base: 55}
 
   - id: malgrath-shadow
@@ -193,9 +193,9 @@ entities:
     disposition: hostile
     combat: {profile: malgrath-shadow-profile}
     stats:
-      hitpoints: {base: 120, max: 120}
+      hitpoints: {base: 200, max: 200}
       stamina:   {base: 120, max: 120}
-      strength:  {base: 65}
+      strength:  {base: 80}
       speed:     {base: 60}
 
 
@@ -210,7 +210,7 @@ moves:
     windupMs: 5000
     counters: [dodge]
     range: {min: 2, max: 10, sweetMin: 3, sweetMax: 8}
-    damage: {min: 11, max: 17, type: fire}
+    damage: {min: 15, max: 24, type: fire}
     cost: 12
 
   - id: malgrath-shadow-lash
@@ -221,7 +221,7 @@ moves:
     windupMs: 4200
     counters: [jump]
     range: {min: 1, max: 8, sweetMin: 2, sweetMax: 6}
-    damage: {min: 8, max: 13, type: bludgeon}
+    damage: {min: 11, max: 18, type: bludgeon}
     cost: 8
 
   - id: malgrath-binding-words
@@ -232,12 +232,12 @@ moves:
     windupMs: 4600
     counters: [strike]
     range: {min: 0, max: 10, sweetMin: 1, sweetMax: 8}
-    damage: {min: 4, max: 7, type: arcane}
+    damage: {min: 6, max: 10, type: arcane}
     cost: 9
     effects:
-      # Modifiers do not tick down inside a fight and they stack, so this stays
-      # small: three castings is a real handicap, not a death sentence.
-      - {applyModifier: {stat: speed, add: -5, ticks: 3, label: "bound by grey words"}}
+      # Lasts three exchanges and does not stack: a second casting only
+      # renews the binding, it never deepens it.
+      - {applyModifier: {stat: speed, add: -12, exchanges: 3, stacks: false, label: "bound by grey words"}}
 
   - id: malgrath-staff-strike
     name: "Staff-strike"
@@ -247,7 +247,7 @@ moves:
     windupMs: 3000
     counters: [parry, block]
     range: {min: 0, max: 5.5, sweetMin: 0.5, sweetMax: 4}
-    damage: {min: 7, max: 11, type: pierce}
+    damage: {min: 10, max: 15, type: pierce}
     cost: 5
 
   - id: malgrath-feint
@@ -270,7 +270,7 @@ moves:
     windupMs: 3800
     counters: [block, parry]
     range: {min: 0, max: 5.5, sweetMin: 1, sweetMax: 4}
-    damage: {min: 12, max: 18, type: slash}
+    damage: {min: 17, max: 25, type: slash}
     cost: 8
 
   - id: shadow-surge
@@ -281,7 +281,7 @@ moves:
     windupMs: 4400
     counters: [strike]
     range: {min: 0, max: 6, sweetMin: 1, sweetMax: 5}
-    damage: {min: 10, max: 14, type: crush}
+    damage: {min: 14, max: 20, type: crush}
     cost: 8
 
   - id: shadow-wail
@@ -292,7 +292,7 @@ moves:
     windupMs: 3800
     counters: [block]
     range: {min: 0, max: 10, sweetMin: 1, sweetMax: 8}
-    damage: {min: 8, max: 12, type: arcane}
+    damage: {min: 11, max: 17, type: arcane}
     cost: 7
 
   - id: shadow-pall
@@ -303,7 +303,7 @@ moves:
     windupMs: 4600
     counters: [jump]
     range: {min: 1, max: 9, sweetMin: 2, sweetMax: 7}
-    damage: {min: 10, max: 15, type: arcane}
+    damage: {min: 14, max: 21, type: arcane}
     cost: 9
 
   - id: shadow-fire
@@ -314,7 +314,7 @@ moves:
     windupMs: 5200
     counters: [dodge]
     range: {min: 2, max: 10, sweetMin: 3, sweetMax: 8}
-    damage: {min: 14, max: 20, type: fire}
+    damage: {min: 20, max: 28, type: fire}
     cost: 13
 
   - id: shadow-feint

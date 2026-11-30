@@ -30,6 +30,9 @@ game:
     deathIsPermanent: false
     economy: simple
     currency: fantasy.core:gold
+    # Any fight lost without an `onLose` of its own (a road ambush, a wolf in
+    # the dark) knocks the stranger down instead of ending the tale.
+    onDefeat: struck-down-on-the-road
 
   # Only the first two are open at the start. Every later quest is begun by
   # the one before it (`advanceQuest` in an `onComplete`), so the journal
