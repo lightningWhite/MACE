@@ -1710,4 +1710,23 @@ changeLog:
       why: Lose phase two; retry from phase two.
     - ref: scenes/malgrath-falls
       why: 'Final blow: banners come down, then the quest completes.'
+  - title: A slower road to Old Tusk
+    summary: The hunt with Oswin now unfolds over a few choices before the boar fight, with Oswin's advice on how to face it.
+    objects:
+    - ref: scenes/oswin-takes-you-hunting
+      why: Hands over the spear and stops for the player to set out, rather than running straight on.
+    - ref: scenes/the-first-mornings
+      why: The first hard days, and a choice of what to learn.
+    - ref: scenes/the-weeks-pass
+      why: Now waits for the player before the last week.
+    - ref: scenes/the-last-week
+      why: Oswin names Old Tusk and why he matters; the player can ask how to face him or sleep.
+    - ref: scenes/oswin-on-old-tusk
+      why: Teaches the boar's two moves and their answers (get out of the line; take the rake on the spear).
+    - ref: scenes/the-boar-hunt-again
+      why: A lead-in for a second try, with a reminder and a way to back out.
+    - ref: scenes/the-boar-hunt
+      why: Sets the scene in the brake and waits for the player to take their place.
+    - ref: scenes/the-boar-breaks
+      why: The boar breaks cover and the fight begins.
   rejected: []

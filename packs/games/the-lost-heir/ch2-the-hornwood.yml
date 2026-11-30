@@ -754,7 +754,7 @@ scenes:
         when:
           - {flag: {entity: player, flag: hunting-begun}}
           - {not: {flag: {entity: player, flag: bearded}}}
-        goto: the-boar-hunt
+        goto: the-boar-hunt-again
       - prompt: "Ask how the hunt has fared since"
         when: [{flag: {entity: player, flag: bearded}}]
         goto: oswin-after-the-hunt
@@ -800,38 +800,92 @@ scenes:
     say:
       - "\"Hunt with us?\" Oswin walks round you, thumbs in his belt. \"You've no more flesh than a plucked sparrow. You'd be in the way, and a danger.\" He chews his lip. \"Bramwell wants it, though? Aye. Then I'll not say no to the old goat.\""
       - "\"Here.\" He goes into his house, and comes out with a long spear of ash, the head dull from use but the edge fresh-honed. A cross-bar of iron sits just below the blade. \"A boar-spear. I'd not hand it to every stranger, but you've the grip for it, I think. Don't let go of the thing, whatever else you do.\""
-      - "And so the weeks begin."
-      - "They are weeks of dawn starts in the cold, and long walks in the wet, and hounds, and the smell of woodsmoke in your clothes. You learn to read the slot of a deer and the rub of a boar's flank on a trunk. You learn to sleep in a hedge."
+      - "\"We go out before light. Sleep in your boots.\""
     effects:
       - {giveItem: {actor: player, item: boar-spear}}
       - {setFlag: {entity: player, flag: hunting-begun}}
+    choices:
+      - prompt: "Go out with the hunters at first light"
+        goto: the-first-mornings
+
+  - id: the-first-mornings
+    visible: false
+    say:
+      - "The first morning is grey and bitter, and you are sick in a ditch before the sun is up. Nobody remarks on it. A lad called Hob hands you a heel of bread without a word, and you walk."
+      - "By noon your legs are shaking. By evening you have carried nothing, caught nothing, and fallen twice. Oswin stands over you at the fire. \"Better than I thought,\" he says, and you cannot tell whether he means it."
+      - "And so the weeks begin. They are weeks of dawn starts in the cold, and long walks in the wet, and hounds, and the smell of woodsmoke in your clothes."
+    effects:
       - {advanceTime: {ticks: 250}}
-    goto: the-weeks-pass
+    choices:
+      - prompt: "Learn to read the wood"
+        goto: the-weeks-pass
+        effects:
+          - {say: ["You learn the slot of a deer and the rub of a boar's flank on a trunk, the bent fern that means a fox and the bent fern that means only the wind. Oswin quizzes you on every mark, and does not say well done."]}
+      - prompt: "Learn to keep still"
+        goto: the-weeks-pass
+        effects:
+          - {say: ["You learn to sit in a wet ash-tree for four hours without shifting, and breathe so the steam does not show, and let a hind walk past close enough to touch. You learn to sleep in a hedge."]}
 
   - id: the-weeks-pass
     visible: false
     say:
-      - "You learn that you can walk twenty miles on a bowl of porridge, and sit still for four hours in a wet ash-tree without shifting, and carry a roe-buck on your back for six. Oswin's men give you the name Stray, and then, one night by the fire, you notice it has stopped being a joke."
+      - "You learn that you can walk twenty miles on a bowl of porridge, and carry a roe-buck on your back for six. Oswin's men give you the name Stray, and then, one night by the fire, you notice it has stopped being a joke."
       - "Your shoulders broaden. Your hands harden, and scab, and harden again. A beard comes in, patchy and then not, and you stop shaving it because Oswin says a clean-faced man scares the game."
     effects:
       - {advanceTime: {ticks: 250}}
-    goto: the-last-week
+    choices:
+      - prompt: "Go on with the hunt"
+        goto: the-last-week
 
   - id: the-last-week
     visible: false
     say:
       - "Somewhere in the third week the mornings begin to smell of leaves."
-      - "\"Tomorrow,\" says Oswin one evening, over the stew, \"we go for Old Tusk.\""
+      - "\"Tomorrow,\" says Oswin one evening, over the stew, \"we go for Old Tusk.\" The talk round the fire stops. Hob looks at his bowl."
+      - "\"He's been in the alder-brake since midsummer. Killed two of my dogs and put Aldo on a crutch. Three winters I've been after him, and he's not a boar that will leave.\""
     effects:
       - {advanceTime: {ticks: 100}}
-    goto: the-boar-hunt
+    choices:
+      - prompt: "Ask how a man stands against a boar like that"
+        goto: oswin-on-old-tusk
+      - prompt: "Sleep, and be ready at dawn"
+        goto: the-boar-hunt
+
+  - id: oswin-on-old-tusk
+    visible: false
+    say:
+      - "Oswin sets down his bowl and draws in the ash with a stick. \"Two things he does. Mark them.\""
+      - "\"When his head goes down, he's coming straight. Don't stand there being brave. Get out of the line — sideways, or over him if you've the legs. A boar can't turn at the run.\""
+      - "\"When he swings his head low, he's going to rake you with the tusks. That's when you take it on the spear — the cross-bar, mind, not the haft — and let it stop him.\" He tosses the stick in the fire. \"And he'll not quit till he's near dead. So neither do you.\""
+    choices:
+      - prompt: "Sleep, and be ready at dawn"
+        goto: the-boar-hunt
+
+  - id: the-boar-hunt-again
+    visible: false
+    say:
+      - "\"Again, is it?\" Oswin looks at you a long moment, then whistles up the hounds. \"He'll be in the brake still. He always is.\""
+      - "The walk out is quiet. Nobody jokes. At the edge of the alders Oswin puts a hand on your arm. \"Head down, he's coming straight — get out of the line. Head low and swinging, take it on the cross-bar. You remember?\""
+    choices:
+      - prompt: "Take your place in the line"
+        goto: the-boar-hunt
+      - prompt: "Not today"
+        effects:
+          - {say: ["\"Wise, maybe,\" says Oswin, and calls the hounds off. \"He'll keep.\""]}
 
   - id: the-boar-hunt
     visible: false
     say:
       - "Dawn in the alder-brake, and the whole of Oswin's company strung out in a long line through the dripping thicket, the hounds whining on their leashes. A mist lies on the ground as thick as milk."
-      - "Old Tusk has been in the brake since midsummer. He has killed two dogs and put one of Oswin's men on a crutch, and he is not a boar that will leave."
-      - "Oswin raises a hand. The hounds go in. The thicket erupts."
+      - "You are given the end of the line, where the brake runs out into bracken. \"He'll not come your way,\" says Hob. \"He never comes the new man's way.\" He does not sound sure."
+    choices:
+      - prompt: "Ground your spear and wait"
+        goto: the-boar-breaks
+
+  - id: the-boar-breaks
+    visible: false
+    say:
+      - "Oswin raises a hand. The hounds go in. For a long moment there is nothing but the dripping of the alders — then the thicket erupts, dogs yelping, a man shouting, a crashing like a cart overturned."
       - "He comes out of the mist at a dead run, grizzled and enormous, with his small steady hating eye fixed on you — you, the stranger at the end of the line, who has just put the butt of your spear in the earth and your foot behind it as Oswin taught you. \"Hold!\" bellows Oswin. \"Hold, Stray, hold!\""
     effects:
       - startCombat:
