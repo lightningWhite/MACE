@@ -610,6 +610,40 @@ The tuning constants all live in `mace.engine.combat.resolution` and
 `mace.engine.combat.fight`, named and commented, so re-balancing is editing
 numbers in one place rather than hunting for them.
 
+## Measuring a fight
+
+```bash
+mace balance --pack GAME --vs ENEMY[,ENEMY...] [--vs ...] \
+    [--hp N] [--stamina N] [--strength N] [--speed N] [--weapon ITEM] \
+    [--runs N] [--json]
+```
+
+This is the table above, for your own game. `mace balance` builds each fight
+directly in a throwaway arena (the game's scenes are not needed and nothing on
+disk changes), then plays it `--runs` times at each of the four skill levels
+(novice `.30/.25`, learning `.60/.55`, veteran `.85/.80`, expert `.98/.95`,
+reads over aim). Each cell is win rate, mean exchanges, and mean hitpoints a
+winner has left. Comma-join ids for a group fight; repeat `--vs` for several
+fights; with none, it measures every hostile actor with a combat profile that
+the game pack itself defines (enemies that only appear in a dependency, or that
+start neutral like Gorm, need an explicit `--vs`).
+
+The overrides replace the protagonist's starting pools. Raising `--hp` or
+`--stamina` above the definition's maximum raises the ceiling too, the way
+`raiseMax` does; a plain pool write would be clamped straight back. `--weapon`
+arms the main hand, and the fight opens at that weapon's `sweetMax`, as it does
+in play. The simulated players answer an opening with `press`, never recover,
+and answer by defense *type*, so the table says nothing about pacing.
+
+`mace validate` adds a note for an attack whose sweet band ends before 3 ft,
+where an unarmed fight opens: it "will rarely land at full strength" until
+someone closes the distance. It is a note, not a warning, because a wolf's bite
+is meant to be like that.
+
+From code, `mace.balance.measure(library, pack, enemies, player_overrides,
+runs)` returns a `Report` (`.format()` for the table, `.record()` for JSON).
+It is pure, seeded and prints nothing, so the studio can call it.
+
 ## What the author writes
 
 The point of all this machinery is that authoring stays simple. A complete new

@@ -288,6 +288,25 @@ warning, an error and a note. If the chart says "depends on ...", the game
 asks something the reading cannot see through (an expression, a chance, a
 stat), so check that one by playing.
 
+### Find out whether a fight is fair
+
+```bash
+mace balance --pack my-game --vs my-game:troll
+mace balance --pack my-game                      # every hostile actor you defined
+mace balance --pack my-game --vs wolf,wolf --vs troll --hp 80 --weapon sword
+```
+
+It plays the fight 60 times (`--runs`) with four simulated players, from
+novice to expert, and prints how often each wins, how many exchanges it takes,
+and how much health a winner has left. A good enemy is hard for the novice and
+beatable for the expert; if the novice and the expert win equally often, the
+enemy has nothing to learn. Flags override the protagonist's starting
+`--hp`, `--stamina`, `--strength`, `--speed` and `--weapon`, so you can ask
+"what if they arrive with a sword and 150 hitpoints" without playing there.
+`--json` is for tools. The numbers are reproducible: same game, same
+flags, same table. [Measuring a fight](07-combat.md#measuring-a-fight) says
+how to read it.
+
 ### Stuck? Start with the Creator's Guide
 
 An empty Story screen is where most people stop, so there are three ways past it,
