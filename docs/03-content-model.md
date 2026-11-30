@@ -329,7 +329,7 @@ branching is by `goto`, and conditions/effects are structured.
 ```yaml
 - id: talk-to-troll
   prompt: "Speak to the troll"          # what the player sees as an option
-  visible: true                          # is the option offered at all
+  visible: true                          # is the option offered at all (bool or conditions)
   when:                                  # must be true, else `else:` runs
     - {expr: "troll.disposition != 'hostile'"}
   say:
@@ -359,6 +359,22 @@ branching is by `goto`, and conditions/effects are structured.
   itself branch.
 - Special effects like the v0 `_attack_` keyword become real effect types:
   `{startCombat: {against: troll}}`.
+
+**`visible` and `when` are different questions.** `visible` decides whether
+the scene is *offered* in the location menu; `when` decides what happens when
+the scene is *reached* — it plays, or its `else` plays. A failing `when` never
+hides a scene from the menu, because that would make `else` unreachable. To
+hide a menu entry until something is true, give `visible` a condition (or a
+list, ANDed) instead of a bool:
+
+```yaml
+- id: ask-the-ferryman-about-the-bell
+  prompt: "Ask the ferryman about the bell"
+  visible:                               # offered only once you have heard it
+    - {flag: {entity: player, flag: heard-the-bell}}
+  say:
+    - "'Rings by itself, since the drowning,' he mutters."
+```
 
 Because scenes have ids, the wizard and the future web editor can draw the
 interaction graph, detect unreachable scenes, and let authors reuse a "shopkeeper

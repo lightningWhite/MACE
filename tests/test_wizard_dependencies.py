@@ -665,3 +665,22 @@ def test_a_bug_in_the_reading_is_a_note_not_a_crash(
     report = validate_library(load_library(Path("packs")))
     notes = [p for p in report.problems if "dependency check" in p.message]
     assert notes and all(p.severity is Severity.NOTE for p in notes)
+
+
+def test_a_menu_scene_hidden_until_a_key_nothing_gives_is_a_warning(
+    tmp_path: Path,
+) -> None:
+    world = gated_scene(None)
+    world["scenes"][0]["prompt"] = "Hail the ferry"
+    world["scenes"][0]["visible"] = [{"hasItem": {"item": "locket"}}]
+    [message] = messages(read(tmp_path, **world), "missing-key")
+    assert "requires Locket; nothing in this game gives it" in message
+
+
+def test_a_menu_scene_hidden_until_a_key_something_gives_is_fine(
+    tmp_path: Path,
+) -> None:
+    world = gated_scene(None)
+    world["scenes"][0]["prompt"] = "Hail the ferry"
+    world["scenes"][0]["visible"] = [{"hasItem": {"item": "gold"}}]
+    assert messages(read(tmp_path, **world), "missing-key") == []

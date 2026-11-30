@@ -734,7 +734,7 @@ running. Without `onLose` the vital pool is simply left empty and the game's own
 |---|---|---|
 | `id` | str | |
 | `prompt` | str? | The choice text. Empty means "just run it". |
-| `visible` | bool? | Whether the option is offered. Default true. |
+| `visible` | bool \| [Condition]? | Whether the option is offered in the location menu: `false` never, or conditions that must all hold (`visible: [{flag: {entity: player, flag: heard-the-bell}}]`). Default true. Unlike `when`, never changes what happens once the scene is reached. |
 | `when` | [Condition]? | Must pass, or `else` runs. |
 | `say` | [str \| Descr]? | Narration, in order. `pause: true` waits for the player. |
 | `effects` | [Effect]? | State changes, applied after `say`. |

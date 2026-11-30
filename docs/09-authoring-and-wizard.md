@@ -661,6 +661,15 @@ The three problems, as built:
   mentions it (including under `not`) or any expression's text contains its
   name, since an expression can read a flag in ways a condition does not show.
 
+A scene's `visible` and its `when` are different questions, and the chart reads
+them differently. `when` gates what happens when the scene is reached (and its
+`else` is still reachable); `visible` gates whether a *location menu* offers the
+scene at all. A menu scene whose `visible` carries conditions therefore gets its
+own gate, "the menu entry for ...", requiring being at the place *and* those
+conditions, so a talk scene hidden until a flag is raised is a missing key if
+nothing raises the flag. `visible: true/false` is not a condition and adds
+nothing. A `scenePlayed` condition is a key on reaching that scene.
+
 `mace.wizard.dependencies.Analysis.record()` is the JSON-safe projection the
 client chart will draw: the tree, flat nodes and edges, and the problems.
 

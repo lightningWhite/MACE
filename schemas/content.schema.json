@@ -5833,7 +5833,7 @@
     },
     "Scene": {
       "additionalProperties": false,
-      "description": "A unit of interaction: some narration, some changes, and what comes next.",
+      "description": "A unit of interaction: some narration, some changes, and what comes next.\n\nAttributes\n----------\nvisible : bool or tuple of Condition\n    Whether the scene is offered in the location menu (it needs a `prompt`\n    to be offered at all). `false` never offers it; a condition, or a list\n    of them, offers it only while they all hold, so a talk scene can\n    appear after a flag is raised. This is about the *menu*, nothing else.\nwhen : tuple of Condition or None\n    Conditions for the scene to play when it is reached. A scene whose\n    `when` fails does not hide from the menu \u2014 it plays its `else`.",
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -5853,9 +5853,22 @@
           "title": "Prompt"
         },
         "visible": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/Condition"
+              },
+              "type": "array"
+            }
+          ],
           "default": true,
-          "title": "Visible",
-          "type": "boolean"
+          "title": "Visible"
         },
         "when": {
           "anyOf": [

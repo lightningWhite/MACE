@@ -2861,7 +2861,12 @@ def _offer_scene(
     """
     scene_id = context.qualify(reference, "scenes")
     scene = _scene(scene_id, context)
-    if not scene.visible or scene.prompt is None:
+    if scene.prompt is None:
+        return
+    if isinstance(scene.visible, bool):
+        if not scene.visible:
+            return
+    elif not all_hold(scene.visible, context):
         return
     if scene.once and scene_id in context.state.played:
         return
