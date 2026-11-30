@@ -108,7 +108,7 @@ entities:
     disposition: hostile
     combat: {profile: pack-hunter}
     stats:
-      hitpoints: {base: 22, max: 22}
+      hitpoints: {base: 16, max: 16}
       stamina:   {base: 30, max: 30}
       strength:  {base: 30}
       speed:     {base: 65}

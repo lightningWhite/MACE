@@ -681,8 +681,8 @@ recover, so the table says nothing about pacing.)
 | | novice `.30/.25` | learning `.60/.55` | veteran `.85/.80` | expert `.98/.95` |
 |---|---|---|---|---|
 | Gorm the bridge troll | 1% / 8.2 | 28% / 10.2 | 72% / 8.4 | 92% / 6.8 |
-| one wolf | 16% / 15.4 | 78% / 7.6 | 96% / 4.7 | 100% / 3.7 |
-| two wolves | 1% / 16.9 | 16% / 16.7 | 46% / 13.4 | 68% / 10.4 |
+| one wolf | 38% / 17.6 | 93% / 6.6 | 98% / 4.0 | 100% / 2.9 |
+| two wolves | 2% / 23.7 | 50% / 16.9 | 85% / 10.2 | 93% / 7.3 |
 | Captain Orin | 2% / 10.0 | 17% / 10.3 | 57% / 7.8 | 85% / 6.0 |
 
 (Re-measured when enemies began walking into their sweet band
@@ -690,10 +690,12 @@ recover, so the table says nothing about pacing.)
 per cell. Gorm and Orin do not move: every one of their moves is at full or
 near-full effect at the reaping hook's 3.5 ft opening. The wolves do — their
 `bite` is at a third of its effect there, so before this change a wolf spent
-most of a fight swinging for almost nothing. The old rows were one wolf
-58/98/100/100% and two wolves 12/67/93/100%. The gradient is still monotone
-everywhere; the wolves are simply a real threat now, and `fantasy.core:wolf`
-is the first thing to retune if that is too sharp.)
+most of a fight swinging for almost nothing. With footwork they became far
+sharper (one wolf 16/78/96/100%, two wolves 1/16/46/68%), so the wolf was
+retuned to keep the promise below: `bite` 4–8 → 2–5 and 22 → 16 hitpoints.
+The wolf rows above are after that retune, measured with `mace balance`, 60
+fights per cell. The pre-ADR rows were one wolf 58/98/100/100% and two wolves
+12/67/93/100%.)
 
 `auto` mode — the stats-only baseline, no player at all — wins 0% against Gorm,
 37% against one wolf (it was 85% before ADR-0016), 5% against two (41%), and

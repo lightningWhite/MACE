@@ -161,7 +161,7 @@ moves:
     windupMs: 3250
     counters: [parry, dodge]
     range: {min: 0, max: 4, sweetMin: 0.5, sweetMax: 2.5}
-    damage: {min: 4, max: 8, type: pierce}
+    damage: {min: 2, max: 5, type: pierce}
     cost: 3
 
   - id: lunge
