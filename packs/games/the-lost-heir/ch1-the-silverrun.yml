@@ -451,7 +451,16 @@ scenes:
     visible: false
     say:
       - "Bramwell takes one look at the arm and swears, long and inventively, in three tongues. Then he sits you on his bench, gives you a stick of willow to bite, and takes out a small curved knife."
-      - {text: "You do not remember much of the next hour, and are glad of it.", pause: true}
+      - {text: "You do not remember much of the next hour, and are glad of it. Nor of the fever that follows it.", pause: true}
+    # The two days of fever pass here, between the knife and the waking, so
+    # whatever the sky did meanwhile is told before the old man speaks.
+    effects:
+      - {advanceTime: {ticks: 40}}
+    goto: bramwell-at-your-bedside
+
+  - id: bramwell-at-your-bedside
+    visible: false
+    say:
       - "When you wake it is in a bed under the eaves, a patched quilt over you and your arm bound in clean linen that smells of honey and yarrow. The old man sits beside you, turning something over in his fingers."
       - "\"Two days you've been raving,\" he says. \"Another, and I'd have had the arm off. Another after that, and you'd have been past my help or any man's.\""
       - "He holds up the arrowhead. \"Black fletching. Grey thread under it.\" His mouth goes thin. \"I've seen these before. The Regent's men carry them — the Grey Hand, folk call them. What did you do, to have the Hand shooting at you?\""
@@ -462,7 +471,6 @@ scenes:
       - {setFlag: {entity: player, flag: knows-haverford}}
       - {setStat: {actor: player, stat: hitpoints, value: 60}}
       - {setStat: {actor: player, stat: stamina, value: 40}}
-      - {advanceTime: {ticks: 40}}
       - {giveItem: {actor: player, item: black-fletched-arrowhead}}
       - {reveal: {location: haverford}}
 

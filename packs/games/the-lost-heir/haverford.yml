@@ -71,9 +71,8 @@ entities:
     name: "Ring-Mail Shirt"
     description: "Riveted rings over quilted linen. Heavy, hot, and worth both. You wear it under your cloak, where the grey riders will not see it."
     tags: [armor]
-    # Worn rather than wielded: the engine only equips weapons, so the mail's
-    # protection is given when it is bought, as a permanent rise in hitpoints.
-    item: {weight: 0, stackable: false, baseValue: 45}
+    # Worn on the body: "Wear" it from the menu (or put it on mid-fight).
+    item: {weight: 8, stackable: false, equipSlot: body, armor: 3, baseValue: 45}
 
 
 scenes:
@@ -183,9 +182,8 @@ scenes:
         effects:
           - {takeItem: {actor: player, item: fantasy.core:gold, qty: 35}}
           - {giveItem: {actor: player, item: ambry-mail}}
-          - {raiseMax: {actor: player, stat: hitpoints, amount: 12}}
-          - {adjustStat: {actor: player, stat: hitpoints, delta: 12, reason: "ring-mail"}}
-          - {say: ["\"Lace it tight at the side, or it'll chafe you raw.\" It sits heavy on your shoulders, and you feel the safer for it."]}
+          - {equip: {item: ambry-mail}}
+          - {say: ["\"Lace it tight at the side, or it'll chafe you raw.\" She helps you into it there and then. It sits heavy on your shoulders, and you feel the safer for it."]}
       - prompt: "Take your leave"
         effects:
           - {say: ["The hammer rises and falls."]}

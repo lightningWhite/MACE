@@ -355,8 +355,10 @@ quests:
     stages:
       - id: waking
         journal: "You woke by the Silverrun with no memory, a gash on your brow and an arrow in your arm. First, live. Then find out who you are."
+        # Moves on when the healer tells of the pool, not when he draws the
+        # arrow — so the journal never knows something the reader does not.
         complete:
-          - {flag: {entity: player, flag: healed}}
+          - {flag: {entity: player, flag: heard-of-the-glimmermere}}
       - id: seeking-the-pool
         journal: "The healer spoke of a pool in the Elven highlands that gives back what was lost. If any water in the world can return your name, it is that one."
         complete:
