@@ -1617,7 +1617,7 @@ def _barred(
     )
     if blocker is None:
         return "the way is still barred" if still else "the way is barred"
-    name = context.definition(blocker).name
+    name = context.name_of(blocker)
     return f"{name} still bars the way" if still else f"{name} bars the way"
 
 
@@ -2814,7 +2814,7 @@ def _offer_stallholder(
     block = market_trade.merchant_at(context, entity)
     if block is None or market_trade.look(context, entity) is None:
         return
-    name = context.definition(entity).name
+    name = context.name_of(entity)
     options.append(
         PendingChoice(
             prompt=block.prompt or f"Trade with {name}",

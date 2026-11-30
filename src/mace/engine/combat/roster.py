@@ -147,7 +147,7 @@ class Fighter:
         str
             The entity's name.
         """
-        return self.definition.name
+        return self.state.display_name or self.definition.name
 
     @property
     def responses(self) -> tuple[str, ...]:

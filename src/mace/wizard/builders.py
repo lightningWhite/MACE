@@ -777,6 +777,16 @@ EFFECTS: tuple[Recipe, ...] = (
         ),
     ),
     Recipe(
+        label="Rename someone",
+        tag="setName",
+        group="The story",
+        help="The reveal — the stranger learns they are Edran. Display only.",
+        asks=(
+            Ask("name", "Their new name?", Text(placeholder="Edran")),
+            Ask("actor", "Who?", _ACTOR, default="player"),
+        ),
+    ),
+    Recipe(
         label="Remember a value",
         tag="setVar",
         group="The story",

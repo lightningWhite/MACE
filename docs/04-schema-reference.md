@@ -678,6 +678,12 @@ sleep — which is what makes the inn worth the detour rather than the only
 option. `rest` needs `rest` in `game.rules.survival`, and reports
 `engine.unsupported` when a game has turned it off.
 
+### Renaming someone
+
+| Effect | Body | Notes |
+|---|---|---|
+| `setName` | `{name, actor?}` | Gives an entity a new display name for this playthrough (`actor` defaults to the player). `{setName: {name: Edran}}` is the reveal: the character sheet, fight narration, and prompts that name the entity say Edran from then on. Display only: ids, flags and content are untouched, it is quiet (no event), and it replays from the action log so saves round-trip it. |
+
 ### Using what you are carrying
 
 An item's `use` block is what makes it worth carrying rather than worth selling:

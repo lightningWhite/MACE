@@ -343,3 +343,74 @@ def test_advance_time_needs_exactly_one_of_ticks_and_until() -> None:
         Effect.model_validate(
             {"advanceTime": {"until": {"dayPart": "night", "season": "winter"}}}
         )
+
+
+# ── Renaming ──────────────────────────────────────────────────────────────────
+
+
+def test_set_name_changes_what_the_player_is_called(tmp_path: Path) -> None:
+    from mace.session.view import view
+
+    library = story_pack(
+        tmp_path,
+        [
+            {
+                "id": "reveal",
+                "prompt": "Remember",
+                "effects": [{"setName": {"name": "Edran"}}],
+            }
+        ],
+    )
+    result = begin(library, "tiny")
+    assert view(library, result.state).sheet.name == "Hero"
+    result = pick(result, "Remember", library)
+    assert view(library, result.state).sheet.name == "Edran"
+    assert result.state.protagonist.display_name == "Edran"
+    # Content is untouched: a second playthrough still meets the Hero.
+    again = begin(library, "tiny")
+    assert view(library, again.state).sheet.name == "Hero"
+
+
+def test_a_rename_survives_save_and_resume(tmp_path: Path) -> None:
+    from mace.session import Session
+    from mace.session.saves import Save, resume
+
+    library = story_pack(
+        tmp_path,
+        [
+            {
+                "id": "reveal",
+                "prompt": "Remember",
+                "effects": [{"setName": {"name": "Edran"}}],
+            }
+        ],
+    )
+    session = Session.begin(library, "tiny")
+    session.perform(Choose(0))
+    resumed, _ = resume(Save.of(session), library)
+    assert resumed.state.protagonist.display_name == "Edran"
+    assert resumed.view().sheet.name == "Edran"
+
+
+def test_a_renamed_fighter_is_called_by_the_new_name_in_combat(
+    tmp_path: Path,
+) -> None:
+    from mace.engine.combat.roster import Fighter
+    from mace.engine.step import context_for
+
+    library = story_pack(
+        tmp_path,
+        [{"id": "x", "prompt": "X", "effects": [{"setName": {"name": "Edran"}}]}],
+    )
+    state = begin(library, "tiny").state
+    player = state.protagonist
+    context = context_for(library, state)
+    fighter = Fighter(
+        combatant=None,  # type: ignore[arg-type]
+        state=player,
+        definition=context.definition(player),
+        profile=None,
+    )
+    assert fighter.name == "Hero"
+    player.display_name = "Edran"
+    assert fighter.name == "Edran"

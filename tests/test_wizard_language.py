@@ -75,6 +75,7 @@ EFFECTS: dict[str, Any] = {
     "setDisposition": {"setDisposition": {"actor": "gorm", "to": "friendly"}},
     "setFlag": {"setFlag": {"entity": "gorm", "flag": "has-spoken"}},
     "setLight": {"setLight": 0.2},
+    "setName": {"setName": {"actor": "player", "name": "Edran"}},
     "setPressure": {"setPressure": {"event": "the-storm", "value": 0.8}},
     "setRouteTicks": {"setRouteTicks": {"route": "north-road", "ticks": 12}},
     "setStat": {"setStat": {"stat": "hitpoints", "value": 50}},

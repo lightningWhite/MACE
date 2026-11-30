@@ -121,6 +121,7 @@ EFFECT_ROLES: dict[str, str] = {
     "setDisposition": "none",
     "setFlag": "flag",
     "setLight": "none",
+    "setName": "none",
     "setPressure": "none",
     "setRouteTicks": "none",
     "setStat": "none",

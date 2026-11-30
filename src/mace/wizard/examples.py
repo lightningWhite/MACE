@@ -60,6 +60,7 @@ EFFECT_EXAMPLES: dict[str, dict[str, Any]] = {
     "dismissAlly": {"entity": "gorm"},
     "advanceQuest": {"quest": "the-summons"},
     "setFlag": {"entity": "gorm", "flag": "has-spoken"},
+    "setName": {"actor": "player", "name": "Edran"},
     "setVar": {"name": "kingWarned", "value": "yes"},
     "say": {"": "The troll grunts."},
     "playScene": {"": "victory"},

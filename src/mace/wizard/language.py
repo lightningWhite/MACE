@@ -368,6 +368,8 @@ def say_effect(effect: Effect, names: Names) -> str:
         entity = names.of(get("entity"), "entities")
         mark = "is flagged" if get("value") else "loses the flag"
         return f"{entity} {mark} `{get('flag')}`"
+    if tag == "setName":
+        return f"{names.of(get('actor'), 'entities')} is now called {get('name')}"
     if tag == "setVar":
         return f"`{get('name')}` becomes {_value(get('value'))}"
     if tag == "reveal":

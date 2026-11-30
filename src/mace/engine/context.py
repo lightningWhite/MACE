@@ -89,6 +89,21 @@ class RuleContext:
         found = self.library.pack(pack_id).entities[local_id]
         return found
 
+    def name_of(self, entity: EntityState) -> str:
+        """What an entity is called right now.
+
+        Parameters
+        ----------
+        entity : EntityState
+            The instance.
+
+        Returns
+        -------
+        str
+            Its `setName` override, or else its content's name.
+        """
+        return entity.display_name or self.definition(entity).name
+
     def actor(self, reference: str) -> EntityState | None:
         """Find the entity instance a reference names.
 
@@ -300,7 +315,7 @@ class RuleContext:
 
         return {
             "id": definition.id,
-            "name": definition.name,
+            "name": self.name_of(entity),
             "kind": definition.kind,
             "tags": list(definition.tags),
             "flags": sorted(entity.flags),

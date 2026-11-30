@@ -73,6 +73,7 @@ EffectTag = Literal[
     "setDisposition",
     "setFlag",
     "setLight",
+    "setName",
     "setPressure",
     "setRouteTicks",
     "setStat",
@@ -175,6 +176,26 @@ class SetFlag(EffectPayload):
     entity: EntityRef
     flag: Flag
     value: bool = True
+
+
+class SetName(EffectPayload):
+    """Give an entity a new display name, for this playthrough.
+
+    The reveal: the foundling who was "the stranger" learns they are Edran.
+    Only the name the *player is shown* changes — in the character sheet, in
+    fight narration, in prompts that name the entity. The content is not
+    touched, and the entity's id and everything keyed on it are unchanged.
+
+    Attributes
+    ----------
+    name : str
+        The new name.
+    actor : str
+        Whose name. Defaults to the player.
+    """
+
+    name: str = Field(min_length=1)
+    actor: EntityRef = "player"
 
 
 class SetVar(EffectPayload):
@@ -648,6 +669,7 @@ EFFECT_PAYLOADS: dict[EffectTag, type[EffectPayload]] = {
     "setDisposition": SetDisposition,
     "setFlag": SetFlag,
     "setLight": SetLight,
+    "setName": SetName,
     "setPressure": SetPressure,
     "setRouteTicks": SetRouteTicks,
     "setStat": SetStat,

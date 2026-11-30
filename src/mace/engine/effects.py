@@ -70,6 +70,7 @@ from mace.model.effects import (
     Reveal,
     SayEffect,
     SetDisposition,
+    SetName,
     SetFlag,
     SetLight,
     SetPressure,
@@ -263,6 +264,10 @@ def apply(
     if isinstance(payload, SetDisposition):
         actor = _actor(payload.actor, context)
         actor.disposition = payload.to
+        return
+
+    if isinstance(payload, SetName):
+        _actor(payload.actor, context).display_name = payload.name
         return
 
     if isinstance(payload, SetVar):

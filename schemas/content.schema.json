@@ -2183,6 +2183,18 @@
         {
           "type": "object",
           "properties": {
+            "setName": {
+              "$ref": "#/$defs/SetName"
+            }
+          },
+          "required": [
+            "setName"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "setPressure": {
               "$ref": "#/$defs/SetPressure"
             }
@@ -6135,6 +6147,28 @@
       ],
       "default": null,
       "description": "Override how much light the sky gives, until something clears it."
+    },
+    "SetName": {
+      "additionalProperties": false,
+      "description": "Give an entity a new display name, for this playthrough.\n\nThe reveal: the foundling who was \"the stranger\" learns they are Edran.\nOnly the name the *player is shown* changes \u2014 in the character sheet, in\nfight narration, in prompts that name the entity. The content is not\ntouched, and the entity's id and everything keyed on it are unchanged.\n\nAttributes\n----------\nname : str\n    The new name.\nactor : str\n    Whose name. Defaults to the player.",
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "actor": {
+          "default": "player",
+          "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Actor",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "SetName",
+      "type": "object"
     },
     "SetPressure": {
       "additionalProperties": false,

@@ -451,6 +451,7 @@ effects:
   - {setFlag: {entity: chest, flag: locked, value: false}}
   - {setDisposition: {actor: troll, to: hostile}}
   - {setVar: {name: kingWarned, value: true}}
+  - {setName: {name: Edran}}                         # the reveal: rename the player (or `actor:`)
   - {reveal: {location: secret-cave}}
   - {say: "The troll grunts and steps aside."}
   - {advanceQuest: {quest: reach-the-castle, stage: deliver}}
