@@ -11,7 +11,6 @@ from mace.content import ContentError
 from mace.wizard.fields import EnvRows, Lines, Repeat, SeasonRows
 from mace.wizard.flows import FLOWS
 from mace.wizard.studio import Studio
-
 from test_wizard_studio import step_of, world
 
 
