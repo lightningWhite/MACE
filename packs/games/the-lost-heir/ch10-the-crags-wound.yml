@@ -1,0 +1,730 @@
+# Chapter 10 — Dawnbrand. The burning heart of the Black Crags, a dragon, and
+# a king's sword.
+#
+# Four places off the hub, and three ways to the sword. The Wound itself is
+# the hub: ash, and the glow of the splits. Off it lie the lava falls (where
+# an old sluice-wheel and the first kings' beacon-cairn still stand), the
+# drowned forge of the old smiths, and the bridge of black glass that leads
+# to Cindermaw's lair. Cindermaw holds Dawnbrand, but the blade comes out of
+# her hoard crusted in dragon-ash and will not be drawn until the old forge
+# is drained, lit and used — so the chapter is a conversation, a duel, and a
+# small labour of the hands. Wits or courage will win the sword from the
+# dragon; only the forge can wake it.
+
+locations:
+
+  - id: crags-wound
+    name: "The Black Crags' Wound"
+    type: wilderness
+    region: black-crags
+    discovered: false
+    mapPosition: {x: 60, y: -200}
+    description:
+      - {text: "The glow under the cloud is brightest now, and the ash lies on the black rock like a grey frost.", when: {dayPart: [dusk, night]}}
+      - "Black rock split open, and fire running in the splits. The mountain has been wounded here since before the first king, and it has never closed. Ash falls without ceasing, warm as breath; the air shivers over every crack; and far off, over a wall of broken crag, something vast turns in its sleep and the ground remembers it."
+    scenes: [look-over-the-wound, mace.core:rest-a-while]
+    onArrive: crags-wound-arrival
+    exits:
+      - {to: delvhollow, route: wound-road, label: "Take the Ash Road down to Delvhollow"}
+      - {to: weeping-ledge, route: high-wyrm-road, label: "Take the Wyrm Road west to the Weeping Ledge"}
+      - {to: lava-falls, route: wound-to-falls, label: "Follow the heat to the lava falls"}
+      - {to: drowned-forge, route: wound-to-forge, label: "Climb down to the drowned forge of the old smiths"}
+      - {to: glass-bridge, route: wound-to-bridge, label: "Go out onto the bridge of black glass"}
+
+  - id: lava-falls
+    name: "The Lava Falls"
+    type: wilderness
+    region: black-crags
+    discovered: false
+    mapPosition: {x: 30, y: -228}
+    description:
+      - "A cliff of black stone, and over its lip a slow red river pouring, thick as honey and bright as a forge-mouth. It falls a hundred feet into a cauldron of its own steam, and the roar of it is the sound of the mountain breathing. Beside the falls a stair of cut stone climbs to a cairn on the crag, and at the stair's foot a great iron wheel stands rusted in its frame."
+    scenes: [watch-the-lava-falls, the-old-sluice-wheel, fire-from-the-falls, the-beacon-cairn]
+    exits:
+      - {to: crags-wound, route: wound-to-falls, label: "Go back down to the Wound"}
+
+  - id: drowned-forge
+    name: "The Drowned Forge"
+    type: wilderness
+    region: black-crags
+    discovered: false
+    mapPosition: {x: 92, y: -178}
+    description:
+      - "Down a stair of black glass into a hall the first smiths cut from the living mountain. Pillars carved as hammers-and-tongs hold up a roof lost in dark. The floor is a pool of still black water, knee-deep and cold, and in the midst of it, on an island of old stone, an anvil as long as a boat and a hearth you could stand a horse in. This is where the first kings' swords were made."
+    scenes: [look-at-the-drowned-forge, the-smiths-halls, the-forge-hearth]
+    exits:
+      - {to: crags-wound, route: wound-to-forge, label: "Climb back up to the Wound"}
+
+  - id: glass-bridge
+    name: "The Bridge of Black Glass"
+    type: wilderness
+    region: black-crags
+    discovered: false
+    mapPosition: {x: 42, y: -172}
+    description:
+      - "A single span of black glass, smooth as ice and as wide as a cart, arching over a gulf in which a river of fire runs a long way down. The old smiths made it so the heat could not crack it. Their heirs, the wyrmlings, think it a perch. The far end is a cave-mouth the height of a church door, and the glow from it is gold."
+    onArrive: wyrmlings-on-the-bridge
+    scenes: [look-at-the-glass-bridge]
+    exits:
+      - {to: crags-wound, route: wound-to-bridge, label: "Go back to the Wound"}
+      - {to: cindermaws-lair, route: bridge-to-lair, label: "Cross to the cave-mouth, and the gold light"}
+
+  - id: cindermaws-lair
+    name: "Cindermaw's Hoard"
+    type: wilderness
+    region: black-crags
+    discovered: false
+    mapPosition: {x: 18, y: -148}
+    description:
+      - "A cavern the size of a cathedral nave, floored with gold. Not heaped as a miser heaps it, but spread, as a sleeper spreads in a bed: crowns and cups and coin and sword-hilts, drifted in dunes against the walls. Smoke rolls along the roof. And in the midst of the gold, vast and red as banked coals, lies Cindermaw, one amber eye open and fixed on the door."
+    scenes: [speak-with-cindermaw]
+    exits:
+      - {to: glass-bridge, route: bridge-to-lair, label: "Leave by the bridge"}
+
+
+routes:
+
+  - id: wound-to-falls
+    name: "The Heat-Path"
+    from: crags-wound
+    to: lava-falls
+    ticks: 3
+    terrain: ash-road
+    dangerLevel: 3
+    legDescriptions:
+      - "The path runs along a ridge of cooling slag, and the soles of your boots are warm."
+
+  - id: wound-to-forge
+    name: "The Smiths' Stair"
+    from: crags-wound
+    to: drowned-forge
+    ticks: 4
+    terrain: ash-road
+    dangerLevel: 2
+    legDescriptions:
+      - "Steps cut for broader shoulders than yours go down into the rock, each one worn hollow in the middle by feet that stopped walking them long ago."
+
+  - id: wound-to-bridge
+    name: "The Slag Track"
+    from: crags-wound
+    to: glass-bridge
+    ticks: 3
+    terrain: ash-road
+    dangerLevel: 4
+    legDescriptions:
+      - "Ash and clinker, and now and then a bone as long as your arm, picked clean."
+
+  - id: bridge-to-lair
+    name: "The Span"
+    from: glass-bridge
+    to: cindermaws-lair
+    ticks: 3
+    terrain: ash-road
+    dangerLevel: 6
+    legDescriptions:
+      - "The glass is warm and a little slick, and the fire runs far below. You do not look down more than once."
+
+
+entities:
+
+  # Everything she is, she is in the telling. The dragon is not listed in the
+  # lair's `entities`: the parley scene is the way in, and the only way to the
+  # sword; fighting her is something the player chooses inside it.
+  - id: cindermaw
+    kind: actor
+    name: "Cindermaw"
+    description: "Old when the first kings were young. A dragon the length of a tithe-barn and twice its height, scaled in red and black like a banked fire, with an amber eye as wise as it is cruel, and a voice like a slow landslide."
+    tags: [dragon, monster, boss]
+    disposition: hostile
+    combat: {profile: cindermaw-profile}
+    stats:
+      hitpoints: {base: 180, max: 180}
+      stamina:   {base: 110, max: 110}
+      strength:  {base: 80}
+      speed:     {base: 50}
+
+  - id: smiths-tongs
+    kind: item
+    name: "The Smiths' Tongs"
+    description: "Long as a man's arm and black with age, but whole. The jaws are shaped like two hands joined, and the iron is cool to touch though the fire has never gone out of the room it came from."
+    tags: [quest, tool]
+    item: {weight: 2, stackable: false, baseValue: 0}
+
+  - id: ash-crusted-blade
+    kind: item
+    name: "An Ash-Crusted Blade"
+    description: "A sword's length of grey crust, hard as stone and glassy where the dragon's breath fused it, with a hilt of old gold barely showing at one end. Something under all that is still singing, very faintly. It will not come out of the crust by any force of yours."
+    tags: [quest]
+    item: {weight: 4, stackable: false, baseValue: 0}
+
+  - id: dawnbrand-sword
+    kind: item
+    name: "Dawnbrand"
+    description: "The king's sword. Long and bright, a hand's breadth of gold at the guard and an edge that looks lit from within, like the line of the horizon a minute before sunrise. It is lighter than it has any right to be. Cast by the first smiths for the first king, and carried by every king of Aldmere since, until the night it was stolen out of the throne room."
+    tags: [weapon, sword, legendary]
+    item:
+      weight: 3
+      equipSlot: mainHand
+      baseValue: 0
+      damage: {min: 10, max: 18, type: slash}
+      range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
+      moves: [fantasy.core:parry, fantasy.core:block, fantasy.core:strike, fantasy.core:jump]
+
+
+moves:
+
+  # ── Cindermaw: fire, claw, tail and wing ──────────────────────────────────
+  - id: cindermaw-fire-gout
+    name: "Gout of flame"
+    type: overhead
+    tell: "Her throat swells and the glow comes up through the scales until she is lit like a lantern from within — and the great head draws back, back, for the cast."
+    vagueTell: "Her throat glows."
+    windupMs: 5500
+    counters: [dodge]
+    range: {min: 2, max: 10, sweetMin: 3, sweetMax: 8}
+    damage: {min: 14, max: 22, type: fire}
+    cost: 14
+
+  - id: cindermaw-flame-fan
+    name: "Sweeping flame"
+    type: sweep
+    tell: "She does not rear. She lowers her head to the gold and opens her jaws along the floor, and the coins begin to glow — a low fan of fire is coming, ground-level."
+    vagueTell: "She lowers her head."
+    windupMs: 4800
+    counters: [jump]
+    range: {min: 1, max: 9, sweetMin: 2, sweetMax: 7}
+    damage: {min: 10, max: 16, type: fire}
+    cost: 11
+
+  - id: cindermaw-claw
+    name: "Claw"
+    type: slash
+    tell: "A foreleg as thick as a tree-trunk lifts, talons spread, and rakes across in a slow, certain arc."
+    vagueTell: "A foreleg lifts."
+    windupMs: 4200
+    counters: [block, parry]
+    range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
+    damage: {min: 12, max: 18, type: slash}
+    cost: 8
+
+  - id: cindermaw-tail
+    name: "Tail sweep"
+    type: sweep
+    tell: "She turns her flank and her tail, thick as a mast and barbed with iron-black spurs, draws back along the floor."
+    vagueTell: "Her flank turns."
+    windupMs: 4600
+    counters: [jump, dodge]
+    range: {min: 1, max: 7, sweetMin: 2, sweetMax: 6}
+    damage: {min: 9, max: 14, type: bludgeon}
+    cost: 8
+
+  - id: cindermaw-wing-buffet
+    name: "Wing-buffet"
+    type: bludgeon
+    tell: "The wings open, leathery and vast, scattering coins — and come down, once, a gale of cinders and hot air."
+    vagueTell: "Her wings open."
+    windupMs: 3600
+    counters: [block, dodge]
+    range: {min: 0, max: 8, sweetMin: 1, sweetMax: 5}
+    damage: {min: 8, max: 12, type: bludgeon}
+    cost: 7
+
+  - id: cindermaw-feint
+    name: "Smoke and bluster"
+    type: feint
+    feint: true
+    tell: "She rears, throat glowing, and takes a vast breath — but the glow is wrong, a candle-flame behind scales. There is no fire in it."
+    vagueTell: "She rears, glowing."
+    windupMs: 3200
+    counters: [strike]
+    range: {min: 0, max: 10, sweetMin: 1, sweetMax: 8}
+    cost: 4
+
+
+combatProfiles:
+
+  - id: cindermaw-profile
+    name: "Cindermaw"
+    moves: [cindermaw-fire-gout, cindermaw-flame-fan, cindermaw-claw, cindermaw-tail, cindermaw-wing-buffet, cindermaw-feint, dodge, block]
+    aggression: 0.7
+    feintChance: 0.12
+    tellClarity: 0.85
+    fleeThreshold: 0.0
+    windedText: "Cindermaw lowers her great head, smoke pouring from her nostrils, and glares at you with a pure, patient malice while her fire gathers."
+    tiredText: "The glow in her chest is slow to build; her wing-beats come heavy."
+    patterns:
+      # Three signatures: the claw-and-flame, the sweep-and-leap, and the long breath.
+      - {sequence: [cindermaw-claw, cindermaw-claw, cindermaw-fire-gout], weight: 30}
+      - {sequence: [cindermaw-tail, cindermaw-wing-buffet, cindermaw-flame-fan], weight: 30}
+      - {sequence: [cindermaw-feint, cindermaw-fire-gout], weight: 20}
+      - {sequence: [cindermaw-wing-buffet, cindermaw-claw, cindermaw-tail], weight: 20}
+
+
+quests:
+
+  - id: dawnbrand
+    name: "Dawnbrand"
+    summary: "Reclaim your father's sword from the Black Crags' Wound."
+    stages:
+      - id: into-the-wound
+        journal: "Your father's sword, Dawnbrand, was carried off to the Black Crags' Wound and cast into the hoard of the dragon Cindermaw. Go there, and see what can be done."
+        complete:
+          - {flag: {entity: player, flag: entered-the-wound}}
+      - id: the-dragons-hoard
+        journal: "The Wound is a country of fire and ash. Dawnbrand lies in Cindermaw's hoard across the bridge of black glass. The dragon is old, proud and clever; she may be argued with, tricked, or fought — and she will not be taken lightly."
+        complete:
+          - {flag: {entity: player, flag: cindermaw-yielded}}
+      - id: the-blade-in-the-ash
+        journal: "You have the sword, but dragonfire has crusted it grey and shut it into its own scabbard of slag. Only the old smiths' forge can wake it, and the forge is drowned and cold. Drain the hall, find the tools, carry fire down from the falls, and light the hearth."
+        complete:
+          - {flag: {entity: player, flag: dawnbrand-reforged}}
+      - id: send-word
+        journal: "Dawnbrand is yours, and bright. Climb to the first kings' beacon-cairn above the lava falls and light it. It will be seen from every hill in the realm, and Lord Haldor will know that the heir is coming home and the West should march."
+        complete:
+          - {flag: {entity: player, flag: beacon-lit}}
+    onComplete:
+      - {raiseMax: {actor: player, stat: hitpoints, amount: 10}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 10, reason: "the old fire in the blade"}}
+      - {setFlag: {entity: player, flag: knows-kingsholt}}
+      - {reveal: {location: kingsholt}}
+      - {advanceQuest: {quest: the-rightful-king}}
+      - say:
+          - "You come down out of the Wound with the sword at your hip and the sky behind you ablaze with answering fire. Aldmere is waking. Kingsholt lies far to the south, and the throne in it waits."
+
+
+scenes:
+
+  # ── The Wound ──────────────────────────────────────────────────────────────
+  - id: crags-wound-arrival
+    once: true
+    say:
+      - "The Ash Road ends where the mountain does. The rock splits open before you, and the splits are a long way down and red as a throat."
+      - "The heat is a living thing. It sits on your shoulders like a hand. And over it all, from the east where the crag-wall rises, something hums — a note under hearing, as of a great bell struck once, a very long time ago."
+      - "You remember the sword. A father's hand on your small one, closing it round a hilt, and a voice saying: *it is heavy because it is a promise.* Dawnbrand. Somewhere in this country, a dragon is lying on it."
+    effects:
+      - {setFlag: {entity: player, flag: entered-the-wound}}
+
+  - id: look-over-the-wound
+    prompt: "Look out over the Wound"
+    say:
+      - "Rivers of fire run in the black rock like blood in a hand, and beyond them the ground is white with old bone. Ribs the size of rafters. A skull like a boat."
+      - "The bridge lies east, a thread of black glass over the glow. Close under the north crag, the lava falls roar and smoke. Cut into the cliff below your feet, a stair goes down to something that was once built by hands."
+      - "No bird sings. The only living things in sight are two dark shapes high up on the smoke, circling, and they are not birds."
+    effects:
+      - {advanceTime: {ticks: 1}}
+
+  # ── The Lava Falls ─────────────────────────────────────────────────────────
+  - id: watch-the-lava-falls
+    prompt: "Watch the falls"
+    say:
+      - "The river of fire comes over the lip slowly, as if it was loath to go, and then all at once. The air above it wavers like water. Where the spray lands on the black rock, it hardens to threads of red glass and cracks away."
+      - "The old kings' masons cut a channel in the cliff beside it, a stone sluice by which the falls' flow could be turned: east, into a culvert in the rock — toward the smiths' hall — or away. Whoever built it meant it as a mercy to the hearth. Whoever shut it meant something else."
+
+  - id: the-old-sluice-wheel
+    prompt: "Look at the old sluice-wheel"
+    say:
+      - "A great iron wheel stands in a frame of stone at the head of a culvert, rusted shut. A dragon's talon has scored the frame, and an old arm-thick bar has been driven through the spokes to jam it."
+      - {text: "A smith's mark is cut in the stone above: a hammer, a flame, a drop of water.", when: {not: {flag: {entity: player, flag: forge-drained}}}}
+      - {text: "The wheel stands open. Down the culvert, far under the rock, you can hear the black water of the smiths' hall draining away.", when: {flag: {entity: player, flag: forge-drained}}}
+    choices:
+      - prompt: "Draw out the jamming bar and turn the wheel"
+        when: [{not: {flag: {entity: player, flag: forge-drained}}}]
+        goto: the-sluice-opens
+      - prompt: "Leave it be"
+        effects:
+          - {say: ["The wheel creaks in its frame, as if it had been listening."]}
+
+  - id: the-sluice-opens
+    visible: false
+    say:
+      - "The bar comes out with a shriek of iron. You set your back to the wheel and heave, and for a long moment nothing happens. Then, with a sound like a sigh, it gives, and the stone culvert fills with a rushing."
+      - "Far below, in the dark, you hear the black pool of the smiths' hall begin to go down."
+    effects:
+      - {adjustStat: {actor: player, stat: stamina, delta: -8, reason: "heaving the wheel"}}
+      - {setFlag: {entity: player, flag: forge-drained}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: fire-from-the-falls
+    prompt: "Look for a living coal at the foot of the falls"
+    say:
+      - "At the foot of the falls, the lava pools in a basin of black glass, and from its edge small coals break and drift, bright orange, not yet dead. A living coal is what you need. A man would need a good pair of tongs to take one."
+      - {text: "You have the smiths' tongs. They fit your hand like a gift.", when: [{hasItem: {actor: player, item: smiths-tongs}}]}
+      - {text: "You carry a coal already, a small captive sun in the jaws of your tongs.", when: [{flag: {entity: player, flag: carrying-the-ember}}]}
+    choices:
+      - prompt: "Lift a living coal with the smiths' tongs"
+        when:
+          - {hasItem: {actor: player, item: smiths-tongs}}
+          - {not: {flag: {entity: player, flag: carrying-the-ember}}}
+          - {not: {flag: {entity: player, flag: forge-lit}}}
+        goto: you-take-an-ember
+      - prompt: "Step back from the heat"
+        effects:
+          - {say: ["The heat on your face is a kind of hand, and it is not a gentle one."]}
+
+  - id: you-take-an-ember
+    visible: false
+    say:
+      - "You edge to the rim of the basin, where the glass is warm enough to scorch your boots, and reach. The coal clings to the iron as if it knew what it was for. Your sleeve smokes. Your eyebrows singe."
+      - "But you have it, and it burns steadily in the jaws of the tongs, like a captive sun."
+    effects:
+      - {damage: {actor: player, amount: 6, reason: "the heat of the falls"}}
+      - {setFlag: {entity: player, flag: carrying-the-ember}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: the-beacon-cairn
+    prompt: "Climb the stair to the beacon-cairn"
+    say:
+      - "The stair climbs in short flights to a flat crown of rock, and on the rock a cairn of black stone stands as high as two men, hollowed at the top like a bowl. The first kings built it so word of the Wound could be sent to every hill in Aldmere by fire. Beside it, pitch-black logs, sealed in tar, have waited a thousand years."
+      - {text: "You have no sword to speak of, and no word to send. Not yet.", when: {not: {flag: {entity: player, flag: dawnbrand-reforged}}}}
+      - {text: "Dawnbrand sits at your hip, and it is time.", when: {flag: {entity: player, flag: dawnbrand-reforged}}}
+    choices:
+      - prompt: "Light the old beacon"
+        when:
+          - {flag: {entity: player, flag: dawnbrand-reforged}}
+          - {not: {flag: {entity: player, flag: beacon-lit}}}
+        goto: the-wound-beacon-burns
+      - prompt: "Come away"
+        effects:
+          - {say: ["From up here, the whole of the Wound lies spread out below you, glowing like a forge at dusk."]}
+
+  - id: the-wound-beacon-burns
+    visible: false
+    say:
+      - "The tarred logs take a spark from your steel and go up in a single roar. Pillars of white fire stand over the Wound, and the ash-cloud overhead lights from beneath like the belly of a monstrous lamp."
+      - "For a long hour nothing answers. Then, far west along the Dragonspine, a tiny star pricks out on a black peak. And another beyond it. And another. Beacon after beacon, going west and south in a line of fire, from the Crags to the March, from the March to Thornhold."
+      - {text: "Haldor will see it. Haldor will know. The West is marching on Kingsholt.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: beacon-lit}}
+      - {advanceTime: {ticks: 3}}
+
+  # ── The Drowned Forge ──────────────────────────────────────────────────────
+  - id: look-at-the-drowned-forge
+    prompt: "Look about the hall"
+    say:
+      - {text: "The pool is knee-deep and black as ink. In it the pillars stand to their carved tongs, hammer-heads and bellows, and the waters have risen over every floor-stone and stilled there. The anvil stands on its island in the middle, looking like a ship at anchor.", when: {not: {flag: {entity: player, flag: forge-drained}}}}
+      - {text: "The black water has drained away through the culvert, and the floor of the hall lies bare — glass-smooth and strewn with the remains of a thousand years: crucibles, fallen tongs, the skeletons of anvils, the skeletons of smiths.", when: {flag: {entity: player, flag: forge-drained}}}
+      - "Across the wall, in letters of old Aldmeric a man might read, are cut the names of the first king's smiths, and below them an oath: *We make what the realm may need, and not what the realm may want.*"
+
+  - id: the-smiths-halls
+    prompt: "Search the hall"
+    say:
+      - {text: "You wade out into the black pool. It is cold as a grave. Something under the water touches your leg and is gone. This is no place to search while it floods.", when: {not: {flag: {entity: player, flag: forge-drained}}}}
+      - {text: "The floor lies bare. In the silt between the pillars there are things a man could use, and things a man ought to leave alone.", when: {flag: {entity: player, flag: forge-drained}}}
+    choices:
+      - prompt: "Sift the silt for a smith's tools"
+        when:
+          - {flag: {entity: player, flag: forge-drained}}
+          - {not: {hasItem: {actor: player, item: smiths-tongs}}}
+          - {not: {flag: {entity: player, flag: carrying-the-ember}}}
+          - {not: {flag: {entity: player, flag: forge-lit}}}
+        goto: you-find-the-tongs
+      - prompt: "Read the names on the wall again"
+        goto: the-smiths-names
+      - prompt: "Leave the hall as it is"
+        effects:
+          - {say: ["The silence closes behind you like water."]}
+
+  - id: you-find-the-tongs
+    visible: false
+    say:
+      - "Under the silt by the hearth, wrapped in the stiff remains of a leather apron, a pair of tongs lies where some smith dropped them, long ago, when the mountain came for him. The iron is sound. The jaws have a shape you have seen before, though you cannot say where."
+    effects:
+      - {giveItem: {actor: player, item: smiths-tongs}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: the-smiths-names
+    visible: false
+    say:
+      - "Forty names, cut by forty hands. The last of them is half-finished, the chisel's mark still cut deep at the end of the stroke. Whoever was cutting it was interrupted, and did not return."
+      - "At the foot of the wall, in a smaller script, someone has added a line the smiths' guild would have frowned on: *Aldric the Fair came here once with his son. The boy asked if the swords were alive. The master smith said no. The boy did not believe him, and he was right.*"
+      - {text: "You stand with your hand on the stone, and your chest hurts for a reason you cannot name.", pause: true}
+
+  - id: the-forge-hearth
+    prompt: "Go to the hearth"
+    say:
+      - "The hearth stands on its island of stone: a hearth you could stand a horse in, banked with the cold ash of a thousand years, with a bellows of dragon-hide on a frame beside it, and the great anvil in front."
+      - {text: "The hearth is cold. The tongs and the coal will not wake it by themselves; it wants a living flame, and a hand to set it.", when: {not: {flag: {entity: player, flag: forge-lit}}}}
+      - {text: "The hearth burns white and steady, and the room is bright as a summer noon.", when: {flag: {entity: player, flag: forge-lit}}}
+    choices:
+      - prompt: "Lay the coal in the hearth and work the bellows"
+        when:
+          - {flag: {entity: player, flag: carrying-the-ember}}
+          - {flag: {entity: player, flag: forge-drained}}
+          - {not: {flag: {entity: player, flag: forge-lit}}}
+        goto: the-forge-is-lit
+      - prompt: "Lay the crusted blade on the anvil"
+        when:
+          - {flag: {entity: player, flag: forge-lit}}
+          - {hasItem: {actor: player, item: ash-crusted-blade}}
+          - {not: {flag: {entity: player, flag: dawnbrand-reforged}}}
+        goto: the-blade-on-the-anvil
+      - prompt: "Step back from the hearth"
+        effects:
+          - {say: ["The anvil waits, patient as stone."]}
+
+  - id: the-forge-is-lit
+    visible: false
+    say:
+      - "You lay the coal in the bed of old ash and bring the bellows down once, twice. The coal glows. A flame wakes: small, then sure. The bellows speak, dragon-hide breathing, and the fire climbs through the dead ash like a fox through snow."
+      - "In a quarter of an hour the hearth is white. All around you, the hall wakes up. The carved pillars blaze. Forty names flicker on the wall. For a moment the first smiths seem very near."
+    effects:
+      - {setFlag: {entity: player, flag: forge-lit}}
+      - {setFlag: {entity: player, flag: carrying-the-ember, value: false}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: the-blade-on-the-anvil
+    visible: false
+    say:
+      - "You lay the crusted blade in the white heat. The grey shell reddens, glows, cracks along its length with a sound like a frozen river in spring. You turn it with the tongs. Under the slag, a line of gold begins to show."
+      - "The old smiths' lore is plain on one point: a blade forged in fire is quenched in what the smith has overcome. Beside the anvil lies a trough of the black water; beside the trough, a channel of lava runs from the culvert. You choose."
+    choices:
+      - prompt: "Quench it in the black water of the pool"
+        goto: quench-in-water
+      - prompt: "Quench it in the river of fire"
+        goto: quench-in-fire
+
+  - id: quench-in-water
+    visible: false
+    say:
+      - "The black water takes the blade with a shriek of steam, and for a breath the hall is full of white fog. The cold does not still the song in the blade; it sharpens it, like a note held."
+    goto: dawnbrand-wakes
+
+  - id: quench-in-fire
+    visible: false
+    say:
+      - "The blade goes into the lava and does not melt. It brightens. The river of fire parts round it as if round a keel, and when you draw it up it is lit from within, like a lamp. It is warm in your hand, and willing."
+    goto: dawnbrand-wakes
+
+  - id: dawnbrand-wakes
+    visible: false
+    say:
+      - "The last of the crust falls away, and there it lies on the anvil, bright as the first morning: Dawnbrand."
+      - "You close your hand on the hilt. It was cut for a hand like yours; no one else's would fit it so well. The blade sings, a clear note, rising, and every pillar in the hall rings back."
+      - "And you remember. A boy of seven, on his father's knee in the throne room, the great sword laid across them both. \"It is heavy,\" the boy says. \"It is heavy,\" says the king, \"because it is a promise. One day you will carry it, Edran, and you will know what it is a promise of.\""
+      - {text: "You know now. The sword is a promise that a king will not be a thief, nor a liar, nor a tyrant. That the realm is a trust and not a prize. You have never in your life wanted anything as much as you want to keep it.", pause: true}
+    effects:
+      - {takeItem: {actor: player, item: ash-crusted-blade}}
+      - {giveItem: {actor: player, item: dawnbrand-sword}}
+      - {setFlag: {entity: player, flag: dawnbrand-reforged}}
+      - {advanceTime: {ticks: 2}}
+
+  # ── The Bridge of Black Glass ──────────────────────────────────────────────
+  - id: look-at-the-glass-bridge
+    prompt: "Look down into the gulf"
+    say:
+      - "The river of fire is a long way below, and bright as a vein of sun. Far down, in the glow, a dozen small dark shapes move along the walls of the gulf, as if on business. They are wyrmlings' nests, and the nests are not empty."
+      - "At the span's far end, the cave-mouth glows with a gold, steady light, and something in it breathes."
+
+  - id: wyrmlings-on-the-bridge
+    once: true
+    say:
+      - "You are halfway across when the glass begins to ring beneath you. You look up: a wyrmling has landed at the far end, between you and the cave, and it is looking at you with a very old, very young hunger."
+    effects:
+      - startCombat:
+          against: [wyrmling]
+          canFlee: true
+          onWin: wyrmling-beaten
+          onLose: thrown-off-the-bridge
+          onFlee: scramble-back-from-the-bridge
+
+  - id: wyrmling-beaten
+    visible: false
+    say:
+      - "The wyrmling goes down with a clang of scales on glass and slides, kicking, to the very edge. It does not fall. It wakes, hisses, and with a great sullen beat of its wings, takes off into the smoke and does not come back."
+
+  - id: thrown-off-the-bridge
+    visible: false
+    say:
+      - "The wyrmling's tail sweeps your feet away, and you go over the edge, clutching. The glass is slick. Something, somehow, catches you by the cloak — a ledge, a crag — and you hang over the fire, and then climb, bleeding, back to the Wound."
+      - "The bridge is empty when you come to it again. It seems the wyrmling thought you dead, and went home to its dinner."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 25}}
+      - {move: {to: crags-wound}}
+      - {advanceTime: {ticks: 6}}
+
+  - id: scramble-back-from-the-bridge
+    visible: false
+    say:
+      - "You bolt back along the span with the wyrmling's breath hot on your neck, and it gives up at the bridgehead, screeching, and goes back to its perch."
+    effects:
+      - {move: {to: crags-wound}}
+
+  # ── Cindermaw ──────────────────────────────────────────────────────────────
+  - id: speak-with-cindermaw
+    prompt: "Speak with the dragon"
+    say:
+      - {text: "\"A visitor,\" says the dragon, and the cave rings. \"How rare. How very rare. The last one who came to my door with a sword in his hand and a lie in his heart left in several pieces. Come. Sit. Tell me why I should not eat you.\" The amber eye does not blink.", when: {not: {flag: {entity: player, flag: met-cindermaw}}}}
+      - {text: "\"You again,\" says Cindermaw. \"I had hoped you would be sensible.\"", when: {flag: {entity: player, flag: met-cindermaw}}}
+      - {text: "The dragon watches you in silence. \"It is yours, little king. Take it, and go.\"", when: {flag: {entity: player, flag: cindermaw-yielded}}}
+    effects:
+      - {setFlag: {entity: player, flag: met-cindermaw}}
+    choices:
+      - prompt: "Ask what she keeps here, and for whom"
+        when: [{not: {flag: {entity: player, flag: cindermaw-yielded}}}]
+        goto: cindermaw-tells-of-the-bargain
+      - prompt: "Offer to answer her riddles"
+        when: [{not: {flag: {entity: player, flag: cindermaw-yielded}}}]
+        goto: cindermaw-riddle-one
+      - prompt: "Speak of an oath, and what a king might give"
+        when: [{not: {flag: {entity: player, flag: cindermaw-yielded}}}]
+        goto: cindermaw-bargain
+      - prompt: "Flatter her, and show her something she has never seen"
+        when: [{not: {flag: {entity: player, flag: cindermaw-yielded}}}]
+        goto: cindermaw-trick
+      - prompt: "Goad her: tell her she is Malgrath's dog and has been all along"
+        when: [{not: {flag: {entity: player, flag: cindermaw-yielded}}}]
+        goto: cindermaw-goaded
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Go,\" she says, \"while you can.\" Smoke curls from her nostrils."]}
+
+  - id: cindermaw-tells-of-the-bargain
+    visible: false
+    say:
+      - "\"I keep what I am given to keep,\" says Cindermaw. \"The Regent came to me three months ago, in a grey cloak, and left me a sword. A king's sword, he said: the sword of kings. He said that I should hold it for him, and when the realm was his and he had no more use for me, he would give me the vaults of Kingsholt.\""
+      - "She makes a sound like a rockfall, which, after a moment, you understand to be laughter. \"The vaults of Kingsholt! As if a grey man in a grey cloak had it in his gift to give a dragon anything. As if I could not eat his kingdom for breakfast. I took the sword because he was so very eager that I should. I keep it because he was a fool, and fools can be useful to dragons.\""
+      - "\"It lies there. Under me. It is crusted and dull and no use to anyone, which is as well. I find that I am rather fond of it.\""
+
+  - id: cindermaw-riddle-one
+    visible: false
+    say:
+      - "\"Riddles,\" she says, and her whole body shifts, and the gold sighs. \"Oh, you have found my one weakness. Very well. Two. Answer both, and I shall consider that you have earned your sword. Answer wrongly, and I shall consider that you have earned a singeing. Listen."
+      - "I eat what I am born from, and grow by eating it. I have no weight, and I have burned kingdoms. I die when I am starved, and I die when I am smothered, and I am never so alive as when I am fed too well. What am I?\""
+    choices:
+      - prompt: "\"A fire.\""
+        goto: cindermaw-riddle-two
+      - prompt: "\"A hunger.\""
+        goto: riddle-one-wrong
+      - prompt: "\"A rumour.\""
+        goto: riddle-one-wrong
+
+  - id: riddle-one-wrong
+    visible: false
+    say:
+      - "\"No,\" she says, almost kindly, and breathes out. A tongue of flame runs along the floor and licks up your legs. The smell of burning wool, and then burning skin."
+      - "\"Think again, little king. I am very patient, and you are very small.\""
+    effects:
+      - {damage: {actor: player, amount: 10, reason: "dragon-fire"}}
+
+  - id: cindermaw-riddle-two
+    visible: false
+    say:
+      - "\"Ah,\" says Cindermaw, and her amber eye brightens. \"One. And now the second, which I like better."
+      - "I am given freely and cost a king his life if he gives me falsely. I am the only treasure that cannot be hoarded, and the only treasure that outlasts the hoard. A thief cannot take me, but a fool can throw me away. What am I?\""
+    choices:
+      - prompt: "\"A crown.\""
+        goto: riddle-two-wrong
+      - prompt: "\"A promise — a king's word.\""
+        goto: cindermaw-riddles-won
+      - prompt: "\"Gold.\""
+        goto: riddle-two-wrong
+
+  - id: riddle-two-wrong
+    visible: false
+    say:
+      - "\"Oh,\" says the dragon, disappointed, and the fire that comes out of her is not a lick, this time, but a rolling, roaring wash. You throw yourself flat on the gold, and it passes over, and the hot coins sear through your clothes."
+      - "\"Wrong. Do try again — I am enjoying myself.\""
+    effects:
+      - {damage: {actor: player, amount: 14, reason: "dragon-fire"}}
+
+  - id: cindermaw-riddles-won
+    visible: false
+    say:
+      - "\"A promise,\" says Cindermaw, very quietly. \"A king's word. Yes.\" The amber eye closes, and opens. \"Malgrath gave me one, once, and I have thought about it every night since. He did not know what it was he gave. He thought it was only a thing to be said.\""
+      - "\"You answer like a king. You answer like a king I once knew.\" The great head lowers, until the horn-crowned brow is level with your face. \"Take your sword, little king. And take a handful of gold from the dune by the door, for the pleasure of the game. I have had very few visitors who knew the answer.\""
+    effects:
+      - {giveItem: {actor: player, item: fantasy.core:gold, qty: 120}}
+    goto: take-the-ash-crusted-blade
+
+  - id: cindermaw-bargain
+    visible: false
+    say:
+      - "You do not draw your sword. You unfasten the signet from your finger, and hold it out in the palm of your hand, where the gold light finds the seven stars."
+      - "\"The House of Aldric,\" says Cindermaw, after a very long silence. \"I had heard that the line was dead. I see I was told a lie. Do you know, I knew your grandfather.\""
+      - "\"Speak, then, Edran, son of Aldric. What does a king of Aldmere offer a dragon of the Black Crags?\""
+    choices:
+      - prompt: "\"A charter. The Black Crags are yours, forever, by royal word. No king of Aldmere shall send a man to harry you.\""
+        goto: the-bargain-is-struck
+      - prompt: "Close your hand on the ring, and say nothing more"
+        effects:
+          - {say: ["\"As you please,\" says Cindermaw, and the great eye half closes. \"I have time.\""]}
+
+  - id: the-bargain-is-struck
+    visible: false
+    say:
+      - "\"A charter,\" Cindermaw says, tasting the word. \"Not gold, not a throne. The mountains, and to be left alone. Oh, you are clever, little king. You have found the only thing a dragon cannot take for herself, because it is given, not taken.\""
+      - "\"Done. In the old way: I give you the sword, and a scale from my breast, and you give me your word, and we are neither of us the poorer. Remember it when you are crowned, Edran. I shall.\""
+      - "A scale the size of a shield, cooler than it should be, lies in your lap. It rings like a small bell when you touch it."
+    effects:
+      - {raiseMax: {actor: player, stat: stamina, amount: 5}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 5, reason: "a dragon's gift"}}
+      - {setFlag: {entity: player, flag: promised-cindermaw}}
+    goto: take-the-ash-crusted-blade
+
+  - id: cindermaw-trick
+    visible: false
+    say:
+      - "\"I came a long way to see you,\" you say, \"and I have brought you something. They say a dragon of the Crags has never seen her own face, though she has looked at everything else.\""
+      - "From the gold at your feet you lift a shield of black glass, one of the old smiths' mirrors, polished so bright that the cave shines in it, and hold it up. In the depths of the glass, a vast red shape raises its head. A dragon looks back at Cindermaw, scaled like fire and furious."
+      - "\"It said you were Malgrath's creature,\" you say. \"I told it that a thing like that could not have come from her. Was I right?\""
+      - "Cindermaw gives a bellow that shakes dust from the roof, and the fire she pours at the black glass would have melted a church. You duck behind the shield. The glass holds, which is not what you had expected, and a fierce white blaze fills the cave."
+      - "When it clears, she is panting, great sides heaving, and half-blinded, and her eye is on you, and there is nothing left in it but murder."
+    effects:
+      - {applyModifier: {stat: speed, add: 15, ticks: 8, label: "the dragon is dazzled"}}
+      - startCombat:
+          against: [cindermaw]
+          canFlee: true
+          onWin: cindermaw-defeated
+          onLose: thrown-out-onto-the-ash
+          onFlee: scramble-out-of-the-lair
+
+  - id: cindermaw-goaded
+    visible: false
+    say:
+      - "\"You say the Regent's creature? That I am his hound, and his hired claws, and his dull-witted lizard?\" The voice is very quiet now. The gold begins, in places, to run. \"Say it again.\""
+      - "\"Come and take the sword, if you are so sure of yourself,\" you say. \"The Regent says you cannot keep it.\""
+      - "The roar that answers breaks stalactites from the roof. Cindermaw rises to her full height among the gold, and the whole cave turns red."
+    effects:
+      - startCombat:
+          against: [cindermaw]
+          canFlee: true
+          onWin: cindermaw-defeated
+          onLose: thrown-out-onto-the-ash
+          onFlee: scramble-out-of-the-lair
+
+  - id: cindermaw-defeated
+    visible: false
+    say:
+      - "She goes down at last, with a long groan like a landslide in some far valley, and the gold goes up around her in a bright slow wave and settles. For a long moment you cannot tell if she is alive."
+      - "The amber eye opens. It looks at you, and for the first time there is no contempt in it: only a vast, tired, ancient respect."
+      - "\"Well, little king,\" says Cindermaw. \"That was not clever. But it was brave, and I find I have not been fought in four hundred years. Take your sword. It is yours by right of arms.\""
+      - "\"And tell the grey man, when you meet him, that Cindermaw does not forget her debts.\""
+    goto: take-the-ash-crusted-blade
+
+  - id: take-the-ash-crusted-blade
+    visible: false
+    say:
+      - "She lifts herself a little from the gold, and under the great curve of her breast, you see it: a long, grey, lumpish thing, as big as a hoof-beam, with a glint of old gold at one end. You take it in both hands. It is warm. It is much too heavy, and then, somehow, light."
+      - "It will not draw. The slag has fused blade and hilt into a single lump of grey stone, and the faint song in it is the song of a thing that has been silent too long. The old smiths' forge, you think, in the hall under the Wound. That is where this must go."
+    effects:
+      - {giveItem: {actor: player, item: ash-crusted-blade}}
+      - {setFlag: {entity: player, flag: cindermaw-yielded}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: thrown-out-onto-the-ash
+    visible: false
+    say:
+      - "The last thing you see is the vast red wing coming down. Then there is a roar of air, and you are tumbling through it, and you come to rest on the cold slopes outside the cave-mouth with your whole body ringing like a struck bell."
+      - "She has thrown you out of her lair like a thing not worth the killing. The voice that follows you down the glass bridge is almost amused: \"Come back when you are taller, little king.\""
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 25}}
+      - {move: {to: crags-wound}}
+      - {advanceTime: {ticks: 8}}
+
+  - id: scramble-out-of-the-lair
+    visible: false
+    say:
+      - "You run. Hot air roars past your ears. The gold shifts under your feet, and you slide, and scramble, and get out into the red dusk on your hands and knees, and the dragon does not follow. She merely watches you go, with one amber eye."
+    effects:
+      - {move: {to: crags-wound}}
+      - {advanceTime: {ticks: 2}}

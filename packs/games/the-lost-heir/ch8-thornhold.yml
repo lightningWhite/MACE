@@ -1,0 +1,669 @@
+# Chapter 8 — The Warden's Counsel. Lord Haldor's hall in the Thornmarch.
+#
+# Thornhold stands behind a ring of thorn hedge older than the hall, and the
+# banners of the old line — blue, an oak, seven stars — still fly from its
+# towers while the Regent's grey flies everywhere else in Aldmere. The gate is
+# shut to strangers now. There are three ways through it: the marks of the Grey
+# Hand laid before the sergeant, the old password of the house (which only a
+# friend of the house, or a boy raised in it, would know), or a bout with
+# Garrow the Master-at-Arms.
+#
+# Inside: the yard, the stables (the stranger's feet find them unbidden, and an
+# old horse knows him), and the great hall, where Lord Haldor does not know the
+# bearded man before him, and tells him everything about the prince he is.
+# The player should be shouting at the screen.
+
+locations:
+
+  - id: thornhold
+    name: "Thornhold"
+    type: settlement
+    region: thornmarch
+    discovered: false
+    mapPosition: {x: -420, y: -40}
+    description:
+      - {text: "The thorn hedges stand black against a sky going the colour of iron, and the gate-lanterns are lit.", when: {dayPart: [dusk, night]}}
+      - "Lord Haldor's grey hall squats on its hill inside a ring of thorn hedge as high as a house and as thick as a barn wall. Over the gate, and from every tower, the old blue banners stir in the wind: an oak, crowned with seven stars. Nowhere else in Aldmere do they fly any more."
+    entities: [sergeant-harl]
+    scenes: [look-up-at-the-banners, mace.core:rest-a-while]
+    exits:
+      - {to: thornhold-yard, route: thornhold-gate-passage, label: "Pass through the thorn gate into the yard", when: [{flag: {entity: player, flag: admitted-to-thornhold}}]}
+      - {to: ferndell, route: westway, label: "Take the Westway back to Ferndell"}
+      - {to: weeping-ledge, route: spine-road, label: "Take the Spine Road into the Dragonspine", hiddenUntil: [{flag: {entity: player, flag: knows-weeping-ledge}}]}
+
+  - id: thornhold-yard
+    name: "The Yard of Thornhold"
+    type: settlement
+    region: thornmarch
+    submapOf: thornhold
+    discovered: false
+    safe: true
+    description:
+      - "A long yard of trodden earth and old cobbles, walled in grey stone. Men in blue-and-grey drill at one end with blunted blades, and a smith's hammer rings somewhere out of sight. The stables run along the east wall, and the great hall stands over all, with smoke going up from its louvre."
+    entities: [garrow-master-at-arms]
+    scenes: [mace.core:rest-a-while]
+    onArrive: yard-arrival
+    exits:
+      - {to: thornhold, route: thornhold-gate-passage, label: "Go back out to the thorn gate"}
+      - {to: thornhold-hall, route: thornhold-yard-to-hall, label: "Climb the steps to the great hall"}
+      - {to: thornhold-stables, route: thornhold-yard-to-stables, label: "Cross to the stables"}
+
+  - id: thornhold-hall
+    name: "The Great Hall of Thornhold"
+    type: settlement
+    region: thornmarch
+    submapOf: thornhold
+    discovered: false
+    safe: true
+    indoors: true
+    description:
+      - {text: "The fire has burned low, and the shadows of the roof-beams hang over the long tables like the ribs of a ship.", when: {dayPart: [night]}}
+      - "A grey hall of enormous beams, smoke-black and old, with a hearth you could stable a horse in. Blue banners hang from the rafters, and above the high seat, over a table spread with maps, hangs an old shield painted with an oak and seven stars."
+    entities: [lord-haldor, maeve-hall-keeper]
+    scenes: [mace.core:rest-a-while]
+    onArrive: thornhold-hall-arrival
+    exits:
+      - {to: thornhold-yard, route: thornhold-yard-to-hall, label: "Go down to the yard"}
+
+  - id: thornhold-stables
+    name: "The Stables of Thornhold"
+    type: settlement
+    region: thornmarch
+    submapOf: thornhold
+    discovered: false
+    safe: true
+    indoors: true
+    description:
+      - "Long and low and warm, smelling of hay and horse and old leather. Stalls of dark oak run down both sides, each with a brass nameplate gone green with age. Dust turns in the light from the high windows."
+    entities: [barley-the-grey]
+    scenes: [mace.core:rest-a-while]
+    onArrive: stables-arrival
+    exits:
+      - {to: thornhold-yard, route: thornhold-yard-to-stables, label: "Go back out to the yard"}
+
+
+routes:
+
+  - id: thornhold-gate-passage
+    name: "The Thorn Gate"
+    from: thornhold
+    to: thornhold-yard
+    ticks: 1
+    terrain: fantasy.core:cart-road
+    legDescriptions:
+      - "The gate-warden swings the bar, and you walk in between the hedges, a long green tunnel of thorn with the sky a ribbon overhead."
+
+  - id: thornhold-yard-to-hall
+    name: "The Hall Steps"
+    from: thornhold-yard
+    to: thornhold-hall
+    ticks: 1
+    terrain: fantasy.core:paved-road
+
+  - id: thornhold-yard-to-stables
+    name: "Across the Yard"
+    from: thornhold-yard
+    to: thornhold-stables
+    ticks: 1
+    terrain: fantasy.core:cart-road
+
+
+entities:
+
+  - id: sergeant-harl
+    extends: fantasy.core:soldier
+    name: "Sergeant Harl"
+    description: "A square, grizzled man in a blue surcoat gone grey at the seams, with a halberd across his arms and the patient face of someone who has turned back a great many people lately."
+    scenes: [speak-with-sergeant-harl]
+
+  - id: garrow-master-at-arms
+    extends: fantasy.core:soldier
+    name: "Garrow, Master-at-Arms"
+    description: "Tall, bald and scarred, with forearms like ship's ropes. He teaches Haldor's riders to fight, and has not praised one of them in nineteen years."
+    scenes: [speak-with-garrow]
+
+  # The one the bout is fought against. A fresh Garrow every time, so a lost
+  # bout is a bout that can be had again.
+  - id: garrow-in-the-ring
+    kind: actor
+    name: "Garrow"
+    description: "The Master-at-Arms, stripped to his shirt, a blunted blade in each hand's reach. The blade is blunt. Garrow, you suspect, is not."
+    tags: [human, soldier]
+    disposition: hostile
+    combat: {profile: garrow-profile}
+    stats:
+      hitpoints: {base: 80, max: 80}
+      stamina:   {base: 60, max: 60}
+      strength:  {base: 55}
+      speed:     {base: 50}
+
+  - id: lord-haldor
+    extends: fantasy.core:villager
+    name: "Lord Haldor"
+    description: "Warden of the West. A big man gone gaunt, with a grey beard to his belt and a face that grief has carved down to the bone. His hands are still a rider's hands, big and scarred and gentle on the maps."
+    scenes: [speak-with-lord-haldor]
+
+  - id: maeve-hall-keeper
+    extends: fantasy.core:villager
+    name: "Maeve the Hall-Keeper"
+    description: "Small, brisk and white-haired, with a ring of keys at her belt and a duster she wields like a weapon. She has kept this hall since before Lord Haldor had a beard."
+    scenes: [speak-with-maeve]
+
+  - id: barley-the-grey
+    extends: fantasy.core:villager
+    name: "Barley, the old grey"
+    description: "A big old gelding the colour of ash, white about the muzzle, with a mild brown eye and an unhurried way of looking at people."
+    scenes: [stroke-barley]
+
+
+combatProfiles:
+
+  - id: garrow-profile
+    name: "Garrow, the Master-at-Arms"
+    moves: [garrow-cut, garrow-lunge, garrow-feint, garrow-pommel, parry, block, strike]
+    aggression: 0.6
+    feintChance: 0.2
+    tellClarity: 0.8
+    fleeThreshold: 0.0
+    windedText: "Garrow drops the point of his blade and breathes through his nose. \"Good. Keep coming.\""
+    tiredText: "His guard is a hair slower than it was."
+    patterns:
+      - {sequence: [garrow-cut, garrow-cut, garrow-lunge], weight: 35}
+      - {sequence: [garrow-feint, garrow-lunge], weight: 30}
+      - {sequence: [garrow-lunge, garrow-pommel], weight: 20}
+      - {sequence: [garrow-pommel, garrow-cut], weight: 15}
+
+
+moves:
+
+  - id: garrow-cut
+    name: "Master's cut"
+    type: slash
+    tell: "Garrow's blade sweeps back over his shoulder in a long, easy, teaching sort of arc."
+    vagueTell: "Garrow's blade sweeps back."
+    windupMs: 3800
+    counters: [block]
+    range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
+    damage: {min: 4, max: 7, type: slash}
+    cost: 5
+
+  - id: garrow-lunge
+    name: "Straight lunge"
+    type: thrust
+    tell: "Garrow drops into a long low stance and the blunted point settles on your breastbone."
+    vagueTell: "Garrow drops low."
+    windupMs: 3000
+    counters: [parry, dodge]
+    range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
+    damage: {min: 5, max: 8, type: pierce}
+    cost: 6
+
+  - id: garrow-feint
+    name: "False cut"
+    type: feint
+    feint: true
+    tell: "Garrow's shoulders roll as if for a great cut, and his eyes do not follow his shoulders."
+    vagueTell: "Garrow's shoulders roll."
+    windupMs: 2700
+    counters: [strike]
+    range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
+    cost: 2
+
+  - id: garrow-pommel
+    name: "Pommel"
+    type: bash
+    tell: "Garrow reverses his blade and drives the heavy pommel at your face."
+    vagueTell: "Garrow reverses his blade."
+    windupMs: 3300
+    counters: [dodge, jump]
+    range: {min: 0, max: 5.5, sweetMin: 0.5, sweetMax: 4}
+    damage: {min: 3, max: 6, type: bludgeon}
+    cost: 5
+
+
+quests:
+
+  - id: the-wardens-counsel
+    name: "The Warden's Counsel"
+    summary: "Lord Haldor of Thornhold may know what the grey hand means, and what is to be done."
+    stages:
+      - id: at-the-gate
+        journal: "Morwen gave you Haldor's face and the way to Thornhold. But the thorn gate is barred to strangers, and Sergeant Harl wants a reason to open it. The marks of the Grey Hand, the old word of the house, or a bout with the Master-at-Arms: any might serve."
+        complete:
+          - {flag: {entity: player, flag: admitted-to-thornhold}}
+      - id: the-wardens-hall
+        journal: "You are inside Thornhold. Lord Haldor sits in the great hall under the old banners. Lay the four marks of the Grey Hand before him."
+        complete:
+          - {flag: {entity: player, flag: laid-sigils-before-haldor}}
+      - id: the-counsel
+        journal: "Haldor has read the four marks, and what he says is worse than anything you feared: the king was murdered, and the only one who could stand against the Regent, Prince Edran, was lost in the Dragonspine. Hear all he knows."
+        complete:
+          - {flag: {entity: player, flag: spoke-with-haldor}}
+      - id: the-road-north
+        journal: "Prince Edran was last seen at the Weeping Ledge, where the Spine Road runs above the Silverrun gorge. Haldor's riders dared not search beyond it. Tell him you will go, and take the Spine Road."
+        complete:
+          - {flag: {entity: player, flag: haldor-sends-you}}
+    onComplete:
+      - {say: ["You leave the hall with Haldor's grey eyes on your back, and his last words in your ears. Out of the hedge the road goes up toward the mountains, and the mountains are waiting."]}
+      - {raiseMax: {actor: player, stat: hitpoints, amount: 10}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 10, reason: "Haldor's table and a night's rest"}}
+      - {raiseMax: {actor: player, stat: stamina, amount: 5}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 5, reason: "Haldor's table and a night's rest"}}
+      - {setFlag: {entity: player, flag: knows-weeping-ledge}}
+      - {reveal: {location: weeping-ledge}}
+      - {advanceQuest: {quest: where-the-heir-fell}}
+
+
+scenes:
+
+  # ── The thorn gate ────────────────────────────────────────────────────────
+  - id: look-up-at-the-banners
+    prompt: "Look up at the banners over the gate"
+    once: true
+    say:
+      - "Blue as a summer evening, faded at the folds, and on each one a great oak with seven small stars in its crown, stitched in silver thread gone dull with weather."
+      - "You have never seen them. You are quite certain you have never seen them. And yet your throat closes, and your hand finds its way to the pale band on your finger, and rubs at it as a man rubs at a sore tooth."
+      - {text: "An old banner in a hard wind. Nothing more. You make yourself look away.", pause: true}
+
+  - id: speak-with-sergeant-harl
+    prompt: "Speak with Sergeant Harl"
+    say:
+      - {text: "The halberd comes down across the gate, quick as a latch. \"That's far enough. Lord Haldor doesn't see strangers, not these days. Not since the king. State your business, or turn round.\"", when: [{not: {flag: {entity: player, flag: admitted-to-thornhold}}}]}
+      - {text: "\"Through you go, friend,\" says Harl. \"The Master-at-Arms'll want a word, mark me.\"", when: [{flag: {entity: player, flag: admitted-to-thornhold}}]}
+    choices:
+      - prompt: "Show him the four marks of the Grey Hand"
+        when:
+          - {not: {flag: {entity: player, flag: admitted-to-thornhold}}}
+          - {hasItem: {actor: player, item: sigil-brackwater}}
+          - {hasItem: {actor: player, item: sigil-delvhollow}}
+          - {hasItem: {actor: player, item: sigil-qal-serith}}
+          - {hasItem: {actor: player, item: sigil-mirefen}}
+        goto: harl-sees-the-sigils
+      - prompt: "Say you know the old word of the house"
+        when:
+          - {not: {flag: {entity: player, flag: admitted-to-thornhold}}}
+          - {flag: {entity: player, flag: remembers-haldor}}
+        goto: harl-asks-the-word
+      - prompt: "Ask to be tried by the Master-at-Arms"
+        when:
+          - {not: {flag: {entity: player, flag: admitted-to-thornhold}}}
+        goto: harl-sends-for-garrow
+      - prompt: "Ask what is happening in the March"
+        goto: harl-on-the-march
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Mind the dark,\" says Harl. \"There's worse than wolves on the Westway, lately.\""]}
+
+  - id: harl-on-the-march
+    visible: false
+    say:
+      - "\"What isn't?\" Harl spits into the hedge. \"Grey riders on the Westway twice a week, and not one of 'em will say what they want. Three of Lord Haldor's patrols gone up the Spine Road since midsummer, and two come back. Dragons, they say, in the pass. Dragons! In my grandfather's day they were something you sang about.\""
+      - "\"Lord Haldor keeps the gate shut because he's afraid for the household. Every stranger who's come asking for him since the king died has come from the Regent.\""
+
+  - id: harl-sees-the-sigils
+    visible: false
+    say:
+      - "You unwrap them one by one on the flat of the gate-post: the smuggler's letter, the overseer's ledger, the envoy's iron ring, the alchemist's writ. Four marks, and the same open white hand on every one."
+      - "Harl stares. He reaches out a thick finger, and does not quite touch the ring."
+      - "\"Lord's mercy,\" he says softly. \"The Hand. Four of 'em, and you carrying 'em like pedlar's wares. Where did you get — no. No. That's for his lordship.\""
+      - {text: "He heaves up the bar himself, and swings the gate. \"Go through. Go through, friend. And tell him Harl said so.\"", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: admitted-to-thornhold}}
+
+  - id: harl-asks-the-word
+    visible: false
+    say:
+      - "Harl narrows his eyes. \"Anyone can say that. Prove it. Lord Haldor's word to every child of this house — and the March has been saying it to its own children for two hundred years. What is it?\""
+    choices:
+      - prompt: "\"A horse forgives a poor rider, but never a liar.\""
+        goto: the-word-is-right
+      - prompt: "\"A true blade needs no scabbard.\""
+        goto: the-word-is-wrong
+      - prompt: "\"Hold the hedge and the hedge will hold you.\""
+        goto: the-word-is-wrong
+      - prompt: "Say you have forgotten it after all"
+        effects:
+          - {say: ["\"Then you're no friend of the house,\" says Harl, not unkindly. \"Come back when you remember — or try another door.\""]}
+
+  - id: the-word-is-wrong
+    visible: false
+    say:
+      - "\"No.\" Harl's halberd comes up a little. \"No, that's not it. Not near it.\""
+      - "You think. Something sits at the back of your mind, a big man's voice, patient, a smell of hay and leather — but it will not come when you chase it."
+      - "\"Try again if you like,\" says the sergeant. \"But not so quick.\""
+
+  - id: the-word-is-right
+    visible: false
+    say:
+      - "It comes out of you before you have decided to say it, in a voice that is not quite yours: younger, and smaller, and repeating a lesson. A big man's voice answers it in your head — heels down, lad, heels DOWN, the horse is not your enemy — and you smell hay."
+      - "Harl has gone very still. \"That's it,\" he says. \"That's it, to the very word. My lord says it to the new grooms, and to no one else, and — \" He stops, and frowns, and looks at you as a man looks at a word on the tip of his tongue."
+      - {text: "\"Who taught you that?\" But the bar is already coming up. Whoever you are, it seems the house has not forgotten you.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: admitted-to-thornhold}}
+
+  - id: harl-sends-for-garrow
+    visible: false
+    say:
+      - "Harl considers you for a long moment. \"Garrow tries every man who says he's a friend and can't say how. It's a fair test. Hurts, mind.\" He whistles, two notes, over the hedge."
+      - "Garrow comes out through the gate with a blunted blade in each hand and the face of a man who has been looking forward to something. He tosses you one."
+      - "\"No steel,\" he says. \"I'm no murderer. But I'll not go easy, either. First to yield, or first to find the ground, loses.\""
+    choices:
+      - prompt: "Take up the blade and begin"
+        goto: garrow-bout
+      - prompt: "Say you have changed your mind"
+        effects:
+          - {say: ["\"Ha,\" says Garrow, and takes the blade back. \"Another day, then.\""]}
+
+  # ── The bout with Garrow ──────────────────────────────────────────────────
+  - id: garrow-bout
+    visible: false
+    say:
+      - "Garrow takes his stance, and the whole world narrows to two lengths of blunted steel."
+    effects:
+      - startCombat:
+          against: [garrow-in-the-ring]
+          canFlee: true
+          onWin: garrow-bout-won
+          onLose: garrow-bout-lost-at-the-gate
+          onFlee: garrow-bout-yielded
+
+  # The same bout, begun in the yard. A defeated player is left nowhere by the
+  # engine, so each starting place has an onLose scene that puts him back.
+  - id: garrow-bout-in-the-yard
+    visible: false
+    say:
+      - "Garrow takes his stance, and the whole world narrows to two lengths of blunted steel."
+    effects:
+      - startCombat:
+          against: [garrow-in-the-ring]
+          canFlee: true
+          onWin: garrow-bout-won
+          onLose: garrow-bout-lost-in-the-yard
+          onFlee: garrow-bout-yielded
+
+  - id: garrow-bout-won
+    visible: false
+    say:
+      - "The last stroke takes Garrow across the ribs and sends him back a pace. He lowers his blade. He breathes. And then, to the astonishment of every man who has ever served under him, the Master-at-Arms smiles."
+      - "\"Nineteen years,\" he says, \"and I've never seen the forms done so. Not since — \" He stops. \"No. A trick of the light. But whoever taught you taught you well, friend, and I'd like to shake his hand.\""
+      - "He takes your wrist and hauls you up like a sack, and claps you on the back hard enough to cough."
+      - {text: "\"Harl! Open that gate. This one's welcome in Thornhold.\"", when: {atLocation: {location: thornhold}}}
+    effects:
+      - {setFlag: {entity: player, flag: admitted-to-thornhold}}
+      - {setFlag: {entity: player, flag: won-garrows-bout}}
+      - {giveItem: {actor: player, item: fantasy.core:healing-draught}}
+      - {say: ["Garrow presses a stoppered flask into your hand. \"For the bruises. Brewed by my own wife. Don't say I never gave you anything.\""]}
+
+  - id: garrow-bout-lost-at-the-gate
+    visible: false
+    say:
+      - "The ground comes up and hits you in the back, and all the air leaves you. Garrow stands over you, the blunt point resting lightly on your breastbone."
+      - "\"Dead,\" he says, quite kindly. \"But you'd have been livelier with your feet.\" He and Harl sit you against the hedge and put a flask of water in your hand. \"Get your wind. Come again when you're ready. The bout's not going anywhere.\""
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 30}}
+      - {move: {to: thornhold}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: garrow-bout-lost-in-the-yard
+    visible: false
+    say:
+      - "The cobbles come up and hit you in the back, and all the air leaves you. Garrow stands over you, the blunt point resting lightly on your breastbone."
+      - "\"Dead,\" he says, quite kindly. \"But you'd have been livelier with your feet. Up. Get your wind. Come again when you're ready, and I'll not say a word about it to the recruits.\""
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 30}}
+      - {move: {to: thornhold-yard}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: garrow-bout-yielded
+    visible: false
+    say:
+      - "You lift a hand, palm out. \"Yield.\""
+      - "\"Wise,\" says Garrow, and lowers his blade at once. \"No shame in it. It's the ones who won't that I bury. Come again when you've a mind.\""
+    effects:
+      - {advanceTime: {ticks: 1}}
+
+  # ── The yard ──────────────────────────────────────────────────────────────
+  - id: yard-arrival
+    once: true
+    say:
+      - "The yard of Thornhold is the oldest place you have ever stood in, you think, and then wonder what you mean by it — for you know that dip in the cobbles, and that smoke-blackened door."
+      - "You find that you have started to walk toward the stables. Left across the yard, past the well, past the mounting-block. Your feet know the way. You make yourself stop, and stand, with your heart going hard."
+      - "None of the men drilling at the far end look round. A bearded stranger crossing the yard, that is all."
+
+  - id: speak-with-garrow
+    prompt: "Speak with Garrow"
+    say:
+      - {text: "\"Well, friend,\" says Garrow, leaning on a practice blade. \"What can an old man do for you?\"", when: [{not: {flag: {entity: player, flag: won-garrows-bout}}}]}
+      - {text: "\"The one who put me on the ground,\" says Garrow, grinning. \"Come to do it again?\"", when: [{flag: {entity: player, flag: won-garrows-bout}}]}
+    choices:
+      - prompt: "Ask for a bout"
+        when: [{not: {flag: {entity: player, flag: won-garrows-bout}}}]
+        goto: garrow-offers-a-bout
+      - prompt: "Ask about the riders and the dragons"
+        goto: garrow-on-the-dragons
+      - prompt: "Ask what Lord Haldor is like"
+        goto: garrow-on-haldor
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Keep your feet moving,\" says Garrow, and turns back to his recruits."]}
+
+  - id: garrow-offers-a-bout
+    visible: false
+    say:
+      - "\"A bout.\" Garrow's eyebrows go up. \"You've the shoulders for it. No steel, mind. Blunted blades, and the first to yield or find the ground loses. You'll be sore tomorrow either way.\""
+    choices:
+      - prompt: "Take up the blade and begin"
+        goto: garrow-bout-in-the-yard
+      - prompt: "Another time"
+        effects:
+          - {say: ["\"Aye. Another time.\""]}
+
+  - id: garrow-on-the-dragons
+    visible: false
+    say:
+      - "The scarred face darkens. \"Wyrmlings first. Spring, it was. Little ones, no bigger than a pony, coming down the passes with their bellies empty. We killed a few. Then came one the size of a barn, in the autumn, circling over the high pastures and never landing, and the shepherds came down the hill with no sheep.\""
+      - "\"My lord's sent four patrols up the Spine Road since. They'd not go past the pass. I'd not either, and I've not got a coward's bone in me. There's a smell up there. Smoke and old meat and something worse. They say Malgrath bargained for them. I say, if he did, he's a bigger fool than I took him for. You don't bargain with fire.\""
+
+  - id: garrow-on-haldor
+    visible: false
+    say:
+      - "\"Haldor? Best lord that ever hung a sword on this wall.\" Garrow squints out over the drilling recruits. \"He's no stomach for his own grief, so he drinks the maps instead. Reads them half the night, working out where the king's son went.\""
+      - "\"You know he had the boy here every summer for years? The prince, I mean. Little thing, he was, white as milk and afraid of horses. My lord taught him to ride himself. Had him up at dawn every day, patient as a post, till he could sit anything with hooves.\" He grunts. \"Never saw a boy work so hard to be braver than he was.\""
+
+  # ── The stables ───────────────────────────────────────────────────────────
+  - id: stables-arrival
+    once: true
+    say:
+      - "The smell takes you before the sight does: hay, horse, saddle-soap, old oak. It lands in your chest like a thrown stone."
+      - "You walk down the aisle between the stalls without looking at the nameplates. Third on the left, you find yourself thinking. Third on the left, the end stall, the one with the sticking latch — and your hand goes out and lifts the latch exactly where it sticks."
+      - {text: "Inside, a great grey horse lifts his head from the manger and looks at you with mild brown eyes, and whickers.", pause: true}
+
+  - id: stroke-barley
+    prompt: "Go to Barley"
+    say:
+      - {text: "The old grey blows warm breath in your face, and nudges your chest with his white muzzle, hard, the way a horse does with someone he has been waiting for.", when: [{not: {flag: {entity: player, flag: barley-knows-you}}}]}
+      - {text: "Barley shoves his great head under your arm and leans, sighing, with all the weight of an old friend.", when: [{flag: {entity: player, flag: barley-knows-you}}]}
+    choices:
+      - prompt: "Stroke his neck"
+        when: [{not: {flag: {entity: player, flag: barley-knows-you}}}]
+        goto: barley-knows-you
+      - prompt: "Feel behind the loose board at the back of the stall"
+        when:
+          - {flag: {entity: player, flag: barley-knows-you}}
+          - {not: {flag: {entity: player, flag: found-the-boys-hoard}}}
+        goto: the-boys-hoard
+      - prompt: "Leave him in peace"
+        effects:
+          - {say: ["The old horse watches you go, and does not look away until you are out of the door."]}
+
+  - id: barley-knows-you
+    visible: false
+    say:
+      - "He is old: the grey in him has gone to white, and the hollows over his eyes are deep. His coat is warm and rough under your palm, and every inch of your hand knows exactly where he likes to be scratched."
+      - "A stable-lad passing with a bucket slows and stares. \"He doesn't take to anyone,\" he says. \"Not anyone. Bites the farrier, that one. He's twenty-six, and he's been sulking since the autumn.\" He shakes his head. \"Don't know what you did to him.\""
+      - "\"Taught the old king's own boy to ride, he did,\" the lad says over his shoulder, going on. \"Three summers. Never forgets a face, Barley.\""
+      - {text: "Barley sighs against your shoulder, and you stand there with your face in his mane a long time, with the strangest feeling that you have come home to a house with no one in it.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: barley-knows-you}}
+
+  - id: the-boys-hoard
+    visible: false
+    say:
+      - "You do not know why you kneel. You do not know why your hand goes to the board behind the manger, the one with the knot like a staring eye, and presses the knot, and the board swings aside."
+      - "Behind it, in a hollow gnawed out of the beam by years of mice: a handful of small silver coins, a knucklebone, a dried-up apple core, and a scrap of paper folded very small."
+      - "The paper says, in a careful scholar's hand that is yours: I WILL NOT FALL OFF TODAY."
+      - {text: "You laugh, and your eyes burn, and you put the coins in your purse. Whoever he was, he was a good deal braver than he knew.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: found-the-boys-hoard}}
+      - {giveItem: {actor: player, item: fantasy.core:gold, qty: 15}}
+
+  # ── The great hall ────────────────────────────────────────────────────────
+  - id: thornhold-hall-arrival
+    once: true
+    say:
+      - "The hall is warm and vast and smells of woodsmoke and old ale. At the high table, bent over a spread of maps, sits a big grey man with a beard to his belt and his chin in his hand."
+      - "He does not look up. He has not slept, by the look of him. There are three empty cups beside his elbow, and none of them has had wine in it."
+
+  - id: speak-with-maeve
+    prompt: "Speak with Maeve the hall-keeper"
+    say:
+      - "\"Mind the boots,\" says Maeve, not looking up from the table she is scouring. \"And don't lean on the plate. What d'you want?\""
+    choices:
+      - prompt: "Ask about the old shield over the high seat"
+        goto: maeve-on-the-shield
+      - prompt: "Ask about the prince"
+        goto: maeve-on-the-prince
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Mind the boots,\" Maeve says again, to the table."]}
+
+  - id: maeve-on-the-shield
+    visible: false
+    say:
+      - "\"That?\" Maeve gives it a look of fond contempt. \"King Aldric's gift to my lord, the year they were both young and stupid. The oak for the realm, the stars for the seven houses that made the first king. Lord Haldor won't have it taken down, whatever the Regent's tax-men say about treason and such.\""
+
+  - id: maeve-on-the-prince
+    visible: false
+    say:
+      - "Maeve's rag stops. She straightens, slowly, and the stern little face goes soft in a way that does not suit it."
+      - "\"Summers, he'd come, when he was small. Eight. Nine. A pale little scrap with an armful of books, who would not go in the yard and could not be got out of the library. Hid up in the apple-loft when my lord wanted him on a horse. I found him there with his nose in a book, more than once.\" She sniffs. \"He was a good boy. Gentle. Said thank you to the scullions.\""
+      - "\"They say he's dead.\" She picks up the rag again, and her hand is not steady. \"I say he's not. I say I'd know.\""
+
+  - id: speak-with-lord-haldor
+    prompt: "Speak with Lord Haldor"
+    say:
+      - {text: "\"Well?\" The grey head lifts at last. The eyes under it are red-rimmed and as hard as flint. \"Sergeant Harl lets no one by who has not a very good reason. You have either a good reason or a very good liar's tongue. Which?\"", when: [{not: {flag: {entity: player, flag: met-haldor}}}]}
+      - {text: "\"Sit,\" says Haldor, and pushes a cup across the maps. \"Ask.\"", when: [{flag: {entity: player, flag: met-haldor}}]}
+    choices:
+      - prompt: "Tell him why you have come"
+        when: [{not: {flag: {entity: player, flag: met-haldor}}}]
+        goto: haldor-first-meeting
+      - prompt: "Lay the four sigils of the Grey Hand before him"
+        when:
+          - {flag: {entity: player, flag: met-haldor}}
+          - {not: {flag: {entity: player, flag: laid-sigils-before-haldor}}}
+          - {hasItem: {actor: player, item: sigil-brackwater}}
+          - {hasItem: {actor: player, item: sigil-delvhollow}}
+          - {hasItem: {actor: player, item: sigil-qal-serith}}
+          - {hasItem: {actor: player, item: sigil-mirefen}}
+        goto: haldor-reads-the-sigils
+      - prompt: "Ask how King Aldric died"
+        when: [{flag: {entity: player, flag: laid-sigils-before-haldor}}]
+        goto: haldor-on-the-kings-death
+      - prompt: "Ask about Prince Edran"
+        when: [{flag: {entity: player, flag: laid-sigils-before-haldor}}]
+        goto: haldor-on-the-prince
+      - prompt: "Ask what the prince's signet looks like"
+        when:
+          - {flag: {entity: player, flag: spoke-with-haldor}}
+          - {not: {flag: {entity: player, flag: asked-of-the-signet}}}
+        goto: haldor-on-the-signet
+      - prompt: "Ask about the dragons in the Dragonspine"
+        when:
+          - {flag: {entity: player, flag: spoke-with-haldor}}
+          - {not: {flag: {entity: player, flag: asked-of-the-dragons}}}
+        goto: haldor-on-the-dragons
+      - prompt: "Tell him you will go to the Weeping Ledge"
+        when:
+          - {flag: {entity: player, flag: spoke-with-haldor}}
+          - {not: {flag: {entity: player, flag: haldor-sends-you}}}
+        goto: haldor-sends-you-off
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Come back when you have more to say,\" says Haldor, and goes back to his maps."]}
+
+  - id: haldor-first-meeting
+    visible: false
+    say:
+      - "You tell him what you can, plainly: that you woke on the bank of the Silverrun with an arrow in your arm and no name, that you have followed what you could remember across the realm, and that wherever you went you found the same grey hand at the root of it."
+      - "Haldor listens with his whole face. When you are done he says nothing for a while. Then he leans back, and studies you in the firelight, a long slow study from the road-worn boots to the scarred brow."
+      - "\"You have a name?\" he says."
+      - "\"No, my lord.\""
+      - "\"Hm.\" Something moves behind the grey eyes, and goes away again. He rubs his beard with a big scarred hand. \"There is something about the way you stand. A boy I knew once. No.\" He shakes his head, with the short rough shake of a man putting away a foolish thing. \"Grief makes an old man see ghosts in every doorway. Forgive me.\""
+      - "\"Men without names have done worse than serve me,\" says Haldor. \"I'll not ask yours. Show me what you carry.\""
+    effects:
+      - {setFlag: {entity: player, flag: met-haldor}}
+
+  - id: haldor-reads-the-sigils
+    visible: false
+    say:
+      - "You lay them on the maps one by one: the letter, the ledger, the iron ring, the writ. Haldor picks up each, and reads, and puts it down again with a very careful hand, the hand of a man afraid of what he will do if he lets it shake."
+      - "\"Brackwater. Delvhollow. Qal-Serith. The Mirefen.\" He lays a finger on each place on the map, and then, slowly, draws a line between them with his thumb. It goes from the lake to the mine, from the mine to the sands, from the sands to the fen. And then it climbs, and climbs, and comes to rest on a small white tower at the map's heart."
+      - {text: "\"Kingsholt,\" says Haldor. \"I knew it. Gods help me, I have known it for a year, and I had nothing to put in front of the council but a feeling.\"", pause: true}
+      - {text: "\"A smuggler's grey wax. A seal of Hand-iron. A writ signed 'By the Regent's will.' A grain-ledger in the Regent's own clerk's hand.\" He has not raised his voice. \"There is only one kind of man who would write that down.\"", when: [{hasItem: {actor: player, item: sigil-mirefen}}]}
+      - {text: "He looks at the arrowhead at your belt, black-fletched, a thread of grey beneath the feathers, and his mouth goes thin.", when: [{hasItem: {actor: player, item: black-fletched-arrowhead}}]}
+      - {text: "\"That is the same arrow. The same thread. It killed two of my riders on the Spine Road at midsummer. Where did you come by it?\"", when: [{hasItem: {actor: player, item: black-fletched-arrowhead}}]}
+      - {text: "\"Out of my own arm, my lord.\"", when: [{hasItem: {actor: player, item: black-fletched-arrowhead}}]}
+      - {text: "Haldor is quiet for a long moment. \"Then you were shot by the Hand,\" he says, \"and lived. That is more than most.\"", when: [{hasItem: {actor: player, item: black-fletched-arrowhead}}]}
+    effects:
+      - {setFlag: {entity: player, flag: laid-sigils-before-haldor}}
+
+  - id: haldor-on-the-kings-death
+    visible: false
+    say:
+      - "\"Murder.\" The word comes out of him like a stone out of a sling. \"He was hale as a bull the week before. Fifty-four, broad as that door, rode to hounds every dawn. Then a cup of wine at his own table, with Malgrath at his elbow, and by morning he was cold.\""
+      - "\"The court physicians said it was his heart. Malgrath's physicians. I've buried a hundred men, stranger, and I know what a poisoned man looks like. The lips. The nails.\" His hand closes on the table-edge. \"I was not at Kingsholt. I was here, counting the grain. I should have been at his side.\""
+      - "\"Malgrath wept at the funeral.\" He says it almost gently. \"Did you know that? Wept real tears. And smiled, once, behind the veil, when the bier went by him. A boy saw it. A page. He's dead now, of a fall.\""
+
+  - id: haldor-on-the-prince
+    visible: false
+    say:
+      - "\"Edran.\" The name makes him sit back in the great chair as if struck, and for a moment he is only a tired old man. \"Aldric's son. My pupil. He would be — six-and-twenty? He was here every summer when he was a boy. I taught him to ride myself. He was afraid of every beast in the stable, and he got on them all, and I never loved a boy better, and I told him so only once.\""
+      - "\"Six years he was at the College in Kingsholt, up to his eyes in old books and older magic. A scholar, they said, not a king. I said that was no bad thing in a king.\" He rubs his eyes. \"I hadn't seen him in all that time. And then the king died, and Malgrath took the throne 'until the heir is found', and I thought, 'found'? And I sent a rider to Edran at the College.\""
+      - "\"The rider came back with a letter. He'd gone. Slipped away from Kingsholt in the dark, they said. A single note, in his own hand: he was riding to Thornhold, to raise the West.\" The grey eyes close. \"I waited. I lit the beacons. He never came.\""
+      - "\"My riders searched the Spine Road as far as the Weeping Ledge. It's a cliff-road, up in the Dragonspine, above the gorge of the Silverrun: a mean, narrow thing, a day and a half out of Thornhold. They found blood on the stones. Black-fletched arrows in the rock. Grey thread. And no body.\" His voice cracks. \"They dared not search farther. The dragons came down that same autumn.\""
+      - "You are leaning forward. You do not know when you began. Something in your chest is dragging, the way it dragged on the tor when you looked up at the mountains, and your hand has found the pale band on your finger and is rubbing at it, hard."
+      - {text: "\"If he lives,\" says Haldor, \"he is the only man in all Aldmere with the right to stand against Malgrath, and the only one the realm would follow. If he is dead — \" He does not finish it.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: spoke-with-haldor}}
+
+  - id: haldor-on-the-signet
+    visible: false
+    say:
+      - "\"Aldric's own,\" says Haldor. \"The signet of the line, passed from king to heir since the first of them. An oak, crowned with seven stars, cut in dark red stone and set in gold, and so old the gold is worn bright at the edges. He'd have worn it on his right hand. Third finger. It was a hair too large for him, as a boy, and he wrapped thread round the back of the band to hold it.\""
+      - "You are looking at your right hand. You do not mean to. The pale band on the third finger gleams in the firelight, narrow and clean, a ring's width exactly."
+      - "Haldor follows your eyes, and for a long moment he looks at your hand, and his own goes slowly still. Then there is a log falling in the hearth, and a boy runs in with a message for Garrow, and the moment goes by."
+      - "\"I would know that ring,\" he says gruffly, \"if I saw it in the bottom of a river.\""
+    effects:
+      - {setFlag: {entity: player, flag: asked-of-the-signet}}
+
+  - id: haldor-on-the-dragons
+    visible: false
+    say:
+      - "\"Malgrath's doing, I would stake my hall on it.\" Haldor stares into the fire. \"Dragons haven't come down out of the Black Crags in a thousand years. And now the whole Spine is crawling with the young, and an old one, they say, the size of a keep, who sits in a burning cleft in the Crags and does not stir. Cindermaw. The shepherds' name for her.\""
+      - "\"No one goes into the Dragonspine now. My patrols turned back at the pass, every one, and I'll not send men to feed a worm. But you — \" He looks at you with something close to apology. \"You are a stranger, and you have no one to be lost to. I will not ask you. I could not.\""
+      - "\"You have my leave to go, if you go. And my blessing, for what it is worth.\""
+    effects:
+      - {setFlag: {entity: player, flag: asked-of-the-dragons}}
+
+  - id: haldor-sends-you-off
+    visible: false
+    say:
+      - "\"The Ledge. Yes.\" Haldor stands, and for the first time you see how tall he is, and how hard it is for him to stand. \"You'd go alone, up the Spine Road, with the Hand about and wyrms in the pass. A stranger who owes me nothing.\" He shakes his head. \"I would give you a hundred riders, if I dared. They would not live a mile.\""
+      - "He rummages in a chest at the foot of the high seat, and comes back with two stoppered flasks. \"Drink these when you can't stand. My own brewing.\""
+      - "\"One thing more. There is an old beacon-cairn on the headland above the Weeping Ledge, one of the chain. I keep a boy at the next ridge-top, watching it day and night, though it has been cold since midsummer. If ever you find him — if ever you find anything — light it. I will see the smoke, and I will ride.\""
+      - "He clasps your arm, a rider's clasp, wrist to wrist. His hand is vast and shaking. \"Find the boy,\" he says, and his voice breaks like a rotten branch. \"Find him, in the name of the king who loved us. Or bring me proof he's gone, and I'll know what to do.\""
+      - {text: "\"I will,\" you say. And you do not know why those two words feel like an oath you have already sworn.", pause: true}
+    effects:
+      - {giveItem: {actor: player, item: fantasy.core:healing-draught, qty: 2}}
+      - {setFlag: {entity: player, flag: haldor-sends-you}}

@@ -1,0 +1,929 @@
+# Chapter 6 — The Sunken City.
+#
+# Under the Ash-Gold Sands, a people who build with magic: sand bound into
+# stone, glass grown from heat, daylight carried down shafts on mirrors. A
+# Grey Hand envoy, Thessaly Varn, is turning them against the crown with a
+# forged letter and secretly weakening the Binding-Stone that holds the
+# city's roof up, so that a "collapse" can be laid at the crown's door.
+#
+# The stranger can read the sand-folk's running script — a tutor taught him,
+# though he does not know why he can — and that is the key that opens the
+# forgery. Evidence is gathered in four places (the Hall of Binding, the
+# market, the envoy's rooms, the Stone itself), an assassin is beaten at the
+# Stone, and the whole is laid before the council. What is done with Varn
+# afterwards is the stranger's choice, and the Hand remembers it in ch7.
+#
+# Flags (all on the player, all prefixed qs-):
+#   qs-met-seren       spoke to the Sandbinder
+#   qs-saw-forgery     read the "king's letter" and saw through it
+#   qs-has-scribe-word Doshen the scribe confessed
+#   qs-took-varn-coin  took the envoy's gold
+#   qs-has-envoy-papers  found the envoy's practice sheets and cipher
+#   qs-assassin-down   Kessrin beaten at the Stone (wedges found with him)
+#   qs-found-wedges    the grey-iron wedges in the Stone's foot
+#   qs-p-*             which proofs were laid before the council
+#   qs-varn-exposed    the council has unmasked her
+#   qs-varn-spared     (choice) she was let go; absent means she was held
+#   qs-taught          Seren-Akhal has taught Sand-Sight
+
+locations:
+
+  # ── The hub: where the lightwell lands ────────────────────────────────────
+  - id: qal-serith
+    name: "Qal-Serith"
+    type: settlement
+    region: ash-gold-sands
+    discovered: false
+    safe: true
+    indoors: true
+    mapPosition: {x: 20, y: 250}
+    description:
+      - "A city carved downward into the sand. The Lightwell is its heart: a great round shaft of fused white stone, open to the sky a hundred feet above, and ringed with terraces that spiral down into the dark. Mirrors of polished glass, set in the shaft's throat, hand the sunlight from one to the next until it reaches the floor, soft and gold, as though the sun itself had been taught manners."
+      - "Streets of glass-smooth sand-stone run off from the Lightwell in every direction, lit by lamps that burn without oil. The air is cool and dry and smells of hot stone and cardamom. Somewhere below, a deep slow note sounds and fades and sounds again — the Binding-Stone, humming."
+    entities: [ishmeri-lamp-bearer]
+    scenes: [look-up-the-lightwell, mace.core:rest-a-while, mace.core:sleep-until-morning]
+    onArrive: qal-serith-arrival
+    exits:
+      - {to: haverford, route: sand-road, label: "Climb to the Dune Gate and cross the Long Sand to Haverford"}
+      - {to: mirefen, route: salt-margin, label: "Follow the Salt Margin east to the Mirefen", hiddenUntil: [{flag: {entity: player, flag: knows-mirefen}}]}
+      - {to: hall-of-binding, route: lightwell-to-hall, label: "Go to the Hall of Binding"}
+      - {to: deep-market, route: lightwell-to-market, label: "Go down to the market of the deep streets"}
+      - {to: envoys-quarters, route: lightwell-to-envoys, label: "Go to the envoy's quarters"}
+      - {to: binding-stone, route: lightwell-to-stone, label: "Descend to the great Binding-Stone"}
+
+  # ── Where the Sandbinders work ────────────────────────────────────────────
+  - id: hall-of-binding
+    name: "The Hall of Binding"
+    type: settlement
+    region: ash-gold-sands
+    discovered: false
+    safe: true
+    indoors: true
+    mapPosition: {x: -2, y: 232}
+    description:
+      - "A long vaulted room whose floor is sand, raked in rings, and whose walls are made of nothing but sand. You can see it in the stone: the layers of it, banded gold and rust and white, as in a cliff. The Sandbinders sit cross-legged round the rings with their palms flat, and under their hands the sand sets and shines and becomes stone, a finger's breadth at a time, while they sing too low to hear."
+    entities: [seren-akhal]
+    scenes: [watch-the-binders-at-work, mace.core:rest-a-while]
+    exits:
+      - {to: qal-serith, route: lightwell-to-hall, label: "Return to the Lightwell"}
+
+  # ── Under the streets: the market ─────────────────────────────────────────
+  - id: deep-market
+    name: "The Market of the Deep Streets"
+    type: settlement
+    region: ash-gold-sands
+    discovered: false
+    safe: true
+    indoors: true
+    mapPosition: {x: 48, y: 268}
+    description:
+      - "Three levels down, where the streets widen into a bazaar under a vault of green glass. Stalls of grown crystal hold bolts of dyed linen, copper pans, cinnamon and dried fig, water sold by the measure in stoppered flasks. Furnaces glow in the arches, and from every one comes the same sound: the long breath of a glassblower at work."
+    entities: [hessa-glassblower, doshen-the-scribe]
+    scenes: [wander-the-deep-market]
+    exits:
+      - {to: qal-serith, route: lightwell-to-market, label: "Climb back to the Lightwell"}
+
+  # ── Where the envoy lodges ────────────────────────────────────────────────
+  - id: envoys-quarters
+    name: "The Envoy's Quarters"
+    type: settlement
+    region: ash-gold-sands
+    discovered: false
+    safe: true
+    indoors: true
+    mapPosition: {x: 38, y: 226}
+    description:
+      - "The guest-house of Qal-Serith, given to the Regent's ambassador with every courtesy: a terrace of carved rooms hung with grey silk that is certainly not of the sand-folk's making. A guard in the Regent's colours stands at the inner door, and on the lintel someone has fastened a small white pennant — an open hand, worked in thread."
+    entities: [envoy-varn]
+    scenes: [search-the-envoys-rooms]
+    exits:
+      - {to: qal-serith, route: lightwell-to-envoys, label: "Return to the Lightwell"}
+
+  # ── The thing that holds up the roof ──────────────────────────────────────
+  - id: binding-stone
+    name: "The Binding-Stone"
+    type: wilderness
+    region: ash-gold-sands
+    discovered: false
+    indoors: true
+    mapPosition: {x: 22, y: 286}
+    description:
+      - "The stair opens on a cistern as wide as a village green, floored with black water so still that the roof hangs in it upside down. And rising out of the water at the cistern's centre, from a floor you cannot see to a vault you can barely make out, is the Stone: a single pillar of grown rock, thick as a tower, banded with all the colours of sand, ringed with a hundred rings of glyphs. It hums. You feel the note in your teeth, and in the soles of your feet, and in the long bone of the arm the arrow was in."
+    scenes: [gaze-at-the-binding-stone, search-the-stones-foot]
+    exits:
+      - {to: qal-serith, route: lightwell-to-stone, label: "Climb back to the Lightwell"}
+
+
+routes:
+
+  - id: lightwell-to-hall
+    name: "The Binders' Stair"
+    from: qal-serith
+    to: hall-of-binding
+    ticks: 2
+    terrain: fantasy.core:paved-road
+    description:
+      - "A short spiral stair, its steps worn into bowls, and the hum of singing growing louder."
+
+  - id: lightwell-to-market
+    name: "The Deep Streets"
+    from: qal-serith
+    to: deep-market
+    ticks: 3
+    terrain: fantasy.core:paved-road
+    description:
+      - "Down three terraces, past doorways hung with beaded curtains and lamps that burn blue and green and gold."
+
+  - id: lightwell-to-envoys
+    name: "The Guest Terrace"
+    from: qal-serith
+    to: envoys-quarters
+    ticks: 3
+    terrain: fantasy.core:paved-road
+    description:
+      - "A terrace of carved balustrades, quiet and clean, where the sand-folk do not much walk."
+
+  - id: lightwell-to-stone
+    name: "The Cistern Stair"
+    from: qal-serith
+    to: binding-stone
+    ticks: 4
+    terrain: fantasy.core:paved-road
+    description:
+      - "Down and down, and the air turns cold and wet, and the hum rises up the steps to meet you."
+
+
+quests:
+
+  - id: the-sunken-city
+    name: "The Sunken City"
+    summary: "A city beneath the sand has come back to you in a dream of pillars and lamplight. Find Qal-Serith, and learn what is wrong there."
+    stages:
+      - id: into-the-deep
+        journal: "You remember a city beneath the sand — and a hand teaching you its flowing script, line by line. The sand-folk of Qal-Serith live under the Ash-Gold Sands, south across the Long Sand from Haverford. Find their Sandbinder, whoever rules there, and find out why the memory sent you."
+        complete:
+          - {flag: {entity: player, flag: qs-met-seren}}
+      - id: the-forged-proof
+        journal: "A Grey Hand envoy lodges in Qal-Serith, posing as the Regent's ambassador. She has brought the sand-folk a letter that she says proves King Aldric meant to seize their water. The Sandbinder Seren-Akhal cannot decide whether to believe it. You can read the script, and the letter did not say what the envoy claimed. Gather proof — from the market, the envoy's rooms, the Stone itself — and be careful: something wants the Binding-Stone to fail."
+        complete:
+          - {flag: {entity: player, flag: qs-assassin-down}}
+      - id: before-the-council
+        journal: "The Stone has been tampered with: grey-iron wedges driven into its foot, and a hired knife set to guard them. Lay the proof before the council of Qal-Serith through Seren-Akhal, and unmask the envoy before the sand-folk are turned against the realm."
+        complete:
+          - {flag: {entity: player, flag: qs-varn-exposed}}
+      - id: the-sandbinders-gift
+        journal: "The envoy is unmasked, and the Hand's ring is in your pocket. Seren-Akhal owes you a debt — and may know more of your past than you do. Ask her what she can teach."
+        complete:
+          - {flag: {entity: player, flag: knows-mirefen}}
+    onComplete:
+      - {say: ["Qal-Serith will stand. And somewhere east, beyond a fen, an old woman is waiting who sang a fever out of you once, long ago."]}
+      - {raiseMax: {actor: player, stat: hitpoints, amount: 10}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 10, reason: "the city's blessing"}}
+      - {reveal: {location: mirefen}}
+      - {advanceQuest: {quest: the-poisoned-fen}}
+
+
+entities:
+
+  - id: ishmeri-lamp-bearer
+    extends: fantasy.core:villager
+    name: "Ishmeri the Lamp-Bearer"
+    description: "A sand-folk girl of sixteen or so, brown as a date, in a robe of saffron linen, carrying a lamp that burns without a flame. She has appointed herself your guide and will not be argued out of it."
+    scenes: [speak-with-ishmeri]
+
+  - id: seren-akhal
+    extends: fantasy.core:villager
+    name: "Seren-Akhal the Sandbinder"
+    description: "Tall, gaunt and very old, with eyes the colour of dark honey and hands glazed to the wrist with a shine like fired clay: the skin of a woman who has pressed her palms to sand for seventy years. She is first among the Sandbinders, and she looks as if she has not slept for a week."
+    scenes: [speak-with-seren-akhal]
+
+  - id: hessa-glassblower
+    extends: fantasy.core:villager
+    name: "Hessa of the Furnaces"
+    description: "A broad woman with forearms like rope and a glassblower's cheeks, puffed and pink. Behind her, in the glow of the furnace, a vase takes shape on the end of an iron rod, as if it were being breathed into being."
+    scenes: [speak-with-hessa]
+
+  - id: doshen-the-scribe
+    extends: fantasy.core:villager
+    name: "Doshen the Scribe"
+    description: "A thin sand-folk man with ink to the elbow and the nervous quickness of a man who has done something he cannot undo. His stall is a reed mat and a lacquered box, and he glances at the grey silk pennant over the guest terrace every time someone goes by."
+    scenes: [speak-with-doshen]
+
+  - id: envoy-varn
+    extends: fantasy.core:villager
+    name: "Envoy Thessaly Varn"
+    description: "A handsome woman of forty, in a travelling gown of grey silk with gloves to match, and a smile that never quite reaches the second half of her face. She is gracious, quick, and perfectly at ease. Her left hand is always gloved."
+    scenes: [speak-with-varn]
+
+  - id: kessrin-the-envoys-shadow
+    kind: actor
+    name: "Kessrin, the Envoy's Shadow"
+    description: "A narrow man in sand-coloured cloth, with a face you would forget in a moment and a long grey knife held down along his thigh. He does not blink. The Hand does not name its knives; the envoy's people call him Kessrin."
+    tags: [human, grey-hand]
+    disposition: hostile
+    combat: {profile: kessrin-profile}
+    stats:
+      hitpoints: {base: 95, max: 95}
+      stamina:   {base: 60, max: 60}
+      strength:  {base: 50}
+      speed:     {base: 60}
+      stealth:   {base: 70}
+
+  - id: sand-sight
+    kind: item
+    name: "Sand-Sight"
+    description: "An art of the Sandbinders, set in your mind like a stone in a ring: for a few breaths, the world slows, and every blow comes plain."
+    tags: [spell]
+    item:
+      weight: 0
+      stackable: false
+      baseValue: 0
+      use:
+        consumed: false
+        effects:
+          - {adjustStat: {actor: player, stat: stamina, delta: -12, reason: "Sand-Sight"}}
+          - {applyModifier: {actor: player, stat: speed, add: 25, ticks: 6, label: "sand-sight"}}
+          - {say: ["You breathe out, and the world goes slow and amber. Dust hangs in the air like gold leaf. Every hand that moves, moves plain."]}
+
+  - id: deep-water-flask
+    kind: item
+    name: "Flask of Deep Water"
+    description: "Cold, clean water from the cistern, in a stoppered flask of green glass. In the desert, it is worth more than it costs."
+    tags: [food, drink]
+    item:
+      weight: 1
+      stackable: true
+      baseValue: 4
+      use:
+        consumed: true
+        effects:
+          - {adjustStat: {actor: player, stat: stamina, delta: 14, reason: "cold water"}}
+
+
+moves:
+
+  - id: kessrin-lunge
+    name: "Lunge"
+    type: thrust
+    tell: "Kessrin drops into a crouch, the long grey knife drawn back to his ear — a lunge, straight at your heart."
+    vagueTell: "Kessrin crouches."
+    windupMs: 3000
+    counters: [parry, dodge]
+    range: {min: 0, max: 5.5, sweetMin: 0.5, sweetMax: 4}
+    damage: {min: 8, max: 12, type: pierce}
+    cost: 5
+
+  - id: kessrin-flurry
+    name: "Flurry"
+    type: slash
+    tell: "Two quick cuts, left then right, and a third coming round behind them — Kessrin's blade is a grey blur."
+    vagueTell: "Kessrin's blade blurs."
+    windupMs: 3400
+    counters: [block, parry]
+    range: {min: 0, max: 5.5, sweetMin: 0.5, sweetMax: 4}
+    damage: {min: 6, max: 10, type: slash}
+    cost: 5
+
+  - id: kessrin-feint
+    name: "Shadow-step"
+    type: feint
+    feint: true
+    tell: "Kessrin shifts his weight left, knife rising, as if to cut — but his eyes are on your open right side."
+    vagueTell: "Kessrin shifts."
+    windupMs: 2800
+    counters: [strike]
+    range: {min: 0, max: 3, sweetMin: 0.5, sweetMax: 2.5}
+    cost: 3
+
+  - id: kessrin-dart
+    name: "Black dart"
+    type: thrust
+    tell: "His free hand snaps up and something small and black-fletched leaves it, spinning, straight for your throat."
+    vagueTell: "His hand snaps up."
+    windupMs: 3000
+    counters: [dodge, block]
+    range: {min: 2, max: 8, sweetMin: 3, sweetMax: 7}
+    damage: {min: 6, max: 11, type: pierce}
+    cost: 4
+
+  - id: kessrin-hamstring
+    name: "Low cut"
+    type: sweep
+    tell: "He goes down almost to the floor and his blade comes whistling round at your ankles."
+    vagueTell: "He goes down low."
+    windupMs: 3800
+    counters: [jump]
+    range: {min: 0, max: 5.5, sweetMin: 0.5, sweetMax: 4}
+    damage: {min: 9, max: 14, type: slash}
+    cost: 7
+
+
+combatProfiles:
+
+  - id: kessrin-profile
+    name: "Kessrin"
+    moves: [kessrin-lunge, kessrin-flurry, kessrin-feint, kessrin-dart, kessrin-hamstring, dodge, parry]
+    aggression: 0.75
+    feintChance: 0.2
+    tellClarity: 0.7
+    fleeThreshold: 0.1
+    windedText: "Kessrin falls back a step, breathing through his teeth, and does not take his eyes from you."
+    tiredText: "His cuts come a breath slower."
+    patterns:
+      - {sequence: [kessrin-lunge, kessrin-flurry, kessrin-hamstring], weight: 40}
+      - {sequence: [kessrin-feint, kessrin-lunge], weight: 30}
+      - {sequence: [kessrin-dart, kessrin-lunge, kessrin-lunge], weight: 20}
+      - {sequence: [kessrin-flurry, kessrin-flurry], weight: 10}
+
+
+scenes:
+
+  # ── Arrival ───────────────────────────────────────────────────────────────
+  - id: qal-serith-arrival
+    once: true
+    say:
+      - "There is no city. There is only the Long Sand, dune on dune to the burning edge of the world, and a ring of white stones where the road gave out three days ago."
+      - "Then a door in the dune: a slab of fused glass, green as the sea, set into the slope. A sand-folk guard in saffron and bronze opens it without a word, looks at your face for some time, and says only: \"Water is a gift. Come in out of the sun.\""
+      - "A stair, and the stair turns, and the dark closes over you — and then it opens again, and you are standing at the edge of the Lightwell with the sun coming down the mirrors in soft gold steps, and a whole city spiralling away beneath you."
+      - {text: "Qal-Serith. You have never seen it. You know it as you know your own hand.", pause: true}
+
+  - id: look-up-the-lightwell
+    prompt: "Look up the Lightwell"
+    once: true
+    say:
+      - "A hundred feet above, a coin of burning blue. The mirrors in the shaft hand the light down one to the next, each a little dimmer, and all of them kind."
+      - "Painted round the shaft's rim, in a band of gold, runs a line of the sand-folk's flowing script — one unbroken stroke, never once lifted, looping round and round the shaft like water in a bowl. You find that you are reading it before you know you are."
+      - "\"The deep keeps what the sun cannot,\" it says. \"The sun gives what the deep will not.\""
+      - "Your tutor used to make you copy that line. Slowly, without lifting the reed, until you wept with the tedium of it. Your tutor — whose face is already gone, like a name on the tip of the tongue."
+
+  - id: speak-with-ishmeri
+    prompt: "Speak with Ishmeri the lamp-bearer"
+    say:
+      - {text: "\"Stranger!\" The girl swings her lamp and beams. \"You are still lost. I can tell. Lost people hold their hands like that. Where shall I take you?\"", when: {not: {flag: {entity: player, flag: qs-met-seren}}}}
+      - {text: "\"Stranger!\" says Ishmeri. \"You have been busy. The whole deep is talking of it.\"", when: {flag: {entity: player, flag: qs-met-seren}}}
+    choices:
+      - prompt: "Ask what this place is"
+        goto: ishmeri-on-the-city
+      - prompt: "Ask what the city is saying about the envoy"
+        goto: ishmeri-on-the-envoy
+      - prompt: "Ask why people are angry about water"
+        goto: ishmeri-on-the-grievance
+      - prompt: "Ask who you should see"
+        when: [{not: {flag: {entity: player, flag: qs-met-seren}}}]
+        goto: ishmeri-points-the-way
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Mind the steps,\" she calls after you. \"They are older than they look, and so am I.\""]}
+
+  - id: ishmeri-on-the-city
+    visible: false
+    say:
+      - "\"Qal-Serith,\" she says, proudly, as if she had built it. \"The City Under. Nobody *dug* it, you know. The First Binders sang it. They took the sand of the desert and told it what it should be, and it listened.\""
+      - "\"That is the Binding-Stone, down in the cistern — you can hear it humming, there. It is the first stone they bound and the last they will ever need to. Everything leans on it. The roof, the water, the Lightwell. All of us.\""
+
+  - id: ishmeri-on-the-envoy
+    visible: false
+    say:
+      - "She lowers her voice, which for Ishmeri means only that she speaks at the pitch of an ordinary person."
+      - "\"The Regent's envoy. She came three weeks ago with grey silk and honey in her mouth and a letter. She says it is from the old king. The Elders have read it and read it. Half say it is true and half say it cannot be, and Seren-Akhal says nothing, which is worse.\""
+      - "\"She is very kind,\" Ishmeri says, with a look that suggests she thinks this is the most suspicious thing about her."
+
+  - id: ishmeri-on-the-grievance
+    visible: false
+    say:
+      - "\"Because the letter says the old king meant to take our water.\" She says it flatly, the way you say a thing you have heard too many times. \"He would take the cistern, and the Stone, and let us drink by the cup from his hand. That is what it says. And now there are men in the deep streets who say *let us stop paying the crown's tithe*, and men who say *let the Heartfields go thirsty and see how they like it*.\""
+      - "\"Nobody here has ever hated anyone,\" she says. \"We are too thirsty to have the time. It is a strange feeling. I do not care for it.\""
+
+  - id: ishmeri-points-the-way
+    visible: false
+    say:
+      - "\"Seren-Akhal,\" says Ishmeri at once. \"The Sandbinder. She is in the Hall of Binding, down the stair on your left. She will see you, if you tell her you come from outside; she is hungry for people from outside who do not want anything.\""
+      - "She considers you. \"You do not want anything, do you?\""
+
+  # ── The Hall of Binding: Seren-Akhal ──────────────────────────────────────
+  - id: watch-the-binders-at-work
+    prompt: "Watch the Sandbinders at work"
+    once: true
+    say:
+      - "A young woman kneels at the edge of a ring of raked sand and lays both palms in it. Her lips move. Nothing at all happens for a long time."
+      - "Then the sand beneath her hands darkens, and sets, and begins to shine. A line of white fire runs round the ring, there and gone. When she lifts her hands there is a flagstone where the sand was, banded like agate, perfectly smooth, and warm as a living thing."
+      - "She is crying, very quietly, with exhaustion. Nobody pays it any mind. This is, you gather, what the work costs."
+
+  - id: speak-with-seren-akhal
+    prompt: "Speak with Seren-Akhal"
+    say:
+      - {text: "The Sandbinder looks up from the ring she is raking and does not smile. \"You are the one from outside. Ishmeri has been telling the whole deep about you.\"", when: {not: {flag: {entity: player, flag: qs-met-seren}}}}
+      - {text: "\"Stranger.\" Seren-Akhal sets down the rake. She looks, if possible, more tired than before. \"What is it?\"", when: {flag: {entity: player, flag: qs-met-seren}}}
+    choices:
+      - prompt: "Introduce yourself, and say what brought you"
+        when: [{not: {flag: {entity: player, flag: qs-met-seren}}}]
+        goto: seren-greets-you
+      - prompt: "Ask to see the envoy's letter"
+        when:
+          - {flag: {entity: player, flag: qs-met-seren}}
+          - {not: {flag: {entity: player, flag: qs-saw-forgery}}}
+        goto: seren-shows-the-letter
+      - prompt: "Ask her what troubles her about the envoy"
+        when: [{flag: {entity: player, flag: qs-met-seren}}]
+        goto: seren-on-the-envoy
+      - prompt: "Ask her about the Binding-Stone"
+        when: [{flag: {entity: player, flag: qs-met-seren}}]
+        goto: seren-on-the-stone
+      - prompt: "Ask her to call the council of Qal-Serith"
+        when:
+          - {flag: {entity: player, flag: qs-found-wedges}}
+          - {not: {flag: {entity: player, flag: qs-varn-exposed}}}
+        goto: council-convenes
+      - prompt: "Ask what she can teach you of the sand-mages' arts"
+        when:
+          - {flag: {entity: player, flag: qs-varn-exposed}}
+          - {not: {flag: {entity: player, flag: qs-taught}}}
+        goto: seren-teaches-sand-sight
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Go carefully,\" she says. \"Qal-Serith has not had enemies in a thousand years. We are very bad at them.\""]}
+
+  - id: seren-greets-you
+    visible: false
+    say:
+      - "You tell her what you can, which is almost nothing: a river, a healer, a pool in the Elven highlands, a city under sand that you remembered and she, plainly, did not expect to be remembered by a stranger."
+      - "She listens with her hands folded and her head a little on one side, like a bird. When you have done, she is silent for so long that you begin to wonder whether she has heard."
+      - "\"You say a *tutor* taught you the script,\" she says. \"Nobody from outside has ever been taught it. We do not teach it to outsiders. It is not forbidden. It is only that no one has ever asked.\""
+      - "\"I will not ask who you are,\" says Seren-Akhal. \"It seems you do not know, and I have been lied to enough this month. But I will tell you what is the matter, since you have come, and since I cannot tell it to anyone in the city.\""
+      - "She tells you: of the grey-silk envoy who came three weeks past, of the letter, of the Elders divided, of a city that has never known fear learning it over cups of tea. \"I think she is lying,\" she says. \"I cannot prove it. And if I say so and I am wrong, then I have called the Regent's ambassador a liar in front of the whole deep, and the crown will have its war. If I say nothing and I am right —\" She does not finish."
+      - {text: "\"Will you help me?\" says the Sandbinder. \"I have no right to ask.\"", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: qs-met-seren}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: seren-shows-the-letter
+    visible: false
+    say:
+      - "She takes it from a niche in the wall, where it has lain under a cloth like a sleeping snake. A single leaf of cream vellum, heavy with a red seal."
+      - "\"The Elders read it. The envoy read it aloud, in the common tongue. But it is written in the high script, the old one, and only the Binders and a few scribes still read it well. I read it. I am an old woman and the letter is cleverly made. I could find nothing wrong. And yet.\""
+    goto: you-read-the-forgery
+
+  - id: you-read-the-forgery
+    visible: false
+    say:
+      - "You take the vellum, and the words go through you like a cold draught through an open door."
+      - "It is in the high script, the old formal hand, and you read it as easily as your own name — easier. The loops of the running line take your eye and carry it on, and you are eleven years old, and a thin old man is rapping your knuckles with a reed because you have lifted the pen."
+      - "*It is a single stroke,* he used to say. *An honest hand does not lift. Water does not lift. The line is the river.*"
+      - "You look at this line, and it lifts."
+      - "Once at the word *water*. Once at *seize*. Twice in the king's own title, where the loop should flow without a break. The joins wobble where a hand has had to stop and look at the page. It is a copy, drawn stroke by stroke from a pattern by someone who has learned the letters from a book and never from a master."
+      - "And the title is wrong. It calls the king *King of Aldmere and Lord of the Sands.* Aldric the Fair never in his life wrote to Qal-Serith as *Lord* of anything. He wrote *Friend of the Deep*, as his fathers had done, and sealed it with the oak, not the lion. You know this without knowing how you know it, as you know the stair is on your left in the dark."
+      - "\"It is a forgery,\" you hear yourself say. \"Here, and here, and here. The pen is lifted. The hand is not a Binder's, or a scribe's of the deep — it is the hand of someone who has copied it from a page. And this title —\" You stop. Seren-Akhal is staring at you."
+      - "\"It is *wrong*,\" says the Sandbinder slowly. \"Of course it is wrong. I have been looking at it for three weeks. I have looked at it, and looked at it, and I have never once thought to look at the *line*.\" She puts a hand over her mouth. After a time she says, in another voice: \"Who taught you to read like that?\""
+      - {text: "You have no answer. The silence that follows is a kind of answer, and she takes it, and nods, and lets it be.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: qs-saw-forgery}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: seren-on-the-envoy
+    visible: false
+    say:
+      - "\"She is very good,\" says Seren-Akhal. \"That is what troubles me. She is exactly what an ambassador ought to be. She asked for nothing for herself, praised our glass, wept at the Lightwell. Nobody makes a face like that by being honest.\""
+      - "\"And I do not like how often she asks about the Stone. A guest asks about the sights. She asks about the *Stone*: how old it is, how it is bound, who tends it. Nobody has tended it in my lifetime. It has never needed it.\""
+      - "She does not look at you. \"Look at the Stone, if you have the nerve. And look at it carefully.\""
+
+  - id: seren-on-the-stone
+    visible: false
+    say:
+      - "\"The first thing the First Binders bound,\" says Seren-Akhal. \"Before the Lightwell, before the Hall. A pillar of living rock, taking the weight of the whole roof. The whole city is, if you like, a very large argument with gravity, and the Stone is the one point of the argument that must never be lost.\""
+      - "\"It hums. When it stops, we will all know in the same breath.\" She tries to smile. \"It has hummed for a thousand years. I would very much like it to go on.\""
+
+  # ── The Market of the Deep Streets ────────────────────────────────────────
+  - id: wander-the-deep-market
+    prompt: "Wander the stalls of the deep market"
+    once: true
+    say:
+      - "Saffron, cumin and the dust of crushed dates. A child is selling cups of cold mint water from a tray, and a man in blue is selling, with great seriousness, a lump of rock that he swears fell from the moon."
+      - "At a stall hung with glass beads, an old woman is telling a young man something in a low, angry voice. You catch the word *tithe*, and the words *the crown*, and the young man nods. You see the same scene three times between one end of the market and the other, and each time it is a little angrier."
+      - "Whatever the envoy's letter was meant to do, it is working."
+
+  - id: speak-with-hessa
+    prompt: "Speak with Hessa the glassblower"
+    say:
+      - "Hessa does not stop working. A rod turns, a breath goes in, and the glow at the end of the iron swells into a bubble, thin and trembling as a soap-bubble."
+      - "\"If you want to talk, talk,\" she says. \"If you want to buy, buy. Do not stand in the light.\""
+    choices:
+      - prompt: "Buy a flask of deep water (4 gold)"
+        when: [{hasItem: {actor: player, item: fantasy.core:gold, qty: 4}}]
+        showWhenUnavailable: true
+        unavailableHint: "You don't have four gold."
+        effects:
+          - {takeItem: {actor: player, item: fantasy.core:gold, qty: 4}}
+          - {giveItem: {actor: player, item: deep-water-flask}}
+          - {say: ["She stoppers it without looking and drops it into your palm. It is as cold as a river."]}
+      - prompt: "Buy a healing draught (12 gold)"
+        when: [{hasItem: {actor: player, item: fantasy.core:gold, qty: 12}}]
+        showWhenUnavailable: true
+        unavailableHint: "You don't have twelve gold."
+        effects:
+          - {takeItem: {actor: player, item: fantasy.core:gold, qty: 12}}
+          - {giveItem: {actor: player, item: fantasy.core:healing-draught}}
+          - {say: ["\"Sandbinder's receipt,\" she says, nodding at the bottle. \"Drink slow.\""]}
+      - prompt: "Ask what she makes of the envoy"
+        goto: hessa-on-the-envoy
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["The bubble swells and takes its shape, and she turns the rod once, and does not look up."]}
+
+  - id: hessa-on-the-envoy
+    visible: false
+    say:
+      - "\"Hm.\" She turns the rod. \"I make glass. I know when a thing has been blown too fast. The envoy is blown too fast. Everything about her is exactly the right shape, and there is not a single flaw in it, and glass that has no flaw is glass that has been *cooled wrong* and will crack the first time anyone leans on it.\""
+      - "\"Doshen the scribe, two stalls down,\" she adds, to the vase. \"Ask him who writes the envoy's letters. He has not slept in a week. He did not use to drink.\""
+
+  - id: speak-with-doshen
+    prompt: "Speak with Doshen the scribe"
+    say:
+      - {text: "The scribe's reed stops. \"Letters? Petitions? A contract for the glass-guild? I do all of them,\" he says, rather too fast. \"Reasonable rates.\"", when: {not: {flag: {entity: player, flag: qs-has-scribe-word}}}}
+      - {text: "Doshen does not look at you. \"I have said what I will say. I am sorry. I am so sorry.\"", when: {flag: {entity: player, flag: qs-has-scribe-word}}}
+    choices:
+      - prompt: "Tell him you can read the line of his hand"
+        when:
+          - {flag: {entity: player, flag: qs-saw-forgery}}
+          - {not: {flag: {entity: player, flag: qs-has-scribe-word}}}
+        goto: doshen-confesses
+      - prompt: "Ask who writes the envoy's letters"
+        when:
+          - {not: {flag: {entity: player, flag: qs-saw-forgery}}}
+          - {not: {flag: {entity: player, flag: qs-has-scribe-word}}}
+        goto: doshen-deflects
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["He goes back to his page, and his hand, you notice, is shaking."]}
+
+  - id: doshen-deflects
+    visible: false
+    say:
+      - "His reed skids across the page and leaves a long black line. \"I do not know what you mean,\" says Doshen. \"I write what I am paid to write. I read what I am given. Go and ask someone who writes for the envoy.\""
+      - "His eyes go, for the third time, to the grey pennant on the guest terrace. You will get nothing from him yet. A man with ink to the elbow is afraid of something, and it is not you."
+
+  - id: doshen-confesses
+    visible: false
+    say:
+      - "You do not accuse him. You pick up one of his practice sheets from the mat, and run your thumb along the line: *there*, a lift at the first loop, and a wobble where the reed has had to stop."
+      - "\"It is the same hand,\" you say, not unkindly. \"The same hand that lifts at *water*, and at *seize*. I have just read it. I know where it hesitates.\""
+      - "Doshen's face goes through several things and arrives at relief, which is the worst of them."
+      - "\"She paid me in gold,\" he whispers. \"She said it was a historical exercise. A copy of an old letter for a collector in the Heartfields. She gave me the pattern, a page from some king's chancery, and I copied it. A hundred times, and every time she said, *better, but the line is still not quite right.* I did not know. I swear on the Stone I did not know what it was for. And when I saw what was being read in the Hall —\" He stops. \"I have been sick every morning since.\""
+      - "\"She will kill me,\" he says simply. \"Will you say it was I?\""
+      - "You tell him that you will say a scribe was deceived into the forging, and that the deceiver is the one at fault. He gives you a page of his spoilt practice sheets with a trembling hand. Fifty times the same letter, a little better each time, and at the foot of each, in the envoy's own neat grey ink: *Again.*"
+    effects:
+      - {setFlag: {entity: player, flag: qs-has-scribe-word}}
+      - {advanceTime: {ticks: 1}}
+
+  # ── The Envoy's Quarters ──────────────────────────────────────────────────
+  - id: speak-with-varn
+    prompt: "Speak with Envoy Varn"
+    say:
+      - {text: "She receives you in the sitting-room under a lamp that is not the sand-folk's, and gestures to a cushion with a gloved hand. \"A traveller from the north! How delightful. Do sit.\" The smile is perfect. Her eyes pass over your bearded face and travel on, and you realise with a small cold shock that she has looked at you and seen no one at all.", when: {not: {flag: {entity: player, flag: qs-varn-exposed}}}}
+      - {text: "The sitting-room is empty, and the grey silk has been taken down from the walls. The Sandbinders hold the envoy under guard in the Hall, and the guest terrace has nothing to say to you.", when: {flag: {entity: player, flag: qs-varn-exposed}}}
+    choices:
+      - prompt: "Make polite conversation"
+        when: [{not: {flag: {entity: player, flag: qs-varn-exposed}}}]
+        goto: varn-chats
+      - prompt: "Ask about the letter"
+        when:
+          - {flag: {entity: player, flag: qs-saw-forgery}}
+          - {not: {flag: {entity: player, flag: qs-varn-exposed}}}
+        goto: varn-on-the-letter
+      - prompt: "Hear her offer"
+        when:
+          - {flag: {entity: player, flag: qs-met-seren}}
+          - {not: {flag: {entity: player, flag: qs-varn-exposed}}}
+          - {not: {flag: {entity: player, flag: qs-took-varn-coin}}}
+        goto: varn-offers-coin
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Do come again,\" she says. \"I am so very rarely entertained.\""]}
+
+  - id: varn-chats
+    visible: false
+    say:
+      - "She talks easily and well: of the Regent's hope for peace between the Heartfields and the Sands, of the old king's sad end, of her own wish to see the great Stone before she goes. \"They say it is the oldest thing in the world made by hands,\" she says. \"How lovely, to be so old and so — sturdy.\""
+      - "She asks you three questions, very lightly, and you notice that all three are about the Stone: how it is tended, who keeps the keys to the cistern stair, how long it would take a person to walk round it."
+      - "\"Forgive me,\" she says, smiling. \"I am a collector of oddments. I never can resist a wonder.\""
+
+  - id: varn-on-the-letter
+    visible: false
+    say:
+      - "\"The letter?\" She takes it perfectly calmly. \"A sad thing. The old king set it in his own hand, I believe, on his deathbed. The Regent found it among his papers and did not know what to do. I am only the messenger, you see. I would so gladly be wrong about it.\""
+      - "She is lying beautifully. There is not a line of the face that you could prove false. You have nothing to prove it with yet, only the lift of a reed on vellum, and the Regent's own envoy will not take the word of a bearded vagrant over the council's."
+
+  - id: varn-offers-coin
+    visible: false
+    say:
+      - "She puts her cup down. For the first time, something sharpens behind the smile — only a very little."
+      - "\"I think you are an intelligent man,\" she says. \"I think you have lately been talking to Seren-Akhal, and perhaps hearing things. I think there is no profit for a wanderer in a quarrel between kings and sand-folk. There is gold in this purse. Take it, and take the northern road, and let me be tiresome in peace.\""
+      - "She offers it across the table. It is quite a lot of gold."
+    choices:
+      - prompt: "Take her gold"
+        goto: take-varns-coin
+      - prompt: "Refuse it"
+        goto: refuse-varns-coin
+
+  - id: take-varns-coin
+    visible: false
+    say:
+      - "You take it. Her smile comes back, warm and entirely satisfied. \"A sensible man,\" she says. \"I shall mention you, kindly, to the people I report to.\" She turns to her wine. You have been dismissed, and filed, and — for the moment — forgotten."
+      - "The guard at the inner door has heard every word. He nods at you as you pass, in the way of one hired hand to another."
+    effects:
+      - {giveItem: {actor: player, item: fantasy.core:gold, qty: 40}}
+      - {setFlag: {entity: player, flag: qs-took-varn-coin}}
+
+  - id: refuse-varns-coin
+    visible: false
+    say:
+      - "\"I think not,\" you say."
+      - "\"Pity.\" She puts the purse away, and does not look at you again. \"Then I hope you will be careful on the stairs. They are so steep, in a city built downward.\""
+
+  - id: search-the-envoys-rooms
+    prompt: "Look for a way into the envoy's inner room"
+    say:
+      - {text: "The inner door is shut, and a guard in the Regent's grey stands in front of it with his arms folded, watching the terrace. A lamp burns inside, and the shadow of a table, and something on it that might be papers.", when: {not: {flag: {entity: player, flag: qs-has-envoy-papers}}}}
+      - {text: "You have already been through everything in there that matters.", when: {flag: {entity: player, flag: qs-has-envoy-papers}}}
+    choices:
+      - prompt: "Tell the guard the envoy sent for you"
+        when:
+          - {flag: {entity: player, flag: qs-took-varn-coin}}
+          - {not: {flag: {entity: player, flag: qs-has-envoy-papers}}}
+        goto: bluff-the-guard
+      - prompt: "Wait for the guard's change, and slip in by the terrace"
+        when: [{not: {flag: {entity: player, flag: qs-has-envoy-papers}}}]
+        goto: sneak-past-the-guard
+      - prompt: "Leave it"
+        effects:
+          - {say: ["You step back from the door."]}
+
+  - id: bluff-the-guard
+    visible: false
+    say:
+      - "\"The envoy sent for me,\" you say, and let a little of the tired mercenary into your voice. \"Business of the purse.\""
+      - "The guard looks at your beard, and at your cloak, and at the pale mark on your hand where no ring is. He has seen a dozen like you in a dozen cities. \"Aye,\" he says. \"She said there might be one. Don't be long.\" He opens the door."
+    goto: the-envoys-papers
+
+  - id: sneak-past-the-guard
+    visible: false
+    say:
+      - "You wait on the terrace until the lamplighters pass, and the guard turns to look at them, and you are across the threshold before he has finished turning back. The stone floor is bare and cold, and you do not breathe."
+      - "He feels the draught. He looks round. You are behind the silk hangings with your heart in your mouth, and he mutters, shuts the door, and goes back to his post."
+      - "You were lucky. You scraped your elbow on the doorpost as you went."
+    effects:
+      - {damage: {actor: player, amount: 3, reason: "a scraped elbow"}}
+    goto: the-envoys-papers
+
+  - id: the-envoys-papers
+    visible: false
+    say:
+      - "On the table, under the lamp: a leather writing-case, a cup of cold wine, and a dozen sheets of vellum weighted with a glass paperweight. You turn them over with your fingertips."
+      - "Practice sheets. The old king's titles, written out twice, three times, a dozen times — each a little more flowing than the last, none of them *quite* right. A pattern-page of the old king's chancery hand, torn from a book, with a small neat note in the margin: *Aldric never lifts. Teach the copyist.*"
+      - "And at the bottom, under the vellum, a half-sheet in a close cipher that you read almost without trying: a report to *the one who sits behind the Regent's throne*. *The Stone is weakened by a third. K. will see to the rest. The council meets at the new moon; they will not hold.*"
+      - "You fold the cipher small and put it inside your shirt, and go, leaving everything as it lay. You think you will have to explain to Seren-Akhal how a stranger comes to read a cipher of the Grey Hand as easily as a list of fish."
+    effects:
+      - {setFlag: {entity: player, flag: qs-has-envoy-papers}}
+      - {advanceTime: {ticks: 2}}
+
+  # ── The Binding-Stone ─────────────────────────────────────────────────────
+  - id: gaze-at-the-binding-stone
+    prompt: "Lay your hand on the Binding-Stone"
+    once: true
+    say:
+      - "You wade out along a causeway of fused sand and set your palm flat on the pillar. The Stone is warm, and it sings."
+      - "It is not a note, you find, but a very slow sentence, a single running line that begins and ends in the same place, as the high script does. And for a moment, if you let yourself, you think you can almost read it."
+      - "Then it fades, and there is only warm stone, and the black water, and a feeling in your chest like grief."
+
+  - id: search-the-stones-foot
+    prompt: "Search the foot of the Stone"
+    say:
+      - {text: "Black water laps the base of the Stone, and something on the far side of it, in the shadow of the pillar, does not move. You are not the only one here.", when: [{flag: {entity: player, flag: qs-saw-forgery}}, {not: {flag: {entity: player, flag: qs-assassin-down}}}]}
+      - {text: "The Stone hums on, and you hear nothing under it. The water is empty and still. Nothing remains to find.", when: {flag: {entity: player, flag: qs-assassin-down}}}
+      - {text: "You walk the causeway round the pillar once, then twice. The Stone is whole, as far as you can tell, and humming steadily, and you have nothing to tell Seren-Akhal that she does not already fear.", when: {not: {flag: {entity: player, flag: qs-saw-forgery}}}}
+    choices:
+      - prompt: "Step round the pillar to look closer"
+        when:
+          - {flag: {entity: player, flag: qs-saw-forgery}}
+          - {not: {flag: {entity: player, flag: qs-assassin-down}}}
+        goto: kessrin-springs
+      - prompt: "Leave the Stone"
+        effects:
+          - {say: ["The note follows you up the stair."]}
+
+  - id: kessrin-springs
+    visible: false
+    say:
+      - "The causeway narrows on the far side of the pillar. Where the Stone meets the water there is a fan of freshly chipped rock, and in the chips something glints dull and grey: the ends of iron wedges, driven deep and neat into the joints of the Stone's foot."
+      - "You are reaching down when the voice comes out of the dark behind you."
+      - "\"Don't,\" says a pleasant, tired voice. \"I should hate to have to be unpleasant.\""
+      - "A narrow man in sand-coloured cloth stands in the shadow of the pillar, a long grey knife held down along his thigh, as a man holds a walking-stick. \"The envoy is *so* attached to the Stone,\" says Kessrin. \"And I am so attached to the envoy. It is not personal. I do hope you will not make it so.\""
+      - {text: "He smiles, and comes in low.", pause: true}
+    effects:
+      - startCombat:
+          against: [kessrin-the-envoys-shadow]
+          canFlee: true
+          onWin: kessrin-falls
+          onLose: kessrin-wins
+          onFlee: kessrin-slips-away
+
+  - id: kessrin-falls
+    visible: false
+    say:
+      - "The knife rings off the stone floor of the causeway and Kessrin goes down on one knee in the shallows, and does not rise. He looks up at you with a quizzical, almost professional surprise."
+      - "\"Well,\" he says. \"That is not at all what I was told.\" He sits down in the water, rather suddenly, and then lies down. The black water takes the colour of his cloak."
+      - "Nothing more to be learnt from him. But the wedges are there, and nobody to stop you now. Eleven of them, grey iron bound in grey thread, driven into the joints of the Stone by a careful hand. You work them loose one by one and they come out with a high, unhappy sound, and every one that falls into the water makes the Stone's long note a little steadier, as if it had been holding its breath."
+      - "You keep one, and a scrap of grey cloth from the dead man's belt, with a white hand worked on it. Seren-Akhal will want to see them. The council will, too."
+    effects:
+      - {setFlag: {entity: player, flag: qs-assassin-down}}
+      - {setFlag: {entity: player, flag: qs-found-wedges}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: kessrin-wins
+    visible: false
+    say:
+      - "The last thing you see is the roof, hung upside down in the black water, and the Stone's long note going on and on above it."
+      - "You wake on the Lightwell's terrace with the sun on your face, and a girl with a lamp kneeling beside you. \"A Binder found you on the cistern stair,\" says Ishmeri. \"Half-drowned. Nobody saw who did it.\" Her hand shakes a little. \"I have been so *rude* to the gods, saying I never needed them.\""
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 10}}
+      - {move: {actor: player, to: qal-serith}}
+      - {advanceTime: {ticks: 6}}
+
+  - id: kessrin-slips-away
+    visible: false
+    say:
+      - "You run, and the stair gives you back to the light. Behind you in the dark you hear the soft, patient sound of a man who is in no hurry at all. He will be there when you come back."
+
+  # ── The Council ───────────────────────────────────────────────────────────
+  - id: council-convenes
+    visible: false
+    say:
+      - "She calls them at the next bell. Seven Elders come, in saffron and bronze, and sit in a half-ring of grown crystal under the Lightwell's last gold. The envoy takes the chair at the open end of it in grey silk, with her gloved hand on her knee, and gives you a courteous, puzzled smile."
+      - "\"A wanderer,\" says Thessaly Varn lightly, \"with a story. How very interesting. I do hope it is a good one.\""
+      - "Seren-Akhal nods to you. \"Speak,\" she says. \"Lay what you have before the council. Let them judge.\""
+    goto: council-floor
+
+  - id: council-floor
+    visible: false
+    say:
+      - "The Elders wait. The envoy waits, perfectly composed. The whole of Qal-Serith, you think, is waiting."
+    choices:
+      - prompt: "Lay the forged letter before the council"
+        when:
+          - {flag: {entity: player, flag: qs-saw-forgery}}
+          - {not: {flag: {entity: player, flag: qs-p-forgery}}}
+        goto: present-the-forgery
+      - prompt: "Bring Doshen's practice sheets"
+        when:
+          - {flag: {entity: player, flag: qs-has-scribe-word}}
+          - {not: {flag: {entity: player, flag: qs-p-scribe}}}
+        goto: present-the-scribe
+      - prompt: "Lay the envoy's cipher on the table"
+        when:
+          - {flag: {entity: player, flag: qs-has-envoy-papers}}
+          - {not: {flag: {entity: player, flag: qs-p-papers}}}
+        goto: present-the-papers
+      - prompt: "Set the grey-iron wedges before the Elders"
+        when:
+          - {flag: {entity: player, flag: qs-found-wedges}}
+          - {not: {flag: {entity: player, flag: qs-p-wedges}}}
+        goto: present-the-wedges
+      - prompt: "Name the envoy a liar before the whole council"
+        when:
+          - {flag: {entity: player, flag: qs-p-forgery}}
+          - {flag: {entity: player, flag: qs-p-wedges}}
+          - any:
+              - {flag: {entity: player, flag: qs-p-scribe}}
+              - {flag: {entity: player, flag: qs-p-papers}}
+        goto: varn-unmasked
+      - prompt: "Name the envoy a liar before the whole council"
+        when:
+          - any:
+              - {not: {flag: {entity: player, flag: qs-p-forgery}}}
+              - {not: {flag: {entity: player, flag: qs-p-wedges}}}
+              - all:
+                  - {not: {flag: {entity: player, flag: qs-p-scribe}}}
+                  - {not: {flag: {entity: player, flag: qs-p-papers}}}
+        goto: accusation-falters
+      - prompt: "Ask the council for a recess"
+        effects:
+          - {say: ["Seren-Akhal rises, and calls the recess in the old form of words. The Elders file out. The envoy gives you a long smooth look as she goes. \"I shall be waiting,\" she says, \"with the greatest interest.\""]}
+
+  - id: present-the-forgery
+    visible: false
+    say:
+      - "You hold the vellum under the lamp and tell them what you told the Sandbinder: the lifted pen, the wobble at the join, the title that Aldric never once wrote. You do it plainly, and you read the line aloud in the high script, line by line, and mark every place the hand has hesitated."
+      - "One of the Elders, a withered old man in bronze, leans forward and breathes, \"But it is true. It is *true*. I never saw.\" Another turns her head and looks at the envoy, slowly, as a bird looks."
+      - "Varn says evenly: \"The old king's hand may have been failing. A dying man's pen —\" and the old Elder says, in a very quiet voice, \"A dying man's pen does not lift. It *shakes*. That is a different thing.\""
+    effects:
+      - {setFlag: {entity: player, flag: qs-p-forgery}}
+    goto: council-floor
+
+  - id: present-the-scribe
+    visible: false
+    say:
+      - "You lay Doshen's practice sheets on the crystal table, fifty copies of one letter, each a little more flowing than the last, with a single word at the foot of each in the envoy's own neat hand: *Again.*"
+      - "A hush. Then Seren-Akhal says quietly: \"That is the envoy's writing. I know it from the guest-roll.\""
+      - "\"A scribe,\" says Varn, \"copies whatever he is paid to copy.\" But her gloved hand has closed a little on her knee."
+    effects:
+      - {setFlag: {entity: player, flag: qs-p-scribe}}
+    goto: council-floor
+
+  - id: present-the-papers
+    visible: false
+    say:
+      - "You read the cipher aloud. *The Stone is weakened by a third. K. will see to the rest. The council meets at the new moon; they will not hold.* You read it in the common tongue, plainly, and you read the name at the head of it: *the one who sits behind the Regent's throne.*"
+      - "Nobody speaks. A servant drops a cup somewhere at the back of the chamber, and the sound of it breaking seems to go on a very long time."
+      - "\"A forgery,\" says Varn, quite steadily. \"Planted in my rooms.\" But the withered Elder says: \"Who would plant a letter to say that the envoy had wished to harm the Stone, unless the Stone were harmed?\" And nobody answers him."
+    effects:
+      - {setFlag: {entity: player, flag: qs-p-papers}}
+    goto: council-floor
+
+  - id: present-the-wedges
+    visible: false
+    say:
+      - "You put the wedge on the crystal table. It rings, once, like a bell."
+      - "\"Eleven of these,\" you say. \"Driven into the joints of the Stone's foot. And a man with a grey knife set to guard them, who is lying in the cistern now.\" You lay the scrap of grey cloth with the white hand beside it."
+      - "The Binders know the Stone better than anyone living. The youngest of them goes white to the lips and says, \"If it had held another month... another fortnight —\" and cannot say the rest."
+    effects:
+      - {setFlag: {entity: player, flag: qs-p-wedges}}
+    goto: council-floor
+
+  - id: accusation-falters
+    visible: false
+    say:
+      - "\"Liar,\" you say, and the word falls into the silence like a stone into a well. And nothing follows it."
+      - "\"A serious charge,\" says Varn gently, \"from a man without a name. I am sure you believe it. But belief is not proof, and the council is not a place for guesses.\" The Elders shift. Some look at you with sympathy and some with something nearer pity. The moment, you feel, has passed."
+      - "Seren-Akhal's face is grey. \"Bring more,\" she says, very quietly, across the hush. \"They will not move for less.\""
+    goto: council-floor
+
+  - id: varn-unmasked
+    visible: false
+    say:
+      - "\"Liar,\" you say, and the word goes into the silence like a key into a lock."
+      - "You say it all, in order: the forged letter and the hand that drew it, the scribe who was paid and deceived, the cipher in the envoy's own writing, the wedges in the Stone's foot, and the man who was set to guard them. You say it with nothing in your voice but certainty, and when you have finished, the whole council is looking not at you, but at her."
+      - "For a long moment, Thessaly Varn does not move. Then she sets her cup down, and draws off her left glove, finger by finger."
+      - "On her third finger, a ring of grey iron, in the shape of an open hand."
+      - "\"Well,\" says the envoy softly. \"What a very *troublesome* stranger.\" The smile is gone, and there is nothing behind it: only a careful, level, calculating face. \"You will not stop it, you know. It is much bigger than this city. It is much bigger than me.\""
+      - "The Elders rise together, and the guards of the deep come forward with their hands on the glass-hilted swords, and the envoy does not resist. She sits, with her bare hand in her lap, quite still."
+      - "\"What is to be done with her?\" says Seren-Akhal, in a voice scraped to the bone. \"It is the council's right to judge. But it is you who named her. Say, if you have a word.\""
+    choices:
+      - prompt: "Let the sand-folk hold her to their own law"
+        goto: varn-judged
+      - prompt: "Let her go back north with the truth in her mouth"
+        goto: varn-spared
+
+  - id: varn-judged
+    visible: false
+    say:
+      - "\"Hold her,\" you say. \"The harm was done to Qal-Serith. Let it be Qal-Serith that answers.\""
+      - "The council deliberates for an hour. At the end of it the envoy is led away to the deep cells, to be held — under glass and under guard, where nobody speaks to her — until the Regent himself comes to ask for her. She goes without a word. At the door she turns and looks back at you once, a long cold look, as if memorising a face. She will not find anything to memorise: a beard, a worn cloak, a stranger."
+      - "Seren-Akhal takes the grey ring from the envoy's finger with a glassblower's tongs, as if it were hot, and presses it into your palm. \"Keep it,\" she says. \"Carry it to whoever ought to see it. It means more outside than in.\" The grey iron is cold. The open hand on it seems to look at you."
+      - "The Elders give you, in thanks, a purse of the deep city's coin and two flasks of Binder's tonic, pressed on you by a grateful old man who cannot stop thanking you."
+    effects:
+      - {setFlag: {entity: player, flag: qs-varn-exposed}}
+      - {giveItem: {actor: player, item: sigil-qal-serith}}
+      - {giveItem: {actor: player, item: fantasy.core:gold, qty: 40}}
+      - {giveItem: {actor: player, item: fantasy.core:healing-draught, qty: 2}}
+      - {advanceTime: {ticks: 4}}
+
+  - id: varn-spared
+    visible: false
+    say:
+      - "\"Let her go,\" you say. \"Let her carry it north: that her trick is known, and the Stone is safe, and the sand-folk are not fools. Let the men who sent her see what they have made.\""
+      - "There is a murmur, and not all of it is approving. But Seren-Akhal looks at you for a long while, and then nods. \"It is a hard mercy,\" she says. \"It may prove an unwise one. The council will hear you.\""
+      - "They put her on the Long Sand road with a skin of water and a guard to see her out of the deep. Before she goes she stops beside you, and says, softly, without a trace of the old smile: \"You are a fool. But since you are, I will tell you something for nothing. The Hand's work is not done in one place. There is a man in the fen who makes the water bitter. Go there and you will not come back, and I will say so to the Regent myself.\""
+      - "She goes, and you do not know whether she means it as a warning or a threat. Seren-Akhal takes the grey ring from her finger with a glassblower's tongs, and places it in your palm. \"Carry it,\" she says. \"Somebody ought to see it who can do something about it.\" The grey iron is cold."
+    effects:
+      - {setFlag: {entity: player, flag: qs-varn-exposed}}
+      - {setFlag: {entity: player, flag: qs-varn-spared}}
+      - {giveItem: {actor: player, item: sigil-qal-serith}}
+      - {advanceTime: {ticks: 4}}
+
+  # ── Seren-Akhal's gift, and the memory ────────────────────────────────────
+  - id: seren-teaches-sand-sight
+    visible: false
+    say:
+      - "\"I owe you a city,\" says Seren-Akhal. \"I do not have a city to give. I have this.\""
+      - "She takes you to the raked sand in the Hall's centre, and sits you down cross-legged at the ring's edge, and puts your palms flat in the sand. \"It is not a spell,\" she says. \"Not as your people mean it. It is a way of listening. The Binders call it *seeing the sand.* You hear the grain of the world, how it moves and where it means to go. And the moment slows, because you are hearing it all at once, and a blow that is coming is only a thing that is already happening.\""
+      - "She tells you how to breathe. She tells you what to listen for. For a long time there is nothing but sand under your hands, and the sound of your own heart. Then the grains begin to speak, and the hum of the Stone comes up out of the floor, and the Hall goes amber and slow around you, and the dust is gold leaf hanging in the air."
+      - "\"There,\" she says, from very far away. \"You have it. You were halfway there already. Something in you has been listening for a long time.\""
+    effects:
+      - {giveItem: {actor: player, item: sand-sight}}
+      - {setFlag: {entity: player, flag: qs-taught}}
+      - {advanceTime: {ticks: 3}}
+    goto: the-memory-of-the-grey-wood
+
+  - id: the-memory-of-the-grey-wood
+    visible: false
+    say:
+      - "And in the slow amber hush, something else comes."
+      - "A hut. Low and grey, with a roof like a hat pulled down over its eyes, in a wood where nothing is green. Dead trees on every side, silver-grey and leafless, and the air close and cold. A fen lies behind, dark with fog; you can smell it still."
+      - "You are very small, and very hot. The world is swimming. There is a cool hand on your forehead, a woman's, and a voice murmuring in your ear: *hush, hush, it is only a dream, you will be well.* And behind it, another voice, cracked and old and amused, singing: a rough, tuneless, ancient song with no words that you know, and with every line of it the fever goes out of you like water through a sieve."
+      - "You see a face: old, very old, seamed like a walnut, with eyes sharp as a bird's — and then it is gone, and the amber hush is gone with it, and you are sitting in the Hall of Binding with sand in your hands and your face wet."
+      - "\"Stranger?\" says Seren-Akhal. She is kneeling in front of you, with a look on her face that you cannot read. \"What did you see?\""
+      - "You tell her. A hut, a dead grey wood, a fen. A cool hand. An old woman's cracked voice, singing."
+      - "She is quiet for some time. \"I know that wood,\" she says at last. \"Every wanderer in the south knows the song, though few have heard it. Old Morwen. The Witch of Dunt. She lives in the dead wood beyond the Mirefen, east along the Salt Margin from here, and she has lived there since before the first Binder sang. They say she can sing a fever out of a king, and a king out of a kingdom, and that she has never once been asked to do either by anyone who did not need her to.\""
+      - "\"Go and see her,\" says Seren-Akhal. \"Whatever you were, whoever sang for you — it was her, and she will know. And go carefully. There is something wrong in the fen. The caravans that come from that side do not come any more.\""
+      - {text: "She is already rising, and brushing sand from her robe, and Qal-Serith hums on, steady and golden, over a city that is going to stand.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: knows-mirefen}}

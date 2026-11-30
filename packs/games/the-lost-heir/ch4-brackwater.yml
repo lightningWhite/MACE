@@ -1,0 +1,879 @@
+# Chapter 4 — Shadows on the Deepmere. A fishing town, a serpent, and boats
+# that cross the lake by night.
+#
+# Old Coil, the great serpent of the Deepmere, has not troubled a boat in
+# living memory — and now it takes one a week. The fishers will not put out.
+# That is the Grey Hand's doing: Captain Sedge baits the serpent with blood
+# and barbed hooks to keep honest boats off the water, and runs iron across it
+# by night for the Regent's men. The stranger finds the proof (the barrels,
+# the night crossing), then chooses how to end it: fire, the serpent, or steel.
+# A smell of tar and the ring of iron wake the memory of a mine with a wolf's
+# head over its door, and Mother Nettle puts a name to it.
+
+locations:
+
+  - id: brackwater
+    name: "Brackwater"
+    type: settlement
+    region: deepmere
+    discovered: false
+    mapPosition: {x: 130, y: 90}
+    description:
+      - {text: "Mist lies on the water and in the lanes, and the tarred timber of the houses sweats in it. A gull cries once, and nothing answers.", when: {dayPart: [dawn]}}
+      - {text: "Lamps are lit early, and the shutters closed on the lakeward side.", when: {dayPart: [dusk, night]}}
+      - "A fishing town of tarred timber on the shore of the Deepmere, black houses on stilts and long net-sheds and boats drawn up on the shingle, their keels turned to the sky. Over the harbour mouth hangs a banner: a green serpent coiled on grey, older than the town."
+      - {text: "There are boats enough, and nets enough, and hardly a fisher on the water. The whole town has the look of a place holding its breath.", when: {not: {questComplete: shadows-on-the-deepmere}}}
+    entities: [reeve-hobb]
+    scenes: [look-at-the-serpent-banner, mace.core:rest-a-while]
+    onArrive: brackwater-arrival
+    exits:
+      - {to: haverford, route: lakeside-road, label: "Take the lakeside road to Haverford"}
+      - {to: brackwater-docks, route: brackwater-quayside, label: "Go down to the docks and net-sheds"}
+      - {to: nettles-cottage, route: nettles-lane, label: "Walk out along the shingle to Mother Nettle's cottage"}
+      - {to: mirefen, route: fen-causeway-road, label: "Take the Drowned Causeway into the Mirefen", hiddenUntil: [{flag: {entity: player, flag: knows-mirefen}}]}
+
+  - id: brackwater-docks
+    name: "The Docks and Net-Sheds"
+    type: settlement
+    region: deepmere
+    submapOf: brackwater
+    description:
+      - {text: "Boats lie nose to tail along the quay with their oars shipped, and nobody is mending anything. The nets hang in the sheds like grey ghosts, still stiff with last month's salt.", when: {not: {questComplete: shadows-on-the-deepmere}}}
+      - {text: "Boats are going out and coming in again, and the quay is loud with gutting-knives and argument. It sounds like a town that has been let out of a cage.", when: {questComplete: shadows-on-the-deepmere}}
+      - "Black pilings, green with weed. The long net-sheds. A smell of tar and fish-guts and wet rope. Out beyond the harbour mouth the Deepmere lies flat and dark, and a mile off its far shore is only a line of mist."
+    entities: [pip-the-net-boy]
+    scenes: [search-the-pilings]
+    exits:
+      - {to: brackwater, route: brackwater-quayside, label: "Go back up into the town"}
+      - to: the-reed-landing
+        route: reed-path
+        label: "Follow the drag-marks along the shore to the reeds"
+        hiddenUntil: [{flag: {entity: player, flag: knows-the-landing}}]
+      - to: deepmere-open-water
+        route: out-onto-the-deepmere
+        label: "Take a boat out onto the open Deepmere"
+        hiddenUntil: [{flag: {entity: player, flag: heard-the-fishers}}]
+
+  - id: nettles-cottage
+    name: "Mother Nettle's Cottage"
+    type: settlement
+    region: deepmere
+    submapOf: brackwater
+    indoors: true
+    safe: true
+    description:
+      - "A low cottage at the shingle's end, roofed in turf and weighted with beach-stones against the wind. Nets are spread to dry on every fence, and over the door hangs a strand of knotted cord, each knot different, swaying a little in the draught."
+      - "Inside it smells of smoked eel, tallow, and old wool. A fire burns on a flat hearth, and by it a very old woman sits with a half-made net across her knees, and does not look up."
+    entities: [mother-nettle]
+    exits:
+      - {to: brackwater, route: nettles-lane, label: "Go back along the shingle to the town"}
+
+  - id: the-reed-landing
+    name: "The Reed Landing"
+    type: wilderness
+    region: deepmere
+    discovered: false
+    mapPosition: {x: 158, y: 112}
+    description:
+      - {text: "The reeds hiss and bow in the wind, and somewhere in them a lantern is shuttered. A jetty of new timber runs out into the dark water, and three long low boats lie against it, riding deep.", when: {dayPart: [dusk, night]}}
+      - {text: "The reeds stand tall and still in the light, and the landing sleeps. Three long boats lie against a jetty of fresh-sawn timber, covered with tarred sailcloth. A thread of smoke rises from a hut in the rushes.", when: {dayPart: [dawn, day]}}
+      - "A hidden cove behind a screen of reeds, where an old smugglers' landing has been made new. Tracks of iron-shod wheels run down to it through the mud, and the shingle is black with spilled tar."
+    scenes: [watch-the-landing, deal-with-sedge]
+    exits:
+      - {to: brackwater-docks, route: reed-path, label: "Creep back along the shore to the docks"}
+
+  - id: deepmere-open-water
+    name: "The Open Deepmere"
+    type: wilderness
+    region: deepmere
+    discovered: false
+    mapPosition: {x: 175, y: 80}
+    description:
+      - {text: "The mist has not burned off. The boat moves through a white room with no walls, and the oars drip, and that is all the sound there is.", when: {dayPart: [dawn]}}
+      - {text: "The sun lies in a long road across the water, and the shore is a smudge behind you. The lake under the boat is black and without bottom.", when: {dayPart: [day]}}
+      - {text: "Stars over you and stars under you, and the little boat hung between them like a lamp.", when: {dayPart: [dusk, night]}}
+      - "The great dark lake, three miles across and, the old folk say, as deep as the hills are high. A cold breath comes up off it that has nothing to do with the weather."
+    scenes: [seek-old-coil]
+    exits:
+      - {to: brackwater-docks, route: out-onto-the-deepmere, label: "Pull back for the docks"}
+
+
+routes:
+
+  - id: brackwater-quayside
+    name: "The Quayside Stair"
+    from: brackwater
+    to: brackwater-docks
+    ticks: 2
+    terrain: fantasy.core:paved-road
+    legDescriptions:
+      - "Down a stair of worn black stone, past houses whose doors are hung with bundles of herbs against the water."
+
+  - id: nettles-lane
+    name: "The Shingle Path"
+    from: brackwater
+    to: nettles-cottage
+    ticks: 3
+    terrain: fantasy.core:cart-road
+    legDescriptions:
+      - "The path runs along the top of the shingle with the lake grumbling at your elbow, and the town falls away behind."
+
+  - id: reed-path
+    name: "The Reed Path"
+    from: brackwater-docks
+    to: the-reed-landing
+    ticks: 4
+    terrain: fantasy.core:forest-track
+    legDescriptions:
+      - "Along the shore where the shingle gives way to mud, and the mud to reed. Cartwheels have cut the path, and the ruts are full of black water."
+      - "A heron lifts out of the reeds and goes away over the lake, complaining."
+
+  - id: out-onto-the-deepmere
+    name: "Out onto the Deepmere"
+    from: brackwater-docks
+    to: deepmere-open-water
+    ticks: 4
+    terrain: fantasy.core:ford
+    legDescriptions:
+      - "Reeve Hobb's own boat is old and broad and smells of eel. You pull out through the harbour mouth, and the town goes small and grey behind you."
+      - "Past the last of the stakes, the water changes colour."
+
+
+entities:
+
+  - id: reeve-hobb
+    extends: fantasy.core:villager
+    name: "Reeve Hobb"
+    description: "Headman of Brackwater: a broad man with a sailor's roll and a sailor's squint, who looks as if he has not slept properly in a month."
+    scenes: [speak-with-hobb]
+
+  - id: mother-nettle
+    extends: fantasy.core:villager
+    name: "Mother Nettle"
+    description: "The oldest fisherwife on the Deepmere, small and brown and wrinkled as a dried apple, with fingers that are never still. She was mending nets here when the Reeve's grandfather was a boy."
+    scenes: [speak-with-nettle]
+
+  - id: pip-the-net-boy
+    extends: fantasy.core:villager
+    name: "Pip"
+    description: "A freckled boy of ten with a basket of smoked eels, who knows every plank on the quay and has opinions about all of them."
+    scenes: [speak-with-pip]
+
+  - id: captain-sedge
+    extends: grey-hand-cutthroat
+    name: "Captain Sedge"
+    description: "A lean man gone grey early, in a seaman's tarred coat with a grey cloak beneath it. He moves like someone who has never in his life been surprised and has made a profession of surprising others."
+    combat: {profile: sedge-profile}
+    stats:
+      hitpoints: {base: 105, max: 105}
+      stamina:   {base: 70, max: 70}
+      strength:  {base: 55}
+      speed:     {base: 50}
+
+  - id: sedge-deckhand
+    extends: grey-hand-cutthroat
+    name: "Sedge's Deckhand"
+    description: "A hard-eyed boatman in a grey cloak, quicker with a boathook than with a thought."
+    stats:
+      hitpoints: {base: 18, max: 18}
+      stamina:   {base: 18, max: 18}
+      strength:  {base: 28}
+      speed:     {base: 40}
+
+  - id: old-coil
+    kind: actor
+    name: "Old Coil"
+    description: "The serpent of the Deepmere: a green-black length of muscle as thick as a mill-wheel, older than the town, older than the realm, with an eye the size of a shield and the colour of old brass."
+    tags: [beast, monster, serpent]
+    disposition: hostile
+    combat: {profile: old-coil-profile}
+    stats:
+      hitpoints: {base: 150, max: 150}
+      stamina:   {base: 50, max: 50}
+      strength:  {base: 60}
+      speed:     {base: 35}
+
+  - id: coil-hook
+    kind: item
+    name: "Barbed Meat-Hook"
+    description: "A hand-long hook of black iron, barbed like a fish-spear, with a scrap of rotten flesh still on it and a loop of oiled line. It was made to tear when it was pulled, not to hold."
+    tags: [quest, clue]
+    item: {weight: 1, stackable: false, baseValue: 0}
+
+  - id: coil-scale
+    kind: item
+    name: "Scale of Old Coil"
+    description: "A scale the size of a dinner-plate, green-black and iridescent, cold as the bottom of the lake even in your hand. Held to the water, it hums."
+    tags: [quest, relic]
+    item: {weight: 1, stackable: false, baseValue: 0}
+
+
+moves:
+
+  - id: sedge-hook-sweep
+    name: "Boathook sweep"
+    type: sweep
+    tell: "Sedge brings a long boathook round flat and low across the planks, to take your legs from under you."
+    vagueTell: "Sedge swings the hook low."
+    windupMs: 3800
+    counters: [jump, dodge]
+    range: {min: 0, max: 5.5, sweetMin: 1, sweetMax: 4}
+    damage: {min: 5, max: 9, type: bludgeon}
+    cost: 9
+
+  - id: sedge-cutlass-chop
+    name: "Cutlass chop"
+    type: overhead
+    tell: "The cutlass goes up past Sedge's ear, and comes down with all his tarred weight behind it."
+    vagueTell: "Sedge raises the cutlass."
+    windupMs: 4000
+    counters: [parry, dodge]
+    range: {min: 1, max: 5.5, sweetMin: 1.5, sweetMax: 4}
+    damage: {min: 9, max: 13, type: slash}
+    cost: 11
+
+  - id: sedge-boot-knife
+    name: "Boot-knife"
+    type: thrust
+    tell: "Sedge's off hand drops to his boot and comes up with a short blade held low, point to your belly."
+    vagueTell: "Sedge's off hand drops."
+    windupMs: 3200
+    counters: [parry, block]
+    range: {min: 0, max: 5.5, sweetMin: 0.5, sweetMax: 4}
+    damage: {min: 5, max: 8, type: pierce}
+    cost: 7
+
+  - id: sedge-pin-feint
+    name: "False chop"
+    type: feint
+    feint: true
+    tell: "Sedge snaps the cutlass up as if to chop — but his weight stays back on his heel, and he is watching your feet."
+    vagueTell: "Sedge snaps the cutlass up."
+    windupMs: 2600
+    counters: [strike]
+    range: {min: 0, max: 4, sweetMin: 1, sweetMax: 3}
+    cost: 2
+
+  - id: coil-lunge
+    name: "Lunge"
+    type: thrust
+    tell: "The great head rises on its neck, higher and higher, and hangs there swaying — then the jaws open like a door and it falls on you."
+    vagueTell: "The great head rises."
+    windupMs: 5000
+    counters: [dodge, jump]
+    range: {min: 1, max: 8, sweetMin: 2, sweetMax: 6}
+    damage: {min: 9, max: 14, type: pierce}
+    cost: 14
+
+  - id: coil-constrict
+    name: "Constrict"
+    type: grapple
+    tell: "A loop of the green-black body slides up out of the water and round the boat, and tightens, and the timbers begin to cry."
+    vagueTell: "A loop of the body slides round."
+    windupMs: 4800
+    counters: [strike]
+    range: {min: 0, max: 5, sweetMin: 1, sweetMax: 4}
+    damage: {min: 5, max: 10, type: crush}
+    cost: 12
+
+  - id: coil-tail-sweep
+    name: "Tail sweep"
+    type: sweep
+    tell: "The tail comes out of the black water behind the boat, rising, and sweeps round at the height of your head."
+    vagueTell: "The tail comes out of the water."
+    windupMs: 4300
+    counters: [jump, block]
+    range: {min: 1, max: 7, sweetMin: 2, sweetMax: 5}
+    damage: {min: 6, max: 12, type: bludgeon}
+    cost: 12
+
+
+combatProfiles:
+
+  - id: sedge-profile
+    name: "Captain Sedge"
+    moves: [sedge-hook-sweep, sedge-cutlass-chop, sedge-boot-knife, sedge-pin-feint, parry, dodge, strike]
+    aggression: 0.6
+    feintChance: 0.08
+    tellClarity: 0.8
+    fleeThreshold: 0.1
+    windedText: "Sedge steps back against a bollard, breathing through his teeth, and his eyes never leave your hands."
+    tiredText: "The cutlass is not quite so ready as it was."
+    patterns:
+      - {sequence: [sedge-hook-sweep, sedge-cutlass-chop], weight: 40}
+      - {sequence: [sedge-pin-feint, sedge-boot-knife, sedge-cutlass-chop], weight: 15}
+      - {sequence: [sedge-boot-knife, sedge-hook-sweep], weight: 45}
+
+  - id: old-coil-profile
+    name: "Old Coil"
+    moves: [coil-lunge, coil-constrict, coil-tail-sweep, dodge]
+    aggression: 0.6
+    feintChance: 0.0
+    tellClarity: 0.9
+    fleeThreshold: 0.15
+    windedText: "The serpent sinks until only its eyes are above the water, and breathes, slow and cold."
+    tiredText: "The great coils are slower than they were."
+    patterns:
+      - {sequence: [coil-tail-sweep, coil-lunge], weight: 40}
+      - {sequence: [coil-constrict, coil-lunge], weight: 35}
+      - {sequence: [coil-lunge, coil-tail-sweep], weight: 25}
+
+
+quests:
+
+  - id: shadows-on-the-deepmere
+    name: "Shadows on the Deepmere"
+    summary: "Brackwater's fishers are afraid of a serpent that has not troubled them in living memory. Find out why it has woken."
+    stages:
+      - id: the-fishers-fear
+        journal: "You remember Brackwater: a lake town with a serpent on its banner, and long summer days on the water. Now the boats lie idle and the fishers are afraid. Speak with Reeve Hobb, and learn what has woken Old Coil."
+        complete:
+          - {flag: {entity: player, flag: heard-the-fishers}}
+      - id: signs-and-proof
+        journal: "Old Coil has not troubled a boat in living memory, and now it takes one a week. Beasts do not change their habits without a reason. Find the reason: search the docks, speak with the folk of the town, and watch the water by night."
+        complete:
+          - {flag: {entity: player, flag: found-bait-barrels}}
+          - {flag: {entity: player, flag: watched-the-crossing}}
+      - id: the-landing
+        journal: "Captain Sedge and his Grey Hand cutthroats are baiting the serpent to keep the lake empty while they run iron across it by night. End it at the Reed Landing — by fire, by the serpent's wrath, or by steel."
+        complete:
+          - {flag: {entity: player, flag: sedge-thwarted}}
+      - id: a-name-for-the-door
+        journal: "The smugglers are broken, and in their cargo you saw a mine with a wolf's head over its door. Tell Reeve Hobb how it ended, and ask Mother Nettle — she knows every place the iron comes from — what mine that could be."
+        complete:
+          - {flag: {entity: player, flag: brackwater-thanked}}
+          - {flag: {entity: player, flag: named-the-mine}}
+    onComplete:
+      - {raiseMax: {actor: player, stat: hitpoints, amount: 10}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 10, reason: "the thanks of Brackwater"}}
+      - {raiseMax: {actor: player, stat: stamina, amount: 5}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 5, reason: "the thanks of Brackwater"}}
+      - {setFlag: {entity: player, flag: knows-delvhollow}}
+      - {reveal: {location: delvhollow}}
+      - {say: ["You have a name now for the wolf's head: Delvhollow, under the Black Crags, up the Iron Road from Haverford. Something in you has been walking toward it since the smell of tar."]}
+      - {advanceQuest: {quest: the-wolfs-head-mine}}
+
+
+scenes:
+
+  # ── Arrival ───────────────────────────────────────────────────────────────
+  - id: brackwater-arrival
+    once: true
+    say:
+      - "The lakeside road runs out between the last two hills, and there it is: the Deepmere, grey and enormous, and on its shore a town you know."
+      - "You do not know how you know it. The black stilted houses, the sheds hung with nets like drying wings, the green serpent on the banner over the harbour — you have seen all of it before, from lower down, from somebody's shoulders, in the long gold light of some other summer."
+      - "A woman is hauling in her washing though the day is fine, and eyeing the water as she does it. She sees you and does not smile. \"You'll not be wanting to go out on that,\" she says. \"Not since Old Coil woke.\""
+
+  - id: look-at-the-serpent-banner
+    prompt: "Look up at the banner over the harbour"
+    once: true
+    say:
+      - "The green serpent on the banner has been mended so often that more of it is patch than cloth. It lies in a ring round a grey field, tail in mouth, and its eye is a single stitch of yellow thread."
+      - "An old man on the quay sees you looking. \"That's Coil,\" he says, as another man might say my grandfather. \"Lives in the deep water out beyond the shelf. Seen him four times in my life, and every time he looked right through me and went on his business. Fishers have dipped their oars to him since before there was a Brackwater.\""
+      - "\"They say the Fair Folk gave him that eye,\" he adds. \"I say it was always his.\""
+
+  # ── Reeve Hobb ────────────────────────────────────────────────────────────
+  - id: speak-with-hobb
+    prompt: "Speak with Reeve Hobb"
+    say:
+      - {text: "The Reeve sits on an upturned boat, a mug of cold tea forgotten between his hands. \"A stranger,\" he says. \"We don't get many, this month. We don't get many of anything.\"", when: {not: {flag: {entity: player, flag: heard-the-fishers}}}}
+      - {text: "\"Back again,\" says Hobb. \"Any word?\"", when: [{flag: {entity: player, flag: heard-the-fishers}}, {not: {flag: {entity: player, flag: sedge-thwarted}}}]}
+      - {text: "Hobb gets up when he sees you, which is not a thing he does for strangers.", when: {flag: {entity: player, flag: sedge-thwarted}}}
+    choices:
+      - prompt: "Ask what has frightened the fishers"
+        when: [{not: {flag: {entity: player, flag: heard-the-fishers}}}]
+        goto: hobb-tells-of-the-boats
+      - prompt: "Show him the barbed hook"
+        when:
+          - {hasItem: {actor: player, item: coil-hook}}
+          - {not: {flag: {entity: player, flag: hobb-saw-the-hook}}}
+        goto: hobb-sees-the-hook
+      - prompt: "Tell him what happened at the Reed Landing"
+        when:
+          - {flag: {entity: player, flag: sedge-thwarted}}
+          - {not: {flag: {entity: player, flag: brackwater-thanked}}}
+        goto: hobb-thanks-you
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["He nods, and goes back to looking at the water."]}
+
+  - id: hobb-tells-of-the-boats
+    visible: false
+    say:
+      - "\"Frightened.\" Hobb laughs without any humour in it. \"Aye, you could say frightened. Three weeks ago a boat didn't come back — the Tolly brothers, out after pike. We found her adrift at dawn with her bottom stove in and not a mark of a fisherman on her. A week after, another. Four days back it took two together, in plain daylight, with half the town watching from the quay.\""
+      - "\"Old Coil, folk are saying. He's been in that lake since before the first stake was driven, and in all that time he's never harmed a soul. Now he's a killer. What changes a thing like that? Tell me that.\""
+      - "He rubs his face. \"We've stopped putting out. The nets are rotting. The children are eating dried fish and not enough of it. The Deepmere is our whole living, stranger, and it is closed to us.\""
+      - "\"If you've a mind to help — and I don't know why you should — Pip on the quay hears everything, and Mother Nettle at the shingle's end knows more of that serpent than any living soul. Take the boat at the docks if you've the nerve for it. But I'd not blame you for walking on.\""
+    effects:
+      - {setFlag: {entity: player, flag: heard-the-fishers}}
+
+  - id: hobb-sees-the-hook
+    visible: false
+    say:
+      - "Hobb takes the hook as though it might bite him, and turns it over, and his mouth goes thin."
+      - "\"That's not ours. Nobody here would make a thing like that. That's a hook for tearing, not for catching. And that stink on it —\" He puts it down on the boat as if it were hot. \"Somebody's been feeding the lake. Feeding it blood, and hurting it while they feed it.\""
+      - "He looks out at the water for a long moment. \"A man who wanted the fishers off the Deepmere,\" he says slowly, \"could not do better.\""
+    effects:
+      - {setFlag: {entity: player, flag: hobb-saw-the-hook}}
+
+  - id: hobb-thanks-you
+    visible: false
+    say:
+      - "You tell it plainly, and he listens to the end without a word."
+      - {text: "When you tell him that Sedge died on his own jetty with a cutlass in his hand, Hobb only nods. \"A man who baits a beast to starve his neighbours,\" he says, \"has not a great deal to complain of.\"", when: [{flag: {entity: player, flag: sedge-fought}}]}
+      - {text: "When you speak of the fire, his eyes go to the smoke still rising from the reeds. \"Three boats,\" he says. \"Three boats of the best oak and tar. I'd have burned them myself if I'd known.\"", when: [{flag: {entity: player, flag: boats-burned}}]}
+      - {text: "When you tell him that the serpent came to your call, and took the smugglers' boats down like a man treading beetles, he is silent a long while. \"He remembered what we owed him,\" he says at last. \"We did not deserve it.\"", when: [{flag: {entity: player, flag: serpent-called}}]}
+      - {text: "When you tell him that Old Coil lies dead on the lake bottom by your hand, he looks away. \"Then it is done,\" he says, in the voice of a man who has been given a thing he did not ask for and cannot give back. \"It is done.\"", when: [{flag: {entity: player, flag: slew-old-coil}}]}
+      - "\"Grey Hand,\" he says. \"The Regent's men. I've heard it in whispers from Haverford, and I'd not have believed it on my own doorstep. Smugglers on the Deepmere, for the Regent. Arms.\" He shakes his head slowly. \"What is he making ready for?\""
+      - "He puts a heavy purse in your hand, the whole of the town's fund for the lifeboat. \"Take it. Don't argue. The fishers took a collection, and every one of them gave more than he could spare. What's your name, stranger? I'd have it in the harbour-book.\""
+      - "You open your mouth, and find there is nothing in it. \"I don't know,\" you say."
+      - {text: "He studies you, and for a moment you think he will laugh. He does not. \"Then we'll write you down as the Stranger of the Deepmere,\" he says, \"and be glad of you.\"", pause: true}
+    effects:
+      - {giveItem: {actor: player, item: fantasy.core:gold, qty: 40}}
+      - {setFlag: {entity: player, flag: brackwater-thanked}}
+
+  # ── The docks ─────────────────────────────────────────────────────────────
+  - id: search-the-pilings
+    prompt: "Search under the old pier"
+    once: true
+    say:
+      - "The old pier has not been used since the new quay was built, and the weed hangs from it in green beards. But the weed has been torn away in one place, and the wet planks are scored by something heavy dragged across them."
+      - "Wading in to the knees, you find the barrel: jammed between two pilings below the waterline, half-sunk, its lid stove in. The reek that comes out of it is past description — old blood, fish-guts, something worse. A dozen barbed hooks lie in the sludge at the bottom, bound each to a loop of oiled line."
+      - "On the underside of the lid, pressed into a blob of grey wax: an open hand."
+      - "Drag-marks lead away from the pier along the shingle, toward the reeds."
+    effects:
+      - {setFlag: {entity: player, flag: found-bait-barrels}}
+      - {setFlag: {entity: player, flag: knows-the-landing}}
+      - {giveItem: {actor: player, item: coil-hook}}
+      - {reveal: {location: the-reed-landing}}
+
+  - id: speak-with-pip
+    prompt: "Speak with Pip"
+    say:
+      - "\"Eels,\" says Pip, holding up the basket. \"Smoked. A copper the pair. Or I'll tell you something for nothing, if you look like you'll not tell Ma.\""
+    choices:
+      - prompt: "Ask what he has seen"
+        when: [{not: {flag: {entity: player, flag: heard-pips-tale}}}]
+        goto: pip-tells-his-tale
+      - prompt: "Buy a pair of smoked eels (1 gold)"
+        when: [{hasItem: {actor: player, item: fantasy.core:gold, qty: 1}}]
+        showWhenUnavailable: true
+        unavailableHint: "You don't have a coin."
+        effects:
+          - {takeItem: {actor: player, item: fantasy.core:gold, qty: 1}}
+          - {giveItem: {actor: player, item: fantasy.core:bread, qty: 1}}
+          - {say: ["He counts the coin twice and hands you a bundle in a cabbage-leaf. It is, in fact, an excellent eel."]}
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Mind the water,\" Pip says, with great solemnity, and goes back to counting."]}
+
+  - id: pip-tells-his-tale
+    visible: false
+    say:
+      - "\"I can't sleep for the stink,\" says Pip. \"Down the end of the shore, on the reed side. The wind comes round some nights and it's like a butcher's yard. Blood and old fish and — and worse.\""
+      - "\"And I see lights. Out on the lake, after dark. No lanterns. Little low lights that go out and come on, out and on, like they were talking. And I hear oars, but muffled — like they've wrapped 'em in rag. Ma says it's the drowned ones. I say drowned ones don't wrap their oars.\""
+      - "He lowers his voice. \"I went down the shore after, once, to see. Men in grey cloaks. They chased me off with a boathook. A *man*, mind. Not a drowned one.\""
+    effects:
+      - {setFlag: {entity: player, flag: heard-pips-tale}}
+      - {setFlag: {entity: player, flag: knows-the-landing}}
+      - {reveal: {location: the-reed-landing}}
+
+  # ── Mother Nettle ─────────────────────────────────────────────────────────
+  - id: speak-with-nettle
+    prompt: "Speak with Mother Nettle"
+    say:
+      - {text: "The old woman does not look up from her net. \"Sit, if you're sitting. Or stand, if you're standing. Only don't loom.\"", when: {not: {flag: {entity: player, flag: met-nettle}}}}
+      - {text: "\"Back again,\" says Mother Nettle, and the shuttle never stops. \"Well, well.\"", when: {flag: {entity: player, flag: met-nettle}}}
+    choices:
+      - prompt: "Take the cord she holds out"
+        when: [{not: {flag: {entity: player, flag: nettle-saw-the-knot}}}]
+        goto: nettle-and-the-knot
+      - prompt: "Ask about Old Coil"
+        when: [{not: {flag: {entity: player, flag: nettle-told-of-coil}}}]
+        goto: nettle-on-old-coil
+      - prompt: "Show her the barbed hook"
+        when:
+          - {hasItem: {actor: player, item: coil-hook}}
+          - {not: {flag: {entity: player, flag: nettle-saw-the-hook}}}
+        goto: nettle-sees-the-hook
+      - prompt: "Ask if she knows a mine with a wolf's head over its door"
+        when:
+          - {flag: {entity: player, flag: remembered-the-wolfs-head}}
+          - {not: {flag: {entity: player, flag: named-the-mine}}}
+        goto: nettle-names-delvhollow
+      - prompt: "Ask if she has anything for the road"
+        when:
+          - {flag: {entity: player, flag: nettle-saw-the-knot}}
+          - {not: {flag: {entity: player, flag: nettle-gave-a-salve}}}
+        goto: nettle-gives-a-salve
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Mind the water,\" she says, and the shuttle goes on."]}
+
+  - id: nettle-and-the-knot
+    visible: false
+    say:
+      - "\"Hold this,\" she says, and puts a length of tarry cord in your hand without looking at you. \"Make me a bowline on the end, and don't make a face. My hands aren't what they were, and a bowline is a thing a body should be able to do.\""
+      - "You have not tied a knot in your memory. Your fingers do it anyway — the loop, the rabbit up the hole, round the tree and down again — and then, without being asked, a half-turn under at the end that locks the whole thing, that you do not remember learning and that is quite certainly not a bowline."
+      - "The shuttle stops."
+      - "She has not looked up. But the clicking of her needle has stopped, and the old brown hands lie still on the net, and in the quiet you can hear the lake on the shingle, breathing in and out, three times."
+      - "\"That's a fisher's double,\" she says at last. \"With the lock turned under.\" Her voice has not changed, but her face has, a little, as a lake does when something goes by underneath. \"Not many tie it so. I taught it, once. To a boy.\""
+      - "She lifts her head and looks at you — at your beard, your scars, your hard shoulders — and you see her search for something, and not find it. \"No,\" she says to herself. \"No. He'd be a man grown now, and a gentler thing than you. Nothing like.\" She takes the cord back. \"Sit. I'll find you some tea.\""
+    effects:
+      - {setFlag: {entity: player, flag: nettle-saw-the-knot}}
+      - {setFlag: {entity: player, flag: met-nettle}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: nettle-on-old-coil
+    visible: false
+    say:
+      - "\"Old Coil.\" She says it as a woman says the name of an elderly relation who has lately started to misbehave. \"I've known him sixty years. He took my father's net once, in a gale, and gave it back the next day, hung on a piling, mended.\""
+      - "\"He's not cruel. He's an old, slow, proud thing with a long memory, and he's not hunted a man in all my days. Whatever has turned him, it isn't his own wish.\" The needle goes in and out. \"There's an old saying: pain makes a beast cruel. I think somebody is hurting him.\""
+      - "\"And whoever it is, they're doing it where honest folk can't see. Which means there's someone who doesn't want honest folk on the water.\""
+    effects:
+      - {setFlag: {entity: player, flag: nettle-told-of-coil}}
+      - {setFlag: {entity: player, flag: met-nettle}}
+
+  - id: nettle-sees-the-hook
+    visible: false
+    say:
+      - "She does not take it. She looks at it a long time in your palm, and her old face goes very still."
+      - "\"I've seen its mouth, once, years ago, when he came up to yawn,\" she says. \"Not a mark on it. Smooth as a pebble.\" She touches the barb with one finger. \"If I were to guess, I'd say there are a dozen of these sunk in that jaw by now, and the wounds weeping. A serpent in that much pain would take anything for an enemy. Even us.\""
+      - "\"There was a time,\" she adds, \"when a person with the right word could have eased a hurt like that. Words of mending — the Fair Folk had them. If you knew such a word, and if you could get close enough to speak it, I think Old Coil might remember his manners.\""
+    effects:
+      - {setFlag: {entity: player, flag: nettle-saw-the-hook}}
+
+  - id: nettle-gives-a-salve
+    visible: false
+    say:
+      - "She goes into the back of the cottage, and you hear her rummaging, and talking to herself. She comes back with two stoppered bottles of a green, pungent salve, and presses them into your hands."
+      - "\"Eel-fat and comfrey and a few things I'll not name,\" she says. \"It'll close anything short of a hole. You'll need it. You've the look of a man who walks toward trouble.\""
+    effects:
+      - {giveItem: {actor: player, item: fantasy.core:healing-draught, qty: 2}}
+      - {setFlag: {entity: player, flag: nettle-gave-a-salve}}
+
+  - id: nettle-names-delvhollow
+    visible: false
+    say:
+      - "You tell her what you saw: the dark, the cold, the great stone arch with a carved wolf's head over it, jaws open, and a broad back under you, and a rough voice humming. You do not tell her it was you. You are not sure it was."
+      - "She listens with her head on one side, her hands quite still."
+      - "\"A wolf's head over a door,\" she says. \"Cut in the lintel, with the teeth showing. Why, that's the Wolf's-Head Mine, boy. At Delvhollow, under the Black Crags, a long road north of Haverford — the Iron Road, they call it. My sister's man dug there till the lung took him.\""
+      - "She frowns. \"These crates of iron. Was there a stamp on them?\" A hammer crossed with a pick, you say. \"There is your answer, then. That's Delvhollow's mark. Whoever made those bars made them in the Crags. And whoever is selling them across my lake to a grey-cloaked Regent's man —\" She stops, and her mouth goes thin. \"Well. Somebody ought to go and ask.\""
+      - "You are about to say that you will, and find that she knows already. \"Go on, then,\" she says. \"You'll go whatever I say.\""
+    effects:
+      - {setFlag: {entity: player, flag: named-the-mine}}
+
+  # ── The Reed Landing ──────────────────────────────────────────────────────
+  - id: watch-the-landing
+    prompt: "Lie up in the reeds and watch the landing"
+    say:
+      - {text: "The sun is well up, and the landing sleeps. Two men lounge on the jetty with their feet in the water and a dice-cup between them, grey cloaks thrown carelessly over the bollards. Nothing will happen until dark.", when: {dayPart: [dawn, day]}}
+      - {text: "The light is going. Down on the jetty a lantern is hung, then shuttered. Men come out of the hut and begin to uncover the boats.", when: {dayPart: [dusk]}}
+      - {text: "It is full dark, and the landing is awake. Men move about the jetty in silence, and the long boats lie low against it, and nothing shows a light.", when: {dayPart: [night]}}
+    choices:
+      - prompt: "Lie still and wait for nightfall"
+        when: [{dayPart: [dawn, day]}]
+        goto: watch-the-landing
+        effects:
+          - {advanceTime: {ticks: 22}}
+          - {say: ["You lie among the reeds with your face in the mud while the day goes by like a long slow cloud. Mosquitoes find you, and a heron, and once a rat."]}
+      - prompt: "Lie still until the light is gone"
+        when: [{dayPart: [dusk]}]
+        goto: watch-the-landing
+        effects:
+          - {advanceTime: {ticks: 4}}
+          - {say: ["The light goes out of the sky by degrees, and at last the world is quiet."]}
+      - prompt: "Watch the night crossing"
+        when:
+          - {dayPart: [night]}
+          - {not: {flag: {entity: player, flag: watched-the-crossing}}}
+        goto: the-night-crossing
+      - prompt: "Take the sentry quietly and look at the cargo"
+        when:
+          - {dayPart: [night]}
+          - {flag: {entity: player, flag: watched-the-crossing}}
+          - {not: {flag: {entity: player, flag: sentry-beaten}}}
+          - {not: {flag: {entity: player, flag: sedge-thwarted}}}
+        goto: the-sentry
+      - prompt: "Creep away"
+        effects:
+          - {say: ["You back out of the reeds, slow as a snail, and the landing never knows you were there."]}
+
+  - id: the-night-crossing
+    visible: false
+    say:
+      - "They come out of the dark a little before midnight: three long boats, oars wrapped in rag, riding so low in the water that their gunwales are a hand's breadth from the lake. Men in grey cloaks pull them silently to the jetty and make them fast."
+      - "There is a pause, and then a lantern hooded to a slit, and a voice from the hut. \"Well?\" It is quiet and dry, a voice that is used to being obeyed without being raised. \"The Overseer's been generous. Forty pigs of iron, and the best bars he has. His Grace will be pleased.\""
+      - "The crates are carried ashore, and you hear them: the dull ring of iron on iron, as the men lift. Smell the tar on the planks, thick enough to taste."
+      - "\"And the lake?\" says the dry voice. \"Is it empty?\""
+      - "\"Empty as a drum, Captain Sedge,\" says another. \"We fed the serpent at dusk, and he's been in a rage all night. No fisher'd go out on the water now if you paid him double.\""
+      - "\"Good,\" says Sedge. \"Then feed him again before dawn. We have four more crossings before the dark of the moon, and I will not have a rowing-boat in my way.\""
+      - "And from the reeds, with the stink of the bait still thick in your nose, you understand."
+    effects:
+      - {setFlag: {entity: player, flag: watched-the-crossing}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: the-sentry
+    visible: false
+    say:
+      - "The sentry stands at the jetty's landward end, with his back to the reeds and a crossbow in the crook of his arm. You are almost on him when a board creaks, and he swings round."
+    effects:
+      - startCombat:
+          against: [grey-hand-cutthroat]
+          canFlee: true
+          surprise: true
+          onWin: sentry-down
+          onLose: smugglers-win
+          onFlee: you-slip-away
+
+  - id: sentry-down
+    visible: false
+    say:
+      - "He goes down without much noise. You drag him into the reeds, and take what is useful."
+      - "A purse. And in the lining of his cloak, sewn flat and waxed, a strip of paper: a tally of boats, nights and cargoes, and at the bottom, in a hand you do not know, the words *the Overseer at the Hollow is a prompt payer.*"
+    effects:
+      - {giveItem: {actor: player, item: fantasy.core:gold, qty: 8}}
+      - {setFlag: {entity: player, flag: sentry-beaten}}
+
+  - id: you-slip-away
+    visible: false
+    say:
+      - "You are into the reeds before he can shout, and lie in the black mud with your heart going like a drum while boots go up and down the shingle. At last they go back to the hut."
+
+  - id: smugglers-win
+    visible: false
+    say:
+      - "You wake in the reeds with the dawn light in your face and your purse lighter, and the stink of mud in your teeth. They did not think you worth the trouble of dumping in the lake. It is no kindness; it is only that you were not worth it."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 15}}
+      - {move: {to: brackwater-docks}}
+      - {advanceTime: {ticks: 8}}
+
+  # ── Sedge, and the three ways to end him ──────────────────────────────────
+  - id: deal-with-sedge
+    prompt: "Move against Sedge's smugglers"
+    say:
+      - {text: "You have heard enough to hang them, and seen too little to prove it to anyone who matters. A stranger with a beard walking into Brackwater and accusing the Regent's men of treason would be in the lake by morning. You need the proof first: the bait, and the crossing.", when: [{not: {flag: {entity: player, flag: found-bait-barrels}}}]}
+      - {text: "You have the barrels, and the grey-wax hand on the lid. What you lack is the crossing: Sedge and his iron, with your own eyes.", when: [{flag: {entity: player, flag: found-bait-barrels}}, {not: {flag: {entity: player, flag: watched-the-crossing}}}]}
+      - {text: "The landing is quiet by day. Sedge's men sleep in the hut, and the boats lie under their sailcloth. Whatever you mean to do, the dark is the time for it.", when: [{flag: {entity: player, flag: found-bait-barrels}}, {flag: {entity: player, flag: watched-the-crossing}}, {dayPart: [dawn, day, dusk]}]}
+      - {text: "It is full dark. You have the barrels, and you have the crossing. Three boats lie at the jetty, deep with iron. The tar-pots stand by the hut, and the hut door is open a hand's breadth, with a lantern behind it. It is time.", when: [{flag: {entity: player, flag: found-bait-barrels}}, {flag: {entity: player, flag: watched-the-crossing}}, {dayPart: [night]}]}
+    choices:
+      - prompt: "Bide until dark"
+        when:
+          - {flag: {entity: player, flag: found-bait-barrels}}
+          - {flag: {entity: player, flag: watched-the-crossing}}
+          - {dayPart: [dawn, day, dusk]}
+        effects:
+          - {advanceTime: {ticks: 22}}
+          - {say: ["You lie low in the reeds, and the day goes by, until the stars are out."]}
+      - prompt: "Fire the boats"
+        when:
+          - {dayPart: [night]}
+          - {flag: {entity: player, flag: found-bait-barrels}}
+          - {flag: {entity: player, flag: watched-the-crossing}}
+          - {not: {flag: {entity: player, flag: boats-burned}}}
+          - {not: {flag: {entity: player, flag: sedge-thwarted}}}
+        goto: fire-the-boats
+      - prompt: "Call Old Coil with the scale"
+        when:
+          - {dayPart: [night]}
+          - {flag: {entity: player, flag: found-bait-barrels}}
+          - {flag: {entity: player, flag: watched-the-crossing}}
+          - {hasItem: {actor: player, item: coil-scale}}
+          - {not: {flag: {entity: player, flag: sedge-thwarted}}}
+        goto: call-the-serpent
+      - prompt: "Walk down onto the jetty and face Sedge with steel"
+        when:
+          - {dayPart: [night]}
+          - {flag: {entity: player, flag: found-bait-barrels}}
+          - {flag: {entity: player, flag: watched-the-crossing}}
+          - {not: {flag: {entity: player, flag: boats-burned}}}
+          - {not: {flag: {entity: player, flag: sedge-thwarted}}}
+        goto: face-sedge-open
+      - prompt: "Face Sedge on the burning landing"
+        when:
+          - {flag: {entity: player, flag: boats-burned}}
+          - {not: {flag: {entity: player, flag: sedge-thwarted}}}
+        goto: sedge-on-the-burning-landing
+      - prompt: "Slip away"
+        effects:
+          - {say: ["You back into the reeds. There will be another time."]}
+
+  - id: fire-the-boats
+    visible: false
+    say:
+      - "The tar-pots stand by the hut door, and the lamp-oil beside them, and Sedge's men have been careless: a guard asleep on a coil of rope, another gone round the back to relieve himself, the jetty bare."
+      - "You go out along it on the balls of your feet, and the first boat takes the flame like a love-letter. Tar and tarred sailcloth and a keel full of lamp-oil and iron pigs — it goes up with a soft huff, and the second goes after it, and the third. Red light floods the reeds, and the lake lies like a sheet of beaten copper, and the whole landing is suddenly awake and shouting."
+      - "\"My boats!\" Someone is screaming it. \"My boats —\""
+      - "The door of the hut bangs open. Out of it, cutlass already drawn, comes a lean grey man in a tarred coat, and in the firelight his face is perfectly calm. \"A stranger,\" says Captain Sedge, with something like interest. \"And he's burned my boats. I did so hope there would be somebody.\""
+    effects:
+      - {setFlag: {entity: player, flag: boats-burned}}
+      - startCombat:
+          against: [captain-sedge]
+          canFlee: true
+          onWin: sedge-falls
+          onLose: smugglers-win
+          onFlee: you-slip-away
+
+  - id: sedge-on-the-burning-landing
+    visible: false
+    say:
+      - "The boats are blackened ribs on the shingle, still smoking, and the iron lies in the shallows where it fell, red with rust. Captain Sedge stands among the wreck, in the grey of the dawn, and does not look in the least distressed."
+      - "\"Back,\" he says. \"I thought you might be.\" The cutlass comes up. \"Take your time. I'm not going anywhere.\""
+    effects:
+      - startCombat:
+          against: [captain-sedge]
+          canFlee: true
+          onWin: sedge-falls
+          onLose: smugglers-win
+          onFlee: you-slip-away
+
+  - id: face-sedge-open
+    visible: false
+    say:
+      - "You walk out of the reeds with your hands open and your blade sheathed, down the jetty past the men with the dice-cup, who stare, and fumble for their weapons too late."
+      - "\"Captain Sedge,\" you say. It comes out quiet, without your having meant it to. \"You've been baiting the serpent. You've been running iron for the Regent. It stops tonight.\""
+      - "The door of the hut opens. The man who comes out is lean and grey and unhurried, and he looks you up and down, once, and smiles. \"I do hope you've brought friends,\" says Sedge pleasantly. \"Otherwise this will be very dull.\""
+      - "At his signal a cutthroat steps out of the dark on either side of him."
+    effects:
+      - startCombat:
+          against: [captain-sedge, sedge-deckhand]
+          canFlee: true
+          onWin: sedge-falls
+          onLose: smugglers-win
+          onFlee: you-slip-away
+
+  - id: sedge-falls
+    visible: false
+    say:
+      - "Sedge goes down on one knee on the planks, and his cutlass skitters out into the dark and splashes. For a moment he looks up at you with the same perfect calm, and then he coughs, and the calm cracks, and for the first time he looks like a man."
+      - "\"The Hand,\" he says, in a voice like paper. \"You think this is the end of it? You think we are the only ones —\" He laughs, and it hurts him, and he does not finish. A moment later the dry voice is quiet for good."
+      - "The rest of the crew have taken to the reeds. By the light of the burning, or the stars, you go in through the hut door."
+    effects:
+      - {setFlag: {entity: player, flag: sedge-fought}}
+    goto: the-letter-and-the-iron
+
+  - id: call-the-serpent
+    visible: false
+    say:
+      - "You go out along the jetty in the dark, and kneel at its end, and hold the scale of Old Coil down into the water. It hums against your fingers, a low note, like a finger on the rim of a glass."
+      - "The cold comes first. It comes up off the lake like breath, and the reeds go quiet one by one, and the men on the shore go quiet with them. A ripple crosses the water from very far away. Then the water in front of the jetty swells, as if some great thing were drawing breath beneath it, and Old Coil rises."
+      - "He is bigger than the whole landing. He lifts out of the black lake with the water pouring off him in sheets, and the eye like a shield turns once toward the smugglers on the shore, and it is not a gentle eye. \"Easy,\" you say, and put your hand on the great cold scales of his neck. \"Not the town. Them.\""
+      - "What follows is short, and you do not watch the whole of it. The first boat goes down like a child's toy. Men run for the reeds, and some of them reach them. A voice that was dry and calm a minute ago says something that is not a word, and does not say anything again."
+      - "When the lake is quiet, the jetty is gone and the boats are gone, and Old Coil lies on the water with his head on the shingle, looking at you. Then, slowly, without hurry, he turns, and the black water closes."
+      - "On the shingle at your feet there is a thing that was not there before: a flat oilcloth packet, bobbing in the shallows. Somebody's letters, floated out of a drowned boat."
+    effects:
+      - {setFlag: {entity: player, flag: serpent-called}}
+    goto: the-letter-and-the-iron
+
+  - id: the-letter-and-the-iron
+    visible: false
+    say:
+      - "Among the wreck there is a crate that has come ashore whole, a long iron-bound thing, half in the shallows, and you put your hand on its lid to push it up out of the water."
+      - "It rings."
+      - "Not loud. Just the dull, deep note of iron against iron, the sound of a hundred bars shifting against each other in the dark. And the reek of tar comes up at you from the wet planks, thick as wool, and all at once the shingle is not shingle, and the night is not night."
+      - "You are very small. It is dark — not the dark of a night, but the dark of the inside of the earth, wet and endless, with a taste to it. Your lamp has gone out. Somewhere a long way off, iron rings on iron, tink and tink and tink, and you are crying, and you know that you must not."
+      - "Then there are arms, and a broad back that smells of smoke and sweat, and a rough voice humming against your ear, a tune you almost know. The dark goes by overhead. Then grey light, enormous, and a great arch of black stone over your head with a wolf's head carved on the lintel, jaws open, teeth bared, looking down."
+      - "And then you are on the shingle at the Deepmere, with your hand on a cold crate, and your cheek wet, and nobody watching."
+      - "A mine. A wolf's head over its door. A man carrying you out into the light."
+      - "The iron-bound crate is stamped on the lid with a hammer crossed with a pick. In the hut, on the table beside a half-eaten loaf, there is a packet of orders in oilcloth, sealed in grey wax with an open hand: night crossings of the Deepmere, with the dates; iron from the Overseer at Delvhollow, to be carried to the north shore and delivered to the Regent's men. The last line is in a firm hand. *The lake must be kept empty.*"
+    effects:
+      - {giveItem: {actor: player, item: sigil-brackwater}}
+      - {setFlag: {entity: player, flag: sedge-thwarted}}
+      - {setFlag: {entity: player, flag: remembered-the-wolfs-head}}
+      - {advanceTime: {ticks: 2}}
+
+  # ── Old Coil, on the open water ───────────────────────────────────────────
+  - id: seek-old-coil
+    prompt: "Drift, and watch the water"
+    say:
+      - {text: "The lake is empty. Wherever Old Coil is, he is far from here, and the water rocks the boat as if it were a cradle.", when: {flag: {entity: player, flag: slew-old-coil}}}
+      - {text: "You ship your oars and let the boat drift. The cold comes up from under it, the way it does over deep water, and you wait.", when: {not: {flag: {entity: player, flag: slew-old-coil}}}}
+    choices:
+      - prompt: "Keep still, and wait for what rises"
+        when: [{not: {flag: {entity: player, flag: slew-old-coil}}}]
+        goto: coil-surfaces
+
+  - id: coil-surfaces
+    visible: false
+    say:
+      - {text: "The water bulges, a little way off, like a boil on a pond. Then it breaks, and the serpent rises out of it with a long slow rush of water, higher than the mast would have been, higher than the tithe-barn roof in Haverford, and hangs there with the lake pouring off him in sheets.", when: {not: {flag: {entity: player, flag: saw-old-coil}}}}
+      - {text: "He rises again, as slow as before, and the water runs off him.", when: {flag: {entity: player, flag: saw-old-coil}}}
+      - {text: "The great head turns and the brass eye finds you. It is not the eye of a beast. It is the eye of something that was old when the hills were new, and has been tired for a long time, and is in pain.", when: {not: {flag: {entity: player, flag: saw-old-coil}}}}
+      - {text: "Along the jaw, and down the throat where the scales gape, you see them now: a dozen black barbs buried deep in the flesh, trailing frayed ends of oiled line, and the scale about each gone livid, and weeping.", when: {not: {flag: {entity: player, flag: calmed-old-coil}}}}
+      - {text: "He comes up as gently as a gull settling, and looks at you, and does not move. He remembers.", when: {flag: {entity: player, flag: calmed-old-coil}}}
+    effects:
+      - {setFlag: {entity: player, flag: saw-old-coil}}
+    choices:
+      - prompt: "Speak the Word of Mending over the wounds"
+        when:
+          - {hasItem: {actor: player, item: word-of-mending}}
+          - {not: {flag: {entity: player, flag: calmed-old-coil}}}
+        goto: coil-is-mended
+      - prompt: "Strike at the serpent"
+        when: [{not: {flag: {entity: player, flag: calmed-old-coil}}}]
+        goto: coil-fights
+      - prompt: "Sit still, and let it look at you"
+        when: [{not: {flag: {entity: player, flag: calmed-old-coil}}}]
+        goto: coil-awe
+      - prompt: "Dip your oars to him and let him go"
+        effects:
+          - {say: ["He sinks, and the lake closes over him, and the boat rocks gently in the wake."]}
+
+  - id: coil-awe
+    visible: false
+    say:
+      - "You do not strike, or speak, or move. You sit with your hands open in the little boat, and let him look. The eye as big as a shield moves over you, slow and cold and ancient, and for one long moment you feel yourself weighed, the way a mountain weighs a pebble."
+      - "Then the great head dips, once. It is almost a bow. The water closes behind it without a sound."
+      - "Your hands are shaking when you take up the oars, and you are not sure whether it was fear or joy. You think it was neither. You think that you have seen something that the world will not see again."
+    effects:
+      - {setFlag: {entity: player, flag: saw-old-coil}}
+
+  - id: coil-is-mended
+    visible: false
+    say:
+      - "You stand in the rocking boat, and speak the word. It comes up out of you without trying, the way a song does, in a tongue you did not learn: soft, patient, with the shape of an open hand in it."
+      - "A pale warmth runs out along your arm and into the water, and the water carries it. Where it touches the serpent's jaw the black barbs loosen, one by one, and fall out into the lake with a faint small sound. The livid scale pales. The weeping stops."
+      - "Old Coil makes no sound. But the great shape sinks lower in the water, and the eye closes, and a long breath goes out of him that moves the boat a yard across the lake. When the eye opens again, it is gentler."
+      - "Something falls into the bottom of the boat with a clatter, and lies there, shining: a scale as big as a plate, green-black, with the cold of the deep still on it. The brass eye holds you a moment longer. Then he is gone, and there is only the lake, and the hum of the scale against the planks."
+      - "It is a gift. You do not know how you know that. But you know that if you ever hold it to the water, and call, he will come."
+    effects:
+      - {setFlag: {entity: player, flag: calmed-old-coil}}
+      - {giveItem: {actor: player, item: coil-scale}}
+      - {adjustStat: {actor: player, stat: stamina, delta: -8, reason: "the Word of Mending"}}
+
+  - id: coil-fights
+    visible: false
+    say:
+      - "You set your feet, and drive in with all you have. The serpent, who has been hurt too long to be surprised, does not so much as flinch. The great head draws back, and the water begins to heave beneath the boat."
+    effects:
+      - startCombat:
+          against: [old-coil]
+          canFlee: true
+          onWin: coil-is-slain
+          onLose: coil-wins
+          onFlee: coil-lets-you-go
+
+  - id: coil-is-slain
+    visible: false
+    say:
+      - "It takes a long time. When it is over the serpent lies along the water in a vast slack curve, and the lake is very quiet, and the brass eye is dulled."
+      - "Something in you says that this was a mistake. But the thing is done. In the swirl of its dying, the water throws up sunk treasures: coin and brass and the glitter of old boats, swallowed over the centuries and passed through. You gather what you can."
+      - "The Deepmere will be safe to fish again. It will also be empty of something it will never have again."
+    effects:
+      - {setFlag: {entity: player, flag: slew-old-coil}}
+      - {giveItem: {actor: player, item: fantasy.core:gold, qty: 30}}
+
+  - id: coil-wins
+    visible: false
+    say:
+      - "You wake lying in the bottom of a boat that is not quite yours, with the lake slopping at the gunwales and a headache like a hammer. The serpent has gone. It did not think you worth finishing."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 15}}
+      - {move: {to: brackwater-docks}}
+      - {advanceTime: {ticks: 6}}
+
+  - id: coil-lets-you-go
+    visible: false
+    say:
+      - "You get the oars out and pull for the shore with the whole weight of your back, and the great shape does not follow. When you look behind you, the lake is empty."

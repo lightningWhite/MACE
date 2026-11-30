@@ -1,0 +1,199 @@
+# Haverford — the crossroads of the Heartfields, a grain town where every road
+# in Aldmere meets. The stranger passes through it again and again, and each
+# time the talk in the Sheaf and Sickle has moved on — often because of him.
+
+locations:
+
+  - id: haverford
+    name: "Haverford"
+    type: settlement
+    region: heartfields
+    discovered: false
+    safe: true
+    indoors: false
+    mapPosition: {x: -80, y: 60}
+    description:
+      - {text: "Harvest carts jam the market square, and the air is gold with chaff.", when: {season: [autumn]}}
+      - "A broad market town of yellow stone among the wheat, with a great tithe-barn, a ford over the slow river Haver, and roads going out from it to every corner of the realm."
+      - {text: "Grey-cloaked riders water their horses at the trough, and the townsfolk find business elsewhere until they are gone.", when: {dayPart: [day]}}
+    entities: [goodman-pell, widow-ambry]
+    scenes: [listen-in-the-sheaf-and-sickle, mace.core:rest-a-while]
+    onArrive: haverford-arrival
+    exits:
+      - {to: ferndell, route: hunters-road, label: "Take the Hunters' Road west to Ferndell"}
+      - to: brackwater
+        route: lakeside-road
+        label: "Take the Lakeside Road to Brackwater"
+        hiddenUntil: [{flag: {entity: player, flag: knows-brackwater}}]
+      - to: delvhollow
+        route: iron-road
+        label: "Take the Iron Road north to Delvhollow"
+        hiddenUntil: [{flag: {entity: player, flag: knows-delvhollow}}]
+      - to: qal-serith
+        route: sand-road
+        label: "Cross the Long Sand to Qal-Serith"
+        hiddenUntil: [{flag: {entity: player, flag: knows-qal-serith}}]
+      - to: kingsholt
+        route: kings-road
+        label: "Take the King's Road to Kingsholt"
+        hiddenUntil: [{flag: {entity: player, flag: knows-kingsholt}}]
+
+
+entities:
+
+  - id: goodman-pell
+    extends: fantasy.core:villager
+    name: "Goodman Pell"
+    description: "Landlord of the Sheaf and Sickle: bald as an egg, round as a barrel, and the best-informed man in the Heartfields."
+    scenes: [speak-with-pell]
+
+  - id: widow-ambry
+    extends: fantasy.core:villager
+    name: "Widow Ambry"
+    description: "She keeps the smithy her husband left her, and swings his hammer better than he ever did."
+    scenes: [speak-with-ambry]
+
+  - id: ambry-longsword
+    kind: item
+    name: "Haverford Longsword"
+    description: "Plain, well-balanced, honest steel. Widow Ambry's work, and her pride."
+    tags: [weapon, sword]
+    item:
+      weight: 3
+      equipSlot: mainHand
+      baseValue: 40
+      damage: {min: 5, max: 10, type: slash}
+      range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
+      moves: [fantasy.core:parry, fantasy.core:block, fantasy.core:strike]
+
+  - id: ambry-mail
+    kind: item
+    name: "Ring-Mail Shirt"
+    description: "Riveted rings over quilted linen. Heavy, hot, and worth both. You wear it under your cloak, where the grey riders will not see it."
+    tags: [armor]
+    # Worn rather than wielded: the engine only equips weapons, so the mail's
+    # protection is given when it is bought, as a permanent rise in hitpoints.
+    item: {weight: 0, stackable: false, baseValue: 45}
+
+
+scenes:
+
+  - id: haverford-arrival
+    once: true
+    say:
+      - "Haverford smells of bread and horses and river-mud. Nobody looks twice at you — a road-stained stranger is the commonest thing on its roads — and after the Eldwood the crowd is almost frightening."
+      - "Over the door of the biggest inn hangs a painted sign: a sheaf of wheat, and a sickle crossed on it."
+
+  - id: listen-in-the-sheaf-and-sickle
+    prompt: "Listen to the talk in the Sheaf and Sickle"
+    say:
+      # The talk moves on as the stranger does. Every line that holds is said,
+      # so the room fills up with his deeds as the game goes on.
+      - "The common room is low and smoky, and full of carters, drovers and farmers' sons."
+      - text: "\"…the old king, dead in his sleep, and him hale as an ox the week before. And the prince gone into the mountains and never come back. And now the Regent sits the throne 'until the heir is found'. Until! Mark me, he's not looking very hard.\""
+        when: [{not: {flag: {entity: player, flag: sees-the-pattern}}}]
+      - text: "\"…grey riders everywhere, asking after young men travelling alone. Who are they hunting? Nobody says.\""
+        when: [{not: {flag: {entity: player, flag: remembers-all}}}]
+      - text: "\"Did you hear about Brackwater? The smugglers' boats burned to the waterline, and some stranger did it — a bearded fellow, they say, came out of nowhere and went back into it.\""
+        when: [{questComplete: shadows-on-the-deepmere}]
+      - text: "\"The miners at Delvhollow walked out of the goblin-holes, a hundred of them, singing. A stranger led 'em out. Same one as Brackwater, some say.\""
+        when: [{questComplete: the-wolfs-head-mine}]
+      - text: "\"The sand-folk have shut their gates on the Regent's envoy. Sent her back across the Long Sand on foot, so they say, and in her shift.\""
+        when: [{questComplete: the-sunken-city}]
+      - text: "\"The fen-water's running clean at Brackwater for the first time in a year. Nobody knows why. Somebody knows why.\""
+        when: [{questComplete: the-poisoned-fen}]
+      - text: "\"The Warden of the West is calling his banners. Thornhold's beacons were lit three nights running.\""
+        when: [{flag: {entity: player, flag: spoke-with-haldor}}]
+      - text: "\"…they're saying the prince is alive. The prince! Alive, and coming home.\" The room goes very quiet, and somebody glances at the door."
+        when: [{flag: {entity: player, flag: remembers-all}}]
+    effects:
+      - {advanceTime: {ticks: 2}}
+
+  - id: speak-with-pell
+    prompt: "Speak with Goodman Pell"
+    say:
+      - "\"Room, board, or bottle?\" says Pell, polishing a mug that does not need it."
+    choices:
+      - prompt: "Take a room for the night (2 gold)"
+        when: [{hasItem: {actor: player, item: fantasy.core:gold, qty: 2}}]
+        showWhenUnavailable: true
+        unavailableHint: "You don't have two gold."
+        goto: take-a-room-at-the-sheaf
+      - prompt: "Buy provisions"
+        goto: buy-provisions-from-pell
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Mind how you go.\""]}
+
+  - id: take-a-room-at-the-sheaf
+    visible: false
+    say:
+      - "A clean room, a real bed, and a supper of new bread and old cheese. You sleep like a stone in a well."
+    effects:
+      - {takeItem: {actor: player, item: fantasy.core:gold, qty: 2}}
+      - {rest: {ticks: 16}}
+
+  - id: buy-provisions-from-pell
+    visible: false
+    say:
+      - "\"Bread, cheese, a healing draught or two for the road,\" says Pell, wiping his hands. \"I'm not proud. What'll it be?\""
+    choices:
+      - prompt: "A loaf of bread (2 gold)"
+        when: [{hasItem: {actor: player, item: fantasy.core:gold, qty: 2}}]
+        showWhenUnavailable: true
+        unavailableHint: "You don't have two gold."
+        effects:
+          - {takeItem: {actor: player, item: fantasy.core:gold, qty: 2}}
+          - {giveItem: {actor: player, item: fantasy.core:bread}}
+      - prompt: "A healing draught (12 gold)"
+        when: [{hasItem: {actor: player, item: fantasy.core:gold, qty: 12}}]
+        showWhenUnavailable: true
+        unavailableHint: "You don't have twelve gold."
+        effects:
+          - {takeItem: {actor: player, item: fantasy.core:gold, qty: 12}}
+          - {giveItem: {actor: player, item: fantasy.core:healing-draught}}
+      - prompt: "Nothing for now"
+        effects:
+          - {say: ["\"Suit yourself.\""]}
+
+  - id: speak-with-ambry
+    prompt: "Speak with Widow Ambry at her forge"
+    say:
+      - {text: "\"Back for steel?\" She does not stop hammering.", when: {flag: {entity: player, flag: met-ambry}}}
+    choices:
+      - prompt: "Watch her work"
+        when: [{not: {flag: {entity: player, flag: met-ambry}}}]
+        goto: ambry-at-her-forge
+      - prompt: "Buy a longsword (30 gold)"
+        when:
+          - {not: {hasItem: {actor: player, item: ambry-longsword}}}
+          - {hasItem: {actor: player, item: fantasy.core:gold, qty: 30}}
+        showWhenUnavailable: true
+        unavailableHint: "You don't have thirty gold, or already own one."
+        effects:
+          - {takeItem: {actor: player, item: fantasy.core:gold, qty: 30}}
+          - {giveItem: {actor: player, item: ambry-longsword}}
+          - {say: ["She tests the edge with her thumb, nods, and hands it to you hilt-first. \"Use it on the right people.\""]}
+      - prompt: "Buy a ring-mail shirt (35 gold)"
+        when:
+          - {not: {hasItem: {actor: player, item: ambry-mail}}}
+          - {hasItem: {actor: player, item: fantasy.core:gold, qty: 35}}
+        showWhenUnavailable: true
+        unavailableHint: "You don't have thirty-five gold, or already own one."
+        effects:
+          - {takeItem: {actor: player, item: fantasy.core:gold, qty: 35}}
+          - {giveItem: {actor: player, item: ambry-mail}}
+          - {raiseMax: {actor: player, stat: hitpoints, amount: 12}}
+          - {adjustStat: {actor: player, stat: hitpoints, delta: 12, reason: "ring-mail"}}
+          - {say: ["\"Lace it tight at the side, or it'll chafe you raw.\" It sits heavy on your shoulders, and you feel the safer for it."]}
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["The hammer rises and falls."]}
+
+  - id: ambry-at-her-forge
+    visible: false
+    say:
+      - "She works without looking up, the hammer rising and falling like a heartbeat. At last she quenches the blade, and the steam goes up hissing."
+      - "\"Grey Hand bought every sword I had last month,\" she says. \"Paid double. I'd sooner have sold them to wolves. Anything I make now, I sell to honest folk, and cheap.\" She looks at you. \"Are you honest folk?\""
+    effects:
+      - {setFlag: {entity: player, flag: met-ambry}}

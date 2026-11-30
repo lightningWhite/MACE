@@ -1,0 +1,875 @@
+# Chapter 5 — The Wolf's-Head Mine. A mining town under the Black Crags, and
+# the goblin hive beneath it.
+#
+# Overseer Corvin Harrow sells the mine's iron to the Grey Hand by night (it
+# crosses the Deepmere in Captain Sedge's boats, which is how the stranger
+# comes here) and pays the goblins of the Gnawing Deep in men: miners who "die
+# in collapses" are sold below to dig. The stranger gets the Overseer's ledger
+# (by stealth or by steel), goes down by the old Level Nine, frees the sold
+# men, outwits or defeats Skrell the Many-Toothed, and leads the miners out
+# singing. The town judges Harrow, and the stranger has a say. In the
+# goblins' lair, a lamp of sand-folk glass wakes the next memory.
+
+locations:
+
+  - id: delvhollow
+    name: "Delvhollow"
+    type: settlement
+    region: black-crags
+    discovered: false
+    mapPosition: {x: -40, y: -140}
+    description:
+      - {text: "The shift-bell is tolling, and the streets are thick with men coming off the hill, black to the eyes, their lamps still lit though it is morning.", when: {dayPart: [dawn]}}
+      - {text: "Lamplight in every window and the red glow of the forges up the hillside. A great hammer is falling somewhere, slow as a heartbeat.", when: {dayPart: [dusk, night]}}
+      - "A mining town clinging to the black rock of the Crags: slate roofs, soot-stained walls, steep stair-streets running up the hill to the pit-heads, and over everything a fine grey dust that gets into the bread. The air tastes of iron."
+      - {text: "The shift-bell rings merry changes now, and there is singing in the streets, off-key, in the evenings. Somebody has painted the Overseer's green railings black.", when: [{questComplete: the-wolfs-head-mine}, {flag: {entity: player, flag: harrow-spared}}]}
+      - {text: "The shift-bell rings merry changes now, and there is singing in the streets, off-key, in the evenings. The Overseer's house stands shuttered, and no one goes near it.", when: [{questComplete: the-wolfs-head-mine}, {flag: {entity: player, flag: harrow-sent-below}}]}
+      - {text: "There is no singing here, and no one laughs. The people go about with their eyes on the ground, and there is more black cloth in the doorways than there should be.", when: {not: {questComplete: the-wolfs-head-mine}}}
+    entities: [gaffer-orrin, widow-marrane]
+    scenes: [look-at-the-black-rock, mace.core:rest-a-while]
+    onArrive: delvhollow-arrival
+    exits:
+      - {to: haverford, route: iron-road, label: "Take the Iron Road to Haverford"}
+      - {to: harrows-house, route: harrow-lane, label: "Climb the stair-street to the Overseer's house"}
+      - {to: wolfs-head-mine-door, route: mine-road, label: "Follow the ore-road up to the Wolf's-Head Mine"}
+      - {to: crags-wound, route: wound-road, label: "Take the Ash Road into the Black Crags' Wound", hiddenUntil: [{flag: {entity: player, flag: knows-crags-wound}}]}
+
+  - id: harrows-house
+    name: "The Overseer's House"
+    type: settlement
+    region: black-crags
+    submapOf: delvhollow
+    indoors: true
+    description:
+      - "The only house in Delvhollow with glass in every window and a garden. It stands on a shelf of the hill above the town, where the dust does not settle, and the iron railings round it are painted green."
+      - "Within, it smells of beeswax and good tobacco, and on the walls of the long hall hang the Overseer's trophies: a stuffed wolf, a pair of antlers, a silver-gilt model of the mine. Nothing in it has ever been mended, because nothing in it has ever been used hard."
+    entities: [overseer-harrow]
+    exits:
+      - {to: delvhollow, route: harrow-lane, label: "Go back down into the town"}
+
+  - id: wolfs-head-mine-door
+    name: "The Wolf's-Head Mine"
+    type: wilderness
+    region: black-crags
+    mapPosition: {x: -22, y: -158}
+    description:
+      - "The old workings, where the first Delvhollow dug into the hill a thousand years ago: a great black arch in the cliff-face, forty feet high, and over it, cut deep in the lintel with its jaws open and its teeth bared, the head of a wolf."
+      - "Rusted ore-trucks stand in a row along rails that vanish into the dark. A cold breath comes out of the arch that smells of wet stone and old lamp-oil. At the foot of the arch someone has laid a bunch of withered flowers."
+    scenes: [look-at-the-wolfs-head]
+    exits:
+      - {to: delvhollow, route: mine-road, label: "Go back down the ore-road to the town"}
+      - to: gnawing-deep-warrens
+        route: down-level-nine
+        label: "Go down the old Level Nine gallery, into the dark"
+        hiddenUntil: [{flag: {entity: player, flag: found-the-ledger}}]
+
+  - id: gnawing-deep-warrens
+    name: "The Gnawing Deep"
+    type: wilderness
+    region: black-crags
+    mapPosition: {x: -30, y: -172}
+    indoors: true
+    climate: {dayPart: night, locked: true}
+    description:
+      - "The old gallery ends in a ragged hole where the miners broke into something that was not theirs, and beyond it the rock is no longer cut but chewed: warrens, tunnels, burrows, small and low and branching, the walls polished smooth by a thousand years of bodies."
+      - "It smells of rot and tallow and goblin. Strings of bones hang from the roof, rattling gently in the draught, and far off in the dark something is beating a drum, three strokes and a pause, three strokes and a pause."
+    scenes: [the-goblin-watch, search-the-midden]
+    exits:
+      - {to: wolfs-head-mine-door, route: down-level-nine, label: "Climb back up the gallery to daylight"}
+      - to: delve-cells
+        route: the-sold-mens-way
+        label: "Follow the tunnel to the delve-cells"
+        hiddenUntil: [{flag: {entity: player, flag: watch-passed}}]
+      - to: skrells-hall
+        route: the-hollow-stair
+        label: "Follow the drumming down to the great chamber"
+        hiddenUntil: [{flag: {entity: player, flag: watch-passed}}]
+
+  - id: delve-cells
+    name: "The Delve-Cells"
+    type: wilderness
+    region: black-crags
+    mapPosition: {x: -45, y: -178}
+    indoors: true
+    climate: {dayPart: night, locked: true}
+    description:
+      - "A long low cavern, divided by walls of stacked stone into cells no bigger than dog-kennels. A single goblin lamp of green glass hangs from a hook, and in its light you see them: men, grey with dust, with chains about their ankles that run to rings let into the floor. Some are asleep. Some are not men, quite, any more."
+      - "A pile of picks and hammers stands in one corner, and beside it a heap of broken tallies: the round numbered tags that every Delvhollow miner wears on a string about his neck."
+    entities: [dunstan-pike]
+    scenes: [at-the-delve-cells]
+    exits:
+      - {to: gnawing-deep-warrens, route: the-sold-mens-way, label: "Go back to the warrens"}
+
+  - id: skrells-hall
+    name: "The Hall of Skrell"
+    type: wilderness
+    region: black-crags
+    mapPosition: {x: -18, y: -182}
+    indoors: true
+    climate: {dayPart: night, locked: true}
+    description:
+      - "The tunnel opens suddenly into a chamber so vast that your torch cannot find its roof. It was a cavern once, and then a quarry, and now it is a hall: a thousand goblin lamps hang from the stalactites, and by their greenish light you see the floor heaped with the loot of centuries — iron pigs, mining-tools, bones, bright things, a mountain of them."
+      - "In the middle of the floor, propped on a pillar of rock between two tilted pit-props as thick as ships' masts, stands a throne made from ore-trucks. On it, picking his teeth with a human thighbone, sits something large."
+    scenes: [face-skrell]
+    exits:
+      - {to: gnawing-deep-warrens, route: the-hollow-stair, label: "Back up the stair to the warrens"}
+
+
+routes:
+
+  - id: harrow-lane
+    name: "The Overseer's Stair"
+    from: delvhollow
+    to: harrows-house
+    ticks: 2
+    terrain: fantasy.core:cart-road
+    legDescriptions:
+      - "Up a stair of cut slate, past houses that grow larger and cleaner at every turn, until the dust gives out."
+
+  - id: mine-road
+    name: "The Ore-Road"
+    from: delvhollow
+    to: wolfs-head-mine-door
+    ticks: 3
+    terrain: fantasy.core:cart-road
+    legDescriptions:
+      - "The ore-road climbs the hillside in long black switchbacks, its rails rusted red with a thousand winters."
+
+  - id: down-level-nine
+    name: "Level Nine"
+    from: wolfs-head-mine-door
+    to: gnawing-deep-warrens
+    ticks: 4
+    terrain: mine-gallery
+    legDescriptions:
+      - "The gallery goes down, and down, and the lamplight goes with it. Props stand along the walls, old and grey and splintered, and the rails beneath your feet end in a heap of fallen stone."
+      - "Something has been through here lately. The dust of a hundred years is scuffed up into trails, and a smell comes up the gallery on the draught."
+
+  - id: the-sold-mens-way
+    name: "The Sold Men's Way"
+    from: gnawing-deep-warrens
+    to: delve-cells
+    ticks: 3
+    terrain: mine-gallery
+    legDescriptions:
+      - "The tunnel narrows and slopes down. In places the floor is rutted with the marks of feet dragged in chains."
+
+  - id: the-hollow-stair
+    name: "The Hollow Stair"
+    from: gnawing-deep-warrens
+    to: skrells-hall
+    ticks: 4
+    terrain: mine-gallery
+    legDescriptions:
+      - "Steps cut by hands that were not meant for them, too narrow and too steep, go down and down into the sound of the drum."
+
+
+# Underground, the weather cannot reach the traveller: the galleries are the
+# same in a gale as in a calm.
+terrains:
+
+  - id: mine-gallery
+    name: "Mine gallery"
+    travelMultiplier: 1.0
+    tags: [underground]
+
+
+entities:
+
+  - id: gaffer-orrin
+    extends: fantasy.core:villager
+    name: "Gaffer Orrin"
+    description: "Foreman of the miners' hall: a squat, grey, bull-necked man with a pick-scarred forehead and a manner like a shut door. Suspicion has aged him ten years since the spring."
+    scenes: [speak-with-orrin]
+
+  - id: widow-marrane
+    extends: fantasy.core:villager
+    name: "Widow Marrane"
+    description: "A thin woman in black who sits on the step of the miners' hall every evening and watches the hill. She has not yet put away her husband's second pair of boots."
+    scenes: [speak-with-marrane]
+
+  - id: overseer-harrow
+    extends: fantasy.core:villager
+    name: "Overseer Corvin Harrow"
+    description: "Corvin Harrow is a handsome, soft-spoken man of fifty in a green velvet coat, with beautiful hands and a pleasant interest in everything you say. He has never in his life raised his voice. The miners say that he did not need to."
+    scenes: [deal-with-harrow]
+
+  - id: dunstan-pike
+    extends: fantasy.core:villager
+    name: "Dunstan Pike"
+    description: "The oldest miner in Delvhollow, a vast bent grey-bearded man with hands like shovels, chained by one ankle to a ring in the floor. He is humming under his breath, a tuneless old hymn, and he has plainly been doing it for weeks."
+    scenes: [speak-with-dunstan]
+
+  - id: skrell-the-many-toothed
+    kind: actor
+    name: "Skrell the Many-Toothed"
+    description: "The chief of the goblins of the Gnawing Deep: a head taller than any of his subjects, grey-green and warty, with a crown of beaten iron nailed to his skull and a mouth that seems to have more teeth than it has room for. He grins constantly. It is not a friendly grin."
+    tags: [goblin, monster]
+    disposition: hostile
+    combat: {profile: skrell-profile}
+    stats:
+      hitpoints: {base: 115, max: 115}
+      stamina:   {base: 32, max: 32}
+      strength:  {base: 45}
+      speed:     {base: 55}
+      stealth:   {base: 30}
+
+  - id: tally-tag-of-joss
+    kind: item
+    name: "Joss Marrane's Tally-Tag"
+    description: "A round iron tag on a greasy string, stamped with the number 114. Every Delvhollow miner wears his own. This one is bent where something has bitten it."
+    tags: [quest, clue]
+    item: {weight: 0, stackable: false, baseValue: 0}
+
+  - id: sand-glass-lamp
+    kind: item
+    name: "The Sand-Glass Lamp"
+    description: "A lamp the size of two fists, blown from glass as green as shallow water, so thin that the flame throws the shadow of the whole lamp on the wall. Round its rim runs a line of tiny, flowing, looping script, as though the glass had been drawn on while it was still soft."
+    tags: [quest, relic]
+    item: {weight: 1, stackable: false, baseValue: 30}
+
+
+moves:
+
+  - id: skrell-gnash
+    name: "Gnash"
+    type: overhead
+    tell: "Skrell's jaw unhinges, and the iron crown tilts forward as the whole great mouth comes down at you like a trap."
+    vagueTell: "Skrell's jaw drops open."
+    windupMs: 4200
+    counters: [dodge, block]
+    range: {min: 0, max: 5.5, sweetMin: 0.5, sweetMax: 4}
+    damage: {min: 9, max: 15, type: pierce}
+    cost: 11
+
+  - id: skrell-bone-spear
+    name: "Thighbone thrust"
+    type: thrust
+    tell: "Skrell hurls his whole weight behind the thighbone, driving it at your chest like a lance."
+    vagueTell: "Skrell lunges with the bone."
+    windupMs: 3200
+    counters: [parry, dodge]
+    range: {min: 1, max: 5, sweetMin: 1.5, sweetMax: 4}
+    damage: {min: 7, max: 11, type: pierce}
+    cost: 8
+
+  - id: skrell-cleaver-whirl
+    name: "Whirling cleaver"
+    type: sweep
+    tell: "A butcher's cleaver the size of a shovel comes round in Skrell's other hand, low and wide, whirling."
+    vagueTell: "Skrell swings a cleaver."
+    windupMs: 4000
+    counters: [jump, block]
+    range: {min: 0, max: 5.5, sweetMin: 1, sweetMax: 4}
+    damage: {min: 8, max: 14, type: slash}
+    cost: 10
+
+  - id: skrell-screech
+    name: "Screech"
+    type: feint
+    feint: true
+    tell: "Skrell throws back his head and screams, a sound like a slate being split, and darts one foot forward — but it is only noise."
+    vagueTell: "Skrell screams."
+    windupMs: 2600
+    counters: [strike]
+    range: {min: 0, max: 4, sweetMin: 1, sweetMax: 3}
+    cost: 2
+
+
+combatProfiles:
+
+  - id: skrell-profile
+    name: "Skrell the Many-Toothed"
+    moves: [skrell-gnash, skrell-bone-spear, skrell-cleaver-whirl, skrell-screech, dodge, block, strike]
+    aggression: 0.65
+    feintChance: 0.08
+    tellClarity: 0.8
+    fleeThreshold: 0.1
+    windedText: "Skrell squats on his heels, tongue lolling between all those teeth, and for a moment looks very old."
+    tiredText: "The crown slips; Skrell shoves it back with a clawed hand, and is slower than he was."
+    patterns:
+      - {sequence: [skrell-bone-spear, skrell-bone-spear, skrell-gnash], weight: 40}
+      - {sequence: [skrell-cleaver-whirl, skrell-bone-spear], weight: 35}
+      - {sequence: [skrell-screech, skrell-gnash], weight: 25}
+
+
+quests:
+
+  - id: the-wolfs-head-mine
+    name: "The Wolf's-Head Mine"
+    summary: "A mine with a wolf's head over its door. Find Delvhollow, and learn why its miners die."
+    stages:
+      - id: the-grief-of-delvhollow
+        journal: "Delvhollow is the town you saw in your memory, though you never saw the town, only the mine. The miners are dying, and the grief in the streets is of the sort that has begun to ask questions. Speak to the people of the town."
+        complete:
+          - {flag: {entity: player, flag: heard-the-miners}}
+      - id: the-overseers-ledger
+        journal: "Men who die in collapses, and are never found. Iron that goes north by night. The Overseer, Corvin Harrow, is at the bottom of it, and the proof is in his ledger. Get it — by stealth by night, or by facing him."
+        complete:
+          - {hasItem: {actor: player, item: sigil-delvhollow}}
+      - id: into-the-gnawing-deep
+        journal: "The ledger names where the 'dead' went: down Level Nine, through the Breach, into the Gnawing Deep, sold to the goblins to dig. Go below, free the men, and deal with Skrell, the goblin chief."
+        complete:
+          - {flag: {entity: player, flag: miners-freed}}
+          - {flag: {entity: player, flag: skrell-dealt-with}}
+      - id: lead-them-out
+        journal: "The men are free, and the goblins have been dealt with. Now bring them out of the dark, past whatever is left, to the light."
+        complete:
+          - {flag: {entity: player, flag: miners-led-out}}
+      - id: the-towns-judgement
+        journal: "The miners are home. Corvin Harrow stands before the town, and they have turned to the stranger who brought them out to say what is to be done with him. And old Dunstan has something to say about the green glass lamp."
+        complete:
+          - {flag: {entity: player, flag: harrow-judged}}
+          - {flag: {entity: player, flag: named-qal-serith}}
+    onComplete:
+      - {raiseMax: {actor: player, stat: hitpoints, amount: 10}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 10, reason: "the thanks of Delvhollow"}}
+      - {setFlag: {entity: player, flag: knows-qal-serith}}
+      - {reveal: {location: qal-serith}}
+      - {say: ["A city under the sand, across the Long Sand south of Haverford: Qal-Serith. It has a taste in the mouth like cool water, and a name in a hand that is not your own. There is a road there. You think you have walked it before."]}
+      - {advanceQuest: {quest: the-sunken-city}}
+
+
+scenes:
+
+  # ── Arrival, the town ─────────────────────────────────────────────────────
+  - id: delvhollow-arrival
+    once: true
+    say:
+      - "The Iron Road ends at a gate in a wall of black slate, and the gate is open, and beyond it is Delvhollow."
+      - "You have never been here. You are certain of it. And yet when you walk up the first of the stair-streets, with the dust under your boots and the slow hammer beating somewhere above, your feet know every step, and your stomach drops, as it does when you come to the top of a stair that is not there."
+      - "A woman on a doorstep looks up at you, and away. She is wearing black. So is the woman beside her, and the one beside her. \"Another one come to look,\" she says, to no one. \"Nothing to look at. They're all in the earth.\""
+
+  - id: look-at-the-black-rock
+    prompt: "Look up at the black rock above the town"
+    once: true
+    say:
+      - "The Crags go up behind the town like the wall of the world: sheer, black, fissured, streaked with old snow. At the top of them, very far off, under the cloud, there is a dull red glow that does not flicker and does not fade, like a banked fire."
+      - "A carter leaning on a wall catches you looking. \"That's the Wound,\" he says. \"Where the mountain bleeds. They say something sleeps in it. We mine the iron on this side and pay no mind to the glow on that, and we get on very well.\""
+      - "\"We did,\" he adds, after a moment. \"Before this year.\""
+
+  - id: speak-with-orrin
+    prompt: "Speak with Gaffer Orrin"
+    say:
+      - {text: "The miners' hall is long and low and smells of coal-smoke and wet wool. Orrin sits at the end of it with his back to the fire, and watches you come the whole length of the room.", when: {not: {flag: {entity: player, flag: heard-the-miners}}}}
+      - {text: "\"Well?\" says Orrin.", when: {flag: {entity: player, flag: heard-the-miners}}}
+    choices:
+      - prompt: "Ask what ails the town"
+        when: [{not: {flag: {entity: player, flag: heard-the-miners}}}]
+        goto: orrin-tells-of-the-dead
+      - prompt: "Ask what the miners suspect"
+        when:
+          - {flag: {entity: player, flag: heard-the-miners}}
+          - {not: {flag: {entity: player, flag: orrin-told-his-fears}}}
+        goto: orrin-tells-his-fears
+      - prompt: "Show him the Overseer's ledger"
+        when:
+          - {hasItem: {actor: player, item: sigil-delvhollow}}
+          - {not: {flag: {entity: player, flag: orrin-read-the-ledger}}}
+        goto: orrin-reads-the-ledger
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["He nods, once, and goes on looking at the fire."]}
+
+  - id: orrin-tells-of-the-dead
+    visible: false
+    say:
+      - "\"What ails us?\" Orrin looks at you for a long time, and it is not a friendly look. \"Strangers don't come to Delvhollow, mostly. They come for iron, and they go. What are you?\""
+      - "You tell him that you do not know. It is the only honest answer you have, and the one he is least likely to believe."
+      - "He grunts. \"Well. You've an honest face under all that beard, I'll give you that. Sit. Drink. It's a long story and a short one.\" He pours something dark and bitter. \"Eleven men since the spring. Eleven. Cave-ins, the Overseer says, on Level Nine, where the old workings were — where no honest man has any business, and where the Overseer himself sends them. The galleries are condemned, he says; no one is to go down to fetch the bodies. Bury a hammer and a tally, and put the widow on a pension.\""
+      - "\"No bodies,\" he says. \"Do you see? Eleven men, and we've never seen one of them dead.\""
+    effects:
+      - {setFlag: {entity: player, flag: heard-the-miners}}
+
+  - id: orrin-tells-his-fears
+    visible: false
+    say:
+      - "Orrin looks at the door, and lowers his voice, and does not look at you. \"Grey cloaks,\" he says. \"At night. Up at the Overseer's house, and sometimes at the pit-head, when the shift is done and the town is abed. Carts of iron that don't appear in the tallies, going north by the back-road to the lake. A fortune of it, and not a penny of it in the miners' wages.\""
+      - "\"And Harrow's tally-clerk keeps a book. A big one, in a green cover. Never lets it out of his sight; and the Overseer keeps it in the study at the house, under lock. If there's a truth in Delvhollow, it's written in that book.\" He spits into the fire. \"But a man who goes up that stair and asks for it will not come down it. Ask Joss Marrane. Ask the ten before him.\""
+    effects:
+      - {setFlag: {entity: player, flag: orrin-told-his-fears}}
+      - {setFlag: {entity: player, flag: heard-the-miners}}
+
+  - id: orrin-reads-the-ledger
+    visible: false
+    say:
+      - "You put the green book on the table, and Orrin stares at it as though it were a live thing. Then his big scarred hand comes out, and opens it, and he reads."
+      - "It takes a long while. Twice he stops, and puts a hand over his mouth. A third time he goes back to the top of a page and reads it again, slowly, with his finger under the words."
+      - "\"Iron,\" he says. \"Six hundred pigs this year to a grey-hand house in Haverford. Two hundred more by boat. And here —\" He swallows. \"And here, on the other side. A list. Men. A name, a number, a price, in goblin-weights of iron and salt. 'Delivered to the Breach, Level Nine.' Joss Marrane. Tam Fenner. Old Dunstan Pike, who dug the Wolf's Head before I was born.\""
+      - "\"Eleven. No — thirty. Forty. They've been selling us. Since the winter. Selling us to the goblins to dig out the Deep, and burying their hammers and telling the wives it was a cave-in.\" He closes the book. When he looks up there is something in his face that was not there before, and it is not grief. \"They are alive, then. Some of them. They've got to be.\""
+      - "\"Go down,\" he says. \"I'll keep the hall quiet. I'll keep the men in. But Level Nine's the old gallery, past the Wolf's-Head Door. The Breach is where they broke through into the Deep. If anyone can bring them up, it's a man who's got no shift to lose and nothing to be afraid of, and I think that's you.\""
+    effects:
+      - {setFlag: {entity: player, flag: orrin-read-the-ledger}}
+
+  - id: speak-with-marrane
+    prompt: "Speak with Widow Marrane"
+    say:
+      - {text: "She does not look round from the hill. \"If you've come to say you're sorry, save it. I've had enough of it.\"", when: {not: {flag: {entity: player, flag: heard-marranes-grief}}}}
+      - {text: "\"Back again,\" she says. Her eyes have not left the hillside.", when: {flag: {entity: player, flag: heard-marranes-grief}}}
+    choices:
+      - prompt: "Ask about her husband"
+        when: [{not: {flag: {entity: player, flag: heard-marranes-grief}}}]
+        goto: marrane-tells-of-joss
+      - prompt: "Show her the bent tally-tag"
+        when:
+          - {hasItem: {actor: player, item: tally-tag-of-joss}}
+          - {not: {flag: {entity: player, flag: marrane-has-hope}}}
+        goto: marrane-sees-the-tag
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["She nods, and does not turn."]}
+
+  - id: marrane-tells-of-joss
+    visible: false
+    say:
+      - "\"Joss,\" she says. \"Joss Marrane. Seventeen years in the Wolf's Head, and the best hewer on the third shift. He had a song for every gallery. He went down on the Tuesday at the second bell, and at the fourth they told me Level Nine had fallen in.\""
+      - "\"Fell in. Level Nine, where nobody works. Where he'd no more business than I would.\" Her hands, in her lap, are knotting and unknotting. \"They sent me a purse, and his hammer. Nothing else. They don't even let you go up and look.\""
+      - "\"Do you know what I do? I leave his boots by the door. The second pair, the old ones. Every night.\" She turns at last, and her eyes are dry, which is worse. \"I know he's dead. I just want someone to tell me where.\""
+    effects:
+      - {setFlag: {entity: player, flag: heard-marranes-grief}}
+      - {setFlag: {entity: player, flag: heard-the-miners}}
+
+  - id: marrane-sees-the-tag
+    visible: false
+    say:
+      - "She takes it from you, and holds it in both hands, and does not breathe. Then she turns it over, and finds the bent place, and the tooth-marks, and the first sound she makes is not a word."
+      - "\"A hundred and fourteen,\" she says. \"He wore it on a string. He'd never have taken it off, not even to sleep — they must have cut it from him. Where did you —\""
+      - "You tell her where. She listens, and the tag goes round and round in her fingers, and when you are done she is crying, quietly, with her whole face, and holding it against her chest. \"Alive when they took it,\" she says. \"He'd not have let go of it, else. He'd not. Oh, bring him home.\""
+    effects:
+      - {setFlag: {entity: player, flag: marrane-has-hope}}
+
+  # ── Harrow's house: ledger by stealth or steel ────────────────────────────
+  - id: deal-with-harrow
+    prompt: "Deal with Overseer Harrow"
+    say:
+      - {text: "The Overseer is entirely at his ease. He sits behind a desk the size of a barn door, pen in hand, and looks up with pleasant surprise. \"A visitor. How nice. Corvin Harrow, Overseer of Delvhollow. And you are —?\"", when: [{not: {hasItem: {actor: player, item: sigil-delvhollow}}}, {dayPart: [dawn, day, dusk]}]}
+      - {text: "The house is dark and silent. A single lamp burns in the window of the study, and under the door of the bedchamber comes the rhythmic sound of a man asleep and entirely without a conscience.", when: [{not: {hasItem: {actor: player, item: sigil-delvhollow}}}, {dayPart: [night]}]}
+      - {text: "Harrow sits in his study, polishing a pair of spectacles, and does not know that the ledger is gone. He will.", when: [{hasItem: {actor: player, item: sigil-delvhollow}}, {not: {flag: {entity: player, flag: confronted-harrow}}}]}
+      - {text: "Harrow sits by his cold hearth with his velvet coat torn and a look in his face like a man waiting for a rope. He does not look at you.", when: [{hasItem: {actor: player, item: sigil-delvhollow}}, {flag: {entity: player, flag: confronted-harrow}}]}
+    choices:
+      - prompt: "Slip into the study by night and take the ledger"
+        when:
+          - {dayPart: [night]}
+          - {not: {hasItem: {actor: player, item: sigil-delvhollow}}}
+          - {not: {flag: {entity: player, flag: found-the-ledger}}}
+        showWhenUnavailable: true
+        unavailableHint: "(The house is awake by day. Wait for night, and come back.)"
+        goto: sneak-into-the-study
+      - prompt: "Confront Harrow openly, and demand the ledger"
+        when:
+          - {not: {hasItem: {actor: player, item: sigil-delvhollow}}}
+          - {not: {flag: {entity: player, flag: found-the-ledger}}}
+        goto: confront-harrow
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["You back out of the room."]}
+
+  - id: sneak-into-the-study
+    visible: false
+    say:
+      - "The window of the study is on the garden side, and the catch is a thing a child could lift with a knife. You go in over the sill without a sound, onto a Turkey carpet that swallows your boots."
+      - "The study smells of tobacco and ink. A great desk, a green leather chair, a wall of ledgers in matching bindings — and in the desk's bottom drawer, behind a lock that looks formidable and is not, a squat green book with a clasp, wrapped in an oilskin."
+      - "You do not open it. Not here. But as you lift it out something falls from between the pages: a half-sheet in a firm hand, stamped with an open white hand. *Shipment to Haverford, thirty pigs, by cart. The usual consideration for the Deep to be delivered at Level Nine, the usual hour.*"
+      - "Overhead, a floorboard creaks. You stand frozen with the book in your hands for the length of ten heartbeats. It does not creak again. Out you go by the same sill, and the dark closes behind you, and no one in the house is any wiser."
+    effects:
+      - {giveItem: {actor: player, item: sigil-delvhollow}}
+      - {setFlag: {entity: player, flag: found-the-ledger}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: confront-harrow
+    visible: false
+    say:
+      - "\"The ledger,\" you say. It comes out quiet, and flat, and it surprises you. \"The green one. You keep it under lock in this room. I want it.\""
+      - "Harrow takes off his spectacles, and polishes them, and puts them on again. When he speaks, it is with the greatest courtesy. \"I cannot imagine what you mean. But you are tired, I think, and it is a long road from Haverford. Garron — would you show our visitor the door?\""
+      - "The tall man who steps from behind the arras is a miner's son gone wrong, grey-cloaked, with a cutlass already in his hand, and a white hand stitched on his breast. \"With pleasure, sir,\" he says."
+    effects:
+      - setFlag: {entity: player, flag: confronted-harrow}
+      - startCombat:
+          against: [grey-hand-cutthroat]
+          canFlee: true
+          onWin: harrow-gives-in
+          onLose: harrow-wins
+          onFlee: flee-the-house
+
+  - id: harrow-gives-in
+    visible: false
+    say:
+      - "The steward goes down across the Turkey carpet with a sound like a dropped sack. In the silence Harrow looks at him, and at you, and takes a long breath through his nose."
+      - "\"Well,\" he says, and for the first time his voice is not pleasant. \"Well. I did think you were something. A man gets so used to being safe.\" He goes to the desk, quite steadily, and unlocks the bottom drawer, and takes out a squat green book wrapped in oilskin, and holds it out. \"There. Take it. I should like you to know that it will do you no good. There is no court in Aldmere that would hear a miner's tale against the Regent's Overseer. The Regent himself would see to that.\""
+      - "\"Perhaps,\" you say. \"But I'm not asking a court.\""
+      - "He sits, then, and does not speak again. The tall steward has stopped breathing. You take the book."
+    effects:
+      - {giveItem: {actor: player, item: sigil-delvhollow}}
+      - {setFlag: {entity: player, flag: found-the-ledger}}
+
+  - id: harrow-wins
+    visible: false
+    say:
+      - "The steward's cutlass finds you, and then a boot does, and you wake in the road below the Overseer's gate with the dust in your mouth and a fine green-painted railing against your cheek. Somebody has been kind enough to leave your purse beside you, with a single coin missing. It is a lesson in manners."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 18}}
+      - {move: {to: delvhollow}}
+      - {advanceTime: {ticks: 6}}
+
+  - id: flee-the-house
+    visible: false
+    say:
+      - "You are out of the window and over the green railings before the steward has finished cursing, and down the stair-street at a run, and no one follows."
+
+  # ── The mine door ─────────────────────────────────────────────────────────
+  - id: look-at-the-wolfs-head
+    prompt: "Look up at the carved wolf's head"
+    once: true
+    say:
+      - "The wolf's head is forty feet up, cut deep in the black lintel by hands that died a thousand years ago: great jaws wide, teeth bared, the eyes mere hollows full of shadow. Rain has run down its cheeks for ten centuries and left them streaked like tears."
+      - "You stand under it for a long time. The wind turns over the withered flowers at your feet. And you find that you are not looking up at the wolf's head. You are looking at it from far below, from a long way down, small, with your whole head thrown back and your mouth open, and there is a hand in yours that you cannot see."
+      - "\"Don't go in there, my lord,\" a voice is saying — a man's, a worried one, from very high up. \"It's no place for a — the lamp's gone, my — \" And then dark, and cold, and the taste of stone."
+      - "My lord. You turn the word over like a coin, and it is not yours, and it will not go away."
+    effects:
+      - {setFlag: {entity: player, flag: touched-the-wolfs-head}}
+
+  # ── The Gnawing Deep: the warrens ─────────────────────────────────────────
+  - id: the-goblin-watch
+    prompt: "Look for a way through the warrens"
+    say:
+      - {text: "Ahead, where the tunnel forks, a green lamp is hung from a bone, and under it sit two goblins with a bone-dice and a bottle, their knives across their knees. They have not seen you.", when: {not: {flag: {entity: player, flag: watch-passed}}}}
+      - {text: "The warrens are quiet now, and the green lamp is out. Somewhere far down, the drum goes on.", when: {flag: {entity: player, flag: watch-passed}}}
+    choices:
+      - prompt: "Fall on them before they can rise"
+        when: [{not: {flag: {entity: player, flag: watch-passed}}}]
+        goto: the-watch-fight
+      - prompt: "Hide in a side-niche until they wander off"
+        when: [{not: {flag: {entity: player, flag: watch-passed}}}]
+        goto: slip-past-the-watch
+      - prompt: "Leave it be"
+        effects:
+          - {say: ["You leave them to their dice."]}
+
+  - id: the-watch-fight
+    visible: false
+    say:
+      - "You come out of the dark at a run, and the first goblin has just time to look up before you are on him. The second leaps for his knife, and screams."
+    effects:
+      - startCombat:
+          against: [goblin-skulker, goblin-skulker]
+          canFlee: true
+          surprise: true
+          onWin: the-watch-falls
+          onLose: the-goblins-win
+          onFlee: back-up-the-gallery
+
+  - id: the-watch-falls
+    visible: false
+    say:
+      - "They go down in a welter of green blood and shrieks. The scream echoes away down the tunnels, and for a moment you stand with your blade in your hand, breathing hard, waiting for the whole hive to come. Nothing does. Somewhere far below, the drum beats three strokes and a pause, as it has beaten all along."
+      - "Beyond the fork two ways go on: one down a steep stair toward the sound of the drum, and one along a sloping tunnel where the floor is scored with the marks of dragged feet."
+    effects:
+      - {setFlag: {entity: player, flag: watch-passed}}
+
+  - id: slip-past-the-watch
+    visible: false
+    say:
+      - "There is a niche in the wall, no bigger than a coffin, full of old bones. You press into it with your cloak drawn over your face, and wait, and breathe through your mouth."
+      - "It is a very long time. The goblins quarrel over a throw, and one of them cheats, and there is a fight of sorts that ends in a dropped bottle. At last, grumbling, they take their lamp and stagger off down a tunnel to find another."
+      - "You come out of the niche stiff and cold and more tired than a fight would have made you. Beyond the fork two ways go on: a steep stair toward the drumming, and a sloping tunnel marked with dragged feet."
+    effects:
+      - {setFlag: {entity: player, flag: watch-passed}}
+      - {adjustStat: {actor: player, stat: stamina, delta: -6, reason: "holding still in the dark"}}
+      - {advanceTime: {ticks: 3}}
+
+  - id: the-goblins-win
+    visible: false
+    say:
+      - "You wake with a headache and a smell of goblin in your hair, back in the old gallery, with the light of the Wolf's-Head arch at the far end of it. They have dragged you out and left you for a joke. It is not at all a nice joke."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 18}}
+      - {move: {to: wolfs-head-mine-door}}
+      - {advanceTime: {ticks: 6}}
+
+  - id: back-up-the-gallery
+    visible: false
+    say:
+      - "You are up the gallery before the screaming stops, with the hive coming awake behind you, and out into the cold light and the smell of wet stone. No one follows. They never do, in daylight."
+
+  - id: search-the-midden
+    prompt: "Search the goblins' midden-heap"
+    once: true
+    say:
+      - "It is as unpleasant as it sounds. The heap is bones and gristle and shed rags, and the stench is such that your eyes water. But goblins are magpies, and under a dead dog and a broken lamp you find what they have been unable to eat: a handful of coin, and a round iron tag on a greasy string."
+      - "Stamped on the tag, a number: 114. It has been bitten. Somewhere above, on a step with her eyes on the hill, a woman is waiting for exactly this."
+    effects:
+      - {giveItem: {actor: player, item: fantasy.core:gold, qty: 14}}
+      - {giveItem: {actor: player, item: tally-tag-of-joss}}
+
+  # ── The delve-cells ───────────────────────────────────────────────────────
+  - id: at-the-delve-cells
+    prompt: "See to the miners in the cells"
+    say:
+      - {text: "Three goblin jailers squat at the end of the cavern over a bucket of something steaming. They look up, all together, with the faces of children caught at a theft, and reach for their knives.", when: {not: {flag: {entity: player, flag: cells-clear}}}}
+      - {text: "The jailers are dead, and their keys hang on a bone at the mouth of the cavern. In the cells the men have woken, and stand holding the bars, and say nothing at all.", when: [{flag: {entity: player, flag: cells-clear}}, {not: {flag: {entity: player, flag: miners-freed}}}]}
+      - {text: "The cells stand open and empty, and the green lamp swings on its hook.", when: {flag: {entity: player, flag: miners-freed}}}
+    choices:
+      - prompt: "Cut down the goblin jailers"
+        when: [{not: {flag: {entity: player, flag: cells-clear}}}]
+        goto: the-jailers-fight
+      - prompt: "Take the keys and open the cells"
+        when:
+          - {flag: {entity: player, flag: cells-clear}}
+          - {not: {flag: {entity: player, flag: miners-freed}}}
+        goto: free-the-miners
+      - prompt: "Lead the miners out of the dark"
+        when:
+          - {flag: {entity: player, flag: miners-freed}}
+          - {flag: {entity: player, flag: skrell-dealt-with}}
+          - {not: {flag: {entity: player, flag: miners-led-out}}}
+        goto: the-march-out
+      - prompt: "Lead the miners out of the dark"
+        when:
+          - {flag: {entity: player, flag: miners-freed}}
+          - {not: {flag: {entity: player, flag: skrell-dealt-with}}}
+        showWhenUnavailable: true
+        unavailableHint: "(Skrell's horde still holds the tunnels above. The men would never get past it.)"
+        goto: the-march-out
+      - prompt: "Leave them for now"
+        effects:
+          - {say: ["\"Don't go,\" a voice says out of the dark, and you have to make yourself walk away."]}
+
+  - id: the-jailers-fight
+    visible: false
+    say:
+      - "They come at you in a rush, a shrieking green knot of knives and teeth, and the first has your cloak before you have your blade clear."
+    effects:
+      - startCombat:
+          against: [goblin-skulker, goblin-skulker, goblin-skulker]
+          canFlee: true
+          onWin: the-jailers-fall
+          onLose: the-goblins-win
+          onFlee: back-up-the-gallery
+
+  - id: the-jailers-fall
+    visible: false
+    say:
+      - "When it is done there are three green bodies in the straw and your forearm is bleeding from a dozen small bites. No one has come. No one has stirred in any cell. They are all watching you. The keys are on a bone at the mouth of the cavern."
+    effects:
+      - {setFlag: {entity: player, flag: cells-clear}}
+
+  - id: free-the-miners
+    visible: false
+    say:
+      - "The first lock opens with a sound like a bone snapping. Then the second, and the third. Chains fall. Men come out of the cells in ones and twos, blinking at the lamp as at the sun, grey with dust and thin as rakes, some of them weeping and some of them laughing and a few unable to do either."
+      - "There are forty of them, perhaps. They gather round you in a rough ring without a word, and the silence is worse than any cheer."
+      - "Then a very big man at the back, with a bare string about his neck where a tally should be, takes two steps, and sinks to his knees, and puts his hands over his face. \"Marrane,\" he says, in a voice that is mostly breath. \"Joss Marrane. Is she —? Does anyone —?\""
+      - "Dunstan Pike has not moved. He stands by his ring in the floor with his chains in a heap, humming, and looking up at the green lamp. When you look at the lamp too, you find that you cannot stop."
+    effects:
+      - {setFlag: {entity: player, flag: miners-freed}}
+    goto: the-glass-lamp
+
+  - id: the-glass-lamp
+    visible: false
+    say:
+      - "It is a very small lamp, to have done so much harm. Blown glass, as green as shallow water, so thin that the flame throws the whole of its shadow on the wall. It has been hung on a hook in a goblin dungeon, smoked at the neck with grease, and dented once. It is, plainly, the most beautiful thing in the Deep."
+      - "Round the rim, drawn in the glass as if on soft wax, runs a line of tiny looping script, flowing from right to left like water, and you read it. You read it without trying. It says: *Let the light be kept where the learner sits.*"
+      - "And the dark cavern is not there. There is a cool white hall, all pillars, and the light coming through glass of every colour in great windows high up, so that the floor is a pool of green and gold and blue. The air smells of oil and warm stone and some sweet dry herb. There is a table, and a boy at it with ink on his fingers, and over his hand a long brown patient one, guiding the pen."
+      - "\"No, little one,\" says a voice, deep and dry and amused, in a tongue that is not his. \"Not like the river, that is the first lesson. Like the water *in* the river, that goes where it must, and is never in a hurry. Again.\""
+      - "The pen goes down, and the first loop is round, and flowing, and wrong; and the long brown hand does not take the pen away, only lays itself over his, and moves."
+      - "And then you are in the goblins' dungeon again, with your hand out for a lamp that you have not touched, and forty miners watching you with the first expression of anything but despair. \"Take it,\" says Dunstan quietly. \"Go on. The goblins stole it, same as they steal everything. It's off a sand-merchant's mule, come up the Iron Road some years back. It's not theirs to keep.\""
+    effects:
+      - {giveItem: {actor: player, item: sand-glass-lamp}}
+      - {setFlag: {entity: player, flag: remembered-the-sand-city}}
+
+  - id: speak-with-dunstan
+    prompt: "Speak with Dunstan Pike"
+    say:
+      - {text: "The old man looks up. \"I'd stand for a visitor, if I could. Dunstan Pike. Delving since I was ten, and I never thought to finish in a goblin's kennel.\"", when: {not: {flag: {entity: player, flag: met-dunstan}}}}
+      - {text: "\"Aye, lad?\" says Dunstan. His eyes keep going to the green lamp.", when: {flag: {entity: player, flag: met-dunstan}}}
+    choices:
+      - prompt: "Ask how he came to be here"
+        when: [{not: {flag: {entity: player, flag: heard-dunstans-tale}}}]
+        goto: dunstan-tells-his-tale
+      - prompt: "Ask about the Wolf's-Head, and the old workings"
+        when:
+          - {flag: {entity: player, flag: heard-dunstans-tale}}
+          - {not: {flag: {entity: player, flag: heard-of-the-lost-boy}}}
+        goto: dunstan-and-the-lost-boy
+      - prompt: "Hum the tune that has been in your head since the Deepmere"
+        when:
+          - {flag: {entity: player, flag: heard-of-the-lost-boy}}
+          - {not: {flag: {entity: player, flag: hummed-for-dunstan}}}
+        goto: you-hum-for-dunstan
+      - prompt: "Ask whether he knows a way to bring down the goblins' hall"
+        when:
+          - {flag: {entity: player, flag: heard-dunstans-tale}}
+          - {not: {flag: {entity: player, flag: knows-the-mother-prop}}}
+        goto: dunstan-and-the-mother-prop
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Mind yourself,\" he says. \"They're worse than they look. And they look like what they are.\""]}
+
+  - id: dunstan-tells-his-tale
+    visible: false
+    say:
+      - "\"Sold,\" says Dunstan flatly, and looks at his hands. \"There's the word. They told me I was to be given a day's pay and a place by the fire, for my years. An honour. I went down to Level Nine at the Overseer's own desire, to look at an old prop he said was cracked. And there was a grey-cloaked man at the Breach, and a net.\""
+      - "\"The goblins keep us at the Deep. They want the old levels widened — the iron lies thick in their hall, and under it something they call the Heart, that I've not seen. We dig by the lamp-light, and when a man falls they give him to the dogs.\" He shrugs, enormously. \"I've been in here three weeks. I've seen eleven go to the dogs. I'm a hard old stick, and they've been saving me.\""
+    effects:
+      - {setFlag: {entity: player, flag: met-dunstan}}
+      - {setFlag: {entity: player, flag: heard-dunstans-tale}}
+
+  - id: dunstan-and-the-lost-boy
+    visible: false
+    say:
+      - "You ask him about the old workings, and the carved wolf over the door, and he laughs, a short, grateful, surprised laugh, the first in three weeks."
+      - "\"Why, I dug it. The most of it. I was forty-two years on that hill before the Overseer made me a bell-ringer.\" He leans back against the stone. \"I'll tell you the best day I ever had in the Wolf's Head. Long ago — fifteen year, sixteen. A boy got lost in the old levels. A gentleman's son, by his clothes, with a pretty little velvet coat and a jewel at the collar. Somehow come down all the way to Level Four on his own, in the dark, and the lamp gone. A guard had let him slip, you see, on some tour for the quality. We heard him singing, a quarter-mile off. A little voice, down in the black. Singing to himself, to keep it off.\""
+      - "\"I carried him out on my back. All the way up the Four Stair and the Long Gallery, singing along with him by the end, though I never knew the words. He was shaking like a leaf, and he never cried. Not once. A brave one.\" He is quiet a moment. \"They came for him in a carriage with a coat of arms I couldn't see for the dust. A lady in a great hurry, in tears, and a big grey-whiskered man in a blue riding-cloak, white as chalk, who kept saying thank God, thank God. They never so much as gave me the name. I'd have liked to know how he came out.\""
+      - "You stand quite still in the green light, with your hands at your sides. A rough voice humming against your ear. A tune you almost know."
+    effects:
+      - {setFlag: {entity: player, flag: heard-of-the-lost-boy}}
+
+  - id: you-hum-for-dunstan
+    visible: false
+    say:
+      - "You do not decide to. It is only that the tune has been in you since the Deepmere, and in the silence it comes up of its own accord, thin and low: five notes going up and four coming down, and a turn at the end like a hand laid on a head."
+      - "Dunstan has stopped. The great grey head has lifted, and the old hands, that were resting on his knees, have closed, slowly, on the cloth of his breeches."
+      - "\"Well,\" he says, after a time. \"Well, now. That's a thing.\" He clears his throat. \"That's a cradle-song, that is. Half the nurses in Aldmere sing it. My mother did.\" He looks at you, long and hard, at the beard, the scars, the shoulders, and for a moment something moves behind the old eyes, and passes, like a fish under ice. \"It's just that the lad sang it so. With that little turn at the end. Nobody sings it with the turn, nowadays.\""
+      - "You wait. The lamp swings. Beyond the bars, forty men are watching a stranger and an old man who have both, for some reason, gone quiet."
+      - "\"No,\" Dunstan says at last, gently, to himself. \"No. Don't be a fool, Dun. The lad'd be a gentleman, by now, in a silk coat in some great house, and you'd be a daft old sod with a head full of fancies.\" He shakes himself. \"Hum it again some time. It's a good tune.\""
+    effects:
+      - {setFlag: {entity: player, flag: hummed-for-dunstan}}
+
+  - id: dunstan-and-the-mother-prop
+    visible: false
+    say:
+      - "\"Skrell's hall?\" Dunstan grunts. \"Aye, I know it. It was a quarry once, in my grandfather's time. There's a roof on it, and I'll tell you how it's held.\""
+      - "\"There's a pillar of rock in the middle, and two great pit-props from it to the wall like a pair of arms. The Mother Props. My grandfather set 'em. The goblins have built that throne of theirs right under 'em, the fools, because it looked well. And I'll tell you something: there's a wedge, a great oak wedge, in the foot of the left prop. Knock that out, and the whole of that roof comes down. Straight down, mind, and in one piece, like a lid. The throne'd be under it, and the goblins with it, and the way up from the hall sealed behind. You'd need to be quick.\""
+      - "He grins, for the first time, a wide old cracked grin. \"Not a thing I'd ever have told the Overseer. But you, I think I'd trust with a hammer.\""
+    effects:
+      - {setFlag: {entity: player, flag: knows-the-mother-prop}}
+
+  # ── Skrell ────────────────────────────────────────────────────────────────
+  - id: face-skrell
+    prompt: "Deal with Skrell the Many-Toothed"
+    say:
+      - {text: "Skrell has seen you. He puts down the thighbone, slowly, and the grin gets wider, and a thousand little green lamps seem to lean toward you.", when: {not: {flag: {entity: player, flag: skrell-dealt-with}}}}
+      - {text: "The hall lies quiet under its tons of fallen stone, and the lamps flicker, and somewhere very deep a thing that might be a goblin is scratching at rock.", when: {flag: {entity: player, flag: skrell-sealed}}}
+      - {text: "The hall is silent. The throne stands empty. The goblins that remain have fled into the dark, and the drum, at last, is quiet.", when: {flag: {entity: player, flag: skrell-slain}}}
+    choices:
+      - prompt: "Challenge Skrell to single combat"
+        when: [{not: {flag: {entity: player, flag: skrell-dealt-with}}}]
+        goto: skrell-fight
+      - prompt: "Bring down the Mother Prop"
+        when:
+          - {flag: {entity: player, flag: knows-the-mother-prop}}
+          - {not: {flag: {entity: player, flag: skrell-dealt-with}}}
+        goto: bring-down-the-prop
+      - prompt: "Back away"
+        effects:
+          - {say: ["You back away into the tunnel, and the grin follows you a long way."]}
+
+  - id: skrell-fight
+    visible: false
+    say:
+      - "You walk out onto the floor with your blade drawn and your hands open, between mountains of stolen treasure, and the goblins in the shadows fall silent one by one."
+      - "\"A manling!\" Skrell has a high, hoarse, cheerful voice, like a crow that has learned to speak. \"A manling, in my hall! Do you know what we do with manlings? We keep them. We find them very useful.\" He picks up a cleaver the size of a shovel. \"Do you know what we do with the old ones?\""
+      - "\"I'll tell you!\" he cries, and comes down off the throne in a single bound, and the lamps shiver."
+    effects:
+      - startCombat:
+          against: [skrell-the-many-toothed, goblin-skulker]
+          canFlee: true
+          onWin: skrell-falls
+          onLose: the-goblins-win
+          onFlee: back-up-the-gallery
+
+  - id: skrell-falls
+    visible: false
+    say:
+      - "Skrell goes down on his knees in the middle of his own hall with the iron crown rolling away across the stone and a look of enormous surprise on his face. He opens his mouth, and a thousand teeth gleam, and what comes out is not a threat."
+      - "\"Not like this,\" he says. \"I was going to — they were going to give me all the iron —\" And then the great head drops."
+      - "Silence, in a place that has not been silent for a thousand years. One by one, in the dark between the pillars, the little lamps go out. They are running. You can hear them, a tide of small feet going away through the tunnels, and the drum, with no one to beat it, fails on its last stroke."
+      - "In the hoard behind the throne, you find what you can carry: coin, and a stoppered bottle of something that might be a healing draught."
+    effects:
+      - {setFlag: {entity: player, flag: skrell-dealt-with}}
+      - {setFlag: {entity: player, flag: skrell-slain}}
+      - {giveItem: {actor: player, item: fantasy.core:gold, qty: 40}}
+      - {giveItem: {actor: player, item: fantasy.core:healing-draught}}
+
+  - id: bring-down-the-prop
+    visible: false
+    say:
+      - "You do not go out onto the floor. You go round the edge of it in the dark, between the heaps of loot, with your back to the wall and your boots in the dust, a hundred yards of it, and the goblins are watching the throne."
+      - "The left Mother Prop is as thick as an oak, and the wedge in its foot is a great shape of black oak, hard as iron, wedged in a foot of rubble. You set your shoulder to it, and heave, and it does not move. You take a pick from the pile of tools, and swing, once, twice, and the sound goes ringing round the hall like a bell."
+      - "Skrell turns. He has been talking, and does not stop talking, for a moment: and then he sees where you are, and what you are doing, and the grin goes, all at once, from his face."
+      - "\"No,\" he says. \"No, no, no —\""
+      - "The wedge gives. It is quite quiet at first, a groan, and a sift of dust, and then the stone above the throne begins, very slowly, to come down. It comes down all in one piece, as Dunstan said, like a lid on a pot. You are out of the way, and running, before the first of the great props goes, and behind you the roar is like the end of the world."
+      - "When you can see again, the hall is a heap of fallen stone and a pall of dust, and from somewhere under it comes a thin, muffled, furious screaming that goes on, and on, and does not stop. They will be digging out of that for years. By then, you hope, the miners will be far away."
+    effects:
+      - {setFlag: {entity: player, flag: skrell-dealt-with}}
+      - {setFlag: {entity: player, flag: skrell-sealed}}
+      - {damage: {actor: player, amount: 6, reason: "falling stone"}}
+
+  # ── The march out, the square, the judgement ──────────────────────────────
+  - id: the-march-out
+    visible: false
+    say:
+      - "They go up through the dark in a long file, forty men and more, with Dunstan Pike at the head of it, who will not be helped, and the green lamp swinging at your belt. You walk at the rear, with your blade drawn, and the tunnels are empty. No one comes. The drum does not beat."
+      - "Somewhere on the long stair a man begins to sing. A deep, cracked, shaky voice, with half the words gone:"
+      - "  Down in the dark where the black rock lies,"
+      - "  we dug for the day and we dug for the prize;"
+      - "  the roof may fall and the lamp may fail,"
+      - "  but the delver comes home by the evening trail."
+      - "Another man takes it up, and another. By the Breach the whole file is singing, and the old gallery rings with it, and the dust sifts down. By the Long Gallery they have remembered the second verse. By the time the grey light shows at the end of Level Nine, it has become a sound like an organ, like the mountain itself singing, and the men are weeping, and singing, and walking faster."
+      - "They come out into the evening under the great carved wolf's head, with the light on its streaked cheeks, and a hundred people are waiting in the road. Gaffer Orrin is at the front of them, with the shift-bell rope in his fist, and when he sees what is coming up out of the hill the bell begins to ring, and does not stop."
+      - "The Widow Marrane is standing on the road below the mine. She has been there, they say, since the morning, and nobody could move her. When the big man with the bare string about his neck comes out of the arch, she makes a sound that is not a word, and does not run, and does not run, and then runs."
+    effects:
+      - {setFlag: {entity: player, flag: miners-led-out}}
+      - {move: {to: delvhollow}}
+      - {advanceTime: {ticks: 10}}
+    goto: the-square-gathers
+
+  - id: the-square-gathers
+    visible: false
+    say:
+      - "By night every soul in Delvhollow is in the square, and the miners' hall is lit from end to end and the doors flung open. Nobody has gone to bed. There is bread and ale and the smell of roasting meat, and men are being shaken by the hand who have not been touched in a month."
+      - "And at the top of the steps, between two hard-faced miners, stands Corvin Harrow in his green velvet coat. They found him in his study at dusk, they say, trying to burn the other ledgers. He looks very small."
+      - "Orrin reads the green book to the square. He reads it all, the iron, and the grey hand-stamps, and the weights, and the names. When he is done there is a silence in which you could hear the rock settle."
+      - "Then they turn, all of them, a thousand faces in the torchlight, and look at the stranger in the beard."
+      - "\"You brought them up,\" says Orrin. \"We'll abide by what you say. Tell us. What are we to do with him?\""
+    choices:
+      - prompt: "\"Let the miners judge him. Let him go down, and dig.\""
+        goto: harrow-to-the-deep
+      - prompt: "\"Let him live. Let him answer for it to the law, and carry his name out of Aldmere.\""
+        goto: harrow-is-spared
+
+  - id: harrow-to-the-deep
+    visible: false
+    say:
+      - "\"Down,\" you say, and the word goes through the square like a blown spark. \"Let him go down Level Nine, where the others went. Let him dig the Deep for what he sold. And let the miners decide when he has done.\""
+      - "The roar that goes up is not a cheer. It is something older. Orrin lifts one hand, and it dies. \"So be it,\" he says."
+      - "They take him away down the stair-street, still in his velvet, between two lines of silent men. He does not beg. He looks, once, over his shoulder at you, and there is something in his pleasant face like a man who has just understood a long-delayed arithmetic. He does not say a word."
+      - "The next morning a heavy purse is left on the doorstep of your lodging, with the miners' tally-mark on it: the first wages that Delvhollow has ever paid to a stranger."
+    effects:
+      - {setFlag: {entity: player, flag: harrow-judged}}
+      - {setFlag: {entity: player, flag: harrow-sent-below}}
+      - {giveItem: {actor: player, item: fantasy.core:gold, qty: 50}}
+    goto: dunstan-names-the-city
+
+  - id: harrow-is-spared
+    visible: false
+    say:
+      - "\"No,\" you say. \"Not the Deep. They killed in the dark; that is the Hand's way, and I will not borrow it. Strip him of his office and every coin he has taken, and put him on the Iron Road with a staff. Let him go and tell the Regent how it went.\""
+      - "There is a murmur, angry and uncertain. Marrane's voice, high and clear at the back: \"And Joss? And all the others?\" But Joss Marrane has his arm about her, and does not answer, and after a moment, one by one, the hard faces go quiet. Orrin nods, slowly, like a man setting down a weight."
+      - "They lead Harrow out of the square at first light, in his shirtsleeves, on foot, with a loaf. He walks up to you on the way, and stops, and looks at you with a kind of pained attention. \"I think I was wrong about you,\" he says. \"I think you are not a man at all, but a — \" He shakes his head. \"I'll tell you what I know. There's an envoy in the sand-city, a grey-gloved woman who buys our steel. Her name's Thessaly Varn. She pays in coin and takes it in kind. She is not as fond of the Regent as she lets on, I think, and a great deal fonder of herself.\""
+      - "He puts the loaf under his arm and goes down the Iron Road, and does not look back."
+    effects:
+      - {setFlag: {entity: player, flag: harrow-judged}}
+      - {setFlag: {entity: player, flag: harrow-spared}}
+      - {setFlag: {entity: player, flag: knows-of-thessaly-varn}}
+    goto: dunstan-names-the-city
+
+  - id: dunstan-names-the-city
+    visible: false
+    say:
+      - "On your last evening in Delvhollow, when the square has emptied and the lamps are guttering, old Dunstan Pike finds you where you sit on the steps of the miners' hall. He has been bathed, and fed, and stuffed into a clean shirt that does not fit, and he has asked, shyly, to hold the green glass lamp for a minute, and holds it in both hands as one carries a bird."
+      - "\"I've been thinking,\" he says, lowering himself beside you with a groan. \"About that glass.\" He turns the lamp so the firelight runs round the rim, flowing and looping. \"I know that hand. Sand-folk script. There was a merchant who came through in my young days, with a string of mules and a train of men in blue veils. Qal-Serith, they called it. The sunken city. A great town down under the dunes, they said, where the houses are cut into the rock, and the halls are lit by glass, and the children learn to write before they can walk.\""
+      - "You do not say anything. You think of a table, and a pen, and a long brown hand. The word is in your mouth like a stone at the bottom of a clear pool, and you would not have found it for a year."
+      - "\"Qal-Serith,\" says Dunstan. \"Across the Long Sand, south of Haverford. A month by caravan, they say, but less if you've a guide and a good water-skin. It's no place for a man who hasn't a reason to go.\" He glances sidelong at you, under the bushy brows, and then away. \"But you've got one, I think. Haven't you? Go on. Keep the lamp. It's yours.\" He presses it into your hands."
+    effects:
+      - {setFlag: {entity: player, flag: named-qal-serith}}

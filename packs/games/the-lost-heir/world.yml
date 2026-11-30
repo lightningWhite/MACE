@@ -1,0 +1,596 @@
+# The realm of Aldmere: its regions, the skies over them, and the great roads
+# between its places. Each chapter's own file holds its places, people and
+# scenes; this file is the land they all stand on.
+#
+# Map coordinates grow eastward in x and southward in y. The Silverrun rises
+# in the Dragonspine in the north-west and runs south past the bank where the
+# game begins — which is the whole of the mystery, drawn on the map.
+
+regions:
+
+  - id: eldwood
+    name: "The Eldwood"
+    climate: fantasy.core:temperate
+    neighbors: [calithar, heartfields, thornmarch]
+    elevation: 90
+    description:
+      - "A forest older than the kingdom, dark under the bough, with the Silverrun singing through it."
+
+  - id: calithar
+    name: "Calithar"
+    climate: fantasy.core:upland
+    neighbors: [eldwood, dragonspine]
+    elevation: 620
+    description:
+      - "The Elven highlands: long green slopes under a high pale sky, and a stillness that is not empty."
+
+  - id: heartfields
+    name: "The Heartfields"
+    climate: fantasy.core:temperate
+    neighbors: [eldwood, deepmere, black-crags, ash-gold-sands]
+    elevation: 60
+    description:
+      - "Wheat and barley to the edge of sight, the bread-basket of Aldmere, and every road in the realm running through it."
+
+  - id: deepmere
+    name: "The Deepmere"
+    climate: fantasy.core:temperate
+    neighbors: [heartfields, mirefen]
+    elevation: 45
+    description:
+      - "A great dark lake under low hills, where the fishing boats go out in pairs and come back early."
+
+  - id: black-crags
+    name: "The Black Crags"
+    climate: ashland
+    neighbors: [heartfields, dragonspine]
+    elevation: 720
+    description:
+      - "Black teeth of rock along the north, and a red glow under the cloud at night where the mountains bleed."
+
+  - id: ash-gold-sands
+    name: "The Ash-Gold Sands"
+    climate: arid
+    neighbors: [heartfields, mirefen]
+    elevation: 30
+    description:
+      - "Dunes the colour of old coin, rolling south to the end of the world, and nothing living on them by day."
+
+  - id: mirefen
+    name: "The Mirefen"
+    climate: fen
+    neighbors: [deepmere, ash-gold-sands]
+    elevation: 8
+    description:
+      - "Reed and black water and a fog that never wholly lifts, and pale lights moving in it that are not lanterns."
+
+  - id: thornmarch
+    name: "The Thornmarch"
+    climate: fantasy.core:upland
+    neighbors: [eldwood, dragonspine]
+    elevation: 380
+    description:
+      - "The western march: hedged with thorn, watched from stone towers, and loyal to the old line."
+
+  - id: dragonspine
+    name: "The Dragonspine"
+    climate: fantasy.core:upland
+    neighbors: [calithar, thornmarch, black-crags]
+    elevation: 1150
+    description:
+      - "A wall of grey peaks with snow on them in high summer, and great shapes wheeling over the passes."
+
+
+climates:
+
+  # The south. Heat by day, cold by night, and a sky that almost never closes.
+  - id: arid
+    name: "The Deep Sands"
+    extends: fantasy.core:temperate
+    seasons:
+      - id: spring
+        temperature: {min: 14, max: 34}
+        weights:
+          - {condition: fantasy.core:clear, weight: 80}
+          - {condition: fantasy.core:overcast, weight: 15}
+          - {condition: fantasy.core:storm, weight: 5}
+      - id: summer
+        temperature: {min: 20, max: 44}
+        weights:
+          - {condition: fantasy.core:clear, weight: 88}
+          - {condition: fantasy.core:overcast, weight: 8}
+          - {condition: fantasy.core:storm, weight: 4}
+      - id: autumn
+        temperature: {min: 12, max: 32}
+        weights:
+          - {condition: fantasy.core:clear, weight: 78}
+          - {condition: fantasy.core:overcast, weight: 16}
+          - {condition: fantasy.core:storm, weight: 6}
+      - id: winter
+        temperature: {min: 4, max: 22}
+        weights:
+          - {condition: fantasy.core:clear, weight: 70}
+          - {condition: fantasy.core:overcast, weight: 24}
+          - {condition: fantasy.core:storm, weight: 6}
+
+  # The fen. Fog is the weather here; everything else is a break in it.
+  - id: fen
+    name: "The Fenlands"
+    extends: fantasy.core:temperate
+    seasons:
+      - id: spring
+        temperature: {min: 6, max: 18}
+        weights:
+          - {condition: fantasy.core:fog, weight: 50}
+          - {condition: fantasy.core:drizzle, weight: 25}
+          - {condition: fantasy.core:overcast, weight: 20}
+          - {condition: fantasy.core:rain, weight: 5}
+      - id: summer
+        temperature: {min: 12, max: 26}
+        weights:
+          - {condition: fantasy.core:fog, weight: 45}
+          - {condition: fantasy.core:overcast, weight: 25}
+          - {condition: fantasy.core:drizzle, weight: 20}
+          - {condition: fantasy.core:storm, weight: 10}
+      - id: autumn
+        temperature: {min: 4, max: 15}
+        weights:
+          - {condition: fantasy.core:fog, weight: 55}
+          - {condition: fantasy.core:drizzle, weight: 25}
+          - {condition: fantasy.core:rain, weight: 15}
+          - {condition: fantasy.core:overcast, weight: 5}
+      - id: winter
+        temperature: {min: -4, max: 6}
+        weights:
+          - {condition: fantasy.core:fog, weight: 50}
+          - {condition: fantasy.core:drizzle, weight: 20}
+          - {condition: fantasy.core:rain, weight: 20}
+          - {condition: fantasy.core:sleet, weight: 10}
+
+  # The Black Crags: smoke-heavy skies over hot stone. It almost never snows
+  # here, whatever the elevation says, because the mountains themselves are
+  # warm.
+  - id: ashland
+    name: "The Ashlands"
+    extends: fantasy.core:temperate
+    lapseRate: 0.0
+    seasons:
+      - id: spring
+        temperature: {min: 14, max: 30}
+        weights:
+          - {condition: fantasy.core:overcast, weight: 55}
+          - {condition: fantasy.core:clear, weight: 20}
+          - {condition: fantasy.core:storm, weight: 15}
+          - {condition: fantasy.core:fog, weight: 10}
+      - id: summer
+        temperature: {min: 20, max: 38}
+        weights:
+          - {condition: fantasy.core:overcast, weight: 50}
+          - {condition: fantasy.core:clear, weight: 25}
+          - {condition: fantasy.core:storm, weight: 15}
+          - {condition: fantasy.core:fog, weight: 10}
+      - id: autumn
+        temperature: {min: 12, max: 28}
+        weights:
+          - {condition: fantasy.core:overcast, weight: 55}
+          - {condition: fantasy.core:clear, weight: 15}
+          - {condition: fantasy.core:storm, weight: 20}
+          - {condition: fantasy.core:fog, weight: 10}
+      - id: winter
+        temperature: {min: 6, max: 20}
+        weights:
+          - {condition: fantasy.core:overcast, weight: 60}
+          - {condition: fantasy.core:clear, weight: 10}
+          - {condition: fantasy.core:storm, weight: 20}
+          - {condition: fantasy.core:fog, weight: 10}
+
+
+terrains:
+
+  - id: deep-sand
+    name: "Deep sand"
+    travelMultiplier: 1.6
+    inWeather:
+      - {tag: windy, multiplier: 1.5}
+    tags: [rough, exposed, sand]
+
+  - id: fen-causeway
+    name: "Fen causeway"
+    travelMultiplier: 1.4
+    inWeather:
+      - {tag: wet, multiplier: 1.3}
+    tags: [rough, water, fen]
+
+  - id: ash-road
+    name: "Ash road"
+    travelMultiplier: 1.3
+    tags: [rough, high, ash]
+
+
+mapFeatures:
+
+  - id: the-silverrun
+    name: "The Silverrun"
+    kind: river
+    points:
+      - {x: -320, y: -120}
+      - {x: -330, y: -60}
+      - {x: -305, y: 0}
+      - {x: -300, y: 60}
+      - {x: -280, y: 130}
+      - {x: -250, y: 200}
+
+  - id: the-eldwood
+    name: "The Eldwood"
+    kind: forest
+    shape: area
+    points:
+      - {x: -380, y: 10}
+      - {x: -230, y: 0}
+      - {x: -190, y: 90}
+      - {x: -230, y: 170}
+      - {x: -360, y: 170}
+
+  - id: the-deepmere
+    name: "The Deepmere"
+    kind: lake
+    shape: area
+    points:
+      - {x: 150, y: 40}
+      - {x: 210, y: 50}
+      - {x: 220, y: 100}
+      - {x: 170, y: 120}
+      - {x: 140, y: 95}
+
+  - id: the-dragonspine
+    name: "The Dragonspine"
+    kind: mountains
+    points:
+      - {x: -440, y: -140}
+      - {x: -360, y: -170}
+      - {x: -270, y: -190}
+      - {x: -160, y: -200}
+
+  - id: the-black-crags
+    name: "The Black Crags"
+    kind: mountains
+    points:
+      - {x: -110, y: -170}
+      - {x: -20, y: -190}
+      - {x: 60, y: -230}
+      - {x: 120, y: -210}
+
+  - id: the-ash-gold-sands
+    name: "The Ash-Gold Sands"
+    kind: desert
+    shape: area
+    points:
+      - {x: -60, y: 200}
+      - {x: 110, y: 190}
+      - {x: 140, y: 290}
+      - {x: -40, y: 300}
+
+  - id: the-mirefen
+    name: "The Mirefen"
+    kind: swamp
+    shape: area
+    points:
+      - {x: 170, y: 150}
+      - {x: 260, y: 140}
+      - {x: 300, y: 200}
+      - {x: 200, y: 230}
+
+
+# The great roads. Places a stranger does not yet know of stay off the menu:
+# every exit to a new part of the realm is `hiddenUntil` the player has a
+# reason to go there, which the chapter that gives the reason sets as a flag
+# on the player (`knows-<place>`).
+routes:
+
+  - id: hunters-road
+    name: "The Hunters' Road"
+    from: ferndell
+    to: haverford
+    ticks: 14
+    terrain: fantasy.core:forest-track
+    dangerLevel: 3
+    encounters: heartland-roads
+    description:
+      - "You take the hunters' road east, where the trees thin by slow degrees into hedge and field."
+    legDescriptions:
+      - {text: "Larks go up out of the barley on either side, singing as though nothing in the world were wrong.", when: {dayPart: [dawn, day]}}
+      - {text: "The fields lie silver under the moon, and somewhere a dog barks at nothing.", when: {dayPart: [night]}}
+      - "The road runs on between hedgerows heavy with hawthorn."
+
+  - id: hornwood-trail
+    name: "The Hornwood Trail"
+    from: ferndell
+    to: hornwood
+    ticks: 6
+    terrain: fantasy.core:forest-track
+    dangerLevel: 4
+    legDescriptions:
+      - "The trail dwindles to a deer-path, and the deer-path to nothing at all."
+      - "The trees here are scored with long gouges, higher than a man could reach."
+
+  - id: high-path-to-calithar
+    name: "The High Path"
+    from: ferndell
+    to: calithar
+    ticks: 18
+    terrain: fantasy.core:mountain-path
+    dangerLevel: 3
+    encounters: wild-roads
+    description:
+      - "The path climbs out of the Eldwood by stair and switchback, and the forest falls away below you like a dark sea."
+    legDescriptions:
+      - {text: "Mist lies in the hollows, and the peaks above stand clear and cold.", when: {dayPart: [dawn]}}
+      - "The air grows thin and sweet, and you hear, or think you hear, singing very far off."
+      - "Stone stairs, worn to cups by feet that were not human, lead ever upward."
+
+  - id: lakeside-road
+    name: "The Lakeside Road"
+    from: haverford
+    to: brackwater
+    ticks: 12
+    terrain: fantasy.core:cart-road
+    dangerLevel: 3
+    encounters: heartland-roads
+    legDescriptions:
+      - "The fields give way to low hills, and then the grey gleam of the Deepmere opens before you."
+      - {text: "Mist comes off the water and lies across the road like a sleeping thing.", when: {dayPart: [dawn, night]}}
+
+  - id: iron-road
+    name: "The Iron Road"
+    from: haverford
+    to: delvhollow
+    ticks: 18
+    terrain: fantasy.core:cart-road
+    dangerLevel: 4
+    encounters: crag-roads
+    legDescriptions:
+      - "Ore-carts have cut the road into two deep ruts, black with spilled ore."
+      - "The Black Crags rise ahead, sharp as broken glass against the sky."
+      - {text: "Red light pulses faintly under the clouds to the north, like a heart beating far away.", when: {dayPart: [dusk, night]}}
+
+  - id: wound-road
+    name: "The Ash Road"
+    from: delvhollow
+    to: crags-wound
+    ticks: 14
+    terrain: ash-road
+    dangerLevel: 7
+    encounters: crag-roads
+    legDescriptions:
+      - "Grey ash drifts over the path, warm to the touch."
+      - "Here and there the rock is split, and the splits glow."
+      - "Something vast passes over, and its shadow is hot."
+
+  - id: sand-road
+    name: "The Long Sand"
+    from: haverford
+    to: qal-serith
+    ticks: 22
+    terrain: deep-sand
+    dangerLevel: 5
+    encounters: sand-roads
+    description:
+      - "The last fields end at a line of white stones, and beyond them there is only sand."
+    legDescriptions:
+      - {text: "The heat beats down like a hammer on an anvil, and the dunes shimmer.", when: {dayPart: [day]}}
+      - {text: "The stars come out over the dunes in their thousands, bright and cold.", when: {dayPart: [night]}}
+      - "Wind hisses over the crests and fills your tracks behind you."
+
+  - id: salt-margin
+    name: "The Salt Margin"
+    from: qal-serith
+    to: mirefen
+    ticks: 18
+    terrain: deep-sand
+    dangerLevel: 5
+    encounters: sand-roads
+    legDescriptions:
+      - "East along the edge of the sands, where the dunes go grey and then green and then soft underfoot."
+      - "The air thickens with damp. Ahead, a wall of fog stands on the land like a cliff."
+
+  - id: fen-causeway-road
+    name: "The Drowned Causeway"
+    from: brackwater
+    to: mirefen
+    ticks: 12
+    terrain: fen-causeway
+    dangerLevel: 6
+    encounters: fen-roads
+    legDescriptions:
+      - "Old stones laid by forgotten hands, half-sunk in black water."
+      - "The fog closes behind you. Then it closes ahead."
+      - "A pale light bobs away to your left, patient, keeping pace."
+
+  - id: dunt-path
+    name: "The Witch's Path"
+    from: mirefen
+    to: dunt
+    ticks: 8
+    terrain: fantasy.core:forest-track
+    dangerLevel: 6
+    encounters: fen-roads
+    legDescriptions:
+      - "The reeds give way to trees, and the trees are dead — grey and leafless and still, though the wind moves."
+      - "No bird sings here. Nothing sings here."
+
+  - id: westway
+    name: "The Westway"
+    from: ferndell
+    to: thornhold
+    ticks: 20
+    terrain: fantasy.core:forest-track
+    dangerLevel: 4
+    encounters: wild-roads
+    legDescriptions:
+      - "West, and ever west, under the eaves of the Eldwood and out onto the hedged hills of the March."
+      - "A ruined watchtower stands on a knoll, its stones furred with ivy."
+      - {text: "Far off a beacon burns on a hilltop, and then another beyond it.", when: {dayPart: [dusk, night]}}
+
+  - id: spine-road
+    name: "The Spine Road"
+    from: thornhold
+    to: weeping-ledge
+    ticks: 20
+    terrain: fantasy.core:mountain-path
+    dangerLevel: 8
+    encounters: dragonspine-roads
+    waypoints:
+      - location: dragonspine-pass
+        atTick: 10
+    description:
+      - "The road leaves the last tower of the March and goes up into the mountains like a thread into the eye of a needle."
+    legDescriptions:
+      - "Snow lies in the shadow of the rocks, though it is high summer below."
+      - "Great scorched scars run down the mountainside where something has burned the stone itself."
+      - "Far beneath, you hear the Silverrun roaring in its gorge."
+
+  - id: high-wyrm-road
+    name: "The Wyrm Road"
+    from: weeping-ledge
+    to: crags-wound
+    ticks: 24
+    terrain: fantasy.core:mountain-path
+    dangerLevel: 8
+    encounters: dragonspine-roads
+    legDescriptions:
+      - "East along the roof of the world, where the Dragonspine shoulders into the Black Crags."
+      - "The snow gives way to ash, and the ash to bare black rock warm underfoot."
+
+  - id: kings-road
+    name: "The King's Road"
+    from: haverford
+    to: kingsholt
+    ticks: 10
+    terrain: fantasy.core:paved-road
+    dangerLevel: 4
+    encounters: heartland-roads
+    legDescriptions:
+      - "The old paved road, straight as a spear, built when Aldmere was young and proud."
+      - "Grey-cloaked riders pass you at the gallop, and the folk on the road step aside for them and do not look up."
+      - "Ahead, white towers rise over the fields, and grey banners hang from them."
+
+
+# Road encounters, by country. The chapters add their own tables for their
+# own places; these are the long roads between.
+encounterTables:
+
+  - id: heartland-roads
+    extends: fantasy.core:quiet-road
+    name: "The Heartland Roads"
+    chance: 0.18
+    minGapTicks: 6
+    entries:
+      - $append
+      - id: grey-riders
+        weight: 12
+        cooldownTicks: 60
+        when: [{dayPart: [dawn, day, dusk]}]
+        scene: grey-riders-pass
+      - id: road-cutthroats
+        weight: 6
+        cooldownTicks: 90
+        maxPerGame: 3
+        when: [{dayPart: [dusk, night]}]
+        scene: cutthroats-on-the-road
+      - id: heartland-news
+        weight: 20
+        when: [{expr: "world.news > 0"}]
+        scene: a-traveller-with-news
+
+  - id: wild-roads
+    extends: fantasy.core:quiet-road
+    name: "The Wild Roads"
+    chance: 0.22
+    minGapTicks: 6
+    entries:
+      - $append
+      - id: wild-wolves
+        weight: 10
+        cooldownTicks: 60
+        when: [{dayPart: [dusk, night]}]
+        scene: wolves-out-of-the-dark
+      - id: wild-wanderer
+        weight: 8
+        once: true
+        scene: the-grey-wanderer
+
+  - id: crag-roads
+    extends: fantasy.core:quiet-road
+    name: "The Crag Roads"
+    chance: 0.24
+    minGapTicks: 6
+    entries:
+      - $append
+      - id: crag-goblins
+        weight: 12
+        cooldownTicks: 60
+        maxPerGame: 4
+        scene: goblins-from-the-rocks
+      - id: ash-fall
+        weight: 8
+        cooldownTicks: 40
+        scene: ash-falls-like-snow
+
+  - id: sand-roads
+    name: "The Long Sand"
+    chance: 0.25
+    minGapTicks: 6
+    entries:
+      - id: mirage
+        weight: 10
+        cooldownTicks: 30
+        scene: the-mirage
+      - id: heat-of-the-day
+        weight: 12
+        cooldownTicks: 24
+        when: [{dayPart: [day]}]
+        scene: the-heat-of-the-day
+      - id: dune-stalker
+        weight: 6
+        cooldownTicks: 80
+        maxPerGame: 3
+        when: [{dayPart: [dusk, night]}]
+        scene: the-dune-stirs
+
+  - id: fen-roads
+    name: "The Fen Ways"
+    chance: 0.28
+    minGapTicks: 5
+    entries:
+      - id: wisp-lure
+        weight: 12
+        cooldownTicks: 40
+        scene: a-wisp-beckons
+      - id: fen-hulk
+        weight: 7
+        cooldownTicks: 70
+        maxPerGame: 3
+        scene: a-hulk-in-the-reeds
+      - id: fen-quiet
+        weight: 10
+        scene: the-fen-breathes
+
+  - id: dragonspine-roads
+    name: "The Dragonspine"
+    chance: 0.3
+    minGapTicks: 5
+    entries:
+      - id: wyrm-shadow
+        weight: 14
+        cooldownTicks: 30
+        scene: a-shadow-on-the-snow
+      - id: wyrmling
+        weight: 6
+        cooldownTicks: 90
+        maxPerGame: 2
+        scene: a-wyrmling-stoops
+      - id: mountain-cold
+        weight: 8
+        cooldownTicks: 30
+        when: [{weatherTag: [cold]}]
+        scene: the-cold-bites

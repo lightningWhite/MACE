@@ -1,0 +1,538 @@
+# Chapter 1 — The Arrow's Bite.
+#
+# The stranger wakes on the bank of the Silverrun knowing nothing, not even
+# the way out of the wood. Only the bank is on the map. Three ways lead off
+# it — upstream, downstream, and up onto the tor — and two of them hold a
+# sign of people: a snare by the ford, smoke seen from the tor. Either leads
+# to Ferndell, where old Bramwell the healer can draw the arrow. Three days,
+# and then the wound turns.
+
+locations:
+
+  - id: silverrun-bank
+    name: "The Bank of the Silverrun"
+    type: wilderness
+    region: eldwood
+    mapPosition: {x: -300, y: 60}
+    description:
+      - {text: "Grey light under grey boughs, and the river loud and silver at your feet.", when: {dayPart: [dawn]}}
+      - {text: "The river runs black under the stars, and the wood is full of small sounds.", when: {dayPart: [night]}}
+      - "A shelf of smooth stones under great old alders, where the Silverrun bends and slows. This is where the river let you go."
+    scenes: [look-at-the-arrow, search-the-shallows, drink-from-the-silverrun, mace.core:rest-a-while]
+    exits:
+      - {to: alder-ford, route: down-the-silverrun, label: "Follow the river downstream"}
+      - {to: the-grey-tor, route: up-the-tor, label: "Climb the rocky tor above the trees"}
+      - {to: the-still-pool, route: up-the-silverrun, label: "Follow the river upstream"}
+
+  - id: alder-ford
+    name: "Alder Ford"
+    type: wilderness
+    region: eldwood
+    discovered: false
+    mapPosition: {x: -285, y: 108}
+    description:
+      - "The river spreads wide and shallow over a bed of gravel, chuckling to itself. Alders lean together over the water like old women gossiping."
+    scenes: [look-around-the-ford]
+    exits:
+      - {to: silverrun-bank, route: down-the-silverrun, label: "Follow the river back upstream"}
+      - to: ferndell
+        route: snare-line
+        label: "Follow the line of snares into the wood"
+        hiddenUntil: [{flag: {entity: player, flag: found-the-snare}}]
+
+  - id: the-grey-tor
+    name: "The Grey Tor"
+    type: wilderness
+    region: eldwood
+    discovered: false
+    mapPosition: {x: -265, y: 22}
+    description:
+      - "A knuckle of grey stone thrust up through the forest roof. From its crown the Eldwood rolls away on every side, green and endless, like a sea that has forgotten how to move."
+    scenes: [look-out-from-the-tor, mace.core:rest-a-while]
+    exits:
+      - {to: silverrun-bank, route: up-the-tor, label: "Climb back down to the river"}
+      - to: ferndell
+        route: trackless-wood
+        label: "Make for the smoke, through the trackless wood"
+        hiddenUntil: [{flag: {entity: player, flag: saw-the-smoke}}]
+
+  - id: the-still-pool
+    name: "The Still Pool"
+    type: wilderness
+    region: eldwood
+    discovered: false
+    mapPosition: {x: -325, y: 12}
+    description:
+      - "Upstream the banks close in and the river comes down in white water over black rock; but here, in a crook of the stream, it turns aside into a pool so still that the sky lies in it unbroken."
+    scenes: [look-into-the-pool, search-the-wrack]
+    exits:
+      - {to: silverrun-bank, route: up-the-silverrun, label: "Follow the river back downstream"}
+
+  - id: ferndell
+    name: "Ferndell"
+    type: settlement
+    region: eldwood
+    discovered: false
+    safe: true
+    mapPosition: {x: -240, y: 92}
+    description:
+      - {text: "Smoke from a dozen chimneys, the smell of curing venison, and dogs that come out barking to see who you are.", when: {dayPart: [dawn, day, dusk]}}
+      - {text: "Lamplight in small windows, and the dogs grumbling in their sleep.", when: {dayPart: [night]}}
+      - "A hunters' village in a clearing of the Eldwood: low houses of timber and turf, antlers over every door, and racks of meat smoking in the sun."
+    entities: [bramwell-the-healer, huntmaster-oswin, marta-of-the-antler]
+    scenes: [mace.core:rest-a-while]
+    onArrive: ferndell-arrival
+    exits:
+      - {to: alder-ford, route: snare-line, label: "Follow the snare-line to Alder Ford"}
+      - to: hornwood
+        route: hornwood-trail
+        label: "Take the trail into the Hornwood"
+        hiddenUntil: [{flag: {entity: player, flag: knows-hornwood}}]
+      - to: calithar
+        route: high-path-to-calithar
+        label: "Climb the High Path to Calithar"
+        hiddenUntil: [{flag: {entity: player, flag: knows-calithar}}]
+      - to: haverford
+        route: hunters-road
+        label: "Take the Hunters' Road east to Haverford"
+        hiddenUntil: [{flag: {entity: player, flag: knows-haverford}}]
+      - to: thornhold
+        route: westway
+        label: "Take the Westway to Thornhold"
+        hiddenUntil: [{flag: {entity: player, flag: knows-thornhold}}]
+
+
+routes:
+
+  - id: down-the-silverrun
+    name: "Down the Silverrun"
+    from: silverrun-bank
+    to: alder-ford
+    ticks: 4
+    terrain: fantasy.core:forest-track
+    dangerLevel: 2
+    encounters: eldwood-paths
+    legDescriptions:
+      - "You pick your way along the bank over roots and stones, the river hurrying beside you."
+      - "A kingfisher flashes blue across the water and is gone."
+
+  - id: up-the-tor
+    name: "The Tor Climb"
+    from: silverrun-bank
+    to: the-grey-tor
+    ticks: 5
+    terrain: fantasy.core:mountain-path
+    dangerLevel: 2
+    encounters: eldwood-paths
+    legDescriptions:
+      - "Up through bracken and birch, and then hand over hand on cold stone, your bad arm clutched to your chest."
+      - "Halfway up you have to stop, and lean your head against the rock, and wait for the world to stop turning."
+
+  - id: up-the-silverrun
+    name: "Up the Silverrun"
+    from: silverrun-bank
+    to: the-still-pool
+    ticks: 4
+    terrain: fantasy.core:forest-track
+    dangerLevel: 3
+    encounters: eldwood-paths
+    legDescriptions:
+      - "The banks steepen and the river grows loud, white water tumbling over black stone."
+      - "Wrack lies piled along the high-water line — branches, reeds, and a broken oar."
+
+  - id: snare-line
+    name: "The Snare-Line"
+    from: alder-ford
+    to: ferndell
+    ticks: 7
+    terrain: fantasy.core:forest-track
+    dangerLevel: 2
+    encounters: eldwood-paths
+    legDescriptions:
+      - "Snare after snare, each one set by a careful hand, leading you east like the stones of a path."
+      - "A blaze cut into an oak, old and healed over. Then another. Someone walks this way often."
+
+  - id: trackless-wood
+    name: "The Trackless Wood"
+    from: the-grey-tor
+    to: ferndell
+    ticks: 10
+    terrain: fantasy.core:forest-track
+    dangerLevel: 3
+    encounters: eldwood-paths
+    legDescriptions:
+      - "No path, only the wood: fern to the waist, fallen trunks furred with moss, and the smoke you saw lost behind the leaves."
+      - "You keep the sun on your right hand and pray you have reckoned it truly."
+      - "Once you come on a brook and drink from it like an animal, and go on."
+
+
+encounterTables:
+
+  - id: eldwood-paths
+    extends: fantasy.core:quiet-road
+    name: "The Eldwood Paths"
+    chance: 0.25
+    minGapTicks: 4
+    entries:
+      - $append
+      - id: the-fever-burns
+        weight: 30
+        cooldownTicks: 12
+        when:
+          - {not: {flag: {entity: player, flag: healed}}}
+          - {expr: "world.day >= 2"}
+        scene: the-fever-burns
+      - id: a-hart-in-the-glade
+        weight: 8
+        once: true
+        when: [{dayPart: [dawn, day, dusk]}]
+        scene: a-hart-in-the-glade
+      - id: eldwood-wolf
+        weight: 6
+        cooldownTicks: 80
+        when: [{dayPart: [night]}]
+        scene: eyes-in-the-dark
+
+
+entities:
+
+  - id: bramwell-the-healer
+    extends: fantasy.core:villager
+    name: "Bramwell the Healer"
+    description: "An old man with a face like a walnut and hands that smell of yarrow and woodsmoke. He scowls at everything, and is kind."
+    # One way in — "Speak with Bramwell" — and everything he can say hangs off
+    # it as a choice. A choice whose `when` fails is hidden; a scene on the
+    # menu is not, so this is how a person's talk changes with the story.
+    scenes: [speak-with-bramwell]
+
+  - id: marta-of-the-antler
+    extends: fantasy.core:villager
+    name: "Marta of the Antler"
+    description: "Keeper of the Antler, Ferndell's only alehouse, who feeds hunters by the dozen and has never yet been argued with successfully."
+    scenes: [speak-with-marta]
+
+  - id: venison-pie
+    kind: item
+    name: "Venison Pie"
+    description: "Thick crust, dark gravy, and enough meat to march on. Marta's own."
+    tags: [food]
+    item:
+      weight: 1
+      stackable: true
+      baseValue: 3
+      use:
+        consumed: true
+        effects:
+          - {adjustStat: {actor: player, stat: stamina, delta: 12, reason: "venison pie"}}
+          - {adjustStat: {actor: player, stat: hitpoints, delta: 4, reason: "venison pie"}}
+
+  - id: driftwood-staff
+    kind: item
+    name: "Driftwood Staff"
+    description: "A length of river-polished ash, stout and straight, that the Silverrun was kind enough to leave you."
+    tags: [weapon, improvised]
+    item:
+      weight: 2
+      equipSlot: mainHand
+      baseValue: 1
+      damage: {min: 2, max: 5, type: bludgeon}
+      range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
+      moves: [fantasy.core:block, fantasy.core:strike]
+
+  - id: black-fletched-arrowhead
+    kind: item
+    name: "Black-Fletched Arrowhead"
+    description: "The barbed head Bramwell cut out of your arm, with a stub of black-feathered shaft. Bound below the feathers is a thin band of grey."
+    tags: [quest, clue]
+    item: {weight: 0, stackable: false, baseValue: 0}
+
+
+quests:
+
+  - id: the-arrows-bite
+    name: "The Arrow's Bite"
+    summary: "Find a healer before the arrow in your arm poisons the blood."
+    stages:
+      - id: find-a-healer
+        journal: "There is an arrow in your arm and the flesh around it is already hot and angry. You have perhaps three days before the wound turns black. You do not know where you are. Find people. Find a healer."
+        complete:
+          - {flag: {entity: player, flag: healed}}
+        fail:
+          - {expr: "world.day > 3"}
+    onComplete:
+      - {say: ["The fever has broken. You will keep the arm."]}
+    onFail:
+      - {playScene: the-wound-turns}
+
+
+scenes:
+
+  # ── The riverbank ─────────────────────────────────────────────────────────
+  - id: look-at-the-arrow
+    prompt: "Look at the arrow in your arm"
+    once: true
+    say:
+      - "The shaft is snapped a hand's breadth from the skin. The head is deep in the meat of your upper arm, and when you touch it the world goes white at the edges."
+      - "The fletching that is left is black — crow's feathers, you think — and bound beneath them is a thin band of grey thread."
+      - "Somebody shot you. Somebody meant to."
+    choices:
+      - prompt: "Try to pull it out"
+        goto: pull-at-the-arrow
+      - prompt: "Bind it tight with a strip of your shirt and leave it for a healer"
+        goto: bind-the-arm
+
+  - id: pull-at-the-arrow
+    visible: false
+    say:
+      - "You set your teeth and pull. The barb turns in the flesh like a hook in a fish's jaw, and the scream comes out of you before you can stop it."
+      - "When you can see again, the arrow is exactly where it was, and your arm is bleeding afresh. Whoever made that head made it not to come out."
+    effects:
+      - {damage: {actor: player, amount: 5, reason: "the barb turns"}}
+      - {setFlag: {entity: player, flag: arm-bound}}
+      - {say: ["Shaking, you bind it as best you can. A healer's knife, then. Nothing less."]}
+
+  - id: bind-the-arm
+    visible: false
+    say:
+      - "You tear a strip from your shirt — good linen, you notice, finer than a woodsman wears — and bind the wound above and below the shaft, tight enough to make you grey in the face."
+      - "It will hold. For a while."
+    effects:
+      - {setFlag: {entity: player, flag: arm-bound}}
+
+  - id: search-the-shallows
+    prompt: "Search the shallows where you lay"
+    once: true
+    say:
+      - "You go over the stones on your knees. No pack. No sword-belt, though there is a mark on your hip where one has rubbed for years. No purse, no letters, nothing with a name on it."
+      - "On the third finger of your right hand there is a band of pale skin, as if a ring had been there all your life — and is not there now."
+      - {text: "Whoever you were, the river has taken all of it.", pause: true}
+
+  - id: drink-from-the-silverrun
+    prompt: "Drink from the river"
+    say:
+      - "The water is so cold it makes your teeth ache, and it tastes of snow and stone. Snow — in high summer. It has come a long way down out of the mountains."
+    effects:
+      - {adjustStat: {actor: player, stat: stamina, delta: 8, reason: "cold water"}}
+      - {advanceTime: {ticks: 1}}
+
+  # ── Alder Ford ────────────────────────────────────────────────────────────
+  - id: look-around-the-ford
+    prompt: "Look about the ford"
+    once: true
+    say:
+      - "Bootprints in the mud of the far bank, a day old, perhaps two — the broad soft prints of a man who walks in the wood for a living."
+      - "And there, in a run between two alder roots, a snare of plaited horsehair, freshly set. Beyond it, a dozen yards on, another."
+      - {text: "Where there are snares there is someone who sets them. Where there is someone, there may be help.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: found-the-snare}}
+
+  # ── The Grey Tor ──────────────────────────────────────────────────────────
+  - id: look-out-from-the-tor
+    prompt: "Look out over the forest"
+    once: true
+    say:
+      - "The wind up here is clean and steady. To the north the land rises in long green waves toward a line of mountains, blue-grey with distance, snow on their highest teeth. The river comes down out of them, flashing where the sun catches it."
+      - "Something about those mountains makes your chest tighten, and you do not know why."
+      - "To the south-east, a mile or two off, a thread of smoke rises straight up out of the trees. Then another beside it. Chimneys."
+    effects:
+      - {setFlag: {entity: player, flag: saw-the-smoke}}
+      - {reveal: {location: ferndell}}
+
+  # ── The Still Pool ────────────────────────────────────────────────────────
+  - id: look-into-the-pool
+    prompt: "Look into the still water"
+    once: true
+    say:
+      - "A face looks up at you from the pool: young, clean-shaven, fine-boned, with a crust of dried blood along the brow. A stranger's face."
+      - "You stare at it for a long time, waiting for it to mean something."
+      - "And for a heartbeat it does — a high room full of light, and a woman's voice singing in a tongue you almost know, and a hand on your hair — and then it is gone, like a fish turning in deep water."
+      - {text: "You are still a stranger. But somewhere, once, someone sang to you.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: saw-own-face}}
+
+  - id: search-the-wrack
+    prompt: "Search the wrack along the waterline"
+    once: true
+    say:
+      - "Broken branches, a drowned lamb, reeds. And wedged among them, a length of ash as long as you are tall, stripped of its bark and polished by the river until it gleams."
+      - "It sits in your good hand as though it were made for it. Better a staff than nothing."
+    effects:
+      - {giveItem: {actor: player, item: driftwood-staff}}
+
+  # ── On the paths ──────────────────────────────────────────────────────────
+  - id: the-fever-burns
+    visible: false
+    say:
+      - {text: "The arm throbs with a heat of its own now, and red lines creep up from the binding toward your shoulder. You stumble, and sit, and get up again.", when: {expr: "world.day >= 3"}}
+      - "Fever walks beside you for a while, whispering. The trees lean in close to listen."
+    effects:
+      - {damage: {actor: player, amount: 3, reason: "the fever"}}
+
+  - id: a-hart-in-the-glade
+    visible: false
+    say:
+      - "A white hart stands in a sunlit glade, still as carved stone, and looks at you with eyes as dark as the river."
+      - "Then it turns and is gone between the trees, and where it stood the grass is not even bent."
+
+  - id: eyes-in-the-dark
+    visible: false
+    say:
+      - "Green eyes, low to the ground, at the edge of the dark. Two pairs. Then three."
+    choices:
+      - prompt: "Stand your ground"
+        goto: the-wolves-close
+      - prompt: "Back away slowly"
+        goto: the-wolves-let-you-go
+
+  - id: the-wolves-close
+    visible: false
+    say:
+      - "They come out of the dark together, grey and silent."
+    effects:
+      - startCombat:
+          against: [fantasy.core:wolf]
+          canFlee: true
+          onLose: struck-down-on-the-road
+
+  - id: the-wolves-let-you-go
+    visible: false
+    say:
+      - "You back away step by careful step, and the eyes watch you go, and do not follow. Not tonight."
+
+  # ── Ferndell ──────────────────────────────────────────────────────────────
+  - id: ferndell-arrival
+    once: true
+    say:
+      - "The dogs reach you first. Then a boy with a bucket, who drops it and runs, shouting. Then the whole of Ferndell, it seems — hunters in green and brown, women with flour on their arms — all staring at the bloody stranger who has walked out of the Eldwood."
+      - {text: "\"Fetch Bramwell,\" somebody says. \"Fetch the old man, quick.\"", when: {not: {flag: {entity: player, flag: healed}}}}
+
+  - id: speak-with-bramwell
+    prompt: "Speak with Bramwell the healer"
+    say:
+      - {text: "The old man takes one look at you and points at his bench. \"Sit. Before you fall.\"", when: {not: {flag: {entity: player, flag: healed}}}}
+      - {text: "Bramwell looks up from his mortar. \"Still breathing? Good. What is it?\"", when: {flag: {entity: player, flag: healed}}}
+    choices:
+      - prompt: "Let him see to your arm"
+        when: [{not: {flag: {entity: player, flag: healed}}}]
+        goto: bramwell-tends-you
+      - prompt: "Ask if he can give you back your memory"
+        when:
+          - {flag: {entity: player, flag: healed}}
+          - {not: {flag: {entity: player, flag: heard-of-the-glimmermere}}}
+        goto: ask-bramwell-who-you-are
+      - prompt: "Ask how you can repay him"
+        when:
+          - {flag: {entity: player, flag: healed}}
+          - {not: {flag: {entity: player, flag: knows-hornwood}}}
+        goto: ask-bramwell-how-to-repay
+      - prompt: "Give him the sorrowbloom"
+        when: [{hasItem: {actor: player, item: sorrowbloom}}]
+        goto: bramwell-receives-sorrowbloom
+      - prompt: "Ask him about the Glimmermere again"
+        when:
+          - {flag: {entity: player, flag: paid-bramwell}}
+          - {not: {flag: {entity: player, flag: knows-calithar}}}
+        goto: bramwell-speaks-of-the-pool
+      - prompt: "Buy a healing draught (10 gold)"
+        when:
+          - {flag: {entity: player, flag: healed}}
+          - {hasItem: {actor: player, item: fantasy.core:gold, qty: 10}}
+        showWhenUnavailable: true
+        unavailableHint: "You don't have ten gold."
+        effects:
+          - {takeItem: {actor: player, item: fantasy.core:gold, qty: 10}}
+          - {giveItem: {actor: player, item: fantasy.core:healing-draught}}
+          - {say: ["He measures it out from a stone crock into a little clay bottle. \"Don't drink it all at once. Or do, if you're bleeding. I'm not your mother.\""]}
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["He grunts, and goes back to his herbs."]}
+
+  - id: bramwell-tends-you
+    visible: false
+    say:
+      - "Bramwell takes one look at the arm and swears, long and inventively, in three tongues. Then he sits you on his bench, gives you a stick of willow to bite, and takes out a small curved knife."
+      - {text: "You do not remember much of the next hour, and are glad of it.", pause: true}
+      - "When you wake it is in a bed under the eaves, a patched quilt over you and your arm bound in clean linen that smells of honey and yarrow. The old man sits beside you, turning something over in his fingers."
+      - "\"Two days you've been raving,\" he says. \"Another, and I'd have had the arm off. Another after that, and you'd have been past my help or any man's.\""
+      - "He holds up the arrowhead. \"Black fletching. Grey thread under it.\" His mouth goes thin. \"I've seen these before. The Regent's men carry them — the Grey Hand, folk call them. What did you do, to have the Hand shooting at you?\""
+      - "You tell him the truth: you do not know. You do not know anything."
+      - "He looks at you a long time. \"You talked in your fever,\" he says at last. \"Mostly nonsense. But one word, over and over — Dran. Dran. Is that your name?\" It means nothing to you. He shrugs. \"Then it'll do until you find a better one.\""
+    effects:
+      - {setFlag: {entity: player, flag: healed}}
+      - {setFlag: {entity: player, flag: knows-haverford}}
+      - {setStat: {actor: player, stat: hitpoints, value: 60}}
+      - {setStat: {actor: player, stat: stamina, value: 40}}
+      - {advanceTime: {ticks: 40}}
+      - {giveItem: {actor: player, item: black-fletched-arrowhead}}
+      - {reveal: {location: haverford}}
+
+  - id: ask-bramwell-who-you-are
+    visible: false
+    say:
+      - "\"Your memory?\" He snorts. \"Lad, I can sew a wound and break a fever and set a bone so you'd never know it broke. I can't put back what a knock on the head has shaken loose. No herb grows that does that.\""
+      - "He is quiet a while, packing his pipe. \"No herb,\" he says again, more slowly. \"But there's a tale — an old one, mind — of a pool up in Calithar, in the Elven highlands. The Glimmermere. They say whoever drinks of it is given back what they have lost.\""
+      - "\"The Fair Folk guard it, and they don't let just anyone come knocking. And you're in no state for the High Path, not with that arm. Get your strength back first.\""
+    effects:
+      - {setFlag: {entity: player, flag: heard-of-the-glimmermere}}
+
+  - id: ask-bramwell-how-to-repay
+    visible: false
+    say:
+      - "\"Repay me?\" He looks almost offended. Then he looks thoughtful, which is worse."
+      - "\"Well. Now you mention it. There's a flower — sorrowbloom, pale as milk, with a heart like a drop of blood. It eases the falling-sickness, and there's a child in this village who has it bad. My last sprig went into her a month since.\""
+      - "\"It grows in one place only that I know of: the Hornwood, a few hours south-west, in the old barrow-ground. Nobody from Ferndell will go there.\" He does not say why. \"But you're a stranger, and strangers are lucky, they say. Bring me a sorrowbloom, and we're square.\""
+    effects:
+      - {setFlag: {entity: player, flag: knows-hornwood}}
+      - {reveal: {location: hornwood}}
+      - {advanceQuest: {quest: a-debt-of-herbs}}
+
+  - id: speak-with-marta
+    prompt: "Speak with Marta of the Antler"
+    say:
+      - {text: "\"Back again,\" says Marta, not unpleased. \"Hungry, or tired, or both?\"", when: {flag: {entity: player, flag: met-marta}}}
+    choices:
+      - prompt: "Introduce yourself"
+        when: [{not: {flag: {entity: player, flag: met-marta}}}]
+        goto: marta-feeds-you
+      - prompt: "Buy a venison pie (3 gold)"
+        when: [{hasItem: {actor: player, item: fantasy.core:gold, qty: 3}}]
+        showWhenUnavailable: true
+        unavailableHint: "You don't have three gold."
+        goto: buy-venison-pie
+      - prompt: "Take a bed at the Antler for the night"
+        goto: take-a-bed-at-the-antler
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Mind the dogs,\" she says."]}
+
+  - id: marta-feeds-you
+    visible: false
+    say:
+      - "Marta looks you up and down, sniffs, and puts a bowl of stew in front of you before you have said a word. \"Eat,\" she says. \"Bramwell's patients always look like that. Like a stoat that's been through a mangle.\""
+      - "\"Haverford's half a day east by the Hunters' Road, if you're wanting news of the wide world. All roads in Aldmere go through Haverford, they say, and all the gossip with them.\""
+    effects:
+      - {adjustStat: {actor: player, stat: stamina, delta: 15, reason: "Marta's stew"}}
+      - {giveItem: {actor: player, item: venison-pie, qty: 2}}
+      - {setFlag: {entity: player, flag: met-marta}}
+
+  - id: buy-venison-pie
+    visible: false
+    say:
+      - "She wraps it in a cloth still warm from the oven."
+    effects:
+      - {takeItem: {actor: player, item: fantasy.core:gold, qty: 3}}
+      - {giveItem: {actor: player, item: venison-pie}}
+
+  - id: take-a-bed-at-the-antler
+    visible: false
+    say:
+      - "A straw mattress under the eaves, the smell of woodsmoke and venison coming up through the boards, and the deep untroubled sleep of a man who has not been shot at today."
+    effects:
+      - {rest: {ticks: 16}}
+
+  # ── If the healer is never found ──────────────────────────────────────────
+  - id: the-wound-turns
+    visible: false
+    say:
+      - "On the fourth morning you cannot lift the arm at all, and the flesh about the binding has gone dark and smells of the grave."
+      - "You lie down among the ferns, because there is nothing else to do, and watch the light move in the leaves, and try one last time to remember your own name."

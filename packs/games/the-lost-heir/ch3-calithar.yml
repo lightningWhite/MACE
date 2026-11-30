@@ -1,0 +1,679 @@
+# Chapter 3 — The Glimmermere.
+#
+# Calithar: the Elven highlands, a pool that gives back what was lost — some
+# of it — and the people who keep it. The stranger is tried before he is
+# allowed to drink (truth, courage, wisdom; a wrong answer costs him something
+# but never shuts the door), is looked at strangely by Lady Saelwen, and then
+# drinks. What the water gives back is Brackwater, a name said with love —
+# Haldor — and the old sword-forms in his hands. Not his own name: the water
+# darkens, and something bars it.
+#
+# Four places: the green slopes where the High Path comes up (hub), the White
+# Stair where the gate-wardens stand, Lady Saelwen's hall, and the hollow of
+# the Glimmermere itself. Flags the chapter keeps on the player:
+#   leaf-shown               he gave Idrenne Bramwell's silver leaf
+#   lied-to-the-elves        he lied at the first question of the trial
+#   grasped-at-the-water     he said he wanted everything, at the third
+#   passed-the-trial         the Stair will let him go up
+#   may-drink                Lady Saelwen has given him leave
+#   drank-of-the-glimmermere (the spine) he has drunk
+#   remembers-haldor         the pool gave him that name
+#   knows-brackwater         Saelwen has told him where the lake town lies
+
+locations:
+
+  - id: calithar
+    name: "Calithar"
+    type: wilderness
+    region: calithar
+    discovered: false
+    mapPosition: {x: -230, y: -100}
+    description:
+      - {text: "The sun is just on the high grass, and every blade holds a bead of light. Somewhere very far off, someone is singing a line of a song, and stopping, and beginning it again.", when: {dayPart: [dawn]}}
+      - {text: "The stars are very close up here, and very many, and the long slopes lie under them as pale as milk.", when: {dayPart: [night]}}
+      - "High green slopes under a pale, enormous sky: grass as fine as hair, scattered with white stones that look set by hand and are not. The air is thin and sweet and wonderfully clear. It is quiet — but a stillness that is not empty, that has the feeling of a room in which someone has just stopped speaking."
+    scenes: [look-out-over-calithar, mace.core:rest-a-while]
+    onArrive: calithar-arrival
+    exits:
+      - {to: ferndell, route: high-path-to-calithar, label: "Go down the High Path to Ferndell"}
+      - {to: calithar-white-stair, route: slope-to-white-stair, label: "Climb on toward the White Stair"}
+
+  - id: calithar-white-stair
+    name: "The White Stair"
+    type: wilderness
+    region: calithar
+    discovered: false
+    mapPosition: {x: -250, y: -125}
+    description:
+      - "The slope ends in a wall of pale rock, and out of the rock, as though the hill had grown it, a stair of white stone climbs between two sheer cliffs and into the mist. At its foot stands a gate with no gate in it: two slender pillars carved with leaves, and a lintel between them, and the wind going through."
+    entities: [idrenne-of-the-white-stair]
+    scenes: [look-up-the-white-stair]
+    exits:
+      - {to: calithar, route: slope-to-white-stair, label: "Go back down the slope"}
+      - to: hall-of-saelwen
+        route: white-stair-to-hall
+        label: "Climb the White Stair to the Hall of Lady Saelwen"
+        hiddenUntil: [{flag: {entity: player, flag: passed-the-trial}}]
+
+  - id: hall-of-saelwen
+    name: "The Hall of Lady Saelwen"
+    type: settlement
+    region: calithar
+    discovered: false
+    safe: true
+    mapPosition: {x: -205, y: -120}
+    description:
+      - "Beyond the stair the land opens, and there, in a bowl of the hills, is the Hall: pillars of white stone as slim as birches, a roof of nothing but a latticework of living branches, and a floor of pale marble so clear that it seems to hold a second sky. No door, no wall — the hills and the hall run into each other. Water runs through it in a channel as narrow as a ribbon, singing."
+    entities: [lady-saelwen, corlith-songkeeper]
+    scenes: [mace.core:rest-a-while]
+    onArrive: hall-arrival
+    exits:
+      - {to: calithar-white-stair, route: white-stair-to-hall, label: "Go down the White Stair"}
+      - to: glimmermere-hollow
+        route: hall-to-hollow
+        label: "Go up to the hollow of the Glimmermere"
+        hiddenUntil: [{flag: {entity: player, flag: may-drink}}]
+
+  - id: glimmermere-hollow
+    name: "The Glimmermere"
+    type: wilderness
+    region: calithar
+    discovered: false
+    mapPosition: {x: -210, y: -135}
+    description:
+      - "A hollow high among the peaks, ringed with white birches whose leaves tremble with no wind that you can feel. In the bottom of it lies a pool, not large — you could throw a stone across — and utterly still. And yet it moves. A light moves in it that is not the sun's and not the moon's, a slow shimmer under the surface like a shoal of silver fish, turning together. The water is not clear and not dark but both, like a sheet of glass with the sky on one side and the deep on the other."
+    scenes: [kneel-at-the-glimmermere]
+    onArrive: hollow-arrival
+    exits:
+      - {to: hall-of-saelwen, route: hall-to-hollow, label: "Go down to the Hall"}
+
+
+routes:
+
+  - id: slope-to-white-stair
+    name: "The Upper Slope"
+    from: calithar
+    to: calithar-white-stair
+    ticks: 4
+    terrain: fantasy.core:mountain-path
+    dangerLevel: 1
+    legDescriptions:
+      - "The turf is soft as a carpet, and nothing about it seems to have been walked on in a very long time — and yet there is a path, narrow and plain."
+
+  - id: white-stair-to-hall
+    name: "The White Stair"
+    from: calithar-white-stair
+    to: hall-of-saelwen
+    ticks: 5
+    terrain: fantasy.core:mountain-path
+    dangerLevel: 1
+    legDescriptions:
+      - "The stair is steep and white and wet with mist, and smaller than the feet that made it — a stair for lighter people."
+      - "At the top the cliffs fall away, and the sky opens like a door."
+
+  - id: hall-to-hollow
+    name: "The Birch Path"
+    from: hall-of-saelwen
+    to: glimmermere-hollow
+    ticks: 4
+    terrain: fantasy.core:mountain-path
+    dangerLevel: 1
+    legDescriptions:
+      - "The path climbs through birches whose bark is white as paper, and the leaves above you whisper something that is almost, but never quite, words."
+
+
+entities:
+
+  - id: idrenne-of-the-white-stair
+    kind: actor
+    name: "Idrenne, Warden of the White Stair"
+    description: "Tall and spare, in a cloak the green of the high grass, with a long spear grounded at her side and grey eyes that do not seem to blink. She might be thirty or three hundred."
+    tags: [elf]
+    disposition: friendly
+    scenes: [speak-with-idrenne]
+
+  - id: lady-saelwen
+    kind: actor
+    name: "Lady Saelwen of Calithar"
+    description: "She is neither young nor old. Her hair is the pale gold of winter wheat, bound with a thread of silver, and her eyes are the grey-green of water under ice. She is looking at you now the way a scholar looks at a page that is written in a hand she half knows."
+    tags: [elf]
+    disposition: friendly
+    scenes: [speak-with-saelwen]
+
+  - id: corlith-songkeeper
+    kind: actor
+    name: "Corlith, Keeper of the Songs"
+    description: "An old Elf with hands like knotted roots and a voice that has outlasted a hundred voices. He sits by the singing channel, mending a harp that has no strings, and listens to things that no one else can hear."
+    tags: [elf]
+    disposition: friendly
+    scenes: [speak-with-corlith]
+
+  - id: evenfall
+    kind: item
+    name: "Evenfall"
+    description: "A long grey blade with a leaf-shaped fuller, made by Elven hands at the hour when the last light leaves the high slopes. The grip is bound in silver wire. It weighs almost nothing, and it is cold as a river — until you close your hand, and then it is warm as another hand."
+    tags: [weapon, sword, elven]
+    item:
+      weight: 3
+      equipSlot: mainHand
+      baseValue: 60
+      damage: {min: 6, max: 11, type: slash}
+      range: {min: 0, max: 4, sweetMin: 1, sweetMax: 3}
+      moves: [fantasy.core:parry, fantasy.core:block, fantasy.core:strike, fantasy.core:jump]
+
+  - id: calithar-honeycake
+    kind: item
+    name: "Calithar Honey-Cake"
+    description: "A small, dense cake of oats and mountain honey, wrapped in a birch-leaf, that tastes of summer and does not go stale. One will carry a man a day's march."
+    tags: [food]
+    item:
+      weight: 0.3
+      stackable: true
+      baseValue: 6
+      use:
+        consumed: true
+        effects:
+          - {adjustStat: {actor: player, stat: stamina, delta: 15, reason: "honey-cake"}}
+          - {adjustStat: {actor: player, stat: hitpoints, delta: 6, reason: "honey-cake"}}
+
+
+quests:
+
+  - id: the-glimmermere
+    name: "The Glimmermere"
+    summary: "Climb to Calithar, satisfy the Elves, and drink of the pool of remembrance."
+    stages:
+      - id: climb-the-high-path
+        journal: "Bramwell has told you the way: the High Path up out of the Eldwood, eighteen hours of stair and switchback, to the Elven highlands of Calithar and a pool that gives back what has been lost. Show the silver leaf at the White Stair, he said, and do not lie to them."
+        complete:
+          - {atLocation: {location: calithar}}
+      - id: reach-the-white-stair
+        journal: "You are in Calithar, under a sky like a held breath. Somewhere above you is the White Stair, and the Elves who keep it."
+        complete:
+          - {atLocation: {location: calithar-white-stair}}
+      - id: the-trial
+        journal: "The Warden of the White Stair will not let you pass until she knows you. Ask Idrenne to try you."
+        complete:
+          - {flag: {entity: player, flag: passed-the-trial}}
+      - id: the-lady-of-calithar
+        journal: "The Stair has accepted you. Beyond it lies the Hall of Lady Saelwen, who holds the pool in trust. Ask her leave to drink."
+        complete:
+          - {flag: {entity: player, flag: drank-of-the-glimmermere}}
+      - id: the-lady-speaks
+        journal: "You have drunk. The water gave back a lake town, a name and a skill of the hands — and kept the rest. Lady Saelwen is waiting by the water to tell you what the pieces mean."
+        complete:
+          - {flag: {entity: player, flag: knows-brackwater}}
+    onComplete:
+      - {say: ["Whatever else the pool has kept, it has not left you empty. You came up the High Path with nothing; you will go down it with a town to seek, a name to carry, and a sword that knows your hand."]}
+      - {raiseMax: {actor: player, stat: hitpoints, amount: 10}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 10, reason: "the Glimmermere"}}
+      - {reveal: {location: brackwater}}
+      - {advanceQuest: {quest: shadows-on-the-deepmere}}
+
+
+scenes:
+
+  # ── The green slopes ──────────────────────────────────────────────────────
+  - id: calithar-arrival
+    once: true
+    say:
+      - "The High Path ends as a stair ends, abruptly, and you are out on the roof of the world."
+      - "You have climbed through forest and mist and the thin air above the mist. Your legs ache and your lungs are raw. But here the air is clean as spring water, and the sky is so wide and high that you feel for a moment as though you might fall up into it."
+      - "No wall, no tower, no smoke. Only the grass, running away in long green waves under the sun, and the white stones, and the quiet."
+      - "Something about the quiet makes you want to take off your hat — which you do not have — and speak softly."
+
+  - id: look-out-over-calithar
+    prompt: "Look out over the highlands"
+    once: true
+    say:
+      - "From the shoulder of the slope, the whole of the land lies spread beneath you. South, the Eldwood: a dark sea of treetops, with the thin silver line of the Silverrun cut through it. East, the great plain, hazed with distance, brown and gold with harvest."
+      - "And to the north the mountains. The Dragonspine, they call them — a wall of blue-grey peaks, snow on their highest teeth, standing along the edge of the sky like a row of teeth. The river comes down out of a notch between two of them."
+      - "Your chest tightens, as it did on the Grey Tor. But this time you follow the feeling, and you find, behind it, something the shape of a fear: a narrow ledge, and a sound like a bowstring, and a long, long fall."
+      - {text: "You turn your face away from the mountains. After a while the feeling passes.", pause: true}
+
+  # ── The White Stair ───────────────────────────────────────────────────────
+  - id: look-up-the-white-stair
+    prompt: "Look up the White Stair"
+    once: true
+    say:
+      - "The stair goes up between the cliffs like a white road into the sky. A little way up, where the mist begins, there is an arch of stone, with nothing beyond it but cloud. You can hear water, far above."
+      - "At the foot of it, between the leaf-carved pillars, a woman is standing. She has been standing there, you realize, for some time. She has not moved, and she does not look surprised."
+
+  - id: speak-with-idrenne
+    prompt: "Speak with Idrenne the Warden"
+    say:
+      - {text: "\"Stranger,\" she says, and her voice is as clear and level as a bell. \"You have come a long way up to be turned back. Speak.\"", when: {not: {flag: {entity: player, flag: passed-the-trial}}}}
+      - {text: "\"Go up,\" says Idrenne, \"the Stair is open to you.\"", when: {flag: {entity: player, flag: passed-the-trial}}}
+    choices:
+      - prompt: "Show her the silver leaf"
+        when:
+          - {hasItem: {actor: player, item: silver-leaf-token}}
+          - {not: {flag: {entity: player, flag: leaf-shown}}}
+        goto: idrenne-knows-the-leaf
+      - prompt: "Ask to be tried"
+        when:
+          - {not: {flag: {entity: player, flag: passed-the-trial}}}
+        goto: trial-of-truth
+      - prompt: "Ask what the White Stair is"
+        when:
+          - {not: {flag: {entity: player, flag: asked-of-the-stair}}}
+        effects:
+          - {say: ["\"A road, and a question,\" says Idrenne. \"It was cut before the first king of your people crowned himself, and it has had a warden at its foot ever since. It lets pass whom it will. It does not forgive — but it does not forget a kindness, either.\" Her mouth moves, almost a smile. \"It is rather like us.\""]}
+          - {setFlag: {entity: player, flag: asked-of-the-stair}}
+        goto: speak-with-idrenne
+      - prompt: "Ask what became of Maelir"
+        when:
+          - {flag: {entity: player, flag: leaf-shown}}
+          - {not: {flag: {entity: player, flag: asked-of-maelir}}}
+        effects:
+          - {say: ["\"My brother lives,\" she says, \"and keeps the upper gate, and grumbles that the Eldwood has made a joke of his arm. He speaks of the old man who sewed it. He said: he swore at me for an hour in three tongues, and I never felt the needle.\" The ghost of the smile again. \"He will be glad to hear that the thorn has put out a new shoot.\""]}
+          - {setFlag: {entity: player, flag: asked-of-maelir}}
+        goto: speak-with-idrenne
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["Idrenne inclines her head, once, and is a statue again."]}
+
+  - id: idrenne-knows-the-leaf
+    visible: false
+    say:
+      - "You hold out the leaf. It trembles on your palm, though the air is still."
+      - "For the first time, the Warden's face changes. She comes a step nearer. She does not touch the silver — she only bends her head, and looks, and breathes out slowly through her nose."
+      - "\"Maelir's leaf,\" she says. \"My brother's. Where did you come by it?\""
+      - "You tell her: the old healer in Ferndell, twenty winters back, the poacher's arrow. Idrenne listens with her eyes half closed. \"The thorn,\" she says at last. \"The old thorn of Ferndell. We call him that. Maelir told it as a joke, that a human had cursed him back to health.\" She lifts her head. \"He has not forgotten. Neither have we. You may be tried — and I will say, since the leaf speaks for you, that I hope you pass.\""
+    effects:
+      - {setFlag: {entity: player, flag: leaf-shown}}
+    goto: speak-with-idrenne
+
+  - id: trial-of-truth
+    visible: false
+    say:
+      - "\"The Stair asks three things,\" says Idrenne. \"It does not ask them in words, but I will ask them for it, since you are a creature who needs words. Truth. Courage. Wisdom. Fail one, and the Stair will mark it. Fail them all, and you will go down the hill, and that is all. Do you understand?\""
+      - "You say that you do."
+      - "She plants the butt of her spear on the pale stone. A thread of light runs up the shaft. \"Then the first. Who are you?\""
+    choices:
+      - prompt: "\"I do not know. I woke in the Silverrun with no name and an arrow in my arm.\""
+        goto: truth-spoken
+      - prompt: "\"A hunter of Ferndell, come to see the Glimmermere.\""
+        goto: truth-lied
+      - prompt: "\"They called me Dran, in my fever. I do not know if it is mine.\""
+        goto: truth-dran
+
+  - id: truth-spoken
+    visible: false
+    say:
+      - "You say it as plainly as you can, and it sounds smaller out loud than it ever did in your head. Idrenne does not move. The light in the spear-shaft burns steady and white."
+      - "\"True,\" she says. \"And you did not dress it up.\" She nods, once. \"It is not an easy thing, to say you are nothing. Most men would rather be a liar.\""
+    effects:
+      - {setFlag: {entity: player, flag: told-the-elves-truth}}
+    goto: trial-of-courage
+
+  - id: truth-dran
+    visible: false
+    say:
+      - "You say it, and the word hangs in the air a moment, strange and short, like a pebble dropped in a well."
+      - "Idrenne's eyes narrow, very slightly. The light in the spear-shaft flickers, and steadies."
+      - "\"A name given in a fever is still a name that was given,\" she says. \"Whether it is yours, the Stair cannot say. But you did not claim it. You offered it, and said you did not know. That is truth.\""
+    effects:
+      - {setFlag: {entity: player, flag: told-the-elves-truth}}
+      - {setFlag: {entity: player, flag: told-the-elves-of-dran}}
+    goto: trial-of-courage
+
+  - id: truth-lied
+    visible: false
+    say:
+      - "It is a small lie, and easy. You have lived in Ferndell, in a manner of speaking, and you have hunted. It would not even be wholly untrue."
+      - "The light in the spear-shaft goes out."
+      - "A coldness comes up through the soles of your feet, a weariness that has nothing to do with the climb, as if every step you had ever taken had been added up and found short. The white stone seems to darken beneath you. You stagger, and sit down on the lowest step, and cannot, for a time, stand."
+      - "\"The Stair does not turn away liars,\" Idrenne says, not unkindly. \"It only remembers.\" She waits until you can rise. \"It is not a great lie. But you will want to tell the Lady the truth, when you stand in front of her. She will hear the difference.\""
+    effects:
+      - {adjustStat: {actor: player, stat: stamina, delta: -12, reason: "the Stair's judgement"}}
+      - {setFlag: {entity: player, flag: lied-to-the-elves}}
+      - {advanceTime: {ticks: 3}}
+    goto: trial-of-courage
+
+  - id: trial-of-courage
+    visible: false
+    say:
+      - "\"The second,\" says Idrenne, and turns, and leads you up the stair. It is steep and narrow and the mist closes in, and presently the cliffs fall away on both sides and you are on a bridge."
+      - "It is no bridge. It is a single arch of white stone, no wider than your two feet side by side, spanning a gulf. There is no rail. Below you the mist is a floor of cloud, and below that, through a tear in it, a long way down, a river like a thread of wire. The far end of the arch is lost in white."
+      - "\"Cross,\" says the Warden. \"I will be on the other side.\" She steps onto the stone and is gone, as quickly and lightly as a bird."
+    choices:
+      - prompt: "Walk it, upright, with your eyes on the far arch"
+        goto: courage-steady
+      - prompt: "Run for it, before your nerve fails"
+        goto: courage-rush
+      - prompt: "Go across on your hands and knees"
+        goto: courage-crawl
+
+  - id: courage-steady
+    visible: false
+    say:
+      - "You put one foot on the stone, then the other. You do not look down. You find, strangely, that you are not afraid — or you are, but the fear has a place to stand and is not in your way. The stone is cold under your boots and the mist is wet on your face. Left. Right. Left."
+      - "Halfway across, the mist tears, and the whole gulf lies open: black and bottomless and beautiful. You do not stop. A voice in your head — not yours, a deep, strong, patient voice — says: heels down, hands low, eyes up. Don't look at the ground, look where you mean to go."
+      - "You step off the stone onto turf, and Idrenne is standing there, with a very slight lift to one eyebrow."
+      - "\"That was well done,\" she says. \"Most go quickly, or not at all.\""
+    effects:
+      - {setFlag: {entity: player, flag: crossed-the-arch-steadily}}
+    goto: trial-of-wisdom
+
+  - id: courage-rush
+    visible: false
+    say:
+      - "You run. It is a mistake. You know it within three strides, when the stone turns slick under your boot-sole, and the world swings sideways and white, and there is nothing under your leading foot at all."
+      - "A hand closes round your wrist like a vice and holds. You hang over the gulf by one arm, with your heart in your throat and the river a thread beneath you, and Idrenne, flat on the stone, hauls you up and over by one hand as easily as she would lift a kitten."
+      - "She sits back. \"Courage,\" she says drily, \"is not the same as speed. But you did not scream, and you did not let go of the stone. The Stair will take that.\""
+      - "Your shin is skinned raw, and the scrape of the stone has opened a long cut along your forearm."
+    effects:
+      - {damage: {actor: player, amount: 8, reason: "the slip on the arch"}}
+    goto: trial-of-wisdom
+
+  - id: courage-crawl
+    visible: false
+    say:
+      - "You get down on your knees, and then your hands, and go across like a child. It is slow, and undignified, and the stone is cold under your palms, and you think of every bad word you know."
+      - "But you do not slip. When you reach the far end, Idrenne is waiting, and she is not smiling, but she is not laughing, either."
+      - "\"A man who crawls sees what he is walking on,\" she says. \"That is not the worst way to cross. You are honest about your fear. The Stair will accept that.\""
+    effects:
+      - {advanceTime: {ticks: 3}}
+    goto: trial-of-wisdom
+
+  - id: trial-of-wisdom
+    visible: false
+    say:
+      - "On the far side of the arch the cliffs open into a small, round court, paved with white stone. In its middle stands a basin of black stone, filled to the brim with water so still it could be glass. A faint light moves in it — a little shoal of silver."
+      - "\"The third,\" says Idrenne. \"The simplest, and the one that sends the most men home. You have come a long way to drink from a pool that gives back what has been lost. If it will give you one thing, only one, and you must name it — what do you ask?\""
+    choices:
+      - prompt: "\"Everything. All of it, whole — and my name above all.\""
+        goto: wisdom-greedy
+      - prompt: "\"Only as much as I can bear to carry.\""
+        goto: wisdom-humble
+      - prompt: "\"Whatever I must have to do what has to be done.\""
+        goto: wisdom-purpose
+
+  - id: wisdom-greedy
+    visible: false
+    say:
+      - "It comes out of you in a rush. The wanting. All the weeks of it, the long nights of staring at the dark and finding nothing there. \"Everything,\" you say. \"I want it back. All of it.\""
+      - "The silver in the basin turns, all together, and sinks. The water goes black."
+      - "Idrenne is silent for a long time. \"I am sorry,\" she says at last, and she is. \"That is the answer of a hungry man. The water will hear it. It will hear it very well.\" She does not say what she means. \"You may go on. The Stair does not shut the door on hunger. But I would sit here a night, and be quiet with it, if I were you. Water is patient. It would be as well to learn the same.\""
+      - "You sit by the black basin through the long mountain night, with the stars wheeling over the cliffs and a cold that gets into your bones. The Warden keeps her post and says nothing at all. Toward dawn you find that some of the wanting has gone out of you, like heat out of a stone. Not all. Some."
+    effects:
+      - {setFlag: {entity: player, flag: grasped-at-the-water}}
+      - {adjustStat: {actor: player, stat: stamina, delta: -8, reason: "a night's vigil"}}
+      - {advanceTime: {ticks: 20}}
+    goto: trial-passed
+
+  - id: wisdom-humble
+    visible: false
+    say:
+      - "You think about it for a long moment. You think about the dark place where your name should be, and you are afraid of it. You are afraid, too, of what is in it."
+      - "\"Only as much as I can bear to carry,\" you say. \"I do not know who I was. I may not like him.\""
+      - "The silver in the basin turns, and rises, and shines."
+      - "\"That,\" says Idrenne, very quietly, \"is the first wise thing anyone has said to me this year.\""
+    effects:
+      - {setFlag: {entity: player, flag: humble-before-the-water}}
+    goto: trial-passed
+
+  - id: wisdom-purpose
+    visible: false
+    say:
+      - "\"Whatever I must have,\" you say slowly, \"to do what has to be done.\" You do not know what that is. But you know that there is something: a weight at the bottom of your mind like a stone at the bottom of a well, and the sense of a long road, and someone at the end of it who is waiting."
+      - "The silver in the basin turns and shines."
+      - "Idrenne studies you with her still grey eyes. \"A man who asks for what he needs, and not what he wants, is rare enough,\" she says. \"Whatever it is that must be done — I hope it is worth the asking.\""
+    effects:
+      - {setFlag: {entity: player, flag: asked-for-what-he-needs}}
+    goto: trial-passed
+
+  - id: trial-passed
+    visible: false
+    say:
+      - "Idrenne lowers her spear. The thread of light in it goes out, and she is only a tall woman in a green cloak, a little tired round the eyes."
+      - "\"The Stair knows you,\" she says. \"Go up. The Lady Saelwen has been told since you set foot on the High Path. We watch the roads, though you do not see us watching.\" She stands aside, and now you see that the court has a second arch, narrow as a door, and beyond it a stair of the same white stone, going up into the sun. \"She is waiting. She does not usually wait.\""
+      - "You cross the court. At the second arch you glance back, and the Warden is standing at her post again, looking after you with an expression you cannot read."
+    effects:
+      - {setFlag: {entity: player, flag: passed-the-trial}}
+
+  # ── The Hall of Lady Saelwen ──────────────────────────────────────────────
+  - id: hall-arrival
+    once: true
+    say:
+      - "You come up out of the stair into sunlight, and the Hall is before you, and for a moment you cannot go on. It is not that it is grand. It is that it is so entirely right: the white pillars like the trunks of silver trees, the branching roof overhead with the sky showing through it, the long, clear floor, the water singing in its channel from end to end."
+      - "A few Elves move about the Hall, quietly, as though in a temple. None of them looks at you directly. All of them, you feel, are aware of you."
+      - "At the far end, where the water begins, a woman stands with her back to you, looking at a high window. She turns."
+      - "She is not young. She is not old. Her hair is the colour of winter wheat, and her eyes, when they meet yours, are the grey-green of water under ice, and you feel that she has seen the whole of you in a single glance and has not yet decided what to make of it."
+      - "She looks at you for a long moment. Then something moves behind her face — surprise, or recognition, or a thing too quick to be either — and is put away."
+      - "\"Come,\" says Lady Saelwen. \"Come in out of the wind. You have climbed far.\""
+
+  - id: speak-with-saelwen
+    prompt: "Speak with Lady Saelwen"
+    say:
+      - {text: "The Lady turns from the window as you come. \"You are welcome here,\" she says. \"What would you ask?\"", when: {not: {flag: {entity: player, flag: drank-of-the-glimmermere}}}}
+      - {text: "\"You are changed,\" says the Lady, looking at you. \"A little. Enough.\"", when: {flag: {entity: player, flag: drank-of-the-glimmermere}}}
+    choices:
+      - prompt: "Ask what she sees when she looks at you"
+        when:
+          - {not: {flag: {entity: player, flag: asked-what-saelwen-sees}}}
+        goto: saelwen-sees
+      - prompt: "Ask leave to drink at the Glimmermere"
+        when:
+          - {not: {flag: {entity: player, flag: may-drink}}}
+        goto: saelwen-grants-leave
+      - prompt: "Ask about the Glimmermere"
+        when:
+          - {not: {flag: {entity: player, flag: asked-of-the-glimmermere}}}
+        effects:
+          - {say: ["\"It is a spring that comes up from very deep,\" she says. \"The same water that goes down the Silverrun and out to the sea — only here it is young, and not yet taught to forget. It remembers. It can give back to a man what was taken from him by time or by blows or by sorrow.\" She considers. \"It cannot give back what was taken by a will. That is another matter, and not for water.\""]}
+          - {setFlag: {entity: player, flag: asked-of-the-glimmermere}}
+        goto: speak-with-saelwen
+      - prompt: "Ask her to tell you again where Brackwater lies"
+        when:
+          - {flag: {entity: player, flag: knows-brackwater}}
+        effects:
+          - {say: ["\"East,\" says the Lady patiently. \"Down the High Path to Ferndell, and the Hunters' Road to Haverford, where every road in Aldmere meets. Then the Lakeside Road, a long day, to the Deepmere. A town of grey timber on stilts, with a serpent on its banner. The fisherfolk are plain and shy, and have no love for strangers, but they have a better memory for a kindness than a wrong. Go gently.\""]}
+        goto: speak-with-saelwen
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["She inclines her head, and her eyes are on you as you go."]}
+
+  - id: saelwen-sees
+    visible: false
+    say:
+      - "\"You look at me,\" you say, \"as if you knew me.\""
+      - "The Lady is silent a long breath. The water sings in its channel. Somewhere in the Hall someone is playing a stringed instrument very softly, and breaks off."
+      - "\"I do not,\" she says. \"But I knew a child once, who stood the way you stand when he is asked a question he has not the answer to — with his weight on his back foot, ready to take the blame. It is nothing. Men's faces rhyme, like verses, and a beard is a very good cloak.\" She does not smile. \"I will say only that I have looked at many faces under many beards, and that yours is a face I think I should be sorry to lose.\""
+      - "You wait for her to say more. She does not."
+    effects:
+      - {setFlag: {entity: player, flag: asked-what-saelwen-sees}}
+    goto: speak-with-saelwen
+
+  - id: saelwen-grants-leave
+    visible: false
+    say:
+      - {text: "\"The Warden tells me,\" the Lady says, \"that you told her at first you were a hunter of Ferndell. She tells me the Stair remembers it. It will not bar you — I would not allow it — but I tell you plainly: the Glimmermere is very old, and has seen a great many men who began with a small lie. It does not punish them. It only shows them the shape of what they were hiding.\"", when: {flag: {entity: player, flag: lied-to-the-elves}}}
+      - {text: "\"The Warden tells me that you asked the pool for everything,\" says the Lady, \"and that she bade you sit a night with your hunger. It was well done of her. Remember the night, when you stand at the edge. A hungry man looks into the water and sees only his own face.\"", when: {flag: {entity: player, flag: grasped-at-the-water}}}
+      - "\"You have come a long way, and I think a hard one. I will not ask what you have lost. It is not mine to know — the water will know it for you, if it is a thing it can give.\""
+      - "She gives you her hand. It is cool and dry and very light. \"But hear me. The river does not give back what the world can spare. You will find it so. It will return to you what you need — and the rest, it keeps. Do not mistake what it keeps for what it cannot give.\""
+      - "She looks at you a moment longer, and then lets go, and turns to the window. \"The path to the hollow leaves from the east end of the Hall, by the birches. Go up when you are ready. I will meet you at the water.\""
+    effects:
+      - {setFlag: {entity: player, flag: may-drink}}
+
+  - id: speak-with-corlith
+    prompt: "Speak with Corlith the Songkeeper"
+    say:
+      - "The old Elf looks up from his harp with eyes the colour of a still day. \"Ah,\" he says, \"one of the short-lived. Sit, if you will. I have not talked with one for a long time.\""
+    choices:
+      - prompt: "Ask him about the Elves of Calithar"
+        when: [{not: {flag: {entity: player, flag: asked-corlith-of-calithar}}}]
+        effects:
+          - {say: ["\"We were here before the kingdom,\" says Corlith, \"and we will be here, I think, when it is a thing in a song. We keep the Stair, and the Glimmermere, and the songs. That is all, really. It is enough.\" He runs a finger down the empty frame of the harp. \"We do not meddle in the world of men. We watch, and we are sorry.\" He looks at you. \"Lately, we have been sorry a good deal. There is a grey thing in Kingsholt that smells like old, old rot.\""]}
+          - {setFlag: {entity: player, flag: asked-corlith-of-calithar}}
+        goto: speak-with-corlith
+      - prompt: "Ask him to sing"
+        when: [{not: {flag: {entity: player, flag: heard-the-wanderers-song}}}]
+        goto: corlith-sings
+      - prompt: "Ask if he has any road-food to spare"
+        when: [{not: {flag: {entity: player, flag: got-honeycakes}}}]
+        effects:
+          - {say: ["\"Road-food? Of course.\" Corlith rummages in a sack beside his seat and comes up with three small leaf-wrapped parcels. \"Honey and oats. It does not spoil. Do not let Saelwen see you take them, she thinks I am too generous. She is right.\""]}
+          - {giveItem: {actor: player, item: calithar-honeycake, qty: 3}}
+          - {setFlag: {entity: player, flag: got-honeycakes}}
+        goto: speak-with-corlith
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Walk gently,\" says Corlith, and bends again to his harp."]}
+
+  - id: corlith-sings
+    visible: false
+    say:
+      - "\"Sing?\" Corlith smiles. \"I will sing you the oldest road-song in Aldmere, which the Elves made and the men stole and neither of us can get quite right. It is called The Wanderer's Road. Listen.\""
+      - "He sets the harp-frame on his knee and sings, in a voice cracked and dry and miraculously true:"
+      - {text: "\"Over the hills and the river's bend / the swallow goes and the swallow comes; / the road runs out and the road has no end, / and a wanderer follows it home.\"", pause: true}
+      - "You know it. It is the song of the woman by the Still Pool, in the high room full of light, the song with the hand on your hair, and the words that you almost knew. You know the tune the way your own breath goes in and out."
+      - "He stops, and waits, with his head on one side. He is looking at your lips, and you realize that they have been moving."
+      - "\"Go on,\" says Corlith, very gently. \"There is a second verse. Few remember it.\""
+      - "And you sing it, softly, and not well, in a voice that you do not recognise:"
+      - {text: "\"Lamp in the window and door on the latch, / bread on the board for the one who strays; / the road may be long and the night be black, / but the lamp will burn through all the days.\"", pause: true}
+      - "Silence. A long, absolute silence, as though the whole Hall had stopped to listen. Corlith's hands lie quite still on the harp. His eyes are very bright."
+      - "\"That verse,\" he says at last, \"is not sung outside the old houses of Aldmere. It was made for one of the old queens, to sing to her children. I have not heard it sung in a hundred years.\" He is silent. \"No. I am a foolish old man. It was a nurse, I daresay. Nurses go everywhere.\""
+      - "He does not ask you again. But he does not look at you quite the same way, afterwards."
+    effects:
+      - {setFlag: {entity: player, flag: heard-the-wanderers-song}}
+    goto: speak-with-corlith
+
+  # ── The hollow of the Glimmermere ─────────────────────────────────────────
+  - id: hollow-arrival
+    once: true
+    say:
+      - "The birches thin and stop, and the path comes out on a shelf of turf above the pool. You go down to it slowly, and the sound of your steps falls away, as though the air here had decided not to carry it."
+      - "Lady Saelwen is standing at the water's edge. You did not pass her on the path. She does not seem to be surprised that you are here."
+      - "\"Come,\" she says softly. \"Do not hurry. It has waited a very long time. It can wait a little longer for you to be ready.\""
+
+  - id: kneel-at-the-glimmermere
+    prompt: "Go down to the water's edge"
+    say:
+      - {text: "The Lady stands a little way off, her hands folded, looking at the water. She does not look at you. She is giving you the pool.", when: {not: {flag: {entity: player, flag: drank-of-the-glimmermere}}}}
+      - {text: "The pool lies still, with its shoal of silver turning in it. It looks exactly as it did before, as though nothing had happened — which, you suppose, is true of water.", when: {flag: {entity: player, flag: drank-of-the-glimmermere}}}
+    choices:
+      - prompt: "Kneel, and drink"
+        when: [{not: {flag: {entity: player, flag: drank-of-the-glimmermere}}}]
+        goto: drink-of-the-glimmermere
+      - prompt: "Look into the water"
+        when: [{flag: {entity: player, flag: drank-of-the-glimmermere}}]
+        goto: look-into-the-glimmermere
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["The silver turns, once, as you go, as though to see you off."]}
+
+  - id: look-into-the-glimmermere
+    visible: false
+    say:
+      - "You kneel and look down. The water gives you back your face, as water does: bearded, brown, hard-boned, with the white scar through the brow."
+      - "But the light that moves under the surface seems, for a moment, to gather itself behind your reflection — a pale shape, a hand's breadth behind the eyes, like another face looking out from just beyond. Younger, cleaner. Unsmiling. A little frightened."
+      - "Then the silver turns, and it is only you."
+
+  - id: drink-of-the-glimmermere
+    visible: false
+    say:
+      - "You kneel on the turf at the edge. The grass is cold and very wet. You cup your hands, and lower them, and the water takes them as if they were a part of it."
+      - "It is not cold. That is the first thing. It is as warm as blood, and it does not wet your skin so much as pass into it, like music. You lift your hands to your lips."
+      - "\"Be steady,\" says the Lady, very softly, behind you."
+      - "You drink."
+      - {text: "The world goes silver, and then it goes away.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: drank-of-the-glimmermere}}
+    goto: glimmer-brackwater
+
+  - id: glimmer-brackwater
+    visible: false
+    say:
+      - "Grey water. A great, wide, grey lake under a low sky, and the wind off it smelling of fish and tar and wet timber."
+      - "A jetty of black planks, slick with weed, and your feet on it — small feet, in outgrown boots. You are perhaps nine. You have a stick in your hand, with a hook of bent pin. A pole stands at the end of the jetty with a banner whipping on it: grey cloth, and on the cloth a serpent in dark green thread, coiling, coiling, with a single gold eye."
+      - "A town behind you, of grey timber houses on stilts, joined by plank-walks. A smell of woodsmoke and smoked eel. A gull on the roof. A girl's laughter."
+      - "And hands. Old, brown, knotted hands, with the knuckles swollen, working a net on the planks beside you. A woman's voice, rough as rope: \"No, no, no — over, under, and through the loop, and pull it home. Again. No — look at my fingers, little minnow, not at the gulls. There. See? A knot that'll hold a pike or a hurricane. Your mother won't thank me, teaching you to —\""
+      - "The voice stops, as a string stops, and the vision shivers, as if she had begun to say a thing she was not meant to."
+      - "\"...a clever lad,\" says Mother Nettle, a little too quickly, and the brown hands go on, and the knot is pulled home, and you are laughing."
+    effects:
+      - {setFlag: {entity: player, flag: saw-brackwater}}
+    goto: glimmer-haldor
+
+  - id: glimmer-haldor
+    visible: false
+    say:
+      - "The lake goes out like a candle."
+      - "Green. Spring grass in a long meadow, and a wind, and a great, warm, living weight between your knees: a horse, grey, breathing hard, her ears flicking back to listen to you. You are twelve. You are galloping."
+      - "A voice, a man's voice, deep as a drum, with a laugh in it: \"Heels down, boy! Heels DOWN! Hands low and eyes up — don't look at the ground, lad, look where you mean to go!\""
+      - "You do. You look up. And the horse gathers under you and goes over a hedge like a bird, and you are flying, and the wind is full of your own whooping, and behind you the deep voice roars with delight."
+      - "\"Haldor!\" you cry, turning in the saddle, brimming with joy. \"Haldor, look! Look at me!\""
+      - "A big man on a bay stallion comes thundering up the meadow, grey-bearded already, with a face like the side of a hill and eyes as blue as a summer sky, and he is laughing, and weeping a little, from the wind. \"I'm looking, lad!\" he shouts. \"The gods help me, I'm looking!\""
+      - "It is a love you did not know you were carrying. It strikes you under the ribs like a spear. It is not the love of a boy for a teacher. It is the love of a boy for a man who has stood between him and every dark thing in the world."
+      - {text: "And you know — you know it with your whole body — that he is alive, and that he is waiting, and that you have left him a very long time.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: remembers-haldor}}
+    goto: glimmer-forms
+
+  - id: glimmer-forms
+    visible: false
+    say:
+      - "The meadow fades. You are kneeling at the water's edge, and the world is silver, and yet — your hands are moving."
+      - "They are not yours to command. They rise from your knees, open, and turn, and close on something that is not there: a hilt. Your right foot slides back. Your weight settles. The left hand comes up across the body, and the right goes out, and back, and across — guard, thrust, turn, cut."
+      - "Old forms. Hard-earned forms. Forms drilled over and over on a sunlit yard with a master standing over you, saying again, again, again. Your body knows each one. It knows them like the words of a song. It knows them the way it knew the Word of Mending."
+      - "You come out of the last of them standing, sword-arm extended, eyes level, the shape of a blade in the empty air before you — and you have not a notion who taught you, or when, or why you were so afraid of the sword that you needed to learn it so well."
+      - "At the edge of your sight the Lady is watching, motionless, with one hand against her mouth."
+    effects:
+      - {setFlag: {entity: player, flag: remembers-the-forms}}
+    goto: glimmer-the-name
+
+  - id: glimmer-the-name
+    visible: false
+    say:
+      - "And then the pool is quiet, and still, and the silver in it rises."
+      - "Something is rising out of the deep with it, like a pale fish from the bottom of a well, slow and heavy and very large. You cannot see it. But you know what it is by the pull of it in your chest, the way you know your own name when someone says it behind you in a crowd."
+      - "Your name. The word you have been missing for a month. It is there, in the water, an arm's length beneath the surface, coming up."
+      - {text: "You remember the Warden by the black basin, and the long night of sitting with your hunger. It rises in you now, all the same, hot and greedy. You set your teeth against it.", when: {flag: {entity: player, flag: grasped-at-the-water}}}
+    choices:
+      - prompt: "Reach for it"
+        goto: glimmer-reach
+      - prompt: "Hold still, and let it come"
+        goto: glimmer-wait
+
+  - id: glimmer-reach
+    visible: false
+    say:
+      - "You plunge your hand into the pool, up to the shoulder, and your fingers close on — "
+      - "The water goes black."
+      - "It is not like the dark of night. It is the dark of a closed door, a heavy, hard, deliberate dark, slamming across the water from the depths to the surface. Something under it is held, and does not wish to be found. You feel a cold, strong grip close round your wrist, not on the flesh but on the mind, and wrench."
+      - "You cry out. The pain runs up your arm like fire, and the silver fish scatter in every direction, and the name sinks into the deep, and is gone."
+      - "You are on your back in the wet grass, looking up at the birches with your arm on fire, and you cannot remember what it was that you were reaching for."
+    effects:
+      - {damage: {actor: player, amount: 8, reason: "the dark in the water"}}
+      - {setFlag: {entity: player, flag: reached-for-the-name}}
+    goto: glimmer-after
+
+  - id: glimmer-wait
+    visible: false
+    say:
+      - "You keep your hands on your knees, and you wait. It is the hardest thing you have done in your life."
+      - "The name comes up and up, slow as a thought, closer, closer. Almost within reach. You can feel it on the other side of your lips — one sound, two — "
+      - "And the water goes black."
+      - "It is not like night. It is the dark of a closed door, heavy and deliberate, slamming across the pool from the depth to the surface. Something under it is held, and does not wish to be found. You feel a cold hand, not on your flesh but on your mind, closing quietly over the word, as if to say: not yet."
+      - "The silver scatters. The name sinks. And it does not hurt, not exactly. It is only the sound of a very heavy door shutting."
+    effects:
+      - {setFlag: {entity: player, flag: waited-for-the-name}}
+    goto: glimmer-after
+
+  - id: glimmer-after
+    visible: false
+    say:
+      - "When the light comes back the sun is lower, and you are lying in the grass at the edge of the pool, and the Lady Saelwen is kneeling beside you with her hand on your shoulder. She has been there for some time. There is a tear on her cheek and she has not wiped it away."
+      - "\"I am sorry,\" she says. \"I am so sorry. It would have given you the name, I think, if it could. That was not the water. That was something that does not belong here.\" Her grey-green eyes search your face. \"A will. A hand that holds your name, somewhere, and does not wish to let it go. The water cannot break it. I thought, perhaps — but no.\""
+      - "She helps you up. \"You have what it could give. A town, a man, and a skill of the hands. They are real. Follow them. Brackwater lies east — down the High Path to Ferndell, and the Hunters' Road to Haverford, and then the Lakeside Road to the Deepmere. A day beyond Haverford. You will know it by its banner.\""
+      - "\"And Haldor?\" you say, hoarse. \"The man with the horse?\""
+      - "\"That, I cannot tell you,\" she says. \"I do not know where he is, or what he is. I know only that a name given with love is a good thing to carry, and that you should carry it.\""
+      - "She goes to a place by the birches, and takes up a long, thin shape wrapped in grey cloth, and brings it to you across the grass. \"This has waited in the Hall for two hundred years,\" she says. \"For a hand that wants it for no glory. I think I have found him.\""
+      - "She unwraps it. The blade is long and grey, with a leaf-shaped fuller, and a grip bound with silver wire. \"Evenfall,\" says the Lady. \"The Elf who made it named it for the hour when the last light leaves the high slopes, and the old song says: whoever draws it at evening shall not be taken by the night. It has not been drawn in anger in two hundred years. It is yours.\""
+      - "Your hand closes round the grip. It is cold as a river — and then, as your fingers settle, warm as another hand. Your wrist knows its weight before you do. It is as though you had been carrying it all your life."
+      - "\"Go gently,\" says Lady Saelwen, \"and go with the song.\" She holds your hands in hers a moment longer. \"I should like to see you here again,\" she says, \"when you have your name.\""
+    effects:
+      - {giveItem: {actor: player, item: evenfall}}
+      - {setFlag: {entity: player, flag: knows-brackwater}}
+      - {reveal: {location: brackwater}}

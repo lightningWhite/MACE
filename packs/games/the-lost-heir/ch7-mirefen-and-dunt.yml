@@ -1,0 +1,912 @@
+# Chapter 7 — The Poisoned Fen.
+#
+# The Mirefen: fog, reed, black water, wisps that lure, and things that were
+# frogs. Something has gone wrong with the fen. A Grey Hand alchemist, Master
+# Quell, brews poisons in a drowned watchtower to taint the water that feeds
+# the realm's eastern farms and the Deepmere, and breeds horrors to sell as
+# weapons. The stranger breaks the workshop, and chooses what becomes of
+# Quell. Then, beyond the fen, in the Dead Wood of Dunt, old Morwen the Witch
+# lays the four sigils of the Hand side by side and shows him the one hand
+# behind them all.
+#
+# Flags (all on the player):
+#   met-the-fen-folk     spoke to Withy at Reedhallow
+#   knows-sunken-tower   told where Quell's tower stands
+#   knows-dunt           told the way to the Witch's Path (a spine flag)
+#   rd-boy-healed        the sick fen-child was given a draught
+#   rd-stilts-saved      the hulk at the stilt-village was beaten
+#   qt-knows-water-gate  found the quiet way into the tower
+#   qt-inside            got into the tower
+#   qt-horror-down       Quell's Masterwork beaten
+#   qt-quell-dealt       Quell's fate decided
+#   qt-fen-cured         (choice) he brewed the antidote
+#   qt-quell-dead        (choice) he was killed
+#   qt-quell-fled        (choice) he was let run
+#   qt-workshop-burned   the workshop is ash
+#   morwen-met           met Old Morwen
+#   sees-the-pattern     (spine flag) all four sigils read together
+#   mw-taught            Morwen has taught the Word of Kindling
+#   knows-thornhold      (spine flag) Haldor's face and the way to Thornhold
+# Reads qs-varn-spared from chapter 6: if the envoy was let go, the Hand knew.
+
+locations:
+
+  # ── The hub: the fen itself ───────────────────────────────────────────────
+  - id: mirefen
+    name: "The Mirefen"
+    type: wilderness
+    region: mirefen
+    discovered: false
+    mapPosition: {x: 210, y: 180}
+    description:
+      - {text: "The fog is thin this hour, and you can see a long way across the fen: a flat country of reed and black water, with here and there a dead tree like a drowned man's hand, and pale lights moving where no lamp should be.", when: {dayPart: [day]}}
+      - {text: "Night on the fen, and the fog so thick that the stars are only a rumour. Out in it the pale lights drift and gather, and they do not seem to be going anywhere.", when: {dayPart: [night]}}
+      - "Reed and black water and fog. The old causeway runs through it on drowned stones, and on either hand the fen goes on in every direction like a held breath. The smell is of old water and of something under it, sharp and sweet, that catches in the back of the throat: the smell, you think, of a sickroom."
+    scenes: [look-over-the-black-water, mace.core:rest-a-while]
+    onArrive: mirefen-arrival
+    exits:
+      - {to: brackwater, route: fen-causeway-road, label: "Take the Drowned Causeway to Brackwater"}
+      - {to: qal-serith, route: salt-margin, label: "Follow the Salt Margin west to Qal-Serith"}
+      - {to: dunt, route: dunt-path, label: "Take the Witch's Path to the Dead Wood of Dunt", hiddenUntil: [{flag: {entity: player, flag: knows-dunt}}]}
+      - {to: reedhallow, route: fen-to-reedhallow, label: "Follow the stilt-walks to Reedhallow"}
+      - {to: wisp-mere, route: fen-to-mere, label: "Wade out across the fen to the Wisp-Mere"}
+      - {to: sunken-tower, route: fen-to-tower, label: "Pick a way through the reeds to the sunken tower", hiddenUntil: [{flag: {entity: player, flag: knows-sunken-tower}}]}
+
+  # ── The fen-folk ──────────────────────────────────────────────────────────
+  - id: reedhallow
+    name: "Reedhallow"
+    type: settlement
+    region: mirefen
+    discovered: false
+    safe: true
+    mapPosition: {x: 184, y: 160}
+    description:
+      - "A village on stilts, forty houses of reed and tarred timber raised on black poles above the fen, joined by walkways of split logs that sway when you cross them. Eel-traps hang from every eave, and nets, and bundles of drying marsh-mint. Everywhere the people go with their eyes on the water, and the water, here and there, is white with the bellies of dead fish."
+    entities: [withy-of-reedhallow, wren-eel-catchers-boy]
+    scenes: [answer-the-shouting-at-the-water, mace.core:rest-a-while, mace.core:sleep-until-morning]
+    exits:
+      - {to: mirefen, route: fen-to-reedhallow, label: "Walk back along the stilt-walks to the fen"}
+
+  # ── Where the wisps gather ────────────────────────────────────────────────
+  - id: wisp-mere
+    name: "The Wisp-Mere"
+    type: wilderness
+    region: mirefen
+    discovered: false
+    mapPosition: {x: 238, y: 206}
+    description:
+      - "A round black mere in a ring of dead alders, and the lights. There may be forty or four hundred of them, pale and cold and bluer than candle-flame, drifting over the water in slow patient circles. They do not make a sound. When you move, they turn to look."
+    scenes: [look-over-the-wisp-mere, watch-the-wisps]
+    exits:
+      - {to: mirefen, route: fen-to-mere, label: "Wade back across the fen"}
+
+  # ── The alchemist's tower ─────────────────────────────────────────────────
+  - id: sunken-tower
+    name: "Quell's Sunken Tower"
+    type: wilderness
+    region: mirefen
+    discovered: false
+    mapPosition: {x: 246, y: 164}
+    description:
+      - "An old watchtower, drowned to the third storey: an ancient round keep of grey stone leaning out of the fen at a sick angle, its lower windows under water and its upper ones lit. A boat-landing of new timber has been built against its flank, and a plank door hung in the old arch, and beyond the door a smell that makes your eyes water — vinegar and rot and something hot and green."
+    scenes: [study-the-tower]
+    exits:
+      - {to: mirefen, route: fen-to-tower, label: "Pick your way back through the reeds"}
+
+  # ── The Dead Wood of Dunt ─────────────────────────────────────────────────
+  - id: dunt
+    name: "The Dead Wood of Dunt"
+    type: wilderness
+    region: mirefen
+    discovered: false
+    safe: true
+    mapPosition: {x: 280, y: 140}
+    description:
+      - "Grey dead trees, and a hut among them. The trees are not burnt or blighted. They stand quite whole, silver-grey and bare, as though the whole wood had been stopped like a clock at the moment of its dying. Not a leaf, not a bird, not a sound. And in the heart of it a low round hut, with a roof like a hat pulled down over its eyes, and a thread of smoke, and a single window lit."
+    entities: [old-morwen]
+    scenes: [look-at-the-dead-trees, mace.core:rest-a-while, mace.core:sleep-until-morning]
+    exits:
+      - {to: mirefen, route: dunt-path, label: "Take the Witch's Path back into the Mirefen"}
+
+
+routes:
+
+  - id: fen-to-reedhallow
+    name: "The Stilt-Walks"
+    from: mirefen
+    to: reedhallow
+    ticks: 3
+    terrain: fen-causeway
+    description:
+      - "Poles, and log-walks, and the creak of the whole village moving a little in the wind."
+
+  - id: fen-to-mere
+    name: "Across the Fen"
+    from: mirefen
+    to: wisp-mere
+    ticks: 4
+    terrain: fen-causeway
+    dangerLevel: 4
+    encounters: fen-byways
+    description:
+      - "Waist-deep in reeds, with the mud sucking at your boots, and the lights moving ahead."
+
+  - id: fen-to-tower
+    name: "Through the Reeds"
+    from: mirefen
+    to: sunken-tower
+    ticks: 5
+    terrain: fen-causeway
+    dangerLevel: 5
+    encounters: fen-byways
+    description:
+      - "A track of trampled reed that someone keeps open, and a smell that grows with every step."
+
+
+# The short ways inside the fen: the lights and the fog, but no hulks. The
+# long roads into the fen (world.yml's fen-roads) carry those.
+encounterTables:
+
+  - id: fen-byways
+    name: "The Fen Byways"
+    chance: 0.2
+    minGapTicks: 6
+    entries:
+      - id: byway-wisp
+        weight: 10
+        cooldownTicks: 40
+        scene: a-wisp-beckons
+      - id: byway-quiet
+        weight: 10
+        scene: the-fen-breathes
+
+
+quests:
+
+  - id: the-poisoned-fen
+    name: "The Poisoned Fen"
+    summary: "A hut in a dead grey wood beyond a fen, a woman's cool hand, and an old crone's cracked singing. Find the Witch of Dunt, beyond the Mirefen."
+    stages:
+      - id: into-the-fen
+        journal: "You remember a witch in a dead wood beyond a fen, and Seren-Akhal named her: Old Morwen of Dunt, beyond the Mirefen, east along the Salt Margin. But the fen is sick: the fish are dying, and there are things in it that were once frogs. Find someone who knows the fen. Seren-Akhal spoke of fen-folk who live on stilts."
+        complete:
+          - {flag: {entity: player, flag: met-the-fen-folk}}
+      - id: the-source-of-the-poison
+        journal: "The fen-folk of Reedhallow say the water turned two seasons ago, when grey-cloaked men came to a drowned watchtower in the reeds and began to build. Something is being brewed there. Find the way in."
+        complete:
+          - {flag: {entity: player, flag: qt-inside}}
+      - id: the-workshop
+        journal: "You are inside Master Quell's sunken tower: the vats, the pits, the thing that has been bred in them. Whatever he is making, it is being made to be sold, and it is poisoning the Deepmere on the way. Put an end to it — the horror, the alchemist, and the workshop."
+        complete:
+          - {flag: {entity: player, flag: qt-workshop-burned}}
+      - id: the-witchs-path
+        journal: "The workshop is ash, and you carry the alchemist's writ, signed by no name, only a grey hand. Take the Witch's Path to the Dead Wood of Dunt. Old Morwen may know what to do with a handful of marks of the Hand."
+        complete:
+          - {flag: {entity: player, flag: sees-the-pattern}}
+      - id: the-kindled-word
+        journal: "Old Morwen has laid the four marks side by side, and there is one hand behind them all, reaching from the Regent's own throne. She has not finished with you. Ask her to teach you, and ask what she remembers of the boy she once sang a fever out of."
+        complete:
+          - {flag: {entity: player, flag: knows-thornhold}}
+    onComplete:
+      - {say: ["Thornhold. Haldor. A grey-bearded lord on a horse, and a hall ringed with thorn. It is a long road west — but at last a road, and not a fog."]}
+      - {raiseMax: {actor: player, stat: hitpoints, amount: 10}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 10, reason: "the Witch's blessing"}}
+      - {reveal: {location: thornhold}}
+      - {advanceQuest: {quest: the-wardens-counsel}}
+
+
+entities:
+
+  - id: withy-of-reedhallow
+    extends: fantasy.core:villager
+    name: "Withy of Reedhallow"
+    description: "The eldest of the fen-folk: a tiny, bent woman in a coat of eel-skin, with a face like a dried apple and a pipe she is not smoking because there is no dry tobacco in the whole fen. She has the quick, bright eye of a heron. She looks at everything as if she were pricing it."
+    scenes: [speak-with-withy]
+
+  - id: wren-eel-catchers-boy
+    extends: fantasy.core:villager
+    name: "Wren, the eel-catcher's boy"
+    description: "A scrawny child of eight or nine, wrapped in a patched blanket and sitting on a doorstep with his feet in the air, because he is not allowed to put them down on the planks. He has a wet, rattling cough. Everyone gives him a wide berth, and he has noticed."
+    scenes: [speak-with-wren]
+
+  - id: quells-masterwork
+    kind: actor
+    name: "Quell's Masterwork"
+    description: "It might once have been a salamander. It is the length of a cart and the colour of a drowned man's skin, with a clear thin flesh through which you can see the organs working, and too many limbs, and a head all jaw. It breathes in long wet rasps, and where it has lain the stone is eaten away."
+    tags: [beast, monster, mutant]
+    disposition: hostile
+    combat: {profile: masterwork-profile}
+    stats:
+      hitpoints: {base: 150, max: 150}
+      stamina:   {base: 80, max: 80}
+      strength:  {base: 60}
+      speed:     {base: 35}
+
+  # Half-grown: the stilt-village's own trouble, a size smaller than the
+  # ox-sized hulks of the open fen, so the fight is fair for a man still
+  # finding his strength.
+  - id: reedhallow-hulkling
+    extends: mire-hulk
+    name: "Half-Grown Mire-Hulk"
+    description: "It is the size of a pony, not yet of an ox, and its blisters are still pink. It is only a little less hungry than its elders."
+    stats:
+      hitpoints: {base: 32, max: 32}
+      strength:  {base: 40}
+
+  - id: old-morwen
+    extends: fantasy.core:villager
+    name: "Old Morwen, the Witch of Dunt"
+    description: "A woman so old that she seems to have gone through age and out the far side into something else: a tiny, upright figure in a coat of dark patchwork, her hair a white bundle skewered with bone pins, her face a map of every road she has ever walked. Her eyes are the brightest thing in the wood. She does not look away, and she does not blink."
+    scenes: [speak-with-morwen]
+
+  - id: word-of-kindling
+    kind: item
+    name: "The Word of Kindling"
+    description: "A word of the old tongue, set in your mind like a coal in a hearth: when you speak it, your arm remembers every fire it has ever lit."
+    tags: [spell]
+    item:
+      weight: 0
+      stackable: false
+      baseValue: 0
+      use:
+        consumed: false
+        effects:
+          - {adjustStat: {actor: player, stat: stamina, delta: -12, reason: "the Word of Kindling"}}
+          - {applyModifier: {actor: player, stat: strength, add: 20, ticks: 6, label: "kindling"}}
+          - {say: ["You speak the Word, and your blood catches like dry thatch. The strength comes up in you as a fire comes up in a draught."]}
+
+
+moves:
+
+  - id: masterwork-snap
+    name: "Snap"
+    type: thrust
+    tell: "The great head draws back on its long neck, jaws gaping wide on rows of hooked teeth — and then it is coming, straight at you."
+    vagueTell: "The great head draws back."
+    windupMs: 4500
+    counters: [dodge]
+    range: {min: 0, max: 5, sweetMin: 1, sweetMax: 4}
+    damage: {min: 7, max: 11, type: pierce}
+    cost: 12
+
+  - id: masterwork-vitriol
+    name: "Vitriol"
+    type: slash
+    tell: "Its throat swells and the thin skin goes green. It swings its head wide and opens its jaws — a sheet of burning vitriol is coming."
+    vagueTell: "Its throat swells."
+    windupMs: 4200
+    counters: [block, dodge]
+    range: {min: 1, max: 9, sweetMin: 3, sweetMax: 8}
+    damage: {min: 4, max: 7, type: acid}
+    cost: 10
+
+  - id: masterwork-sweep
+    name: "Tail sweep"
+    type: sweep
+    tell: "The great body twists and the tail comes round, low and wide and thick as a tree."
+    vagueTell: "The body twists."
+    windupMs: 4000
+    counters: [jump]
+    range: {min: 0, max: 6, sweetMin: 1, sweetMax: 5}
+    damage: {min: 6, max: 8, type: bludgeon}
+    cost: 9
+
+  - id: masterwork-thrash
+    name: "Thrash"
+    type: grapple
+    tell: "Every limb it has opens at once, clawing, and the whole mass of it lurches at you like a landslide."
+    vagueTell: "Its limbs open."
+    windupMs: 4800
+    counters: [strike]
+    range: {min: 0, max: 5.5, sweetMin: 0.5, sweetMax: 4}
+    damage: {min: 6, max: 10, type: slash}
+    cost: 12
+
+  - id: masterwork-shudder
+    name: "Shudder"
+    type: feint
+    feint: true
+    tell: "It rears and shudders, jaws wide, as if about to snap — but the great eye is rolling, and nothing follows."
+    vagueTell: "It rears and shudders."
+    windupMs: 3000
+    counters: [strike]
+    range: {min: 0, max: 5, sweetMin: 1, sweetMax: 4}
+    cost: 3
+
+
+combatProfiles:
+
+  - id: masterwork-profile
+    name: "Quell's Masterwork"
+    moves: [masterwork-snap, masterwork-vitriol, masterwork-sweep, masterwork-thrash, masterwork-shudder, block, dodge]
+    aggression: 0.65
+    feintChance: 0.1
+    tellClarity: 0.85
+    fleeThreshold: 0.0
+    windedText: "It sinks on its belly in the slime, its sides heaving, its jaws working on nothing."
+    tiredText: "Its movements have gone ponderous, and it drips."
+    patterns:
+      - {sequence: [masterwork-vitriol, masterwork-snap, masterwork-sweep], weight: 40}
+      - {sequence: [masterwork-shudder, masterwork-thrash], weight: 25}
+      - {sequence: [masterwork-sweep, masterwork-vitriol, masterwork-vitriol], weight: 20}
+      - {sequence: [masterwork-snap, masterwork-thrash], weight: 15}
+
+
+scenes:
+
+  # ── The fen, and arriving ─────────────────────────────────────────────────
+  - id: mirefen-arrival
+    once: true
+    say:
+      - "The fog is a wall, and then you are in it. Sound dies at once. Your own footsteps on the old stones come back to you flat and strange, as though the fen were listening and thought little of what it heard."
+      - "Reed and reed and reed, and between them black water, and on the water, as you look, things floating: small pale belly-up shapes in their hundreds, drifting all one way on the slow current. Fish. Every one dead."
+      - "And from out of the fog, not far off, something very large goes into the water with a sound like a dropped cart."
+      - {text: "You have never been here. You are almost certain you have never been here. Yet your hand has gone to your hip, and found no sword, as though it expected one.", pause: true}
+
+  - id: look-over-the-black-water
+    prompt: "Look closely at the black water"
+    once: true
+    say:
+      - "You kneel on the causeway and look. The water is not clear, as fen water often is, and not brown with peat. It is black, a clean oily black, and on its surface a sheen of colours like a spilled pot of dye."
+      - "The dead fish drift on it past your knee. Their eyes are milky, their gills torn and swollen. One has a growth on its flank: a second, small, blind mouth, opening and closing."
+      - "Where the water comes from, you cannot tell. But all of it is moving the same way — east, toward the farmlands, and the great dark lake of the Deepmere."
+      - "Whoever did this did it on purpose, you think, with a small cold clear certainty, and he did it upstream."
+
+  # ── Reedhallow ────────────────────────────────────────────────────────────
+  - id: speak-with-withy
+    prompt: "Speak with Withy, the eldest of Reedhallow"
+    say:
+      - {text: "The old woman looks up at you from her net-mending and goes on mending. \"Tall. Beard. Cloak that's been somewhere,\" she says. \"Walking in daylight. Where's your horse? Where's your fine armour? What d'you want in the fen, outlander, that's not the death of you?\"", when: {not: {flag: {entity: player, flag: met-the-fen-folk}}}}
+      - {text: "\"Back,\" says Withy. \"And not dead yet. I'll allow it.\"", when: {flag: {entity: player, flag: met-the-fen-folk}}}
+    choices:
+      - prompt: "Tell her who sent you, and why you have come"
+        when: [{not: {flag: {entity: player, flag: met-the-fen-folk}}}]
+        goto: withy-greets-you
+      - prompt: "Ask what has gone wrong with the fen"
+        when: [{flag: {entity: player, flag: met-the-fen-folk}}]
+        goto: withy-on-the-sickness
+      - prompt: "Ask whether anyone here knows the Witch of Dunt"
+        when:
+          - {flag: {entity: player, flag: met-the-fen-folk}}
+          - {not: {flag: {entity: player, flag: knows-dunt}}}
+        goto: withy-on-the-witch
+      - prompt: "Give the sick boy a healing draught"
+        when:
+          - {flag: {entity: player, flag: met-the-fen-folk}}
+          - {hasItem: {actor: player, item: fantasy.core:healing-draught}}
+          - {not: {flag: {entity: player, flag: rd-boy-healed}}}
+        goto: withy-heals-the-boy
+      - prompt: "Tell her what you have done at the tower"
+        when: [{flag: {entity: player, flag: qt-workshop-burned}}]
+        goto: withy-hears-of-the-tower
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Mind the planks,\" says Withy. \"The third one from the end is only a rumour.\""]}
+
+  - id: withy-greets-you
+    visible: false
+    say:
+      - "You tell her what you can: that you are looking for the Witch of Dunt, and have been sent by a Sandbinder who knew the name. You say nothing of your own, because you have nothing of your own to say."
+      - "\"Hm,\" says Withy. She looks you over, boots to beard, in the manner of a woman choosing a fish. \"Seren-Akhal's name, eh. We trade glass with the deep folk. They're honest, as sand goes.\" She sniffs. \"Sit down, then. Sit. You'd better hear it from somebody.\""
+      - "She tells you, sharp and brief, as if every word cost her a coin: that two seasons back, the fish began to die. That after the fish came the otters, and after the otters the herons. That the frogs of the deep mere began to swell, and swelled, and did not stop. \"Frogs as big as dogs. Then toads as big as oxen. Then — worse.\""
+      - "\"The children cough,\" she says. \"The old die. The water's not fit to drink without boiling and not fit to boil without a charm. And the grey men came, and built their tower, and told us it was the Regent's own work, a reservoir for the realm. We are forty houses. We are not fools. But we are forty houses.\""
+    effects:
+      - {setFlag: {entity: player, flag: met-the-fen-folk}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: withy-on-the-sickness
+    visible: false
+    say:
+      - "\"The tower,\" says Withy. She takes the unlit pipe out of her mouth and points with it, north-east, into the fog. \"A day's wade. It was a watchtower once, in the old king's grandfather's time. Drowned when the fen rose. Two seasons ago grey men came with barges and oakum and built a landing on it. Since then, the colour of the water.\""
+      - "\"There's an alchemist,\" she says. \"A thin man who goes about in smoked glass and a rubber apron and never gets his boots wet. The boatmen have seen him. He has a name — Quell. And there are things in his tower that scream at night.\""
+      - "She spits, accurately, over the edge of the walk. \"I'd not go there. But I'm an old woman and you've the look of a man who goes places. Follow the stilt-walks to the fen road and go north-east; there's a track of trampled reed. They keep it open. They don't know we watch.\""
+    effects:
+      - {setFlag: {entity: player, flag: knows-sunken-tower}}
+
+  - id: withy-on-the-witch
+    visible: false
+    say:
+      - "Her face does something complicated. \"Morwen,\" she says. \"Aye. Everyone in the fen knows Morwen, and nobody goes to her until the third time they'd rather die. She's — \" She makes a small gesture with the pipe. \"She was old when my grandmother's grandmother was young.\""
+      - "\"You want the Witch's Path. It starts at the standing stone on the north edge of the fen, where the reeds stop. A stone like a tooth, with a ring of grey moss. Beyond the stone the trees are dead, and you keep to the path, and you do not touch the trees, and you do not call out, and you do not take anything from the wood, not so much as a twig.\" She looks at you hard. \"And you do not lie to her. She knows.\""
+      - "\"Will it do you good, going?\" she says. \"I could not tell you. But I'd go.\""
+    effects:
+      - {setFlag: {entity: player, flag: knows-dunt}}
+
+  - id: withy-heals-the-boy
+    visible: false
+    say:
+      - "She watches you cross to the doorstep and crouch before the boy. \"Wren,\" you say, \"will you drink something nasty for me?\" He looks at his grandmother. She nods, very slightly."
+      - "He drinks, and makes a fine terrible face, and coughs once — a great wet rack of a cough — and then does not cough again. His chest rises and falls, easy and slow, and some of the grey goes out of his cheeks."
+      - "Withy says nothing for a long time. Then she says, quite gruffly: \"There's a back way into that tower, a water-gate, low down on the seaward side, where they dump the slops. The boys have seen the grey men's boats go in and out of it. It's not guarded, because it stinks. I'll show you where.\""
+    effects:
+      - {takeItem: {actor: player, item: fantasy.core:healing-draught}}
+      - {setFlag: {entity: player, flag: rd-boy-healed}}
+      - {setFlag: {entity: player, flag: qt-knows-water-gate}}
+      - {setFlag: {entity: player, flag: knows-sunken-tower}}
+
+  - id: withy-hears-of-the-tower
+    visible: false
+    say:
+      - {text: "She hears you out with her eyes shut. When you have finished, she opens them. \"The water'll clear,\" she says. \"Quell brewed an antidote, you say, and had to pour it in the fen himself, with the fen-folk's boys standing round with hooks. Well. I'd have watched that.\" She is very nearly smiling.", when: {flag: {entity: player, flag: qt-fen-cured}}}
+      - {text: "She hears you out with her eyes shut. When you have finished, she opens them. \"So the man is dead, and the poison with him,\" she says, heavily. \"Not the poison. It'll sit in the fen a generation, now, and the children will cough. But it'll stop getting worse.\" She nods slowly. \"That's something. That's more than we had.\"", when: {flag: {entity: player, flag: qt-quell-dead}}}
+      - {text: "She hears you out with her eyes shut. When you have finished, she opens them, and they are cold. \"You let him go,\" she says. \"The man who made it.\" She says nothing for a long while. \"Well. It was yours to do. But he'll be at it again, in another fen, and you'll hear of it. Or somebody will.\"", when: {flag: {entity: player, flag: qt-quell-fled}}}
+      - "\"We saw the smoke,\" she adds. \"The whole fen did. It went up like a pyre, and the wisps came out of the mere in their hundreds and went round it three times, and then they went out one by one, like candles. I had never seen that before. I should not like to see it again.\""
+
+  - id: speak-with-wren
+    prompt: "Speak with Wren, the eel-catcher's boy"
+    say:
+      - {text: "\"Are you a grey man?\" says Wren, with a cough that goes on a good while. \"Granny says if you're a grey man I'm to scream.\" He considers. \"You've not got a cloak. I'll not scream yet.\"", when: {not: {flag: {entity: player, flag: rd-boy-healed}}}}
+      - {text: "\"I can breathe!\" shouts Wren, and does so, a great deal, to show you. \"Did you see me breathe? I did it all the way down.\"", when: {flag: {entity: player, flag: rd-boy-healed}}}
+    choices:
+      - prompt: "Ask what he has seen in the fen"
+        goto: wren-on-the-fen
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Mind the big frogs,\" says Wren. \"They don't say sorry.\""]}
+
+  - id: wren-on-the-fen
+    visible: false
+    say:
+      - "\"I saw the lights go round the mere,\" says Wren. \"Round and round. Granny says they're the drowned folk's lamps. They want you to follow. If you follow, you drown. But once I saw them go in a line, straight, all of them, like they were pointing.\" He coughs. \"At the grey men's tower. I think they don't like it either.\""
+      - "\"There's a big thing in it,\" he says, lowering his voice. \"You can hear it at night. It sounds like somebody drowning very slowly.\""
+
+  - id: answer-the-shouting-at-the-water
+    prompt: "Go to the water's edge, where the shouting is"
+    once: true
+    say:
+      - "Somebody is screaming at the far end of the walk. You run. The planks bounce and swing under your boots, and the fen-folk are flattening themselves into doorways as something huge and wet drags itself up the pole of the nearest house."
+      - "It was a toad once. It is the size of a pony now, and blistered, and its tongue is a spear. A woman stands with a net-pole, between it and a doorway where, you realise, a child is hiding."
+      - {text: "\"Get behind me,\" you say. You do not remember deciding to say it.", pause: true}
+    effects:
+      - startCombat:
+          against: [reedhallow-hulkling]
+          canFlee: true
+          onWin: hulk-falls
+          onLose: hulk-wins
+          onFlee: hulk-driven-off
+
+  - id: hulk-falls
+    visible: false
+    say:
+      - "The great thing goes over backward into the black water with a sound like a house falling, and does not come up. The fen-folk come out of their doorways one at a time and look at you, and at the ripples."
+      - "A man with a net-pole begins, very slowly, to laugh, and then to cry, and the woman puts an arm round him. \"They come every week now,\" she says. \"Every week. We had nothing to hit them with.\""
+      - "They press upon you, without being asked, a string of smoked eels and a skin of boiled water, and you take them because refusing would be an insult."
+    effects:
+      - {setFlag: {entity: player, flag: rd-stilts-saved}}
+      - {giveItem: {actor: player, item: fantasy.core:bread, qty: 2}}
+
+  - id: hulk-wins
+    visible: false
+    say:
+      - "You wake in a loft under a thatch, with a wet cloth on your head and a woman's rough hand holding yours. \"It went back into the water,\" says Withy, from somewhere out of sight. \"It had had enough of you, I think. We dragged you in. Stay still. You're mostly bruise.\""
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 10}}
+      - {move: {actor: player, to: reedhallow}}
+      - {advanceTime: {ticks: 8}}
+
+  - id: hulk-driven-off
+    visible: false
+    say:
+      - "You back away along the walk and the fen-folk drive the thing off with fire-brands and pole-hooks, shouting. It sinks back into the water, sulking. Nobody blames you. They are used to it."
+
+  # ── The Wisp-Mere ─────────────────────────────────────────────────────────
+  - id: look-over-the-wisp-mere
+    prompt: "Look out across the mere"
+    once: true
+    say:
+      - "They are not, you decide, will-o'-the-wisps in the old sense: they do not drift and die. They *keep station*. A great slow ring of them, turning, with the mere in the middle like the eye of a storm, and every light in the ring faces inward."
+      - "You think of what you have heard: that the drowned folk of the old fen-villages set lamps on the water for their lost, and the lamps never went out. You think of the poisoned water, and the dead fish, and the thin sweet smell. And you feel, for the first time in this wood, a sort of grief that is not your own."
+
+  - id: watch-the-wisps
+    prompt: "Watch the wisps more closely"
+    say:
+      - {text: "The wisps turn, and turn, and now and then a few of them break from the ring and drift toward you, slow, pale, curious. Warm light on your face. A great wish to follow, as soft as a hand on the back of the neck.", when: {not: {flag: {entity: player, flag: qt-knows-water-gate}}}}
+      - {text: "The wisps turn, patient and pale. You know now where they would lead you, and they seem to know that you know.", when: {flag: {entity: player, flag: qt-knows-water-gate}}}
+    choices:
+      - prompt: "Follow the nearest wisp"
+        when: [{not: {flag: {entity: player, flag: qt-knows-water-gate}}}]
+        goto: follow-the-wisp
+      - prompt: "Use Sand-Sight to read the pattern of the wisps"
+        when:
+          - {hasItem: {actor: player, item: sand-sight}}
+          - {not: {flag: {entity: player, flag: qt-knows-water-gate}}}
+        goto: read-the-wisps
+      - prompt: "Leave them be"
+        effects:
+          - {say: ["You turn your back on the lights. You feel them watching you go."]}
+
+  - id: follow-the-wisp
+    visible: false
+    say:
+      - "You step off the stones. The wisp draws ahead, always just out of reach, and you follow it across a hundred yards of reed, and your boot comes down on nothing, and the fen takes you to the waist."
+      - "You claw your way out, spitting black water, and when you look up the wisp is a dozen yards on, patient, over a low dark shape in the reeds: the foot of a tower, and in its flank a low black arch with a rusted grille hanging off one hinge."
+      - "It dims, and goes out. You think it is, perhaps, pleased with you."
+    effects:
+      - {damage: {actor: player, amount: 8, reason: "the drowning mire"}}
+      - {setFlag: {entity: player, flag: qt-knows-water-gate}}
+      - {setFlag: {entity: player, flag: knows-sunken-tower}}
+
+  - id: read-the-wisps
+    visible: false
+    say:
+      - "You breathe out and the world slows and goes amber. The lights hang in the air like seeds. And in the long slow hush you see what you could not see before: that they are not drifting at random. Each follows the next in a line, and the line, bent and long, runs off north-east across the reed like a chalk-line on a floor."
+      - "You follow it with your eyes, and find the end: a low dark shape in the fog, and a black arch at its foot where the water runs out. They have been pointing at it all this time."
+      - "The slow amber hush ends, and your stamina with it, and the lights hang before you, a little brighter than they were, and one by one they sink toward the water."
+    effects:
+      - {adjustStat: {actor: player, stat: stamina, delta: -12, reason: "Sand-Sight"}}
+      - {setFlag: {entity: player, flag: qt-knows-water-gate}}
+      - {setFlag: {entity: player, flag: knows-sunken-tower}}
+
+  # ── Quell's tower ─────────────────────────────────────────────────────────
+  - id: study-the-tower
+    prompt: "Study the sunken tower"
+    say:
+      - {text: "The tower leans over the water like a drunk. A barge is moored at its flank, piled with sealed barrels, and a grey-cloaked man sits on the plank-door's step, sharpening a knife and not looking at the fen.", when: {not: {flag: {entity: player, flag: qt-inside}}}}
+      - {text: "The tower is a black shell, roofless, and the last of the smoke goes up from it like a prayer. The fen's water, where it flows out of the old arch, is running clear.", when: {flag: {entity: player, flag: qt-workshop-burned}}}
+      - {text: "You are inside the tower, in the stink and green glow of the workshop.", when: [{flag: {entity: player, flag: qt-inside}}, {not: {flag: {entity: player, flag: qt-workshop-burned}}}]}
+    choices:
+      - prompt: "Slip in by the water-gate"
+        when:
+          - {flag: {entity: player, flag: qt-knows-water-gate}}
+          - {not: {flag: {entity: player, flag: qt-inside}}}
+        goto: tower-water-gate
+      - prompt: "Show the Envoy's Seal at the front door"
+        when:
+          - {hasItem: {actor: player, item: sigil-qal-serith}}
+          - {not: {flag: {entity: player, flag: qs-varn-spared}}}
+          - {not: {flag: {entity: player, flag: qt-inside}}}
+        goto: tower-seal-door
+      - prompt: "Show the Envoy's Seal at the front door"
+        when:
+          - {hasItem: {actor: player, item: sigil-qal-serith}}
+          - {flag: {entity: player, flag: qs-varn-spared}}
+          - {not: {flag: {entity: player, flag: qt-inside}}}
+        goto: tower-seal-fails
+      - prompt: "Break in through the front door"
+        when: [{not: {flag: {entity: player, flag: qt-inside}}}]
+        goto: tower-forced
+      - prompt: "Search the alchemist's benches"
+        when:
+          - {flag: {entity: player, flag: qt-inside}}
+          - {not: {flag: {entity: player, flag: qt-searched-benches}}}
+          - {not: {flag: {entity: player, flag: qt-workshop-burned}}}
+        goto: tower-benches
+      - prompt: "Go down to the breeding-pits"
+        when:
+          - {flag: {entity: player, flag: qt-inside}}
+          - {not: {flag: {entity: player, flag: qt-horror-down}}}
+        goto: tower-pits
+      - prompt: "Confront Master Quell in his laboratory"
+        when:
+          - {flag: {entity: player, flag: qt-horror-down}}
+          - {not: {flag: {entity: player, flag: qt-quell-dealt}}}
+        goto: quell-confrontation
+      - prompt: "Put the workshop to the torch"
+        when:
+          - {flag: {entity: player, flag: qt-quell-dealt}}
+          - {not: {flag: {entity: player, flag: qt-workshop-burned}}}
+        goto: tower-burns
+      - prompt: "Leave the tower"
+        effects:
+          - {say: ["You step back from the arch, and the smell follows you a long way into the reeds."]}
+
+  - id: tower-water-gate
+    visible: false
+    say:
+      - "The water-gate is where the wisps showed you: a low black arch at the tower's foot, where a stinking brown trickle runs out. The rusted grille hangs on one hinge, and you wade in under it up to the chest, in water that burns the skin."
+      - "The tunnel opens on a stone stair, and the stair on a cellar, empty and dim. Up the steps you can hear the clink of glass, and a man humming. Nobody is guarding the slops."
+    effects:
+      - {damage: {actor: player, amount: 3, reason: "the burning water"}}
+      - {setFlag: {entity: player, flag: qt-inside}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: tower-seal-door
+    visible: false
+    say:
+      - "You walk up to the plank door as if you owned the fen. The man on the step looks up from his knife and begins to say something, and you take the ring of grey iron off your finger and hold it up in the light. The open hand."
+      - "He is on his feet before you have finished. \"Beg pardon, sir. We were not told. Master Quell is below. He will be — pleased.\" He does not look at your face. He looks at the ring. The Hand has taught its servants never to look at anything else."
+      - "He opens the door. Inside, the smell is a wall."
+    effects:
+      - {setFlag: {entity: player, flag: qt-inside}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: tower-seal-fails
+    visible: false
+    say:
+      - "You hold up the ring. The man on the step looks at it, and at you, and goes very still. \"Bearded,\" he says, quietly, to nobody. \"Northern cloak. No name.\" He stands, and the knife in his hand is suddenly not for sharpening. \"The envoy's bird flew home and sang, friend. Master Quell said to watch for a man exactly like you.\""
+      - "He whistles. A second man comes round the barge, grey-cloaked, with a sword."
+    goto: tower-guards-fight
+
+  - id: tower-forced
+    visible: false
+    say:
+      - "You kick the plank door, and it comes off its pin. The man on the step is up with the knife before you have done it, and another is coming round the barge with a sword, and neither says anything at all. They have the look of men who are paid not to ask."
+    goto: tower-guards-fight
+
+  - id: tower-guards-fight
+    visible: false
+    effects:
+      - startCombat:
+          against: [grey-hand-cutthroat, grey-hand-cutthroat]
+          canFlee: true
+          onWin: tower-guards-down
+          onLose: tower-guards-win
+          onFlee: tower-guards-flee
+
+  - id: tower-guards-down
+    visible: false
+    say:
+      - "The second one goes into the water with a weary, bubbling sigh. The door is open. Behind it a stone passage, lit by a dull green glow, and the smell coming out of it like heat from an oven."
+    effects:
+      - {setFlag: {entity: player, flag: qt-inside}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: tower-guards-win
+    visible: false
+    say:
+      - "You wake on the causeway in the grey dawn, with your purse light and your ribs sore and the stink of the tower in your hair. They did not trouble to drown you. That was a mistake, you think, though you are not yet sure why."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 10}}
+      - {move: {actor: player, to: mirefen}}
+      - {advanceTime: {ticks: 8}}
+
+  - id: tower-guards-flee
+    visible: false
+    say:
+      - "You go back into the reeds at a run. Behind you somebody laughs, and the sound goes on a long time."
+
+  - id: tower-benches
+    visible: false
+    say:
+      - "Rows of benches under a roof of black beams, and on them every instrument of the alchemist's art: glass coils, copper stills, flasks of every colour, and a long shelf of cages. In the cages, things. A frog with a second spine. A leech as long as your forearm. A swan with the face of an eel."
+      - "On the nearest bench lies a ledger, open, and you read it with a growing, thick coldness. It is a record of weights and doses, and of prices: *Hulk, adult, 40 crowns. Vitriol-spitter, juvenile, 25. The Masterwork — not for sale.* And a note in the margin, in a neat black hand: *The Deepmere run is a success. Four boats lost. The fishers blame the serpent.*"
+      - "You take what you can use from his shelves: two stoppered flasks, clearly marked in the same neat hand: *Restorative.*"
+    effects:
+      - {giveItem: {actor: player, item: fantasy.core:healing-draught, qty: 2}}
+      - {setFlag: {entity: player, flag: qt-searched-benches}}
+
+  - id: tower-pits
+    visible: false
+    say:
+      - "A spiral stair winds down inside the old tower's wall, and the green light grows with every turn, and the smell. At the bottom is a pit that was once the tower's cistern: round, stone-walled, forty feet across, and full of dark water in which things move."
+      - "A gallery runs round it. And on the gallery, with a glass of something yellow in his hand, as if he had come out to watch a cricket-match, stands a tall thin man in a rubber apron and smoked-glass spectacles."
+      - "\"Visitors,\" says Master Quell, delighted. \"How *very* unusual. I have not had a visitor in months. I have had *customers*, which is a different thing entirely.\" He looks down at the pit. \"You must forgive me. I have been neglecting my best work. Would you care to meet her?\""
+      - "He tilts his glass, almost tenderly. The black water in the pit stirs. Then the pit's whole surface lifts, with a long wet gasp, and something rises out of it with too many limbs."
+      - {text: "\"My Masterwork,\" says Quell, with a bow. \"Do try not to bruise her.\"", pause: true}
+    effects:
+      - startCombat:
+          against: [quells-masterwork]
+          canFlee: true
+          onWin: masterwork-falls
+          onLose: masterwork-wins
+          onFlee: masterwork-lets-you-go
+
+  - id: masterwork-falls
+    visible: false
+    say:
+      - "The great thing goes down at last on the gallery's stones with a long sound like air leaving a bellows. Its limbs move a little, and are still. The green glow in its clear thin flesh dims, and goes out."
+      - "Quell has stopped smiling. The yellow glass has slipped from his hand and lies on the flags in a spreading stain. \"That,\" he says, in a thin voice, \"was a *very* expensive thing.\""
+    effects:
+      - {setFlag: {entity: player, flag: qt-horror-down}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: masterwork-wins
+    visible: false
+    say:
+      - "You wake in the reeds on the causeway, soaked, burned along one arm with something that still smokes, and with no memory of how you came there. Nothing has eaten you. You think you were thrown out as one throws out a rag."
+      - "Somewhere behind you, faintly, over the fen, a man is laughing."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 10}}
+      - {move: {actor: player, to: mirefen}}
+      - {advanceTime: {ticks: 8}}
+
+  - id: masterwork-lets-you-go
+    visible: false
+    say:
+      - "You go back up the spiral stair at a dead run with the thing's breath on your back, and out through the green passage and the plank door and into the reeds, where it does not follow. The pit's black water heaves behind you, slowly, like a sleeper turning over."
+
+  - id: quell-confrontation
+    visible: false
+    say:
+      - "He retreats along the gallery with his hands spread, a thin man backing away from a flood. \"There is no need for violence,\" he says. \"I am a man of science. I am a servant of progress. I have a writ — I can show you the writ —\""
+      - {text: "\"You are the one Varn wrote of,\" he says, studying you with a new, calculating coldness. \"A bearded man. No name. She said you would be a difficulty.\" He tries a smile. \"I had not expected you to come *here*. You are rather more thorough than the report suggested.\"", when: {flag: {entity: player, flag: qs-varn-spared}}}
+      - {text: "\"I had a letter from the south,\" he says, \"saying the envoy's work was done and Qal-Serith quiet. I assumed it was good news. Now I see it was a euphemism.\" He studies you. \"You are the one who undid her. How very *tiresome* of you.\"", when: {not: {flag: {entity: player, flag: qs-varn-spared}}}}
+      - "On the desk behind him, under a glass paperweight, lies a sheet of heavy paper stamped with a grey hand. The writ. And beyond it, on a rack, a row of stoppered flasks, each labelled in neat black ink, the biggest one marked: *Counter-agent.*"
+      - "\"I made the poison,\" he says, \"and I can unmake it. A man who can do one can do the other. I am, I must say, in the position of being extremely *useful*.\""
+    choices:
+      - prompt: "Make him brew the antidote, then bind him for the fen-folk's judgement"
+        goto: quell-brews
+      - prompt: "Cut him down; there is no bargain with the maker of such things"
+        goto: quell-falls
+      - prompt: "Take the writ and let him go into the fen"
+        goto: quell-flees
+
+  - id: quell-brews
+    visible: false
+    say:
+      - "\"You will pour it yourself,\" you say. \"In the fen. With the fen-folk watching. And then you will answer to them.\""
+      - "Quell does not like it. He says several things about the barbarity of the laity. But there is nothing in the pit to help him now, and nothing on the gallery, and when he sees your face he goes to the rack and takes down the great flask and carries it, sullenly, up the stair, and out onto the landing, and empties it into the black water in a long green stream."
+      - "The water clears. You watch it happen: a clean pale ring spreading outward, as when a drop of clear oil falls in a pan of dye, and the dead fish at its edge, quite suddenly, are not dead. They are only stunned. One turns over. Another follows it."
+      - "You bind his wrists with the cord from his own apron. He says nothing at all. The writ goes into your shirt, and he watches it go with an expression of the most profound regret."
+    effects:
+      - {setFlag: {entity: player, flag: qt-fen-cured}}
+      - {setFlag: {entity: player, flag: qt-quell-dealt}}
+      - {giveItem: {actor: player, item: sigil-mirefen}}
+      - {advanceTime: {ticks: 3}}
+
+  - id: quell-falls
+    visible: false
+    say:
+      - "\"No,\" you say, and you say it so quietly that he does not at first understand what you mean."
+      - "You have never before killed a man who was not trying to kill you. It does not take long, and it is not at all like the stories. He looks, at the end, merely surprised."
+      - "There is nobody left to answer your questions, and nobody who will unmake the poison. You search the desk. The writ lies under its glass paperweight, a heavy sheet stamped with a grey hand: *By the Regent's will.* You fold it into your shirt. Behind you, the Masterwork's clear flesh has begun to sag, as if a spell were wearing off."
+    effects:
+      - {setFlag: {entity: player, flag: qt-quell-dead}}
+      - {setFlag: {entity: player, flag: qt-quell-dealt}}
+      - {giveItem: {actor: player, item: sigil-mirefen}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: quell-flees
+    visible: false
+    say:
+      - "You take the writ from under the paperweight. The alchemist, who has been waiting for something else, watches you with a growing, unbelieving relief. \"You are making,\" he says, \"a very sensible decision.\""
+      - "\"Go,\" you say. \"Take your boat. Do not come back to this fen.\""
+      - "He goes, with a flask under each arm and his smoked spectacles fogged. You hear the barge cast off, and the oars take the water, and then there is only the pit, and the dripping, and the thin, sweet, endless smell."
+      - "You tell yourself it was mercy. It might have been. But the poison is still in the water, and so is Quell, somewhere out in the world, and neither will be gone for long."
+    effects:
+      - {setFlag: {entity: player, flag: qt-quell-fled}}
+      - {setFlag: {entity: player, flag: qt-quell-dealt}}
+      - {giveItem: {actor: player, item: sigil-mirefen}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: tower-burns
+    visible: false
+    say:
+      - "You go through the workshop with a torch from the wall. Every cage, every still, every coil of tubing. The oil in the vats goes up with a sound like a great intake of breath, and the green light turns yellow, and then white. You free what you can. The cages hold little that can be saved."
+      - "You are on the barge, with the fen-water to your waist, when the tower's roof goes. The flames stand up out of the stones like a hand with the fingers spread. And from every part of the fen, out of the fog, the wisps come, in their hundreds, and drift three times around the burning tower. And then, one by one, like candles, they go out."
+      - "You stand a long time in the black water. The writ is warm against your chest."
+    effects:
+      - {setFlag: {entity: player, flag: qt-workshop-burned}}
+      - {advanceTime: {ticks: 3}}
+
+  # ── The Dead Wood of Dunt ─────────────────────────────────────────────────
+  - id: look-at-the-dead-trees
+    prompt: "Look at the dead trees"
+    once: true
+    say:
+      - "You put your hand out, and stop. *Do not touch the trees.* You look instead. The bark is pale as bone, unmarked by blight or lightning or fire. There is not a grub-hole, not a bird's nest, not a spiderweb. A fine grey dust lies on every branch, and in the dust, here and there, small prints of feet. Very small. Very light. Not an animal's."
+      - "It is not a wood that died. It is a wood that was *told to stop*, and has been standing here ever since, obedient, waiting."
+      - "Somewhere in the heart of it, an old woman begins to sing. It is a rough, cracked, tuneless tune, and you know it down to the marrow of your bones."
+
+  - id: speak-with-morwen
+    prompt: "Speak with Old Morwen"
+    say:
+      - {text: "She is sitting on the doorstep of her hut with a bowl of something on her knee, shelling it with quick brown fingers. She does not look up. \"You touched nothing,\" she says. \"Good. I should have been so disappointed. Come here where I can see you.\"", when: {not: {flag: {entity: player, flag: morwen-met}}}}
+      - {text: "\"Well?\" says Old Morwen. \"I am too old to be kept waiting, and you are too young to be afraid of it. What is it?\"", when: {flag: {entity: player, flag: morwen-met}}}
+    choices:
+      - prompt: "Come closer, as she bids"
+        when: [{not: {flag: {entity: player, flag: morwen-met}}}]
+        goto: morwen-greets-you
+      - prompt: "Ask about the song she was singing"
+        when:
+          - {flag: {entity: player, flag: morwen-met}}
+          - {not: {flag: {entity: player, flag: knows-thornhold}}}
+        goto: morwen-on-the-song
+      - prompt: "Ask whether she remembers you"
+        when:
+          - {flag: {entity: player, flag: morwen-met}}
+          - {not: {flag: {entity: player, flag: knows-thornhold}}}
+        goto: morwen-remembers
+      - prompt: "Ask about the dead wood"
+        when: [{flag: {entity: player, flag: morwen-met}}]
+        goto: morwen-on-the-wood
+      - prompt: "Lay the four marks of the Grey Hand before her"
+        when:
+          - {hasItem: {actor: player, item: sigil-brackwater}}
+          - {hasItem: {actor: player, item: sigil-delvhollow}}
+          - {hasItem: {actor: player, item: sigil-qal-serith}}
+          - {hasItem: {actor: player, item: sigil-mirefen}}
+          - {not: {flag: {entity: player, flag: sees-the-pattern}}}
+        goto: morwen-lays-the-four
+      - prompt: "Show her the marks of the Hand you carry"
+        when:
+          - {flag: {entity: player, flag: morwen-met}}
+          - {not: {flag: {entity: player, flag: sees-the-pattern}}}
+          - any:
+              - {not: {hasItem: {actor: player, item: sigil-brackwater}}}
+              - {not: {hasItem: {actor: player, item: sigil-delvhollow}}}
+              - {not: {hasItem: {actor: player, item: sigil-qal-serith}}}
+              - {not: {hasItem: {actor: player, item: sigil-mirefen}}}
+        goto: morwen-sends-you-back
+      - prompt: "Ask her to teach you"
+        when:
+          - {flag: {entity: player, flag: sees-the-pattern}}
+          - {not: {flag: {entity: player, flag: mw-taught}}}
+        goto: morwen-teaches-kindling
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Go,\" says Morwen, without looking up. \"Don't touch the trees. And — come back, if you live.\""]}
+
+  - id: morwen-greets-you
+    visible: false
+    say:
+      - "You come up the path. The hut is smaller than you remembered, and then you stop yourself: you cannot remember it. And yet. The low door, the round window, the smell of woodsmoke and bitter herbs, and a faint sweet undernote of something like warm milk. Your heart is going hard and strange."
+      - "She looks up. She is the oldest person you have ever seen. She is smaller than a child, and fiercer than any soldier, and her eyes are two black chips of polished flint. They go over your face, and your beard, and your hands, and stop at the third finger of the right, at the pale band of skin where there is no ring."
+      - "She looks for a long, long moment. Something moves in the back of her face, like a fish turning in deep water. Then it is gone, and she is only an old woman shelling peas."
+      - "\"Sit,\" says Morwen, kicking a stool toward you. \"I've been expecting you. No — not you. *Someone.* I am always expecting someone, in these times. It is the only way to be.\""
+      - "\"Don't thank me for the welcome,\" she says. \"I haven't decided yet whether to give you one.\""
+    effects:
+      - {setFlag: {entity: player, flag: morwen-met}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: morwen-on-the-song
+    visible: false
+    say:
+      - "\"That?\" She waves the pod in her hand. \"That is an old thing. A fever-song. It has no words because the first people who sang it had no words to put to it. My grandmother's grandmother knew it, and hers before. It is good against ague, and against grief, and, in the right hands, against kings.\""
+      - "She looks at you sharply. \"You know it. Don't say that you don't. I saw your hands move.\" A pause. \"A great many people know that song, in the way a stone knows the river that wore it. It is not remarkable.\""
+      - "Her voice is quite steady. You are quite sure that she is lying."
+
+  - id: morwen-remembers
+    visible: false
+    say:
+      - "\"Remember you?\" Morwen laughs, a short dry bark like a fox's. \"I remember a great many people. Mothers with sick children. Hunters with the shakes. Lords with the pox and ladies with something worse. I remember a woman once who could not have a child, and a child once who could not stop the burning, and that child was held in his mother's arms in that very doorway, and cried for three days until I sang.\""
+      - "She cracks another pod. \"I remember the boy's mother. A good woman, a brave one, much afraid. I do not remember the boy. A boy is a boy. They all burn and they all stop burning, if they're lucky, and they all grow up and forget me.\""
+      - "She does not look up. But her shelling hand has stopped, and for a moment it trembles, and then it goes on."
+      - "\"I am an old woman,\" says Morwen. \"I say a great many things. Do not hang your life on one of them.\""
+
+  - id: morwen-on-the-wood
+    visible: false
+    say:
+      - "\"This?\" She sweeps a hand at the pale trees. \"I killed it. Four hundred years ago, give or take, when the lords of the fen grew tired of me and sent men with torches. A living wood is a wood that people walk through. So I stopped it. A dead wood has nothing in it worth taking, and nobody comes here who is not very much afraid, or very much in need.\""
+      - "\"It is,\" she says, \"a remarkably efficient arrangement. I recommend it.\""
+
+  - id: morwen-sends-you-back
+    visible: false
+    say:
+      - "You lay out what you have. She picks each item up between finger and thumb, turns it, sniffs it. She says nothing for some time."
+      - "\"This is a piece,\" she says at last. \"And this is a piece. There's a thread through them. I can *feel* it, like a hair across a mouthful of bread.\" She sets them down. \"But a hand has five fingers, and I can't tell a hand from four. You're missing something, boy, and I don't read half a page. Go and finish what you've started. Bring it all, and come back.\""
+      - "\"Don't be long,\" says Morwen. \"I'm not as young as I was.\""
+
+  - id: morwen-lays-the-four
+    visible: false
+    say:
+      - "You take them out one at a time and set them on the doorstep between the old woman's feet: the oilcloth letter in its grey wax, the ledger stamped on every page, the iron ring, the heavy writ. Four marks, four schemes, four places where the same hand reached out and was struck away."
+      - "Morwen looks. She says nothing, for a long time. The singing has stopped, and the wood is the stillest you have ever known."
+      - "Then she takes up a stick and, with the point of it, begins to move the four things round on the step, as one moves stones in a game. \"A letter that arms the smugglers,\" she says. \"A ledger that sends iron north and men under the earth. A ring that turns a city against its king. A writ that poisons the water of the east.\" The stick taps each in turn. \"Look.\""
+      - "\"Look at the *wax*. Look at the hand stamped in it — the same print, to the line. Not four brotherhoods, boy. One. And look at what it has been *doing*. Starving the Heartfields, arming itself, setting the peoples one against another, and now poisoning the land. No one fights a famine. No one fights a realm that has been taught to fear itself. A man who does all this is not making war. He is making a *silence*, a great, tired, frightened silence, so that when he comes at last to the throne, there is nobody left with the strength to say *no*.\""
+      - "She prods the writ. \"*By the Regent's will.* Quell was not lying. He was merely careless. The others do not say it, but they all mean it. The Hand has many fingers. But it has one wrist, and the wrist is in Kingsholt, on the Regent's own throne, and the man who sits it is the Lord Counsellor, Malgrath.\""
+      - "The name goes through you like cold iron. Your whole body knows it before you do: the quickening of the pulse, the tightness in the chest, the sudden hunted sense of a long way behind you, something coming. You do not know why. You know only that if you could only remember what you were running from, it would be *him*."
+      - {text: "\"Ah,\" says Morwen, softly, watching your face. \"Now it is begun.\"", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: sees-the-pattern}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: morwen-teaches-kindling
+    visible: false
+    say:
+      - "\"You will need something for the road,\" says Morwen. \"A thing that does not rust, and cannot be taken. I am too old to teach you a sword. Come here.\""
+      - "She takes your hand — her fingers are dry and hard as twigs, and hotter than they have any right to be — and turns the palm up, and spits in it. \"Hold still,\" she says. \"This will be unpleasant.\""
+      - "She speaks a word. It is not in any tongue you know, and it is not loud. But every hair on your arm stands, and the palm of your hand goes hot, and then white, and a small, steady, golden flame is standing in it, as if you were holding a candle that had no wick."
+      - "\"The Word of Kindling,\" says Morwen. \"It does not burn. It *wakes*. It finds the fire already asleep in your arm and gives it a reason. Speak it, and you will hit as if a kiln were behind your blow. It will cost you. A fire always does.\""
+      - "She closes your hand on the flame, and it goes out, and the word stays."
+    effects:
+      - {giveItem: {actor: player, item: word-of-kindling}}
+      - {setFlag: {entity: player, flag: mw-taught}}
+      - {advanceTime: {ticks: 2}}
+    goto: morwen-restores-haldor
+
+  - id: morwen-restores-haldor
+    visible: false
+    say:
+      - "\"And now the other thing,\" says Morwen. She is looking at you with her head on one side, a very old bird. \"There was a face you were hunting. A name that came to you in the pool, with nothing under it.\""
+      - "You tell her: *Haldor.* She nods slowly, as though a bill had come due."
+      - "\"Look into the bowl,\" she says. She has set a black wooden bowl on her knee, and filled it with water from the barrel by the door. \"No. Not as you look into a pond. As you look into a memory. Do not reach. Let it come.\""
+      - "The water is black, and still. You look, and the black is only black. Then she begins, very low, to hum the fever-song, and the black begins to *clear*."
+      - "A great grey horse, all legs, and a boy on it, nine years old, white with fright. A man's hand is on the bridle: a big square hand, brown and scarred, steady as a wall. The man is grey-bearded, broad-shouldered, with a weathered, cheerful, formidable face, and eyes like a hawk's. *Sit deep, lad. Heels down. The horse knows you're afraid; show him a reason not to be.*"
+      - "Haldor. The name fits on the face like a hand in a glove. He taught you to ride. He taught you more than that: how to take a fall, and how to get up laughing, and how to keep your seat when the whole world bucks. He taught you, and he loved you, and you loved him back."
+      - "And beyond him, a hall: long, low, grey stone, ringed round and round with a hedge of thorn as thick as a castle wall, with a banner above the gate that the wind will not unfurl. A hall you rode to, three summers running, because the old man would not have you spend your whole youth shut up with books."
+      - "\"Thornhold,\" says Morwen. The bowl is quite empty now, and dry, and you are not sure it was ever anything else. \"In the Thornmarch, west of the Eldwood. The Westway runs there from Ferndell. He is the Warden of the West, boy. He has a hall, and men who keep it, and no love at all for Malgrath. Go to him. Show him what you showed me.\""
+      - "She sets the bowl down, and picks up her peas, and she does not look at you again. \"Go on,\" she says roughly. \"I've work to do.\""
+      - "As you turn to go she calls after you, in a voice you have not heard her use: \"*A cool hand on a hot brow.* Remember that. It is a thing worth keeping.\" And when you look back, the doorstep is empty, and the hut's single window is dark."
+    effects:
+      - {setFlag: {entity: player, flag: knows-thornhold}}

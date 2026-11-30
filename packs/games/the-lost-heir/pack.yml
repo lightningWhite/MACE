@@ -1,0 +1,15 @@
+id: the-lost-heir
+name: "The Lost Heir"
+version: 0.1.0
+kind: game
+maceVersion: "^0.1"
+authors: ["lightningWhite"]
+license: CC-BY-4.0
+description: >
+  You wake on the bank of the Silverrun with an arrow in your arm and no
+  memory of your own name. The realm of Aldmere is coming apart at the seams,
+  and somewhere in the wreck of your mind is the reason why.
+tags: [fantasy, epic, mystery, magic, long]
+requires:
+  - {id: mace.core, version: "^0.1"}
+  - {id: fantasy.core, version: "^0.1"}

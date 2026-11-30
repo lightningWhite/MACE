@@ -1,0 +1,562 @@
+# Chapter 9 — Where the Heir Fell. Up the Spine Road, through the dragons'
+# pass, to the ledge over the Silverrun gorge.
+#
+# The emotional peak of the whole game. The stranger overhears Captain Vesk's
+# patrol describe the prince they are hunting — and Vesk looks straight at him
+# and sees a bearded hermit. Then, on a shelf of thorn below the Ledge, the
+# signet of Aldric, caught in a bush where the prince fell past it. At a touch
+# everything returns at once. Then Vesk, who does not believe it until the
+# ring is on the hand that beat him, and the beacon that tells Haldor the heir
+# lives.
+#
+# The way the chapter is ordered is deliberate: arrive (overhear) -> look over
+# the brink (see the glint) -> the old cairn and the goat-track -> the shelf and
+# the ring -> memory -> Vesk -> the beacon.
+
+locations:
+
+  - id: dragonspine-pass
+    name: "The Dragonspine Pass"
+    type: wilderness
+    region: dragonspine
+    visible: false
+    mapPosition: {x: -380, y: -120}
+    encounters: dragonspine-pass-lair
+    description:
+      - "A notch in the mountains, and the notch is scorched black. The snow has been burned off the rock in long tongues, and the stone itself has run and set again like candle-wax. There are bones in the cracks, and some of them are too big to be sheep's."
+
+  - id: weeping-ledge
+    name: "The Weeping Ledge"
+    type: wilderness
+    region: dragonspine
+    discovered: false
+    mapPosition: {x: -320, y: -130}
+    description:
+      - {text: "A fire burns in the lee of the rocks at the far end of the ledge, and grey cloaks move about it. A cold dark wind comes up out of the gorge.", when: [{not: {flag: {entity: player, flag: vesk-defeated}}}, {dayPart: [dusk, night]}]}
+      - {text: "The ledge is quiet now. The Hand's fire is out, and the bootprints of the patrol go off down the road.", when: [{flag: {entity: player, flag: vesk-defeated}}]}
+      - "A narrow shelf of rock, hung on the shoulder of the mountain like a lip on a cup, with the Spine Road running along it. On one side the cliff goes up sheer; on the other it drops away, a thousand feet and more, into the gorge of the Silverrun. The river is a thread of white down there, and the noise of it comes up like a held breath being let go. Where the rock is stained, the water that weeps from the cliff above has been running down the stone for so long that it has worn the ledge into a channel. Hence the name."
+    scenes: [look-over-the-brink]
+    onArrive: ledge-arrival
+    exits:
+      - {to: thornhold, route: spine-road, label: "Take the Spine Road down to Thornhold"}
+      - {to: ledge-cairn, route: ledge-to-cairn, label: "Climb to the old cairn on the headland"}
+      - {to: crags-wound, route: high-wyrm-road, label: "Take the Wyrm Road east to the Black Crags' Wound", hiddenUntil: [{flag: {entity: player, flag: knows-crags-wound}}]}
+
+  - id: ledge-cairn
+    name: "The Watch-Cairn"
+    type: wilderness
+    region: dragonspine
+    discovered: false
+    mapPosition: {x: -335, y: -148}
+    description:
+      - "A great heap of piled stones on the headland above the ledge: the last of the old beacon-chain, built when Aldmere's kings were young. Dragonfire has been over it. The stones are glazed black and cracked, and the iron cresset on top has slumped like a candle. From here you can see the whole of the Dragonspine laid out in the thin air, and the eastern sky smoking where the Black Crags lie."
+    scenes: [tend-the-old-beacon, mace.core:rest-a-while]
+    onArrive: cairn-arrival
+    exits:
+      - {to: weeping-ledge, route: ledge-to-cairn, label: "Climb back down to the ledge"}
+      - {to: thorn-shelf, route: cairn-goat-track, label: "Follow the goat-track down toward the glint", hiddenUntil: [{flag: {entity: player, flag: saw-the-glint}}]}
+
+  - id: thorn-shelf
+    name: "The Thorn Shelf"
+    type: wilderness
+    region: dragonspine
+    discovered: false
+    mapPosition: {x: -312, y: -112}
+    description:
+      - "A little hanging terrace of rock below the ledge, a dozen paces long, choked from end to end with black thornbush as old as the mountain. The gorge opens beneath it. The river is deafening here, and the spray comes up cold on your face. The wind sets the thorns scratching on the stone like fingers."
+    scenes: [search-the-thornbush, look-up-from-the-shelf, mace.core:rest-a-while]
+    onArrive: shelf-arrival
+    exits:
+      - {to: ledge-cairn, route: cairn-goat-track, label: "Climb the goat-track back up to the cairn", when: [{any: [{not: {flag: {entity: player, flag: found-the-signet}}}, {flag: {entity: player, flag: vesk-defeated}}]}]}
+
+
+routes:
+
+  - id: ledge-to-cairn
+    name: "The Cairn Path"
+    from: weeping-ledge
+    to: ledge-cairn
+    ticks: 3
+    terrain: fantasy.core:mountain-path
+    legDescriptions:
+      - "A steep scramble up scree, and then a stair of broken rock, and then the wind."
+
+  - id: cairn-goat-track
+    name: "The Goat-Track"
+    from: ledge-cairn
+    to: thorn-shelf
+    ticks: 4
+    terrain: fantasy.core:mountain-path
+    legDescriptions:
+      - "A path barely wider than your boot, where some goat or shepherd of a better age once went down. You keep your face to the rock and your hands in the cracks."
+      - "Once the stone shifts under you, and you hang by your fingers over nothing, and the river laughs far below, and you find a foothold, and go on."
+
+
+encounterTables:
+
+  - id: dragonspine-pass-lair
+    name: "The Pass"
+    chance: 0.4
+    minGapTicks: 3
+    entries:
+      - id: pass-bones
+        weight: 12
+        once: true
+        scene: the-pass-bones
+      - id: pass-hot-wind
+        weight: 10
+        cooldownTicks: 20
+        scene: the-pass-hot-wind
+      - id: pass-wyrmling
+        weight: 8
+        cooldownTicks: 60
+        maxPerGame: 1
+        scene: a-wyrmling-in-the-pass
+
+
+entities:
+
+  # The Hand's captain: the man who led the ambush on the Ledge. A fresh
+  # Vesk every attempt, so a lost fight can be fought again.
+  - id: captain-vesk
+    kind: actor
+    name: "Captain Vesk"
+    description: "Tall, lean, iron-grey at the temples, in a grey cloak clasped with a white hand. A black-fletched longbow is slung at his back, and a long blade is already in his fist. He fights like a man who has never in his life been surprised."
+    tags: [human, grey-hand]
+    disposition: hostile
+    combat: {profile: vesk-profile}
+    stats:
+      hitpoints: {base: 100, max: 100}
+      stamina:   {base: 70, max: 70}
+      strength:  {base: 55}
+      speed:     {base: 60}
+
+  - id: signet-of-aldric
+    kind: item
+    name: "The Signet of Aldric"
+    description: "A ring of old gold, worn bright at the edges, set with a dark red stone cut with an oak crowned in seven stars. It is the ring of the kings of Aldmere, and it is yours."
+    tags: [quest, royal]
+    item: {weight: 0, stackable: false, baseValue: 0}
+
+
+combatProfiles:
+
+  - id: vesk-profile
+    name: "Captain Vesk"
+    moves: [vesk-black-arrow, vesk-blade-cut, vesk-riposte, vesk-feint, vesk-shoulder, parry, dodge, block, strike]
+    aggression: 0.65
+    feintChance: 0.2
+    tellClarity: 0.7
+    fleeThreshold: 0.0
+    windedText: "Vesk gives ground a pace and draws one long breath through his teeth. His eyes never leave you."
+    tiredText: "The old captain's guard is a little late coming round."
+    patterns:
+      - {sequence: [vesk-black-arrow, vesk-blade-cut, vesk-riposte], weight: 30}
+      - {sequence: [vesk-feint, vesk-riposte, vesk-shoulder], weight: 25}
+      - {sequence: [vesk-blade-cut, vesk-blade-cut, vesk-black-arrow], weight: 25}
+      - {sequence: [vesk-shoulder, vesk-riposte], weight: 20}
+
+
+moves:
+
+  - id: vesk-black-arrow
+    name: "Black arrow"
+    type: shot
+    tell: "Vesk steps back, a black-fletched shaft is on the string in a single motion, and the bow comes up and draws — at your heart."
+    vagueTell: "Vesk steps back and the bow comes up."
+    windupMs: 4000
+    counters: [dodge, jump]
+    range: {min: 2, max: 10, sweetMin: 3, sweetMax: 8}
+    damage: {min: 7, max: 11, type: pierce}
+    cost: 7
+
+  - id: vesk-blade-cut
+    name: "Captain's cut"
+    type: slash
+    tell: "The long blade sweeps round in a flat, fast arc at the level of your ribs."
+    vagueTell: "The long blade sweeps round."
+    windupMs: 3600
+    counters: [block]
+    range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
+    damage: {min: 6, max: 10, type: slash}
+    cost: 6
+
+  - id: vesk-riposte
+    name: "Riposte thrust"
+    type: thrust
+    tell: "Vesk's point drops, steadies, and comes straight in like a lizard's tongue."
+    vagueTell: "Vesk's point drops."
+    windupMs: 3000
+    counters: [parry]
+    range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
+    damage: {min: 7, max: 11, type: pierce}
+    cost: 6
+
+  - id: vesk-feint
+    name: "False draw"
+    type: feint
+    feint: true
+    tell: "Vesk's hand goes for the bowstring, and his weight does not follow it."
+    vagueTell: "Vesk's hand goes to the bow."
+    windupMs: 2600
+    counters: [strike]
+    range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
+    cost: 2
+
+  - id: vesk-shoulder
+    name: "Shoulder charge"
+    type: bash
+    tell: "Vesk drops his shoulder and comes in low and fast, the way a man charges who means to put you over an edge."
+    vagueTell: "Vesk drops his shoulder."
+    windupMs: 3400
+    counters: [dodge, jump]
+    range: {min: 0, max: 5.5, sweetMin: 0.5, sweetMax: 4}
+    damage: {min: 4, max: 8, type: bludgeon}
+    cost: 6
+
+
+quests:
+
+  - id: where-the-heir-fell
+    name: "Where the Heir Fell"
+    summary: "Go to the Weeping Ledge, where Prince Edran was last seen, and learn what became of him."
+    stages:
+      - id: up-the-spine-road
+        journal: "The Spine Road climbs from Thornhold into the Dragonspine, through a pass the dragons have scorched black, to the Weeping Ledge above the Silverrun gorge. Prince Edran was last seen there. Whatever the mountains are doing to your chest, it is worse the higher you go."
+        complete:
+          - {atLocation: {location: weeping-ledge}}
+      - id: the-ledge
+        journal: "Grey Hand soldiers are searching the Ledge, still, after all these months. Something in the gorge below has caught your eye. There is a goat-track from the old cairn on the headland, out of the patrol's sight."
+        complete:
+          - {flag: {entity: player, flag: found-the-signet}}
+      - id: the-heir-remembered
+        journal: "You are Edran, son of Aldric. The man who put the arrow in your arm is standing a few paces above you with his sword drawn. Whatever else you are, you are the man who is still alive."
+        complete:
+          - {flag: {entity: player, flag: vesk-defeated}}
+      - id: send-word
+        journal: "Haldor asked for a light on the old beacon-cairn if ever you found the heir. You found him. Light it, and let Thornhold know. Then there is a sword in the Black Crags that is yours to take back."
+        complete:
+          - {flag: {entity: player, flag: beacon-lit}}
+    onComplete:
+      - {say: ["The smoke goes up, and a long way off, over the far ridge, a second smoke answers it, and then a third. Haldor's beacons, passing the word down the whole length of the March. The prince lives. The prince is coming home.", "You feel stronger, though you have not rested. The scholar's lore and the stranger's hard-won strength are no longer two men. They are one."]}
+      - {raiseMax: {actor: player, stat: hitpoints, amount: 20}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 20, reason: "remembering who you are"}}
+      - {raiseMax: {actor: player, stat: stamina, amount: 15}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 15, reason: "remembering who you are"}}
+      - {setFlag: {entity: player, flag: knows-crags-wound}}
+      - {reveal: {location: crags-wound}}
+      - {advanceQuest: {quest: dawnbrand}}
+
+
+scenes:
+
+  # ── On the road ───────────────────────────────────────────────────────────
+  - id: the-pass-bones
+    visible: false
+    say:
+      - "The road bends under an overhang, and the floor of it is bones. Sheep, mostly, and a mule. And a man — a Thornhold man, by what is left of the blue surcoat — flattened on the rock, his shield melted to the stone beside him like a coin in a fire."
+      - "Something has been here, and not long ago, and was not hungry. You go through quickly, and on the other side you find you have been holding your breath."
+
+  - id: the-pass-hot-wind
+    visible: false
+    say:
+      - "A wind comes down the pass from the east, and it is warm. Not mild: warm, like the breath of a great animal. It smells of old smoke and hot iron, and for a moment the snow at your feet runs to water."
+      - "Far above, something very large turns on the air, and does not come down."
+    effects:
+      - {adjustStat: {actor: player, stat: stamina, delta: -4, reason: "the hot wind"}}
+
+  # ── The Weeping Ledge ─────────────────────────────────────────────────────
+  - id: ledge-arrival
+    once: true
+    say:
+      - "The road comes out of a cleft in the rock, and the world drops away."
+      - "You stop. The wind comes up the gorge in your face, wet and cold, and the Silverrun far down in the dark sounds like a great beast breathing in its sleep. Your heart is going hard. Your hands are slick. The ledge goes out ahead of you, narrow as a plank, and you know — you KNOW — what lies about thirty paces along it, though you have never in your life been here."
+      - "There is a campfire in the lee of a spur of rock, and men round it in grey."
+    goto: ledge-overhear
+
+  - id: ledge-overhear
+    visible: false
+    say:
+      - "You go down on one knee behind a boulder, with your cloak drawn round you, and your heart is going like a drum. There are seven of them. A white hand on every cloak. Two have a rope round a spur of the rock and are lowering a boathook over the brink, groping at the thorn below like men fishing for a lost pail."
+      - "\"Nothing, captain,\" says one of them, hauling the hook back dripping with moss. \"Thorn and stone, and the river a thousand feet down. Six months we've been at this.\""
+      - "The man he speaks to is tall, lean, iron-grey at the temples, with a longbow slung over his shoulder. He does not look round. \"Again,\" he says. \"The Regent wants a body or a ring, Hobb. He will not take the crown with a rumour still walking. Again.\""
+      - "\"He went over, captain. We all saw him go. Brandt clubbed him himself. Nobody falls that far and lives.\""
+      - "\"The river gives things back, Hobb,\" says the tall man, and his voice is very quiet. \"I have seen it do it. Describe him again, for the new lad.\""
+      - "The lad speaks up, young, eager. \"Tall. Dark hair. Grey eyes, like his father. Clean-shaven, a scholar's face, soft hands. He'd not know which end of a sword to hold, they say. And a ring on his right hand, third finger, an oak with seven stars.\""
+      - "\"An oak with seven stars,\" Captain Vesk agrees. \"And a boy of six-and-twenty who writes poetry. Do you know, I put an arrow in him at forty paces, and he did not even cry out? He only looked at me. Then Brandt hit him.\" A silence. \"A good shot. But I have not slept well since.\""
+      - "\"There's talk of a bearded man, captain,\" says Hobb. \"At Brackwater. At Delvhollow. Doing — things. Burning boats. Freeing miners.\""
+      - "\"A hedge-wizard,\" says Vesk. \"Some ruffian with a grievance. The Regent has a hundred men looking for him, and he is not our concern. Our concern is a boy, and a ring.\""
+      - {text: "He turns, then, and sees you.", pause: true}
+      - "He does not move fast. That is how you know he is dangerous. He walks across the ledge toward you, with one hand loose on his sword-hilt, and you stand up from behind your boulder because there is nothing else to do."
+      - "Vesk stops three paces off. His eyes go over you: the beard, the road-worn cloak, the scar on the brow. The hands. The pale band of skin on the third finger of the right. They go over you like water over a stone."
+      - "\"Well,\" he says. \"A traveller. On the Ledge, in this weather, with the dragons about. State your business, friend.\""
+    choices:
+      - prompt: "Say you are a hermit, come for the mountain herbs"
+        goto: vesk-hermit
+      - prompt: "Say nothing, and meet his eye"
+        goto: vesk-silence
+
+  - id: vesk-hermit
+    visible: false
+    say:
+      - "\"Herbs,\" says Vesk. \"Up here.\" He considers it. His eyes go over your face again, and you watch him look for something, and not find it. You can see the very moment that he gives it up."
+      - "\"A mad old hermit,\" he says, to his men, not to you. \"Well. The mad are blessed. Go down, old man, the Ledge is closed by order of the Regent. Don't come back.\""
+    goto: vesk-turns-away
+
+  - id: vesk-silence
+    visible: false
+    say:
+      - "You hold his eye. It is the hardest thing you have ever done, and you do not know why. For a long time the wind is the only sound, and the river. Vesk studies you with his head a little to one side, as a man studies a face he has half-forgotten at a feast."
+      - "\"No,\" he says at last, quietly, mostly to himself. \"No. The boy had — no.\" He shakes his head. \"You've a look about the eyes. Every man in the Dragonspine has, this year. Go down, friend. The Ledge is closed.\""
+    goto: vesk-turns-away
+
+  - id: vesk-turns-away
+    visible: false
+    say:
+      - "He turns his back on you. Eleven paces away, the man who shot you is throwing a piece of dried meat to the fire, and complaining about the cold."
+      - {text: "They do not look at you again. You are no one. You are nothing at all, and the whole world has just been holding up a mirror to you and calling it a stranger.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: overheard-vesk}}
+
+  - id: look-over-the-brink
+    prompt: "Go to the brink and look down into the gorge"
+    once: true
+    say:
+      - "The patrol watch you go, bored, and spit, and look away. A hermit gawking at a gorge: it is nothing to them."
+      - "You stand where the rock is stained. In the stone at your feet there is an arrow, snapped off short and driven into a crack, the black feathers rotted and the grey thread still bright: and as you look at it your left arm, the one Bramwell cut, begins to ache as if the barb had only now been drawn."
+      - "Below the ledge, perhaps thirty feet down, a shelf of rock hangs over the gorge, grown over with ancient black thorn. And in the thorn, as the sun slides under a cloud and out again, something small and gold catches the light, and winks."
+      - "To go down by the rope would be to go under the nose of seven grey cloaks. But the headland above, the old beacon-cairn, might have a way round."
+    effects:
+      - {setFlag: {entity: player, flag: saw-the-glint}}
+
+  # ── The watch-cairn ───────────────────────────────────────────────────────
+  - id: cairn-arrival
+    once: true
+    say:
+      - "The cairn is older than the kings of Aldmere, and has been burned. Each stone is blackened and glazed with something that melted it and let it cool. In the lee of the pile, a shepherd's lean-to has been flattened, and a long furrow in the rock runs away from it like the track of a plough: the print of a claw."
+      - "A boy's drawing is scratched into the wall: a dragon, with a sword, and a smaller figure holding a shield. Somebody has scratched TOWER WATCH, MIDSUMMER under it. The watch must have fled."
+      - "And there, low down on the cliff-side, where the cairn-stones end, an old goat-track runs down and round, out of sight of the Ledge."
+
+  - id: tend-the-old-beacon
+    prompt: "Look at the old beacon"
+    say:
+      - {text: "The iron cresset is slumped, but the pitch-barrels under the lean-to are sealed and dry, and a stack of black bundles beside them is sound. A beacon is a beacon: it needs only a spark.", when: [{not: {flag: {entity: player, flag: found-the-signet}}}]}
+      - {text: "Fuel and pitch and a heap of dry brush. It will light. Haldor will see it.", when: [{flag: {entity: player, flag: found-the-signet}}]}
+    choices:
+      - prompt: "Light the beacon and send word to Thornhold that the heir lives"
+        when:
+          - {flag: {entity: player, flag: vesk-defeated}}
+          - {not: {flag: {entity: player, flag: beacon-lit}}}
+        goto: the-beacon-burns
+      - prompt: "Leave it be, for now"
+        effects:
+          - {say: ["Not yet. A fire on the headland would bring the whole patrol down on you, and it is not time."]}
+
+  - id: the-beacon-burns
+    visible: false
+    say:
+      - "You stack the pitch-soaked bundles in the broken cresset, and strike a spark off the flint, and cup it in your hands. It catches. It takes the pitch, and it roars up black and red into the cold air, and the smoke goes up straight as a mast."
+      - "Wind catches it, and it leans east, toward the Black Crags, and then back again and stands, defiant. You watch it for a long time."
+      - "Then, far down the long ridges of the March, a spark of light answers it. And another. And a third. The signal runs away down the length of the West like a spill of gold along a seam, and you know that in Thornhold an old man is on his feet in the great hall."
+    effects:
+      - {setFlag: {entity: player, flag: beacon-lit}}
+      - {advanceTime: {ticks: 2}}
+
+  # ── The thorn shelf ───────────────────────────────────────────────────────
+  - id: shelf-arrival
+    once: true
+    say:
+      - "You come off the goat-track onto the shelf on your hands and knees. The thorn closes over you at once, black and old, with spines like the teeth of fish. You ease through it, cheek to the rock, with the river roaring up from under your very feet."
+      - "You know this place, and you do not. A lifetime of falling goes through you in a single breath, and your stomach drops. But the glint is not far, now. It is just ahead, caught in the heart of the oldest bush."
+
+  - id: search-the-thornbush
+    prompt: "Reach into the thornbush where the gold is glinting"
+    once: true
+    say:
+      - "You lie flat, and reach in to the shoulder. The thorns drag at your sleeve and open the back of your hand. You do not feel it. Your fingers close on something small, and hard, and cold."
+      - "You draw it out into the light."
+      - "A ring. Heavy gold, worn bright at the edges by generations of hands, set with a dark red stone as large as a thumbnail, and cut in the stone, small and exact: an oak, and crowning it, seven stars."
+      - {text: "You turn it over. On the inside of the band, wound round and round, is a wrapping of old brown thread, such as a father might put there to keep a ring from slipping off a boy's finger.", pause: true}
+    goto: the-memory-begins
+    effects:
+      - {giveItem: {actor: player, item: signet-of-aldric}}
+      - {setFlag: {entity: player, flag: found-the-signet}}
+
+  # ── The memory ────────────────────────────────────────────────────────────
+  - id: the-memory-begins
+    visible: false
+    say:
+      - "The thorn has opened your palm, and a drop of blood falls on the red stone and runs down across the oak."
+      - "And the world stops."
+      - "There is no wind. There is no river. There is only a high white room full of light, and a woman's voice singing in a tongue you almost know, and a hand on your hair. And then the room opens like a door, and there is a name standing in it."
+      - {text: "Edran.", pause: true}
+      - {text: "Edran. Edran Aldricson, Prince of Aldmere, Heir of the Oak and the Seven Stars. It is not a stranger's name. It is not a word you have been trying to remember. It is you. It always was.", pause: true}
+    goto: the-memory-father
+
+  - id: the-memory-father
+    visible: false
+    say:
+      - "A face. Broad, fair-bearded, going grey, with laughter-lines round the eyes and the eyes themselves grey as a winter sea. His father. His father at the head of the great table in Kingsholt, in the high seat, with the sun coming through the tall windows."
+      - "\"Come here, boy.\" The big hand reaches out and takes yours, and draws the ring from its own finger, and sets it on yours, and it is far too big. \"Not yet. But it will fit. I wrapped it with thread so it will stay till it does. Do you know what a king is, Edran?\""
+      - "\"A man who is not afraid?\""
+      - "\"A man who is afraid, and does it anyway.\" The big hand ruffles your hair. \"Learn that, and you'll be a better king than I am.\""
+      - {text: "You are on your knees in the thorns, and you have put both hands to your face, and you are weeping, and you cannot stop.", pause: true}
+    goto: the-memory-college
+
+  - id: the-memory-college
+    visible: false
+    say:
+      - "The College, then: long cold rooms smelling of vellum and candle-wax, and rows and rows of old books. The slow patient years of it. The master with his half-moon spectacles, who taught you a word of mending out of a book of old rites, and made you say it a hundred times without ever meaning to heal. The star-charts. The dead tongues. The sand-folk tutor with his strange curling script."
+      - "So that is why the word came to you in the Hornwood. So that is why the minotaur's muttering woke something in you. It was not a spell you learned. It was one you had read, once, in a quiet room, and never had the nerve to use."
+      - "A gentle boy, a bookish boy. A boy who believed in the good of things because he had never been given reason not to. And the men at court who looked at him and said what a pity, what a pity, for a king."
+    goto: the-memory-funeral
+
+  - id: the-memory-funeral
+    visible: false
+    say:
+      - "The funeral. Rain on the white towers, and the bier going slowly through the long hall, with all the lords bareheaded. And at the foot of the bier, in a black cloak, with his face veiled and his shoulders shaking: Malgrath."
+      - "Malgrath, your father's friend, your father's counsellor, who taught you the Calendar of the Stars when you were nine. And as the bier goes by him, the veil moves — only a little, only the corner of his mouth — and he smiles."
+      - "It is a very small smile. It is the smile of a man who has won a game of chess without anyone knowing he was playing. And you, a pale boy at the front of the crowd in your mourning, see it, and understand, in the pit of your stomach, what it means."
+      - {text: "That night you wrote to Haldor. That night you rode.", pause: true}
+    goto: the-memory-ambush
+
+  - id: the-memory-ambush
+    visible: false
+    say:
+      - "The road, then. Four days of it, and the mountains growing, and your heart growing smaller as they grew, because you had never ridden so far or so fast, and every shadow was a Grey Hand. You were riding to Thornhold, to Haldor, to raise the West."
+      - "And the Ledge, in the grey of an evening. The narrow road above the gorge. And the arrows coming out of the dusk from both sides at once."
+      - "The first took your horse. The second took you in the left arm, high, a blow like a kick from a mule, and you stood on the ledge with the blood running warm down your sleeve, and looked up, and saw a tall man with a longbow at forty paces, and he was looking at you."
+      - "You did not cry out. You do not know why. You only looked at him."
+      - "A man came from behind, and you saw only the shadow of the club. The world went white. You were falling. A thorn-bush went past, and you grabbed at it, and it tore the ring from your finger, and the gorge opened its mouth."
+    goto: the-memory-river
+
+  - id: the-memory-river
+    visible: false
+    say:
+      - "Cold. Black cold, and a roar like the end of the world. The river took you, and rolled you, and dashed you on the rocks. You went down and down, and did not know who you were. And then it was less cold, and then it was grey, and there was gravel under your cheek, and a shelf of stones, and the great alders."
+      - "The river had let you go."
+      - {text: "You lay there a long time. And somewhere in the dark of it, the last of Edran, Prince of Aldmere, went out like a lamp. And someone else began to breathe.", pause: true}
+    goto: the-memory-stranger
+
+  - id: the-memory-stranger
+    visible: false
+    say:
+      - "You sit back on your heels in the thorn, and you look at your hands, and you think of everything the stranger has done."
+      - "The knots Mother Nettle taught a boy on the Glimmermere shore, and the miner who carried a lost child out of the dark at Delvhollow. The sand-folk's script, learned at a tutor's knee. The witch who laid a cool hand on a fevered brow when the court physicians had given up. You never lost those things. They were only waiting."
+      - "And all those months — the smugglers at Brackwater, the overseer, the envoy, the alchemist — a bearded stranger with no name, with no thought of a crown, going from place to place and mending what the Regent had broken. Not the prince's work: the king's. His father's work, done by a man who did not know whose son he was."
+      - "You were never lost. You were hidden. A perfect disguise, because not even you knew whom it hid."
+      - {text: "You laugh. You cannot help it. It comes out of you in a great cracked shout that goes echoing out over the gorge, and you do not care who hears.", pause: true}
+    goto: the-memory-dawnbrand
+
+  - id: the-memory-dawnbrand
+    visible: false
+    say:
+      - "One thing more, and it comes last, as a gift comes after a blow. The night you fled Kingsholt, you did not go at once. You stood a moment in the gallery above the throne-room, in the dark, and below you Malgrath was speaking to something that was not a man."
+      - "It filled the doorway, and its voice was like a fire in a chimney. It spoke of the Crags, and a hoard. And Malgrath, very softly, took down from the wall of the throne-room your father's sword — Dawnbrand, the sword of kings, whose blade was white as dawn — and laid it across the thing's great talons like an offering."
+      - "\"The sword of kings,\" he said, \"for the wings of dragons. Cindermaw will have what she likes best, in her cleft in the burning Crags, and Aldmere will be mine.\""
+      - "So that was the price. So that was why the dragons came down. And Dawnbrand lies in the Black Crags' Wound, in a dragon's hoard, waiting."
+      - "You take the ring in your fingers, and slide it onto the third finger of your right hand. It goes home like a key in a lock, onto the pale band, exactly. It was too big once. It fits now. Edran the scholar would not have fitted it, but you do."
+    effects:
+      - {setFlag: {entity: player, flag: remembers-all}}
+    goto: vesk-above-the-shelf
+
+  - id: vesk-above-the-shelf
+    visible: false
+    say:
+      - "A stone rattles down the cliff above you, and lands in the thorn."
+      - "\"Who's down there?\" It is a voice you know, now. You have heard it behind a bow. \"I heard a man cry out. Who is that on the shelf?\""
+      - "There is the scrape of a rope over rock. A tall grey shape swings out over the gorge, and drops, light as a cat, onto the shelf, and straightens. He is alone. Above, you hear him call to his men to hold the rope, and let nobody down but him."
+      - "Vesk draws his sword. It is a very long, very plain blade. \"The hermit,\" he says. \"I thought you looked wrong. You were not looking at the gorge as a man looks at a gorge.\" He looks at your face, at the beard, at the tears on it. \"What was it you found down here, hermit?\""
+    choices:
+      - prompt: "\"I am Edran, son of Aldric. And you shot me on that ledge.\""
+        goto: vesk-laughs
+        effects:
+          - {setFlag: {entity: player, flag: named-yourself-to-vesk}}
+          - {setFlag: {entity: player, flag: vesk-waits}}
+      - prompt: "Say nothing, and draw"
+        goto: vesk-fights-you
+        effects:
+          - {setFlag: {entity: player, flag: vesk-waits}}
+
+  - id: vesk-laughs
+    visible: false
+    say:
+      - "Vesk laughs. It is a short, genuine bark of laughter, and it dies at once. \"The prince had a clean chin and hands like a girl's,\" he says. \"The prince is bones at the bottom of the gorge, and you are some poor mad hermit who has found a pretty ring and lost his wits. Or a spy of Haldor's.\" The long blade comes up. \"Either way, I'm afraid I must have the ring.\""
+    goto: vesk-fights-you
+
+  - id: vesk-fights-you
+    visible: false
+    say:
+      - "He comes on, fast and clean and without a word, a wall of rock behind him and a thousand feet of empty air at your back."
+    effects:
+      - startCombat:
+          against: [captain-vesk]
+          canFlee: false
+          onWin: vesk-falls
+          onLose: vesk-bests-you
+
+  - id: vesk-bests-you
+    visible: false
+    say:
+      - "The flat of his blade takes you across the temple, and the rock comes up, and for a moment the sky wheels."
+      - "When you can see again, Vesk stands over you with his chest heaving and the point of his sword at your throat. He does not strike. He looks at your face, and something in his own works, like a man listening for a sound he cannot place."
+      - "\"I do not know what you are,\" he says, \"or why I cannot kill you. Rest. Get your wind. I'll not murder a man on his back. When you can stand, we'll finish it.\" He steps back, and sits on a rock at the mouth of the shelf, with the sword across his knees, and waits."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 25}}
+      - {move: {to: thorn-shelf}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: look-up-from-the-shelf
+    prompt: "Look up toward the ledge"
+    say:
+      - {text: "Thirty feet of rock go up to the ledge. Faint on the wind, you hear the grey cloaks' voices, and the clink of the fire, and the roar of the river. Nobody has found the goat-track.", when: [{not: {flag: {entity: player, flag: found-the-signet}}}]}
+      - {text: "Vesk sits on a rock at the mouth of the shelf with his sword across his knees, and watches you with his head a little to one side. He has not moved since you fell.", when: [{flag: {entity: player, flag: found-the-signet}}, {not: {flag: {entity: player, flag: vesk-defeated}}}]}
+      - {text: "The rope hangs slack from the rock above. The Hand's men have gone. Only the river is left, and the wind.", when: [{flag: {entity: player, flag: vesk-defeated}}]}
+    choices:
+      - prompt: "Rise, and answer Vesk's challenge"
+        when:
+          - {flag: {entity: player, flag: vesk-waits}}
+          - {not: {flag: {entity: player, flag: vesk-defeated}}}
+        goto: vesk-fights-you
+      - prompt: "Look away"
+        effects:
+          - {say: ["You turn your eyes to the thorn."]}
+
+  - id: vesk-falls
+    visible: false
+    say:
+      - "The last stroke takes the sword out of his hand. It rings on the rock, and spins, and goes over the edge, and you hear nothing at all for a long, long time. Vesk goes down on one knee, with a hand to his ribs, and the other thrown out to keep himself from the drop."
+      - "He looks up at you, with the point of your blade at his throat. And then he sees your hand."
+      - "The sun has come out. It lights the ring on the third finger of the hand that holds the sword, and the red stone throws a little spot of fire up on the rock. An oak. Seven stars."
+      - "All the colour goes out of Vesk's face."
+      - "\"Gods,\" he says. It is hardly a whisper. \"Aldric's ring. Aldric's — \" He looks up at your face, and for the first time he really looks, through the beard, through the scar, through the months. \"The eyes. Aldric's eyes. I looked at you on the Ledge this very day, and I saw nothing. Nothing. I who am paid to see. I loosed an arrow into your arm, and the river took you, and I have not slept since.\""
+      - "\"The river gave me back,\" you say."
+      - "\"So it did.\" He laughs, a dry broken sound. \"Malgrath said you would come back. He had the dreams. He is not afraid of Haldor's riders, or of the lords. He is afraid of you. He has been afraid of you for a year.\""
+      - {text: "He bows his grey head, and waits for the blow.", pause: true}
+    choices:
+      - prompt: "Spare him, and bid him tell Malgrath that the heir is dead"
+        goto: vesk-is-spared
+      - prompt: "End it. He shot you down, and he will not be trusted"
+        goto: vesk-is-slain
+
+  - id: vesk-is-spared
+    visible: false
+    say:
+      - "You lower the blade. \"Go back up that rope,\" you say. \"Tell your men the body is found, and the search is ended. Tell Malgrath that the prince is dead, and drowned, and that you saw it. Nothing else. Not the ring. Not the beard. Nothing.\""
+      - "He stares at you. \"I was a king's man once,\" he says, hoarsely, \"before the Hand. A soldier of Aldric's own guard. I have thought about it every day since.\" He gets to his feet, slowly. \"I will tell him you drowned. And may the old gods forgive me, I will be glad to.\""
+      - "He climbs the rope without his sword. You hear him, above, in his flat harsh captain's voice, tell the men to strike camp: the Regent's order, the search is called off, there is nothing here but bones."
+      - "Boots go away down the Spine Road. The Hand's patrol leaves the Weeping Ledge for good, and takes with it, as far as Malgrath knows, the last rumour that the prince is alive."
+    effects:
+      - {setFlag: {entity: player, flag: spared-vesk}}
+      - {setFlag: {entity: player, flag: vesk-defeated}}
+
+  - id: vesk-is-slain
+    visible: false
+    say:
+      - "You do not speak. There is nothing more to say. He bows his head, and you finish it quickly."
+      - "He goes over without a sound, and the river takes him as it took you. You stand over the thorn with your sword in your hand, shaking."
+      - "Above, a man cries out. There is a clatter of rope, and boots. The Hand's men have seen their captain fall, and they do not stay to see who killed him. In a very little while the ledge is silent."
+      - "When Vesk does not return, the Regent will know that something has happened on the Weeping Ledge. It cannot be helped."
+    effects:
+      - {setFlag: {entity: player, flag: slew-vesk}}
+      - {setFlag: {entity: player, flag: vesk-defeated}}

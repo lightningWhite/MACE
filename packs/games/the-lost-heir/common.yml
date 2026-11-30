@@ -1,0 +1,584 @@
+# What the whole tale shares: the stranger who wakes by the river, the marks
+# of the Grey Hand that tie the realm's troubles together, the creatures of
+# the long roads, the spine of the story, and its two endings.
+
+entities:
+
+  # ── The stranger ──────────────────────────────────────────────────────────
+  # Starts at half his strength with an arrow in him: hitpoints begin at 30 of
+  # 60, and the healer in Ferndell is what fills them. He has no gear, no coin
+  # and no name. Everything he becomes, he earns on the road.
+  - id: the-stranger
+    kind: actor
+    playable: true
+    name: "The Stranger"
+    description: "A young man with a soldier's frame and a scholar's hands, though he could not tell you which he is."
+    tags: [human]
+    stats:
+      hitpoints: {base: 30, max: 60}
+      stamina:   {base: 40, max: 40, growth: normal}
+      strength:  {base: 30, growth: slow}
+      speed:     {base: 40, growth: slow}
+      endurance: {base: 30, growth: normal}
+      charisma:  {base: 40}
+      stealth:   {base: 25, growth: slow}
+    combat: {profile: fantasy.core:adventurer}
+    inventory: []
+
+  # ── The marks of the Grey Hand ────────────────────────────────────────────
+  # One from each of the four schemes the stranger breaks in the second act.
+  # Old Morwen, the Witch of Dunt, reads all four together, and that is the
+  # moment the pattern shows itself.
+  - id: sigil-brackwater
+    kind: item
+    name: "A Smuggler's Letter"
+    description: "Oilcloth-wrapped orders for night crossings of the Deepmere, sealed in grey wax with the print of an open hand."
+    tags: [quest, grey-hand]
+    item: {weight: 0, stackable: false, baseValue: 0}
+
+  - id: sigil-delvhollow
+    kind: item
+    name: "The Overseer's Ledger"
+    description: "Tallies of iron sent north by night, and of men sent below who did not come up. Every page is stamped with a grey hand."
+    tags: [quest, grey-hand]
+    item: {weight: 1, stackable: false, baseValue: 0}
+
+  - id: sigil-qal-serith
+    kind: item
+    name: "The Envoy's Seal"
+    description: "A ring of grey iron, its face an open hand. The envoy wore it under her glove."
+    tags: [quest, grey-hand]
+    item: {weight: 0, stackable: false, baseValue: 0}
+
+  - id: sigil-mirefen
+    kind: item
+    name: "The Alchemist's Writ"
+    description: "A warrant to brew whatever poisons the fen will bear, signed with no name — only a grey hand, and the words 'By the Regent's will.'"
+    tags: [quest, grey-hand]
+    item: {weight: 0, stackable: false, baseValue: 0}
+
+  # ── The servants of the Grey Hand ─────────────────────────────────────────
+  # Reused across the realm wherever the Hand does its work. The chapters give
+  # their own captains names; these are the faceless ones.
+  - id: grey-hand-cutthroat
+    extends: fantasy.core:soldier
+    name: "Grey Hand Cutthroat"
+    description: "A grey cloak, a hard face, and a blade that has been used on people who were not expecting it."
+    tags: [human, grey-hand]
+    disposition: hostile
+    combat: {profile: fantasy.core:quick-duelist}
+    stats:
+      hitpoints: {base: 40, max: 40}
+      stamina:   {base: 35, max: 35}
+      strength:  {base: 40}
+      speed:     {base: 50}
+
+  - id: grey-hand-knight
+    extends: fantasy.core:soldier
+    name: "Knight of the Grey Hand"
+    description: "Grey steel from crown to heel, and on the breast a white hand, open, as if to say: give."
+    tags: [human, grey-hand]
+    disposition: hostile
+    combat: {profile: fantasy.core:shield-line}
+    stats:
+      hitpoints: {base: 70, max: 70}
+      stamina:   {base: 50, max: 50}
+      strength:  {base: 60}
+      speed:     {base: 40}
+
+  # ── Creatures of the long roads ───────────────────────────────────────────
+  - id: goblin-skulker
+    kind: actor
+    name: "Goblin Skulker"
+    description: "Grey-green, sharp-eared and quick, with a notched knife and a grin full of needles."
+    tags: [goblin, monster]
+    disposition: hostile
+    combat: {profile: goblin-knifework}
+    stats:
+      hitpoints: {base: 18, max: 18}
+      stamina:   {base: 25, max: 25}
+      strength:  {base: 22}
+      speed:     {base: 60}
+      stealth:   {base: 50}
+    env:
+      - when: {weatherTag: [dark]}
+        modify:
+          - {stat: stealth, add: 20}
+
+  - id: dune-stalker
+    kind: actor
+    name: "Dune Stalker"
+    description: "A sand-coloured thing like a scorpion the size of a pony, that comes up out of the dune you were standing on."
+    tags: [beast, monster]
+    disposition: hostile
+    combat: {profile: dune-stalker-profile}
+    stats:
+      hitpoints: {base: 45, max: 45}
+      stamina:   {base: 40, max: 40}
+      strength:  {base: 45}
+      speed:     {base: 45}
+
+  - id: mire-hulk
+    kind: actor
+    name: "Mire-Hulk"
+    description: "It was a toad once, before whatever is in the water got into it. Now it is the size of an ox, and blistered, and hungry."
+    tags: [beast, monster, mutant]
+    disposition: hostile
+    combat: {profile: mire-hulk-profile}
+    stats:
+      hitpoints: {base: 50, max: 50}
+      stamina:   {base: 40, max: 40}
+      strength:  {base: 50}
+      speed:     {base: 30}
+
+  - id: wyrmling
+    kind: actor
+    name: "Wyrmling"
+    description: "A young dragon, no bigger than a horse, all scale and spite and smoke."
+    tags: [dragon, monster]
+    disposition: hostile
+    combat: {profile: wyrmling-profile}
+    stats:
+      hitpoints: {base: 65, max: 65}
+      stamina:   {base: 50, max: 50}
+      strength:  {base: 60}
+      speed:     {base: 55}
+
+
+# A note on `range`, for every enemy move in this game: a fight opens at the
+# far edge of the player's weapon's sweet spot (3 ft bare-handed, 4 ft with a
+# sword or staff), and an enemy only steps closer when its move cannot reach
+# at all. A move whose sweet spot stops short of 3–4 ft therefore lands for
+# nearly nothing, every time. So every attack here keeps `sweetMax` at 4 or
+# more; only the player's reach (a spear at 5) buys real distance.
+moves:
+
+  - id: goblin-stab
+    name: "Stab"
+    type: thrust
+    tell: "The goblin darts in low, knife point-first at your belly."
+    vagueTell: "The goblin darts in."
+    windupMs: 3000
+    counters: [parry, dodge]
+    range: {min: 0, max: 5.5, sweetMin: 0.5, sweetMax: 4}
+    damage: {min: 3, max: 6, type: pierce}
+    cost: 3
+
+  - id: goblin-slash
+    name: "Wild slash"
+    type: slash
+    tell: "The goblin whirls its knife round in a wide, shrieking arc."
+    vagueTell: "The goblin whirls."
+    windupMs: 3500
+    counters: [block, dodge]
+    range: {min: 0, max: 5.5, sweetMin: 0.5, sweetMax: 4}
+    damage: {min: 2, max: 5, type: slash}
+    cost: 3
+
+  - id: goblin-feint
+    name: "Cackle"
+    type: feint
+    feint: true
+    tell: "The goblin cackles and jinks sideways, as if to slash — but its eyes are elsewhere."
+    vagueTell: "The goblin jinks sideways."
+    windupMs: 2500
+    counters: [strike]
+    range: {min: 0, max: 3, sweetMin: 0.5, sweetMax: 2.5}
+    cost: 2
+
+  - id: stinger-strike
+    name: "Stinger"
+    type: overhead
+    tell: "The tail arches high over its back, quivering — it will drive the sting straight down."
+    vagueTell: "The tail rises."
+    windupMs: 5000
+    counters: [dodge]
+    range: {min: 1, max: 6, sweetMin: 2, sweetMax: 5}
+    damage: {min: 8, max: 13, type: pierce}
+    cost: 8
+
+  - id: pincer-grab
+    name: "Pincers"
+    type: grapple
+    tell: "Both great pincers open wide and reach for you together."
+    vagueTell: "The pincers open."
+    windupMs: 4500
+    counters: [strike]
+    range: {min: 0, max: 5.5, sweetMin: 1, sweetMax: 4}
+    damage: {min: 5, max: 9, type: crush}
+    cost: 6
+
+  - id: sand-sweep
+    name: "Leg sweep"
+    type: sweep
+    tell: "It drops flat and scythes its legs round low, throwing sand."
+    vagueTell: "It drops low."
+    windupMs: 4000
+    counters: [jump]
+    range: {min: 0, max: 5.5, sweetMin: 1, sweetMax: 4}
+    damage: {min: 4, max: 7, type: slash}
+    cost: 5
+
+  - id: tongue-lash
+    name: "Tongue"
+    type: thrust
+    tell: "Its throat swells and its jaw drops — the tongue is coming, straight as a spear."
+    vagueTell: "Its throat swells."
+    windupMs: 3500
+    counters: [dodge, parry]
+    range: {min: 1, max: 7, sweetMin: 3, sweetMax: 6}
+    damage: {min: 5, max: 9, type: crush}
+    cost: 5
+
+  - id: belly-slam
+    name: "Belly slam"
+    type: overhead
+    tell: "It gathers its hind legs under it and rears up — it will come down on you with its whole weight."
+    vagueTell: "It gathers itself."
+    windupMs: 5500
+    counters: [dodge]
+    range: {min: 0, max: 5.5, sweetMin: 1, sweetMax: 4}
+    damage: {min: 9, max: 14, type: bludgeon}
+    cost: 9
+
+  - id: bog-spit
+    name: "Spit"
+    type: slash
+    tell: "Its cheeks bulge and it swings its head wide — a spray of burning bile is coming."
+    vagueTell: "Its cheeks bulge."
+    windupMs: 4000
+    counters: [block]
+    range: {min: 1, max: 8, sweetMin: 3, sweetMax: 7}
+    damage: {min: 4, max: 8, type: acid}
+    cost: 5
+
+  - id: claw-rake
+    name: "Claw rake"
+    type: slash
+    tell: "The wyrmling rears and rakes a taloned foreleg round in a wide, glittering arc."
+    vagueTell: "The wyrmling rears."
+    windupMs: 3800
+    counters: [block]
+    range: {min: 1, max: 5, sweetMin: 2, sweetMax: 4}
+    damage: {min: 7, max: 12, type: slash}
+    cost: 6
+
+  - id: tail-lash
+    name: "Tail lash"
+    type: sweep
+    tell: "It turns half away and its tail comes whipping round low at your legs."
+    vagueTell: "It turns half away."
+    windupMs: 4200
+    counters: [jump, dodge]
+    range: {min: 1, max: 6, sweetMin: 2, sweetMax: 5}
+    damage: {min: 6, max: 10, type: bludgeon}
+    cost: 6
+
+  - id: fire-breath
+    name: "Fire breath"
+    type: overhead
+    tell: "Its chest swells and glows red through the scales — flame is coming, a great gout of it."
+    vagueTell: "Its chest swells."
+    windupMs: 5000
+    counters: [dodge]
+    range: {min: 2, max: 10, sweetMin: 3, sweetMax: 8}
+    damage: {min: 10, max: 16, type: fire}
+    cost: 12
+
+
+combatProfiles:
+
+  - id: goblin-knifework
+    name: "Goblin knifework"
+    moves: [goblin-stab, goblin-slash, goblin-feint, dodge, strike]
+    aggression: 0.8
+    feintChance: 0.15
+    tellClarity: 0.75
+    fleeThreshold: 0.35
+    windedText: "The goblin skips back out of reach, wheezing through its needle teeth."
+    tiredText: "Its darting has slowed to a scurry."
+    patterns:
+      - {sequence: [goblin-stab, goblin-stab, goblin-slash], weight: 45}
+      - {sequence: [goblin-feint, goblin-stab], weight: 30}
+      - {sequence: [goblin-slash, goblin-stab], weight: 25}
+
+  - id: dune-stalker-profile
+    name: "Dune stalker"
+    moves: [stinger-strike, pincer-grab, sand-sweep, dodge]
+    aggression: 0.7
+    feintChance: 0.0
+    tellClarity: 0.8
+    fleeThreshold: 0.2
+    windedText: "It sinks halfway into the sand, legs trembling."
+    tiredText: "The tail rises slower now."
+    patterns:
+      - {sequence: [pincer-grab, stinger-strike], weight: 45}
+      - {sequence: [sand-sweep, sand-sweep, stinger-strike], weight: 35}
+      - {sequence: [stinger-strike, pincer-grab], weight: 20}
+
+  - id: mire-hulk-profile
+    name: "Mire-hulk"
+    moves: [tongue-lash, belly-slam, bog-spit, block]
+    aggression: 0.6
+    feintChance: 0.0
+    tellClarity: 0.9
+    fleeThreshold: 0.15
+    windedText: "It squats in the mud, its great sides heaving."
+    tiredText: "Its tongue lolls between strikes."
+    patterns:
+      - {sequence: [tongue-lash, tongue-lash, belly-slam], weight: 50}
+      - {sequence: [bog-spit, tongue-lash], weight: 30}
+      - {sequence: [belly-slam, bog-spit], weight: 20}
+
+  - id: wyrmling-profile
+    name: "Wyrmling"
+    moves: [claw-rake, tail-lash, fire-breath, dodge]
+    aggression: 0.75
+    feintChance: 0.05
+    tellClarity: 0.8
+    fleeThreshold: 0.2
+    windedText: "Smoke dribbles from its jaws; it has no fire left in it for the moment."
+    tiredText: "The glow in its chest is slow to come."
+    patterns:
+      - {sequence: [claw-rake, claw-rake, fire-breath], weight: 40}
+      - {sequence: [tail-lash, claw-rake], weight: 35}
+      - {sequence: [fire-breath, tail-lash], weight: 25}
+
+
+quests:
+
+  # The spine of the tale: who you are. It advances as the chapters do, and
+  # its last stage is not complete until the crown is.
+  - id: the-forgotten-name
+    name: "The Forgotten Name"
+    summary: "You do not know who you are. Find out."
+    stages:
+      - id: waking
+        journal: "You woke by the Silverrun with no memory, a gash on your brow and an arrow in your arm. First, live. Then find out who you are."
+        complete:
+          - {flag: {entity: player, flag: healed}}
+      - id: seeking-the-pool
+        journal: "The healer spoke of a pool in the Elven highlands that gives back what was lost. If any water in the world can return your name, it is that one."
+        complete:
+          - {flag: {entity: player, flag: drank-of-the-glimmermere}}
+      - id: following-memories
+        journal: "The pool gave you back pieces — places, faces, a name that is not yours. Follow them, one memory to the next, and see where they lead."
+        complete:
+          - {flag: {entity: player, flag: sees-the-pattern}}
+      - id: the-pattern
+        journal: "Every evil you have stumbled on bears the same grey hand, and the hand reaches back to the throne itself. Lord Haldor of Thornhold — the name the pool gave you — may know what to do."
+        complete:
+          - {flag: {entity: player, flag: spoke-with-haldor}}
+      - id: seeking-the-heir
+        journal: "King Aldric is dead, and his son Prince Edran was lost in the Dragonspine. Find the heir, and the realm may yet be saved."
+        complete:
+          - {flag: {entity: player, flag: remembers-all}}
+      - id: the-heir-found
+        journal: "You are Edran, son of Aldric. You were never lost. You were only hidden — even from yourself. Take back what is yours."
+        complete:
+          - {questComplete: the-rightful-king}
+
+
+scenes:
+
+  # ── On the long roads ─────────────────────────────────────────────────────
+  - id: grey-riders-pass
+    visible: false
+    say:
+      - "Riders come up the road behind you, grey-cloaked, a white hand stitched on every breast. You stand aside with the others."
+      - text: "One of them looks down at you as he passes — at your beard, your road-worn cloak — and looks away again, seeing nothing."
+        when: [{flag: {entity: player, flag: bearded}}]
+      - "\"The Regent's men,\" an old carter mutters when they are gone, and spits. \"Hunting, they say. Hunting what, they don't say.\""
+
+  - id: cutthroats-on-the-road
+    visible: false
+    say:
+      - "Two shapes rise out of the ditch where the road bends, grey-cloaked, steel already out."
+      - {text: "\"Nothing personal, friend,\" says one. \"The Hand pays for every stranger on this road who can't account for himself.\"", pause: true}
+    effects:
+      - startCombat:
+          against: [grey-hand-cutthroat]
+          canFlee: true
+          onWin: cutthroats-beaten
+          onLose: cutthroats-won
+
+  - id: cutthroats-beaten
+    visible: false
+    say:
+      - "The cutthroat goes down in the ditch and does not get up. His fellow has already fled into the dark."
+      - "In his purse: a few coins, and a scrap of grey cloth with a white hand on it."
+    effects:
+      - {giveItem: {actor: player, item: fantasy.core:gold, qty: 6}}
+
+  - id: cutthroats-won
+    visible: false
+    say:
+      - "You wake in the ditch at dawn, your purse lighter and your head ringing. They did not think you worth the killing. That, at least, is a mercy."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 12}}
+      - {advanceTime: {ticks: 6}}
+
+  - id: a-traveller-with-news
+    visible: false
+    say:
+      - "A pedlar with a laden mule falls in beside you for a mile, and talks the whole of it."
+    effects:
+      - {tellNews: 1}
+
+  - id: the-grey-wanderer
+    visible: false
+    say:
+      - "An old woman sits on a milestone by the way, wrapped in a cloak the colour of rain. She is singing under her breath."
+      - "  The king lies cold in Kingsholt hall,"
+      - "  his son lies lost beneath the fall;"
+      - "  but rivers keep what rivers take"
+      - "  and give it back when worlds would break."
+      - text: "She stops when she sees you, and looks at you a long while. \"Well,\" she says at last. \"Well, well. The river gives back.\" When you ask her meaning, she only laughs, and when you look back from the next bend the milestone is empty."
+        pause: true
+
+  - id: ash-falls-like-snow
+    visible: false
+    say:
+      - "Ash begins to fall out of a sky gone the colour of a bruise — soft, grey, and warm, settling on your shoulders like snow from some hotter world."
+    effects:
+      - {adjustStat: {actor: player, stat: stamina, delta: -4, reason: "choking ash"}}
+
+  - id: the-mirage
+    visible: false
+    say:
+      - "Away to the west a city of white towers stands shimmering on the sand, its banners stirring. You blink, and there is only the dune."
+
+  - id: the-heat-of-the-day
+    visible: false
+    say:
+      - "The sun stands at noon like a judgement, and the sand throws its heat back up at you. Every step costs."
+    effects:
+      - {adjustStat: {actor: player, stat: stamina, delta: -6, reason: "the heat"}}
+
+  - id: a-wisp-beckons
+    visible: false
+    say:
+      - "A pale light kindles off the causeway, soft as a candle in a window, and you feel a great wish to go to it."
+    choices:
+      - prompt: "Follow the light"
+        goto: the-wisp-drowns
+      - prompt: "Look away and keep to the stones"
+        goto: the-wisp-fades
+
+  - id: the-wisp-drowns
+    visible: false
+    say:
+      - "Three steps from the stones the mire takes you to the waist, cold as a grave, and the light goes out. You claw your way back, gasping, half-drowned and bleeding where the reeds have cut you."
+    effects:
+      - {damage: {actor: player, amount: 8, reason: "the drowning mire"}}
+
+  - id: the-wisp-fades
+    visible: false
+    say:
+      - "You fix your eyes on the old stones at your feet. When you look up, the light is gone, and the fog seems a little thinner, as though something has lost interest."
+
+  - id: the-fen-breathes
+    visible: false
+    say:
+      - "Somewhere out in the fog, a great bubble of marsh-gas rises and breaks, and the whole fen sighs like a sleeper."
+
+  - id: a-shadow-on-the-snow
+    visible: false
+    say:
+      - "A shadow slides over the snow, vast and winged, and you press yourself flat against the rock. High above, something turns once on the wind, and passes on."
+
+  - id: the-cold-bites
+    visible: false
+    say:
+      - "The wind comes off the high snows like a knife, and finds every gap in your cloak."
+    effects:
+      - {adjustStat: {actor: player, stat: stamina, delta: -5, reason: "the mountain cold"}}
+
+
+  # ── Fights on the road ────────────────────────────────────────────────────
+  # A road fight is a scene, not a bare `combat:` entry, so that losing one
+  # knocks you down instead of ending a long game outright.
+
+  - id: wolves-out-of-the-dark
+    visible: false
+    say:
+      - "Grey shapes pour out of the dark on either side of the road, and there is no time to do anything but turn and meet them."
+    effects:
+      - startCombat:
+          against: [fantasy.core:wolf, fantasy.core:wolf]
+          canFlee: true
+          surprise: true
+          onLose: struck-down-on-the-road
+
+  - id: goblins-from-the-rocks
+    visible: false
+    say:
+      - "Two goblins drop out of a cleft in the black rock ahead of you, knives out, cackling."
+    effects:
+      - startCombat:
+          against: [goblin-skulker, goblin-skulker]
+          canFlee: true
+          onLose: struck-down-on-the-road
+
+  - id: the-dune-stirs
+    visible: false
+    say:
+      - "The dune you are crossing shrugs — and something sand-coloured and many-legged comes up out of it."
+    effects:
+      - startCombat:
+          against: [dune-stalker]
+          canFlee: true
+          surprise: true
+          onLose: struck-down-on-the-road
+
+  - id: a-hulk-in-the-reeds
+    visible: false
+    say:
+      - "The reeds part with a sound like a sail tearing, and a mire-hulk heaves itself onto the causeway."
+    effects:
+      - startCombat:
+          against: [mire-hulk]
+          canFlee: true
+          onLose: struck-down-on-the-road
+
+  - id: a-wyrmling-stoops
+    visible: false
+    say:
+      - "A young dragon drops out of the sky onto the path ahead, wings mantled, smoke curling from its jaws."
+    effects:
+      - startCombat:
+          against: [wyrmling]
+          canFlee: true
+          onLose: struck-down-on-the-road
+
+  - id: a-wyrmling-in-the-pass
+    visible: false
+    say:
+      - "A young dragon uncoils from a ledge above the pass and drops in front of you, hissing."
+    effects:
+      - startCombat:
+          against: [wyrmling]
+          canFlee: true
+          onLose: struck-down-on-the-road
+
+  - id: struck-down-on-the-road
+    visible: false
+    say:
+      - "The world goes dark at the edges, and then all at once."
+      - {text: "You wake hours later, stiff and bloodied, among the stones by the wayside. Whatever struck you down has gone on its way, and left you for dead. It was wrong.", pause: true}
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 15}}
+      - {advanceTime: {ticks: 8}}
+
+  # ── Endings ───────────────────────────────────────────────────────────────
+  - id: the-crowning
+    say:
+      - "They crown you in Kingsholt on a morning of high wind and clean light, with the grey banners burned and the old blue ones flying."
+      - "Lord Haldor sets the circlet on your brow. Old Bramwell of Ferndell is there, scowling at the fuss, and weeping."
+      - "Men cheer for King Edran. But the people of Brackwater and Delvhollow, of the sunken city and the dark fen, cheer for someone else as well — a bearded stranger who came out of nowhere and set things right, and asked for nothing, and did not even know his own name."
+      - {text: "You were lost, and the river gave you back. Aldmere is whole again.", pause: true}
+
+  - id: the-long-dark
+    say:
+      - "The dark comes down, and there is no river now to carry you out of it."
+      - "Somewhere in Kingsholt, a man in grey smiles at a report he does not need to read, and the realm of Aldmere goes on dying, a little at a time."

@@ -1,0 +1,1713 @@
+# What Claude drafted for The Lost Heir, and why. Review in the wizard;
+# nothing here is accepted until you say so.
+changeLog:
+  formatVersion: 1
+  sets:
+  - title: The realm of Aldmere
+    summary: Regions, climates, the great roads and what waits on them.
+    objects:
+    - ref: regions/eldwood
+      why: 'A region of Aldmere: The Eldwood.'
+    - ref: regions/calithar
+      why: 'A region of Aldmere: Calithar.'
+    - ref: regions/heartfields
+      why: 'A region of Aldmere: The Heartfields.'
+    - ref: regions/deepmere
+      why: 'A region of Aldmere: The Deepmere.'
+    - ref: regions/black-crags
+      why: 'A region of Aldmere: The Black Crags.'
+    - ref: regions/ash-gold-sands
+      why: 'A region of Aldmere: The Ash-Gold Sands.'
+    - ref: regions/mirefen
+      why: 'A region of Aldmere: The Mirefen.'
+    - ref: regions/thornmarch
+      why: 'A region of Aldmere: The Thornmarch.'
+    - ref: regions/dragonspine
+      why: 'A region of Aldmere: The Dragonspine.'
+    - ref: climates/arid
+      why: 'A climate: The Deep Sands.'
+    - ref: climates/fen
+      why: 'A climate: The Fenlands.'
+    - ref: climates/ashland
+      why: 'A climate: The Ashlands.'
+    - ref: terrains/deep-sand
+      why: 'A road surface: Deep sand.'
+    - ref: terrains/fen-causeway
+      why: 'A road surface: Fen causeway.'
+    - ref: terrains/ash-road
+      why: 'A road surface: Ash road.'
+    - ref: mapFeatures/the-silverrun
+      why: 'Drawn on the world map: The Silverrun.'
+    - ref: mapFeatures/the-eldwood
+      why: 'Drawn on the world map: The Eldwood.'
+    - ref: mapFeatures/the-deepmere
+      why: 'Drawn on the world map: The Deepmere.'
+    - ref: mapFeatures/the-dragonspine
+      why: 'Drawn on the world map: The Dragonspine.'
+    - ref: mapFeatures/the-black-crags
+      why: 'Drawn on the world map: The Black Crags.'
+    - ref: mapFeatures/the-ash-gold-sands
+      why: 'Drawn on the world map: The Ash-Gold Sands.'
+    - ref: mapFeatures/the-mirefen
+      why: 'Drawn on the world map: The Mirefen.'
+    - ref: routes/hunters-road
+      why: 'A path between this chapter''s places: The Hunters'' Road.'
+    - ref: routes/hornwood-trail
+      why: 'A path between this chapter''s places: The Hornwood Trail.'
+    - ref: routes/high-path-to-calithar
+      why: 'A path between this chapter''s places: The High Path.'
+    - ref: routes/lakeside-road
+      why: 'A path between this chapter''s places: The Lakeside Road.'
+    - ref: routes/iron-road
+      why: 'A path between this chapter''s places: The Iron Road.'
+    - ref: routes/wound-road
+      why: 'A path between this chapter''s places: The Ash Road.'
+    - ref: routes/sand-road
+      why: 'A path between this chapter''s places: The Long Sand.'
+    - ref: routes/salt-margin
+      why: 'A path between this chapter''s places: The Salt Margin.'
+    - ref: routes/fen-causeway-road
+      why: 'A path between this chapter''s places: The Drowned Causeway.'
+    - ref: routes/dunt-path
+      why: 'A path between this chapter''s places: The Witch''s Path.'
+    - ref: routes/westway
+      why: 'A path between this chapter''s places: The Westway.'
+    - ref: routes/spine-road
+      why: 'A path between this chapter''s places: The Spine Road.'
+    - ref: routes/high-wyrm-road
+      why: 'A path between this chapter''s places: The Wyrm Road.'
+    - ref: routes/kings-road
+      why: 'A path between this chapter''s places: The King''s Road.'
+    - ref: encounterTables/heartland-roads
+      why: 'What can happen on these paths: The Heartland Roads.'
+    - ref: encounterTables/wild-roads
+      why: 'What can happen on these paths: The Wild Roads.'
+    - ref: encounterTables/crag-roads
+      why: 'What can happen on these paths: The Crag Roads.'
+    - ref: encounterTables/sand-roads
+      why: 'What can happen on these paths: The Long Sand.'
+    - ref: encounterTables/fen-roads
+      why: 'What can happen on these paths: The Fen Ways.'
+    - ref: encounterTables/dragonspine-roads
+      why: 'What can happen on these paths: The Dragonspine.'
+  - title: What the whole tale shares
+    summary: The stranger, the Grey Hand's sigils and servants, road creatures, the spine quest, the endings.
+    objects:
+    - ref: entities/the-stranger
+      why: 'Someone or something in this chapter: The Stranger.'
+    - ref: entities/sigil-brackwater
+      why: 'Someone or something in this chapter: A Smuggler''s Letter.'
+    - ref: entities/sigil-delvhollow
+      why: 'Someone or something in this chapter: The Overseer''s Ledger.'
+    - ref: entities/sigil-qal-serith
+      why: 'Someone or something in this chapter: The Envoy''s Seal.'
+    - ref: entities/sigil-mirefen
+      why: 'Someone or something in this chapter: The Alchemist''s Writ.'
+    - ref: entities/grey-hand-cutthroat
+      why: 'Someone or something in this chapter: Grey Hand Cutthroat.'
+    - ref: entities/grey-hand-knight
+      why: 'Someone or something in this chapter: Knight of the Grey Hand.'
+    - ref: entities/goblin-skulker
+      why: 'Someone or something in this chapter: Goblin Skulker.'
+    - ref: entities/dune-stalker
+      why: 'Someone or something in this chapter: Dune Stalker.'
+    - ref: entities/mire-hulk
+      why: 'Someone or something in this chapter: Mire-Hulk.'
+    - ref: entities/wyrmling
+      why: 'Someone or something in this chapter: Wyrmling.'
+    - ref: moves/goblin-stab
+      why: 'An enemy''s attack or answer: Stab.'
+    - ref: moves/goblin-slash
+      why: 'An enemy''s attack or answer: Wild slash.'
+    - ref: moves/goblin-feint
+      why: 'An enemy''s attack or answer: Cackle.'
+    - ref: moves/stinger-strike
+      why: 'An enemy''s attack or answer: Stinger.'
+    - ref: moves/pincer-grab
+      why: 'An enemy''s attack or answer: Pincers.'
+    - ref: moves/sand-sweep
+      why: 'An enemy''s attack or answer: Leg sweep.'
+    - ref: moves/tongue-lash
+      why: 'An enemy''s attack or answer: Tongue.'
+    - ref: moves/belly-slam
+      why: 'An enemy''s attack or answer: Belly slam.'
+    - ref: moves/bog-spit
+      why: 'An enemy''s attack or answer: Spit.'
+    - ref: moves/claw-rake
+      why: 'An enemy''s attack or answer: Claw rake.'
+    - ref: moves/tail-lash
+      why: 'An enemy''s attack or answer: Tail lash.'
+    - ref: moves/fire-breath
+      why: 'An enemy''s attack or answer: Fire breath.'
+    - ref: combatProfiles/goblin-knifework
+      why: 'How an enemy fights, and its habits: Goblin knifework.'
+    - ref: combatProfiles/dune-stalker-profile
+      why: 'How an enemy fights, and its habits: Dune stalker.'
+    - ref: combatProfiles/mire-hulk-profile
+      why: 'How an enemy fights, and its habits: Mire-hulk.'
+    - ref: combatProfiles/wyrmling-profile
+      why: 'How an enemy fights, and its habits: Wyrmling.'
+    - ref: quests/the-forgotten-name
+      why: 'The chapter''s quest: The Forgotten Name.'
+    - ref: scenes/grey-riders-pass
+      why: 'Plays: “Riders come up the road behind you, grey-cloaked, a white hand stitched on every breast.
+        Y…”'
+    - ref: scenes/cutthroats-on-the-road
+      why: 'Plays: “Two shapes rise out of the ditch where the road bends, grey-cloaked, steel already
+        out.”'
+    - ref: scenes/cutthroats-beaten
+      why: 'Plays: “The cutthroat goes down in the ditch and does not get up. His fellow has already fled
+        into…”'
+    - ref: scenes/cutthroats-won
+      why: 'Plays: “You wake in the ditch at dawn, your purse lighter and your head ringing. They did
+        not thin…”'
+    - ref: scenes/a-traveller-with-news
+      why: 'Plays: “A pedlar with a laden mule falls in beside you for a mile, and talks the whole of
+        it.”'
+    - ref: scenes/the-grey-wanderer
+      why: 'Plays: “An old woman sits on a milestone by the way, wrapped in a cloak the colour of rain.
+        She is…”'
+    - ref: scenes/ash-falls-like-snow
+      why: 'Plays: “Ash begins to fall out of a sky gone the colour of a bruise — soft, grey, and warm,
+        settli…”'
+    - ref: scenes/the-mirage
+      why: 'Plays: “Away to the west a city of white towers stands shimmering on the sand, its banners
+        stirrin…”'
+    - ref: scenes/the-heat-of-the-day
+      why: 'Plays: “The sun stands at noon like a judgement, and the sand throws its heat back up at you.
+        Ever…”'
+    - ref: scenes/a-wisp-beckons
+      why: 'Plays: “A pale light kindles off the causeway, soft as a candle in a window, and you feel
+        a great …”'
+    - ref: scenes/the-wisp-drowns
+      why: 'Plays: “Three steps from the stones the mire takes you to the waist, cold as a grave, and
+        the ligh…”'
+    - ref: scenes/the-wisp-fades
+      why: 'Plays: “You fix your eyes on the old stones at your feet. When you look up, the light is gone,
+        and…”'
+    - ref: scenes/the-fen-breathes
+      why: 'Plays: “Somewhere out in the fog, a great bubble of marsh-gas rises and breaks, and the whole
+        fen …”'
+    - ref: scenes/a-shadow-on-the-snow
+      why: 'Plays: “A shadow slides over the snow, vast and winged, and you press yourself flat against
+        the ro…”'
+    - ref: scenes/the-cold-bites
+      why: 'Plays: “The wind comes off the high snows like a knife, and finds every gap in your cloak.”'
+    - ref: scenes/wolves-out-of-the-dark
+      why: 'Plays: “Grey shapes pour out of the dark on either side of the road, and there is no time
+        to do an…”'
+    - ref: scenes/goblins-from-the-rocks
+      why: 'Plays: “Two goblins drop out of a cleft in the black rock ahead of you, knives out, cackling.”'
+    - ref: scenes/the-dune-stirs
+      why: 'Plays: “The dune you are crossing shrugs — and something sand-coloured and many-legged comes
+        up ou…”'
+    - ref: scenes/a-hulk-in-the-reeds
+      why: 'Plays: “The reeds part with a sound like a sail tearing, and a mire-hulk heaves itself onto
+        the ca…”'
+    - ref: scenes/a-wyrmling-stoops
+      why: 'Plays: “A young dragon drops out of the sky onto the path ahead, wings mantled, smoke curling
+        from…”'
+    - ref: scenes/a-wyrmling-in-the-pass
+      why: 'Plays: “A young dragon uncoils from a ledge above the pass and drops in front of you, hissing.”'
+    - ref: scenes/struck-down-on-the-road
+      why: 'Plays: “The world goes dark at the edges, and then all at once.”'
+    - ref: scenes/the-crowning
+      why: 'Plays: “They crown you in Kingsholt on a morning of high wind and clean light, with the grey
+        banne…”'
+    - ref: scenes/the-long-dark
+      why: 'Plays: “The dark comes down, and there is no river now to carry you out of it.”'
+  - title: Haverford
+    summary: The crossroads town whose talk follows the stranger's deeds.
+    objects:
+    - ref: locations/haverford
+      why: 'A place in this chapter: Haverford.'
+    - ref: entities/goodman-pell
+      why: 'Someone or something in this chapter: Goodman Pell.'
+    - ref: entities/widow-ambry
+      why: 'Someone or something in this chapter: Widow Ambry.'
+    - ref: entities/ambry-longsword
+      why: 'Someone or something in this chapter: Haverford Longsword.'
+    - ref: entities/ambry-mail
+      why: 'Someone or something in this chapter: Ring-Mail Shirt.'
+    - ref: scenes/haverford-arrival
+      why: 'Plays: “Haverford smells of bread and horses and river-mud. Nobody looks twice at you — a
+        road-sta…”'
+    - ref: scenes/listen-in-the-sheaf-and-sickle
+      why: Offers “Listen to the talk in the Sheaf and Sickle”.
+    - ref: scenes/speak-with-pell
+      why: Offers “Speak with Goodman Pell”.
+    - ref: scenes/take-a-room-at-the-sheaf
+      why: 'Plays: “A clean room, a real bed, and a supper of new bread and old cheese. You sleep like
+        a stone…”'
+    - ref: scenes/buy-provisions-from-pell
+      why: 'Plays: “"Bread, cheese, a healing draught or two for the road," says Pell, wiping his hands.
+        "I''m …”'
+    - ref: scenes/speak-with-ambry
+      why: Offers “Speak with Widow Ambry at her forge”.
+    - ref: scenes/ambry-at-her-forge
+      why: 'Plays: “She works without looking up, the hammer rising and falling like a heartbeat. At last
+        she …”'
+  - title: Chapter 1 — The Arrow's Bite
+    summary: Waking by the Silverrun, three days to find a healer.
+    objects:
+    - ref: locations/silverrun-bank
+      why: 'A place in this chapter: The Bank of the Silverrun.'
+    - ref: locations/alder-ford
+      why: 'A place in this chapter: Alder Ford.'
+    - ref: locations/the-grey-tor
+      why: 'A place in this chapter: The Grey Tor.'
+    - ref: locations/the-still-pool
+      why: 'A place in this chapter: The Still Pool.'
+    - ref: locations/ferndell
+      why: 'A place in this chapter: Ferndell.'
+    - ref: routes/down-the-silverrun
+      why: 'A path between this chapter''s places: Down the Silverrun.'
+    - ref: routes/up-the-tor
+      why: 'A path between this chapter''s places: The Tor Climb.'
+    - ref: routes/up-the-silverrun
+      why: 'A path between this chapter''s places: Up the Silverrun.'
+    - ref: routes/snare-line
+      why: 'A path between this chapter''s places: The Snare-Line.'
+    - ref: routes/trackless-wood
+      why: 'A path between this chapter''s places: The Trackless Wood.'
+    - ref: encounterTables/eldwood-paths
+      why: 'What can happen on these paths: The Eldwood Paths.'
+    - ref: entities/bramwell-the-healer
+      why: 'Someone or something in this chapter: Bramwell the Healer.'
+    - ref: entities/marta-of-the-antler
+      why: 'Someone or something in this chapter: Marta of the Antler.'
+    - ref: entities/venison-pie
+      why: 'Someone or something in this chapter: Venison Pie.'
+    - ref: entities/driftwood-staff
+      why: 'Someone or something in this chapter: Driftwood Staff.'
+    - ref: entities/black-fletched-arrowhead
+      why: 'Someone or something in this chapter: Black-Fletched Arrowhead.'
+    - ref: quests/the-arrows-bite
+      why: 'The chapter''s quest: The Arrow''s Bite.'
+    - ref: scenes/look-at-the-arrow
+      why: Offers “Look at the arrow in your arm”.
+    - ref: scenes/pull-at-the-arrow
+      why: 'Plays: “You set your teeth and pull. The barb turns in the flesh like a hook in a fish''s
+        jaw, and …”'
+    - ref: scenes/bind-the-arm
+      why: 'Plays: “You tear a strip from your shirt — good linen, you notice, finer than a woodsman wears
+        — a…”'
+    - ref: scenes/search-the-shallows
+      why: Offers “Search the shallows where you lay”.
+    - ref: scenes/drink-from-the-silverrun
+      why: Offers “Drink from the river”.
+    - ref: scenes/look-around-the-ford
+      why: Offers “Look about the ford”.
+    - ref: scenes/look-out-from-the-tor
+      why: Offers “Look out over the forest”.
+    - ref: scenes/look-into-the-pool
+      why: Offers “Look into the still water”.
+    - ref: scenes/search-the-wrack
+      why: Offers “Search the wrack along the waterline”.
+    - ref: scenes/the-fever-burns
+      why: 'Plays: “The arm throbs with a heat of its own now, and red lines creep up from the binding
+        toward …”'
+    - ref: scenes/a-hart-in-the-glade
+      why: 'Plays: “A white hart stands in a sunlit glade, still as carved stone, and looks at you with
+        eyes a…”'
+    - ref: scenes/eyes-in-the-dark
+      why: 'Plays: “Green eyes, low to the ground, at the edge of the dark. Two pairs. Then three.”'
+    - ref: scenes/the-wolves-close
+      why: 'Plays: “They come out of the dark together, grey and silent.”'
+    - ref: scenes/the-wolves-let-you-go
+      why: 'Plays: “You back away step by careful step, and the eyes watch you go, and do not follow.
+        Not toni…”'
+    - ref: scenes/ferndell-arrival
+      why: 'Plays: “The dogs reach you first. Then a boy with a bucket, who drops it and runs, shouting.
+        Then …”'
+    - ref: scenes/speak-with-bramwell
+      why: Offers “Speak with Bramwell the healer”.
+    - ref: scenes/bramwell-tends-you
+      why: 'Plays: “Bramwell takes one look at the arm and swears, long and inventively, in three tongues.
+        The…”'
+    - ref: scenes/ask-bramwell-who-you-are
+      why: 'Plays: “"Your memory?" He snorts. "Lad, I can sew a wound and break a fever and set a bone
+        so you''…”'
+    - ref: scenes/ask-bramwell-how-to-repay
+      why: 'Plays: “"Repay me?" He looks almost offended. Then he looks thoughtful, which is worse.”'
+    - ref: scenes/speak-with-marta
+      why: Offers “Speak with Marta of the Antler”.
+    - ref: scenes/marta-feeds-you
+      why: 'Plays: “Marta looks you up and down, sniffs, and puts a bowl of stew in front of you before
+        you ha…”'
+    - ref: scenes/buy-venison-pie
+      why: 'Plays: “She wraps it in a cloth still warm from the oven.”'
+    - ref: scenes/take-a-bed-at-the-antler
+      why: 'Plays: “A straw mattress under the eaves, the smell of woodsmoke and venison coming up through
+        the…”'
+    - ref: scenes/the-wound-turns
+      why: 'Plays: “On the fourth morning you cannot lift the arm at all, and the flesh about the binding
+        has …”'
+  - title: Chapter 2 — A Debt of Herbs
+    summary: The sorrowbloom, the Horned Warden's word, and a new face.
+    objects:
+    - ref: locations/hornwood
+      why: 'A place in this chapter: The Hornwood.'
+    - ref: locations/hornwood-barrows
+      why: Barrow-ground where the sorrowbloom grows and the Warden is first overheard.
+    - ref: locations/warden-ring
+      why: The Warden's lair, where it can be parleyed with, fought, or rested beside.
+    - ref: routes/into-the-barrow-ground
+      why: Hornwood to barrows.
+    - ref: routes/to-the-warden-ring
+      why: Barrows to ring.
+    - ref: encounterTables/hornwood-stirrings
+      why: Small omens on the Hornwood routes.
+    - ref: entities/huntmaster-oswin
+      why: 'Someone or something in this chapter: Oswin Tallowby, Huntmaster.'
+    - ref: entities/sorrowbloom
+      why: 'Someone or something in this chapter: Sorrowbloom.'
+    - ref: entities/word-of-mending
+      why: Spell item, +15 HP for -10 stamina.
+    - ref: entities/boar-spear
+      why: Oswin's gift, 4-8 pierce.
+    - ref: entities/silver-leaf-token
+      why: Bramwell's token for the Elves.
+    - ref: entities/horned-warden
+      why: The ancient minotaur guardian, optional hard fight (70 HP).
+    - ref: entities/old-tusk
+      why: The boar of Oswin's hunt, 32 HP.
+    - ref: moves/warden-gore
+      why: Combat move for the chapter's fights.
+    - ref: moves/warden-axe
+      why: Combat move for the chapter's fights.
+    - ref: moves/warden-stamp
+      why: Combat move for the chapter's fights.
+    - ref: moves/warden-bellow
+      why: Combat move for the chapter's fights.
+    - ref: moves/boar-charge
+      why: Combat move for the chapter's fights.
+    - ref: moves/tusk-rake
+      why: Combat move for the chapter's fights.
+    - ref: combatProfiles/horned-warden-profile
+      why: Warden's combat habits.
+    - ref: combatProfiles/old-tusk-profile
+      why: Boar's combat habits.
+    - ref: quests/a-debt-of-herbs
+      why: Fleshed out to 4 stages with rewards and handoff.
+    - ref: scenes/hornwood-arrival
+      why: Scene of the chapter.
+    - ref: scenes/look-at-the-gouged-oaks
+      why: Scene of the chapter.
+    - ref: scenes/the-oaks-watch
+      why: Scene of the chapter.
+    - ref: scenes/a-shed-horn
+      why: Scene of the chapter.
+    - ref: scenes/barrows-arrival
+      why: Scene of the chapter.
+    - ref: scenes/back-away-from-the-barrows
+      why: Scene of the chapter.
+    - ref: scenes/look-over-the-barrow-ground
+      why: Scene of the chapter.
+    - ref: scenes/watch-the-warden
+      why: Scene of the chapter.
+    - ref: scenes/sneak-to-the-mound
+      why: Scene of the chapter.
+    - ref: scenes/the-warden-finds-you
+      why: Scene of the chapter.
+    - ref: scenes/run-from-the-warden
+      why: Scene of the chapter.
+    - ref: scenes/read-the-barrow-stone
+      why: Scene of the chapter.
+    - ref: scenes/ring-arrival
+      why: Scene of the chapter.
+    - ref: scenes/ring-quiet
+      why: Scene of the chapter.
+    - ref: scenes/stand-silent-before-the-warden
+      why: Scene of the chapter.
+    - ref: scenes/stand-in-the-ring
+      why: Scene of the chapter.
+    - ref: scenes/rest-in-the-ring
+      why: Scene of the chapter.
+    - ref: scenes/search-the-lair
+      why: Scene of the chapter.
+    - ref: scenes/speak-the-word-to-the-warden
+      why: Scene of the chapter.
+    - ref: scenes/parley-with-the-warden
+      why: Scene of the chapter.
+    - ref: scenes/the-warden-is-mended
+      why: Scene of the chapter.
+    - ref: scenes/the-warden-gives-the-flower
+      why: Scene of the chapter.
+    - ref: scenes/fight-the-warden
+      why: Scene of the chapter.
+    - ref: scenes/warden-falls
+      why: Scene of the chapter.
+    - ref: scenes/warden-lets-you-live
+      why: Scene of the chapter.
+    - ref: scenes/flee-the-warden
+      why: Scene of the chapter.
+    - ref: scenes/bramwell-receives-sorrowbloom
+      why: Scene of the chapter.
+    - ref: scenes/bramwell-speaks-of-the-pool
+      why: Scene of the chapter.
+    - ref: scenes/bramwell-says-hunt-first
+      why: Scene of the chapter.
+    - ref: scenes/speak-with-oswin
+      why: Scene of the chapter.
+    - ref: scenes/oswin-on-the-hornwood
+      why: Scene of the chapter.
+    - ref: scenes/oswin-hears-the-warden-slain
+      why: Scene of the chapter.
+    - ref: scenes/oswin-hears-the-warden-spared
+      why: Scene of the chapter.
+    - ref: scenes/oswin-takes-you-hunting
+      why: Scene of the chapter.
+    - ref: scenes/the-weeks-pass
+      why: Scene of the chapter.
+    - ref: scenes/the-last-week
+      why: Scene of the chapter.
+    - ref: scenes/the-boar-hunt
+      why: Scene of the chapter.
+    - ref: scenes/the-hunt-ends
+      why: Scene of the chapter.
+    - ref: scenes/the-boar-wins
+      why: Scene of the chapter.
+    - ref: scenes/the-boar-escapes
+      why: Scene of the chapter.
+    - ref: scenes/oswin-after-the-hunt
+      why: Scene of the chapter.
+  - title: Chapter 3 — The Glimmermere
+    summary: The Elves' trial and the pool that gives back what was lost.
+    objects:
+    - ref: locations/calithar
+      why: 'A place in this chapter: Calithar.'
+    - ref: locations/calithar-white-stair
+      why: The gate-stair where Idrenne tries the stranger.
+    - ref: locations/hall-of-saelwen
+      why: Lady Saelwen's hall and Corlith's songs.
+    - ref: locations/glimmermere-hollow
+      why: The pool of remembrance and the memory sequence.
+    - ref: routes/slope-to-white-stair
+      why: Calithar to White Stair.
+    - ref: routes/white-stair-to-hall
+      why: White Stair to Hall.
+    - ref: routes/hall-to-hollow
+      why: Hall to the Glimmermere.
+    - ref: entities/idrenne-of-the-white-stair
+      why: Warden of the trial.
+    - ref: entities/lady-saelwen
+      why: Lady of Calithar.
+    - ref: entities/corlith-songkeeper
+      why: Songkeeper; wanderer's-song seed.
+    - ref: entities/evenfall
+      why: Elven blade 6-11.
+    - ref: entities/calithar-honeycake
+      why: Elven road-food.
+    - ref: quests/the-glimmermere
+      why: Fleshed out to 5 stages with rewards and handoff.
+    - ref: scenes/calithar-arrival
+      why: Scene of the chapter.
+    - ref: scenes/look-out-over-calithar
+      why: Scene of the chapter.
+    - ref: scenes/look-up-the-white-stair
+      why: Scene of the chapter.
+    - ref: scenes/speak-with-idrenne
+      why: Scene of the chapter.
+    - ref: scenes/idrenne-knows-the-leaf
+      why: Scene of the chapter.
+    - ref: scenes/trial-of-truth
+      why: Scene of the chapter.
+    - ref: scenes/truth-spoken
+      why: Scene of the chapter.
+    - ref: scenes/truth-dran
+      why: Scene of the chapter.
+    - ref: scenes/truth-lied
+      why: Scene of the chapter.
+    - ref: scenes/trial-of-courage
+      why: Scene of the chapter.
+    - ref: scenes/courage-steady
+      why: Scene of the chapter.
+    - ref: scenes/courage-rush
+      why: Scene of the chapter.
+    - ref: scenes/courage-crawl
+      why: Scene of the chapter.
+    - ref: scenes/trial-of-wisdom
+      why: Scene of the chapter.
+    - ref: scenes/wisdom-greedy
+      why: Scene of the chapter.
+    - ref: scenes/wisdom-humble
+      why: Scene of the chapter.
+    - ref: scenes/wisdom-purpose
+      why: Scene of the chapter.
+    - ref: scenes/trial-passed
+      why: Scene of the chapter.
+    - ref: scenes/hall-arrival
+      why: Scene of the chapter.
+    - ref: scenes/speak-with-saelwen
+      why: Scene of the chapter.
+    - ref: scenes/saelwen-sees
+      why: Scene of the chapter.
+    - ref: scenes/saelwen-grants-leave
+      why: Scene of the chapter.
+    - ref: scenes/speak-with-corlith
+      why: Scene of the chapter.
+    - ref: scenes/corlith-sings
+      why: Scene of the chapter.
+    - ref: scenes/hollow-arrival
+      why: Scene of the chapter.
+    - ref: scenes/kneel-at-the-glimmermere
+      why: Scene of the chapter.
+    - ref: scenes/look-into-the-glimmermere
+      why: Scene of the chapter.
+    - ref: scenes/drink-of-the-glimmermere
+      why: Scene of the chapter.
+    - ref: scenes/glimmer-brackwater
+      why: Scene of the chapter.
+    - ref: scenes/glimmer-haldor
+      why: Scene of the chapter.
+    - ref: scenes/glimmer-forms
+      why: Scene of the chapter.
+    - ref: scenes/glimmer-the-name
+      why: Scene of the chapter.
+    - ref: scenes/glimmer-reach
+      why: Scene of the chapter.
+    - ref: scenes/glimmer-wait
+      why: Scene of the chapter.
+    - ref: scenes/glimmer-after
+      why: Scene of the chapter.
+  - title: Chapter 4 — Shadows on the Deepmere
+    summary: Smugglers, a baited serpent, and the first grey hand.
+    objects:
+    - ref: locations/brackwater
+      why: 'Hub of chapter 4: the frightened fishing town, now with exits to its docks, cottage and (once
+        learned) the lake.'
+    - ref: locations/brackwater-docks
+      why: The quay and net-sheds where the bait barrel is found and the boat leaves for the open lake.
+    - ref: locations/nettles-cottage
+      why: Mother Nettle's home, where the knot moment and the naming of the wolf's-head mine happen.
+    - ref: locations/the-reed-landing
+      why: The smugglers' hidden landing where the night crossing is watched and Sedge is faced.
+    - ref: locations/deepmere-open-water
+      why: Open lake where Old Coil can be seen, mended, or fought.
+    - ref: routes/brackwater-quayside
+      why: 'A path between this chapter''s places: The Quayside Stair.'
+    - ref: routes/nettles-lane
+      why: 'A path between this chapter''s places: The Shingle Path.'
+    - ref: routes/reed-path
+      why: 'A path between this chapter''s places: The Reed Path.'
+    - ref: routes/out-onto-the-deepmere
+      why: 'A path between this chapter''s places: Out onto the Deepmere.'
+    - ref: entities/reeve-hobb
+      why: A person, creature or item the chapter needs.
+    - ref: entities/mother-nettle
+      why: A person, creature or item the chapter needs.
+    - ref: entities/pip-the-net-boy
+      why: A person, creature or item the chapter needs.
+    - ref: entities/captain-sedge
+      why: A person, creature or item the chapter needs.
+    - ref: entities/sedge-deckhand
+      why: A person, creature or item the chapter needs.
+    - ref: entities/old-coil
+      why: A person, creature or item the chapter needs.
+    - ref: entities/coil-hook
+      why: A person, creature or item the chapter needs.
+    - ref: entities/coil-scale
+      why: A person, creature or item the chapter needs.
+    - ref: moves/sedge-hook-sweep
+      why: An attack a boss or beast of the chapter uses in combat.
+    - ref: moves/sedge-cutlass-chop
+      why: An attack a boss or beast of the chapter uses in combat.
+    - ref: moves/sedge-boot-knife
+      why: An attack a boss or beast of the chapter uses in combat.
+    - ref: moves/sedge-pin-feint
+      why: An attack a boss or beast of the chapter uses in combat.
+    - ref: moves/coil-lunge
+      why: An attack a boss or beast of the chapter uses in combat.
+    - ref: moves/coil-constrict
+      why: An attack a boss or beast of the chapter uses in combat.
+    - ref: moves/coil-tail-sweep
+      why: An attack a boss or beast of the chapter uses in combat.
+    - ref: combatProfiles/sedge-profile
+      why: The fighting habits of a named foe, so its attacks can be learned.
+    - ref: combatProfiles/old-coil-profile
+      why: The fighting habits of a named foe, so its attacks can be learned.
+    - ref: quests/shadows-on-the-deepmere
+      why: The chapter's journal quest, ending in rewards and the start of the next chapter.
+    - ref: scenes/brackwater-arrival
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/look-at-the-serpent-banner
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/speak-with-hobb
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/hobb-tells-of-the-boats
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/hobb-sees-the-hook
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/hobb-thanks-you
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/search-the-pilings
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/speak-with-pip
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/pip-tells-his-tale
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/speak-with-nettle
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/nettle-and-the-knot
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/nettle-on-old-coil
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/nettle-sees-the-hook
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/nettle-gives-a-salve
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/nettle-names-delvhollow
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/watch-the-landing
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/the-night-crossing
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/the-sentry
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/sentry-down
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/you-slip-away
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/smugglers-win
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/deal-with-sedge
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/fire-the-boats
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/sedge-on-the-burning-landing
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/face-sedge-open
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/sedge-falls
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/call-the-serpent
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/the-letter-and-the-iron
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/seek-old-coil
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/coil-surfaces
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/coil-awe
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/coil-is-mended
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/coil-fights
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/coil-is-slain
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/coil-wins
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/coil-lets-you-go
+      why: A piece of the chapter's story, dialogue or action.
+  - title: Chapter 5 — The Wolf's-Head Mine
+    summary: The overseer's ledger and the goblin hive below.
+    objects:
+    - ref: locations/delvhollow
+      why: 'Hub of chapter 5: the grieving mining town.'
+    - ref: locations/harrows-house
+      why: The Overseer's house where the ledger is stolen or won by force.
+    - ref: locations/wolfs-head-mine-door
+      why: The old mine door under the carved wolf's head, and the way down to Level Nine.
+    - ref: locations/gnawing-deep-warrens
+      why: The goblin warrens below Level Nine, guarded by a watch.
+    - ref: locations/delve-cells
+      why: Where the sold miners are chained, and where the sand-glass lamp hangs.
+    - ref: locations/skrells-hall
+      why: The great chamber of Skrell the Many-Toothed.
+    - ref: routes/harrow-lane
+      why: 'A path between this chapter''s places: The Overseer''s Stair.'
+    - ref: routes/mine-road
+      why: 'A path between this chapter''s places: The Ore-Road.'
+    - ref: routes/down-level-nine
+      why: 'A path between this chapter''s places: Level Nine.'
+    - ref: routes/the-sold-mens-way
+      why: 'A path between this chapter''s places: The Sold Men''s Way.'
+    - ref: routes/the-hollow-stair
+      why: 'A path between this chapter''s places: The Hollow Stair.'
+    - ref: terrains/mine-gallery
+      why: Underground galleries, where weather cannot slow the traveller.
+    - ref: entities/gaffer-orrin
+      why: A person, creature or item the chapter needs.
+    - ref: entities/widow-marrane
+      why: A person, creature or item the chapter needs.
+    - ref: entities/overseer-harrow
+      why: A person, creature or item the chapter needs.
+    - ref: entities/dunstan-pike
+      why: A person, creature or item the chapter needs.
+    - ref: entities/skrell-the-many-toothed
+      why: A person, creature or item the chapter needs.
+    - ref: entities/tally-tag-of-joss
+      why: A person, creature or item the chapter needs.
+    - ref: entities/sand-glass-lamp
+      why: A person, creature or item the chapter needs.
+    - ref: moves/skrell-gnash
+      why: An attack a boss or beast of the chapter uses in combat.
+    - ref: moves/skrell-bone-spear
+      why: An attack a boss or beast of the chapter uses in combat.
+    - ref: moves/skrell-cleaver-whirl
+      why: An attack a boss or beast of the chapter uses in combat.
+    - ref: moves/skrell-screech
+      why: An attack a boss or beast of the chapter uses in combat.
+    - ref: combatProfiles/skrell-profile
+      why: The fighting habits of a named foe, so its attacks can be learned.
+    - ref: quests/the-wolfs-head-mine
+      why: The chapter's journal quest, ending in rewards and the start of the next chapter.
+    - ref: scenes/delvhollow-arrival
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/look-at-the-black-rock
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/speak-with-orrin
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/orrin-tells-of-the-dead
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/orrin-tells-his-fears
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/orrin-reads-the-ledger
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/speak-with-marrane
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/marrane-tells-of-joss
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/marrane-sees-the-tag
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/deal-with-harrow
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/sneak-into-the-study
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/confront-harrow
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/harrow-gives-in
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/harrow-wins
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/flee-the-house
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/look-at-the-wolfs-head
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/the-goblin-watch
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/the-watch-fight
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/the-watch-falls
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/slip-past-the-watch
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/the-goblins-win
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/back-up-the-gallery
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/search-the-midden
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/at-the-delve-cells
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/the-jailers-fight
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/the-jailers-fall
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/free-the-miners
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/the-glass-lamp
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/speak-with-dunstan
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/dunstan-tells-his-tale
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/dunstan-and-the-lost-boy
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/you-hum-for-dunstan
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/dunstan-and-the-mother-prop
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/face-skrell
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/skrell-fight
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/skrell-falls
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/bring-down-the-prop
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/the-march-out
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/the-square-gathers
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/harrow-to-the-deep
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/harrow-is-spared
+      why: A piece of the chapter's story, dialogue or action.
+    - ref: scenes/dunstan-names-the-city
+      why: A piece of the chapter's story, dialogue or action.
+  - title: Chapter 6 — The Sunken City
+    summary: A forged proof, an assassin, and the sand-mages' gift.
+    objects:
+    - ref: locations/qal-serith
+      why: Skeleton hub fleshed out with description, scenes and sub-location exits
+    - ref: locations/hall-of-binding
+      why: 'A place in this chapter: The Hall of Binding.'
+    - ref: locations/deep-market
+      why: 'A place in this chapter: The Market of the Deep Streets.'
+    - ref: locations/envoys-quarters
+      why: 'A place in this chapter: The Envoy''s Quarters.'
+    - ref: locations/binding-stone
+      why: 'A place in this chapter: The Binding-Stone.'
+    - ref: routes/lightwell-to-hall
+      why: New route for chapter 6
+    - ref: routes/lightwell-to-market
+      why: New route for chapter 6
+    - ref: routes/lightwell-to-envoys
+      why: New route for chapter 6
+    - ref: routes/lightwell-to-stone
+      why: New route for chapter 6
+    - ref: quests/the-sunken-city
+      why: Stub quest fleshed out into real stages
+    - ref: entities/ishmeri-lamp-bearer
+      why: New entitie for chapter 6
+    - ref: entities/seren-akhal
+      why: New entitie for chapter 6
+    - ref: entities/hessa-glassblower
+      why: New entitie for chapter 6
+    - ref: entities/doshen-the-scribe
+      why: New entitie for chapter 6
+    - ref: entities/envoy-varn
+      why: New entitie for chapter 6
+    - ref: entities/kessrin-the-envoys-shadow
+      why: New entitie for chapter 6
+    - ref: entities/sand-sight
+      why: New entitie for chapter 6
+    - ref: entities/deep-water-flask
+      why: New entitie for chapter 6
+    - ref: moves/kessrin-lunge
+      why: 'An enemy''s attack or answer: Lunge.'
+    - ref: moves/kessrin-flurry
+      why: 'An enemy''s attack or answer: Flurry.'
+    - ref: moves/kessrin-feint
+      why: 'An enemy''s attack or answer: Shadow-step.'
+    - ref: moves/kessrin-dart
+      why: 'An enemy''s attack or answer: Black dart.'
+    - ref: moves/kessrin-hamstring
+      why: 'An enemy''s attack or answer: Low cut.'
+    - ref: combatProfiles/kessrin-profile
+      why: New combatProfile for chapter 6
+    - ref: scenes/qal-serith-arrival
+      why: 'Plays: “There is no city. There is only the Long Sand, dune on dune to the burning edge of
+        the wor…”'
+    - ref: scenes/look-up-the-lightwell
+      why: Offers “Look up the Lightwell”.
+    - ref: scenes/speak-with-ishmeri
+      why: Offers “Speak with Ishmeri the lamp-bearer”.
+    - ref: scenes/ishmeri-on-the-city
+      why: 'Plays: “"Qal-Serith," she says, proudly, as if she had built it. "The City Under. Nobody *dug*
+        it,…”'
+    - ref: scenes/ishmeri-on-the-envoy
+      why: 'Plays: “She lowers her voice, which for Ishmeri means only that she speaks at the pitch of
+        an ordi…”'
+    - ref: scenes/ishmeri-on-the-grievance
+      why: 'Plays: “"Because the letter says the old king meant to take our water." She says it flatly,
+        the wa…”'
+    - ref: scenes/ishmeri-points-the-way
+      why: 'Plays: “"Seren-Akhal," says Ishmeri at once. "The Sandbinder. She is in the Hall of Binding,
+        down …”'
+    - ref: scenes/watch-the-binders-at-work
+      why: Offers “Watch the Sandbinders at work”.
+    - ref: scenes/speak-with-seren-akhal
+      why: Offers “Speak with Seren-Akhal”.
+    - ref: scenes/seren-greets-you
+      why: 'Plays: “You tell her what you can, which is almost nothing: a river, a healer, a pool in the
+        Elven…”'
+    - ref: scenes/seren-shows-the-letter
+      why: 'Plays: “She takes it from a niche in the wall, where it has lain under a cloth like a sleeping
+        sna…”'
+    - ref: scenes/you-read-the-forgery
+      why: 'Plays: “You take the vellum, and the words go through you like a cold draught through an open
+        door…”'
+    - ref: scenes/seren-on-the-envoy
+      why: 'Plays: “"She is very good," says Seren-Akhal. "That is what troubles me. She is exactly what
+        an am…”'
+    - ref: scenes/seren-on-the-stone
+      why: 'Plays: “"The first thing the First Binders bound," says Seren-Akhal. "Before the Lightwell,
+        before…”'
+    - ref: scenes/wander-the-deep-market
+      why: Offers “Wander the stalls of the deep market”.
+    - ref: scenes/speak-with-hessa
+      why: Offers “Speak with Hessa the glassblower”.
+    - ref: scenes/hessa-on-the-envoy
+      why: 'Plays: “"Hm." She turns the rod. "I make glass. I know when a thing has been blown too fast.
+        The e…”'
+    - ref: scenes/speak-with-doshen
+      why: Offers “Speak with Doshen the scribe”.
+    - ref: scenes/doshen-deflects
+      why: 'Plays: “His reed skids across the page and leaves a long black line. "I do not know what you
+        mean,…”'
+    - ref: scenes/doshen-confesses
+      why: 'Plays: “You do not accuse him. You pick up one of his practice sheets from the mat, and run
+        your t…”'
+    - ref: scenes/speak-with-varn
+      why: Offers “Speak with Envoy Varn”.
+    - ref: scenes/varn-chats
+      why: 'Plays: “She talks easily and well: of the Regent''s hope for peace between the Heartfields
+        and the …”'
+    - ref: scenes/varn-on-the-letter
+      why: 'Plays: “"The letter?" She takes it perfectly calmly. "A sad thing. The old king set it in
+        his own …”'
+    - ref: scenes/varn-offers-coin
+      why: 'Plays: “She puts her cup down. For the first time, something sharpens behind the smile — only
+        a ve…”'
+    - ref: scenes/take-varns-coin
+      why: 'Plays: “You take it. Her smile comes back, warm and entirely satisfied. "A sensible man,"
+        she says…”'
+    - ref: scenes/refuse-varns-coin
+      why: 'Plays: “"I think not," you say.”'
+    - ref: scenes/search-the-envoys-rooms
+      why: Offers “Look for a way into the envoy's inner room”.
+    - ref: scenes/bluff-the-guard
+      why: 'Plays: “"The envoy sent for me," you say, and let a little of the tired mercenary into your
+        voice.…”'
+    - ref: scenes/sneak-past-the-guard
+      why: 'Plays: “You wait on the terrace until the lamplighters pass, and the guard turns to look at
+        them, …”'
+    - ref: scenes/the-envoys-papers
+      why: 'Plays: “On the table, under the lamp: a leather writing-case, a cup of cold wine, and a dozen
+        shee…”'
+    - ref: scenes/gaze-at-the-binding-stone
+      why: Offers “Lay your hand on the Binding-Stone”.
+    - ref: scenes/search-the-stones-foot
+      why: Offers “Search the foot of the Stone”.
+    - ref: scenes/kessrin-springs
+      why: 'Plays: “The causeway narrows on the far side of the pillar. Where the Stone meets the water
+        there …”'
+    - ref: scenes/kessrin-falls
+      why: 'Plays: “The knife rings off the stone floor of the causeway and Kessrin goes down on one knee
+        in t…”'
+    - ref: scenes/kessrin-wins
+      why: 'Plays: “The last thing you see is the roof, hung upside down in the black water, and the Stone''s
+        l…”'
+    - ref: scenes/kessrin-slips-away
+      why: 'Plays: “You run, and the stair gives you back to the light. Behind you in the dark you hear
+        the so…”'
+    - ref: scenes/council-convenes
+      why: 'Plays: “She calls them at the next bell. Seven Elders come, in saffron and bronze, and sit
+        in a ha…”'
+    - ref: scenes/council-floor
+      why: 'Plays: “The Elders wait. The envoy waits, perfectly composed. The whole of Qal-Serith, you
+        think, …”'
+    - ref: scenes/present-the-forgery
+      why: 'Plays: “You hold the vellum under the lamp and tell them what you told the Sandbinder: the
+        lifted …”'
+    - ref: scenes/present-the-scribe
+      why: 'Plays: “You lay Doshen''s practice sheets on the crystal table, fifty copies of one letter,
+        each a …”'
+    - ref: scenes/present-the-papers
+      why: 'Plays: “You read the cipher aloud. *The Stone is weakened by a third. K. will see to the rest.
+        The…”'
+    - ref: scenes/present-the-wedges
+      why: 'Plays: “You put the wedge on the crystal table. It rings, once, like a bell.”'
+    - ref: scenes/accusation-falters
+      why: 'Plays: “"Liar," you say, and the word falls into the silence like a stone into a well. And
+        nothing…”'
+    - ref: scenes/varn-unmasked
+      why: 'Plays: “"Liar," you say, and the word goes into the silence like a key into a lock.”'
+    - ref: scenes/varn-judged
+      why: 'Plays: “"Hold her," you say. "The harm was done to Qal-Serith. Let it be Qal-Serith that answers."”'
+    - ref: scenes/varn-spared
+      why: 'Plays: “"Let her go," you say. "Let her carry it north: that her trick is known, and the Stone
+        is …”'
+    - ref: scenes/seren-teaches-sand-sight
+      why: 'Plays: “"I owe you a city," says Seren-Akhal. "I do not have a city to give. I have this."”'
+    - ref: scenes/the-memory-of-the-grey-wood
+      why: 'Plays: “And in the slow amber hush, something else comes.”'
+  - title: Chapter 7 — The Poisoned Fen
+    summary: Quell's workshop, and the Witch of Dunt who reads the pattern.
+    objects:
+    - ref: locations/mirefen
+      why: Skeleton hub fleshed out with description, scenes and sub-location exits
+    - ref: locations/reedhallow
+      why: 'A place in this chapter: Reedhallow.'
+    - ref: locations/wisp-mere
+      why: 'A place in this chapter: The Wisp-Mere.'
+    - ref: locations/sunken-tower
+      why: 'A place in this chapter: Quell''s Sunken Tower.'
+    - ref: locations/dunt
+      why: Skeleton hub fleshed out with description, scenes and sub-location exits
+    - ref: routes/fen-to-reedhallow
+      why: New route for chapter 7
+    - ref: routes/fen-to-mere
+      why: New route for chapter 7
+    - ref: routes/fen-to-tower
+      why: New route for chapter 7
+    - ref: encounterTables/fen-byways
+      why: New encounterTable for chapter 7
+    - ref: quests/the-poisoned-fen
+      why: Stub quest fleshed out into real stages
+    - ref: entities/withy-of-reedhallow
+      why: New entitie for chapter 7
+    - ref: entities/wren-eel-catchers-boy
+      why: New entitie for chapter 7
+    - ref: entities/quells-masterwork
+      why: New entitie for chapter 7
+    - ref: entities/reedhallow-hulkling
+      why: New entitie for chapter 7
+    - ref: entities/old-morwen
+      why: New entitie for chapter 7
+    - ref: entities/word-of-kindling
+      why: New entitie for chapter 7
+    - ref: moves/masterwork-snap
+      why: 'An enemy''s attack or answer: Snap.'
+    - ref: moves/masterwork-vitriol
+      why: 'An enemy''s attack or answer: Vitriol.'
+    - ref: moves/masterwork-sweep
+      why: 'An enemy''s attack or answer: Tail sweep.'
+    - ref: moves/masterwork-thrash
+      why: 'An enemy''s attack or answer: Thrash.'
+    - ref: moves/masterwork-shudder
+      why: 'An enemy''s attack or answer: Shudder.'
+    - ref: combatProfiles/masterwork-profile
+      why: New combatProfile for chapter 7
+    - ref: scenes/mirefen-arrival
+      why: 'Plays: “The fog is a wall, and then you are in it. Sound dies at once. Your own footsteps
+        on the o…”'
+    - ref: scenes/look-over-the-black-water
+      why: Offers “Look closely at the black water”.
+    - ref: scenes/speak-with-withy
+      why: Offers “Speak with Withy, the eldest of Reedhallow”.
+    - ref: scenes/withy-greets-you
+      why: 'Plays: “You tell her what you can: that you are looking for the Witch of Dunt, and have been
+        sent …”'
+    - ref: scenes/withy-on-the-sickness
+      why: 'Plays: “"The tower," says Withy. She takes the unlit pipe out of her mouth and points with
+        it, nor…”'
+    - ref: scenes/withy-on-the-witch
+      why: 'Plays: “Her face does something complicated. "Morwen," she says. "Aye. Everyone in the fen
+        knows M…”'
+    - ref: scenes/withy-heals-the-boy
+      why: 'Plays: “She watches you cross to the doorstep and crouch before the boy. "Wren," you say,
+        "will yo…”'
+    - ref: scenes/withy-hears-of-the-tower
+      why: 'Plays: “She hears you out with her eyes shut. When you have finished, she opens them. "The
+        water''l…”'
+    - ref: scenes/speak-with-wren
+      why: Offers “Speak with Wren, the eel-catcher's boy”.
+    - ref: scenes/wren-on-the-fen
+      why: 'Plays: “"I saw the lights go round the mere," says Wren. "Round and round. Granny says they''re
+        the…”'
+    - ref: scenes/answer-the-shouting-at-the-water
+      why: Offers “Go to the water's edge, where the shouting is”.
+    - ref: scenes/hulk-falls
+      why: 'Plays: “The great thing goes over backward into the black water with a sound like a house
+        falling,…”'
+    - ref: scenes/hulk-wins
+      why: 'Plays: “You wake in a loft under a thatch, with a wet cloth on your head and a woman''s rough
+        hand …”'
+    - ref: scenes/hulk-driven-off
+      why: 'Plays: “You back away along the walk and the fen-folk drive the thing off with fire-brands
+        and pol…”'
+    - ref: scenes/look-over-the-wisp-mere
+      why: Offers “Look out across the mere”.
+    - ref: scenes/watch-the-wisps
+      why: Offers “Watch the wisps more closely”.
+    - ref: scenes/follow-the-wisp
+      why: 'Plays: “You step off the stones. The wisp draws ahead, always just out of reach, and you follow
+        it…”'
+    - ref: scenes/read-the-wisps
+      why: 'Plays: “You breathe out and the world slows and goes amber. The lights hang in the air like
+        seeds.…”'
+    - ref: scenes/study-the-tower
+      why: Offers “Study the sunken tower”.
+    - ref: scenes/tower-water-gate
+      why: 'Plays: “The water-gate is where the wisps showed you: a low black arch at the tower''s foot,
+        where …”'
+    - ref: scenes/tower-seal-door
+      why: 'Plays: “You walk up to the plank door as if you owned the fen. The man on the step looks up
+        from h…”'
+    - ref: scenes/tower-seal-fails
+      why: 'Plays: “You hold up the ring. The man on the step looks at it, and at you, and goes very still.
+        "B…”'
+    - ref: scenes/tower-forced
+      why: 'Plays: “You kick the plank door, and it comes off its pin. The man on the step is up with
+        the knif…”'
+    - ref: scenes/tower-guards-fight
+      why: 'Plays: “”'
+    - ref: scenes/tower-guards-down
+      why: 'Plays: “The second one goes into the water with a weary, bubbling sigh. The door is open.
+        Behind i…”'
+    - ref: scenes/tower-guards-win
+      why: 'Plays: “You wake on the causeway in the grey dawn, with your purse light and your ribs sore
+        and th…”'
+    - ref: scenes/tower-guards-flee
+      why: 'Plays: “You go back into the reeds at a run. Behind you somebody laughs, and the sound goes
+        on a l…”'
+    - ref: scenes/tower-benches
+      why: 'Plays: “Rows of benches under a roof of black beams, and on them every instrument of the alchemist…”'
+    - ref: scenes/tower-pits
+      why: 'Plays: “A spiral stair winds down inside the old tower''s wall, and the green light grows
+        with ever…”'
+    - ref: scenes/masterwork-falls
+      why: 'Plays: “The great thing goes down at last on the gallery''s stones with a long sound like
+        air leavi…”'
+    - ref: scenes/masterwork-wins
+      why: 'Plays: “You wake in the reeds on the causeway, soaked, burned along one arm with something
+        that st…”'
+    - ref: scenes/masterwork-lets-you-go
+      why: 'Plays: “You go back up the spiral stair at a dead run with the thing''s breath on your back,
+        and ou…”'
+    - ref: scenes/quell-confrontation
+      why: 'Plays: “He retreats along the gallery with his hands spread, a thin man backing away from
+        a flood.…”'
+    - ref: scenes/quell-brews
+      why: 'Plays: “"You will pour it yourself," you say. "In the fen. With the fen-folk watching. And
+        then yo…”'
+    - ref: scenes/quell-falls
+      why: 'Plays: “"No," you say, and you say it so quietly that he does not at first understand what
+        you mea…”'
+    - ref: scenes/quell-flees
+      why: 'Plays: “You take the writ from under the paperweight. The alchemist, who has been waiting
+        for some…”'
+    - ref: scenes/tower-burns
+      why: 'Plays: “You go through the workshop with a torch from the wall. Every cage, every still, every
+        coi…”'
+    - ref: scenes/look-at-the-dead-trees
+      why: Offers “Look at the dead trees”.
+    - ref: scenes/speak-with-morwen
+      why: Offers “Speak with Old Morwen”.
+    - ref: scenes/morwen-greets-you
+      why: 'Plays: “You come up the path. The hut is smaller than you remembered, and then you stop yourself:
+        …”'
+    - ref: scenes/morwen-on-the-song
+      why: 'Plays: “"That?" She waves the pod in her hand. "That is an old thing. A fever-song. It has
+        no word…”'
+    - ref: scenes/morwen-remembers
+      why: 'Plays: “"Remember you?" Morwen laughs, a short dry bark like a fox''s. "I remember a great
+        many peo…”'
+    - ref: scenes/morwen-on-the-wood
+      why: 'Plays: “"This?" She sweeps a hand at the pale trees. "I killed it. Four hundred years ago,
+        give or…”'
+    - ref: scenes/morwen-sends-you-back
+      why: 'Plays: “You lay out what you have. She picks each item up between finger and thumb, turns
+        it, snif…”'
+    - ref: scenes/morwen-lays-the-four
+      why: 'Plays: “You take them out one at a time and set them on the doorstep between the old woman''s
+        feet:…”'
+    - ref: scenes/morwen-teaches-kindling
+      why: 'Plays: “"You will need something for the road," says Morwen. "A thing that does not rust,
+        and cann…”'
+    - ref: scenes/morwen-restores-haldor
+      why: 'Plays: “"And now the other thing," says Morwen. She is looking at you with her head on one
+        side, a…”'
+  - title: Chapter 8 — The Warden's Counsel
+    summary: Lord Haldor, and the lost heir.
+    objects:
+    - ref: locations/thornhold
+      why: 'A place in this chapter: Thornhold.'
+    - ref: locations/thornhold-yard
+      why: Inner yard of Thornhold, gated by admitted-to-thornhold; Garrow and the stranger's feet finding
+        the stables.
+    - ref: locations/thornhold-hall
+      why: The great hall where Haldor and Maeve are.
+    - ref: locations/thornhold-stables
+      why: Where Barley the old grey knows the stranger and the boy's hoard is hidden.
+    - ref: routes/thornhold-gate-passage
+      why: Gate to yard.
+    - ref: routes/thornhold-yard-to-hall
+      why: Yard to hall.
+    - ref: routes/thornhold-yard-to-stables
+      why: Yard to stables.
+    - ref: entities/sergeant-harl
+      why: Gate sergeant offering three ways in.
+    - ref: entities/garrow-master-at-arms
+      why: Master-at-Arms, offers the sparring bout and lore.
+    - ref: entities/garrow-in-the-ring
+      why: The 80 HP sparring opponent.
+    - ref: entities/lord-haldor
+      why: Warden of the West; tells the king's death, the prince, the ledge, the signet.
+    - ref: entities/maeve-hall-keeper
+      why: Hall-keeper with lore about the shield and the boy prince.
+    - ref: entities/barley-the-grey
+      why: Old horse who knows the stranger.
+    - ref: combatProfiles/garrow-profile
+      why: Garrow's learnable patterns.
+    - ref: moves/garrow-cut
+      why: Garrow slash.
+    - ref: moves/garrow-lunge
+      why: Garrow thrust.
+    - ref: moves/garrow-feint
+      why: Garrow feint.
+    - ref: moves/garrow-pommel
+      why: Garrow bash.
+    - ref: quests/the-wardens-counsel
+      why: Fleshed out to four stages with rewards and the handoff to where-the-heir-fell.
+    - ref: scenes/look-up-at-the-banners
+      why: Offers “Look up at the banners over the gate”.
+    - ref: scenes/speak-with-sergeant-harl
+      why: Offers “Speak with Sergeant Harl”.
+    - ref: scenes/harl-on-the-march
+      why: 'Plays: “"What isn''t?" Harl spits into the hedge. "Grey riders on the Westway twice a week,
+        and not…”'
+    - ref: scenes/harl-sees-the-sigils
+      why: 'Plays: “You unwrap them one by one on the flat of the gate-post: the smuggler''s letter, the
+        overse…”'
+    - ref: scenes/harl-asks-the-word
+      why: 'Plays: “Harl narrows his eyes. "Anyone can say that. Prove it. Lord Haldor''s word to every
+        child o…”'
+    - ref: scenes/the-word-is-wrong
+      why: 'Plays: “"No." Harl''s halberd comes up a little. "No, that''s not it. Not near it."”'
+    - ref: scenes/the-word-is-right
+      why: 'Plays: “It comes out of you before you have decided to say it, in a voice that is not quite
+        yours:…”'
+    - ref: scenes/harl-sends-for-garrow
+      why: 'Plays: “Harl considers you for a long moment. "Garrow tries every man who says he''s a friend
+        and c…”'
+    - ref: scenes/garrow-bout
+      why: 'Plays: “Garrow takes his stance, and the whole world narrows to two lengths of blunted steel.”'
+    - ref: scenes/garrow-bout-in-the-yard
+      why: 'Plays: “Garrow takes his stance, and the whole world narrows to two lengths of blunted steel.”'
+    - ref: scenes/garrow-bout-won
+      why: 'Plays: “The last stroke takes Garrow across the ribs and sends him back a pace. He lowers
+        his blad…”'
+    - ref: scenes/garrow-bout-lost-at-the-gate
+      why: 'Plays: “The ground comes up and hits you in the back, and all the air leaves you. Garrow stands
+        ov…”'
+    - ref: scenes/garrow-bout-lost-in-the-yard
+      why: 'Plays: “The cobbles come up and hit you in the back, and all the air leaves you. Garrow stands
+        ove…”'
+    - ref: scenes/garrow-bout-yielded
+      why: 'Plays: “You lift a hand, palm out. "Yield."”'
+    - ref: scenes/yard-arrival
+      why: 'Plays: “The yard of Thornhold is the oldest place you have ever stood in, you think, and then
+        wond…”'
+    - ref: scenes/speak-with-garrow
+      why: Offers “Speak with Garrow”.
+    - ref: scenes/garrow-offers-a-bout
+      why: 'Plays: “"A bout." Garrow''s eyebrows go up. "You''ve the shoulders for it. No steel, mind.
+        Blunted b…”'
+    - ref: scenes/garrow-on-the-dragons
+      why: 'Plays: “The scarred face darkens. "Wyrmlings first. Spring, it was. Little ones, no bigger
+        than a …”'
+    - ref: scenes/garrow-on-haldor
+      why: 'Plays: “"Haldor? Best lord that ever hung a sword on this wall." Garrow squints out over the
+        drill…”'
+    - ref: scenes/stables-arrival
+      why: 'Plays: “The smell takes you before the sight does: hay, horse, saddle-soap, old oak. It lands
+        in y…”'
+    - ref: scenes/stroke-barley
+      why: Offers “Go to Barley”.
+    - ref: scenes/barley-knows-you
+      why: 'Plays: “He is old: the grey in him has gone to white, and the hollows over his eyes are deep.
+        His …”'
+    - ref: scenes/the-boys-hoard
+      why: 'Plays: “You do not know why you kneel. You do not know why your hand goes to the board behind
+        the …”'
+    - ref: scenes/thornhold-hall-arrival
+      why: 'Plays: “The hall is warm and vast and smells of woodsmoke and old ale. At the high table,
+        bent ove…”'
+    - ref: scenes/speak-with-maeve
+      why: Offers “Speak with Maeve the hall-keeper”.
+    - ref: scenes/maeve-on-the-shield
+      why: 'Plays: “"That?" Maeve gives it a look of fond contempt. "King Aldric''s gift to my lord, the
+        year t…”'
+    - ref: scenes/maeve-on-the-prince
+      why: 'Plays: “Maeve''s rag stops. She straightens, slowly, and the stern little face goes soft in
+        a way t…”'
+    - ref: scenes/speak-with-lord-haldor
+      why: Offers “Speak with Lord Haldor”.
+    - ref: scenes/haldor-first-meeting
+      why: 'Plays: “You tell him what you can, plainly: that you woke on the bank of the Silverrun with
+        an arr…”'
+    - ref: scenes/haldor-reads-the-sigils
+      why: 'Plays: “You lay them on the maps one by one: the letter, the ledger, the iron ring, the writ.
+        Hald…”'
+    - ref: scenes/haldor-on-the-kings-death
+      why: 'Plays: “"Murder." The word comes out of him like a stone out of a sling. "He was hale as a
+        bull th…”'
+    - ref: scenes/haldor-on-the-prince
+      why: 'Plays: “"Edran." The name makes him sit back in the great chair as if struck, and for a moment
+        he …”'
+    - ref: scenes/haldor-on-the-signet
+      why: 'Plays: “"Aldric''s own," says Haldor. "The signet of the line, passed from king to heir since
+        the f…”'
+    - ref: scenes/haldor-on-the-dragons
+      why: 'Plays: “"Malgrath''s doing, I would stake my hall on it." Haldor stares into the fire. "Dragons
+        hav…”'
+    - ref: scenes/haldor-sends-you-off
+      why: 'Plays: “"The Ledge. Yes." Haldor stands, and for the first time you see how tall he is, and
+        how ha…”'
+  - title: Chapter 9 — Where the Heir Fell
+    summary: The signet in the thorns, and every memory at once.
+    objects:
+    - ref: locations/dragonspine-pass
+      why: Description and own encounter table added; still invisible.
+    - ref: locations/weeping-ledge
+      why: 'A place in this chapter: The Weeping Ledge.'
+    - ref: locations/ledge-cairn
+      why: Watch-cairn with the beacon and the goat-track.
+    - ref: locations/thorn-shelf
+      why: Shelf below the ledge where the signet lies.
+    - ref: routes/ledge-to-cairn
+      why: Ledge to cairn.
+    - ref: routes/cairn-goat-track
+      why: Cairn to thorn shelf, out of the patrol's sight.
+    - ref: encounterTables/dragonspine-pass-lair
+      why: Bones, hot wind, one wyrmling at the pass.
+    - ref: entities/captain-vesk
+      why: The Grey Hand captain, 100 HP boss.
+    - ref: entities/signet-of-aldric
+      why: The signet item.
+    - ref: combatProfiles/vesk-profile
+      why: Vesk's archer-blade patterns.
+    - ref: moves/vesk-black-arrow
+      why: Vesk ranged shot.
+    - ref: moves/vesk-blade-cut
+      why: Vesk slash.
+    - ref: moves/vesk-riposte
+      why: Vesk thrust.
+    - ref: moves/vesk-feint
+      why: Vesk feint.
+    - ref: moves/vesk-shoulder
+      why: Vesk shoulder charge.
+    - ref: quests/where-the-heir-fell
+      why: Fleshed out to four stages with rewards and handoff to dawnbrand.
+    - ref: scenes/the-pass-bones
+      why: 'Plays: “The road bends under an overhang, and the floor of it is bones. Sheep, mostly, and
+        a mule.…”'
+    - ref: scenes/the-pass-hot-wind
+      why: 'Plays: “A wind comes down the pass from the east, and it is warm. Not mild: warm, like the
+        breath …”'
+    - ref: scenes/ledge-arrival
+      why: 'Plays: “The road comes out of a cleft in the rock, and the world drops away.”'
+    - ref: scenes/ledge-overhear
+      why: 'Plays: “You go down on one knee behind a boulder, with your cloak drawn round you, and your
+        heart …”'
+    - ref: scenes/vesk-hermit
+      why: 'Plays: “"Herbs," says Vesk. "Up here." He considers it. His eyes go over your face again,
+        and you …”'
+    - ref: scenes/vesk-silence
+      why: 'Plays: “You hold his eye. It is the hardest thing you have ever done, and you do not know
+        why. For…”'
+    - ref: scenes/vesk-turns-away
+      why: 'Plays: “He turns his back on you. Eleven paces away, the man who shot you is throwing a piece
+        of d…”'
+    - ref: scenes/look-over-the-brink
+      why: Offers “Go to the brink and look down into the gorge”.
+    - ref: scenes/cairn-arrival
+      why: 'Plays: “The cairn is older than the kings of Aldmere, and has been burned. Each stone is blackened…”'
+    - ref: scenes/tend-the-old-beacon
+      why: Offers “Look at the old beacon”.
+    - ref: scenes/the-beacon-burns
+      why: 'Plays: “You stack the pitch-soaked bundles in the broken cresset, and strike a spark off the
+        flint…”'
+    - ref: scenes/shelf-arrival
+      why: 'Plays: “You come off the goat-track onto the shelf on your hands and knees. The thorn closes
+        over …”'
+    - ref: scenes/search-the-thornbush
+      why: Offers “Reach into the thornbush where the gold is glinting”.
+    - ref: scenes/the-memory-begins
+      why: 'Plays: “The thorn has opened your palm, and a drop of blood falls on the red stone and runs
+        down a…”'
+    - ref: scenes/the-memory-father
+      why: 'Plays: “A face. Broad, fair-bearded, going grey, with laughter-lines round the eyes and the
+        eyes t…”'
+    - ref: scenes/the-memory-college
+      why: 'Plays: “The College, then: long cold rooms smelling of vellum and candle-wax, and rows and
+        rows of…”'
+    - ref: scenes/the-memory-funeral
+      why: 'Plays: “The funeral. Rain on the white towers, and the bier going slowly through the long
+        hall, wi…”'
+    - ref: scenes/the-memory-ambush
+      why: 'Plays: “The road, then. Four days of it, and the mountains growing, and your heart growing
+        smaller…”'
+    - ref: scenes/the-memory-river
+      why: 'Plays: “Cold. Black cold, and a roar like the end of the world. The river took you, and rolled
+        you…”'
+    - ref: scenes/the-memory-stranger
+      why: 'Plays: “You sit back on your heels in the thorn, and you look at your hands, and you think
+        of ever…”'
+    - ref: scenes/the-memory-dawnbrand
+      why: 'Plays: “One thing more, and it comes last, as a gift comes after a blow. The night you fled
+        Kingsh…”'
+    - ref: scenes/vesk-above-the-shelf
+      why: 'Plays: “A stone rattles down the cliff above you, and lands in the thorn.”'
+    - ref: scenes/vesk-laughs
+      why: 'Plays: “Vesk laughs. It is a short, genuine bark of laughter, and it dies at once. "The prince
+        had…”'
+    - ref: scenes/vesk-fights-you
+      why: 'Plays: “He comes on, fast and clean and without a word, a wall of rock behind him and a thousand
+        f…”'
+    - ref: scenes/vesk-bests-you
+      why: 'Plays: “The flat of his blade takes you across the temple, and the rock comes up, and for
+        a moment…”'
+    - ref: scenes/look-up-from-the-shelf
+      why: Offers “Look up toward the ledge”.
+    - ref: scenes/vesk-falls
+      why: 'Plays: “The last stroke takes the sword out of his hand. It rings on the rock, and spins,
+        and goes…”'
+    - ref: scenes/vesk-is-spared
+      why: 'Plays: “You lower the blade. "Go back up that rope," you say. "Tell your men the body is found,
+        an…”'
+    - ref: scenes/vesk-is-slain
+      why: 'Plays: “You do not speak. There is nothing more to say. He bows his head, and you finish it
+        quickl…”'
+  - title: Chapter 10 — Dawnbrand
+    summary: Cindermaw's hoard and the drowned forge.
+    objects:
+    - ref: locations/crags-wound
+      why: 'The hub of chapter 10: the burning Wound, now with scenes and exits to its four sub-places.'
+    - ref: locations/lava-falls
+      why: Where the sluice-wheel, the living coal and the beacon-cairn are found.
+    - ref: locations/drowned-forge
+      why: The old smiths' hall where Dawnbrand is reforged.
+    - ref: locations/glass-bridge
+      why: The span to the lair, guarded by a wyrmling.
+    - ref: locations/cindermaws-lair
+      why: The dragon's hoard, where she is parleyed with or fought.
+    - ref: routes/wound-to-falls
+      why: Hub to lava falls.
+    - ref: routes/wound-to-forge
+      why: Hub to drowned forge.
+    - ref: routes/wound-to-bridge
+      why: Hub to glass bridge.
+    - ref: routes/bridge-to-lair
+      why: Bridge to Cindermaw's lair.
+    - ref: entities/cindermaw
+      why: The old, clever dragon who holds Dawnbrand (180 HP).
+    - ref: entities/smiths-tongs
+      why: Tool needed to lift a living coal for the forge.
+    - ref: entities/ash-crusted-blade
+      why: Dawnbrand as taken from the hoard, before reforging.
+    - ref: entities/dawnbrand-sword
+      why: Dawnbrand, the king's sword (10-18 damage).
+    - ref: moves/cindermaw-fire-gout
+      why: Cindermaw's long-windup breath, answered by a dodge.
+    - ref: moves/cindermaw-flame-fan
+      why: Her low sweeping flame, answered by a jump.
+    - ref: moves/cindermaw-claw
+      why: Her claw rake, answered by block or parry.
+    - ref: moves/cindermaw-tail
+      why: Her tail sweep.
+    - ref: moves/cindermaw-wing-buffet
+      why: Her wing-gale.
+    - ref: moves/cindermaw-feint
+      why: Her bluff of smoke with no fire.
+    - ref: combatProfiles/cindermaw-profile
+      why: How Cindermaw fights, with three signature patterns.
+    - ref: quests/dawnbrand
+      why: 'Four stages: reach the Wound, win the sword, reforge it, light the beacon; rewards and the
+        handoff to ch11.'
+    - ref: scenes/crags-wound-arrival
+      why: First arrival, memory flash of the sword.
+    - ref: scenes/look-over-the-wound
+      why: Hub overview.
+    - ref: scenes/watch-the-lava-falls
+      why: Lore and a hint toward the sluice.
+    - ref: scenes/the-old-sluice-wheel
+      why: Open the sluice to drain the forge.
+    - ref: scenes/the-sluice-opens
+      why: The forge drains.
+    - ref: scenes/fire-from-the-falls
+      why: Gated choice to take a living coal.
+    - ref: scenes/you-take-an-ember
+      why: The coal is taken at a cost.
+    - ref: scenes/the-beacon-cairn
+      why: Gated choice to light the beacon.
+    - ref: scenes/the-wound-beacon-burns
+      why: Word sent to Haldor.
+    - ref: scenes/look-at-the-drowned-forge
+      why: Forge description, drained or not.
+    - ref: scenes/the-smiths-halls
+      why: Search for the tongs.
+    - ref: scenes/you-find-the-tongs
+      why: Finds the tongs.
+    - ref: scenes/the-smiths-names
+      why: Lore and a hint of Edran's childhood.
+    - ref: scenes/the-forge-hearth
+      why: 'Hearth hub: light the forge, lay the blade.'
+    - ref: scenes/the-forge-is-lit
+      why: Forge lit.
+    - ref: scenes/the-blade-on-the-anvil
+      why: The reforging and the quench choice.
+    - ref: scenes/quench-in-water
+      why: One way to quench.
+    - ref: scenes/quench-in-fire
+      why: The other way to quench.
+    - ref: scenes/dawnbrand-wakes
+      why: Dawnbrand is made whole, with the memory flash.
+    - ref: scenes/look-at-the-glass-bridge
+      why: Bridge lore.
+    - ref: scenes/wyrmlings-on-the-bridge
+      why: One-time wyrmling fight on arrival.
+    - ref: scenes/wyrmling-beaten
+      why: Win.
+    - ref: scenes/thrown-off-the-bridge
+      why: Lose, non-lethal.
+    - ref: scenes/scramble-back-from-the-bridge
+      why: Flee.
+    - ref: scenes/speak-with-cindermaw
+      why: Parley hub with all approaches.
+    - ref: scenes/cindermaw-tells-of-the-bargain
+      why: Her contempt for Malgrath's bargain.
+    - ref: scenes/cindermaw-riddle-one
+      why: First riddle.
+    - ref: scenes/riddle-one-wrong
+      why: A singe for a wrong answer.
+    - ref: scenes/cindermaw-riddle-two
+      why: Second riddle.
+    - ref: scenes/riddle-two-wrong
+      why: A worse singe.
+    - ref: scenes/cindermaw-riddles-won
+      why: 'Riddles won: sword and gold.'
+    - ref: scenes/cindermaw-bargain
+      why: Show the signet and offer a charter.
+    - ref: scenes/the-bargain-is-struck
+      why: 'Bargain made: sword and a scale.'
+    - ref: scenes/cindermaw-trick
+      why: The black-glass mirror trick, then a fight with a speed boost.
+    - ref: scenes/cindermaw-goaded
+      why: Goad her into the straight fight.
+    - ref: scenes/cindermaw-defeated
+      why: She yields after losing.
+    - ref: scenes/take-the-ash-crusted-blade
+      why: Every route to the sword ends here.
+    - ref: scenes/thrown-out-onto-the-ash
+      why: Lose, non-lethal, retryable.
+    - ref: scenes/scramble-out-of-the-lair
+      why: Flee.
+  - title: Chapter 11 — The Rightful King
+    summary: Kingsholt, the Regent unmasked, the crowning.
+    objects:
+    - ref: locations/kingsholt
+      why: 'Hub: the approach to the city gate.'
+    - ref: locations/kingsholt-lower-city
+      why: Market and gossip.
+    - ref: locations/kingsholt-college
+      why: Where Master Ansel recognises the signet.
+    - ref: locations/palace-yard
+      why: The Hand's last knights.
+    - ref: locations/throne-hall
+      why: The confrontation.
+    - ref: routes/gate-street
+      why: Gate to lower city.
+    - ref: routes/college-lane
+      why: Lower city to College.
+    - ref: routes/old-passage
+      why: College to palace yard.
+    - ref: routes/great-doors
+      why: Yard to throne hall.
+    - ref: entities/gate-sergeant
+      why: The gate guard who sees nothing.
+    - ref: entities/dame-hesper
+      why: Market gossip.
+    - ref: entities/hungry-wat
+      why: A hungry boy; a small kindness with a payoff at the end.
+    - ref: entities/master-ansel
+      why: The old Master who knows the prince.
+    - ref: entities/malgrath-the-sorcerer
+      why: Phase one (160 HP).
+    - ref: entities/malgrath-shadow
+      why: Phase two, his true form (120 HP).
+    - ref: moves/malgrath-grey-fire
+      why: Sorcerer's ranged fire.
+    - ref: moves/malgrath-shadow-lash
+      why: Sorcerer's sweep.
+    - ref: moves/malgrath-binding-words
+      why: Sorcerer's slowing spell.
+    - ref: moves/malgrath-staff-strike
+      why: Sorcerer's close strike.
+    - ref: moves/malgrath-feint
+      why: Sorcerer's feint.
+    - ref: moves/shadow-rend
+      why: Shadow's slash.
+    - ref: moves/shadow-surge
+      why: Shadow's grapple.
+    - ref: moves/shadow-wail
+      why: Shadow's wail.
+    - ref: moves/shadow-pall
+      why: Shadow's sweep.
+    - ref: moves/shadow-fire
+      why: Shadow's heavy fire.
+    - ref: moves/shadow-feint
+      why: Shadow's feint.
+    - ref: combatProfiles/malgrath-sorcerer-profile
+      why: How the sorcerer fights.
+    - ref: combatProfiles/malgrath-shadow-profile
+      why: How the shadow fights.
+    - ref: quests/the-rightful-king
+      why: Five stages; the last completing wins the game.
+    - ref: scenes/kingsholt-arrival
+      why: First sight of the gate.
+    - ref: scenes/kingsholt-arrival-memory
+      why: Memory of the towers.
+    - ref: scenes/look-at-kingsholt
+      why: Hub look.
+    - ref: scenes/speak-with-the-sergeant
+      why: Gate hub.
+    - ref: scenes/the-gate-lie
+      why: Pass by lying.
+    - ref: scenes/the-gate-truth
+      why: Pass by honesty.
+    - ref: scenes/the-gate-stare
+      why: Pass by nerve.
+    - ref: scenes/lower-city-arrival
+      why: Arrival; the patrol that sees nothing.
+    - ref: scenes/look-over-the-market
+      why: Chalk oaks.
+    - ref: scenes/speak-with-hesper
+      why: Hesper hub.
+    - ref: scenes/hesper-tells-the-news
+      why: News of the coronation.
+    - ref: scenes/hesper-sells-a-pie
+      why: A pie heals a little.
+    - ref: scenes/speak-with-wat
+      why: Wat hub.
+    - ref: scenes/wat-eats
+      why: Feed him bread.
+    - ref: scenes/wat-takes-the-gold
+      why: Give him gold.
+    - ref: scenes/wat-on-the-oaks
+      why: What the blue oaks mean.
+    - ref: scenes/college-arrival
+      why: First arrival at the College.
+    - ref: scenes/speak-with-master-ansel
+      why: Ansel hub.
+    - ref: scenes/ansel-recognises
+      why: The quiet recognition of the signet.
+    - ref: scenes/ansel-explains-the-passage
+      why: The way into the palace.
+    - ref: scenes/ansel-on-the-regency
+      why: What Ansel knows.
+    - ref: scenes/waiting-for-the-horns
+      why: Rest until Haldor's host arrives at dawn.
+    - ref: scenes/palace-yard-arrival
+      why: Arrival at the yard.
+    - ref: scenes/the-doors-of-the-hall
+      why: Knights hub; fight is retryable.
+    - ref: scenes/the-knights-fight
+      why: Starts the two-knight fight.
+    - ref: scenes/the-knights-fall
+      why: Win; doors open.
+    - ref: scenes/thrown-from-the-yard
+      why: Lose, non-lethal.
+    - ref: scenes/back-to-the-college
+      why: Flee.
+    - ref: scenes/throne-hall-arrival
+      why: First sight of the court and the glamoured Regent.
+    - ref: scenes/confront-malgrath
+      why: Throne hall hub, all retries.
+    - ref: scenes/the-stranger-speaks
+      why: The opening exchange.
+    - ref: scenes/edran-unmasks
+      why: The reveal and Malgrath's recognition.
+    - ref: scenes/malgrath-refuses-mercy
+      why: Mercy refused.
+    - ref: scenes/malgrath-attacks
+      why: Fight begins.
+    - ref: scenes/malgrath-fight-one
+      why: Starts phase one.
+    - ref: scenes/malgrath-throws-you-down
+      why: Lose phase one.
+    - ref: scenes/malgrath-sorcerer-breaks
+      why: Win phase one; chains to phase two.
+    - ref: scenes/malgrath-fight-two
+      why: Starts phase two.
+    - ref: scenes/the-shadow-throws-you-down
+      why: Lose phase two; retry from phase two.
+    - ref: scenes/malgrath-falls
+      why: 'Final blow: banners come down, then the quest completes.'
+  rejected: []

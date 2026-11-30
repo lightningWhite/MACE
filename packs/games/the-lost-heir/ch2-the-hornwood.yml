@@ -1,0 +1,884 @@
+# Chapter 2 — A Debt of Herbs.
+#
+# The healer's price is a flower that grows only in the Hornwood, in the old
+# barrow-ground, where something with horns keeps house. The stranger can take
+# it by stealth, by mercy or by force — and what he does there follows him back
+# to Ferndell. Then come the weeks with Oswin's hunters, which turn a thin
+# river-wrack of a man into somebody else, and Bramwell's directions to the
+# Elven highlands.
+#
+# Three places: the Hornwood itself (the outer wood, where the trail ends), the
+# barrow-ground (where the sorrowbloom grows and the Warden's story begins) and
+# the Warden's ring of standing stones (its lair, where it can be met face to
+# face). Flags the chapter keeps on the player:
+#   heard-the-word      he has overheard the Warden, and the Word is his
+#   took-sorrowbloom    the flower is in his hands (by whatever road)
+#   warden-spared       he spoke the Word to the Warden and it stood down
+#   warden-slain        he fought it, and won
+#   paid-bramwell       the debt is paid
+#   hunting-begun       he has gone out with Oswin's hunters
+#   bearded             the weeks are over, and he is somebody else
+#   knows-calithar      Bramwell has told him the way
+
+locations:
+
+  - id: hornwood
+    name: "The Hornwood"
+    type: wilderness
+    region: eldwood
+    discovered: false
+    mapPosition: {x: -330, y: 140}
+    description:
+      - {text: "Light comes down into the Hornwood grudgingly, in thin grey bars, and the oaks stand about in it like old men who have stopped talking because you came in.", when: {dayPart: [dawn, day, dusk]}}
+      - {text: "The night wood is full of the sound of something large breathing a long way off — or it is only the wind in the oaks, which comes to the same thing.", when: {dayPart: [night]}}
+      - "An oakwood older than Ferndell's oldest song, gouged and brooding. Every trunk is scored with long pale furrows, higher than a man can reach, as though something had sharpened its horns on the whole forest, year on year, for ever. Beyond the trees, to the south-west, the ground begins to swell into low green mounds."
+    scenes: [look-at-the-gouged-oaks, mace.core:rest-a-while]
+    onArrive: hornwood-arrival
+    exits:
+      - {to: ferndell, route: hornwood-trail, label: "Go back to Ferndell"}
+      - {to: hornwood-barrows, route: into-the-barrow-ground, label: "Go on, south-west, toward the mounds"}
+
+  - id: hornwood-barrows
+    name: "The Barrow-Ground"
+    type: wilderness
+    region: eldwood
+    discovered: false
+    mapPosition: {x: -352, y: 168}
+    description:
+      - {text: "The mounds lie in the mist like sleeping beasts, and the grass on them is wet and very green.", when: {dayPart: [dawn]}}
+      - {text: "The barrows are black against a sky going the colour of a bruise, and not a bird sings.", when: {dayPart: [dusk, night]}}
+      - "A clearing in the oakwood, and in it a score of grassy mounds, some no higher than a man's knee, one — the greatest — as high as a house. They are very old. Rain has softened them and roots have bound them, and still you can see that someone, once, made them with great care, and with weeping. On the flank of the greatest barrow, where the turf is darkest, a pale flower grows in a drift, thick as snow."
+    scenes: [look-over-the-barrow-ground]
+    onArrive: barrows-arrival
+    exits:
+      - {to: hornwood, route: into-the-barrow-ground, label: "Go back through the oaks"}
+      - {to: warden-ring, route: to-the-warden-ring, label: "Go on, west, to the ring of standing stones"}
+
+  - id: warden-ring
+    name: "The Ring of the Horned Warden"
+    type: wilderness
+    region: eldwood
+    discovered: false
+    mapPosition: {x: -376, y: 152}
+    description:
+      - "Nine grey stones stand in a ring on a bald knoll, each taller than a mounted man and crowned with lichen the colour of old gold. Between two of them a low door is set into the hillside, lintelled with a single slab. The grass inside the ring is trodden flat, and there are great split hoof-prints in it, and a smell of bruised bracken, and of something older and animal, not unkind."
+    scenes: [stand-in-the-ring]
+    onArrive: ring-arrival
+    exits:
+      - {to: hornwood-barrows, route: to-the-warden-ring, label: "Go back to the barrows"}
+
+
+routes:
+
+  - id: into-the-barrow-ground
+    name: "Into the Barrow-Ground"
+    from: hornwood
+    to: hornwood-barrows
+    ticks: 3
+    terrain: fantasy.core:forest-track
+    dangerLevel: 3
+    encounters: hornwood-stirrings
+    legDescriptions:
+      - "The oaks open and close about you. Once you pass a shed horn lying in the leaves, as long as your arm and white as bone."
+      - "The ground rises under your feet in long, even swells that are not quite natural."
+
+  - id: to-the-warden-ring
+    name: "To the Ring of Stones"
+    from: hornwood-barrows
+    to: warden-ring
+    ticks: 2
+    terrain: fantasy.core:forest-track
+    dangerLevel: 4
+    encounters: hornwood-stirrings
+    legDescriptions:
+      - "The turf is worn here into a path, and the path is worn by hooves."
+
+
+encounterTables:
+
+  - id: hornwood-stirrings
+    name: "The Stirrings of the Hornwood"
+    chance: 0.2
+    minGapTicks: 4
+    entries:
+      - id: the-oaks-watch
+        weight: 10
+        once: true
+        scene: the-oaks-watch
+      - id: a-shed-horn
+        weight: 8
+        once: true
+        scene: a-shed-horn
+
+
+# ── The things of the chapter ───────────────────────────────────────────────
+
+entities:
+
+  - id: huntmaster-oswin
+    extends: fantasy.core:villager
+    name: "Oswin Tallowby, Huntmaster"
+    description: "Broad as a door and brown as a nut, with a voice for calling hounds and a way of looking at a man as if he were weighing him for the pot — kindly, but with an eye to what he'd fetch."
+    scenes: [speak-with-oswin]
+
+  - id: sorrowbloom
+    kind: item
+    name: "Sorrowbloom"
+    description: "A pale flower that grows only where grief has soaked into the ground: petals white as milk and a heart like a single drop of blood."
+    tags: [quest, herb]
+    item: {weight: 0, stackable: false, baseValue: 0}
+
+  - id: word-of-mending
+    kind: item
+    name: "Word of Mending"
+    description: "A word in a tongue older than Aldmere, that rose in your mind as though it had always been there. Spoken, it draws torn flesh together and gives back a little of what the hurt has taken — at the price of some of your own strength."
+    tags: [spell]
+    item:
+      weight: 0
+      stackable: false
+      baseValue: 0
+      use:
+        consumed: false
+        effects:
+          - {adjustStat: {actor: player, stat: hitpoints, delta: 15, reason: "the Word of Mending"}}
+          - {adjustStat: {actor: player, stat: stamina, delta: -10, reason: "the Word of Mending"}}
+
+  - id: boar-spear
+    kind: item
+    name: "Boar-Spear"
+    description: "Ash shaft, iron head, and a cross-bar below the blade to stop a boar running up the shaft at you. Oswin's own gift. The grip is dark with the sweat of hands that were not yours, and fits yours well."
+    tags: [weapon, spear]
+    item:
+      weight: 3
+      equipSlot: mainHand
+      baseValue: 12
+      damage: {min: 4, max: 8, type: pierce}
+      range: {min: 1, max: 6, sweetMin: 2, sweetMax: 5}
+      moves: [fantasy.core:block, fantasy.core:parry, fantasy.core:strike]
+
+  - id: silver-leaf-token
+    kind: item
+    name: "Silver Leaf"
+    description: "A leaf of beaten silver, no bigger than your palm and thin as breath, the veins so finely traced that it seems about to stir in a wind. An Elf gave it to Bramwell, years ago, for the healing of a wound."
+    tags: [quest, token]
+    item: {weight: 0, stackable: false, baseValue: 0}
+
+  - id: horned-warden
+    kind: actor
+    name: "The Horned Warden"
+    description: "Seven feet of grey-haired shoulder, bronze-collared, with the black-muzzled head of an ancient bull and one horn broken a hand's breadth from the tip. It carries an axe whose blade has gone green with age. It has the look of something that has been tired for a very long time."
+    tags: [minotaur, guardian, monster]
+    disposition: neutral
+    combat: {profile: horned-warden-profile}
+    stats:
+      hitpoints: {base: 70, max: 70}
+      stamina:   {base: 45, max: 45}
+      strength:  {base: 40}
+      speed:     {base: 38}
+
+  - id: old-tusk
+    kind: actor
+    name: "Old Tusk"
+    description: "A boar the size of a calf, grizzled, scarred across the shoulder by three seasons of spears, with yellow tusks curved like sickles and a small, steady, hating eye."
+    tags: [beast, boar]
+    disposition: hostile
+    combat: {profile: old-tusk-profile}
+    stats:
+      hitpoints: {base: 32, max: 32}
+      stamina:   {base: 30, max: 30}
+      strength:  {base: 32}
+      speed:     {base: 45}
+
+
+moves:
+
+  - id: warden-gore
+    name: "Charge"
+    type: thrust
+    tell: "The Warden drops its great head, horns levelled, and one hoof rakes the turf — it is going to charge."
+    vagueTell: "The Warden lowers its head."
+    windupMs: 4200
+    counters: [dodge, jump]
+    range: {min: 1, max: 6, sweetMin: 2, sweetMax: 5}
+    damage: {min: 7, max: 11, type: pierce}
+    cost: 12
+
+  - id: warden-axe
+    name: "Bronze axe"
+    type: overhead
+    tell: "It heaves the green-bladed axe up in both fists, and the shadow of the blade falls across you."
+    vagueTell: "The axe goes up."
+    windupMs: 4800
+    counters: [dodge, block]
+    range: {min: 0, max: 5.5, sweetMin: 1, sweetMax: 4}
+    damage: {min: 8, max: 12, type: slash}
+    cost: 14
+
+  - id: warden-stamp
+    name: "Hoof-fall"
+    type: sweep
+    tell: "It rears, and the hooves come down together, and the earth jumps under them."
+    vagueTell: "It rears."
+    windupMs: 4000
+    counters: [jump]
+    range: {min: 0, max: 5.5, sweetMin: 1, sweetMax: 4}
+    damage: {min: 5, max: 8, type: bludgeon}
+    cost: 8
+
+  - id: warden-bellow
+    name: "Bellow"
+    type: feint
+    feint: true
+    tell: "It throws back its head and bellows, a sound to shake acorns from the oaks — but the axe hangs slack in its hand."
+    vagueTell: "It throws back its head."
+    windupMs: 3200
+    counters: [strike]
+    range: {min: 0, max: 5, sweetMin: 1, sweetMax: 4}
+    cost: 3
+
+  - id: boar-charge
+    name: "Charge"
+    type: thrust
+    tell: "The boar's head goes down and it comes at you like a thrown boulder."
+    vagueTell: "The boar lowers its head."
+    windupMs: 3200
+    counters: [dodge, jump]
+    range: {min: 0, max: 5.5, sweetMin: 1, sweetMax: 4}
+    damage: {min: 4, max: 7, type: pierce}
+    cost: 6
+
+  - id: tusk-rake
+    name: "Tusk-rake"
+    type: slash
+    tell: "It swings its head low and sweeps the tusks up from below in a ripping arc."
+    vagueTell: "It swings its head low."
+    windupMs: 3000
+    counters: [block, parry]
+    range: {min: 0, max: 5.5, sweetMin: 0.5, sweetMax: 4}
+    damage: {min: 3, max: 6, type: slash}
+    cost: 5
+
+
+combatProfiles:
+
+  - id: horned-warden-profile
+    name: "Horned Warden"
+    moves: [warden-gore, warden-axe, warden-stamp, warden-bellow, block, strike]
+    aggression: 0.55
+    feintChance: 0.10
+    tellClarity: 0.85
+    # A guardian does not run; it only goes on, or it stops.
+    fleeThreshold: 0.0
+    windedText: "The Warden plants the axe-butt in the turf and leans on it, breathing like a forge-bellows."
+    tiredText: "Its great head hangs lower between the strokes."
+    # It answers a challenge the way it must have answered a thousand: axe,
+    # hooves, horns, in that grave order. A player who sees the pattern can
+    # be standing in the right place for each.
+    patterns:
+      - {sequence: [warden-axe, warden-stamp, warden-gore], weight: 40}
+      - {sequence: [warden-gore, warden-stamp], weight: 35}
+      - {sequence: [warden-bellow, warden-axe], weight: 25}
+
+  - id: old-tusk-profile
+    name: "Old Tusk"
+    moves: [boar-charge, tusk-rake, dodge, strike]
+    aggression: 0.8
+    feintChance: 0.0
+    tellClarity: 0.8
+    fleeThreshold: 0.15
+    windedText: "Old Tusk stands blowing, froth on his tusks, and will not come on for a moment."
+    tiredText: "His charges are shorter now."
+    patterns:
+      - {sequence: [boar-charge, tusk-rake], weight: 50}
+      - {sequence: [tusk-rake, tusk-rake, boar-charge], weight: 30}
+      - {sequence: [boar-charge, boar-charge], weight: 20}
+
+
+quests:
+
+  - id: a-debt-of-herbs
+    name: "A Debt of Herbs"
+    summary: "Pay Bramwell for your life with a flower from the Hornwood — and become strong enough to climb to the Elven highlands."
+    stages:
+      - id: find-the-sorrowbloom
+        journal: "Bramwell's price is a sorrowbloom, pale as milk with a heart like a drop of blood, from the old barrow-ground in the Hornwood, a few hours south-west of Ferndell. Nobody in the village will go there. Something with horns keeps house among the mounds."
+        complete:
+          - {flag: {entity: player, flag: took-sorrowbloom}}
+      - id: bring-it-to-bramwell
+        journal: "You have the flower. Carry it back to Bramwell in Ferndell before it wilts."
+        complete:
+          - {flag: {entity: player, flag: paid-bramwell}}
+      - id: hunt-with-oswin
+        journal: "The child will live. Bramwell says you are not fit to climb the High Path yet — you are a husk, and the Elves of Calithar do not open their doors to husks. Go out with Oswin Tallowby's hunters and get strong."
+        complete:
+          - {flag: {entity: player, flag: bearded}}
+      - id: ask-the-way
+        journal: "Weeks in the wood have made you hard, brown and bearded, a man you do not know. Go back to Bramwell and ask him, now, about the Glimmermere."
+        complete:
+          - {flag: {entity: player, flag: knows-calithar}}
+    onComplete:
+      - {say: ["The debt is paid, and more than paid. You are not the man who crawled into Ferndell with an arrow in his arm."]}
+      - {raiseMax: {actor: player, stat: hitpoints, amount: 10}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 10, reason: "the hunter's life"}}
+      - {raiseMax: {actor: player, stat: stamina, amount: 5}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 5, reason: "the hunter's life"}}
+      - {advanceQuest: {quest: the-glimmermere}}
+
+
+scenes:
+
+  # ── The Hornwood ──────────────────────────────────────────────────────────
+  - id: hornwood-arrival
+    once: true
+    say:
+      - "The trail gives out an hour from Ferndell, as the hunters said it would, and after that there is only the wood. You go on by the scored trunks, as a man follows a rope in the dark."
+      - "No one has told you what is in the Hornwood. That is what troubles you most. In Ferndell they spoke of it the way people speak of a death in the family — with lowered voices, and a change of subject."
+
+  - id: look-at-the-gouged-oaks
+    prompt: "Look at the gouged oaks"
+    once: true
+    say:
+      - "You lay your palm in one of the furrows. It is as deep as your fingers are long, and the wood at its lips has healed over in a thick grey scar. Whatever made it was here long ago, and came back to do it again, and again."
+      - "Lower down, among the roots, you find a boy's knife-belt, rotted nearly through, and a broken spear-shaft with a cord of green wool bound round the grip. Somebody tied that wool on for luck."
+      - {text: "It did not bring him much.", pause: true}
+      - "Round the foot of the oak the leaf-mould is trodden into a neat circle, as if somebody had walked round it for years, thinking."
+
+  - id: the-oaks-watch
+    visible: false
+    say:
+      - "You stop, all at once, without knowing why. The wood has gone entirely quiet. There is a feeling on the back of your neck like a hand held an inch from the skin."
+      - "When you look round, there is nothing: only the oaks, and the long pale scars in their bark. But a little way off in the leaf-mould there is a single great split hoof-print, filled with water, and the water is still trembling."
+
+  - id: a-shed-horn
+    visible: false
+    say:
+      - "A pale curve in the leaves: a shed horn, the length of your arm and as thick at the root as your wrist, polished by weather. You lift it, and it is as light as a bird's bone and as old as a sermon."
+      - "You set it back where it lay, on a bed of moss, with the tip pointing homeward. It seems like the right thing to do."
+
+  # ── The barrow-ground ─────────────────────────────────────────────────────
+  - id: barrows-arrival
+    once: true
+    say:
+      - "The oaks fall back, and the mounds lie before you in their clearing, soft and green and very quiet."
+      - "On the flank of the greatest of them the sorrowbloom grows, a pale drift under the dark turf, glimmering faintly even in the shade. You have your price within a stone's throw."
+      - {text: "And then the ground shakes — one slow, heavy footfall, and then another — and out of the west, between the trunks, something very large is coming.", pause: true}
+    choices:
+      - prompt: "Drop into the bracken and lie still"
+        goto: watch-the-warden
+      - prompt: "Back away through the oaks before it sees you"
+        goto: back-away-from-the-barrows
+
+  - id: back-away-from-the-barrows
+    visible: false
+    say:
+      - "You go backward on your heels, one slow step and then another, and the oaks close their ranks between you and the barrows. Behind you, something large snuffs at the air, and is quiet."
+    effects:
+      - {move: {to: hornwood}}
+
+  - id: look-over-the-barrow-ground
+    prompt: "Look over the barrow-ground"
+    say:
+      - "The mounds lie about you, each with the same neat, weeping shape. On the greatest the sorrowbloom shines like frost in a hollow."
+      - {text: "The thick-set shape of the Warden's ring is a dark smudge among the oaks to the west. The ground is still, and watchful.", when: {not: {flag: {entity: player, flag: took-sorrowbloom}}}}
+      - {text: "You have taken what you came for. The mounds look on, and are not offended.", when: {flag: {entity: player, flag: took-sorrowbloom}}}
+    choices:
+      - prompt: "Drop into the bracken and watch what moves among the stones"
+        when:
+          - {not: {flag: {entity: player, flag: heard-the-word}}}
+        goto: watch-the-warden
+      - prompt: "Creep up the great mound and cut a sprig of sorrowbloom while the Warden is in its ring"
+        when:
+          - {flag: {entity: player, flag: heard-the-word}}
+          - {not: {flag: {entity: player, flag: took-sorrowbloom}}}
+          - {not: {flag: {entity: player, flag: warden-spared}}}
+          - {not: {flag: {entity: player, flag: warden-slain}}}
+        goto: sneak-to-the-mound
+      - prompt: "Take a sprig of sorrowbloom, as the Warden has allowed"
+        when:
+          - {flag: {entity: player, flag: warden-spared}}
+          - {not: {flag: {entity: player, flag: took-sorrowbloom}}}
+        goto: the-warden-gives-the-flower
+      - prompt: "Read the letters carved on the great barrow's stone"
+        when:
+          - {not: {flag: {entity: player, flag: read-the-barrow-stone}}}
+        goto: read-the-barrow-stone
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["The wind goes through the oaks like a long sigh, and the barrows keep their counsel."]}
+
+  - id: watch-the-warden
+    visible: false
+    say:
+      - "You go down into the bracken as a hare goes to ground, and lie with your cheek against the leaf-mould and the smell of old earth filling your nose. Nothing moves. The oaks creak. A jay begins to scold, thinks better of it, and is still."
+      - "The ring of stones to the west gives up its tenant."
+      - "It comes slowly, stooping under the low lintel, and straightens, and you forget to breathe. A man's body, broad as a door, hung with coarse grey hair; and above it the head of a bull, black-muzzled and grizzled white about the eyes, with long horns sweeping back — the left one broken a hand's breadth from the tip. About its neck is a collar of bronze gone green. In its hand is an axe of the same green bronze, and it carries it the way a shepherd carries a crook."
+      - "It limps. Its left flank is wrapped in moss and strips of rotted leather, and the leather is dark."
+      - "It sits down at the foot of the greatest mound with the weary care of the very old. It lays the axe aside. With a gentleness that does not belong in those hands, it unbinds the dressing, and you see the head of a spear lodged under the ribs, rusted in, the flesh grown round it grey and angry. It has been there months. It will be there until it kills him."
+      - "The Warden bows its head over the wound. It is murmuring — a low and rolling murmur, in a tongue older than Aldmere, the same few words over and over, the way a mother says them to a child that has fallen and cut its knee. A cadence of sorrow, and under the sorrow, stubbornness."
+      - "The last word of the cadence you hear three times. On the third, something in your mind turns over, like a key finding its ward."
+      - {text: "You know it.", pause: true}
+      - "You do not remember learning it. You know it as a man knows the stair in his own house in the dark — each step where his foot expects it. Mending. It means mending, and it means more: let what was torn be as the cloth before the tearing. Your lips shape it without a sound, and the old ache in your arm eases a very little."
+      - "The Warden's head comes up. The great nostrils flare. The black-lashed eye turns, slowly, to the bracken where you lie, and rests there, and you could swear it sees you plain."
+      - "For a long breath, it does not move. Then it lowers its head, and binds the dressing again, and takes up its axe, and limps back under the lintel into the dark. It has not come to the bracken. You are not sure it was ever going to."
+    effects:
+      - {giveItem: {actor: player, item: word-of-mending}}
+      - {setFlag: {entity: player, flag: heard-the-word}}
+      - {advanceTime: {ticks: 4}}
+      - {say: ["(You have learned the Word of Mending. Use it from your pack to close wounds, at the cost of some of your strength.)"]}
+
+  - id: sneak-to-the-mound
+    visible: false
+    when: [{chance: 0.7}]
+    else: the-warden-finds-you
+    say:
+      - "You wait until the sound of the Warden's hooves has gone from the clearing, and then you go up the flank of the greatest barrow on your belly, one hand and then the other, as light as a fox on frost."
+      - "The sorrowbloom grows thick on the turf, and the closer you come the more the flowers seem to glow — petals white as the inside of a shell, and at the heart of each a single fall of red. You take one sprig only, and the root with it, and wrap them in a strip of your shirt."
+      - "On the way down you pause, and lay your palm for a moment on the turf, and do not know why. It seems the thing to do."
+    effects:
+      - {giveItem: {actor: player, item: sorrowbloom}}
+      - {setFlag: {entity: player, flag: took-sorrowbloom}}
+      - {setFlag: {entity: player, flag: sneaked-the-flower}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: the-warden-finds-you
+    visible: false
+    say:
+      - "A twig breaks under your hand, a sound no louder than a snapped bone — and the clearing goes still."
+      - "The Warden stands in the ring's mouth, forty paces off. It must have stood there all the time. The axe is in its hand, the great head lowered, and over the bronze collar a voice like a landslide says one word in the old tongue, and you do not need to understand it."
+      - "It comes down the slope at a walk, then at a trot, and the ground sings under it."
+    choices:
+      - prompt: "Speak the Word of Mending"
+        when: [{flag: {entity: player, flag: heard-the-word}}]
+        goto: speak-the-word-to-the-warden
+      - prompt: "Stand and fight"
+        goto: fight-the-warden
+      - prompt: "Run for the oaks"
+        goto: run-from-the-warden
+
+  - id: run-from-the-warden
+    visible: false
+    say:
+      - "You run. Behind you the Warden roars once — not with rage, you think, or not only with rage — and then there is silence, except for the pounding of your heart. It does not follow beyond the last of the mounds."
+    effects:
+      - {move: {to: hornwood}}
+      - {advanceTime: {ticks: 3}}
+
+  - id: read-the-barrow-stone
+    visible: false
+    say:
+      - "A slab stands upright at the head of the great barrow, taller than you, pitted by weather. Letters are cut into it in a script like the tracks of birds in snow, and you look at them as one looks at a thing that cannot be read — and then, between one breath and the next, they settle, and you are reading."
+      - "\"Here lie those who held the oak before there was a throne. Sleep, you who were kings. The wood keeps watch and the Warden keeps faith. Let none that come with iron come for any need. Let him that comes with grief take what grief has earned — a flower for the mending of others — and leave the rest.\""
+      - "You stand a while with your hand on the cold stone. You do not know how you read it. You are not sure you want to know."
+      - {text: "But you take the lesson of it for what it is: the flower is a gift, to be asked for, not a prize to be taken.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: read-the-barrow-stone}}
+
+  # ── The Ring of the Warden ────────────────────────────────────────────────
+  - id: ring-arrival
+    when:
+      - {not: {flag: {entity: player, flag: warden-spared}}}
+      - {not: {flag: {entity: player, flag: warden-slain}}}
+    else: ring-quiet
+    say:
+      - "The knoll rises out of the oaks, and the nine stones stand round its crown like old men at a deathbed, grey and bowed. There is a low door under a single lintel-slab."
+      - "And in the mouth of the door, so that he fills it, stands the Warden."
+      - "It has seen you from a long way off. It does not roar. It lowers the axe-head to the turf, and waits, and the broken horn catches the light."
+    choices:
+      - prompt: "Speak the Word of Mending"
+        when: [{flag: {entity: player, flag: heard-the-word}}]
+        goto: speak-the-word-to-the-warden
+      - prompt: "Draw your weapon and challenge it"
+        goto: fight-the-warden
+      - prompt: "Stand your ground, saying nothing"
+        goto: stand-silent-before-the-warden
+      - prompt: "Back away"
+        goto: run-from-the-warden
+
+  - id: ring-quiet
+    visible: false
+    say:
+      - {text: "The ring is quiet, the great stones standing in the pale light with the patience of the dead. The grass within it is flattened in a wide, slow circle, where something has lain down to rest and risen again.", when: {flag: {entity: player, flag: warden-spared}}}
+      - {text: "The ring is empty. The low door under the lintel stands half open on the dark, and no one is left to close it. A wind comes out of it that smells of cold earth and old straw.", when: {flag: {entity: player, flag: warden-slain}}}
+
+  - id: stand-silent-before-the-warden
+    visible: false
+    say:
+      - "You stand. The Warden watches you with eyes like wet slate. It breathes — a long, rough sound — and you see the leather at its flank, dark and wet."
+      - "Neither of you moves. You think: if I had the word, I would use it. If I had the word."
+      - "At last the great head turns aside, as a man turns aside from a stranger he does not mean to fight, and the Warden goes back in under the lintel and the dark swallows it."
+    effects:
+      - {say: ["It is not the first time you have felt spared. You cannot think when the last was."]}
+    goto: stand-in-the-ring
+
+  - id: stand-in-the-ring
+    prompt: "Stand in the ring of stones"
+    say:
+      - {text: "The Warden lets you stand in its ring, and watches you from the doorway, and does not lift its axe.", when: [{not: {flag: {entity: player, flag: warden-spared}}}, {not: {flag: {entity: player, flag: warden-slain}}}]}
+      - {text: "The Warden sits against the nearest stone, the axe across its knees, its wound dressed and its great head bowed. It looks up as you come, and nods once — the slow, heavy nod of an old creature that has made up its mind about you.", when: {flag: {entity: player, flag: warden-spared}}}
+      - {text: "The wind sighs in the nine stones, and nothing answers it.", when: {flag: {entity: player, flag: warden-slain}}}
+    choices:
+      - prompt: "Speak the Word of Mending"
+        when:
+          - {flag: {entity: player, flag: heard-the-word}}
+          - {not: {flag: {entity: player, flag: warden-spared}}}
+          - {not: {flag: {entity: player, flag: warden-slain}}}
+        goto: speak-the-word-to-the-warden
+      - prompt: "Draw your weapon and challenge it"
+        when:
+          - {not: {flag: {entity: player, flag: warden-spared}}}
+          - {not: {flag: {entity: player, flag: warden-slain}}}
+        goto: fight-the-warden
+      - prompt: "Speak with the Warden"
+        when: [{flag: {entity: player, flag: warden-spared}}]
+        goto: parley-with-the-warden
+      - prompt: "Rest in the ring, under the Warden's watch"
+        when: [{flag: {entity: player, flag: warden-spared}}]
+        goto: rest-in-the-ring
+      - prompt: "Search the Warden's lair"
+        when:
+          - {flag: {entity: player, flag: warden-slain}}
+          - {not: {flag: {entity: player, flag: searched-the-lair}}}
+        goto: search-the-lair
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["The stones stand about you, grey and old. You go out between them quietly, as you would leave a church."]}
+
+  - id: rest-in-the-ring
+    visible: false
+    say:
+      - "You lie down in the flattened grass between the stones. The Warden watches the oaks with its back to you, and you have never been safer in your life than you are on the ground at that creature's feet."
+      - "When you wake it is hours later, and your wounds are lighter, and a small fire of dry bracken burns between you and the stone, though you did not light it."
+    effects:
+      - {rest: {ticks: 8}}
+
+  - id: search-the-lair
+    visible: false
+    say:
+      - "The passage under the lintel runs back into the hill, low and dry, floored with straw and old bracken. At the far end, a chamber: a bed of leaves, a cooking-stone, a row of small things set out on a shelf of rock with enormous care — a child's whistle, a pewter button, a lark's feather."
+      - "And among them, in a neat pile, a hunter's knife-belt, a pair of boots worn through at the toe, and a cord of green wool, cut off short."
+      - "A little heap of ancient coin stands on the stone — the leavings, perhaps, of the barrows, tidied for no one. You take it, and then, after a moment, you put back the whistle, which you had not meant to touch."
+    effects:
+      - {giveItem: {actor: player, item: fantasy.core:gold, qty: 20}}
+      - {setFlag: {entity: player, flag: searched-the-lair}}
+
+  # ── Speaking to the Warden ────────────────────────────────────────────────
+  - id: speak-the-word-to-the-warden
+    visible: false
+    say:
+      - "You go forward with your hands open and empty, and you say the Word."
+      - "You do not say it loudly. It does not need loud. It comes out of you in a voice that is not quite your own — slow and rounded and old — and when it is spoken, the air in the ring draws breath."
+      - "The Warden stops with the axe half-raised. For a long, long moment it is a statue of green bronze and grey hair. Then the axe-head comes down and rests on the turf, and the great bull's head bows, as if to a name it had not hoped to hear again."
+      - "It speaks. The voice is a landslide a long way off, softened by a thousand years of its own silence, and the old tongue of it rolls over you — and you understand, as you understood the Word. The tongue lies in your mind like a well you did not know you had dug."
+      - "\"That word,\" it says. \"That word, from a mouth of the living. Who taught you it, small one?\""
+      - "You tell it that you do not know. You tell it everything — the river, the arrow, the empty place where your name should be. The Warden listens with its head bent, and when you have done, it is silent a long while."
+      - "\"Then it was given you,\" it says at last, \"as it was given me. The old speech does not lie. You are not a hunter. You are not a thief.\" The black muzzle lifts. \"Ask what you will ask, small one with the borrowed word.\""
+    effects:
+      - {adjustStat: {actor: player, stat: stamina, delta: -10, reason: "speaking the old Word"}}
+      - {setFlag: {entity: player, flag: warden-spared}}
+    goto: parley-with-the-warden
+
+  - id: parley-with-the-warden
+    visible: false
+    say:
+      - "The Warden watches you with eyes like wet slate, patient as the stones."
+    choices:
+      - prompt: "Offer to close its wound with the Word"
+        when: [{not: {flag: {entity: player, flag: warden-mended}}}]
+        goto: the-warden-is-mended
+      - prompt: "Ask what it guards"
+        when: [{not: {flag: {entity: player, flag: asked-the-warden-of-the-barrows}}}]
+        effects:
+          - {say: ["\"The kings,\" says the Warden. \"The old ones, who held the oak before there was a throne in Kingsholt, and before there was a Kingsholt. They bade me keep their sleep, and I have kept it, since their grief was young. It is a long watch. I have not minded it. Until the iron came.\""]}
+          - {setFlag: {entity: player, flag: asked-the-warden-of-the-barrows}}
+        goto: parley-with-the-warden
+      - prompt: "Ask how it came by the spear in its side"
+        when: [{not: {flag: {entity: player, flag: asked-the-warden-of-its-wound}}}]
+        effects:
+          - {say: ["The Warden is quiet. \"A boy came,\" it says at length. \"At the first snow, in the dark, with iron in his hand and torches, and a dozen of his friends hanging back at the oaks. They had dared him. I know. I have heard them dare each other for forty winters. I came out to turn him — only to turn him — and he thrust, and I took it here, and I struck, and I did not mean to strike so hard.\" Its shoulders move. \"I have heard it ever since. The sound he made. I have been mending him ever since in the old tongue, though he is long past mending.\""]}
+          - {setFlag: {entity: player, flag: asked-the-warden-of-its-wound}}
+        goto: parley-with-the-warden
+      - prompt: "Ask it for a sorrowbloom, for a child sick with the falling-sickness"
+        when: [{not: {flag: {entity: player, flag: took-sorrowbloom}}}]
+        goto: the-warden-gives-the-flower
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["The Warden inclines its head. \"Go with the oak,\" it says, and the old words seem to follow you out of the ring like a hand on your shoulder."]}
+
+  - id: the-warden-is-mended
+    visible: false
+    say:
+      - "You kneel beside it in the trodden grass. It does not stop you. It bares its flank to you with a slowness that seems to cost it, and you see again the rusted spear-head sunk under the ribs, grey with months of corruption."
+      - "You lay your hand beside it, not on it. You say the Word."
+      - "The air stirs. Something in the wound loosens, as a knot loosens in wet cord, and the iron slides out of the flesh as if it had never belonged there and drops with a small sound in the grass. The grey goes out of the edges. The flesh draws shut, slowly, like cloth drawn tight on a loom, and a clean white seam is where the hole was."
+      - "The Warden sits quite still. Then a sound comes out of its chest that you have never heard from any creature — a long, deep, shuddering breath, as of a man setting down a burden that he has carried up a hill."
+      - "It lays its hand on your head. It is the size of a shield, and as light as a leaf."
+      - "\"The oak keep you, small one,\" it says. \"The oak, and what is under it. Be rooted. Be hard to fell.\""
+      - "Something goes through you — a steadiness, deep and slow, like roots finding water. You are stronger than you were."
+    effects:
+      - {setFlag: {entity: player, flag: warden-mended}}
+      - {raiseMax: {actor: player, stat: hitpoints, amount: 5}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 5, reason: "the Warden's blessing"}}
+    goto: parley-with-the-warden
+
+  - id: the-warden-gives-the-flower
+    visible: false
+    say:
+      - "\"Come,\" says the Warden, and rises, and leads you down from the ring to the foot of the greatest barrow with the stiff, dignified limp of an old king going in to dinner."
+      - "At the foot of the mound it stoops, with a little breath of effort, and plucks one sprig of the sorrowbloom, with the root, and lays it in your hand. The petals are cool as snow."
+      - "\"Take it for the mending of the child,\" it says. \"Take it, and tell the hunters of the wood that the barrows are not shut to sorrow — only to spears. I do not mean them harm. I never meant harm. But they will not hear it from me.\""
+      - "You close your hand carefully over the stem. \"I will tell them,\" you say, and you mean it."
+    effects:
+      - {giveItem: {actor: player, item: sorrowbloom}}
+      - {setFlag: {entity: player, flag: took-sorrowbloom}}
+      - {advanceTime: {ticks: 2}}
+
+  # ── The fight ─────────────────────────────────────────────────────────────
+  - id: fight-the-warden
+    visible: false
+    say:
+      - "You set your feet. The Warden does not seem surprised. It lifts the axe from the turf with a creak of old bronze, and the broken horn dips toward you, and the whole ring seems to lean in to see."
+      - "\"So,\" it says in the old tongue, and you do not understand it, and you know exactly what it means."
+    effects:
+      - startCombat:
+          against: [horned-warden]
+          canFlee: true
+          onWin: warden-falls
+          onLose: warden-lets-you-live
+          onFlee: flee-the-warden
+
+  - id: warden-falls
+    visible: false
+    say:
+      - "The Warden goes down on one knee, and then on both, and the axe slips from its fingers into the grass with a sound like a bell being laid down."
+      - "It does not fall further. It stays there, kneeling, the great head bowed, and its breath comes slow and rough. You stand over it with your weapon in your hand and the taste of iron in your mouth, and nothing in you feels like winning."
+      - "\"Who,\" it says, in the old tongue, and you understand it, \"will keep them now?\""
+      - "You do not answer. It does not seem to need an answer. After a while the breathing stops, and the broken horn touches the turf, and the stones of the ring stand round like mourners who have come too late."
+      - "You take the flower from the flank of the barrow, because it is what you came for. It is a long walk back to the mounds, and you do not look behind you."
+    effects:
+      - {giveItem: {actor: player, item: sorrowbloom}}
+      - {setFlag: {entity: player, flag: took-sorrowbloom}}
+      - {setFlag: {entity: player, flag: warden-slain}}
+      - {advanceTime: {ticks: 6}}
+
+  - id: warden-lets-you-live
+    visible: false
+    say:
+      - "The axe comes round, and the world goes white, and then very dark."
+      - "When you wake you are lying in the oak-leaves at the edge of the Hornwood, under a tree, with your head on your own folded cloak. You do not remember folding it. There is a long, wet smear of someone's blood in the leaves beside you, and it is not yours."
+      - "It could have killed you. You know it as surely as you know your own pulse. It did not."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 12}}
+      - {move: {to: hornwood}}
+      - {advanceTime: {ticks: 10}}
+
+  - id: flee-the-warden
+    visible: false
+    say:
+      - "You break and run, and the Warden does not give chase. Only, when you look back from the oaks, it is standing in the ring's mouth with the axe grounded beside it, watching you go the way a man watches a stranger go whom he has not made up his mind about."
+    effects:
+      - {move: {to: hornwood}}
+      - {advanceTime: {ticks: 3}}
+
+  # ── Back in Ferndell: Bramwell ────────────────────────────────────────────
+  - id: bramwell-receives-sorrowbloom
+    visible: false
+    say:
+      - "You unwrap the cloth, and the sorrowbloom lies on Bramwell's scarred bench like a drop of milk in a dark bowl, its heart a single point of red."
+      - "The old man says nothing for a long while. He takes it up in his big, cracked fingers as though it might break, and holds it to the light, and turns it, and for a moment his scowl goes out like a snuffed candle."
+      - "\"Twenty years,\" he says, rough, \"I have walked to the mouth of that wood and turned back. And you walk in — a stranger with a hole in his arm — and walk out again with this.\" He clears his throat savagely. \"Don't say anything. I'll say a good deal if you give me time, and none of it will be what I mean.\""
+      - "He is out the door before you can answer, with the flower held to his chest like a lamp, and you hear him go along the lane at a pace no man of his age should manage, shouting a woman's name."
+      - "You wait. The afternoon goes by. When he comes back, he has the look of a man who has been crying and means to deny it. \"She's sleeping,\" he says. \"Sleeping quiet. No fit, not since the cup. She'll wake up hungry and cross, and her mother will want to kiss you, and I will thank you to hide.\""
+      - "He sits, heavily, and pours you a cup of something dark. \"We're square, you and I. You owe me nothing.\" He looks at you hard, under the white eyebrows. \"Now. Look at yourself. You've the colour of a boiled egg and the shoulders of a heron. The High Path to Calithar is eighteen long hours of stair, and the Elves do not receive husks.\""
+      - "\"Go and hunt with Oswin. Eat red meat. Carry weight. Get strong, lad — and come back to me when you look like a man who might survive a mountain.\""
+    effects:
+      - {takeItem: {actor: player, item: sorrowbloom}}
+      - {setFlag: {entity: player, flag: paid-bramwell}}
+      - {giveItem: {actor: player, item: fantasy.core:healing-draught}}
+      - {say: ["(Bramwell presses a healing draught into your hand without a word.)"]}
+
+  - id: bramwell-speaks-of-the-pool
+    visible: false
+    when: [{flag: {entity: player, flag: bearded}}]
+    else: bramwell-says-hunt-first
+    say:
+      - "Bramwell looks up from his mortar, and then looks again, and puts the pestle down. He walks round you once, slowly, with his hands behind him, as a man walks round a horse he is thinking of buying."
+      - "\"Well,\" he says. \"Well, well.\" He prods your shoulder, and then your belly, and grunts. \"Three weeks of Oswin's venison. I'd not have known you in the lane. A bear's got more dignity in the beard, but you'll do.\""
+      - "He sits, and for a moment he does not scowl at anything."
+      - "\"Calithar, then. Listen. The High Path leaves the village by the north gate, past the last of the byres; you cannot mistake it. Stair and switchback, stair and switchback, and the Eldwood falling away below you. Eighteen hours, if the weather holds, and rest at the shelf where the spring comes out of the rock. Beyond the spring there is a white stair, and a gate that is not a gate, and someone will be standing at it. They always are.\""
+      - "He gets up, goes to a shelf, and takes down a little box of cedar. Out of it, wrapped in a scrap of silk, he lifts a leaf — a single leaf of beaten silver, so thin it trembles in the draught."
+      - "\"Twenty winters ago an Elf came down that road with a hole in him,\" he says. \"A warden of the White Stair, shot by a poacher who had mistaken him for a stag. I sewed him up. He gave me this, and said: show it at the gate, and the gate will remember me. His name was Maelir. If he's alive, he'll vouch for you. If he isn't...\" He shrugs. \"They are long-lived, the Fair Folk. They remember a good turn a long while.\""
+      - "He puts the leaf in your palm and shuts your fingers over it. \"Don't lose it. And don't lie to them. They hear a lie the way you hear a dropped plate.\""
+      - "Something tightens in your chest, as it does when you look north at the mountains. You nod, and say nothing."
+    effects:
+      - {giveItem: {actor: player, item: silver-leaf-token}}
+      - {setFlag: {entity: player, flag: knows-calithar}}
+      - {reveal: {location: calithar}}
+
+  - id: bramwell-says-hunt-first
+    visible: false
+    say:
+      - "Bramwell looks you up and down, and shakes his head. \"Not yet, lad. You walk like a man carrying a bucket of water on his head. The High Path will take the legs out from under you before the first spring.\""
+      - "\"Go to Oswin. Hunt. Eat. Put some meat on those bones, and some hair on that chin, for the Elves think poorly of a man who looks like he's just been dug up. Then come back, and I'll tell you the way.\""
+
+  # ── Oswin ─────────────────────────────────────────────────────────────────
+  - id: speak-with-oswin
+    prompt: "Speak with Oswin the huntmaster"
+    say:
+      - {text: "Oswin Tallowby is on one knee in the dust of the lane, dressing a hound's paw, and he looks up with the squint of a man who has stared at tree-lines for half a lifetime. \"You're Bramwell's stray,\" he says. \"Hold that dog, would you?\"", when: {not: {flag: {entity: player, flag: met-oswin}}}}
+      - {text: "\"There he is,\" says Oswin. \"What is it, then?\"", when: [{flag: {entity: player, flag: met-oswin}}, {not: {flag: {entity: player, flag: bearded}}}]}
+      - {text: "Oswin looks you over from beard to boots and slaps his thigh. \"Now there's a hunter,\" he says. \"What can I do for you?\"", when: {flag: {entity: player, flag: bearded}}}
+    effects:
+      - {setFlag: {entity: player, flag: met-oswin}}
+    choices:
+      - prompt: "Ask about the Hornwood"
+        when:
+          - {flag: {entity: player, flag: knows-hornwood}}
+          - {not: {flag: {entity: player, flag: heard-of-tam}}}
+        goto: oswin-on-the-hornwood
+      - prompt: "Tell him how it went at the barrows"
+        when:
+          - {flag: {entity: player, flag: warden-slain}}
+          - {not: {flag: {entity: player, flag: told-oswin-of-the-warden}}}
+        goto: oswin-hears-the-warden-slain
+      - prompt: "Tell him how it went at the barrows"
+        when:
+          - {flag: {entity: player, flag: warden-spared}}
+          - {not: {flag: {entity: player, flag: told-oswin-of-the-warden}}}
+        goto: oswin-hears-the-warden-spared
+      - prompt: "Ask if you may hunt with his men"
+        when:
+          - {flag: {entity: player, flag: paid-bramwell}}
+          - {not: {flag: {entity: player, flag: hunting-begun}}}
+        goto: oswin-takes-you-hunting
+      - prompt: "Ask to go out with the hunt again"
+        when:
+          - {flag: {entity: player, flag: hunting-begun}}
+          - {not: {flag: {entity: player, flag: bearded}}}
+        goto: the-boar-hunt
+      - prompt: "Ask how the hunt has fared since"
+        when: [{flag: {entity: player, flag: bearded}}]
+        goto: oswin-after-the-hunt
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Mind the roots,\" says Oswin, and goes back to the hound."]}
+
+  - id: oswin-on-the-hornwood
+    visible: false
+    say:
+      - "Oswin's hands go still on the hound's paw. \"Who told you that?\" he says, and then answers himself. \"Bramwell. Course he did.\" He sits back on his heels. \"Well. You'll hear it sooner or later.\""
+      - "\"There's an old thing in the Hornwood, a bull-headed thing, that keeps the barrows. My father's father knew of it. We leave it be, and it leaves us be, and that's the oldest bargain in the Eldwood.\" He rubs his jaw. \"Last first-snow, my wife's cousin's boy — Tam, he was, eighteen, not a fool, only a boy — went in on a dare, with a spear, with a dozen lads hanging back at the trees. We found his boots.\""
+      - "\"Pell, his brother, has been in the Antler every night since, and won't speak of it, and I've had to knock a man or two down for speaking of it near him.\" He spits, without heat. \"So I'll say this for you, Bramwell's stray. Whatever you do in that wood — do it like you mean to come out of it.\""
+    effects:
+      - {setFlag: {entity: player, flag: heard-of-tam}}
+
+  - id: oswin-hears-the-warden-slain
+    visible: false
+    say:
+      - "You tell him, shortly, as a soldier tells a thing he does not wish to tell. Oswin listens without a word, his jaw working."
+      - "\"Dead,\" he says at last. \"The old thing.\" He looks out toward the Hornwood, where the oaks lie like a line of smoke on the sky. \"My father'd have wept. And Pell...\" He wipes his hands on his breeches. \"Pell will sleep tonight, which is more than he has done since the snow. I won't pretend to be sorry for that.\""
+      - "He counts fifteen gold into your hand — the village's old bounty on the horned thing, never once claimed — and closes your fingers over it. \"For Tam,\" he says. \"Not for you.\""
+      - "You take it. It is heavy."
+    effects:
+      - {giveItem: {actor: player, item: fantasy.core:gold, qty: 15}}
+      - {setFlag: {entity: player, flag: told-oswin-of-the-warden}}
+
+  - id: oswin-hears-the-warden-spared
+    visible: false
+    say:
+      - "You tell him — the Word, the ring, the spear-head in the Warden's side, the boy and the first snow, and what the old thing said. You tell it all the way you remember it, which is clearly."
+      - "Oswin sits down in the dust of the lane. He is quiet for so long that the hound licks his hand."
+      - "\"It said it didn't mean to,\" he says. \"Did it say that.\""
+      - "\"It said it has heard the sound he made ever since.\""
+      - "The huntmaster presses the heels of his hands to his eyes. \"Aye,\" he says thickly. \"Aye. I'd have taken it for a lie, from anybody's mouth but a stranger's, who has no reason to tell it kindly.\" He straightens, scrubs his face, and looks at you with a new and heavy regard. \"I'll tell Pell. Not today. But I'll tell him. It's a different thing to carry, a grief that has a face that's sorry for it.\""
+      - "He puts ten gold in your hand, and will not take it back. \"For the telling,\" he says. \"A hard thing, to tell a kind truth. I'd sooner have a man who'd do it than any ten who'd hold a spear.\""
+    effects:
+      - {giveItem: {actor: player, item: fantasy.core:gold, qty: 10}}
+      - {setFlag: {entity: player, flag: told-oswin-of-the-warden}}
+
+  - id: oswin-takes-you-hunting
+    visible: false
+    say:
+      - "\"Hunt with us?\" Oswin walks round you, thumbs in his belt. \"You've no more flesh than a plucked sparrow. You'd be in the way, and a danger.\" He chews his lip. \"Bramwell wants it, though? Aye. Then I'll not say no to the old goat.\""
+      - "\"Here.\" He goes into his house, and comes out with a long spear of ash, the head dull from use but the edge fresh-honed. A cross-bar of iron sits just below the blade. \"A boar-spear. I'd not hand it to every stranger, but you've the grip for it, I think. Don't let go of the thing, whatever else you do.\""
+      - "And so the weeks begin."
+      - "They are weeks of dawn starts in the cold, and long walks in the wet, and hounds, and the smell of woodsmoke in your clothes. You learn to read the slot of a deer and the rub of a boar's flank on a trunk. You learn to sleep in a hedge."
+    effects:
+      - {giveItem: {actor: player, item: boar-spear}}
+      - {setFlag: {entity: player, flag: hunting-begun}}
+      - {advanceTime: {ticks: 250}}
+    goto: the-weeks-pass
+
+  - id: the-weeks-pass
+    visible: false
+    say:
+      - "You learn that you can walk twenty miles on a bowl of porridge, and sit still for four hours in a wet ash-tree without shifting, and carry a roe-buck on your back for six. Oswin's men give you the name Stray, and then, one night by the fire, you notice it has stopped being a joke."
+      - "Your shoulders broaden. Your hands harden, and scab, and harden again. A beard comes in, patchy and then not, and you stop shaving it because Oswin says a clean-faced man scares the game."
+    effects:
+      - {advanceTime: {ticks: 250}}
+    goto: the-last-week
+
+  - id: the-last-week
+    visible: false
+    say:
+      - "Somewhere in the third week the mornings begin to smell of leaves."
+      - "\"Tomorrow,\" says Oswin one evening, over the stew, \"we go for Old Tusk.\""
+    effects:
+      - {advanceTime: {ticks: 100}}
+    goto: the-boar-hunt
+
+  - id: the-boar-hunt
+    visible: false
+    say:
+      - "Dawn in the alder-brake, and the whole of Oswin's company strung out in a long line through the dripping thicket, the hounds whining on their leashes. A mist lies on the ground as thick as milk."
+      - "Old Tusk has been in the brake since midsummer. He has killed two dogs and put one of Oswin's men on a crutch, and he is not a boar that will leave."
+      - "Oswin raises a hand. The hounds go in. The thicket erupts."
+      - "He comes out of the mist at a dead run, grizzled and enormous, with his small steady hating eye fixed on you — you, the stranger at the end of the line, who has just put the butt of your spear in the earth and your foot behind it as Oswin taught you. \"Hold!\" bellows Oswin. \"Hold, Stray, hold!\""
+    effects:
+      - startCombat:
+          against: [old-tusk]
+          canFlee: true
+          onWin: the-hunt-ends
+          onLose: the-boar-wins
+          onFlee: the-boar-escapes
+
+  - id: the-hunt-ends
+    visible: false
+    say:
+      - "The boar comes down in the ferns in a long slow slide, and lies on his side, his flanks going in and out, and then not. The mist drifts over him. The hounds stand round, whining, with their tails low."
+      - "There is a silence. Then Oswin's great hand comes down on your shoulder, nearly knocking you flat. \"That,\" he says, and for once he lacks the word. \"That's three winters I've been after that old devil.\""
+      - "There is a feast that night, and your share of the meat, and a song you do not know the words of, which you find you know the tune of. And the next day, and the next, there is more of the same, until the hunt is done, and you have been in Ferndell the better part of a month."
+      - "On the last morning you go down alone to the brook below the village to wash, and kneel on the stones, and see, in a still pool under a leaning alder, a face."
+      - "It is not the face of the man at the Still Pool. That man was young, fine-boned, clean-shaven, with a crust of blood on his brow. That man might have been anybody's son."
+      - "This one is bearded, brown, and weathered, with a jaw like a blade and lines at the corners of his eyes from squinting at distances. His hair has grown over his collar. Under the beard, a thin white scar runs through the brow where the river-stone opened it. The shoulders are a hunter's. The hands that break the surface of the water are a hunter's hands."
+      - "You search the face for the stranger you were. He is in there, somewhere, thin as a ghost behind glass. But you would not have known him in a crowded street, and you do not think anyone else would, either."
+      - {text: "You rise, and shake the water from your hands, and go to find Bramwell.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: bearded}}
+      - {advanceTime: {ticks: 400}}
+      - {giveItem: {actor: player, item: fantasy.core:gold, qty: 8}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 15, reason: "a month of hunting"}}
+
+  - id: the-boar-wins
+    visible: false
+    say:
+      - "The world goes round and sideways, and a great grey weight is on your chest, and then the hounds are on him, and he is gone."
+      - "You wake on a litter, rocking, with Oswin's hand on your wrist. \"Idiot,\" he says, without heat. \"He'd have been dead by Thursday if you'd let the dogs have him. A man who lunges is a man who gets gored.\" A long pause. \"You'll go again, I take it.\""
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 15}}
+      - {move: {to: ferndell}}
+      - {advanceTime: {ticks: 10}}
+
+  - id: the-boar-escapes
+    visible: false
+    say:
+      - "You do the sensible thing, and the boar does the sensible thing, and for a moment you are two animals each backing off from the other. He vanishes into the alder-brake with a last contemptuous squeal."
+      - "\"No shame in it,\" says Oswin, from somewhere behind you. \"He's had better men than you. He'll be there tomorrow.\""
+    effects:
+      - {move: {to: ferndell}}
+      - {advanceTime: {ticks: 4}}
+
+  - id: oswin-after-the-hunt
+    visible: false
+    say:
+      - "\"The hunt?\" Oswin snorts. \"We'll eat well this winter. Thanks partly to you.\" He nods at your beard and your boots. \"You don't know what you are, do you? Not a hunter. You're too quiet, in the wood — you see more than you say. A man doesn't learn that on a hillside. And that way you've of looking at the mountains when you think nobody's watching.\""
+      - "\"Never mind. A man's his own business.\" He claps your shoulder. \"If there's a thing you need to do up the High Path, Stray, you'll do it. You'll do it better than you did the first day, which I'll admit was not a high bar.\""

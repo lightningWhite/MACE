@@ -1,0 +1,833 @@
+# Chapter 11 — The Rightful King. Kingsholt, the usurper, and the end of the
+# Grey Hand.
+#
+# Nobody in Kingsholt knows the bearded stranger, so he walks in at the front
+# gate like any traveller. The hub is the road before the gate; inside it are
+# the lower city (the market and its gossip), the College where an old Master
+# knows the signet, the palace yard (the Hand's last knights) and the throne
+# hall. At dawn Haldor's host reaches the walls, the guard is drawn to the
+# gates, and the College's old passage opens into the yard. In the hall the
+# stranger unmasks the Regent, and Malgrath is fought twice: the sorcerer, and
+# then the thing he has made of himself. A defeat is never the end: the player
+# is thrown down and rises again. When Malgrath falls the quest's last stage
+# completes, and the game is won.
+
+locations:
+
+  - id: kingsholt
+    name: "Kingsholt"
+    type: settlement
+    region: heartfields
+    discovered: false
+    mapPosition: {x: 40, y: 0}
+    description:
+      - {text: "The white towers flush rose in the first light, and the grey banners hang from them as still as dead leaves.", when: {dayPart: [dawn]}}
+      - "White towers under grey banners. The King's Road comes up through the last of the fields to a great gate in a wall of pale stone, the oldest wall in Aldmere, and the grey cloaks stand on it in rows. Beyond, the city rises tier on tier to a palace that was built to look like the dawn on a mountain, and looks now like a mouth."
+    scenes: [look-at-kingsholt, kingsholt-arrival-memory]
+    entities: [gate-sergeant]
+    onArrive: kingsholt-arrival
+    exits:
+      - {to: haverford, route: kings-road, label: "Take the King's Road to Haverford"}
+      - to: kingsholt-lower-city
+        route: gate-street
+        label: "Go in through the gate, into the lower city"
+        hiddenUntil: [{flag: {entity: player, flag: passed-the-gate}}]
+
+  - id: kingsholt-lower-city
+    name: "The Lower City"
+    type: settlement
+    region: heartfields
+    submapOf: kingsholt
+    discovered: false
+    description:
+      - "Crooked streets of white stone gone grey with smoke, climbing in tiers toward the palace. A market square lies in the shadow of a fountain that has run dry. Most of the shutters are closed. The people who are out walk fast with their eyes down, and when a grey patrol comes by, the whole street seems to hold its breath."
+    entities: [dame-hesper, hungry-wat]
+    scenes: [look-over-the-market]
+    onArrive: lower-city-arrival
+    exits:
+      - {to: kingsholt, route: gate-street, label: "Go back out to the gate"}
+      - {to: kingsholt-college, route: college-lane, label: "Go up the lane to the College"}
+
+  - id: kingsholt-college
+    name: "The College"
+    type: settlement
+    region: heartfields
+    submapOf: kingsholt
+    discovered: false
+    safe: true
+    indoors: true
+    description:
+      - "A low, old house of grey stone behind a gate of green-weathered bronze, with a courtyard where the fig-tree grows. Its books are carried out and its students are gone; the Regent closed it in the first week. But in a window under the roof, a single lamp still burns."
+    entities: [master-ansel]
+    scenes: [mace.core:rest-a-while]
+    onArrive: college-arrival
+    exits:
+      - {to: kingsholt-lower-city, route: college-lane, label: "Go back down to the market"}
+      - to: palace-yard
+        route: old-passage
+        label: "Follow the old passage into the palace yard"
+        hiddenUntil:
+          - {flag: {entity: player, flag: master-recognised-you}}
+          - {flag: {entity: player, flag: host-at-the-walls}}
+
+  - id: palace-yard
+    name: "The Palace Yard"
+    type: settlement
+    region: heartfields
+    submapOf: kingsholt
+    discovered: false
+    description:
+      - "A wide paved yard before the palace steps, where in old days the king's levees rode out on festival mornings. Now grey banners hang from every wall, and grey-armoured knights stand before the great bronze doors of the hall. Over the wall, the sound of horns, and the roar of a city that has woken."
+    scenes: [the-doors-of-the-hall]
+    onArrive: palace-yard-arrival
+    exits:
+      - {to: kingsholt-college, route: old-passage, label: "Slip back down the old passage"}
+      - to: throne-hall
+        route: great-doors
+        label: "Go through the great doors into the throne hall"
+        hiddenUntil: [{flag: {entity: player, flag: yard-cleared}}]
+
+  - id: throne-hall
+    name: "The Throne Hall"
+    type: settlement
+    region: heartfields
+    submapOf: kingsholt
+    discovered: false
+    indoors: true
+    description:
+      - "A hall like the nave of a cathedral, with pillars of white stone carved as oaks and a roof of blue and gold gone black with smoke. Banners of grey hang between the pillars where the old blue ones hung. At the far end, on seven steps, stands the throne of the kings of Aldmere, and on it a figure in grey."
+    scenes: [confront-malgrath]
+    onArrive: throne-hall-arrival
+    exits:
+      - {to: palace-yard, route: great-doors, label: "Go back out to the yard"}
+
+
+routes:
+
+  - id: gate-street
+    name: "The Gate Street"
+    from: kingsholt
+    to: kingsholt-lower-city
+    ticks: 2
+    terrain: fantasy.core:paved-road
+    legDescriptions:
+      - "Under the arch, past the grey cloaks, into the shadow of the walls and out into the street beyond."
+
+  - id: college-lane
+    name: "The College Lane"
+    from: kingsholt-lower-city
+    to: kingsholt-college
+    ticks: 2
+    terrain: fantasy.core:paved-road
+    legDescriptions:
+      - "A steep lane of worn steps between high walls, where the cats look at you with open disapproval."
+
+  - id: old-passage
+    name: "The Old Passage"
+    from: kingsholt-college
+    to: palace-yard
+    ticks: 3
+    terrain: fantasy.core:paved-road
+    legDescriptions:
+      - "A stair under the fig-tree, a tunnel as low as a cellar, and a door of grey oak that opens, in the end, on light."
+
+  - id: great-doors
+    name: "The Great Doors"
+    from: palace-yard
+    to: throne-hall
+    ticks: 1
+    terrain: fantasy.core:paved-road
+    legDescriptions:
+      - "Bronze doors twice the height of a man, and every step on the palace stair a step you remember."
+
+
+entities:
+
+  - id: gate-sergeant
+    extends: fantasy.core:soldier
+    name: "Sergeant of the Gate"
+    description: "A heavy man in grey, who has been standing too long and wishes he were elsewhere. The white hand on his breast has been stitched on crooked."
+    disposition: neutral
+    scenes: [speak-with-the-sergeant]
+
+  - id: dame-hesper
+    extends: fantasy.core:villager
+    name: "Dame Hesper"
+    description: "A broad woman with flour to the elbow, selling thin pies from a tray to a street that cannot afford them."
+    disposition: neutral
+    scenes: [speak-with-hesper]
+
+  - id: hungry-wat
+    extends: fantasy.core:villager
+    name: "Wat"
+    description: "A boy of nine or ten, in a coat too large for him, sitting on the rim of the dry fountain with his arms round his knees."
+    disposition: neutral
+    scenes: [speak-with-wat]
+
+  - id: master-ansel
+    extends: fantasy.core:villager
+    name: "Master Ansel"
+    description: "Very old, very thin, with white hair like a dandelion clock and spectacles mended with thread. The last Master of the College, who taught the prince his letters."
+    disposition: friendly
+    scenes: [speak-with-master-ansel]
+
+  # ── The Regent ────────────────────────────────────────────────────────────
+  - id: malgrath-the-sorcerer
+    kind: actor
+    name: "Malgrath the Regent"
+    description: "Tall and spare, in grey from throat to heel. A long, patient, ashen face with a high forehead, and eyes that do not seem to have eyelids. A staff of grey wood in one hand, and in the other, nothing."
+    tags: [human, sorcerer, grey-hand, boss]
+    disposition: hostile
+    combat: {profile: malgrath-sorcerer-profile}
+    stats:
+      hitpoints: {base: 160, max: 160}
+      stamina:   {base: 120, max: 120}
+      strength:  {base: 55}
+      speed:     {base: 55}
+
+  - id: malgrath-shadow
+    kind: actor
+    name: "The Shadow of Malgrath"
+    description: "What Malgrath is under the grey: a column of darkness taller than the throne, in the shape of a man with too many arms, and in it a pair of white-hot eyes. It has no face. It has a great many hands."
+    tags: [shadow, grey-hand, boss]
+    disposition: hostile
+    combat: {profile: malgrath-shadow-profile}
+    stats:
+      hitpoints: {base: 120, max: 120}
+      stamina:   {base: 120, max: 120}
+      strength:  {base: 65}
+      speed:     {base: 60}
+
+
+moves:
+
+  # ── Malgrath the sorcerer: grey fire, shadow-lash, binding words, feints ───
+  - id: malgrath-grey-fire
+    name: "Grey fire"
+    type: overhead
+    tell: "He lifts the staff, and its head kindles with a flame that is the colour of ash and gives no light. It runs down the shaft toward his hand — and the hand draws back to throw."
+    vagueTell: "The staff kindles."
+    windupMs: 5000
+    counters: [dodge]
+    range: {min: 2, max: 10, sweetMin: 3, sweetMax: 8}
+    damage: {min: 11, max: 17, type: fire}
+    cost: 12
+
+  - id: malgrath-shadow-lash
+    name: "Shadow-lash"
+    type: sweep
+    tell: "His shadow, long on the polished floor, stretches along the stone toward your feet — and gathers, and rises."
+    vagueTell: "His shadow lengthens."
+    windupMs: 4200
+    counters: [jump]
+    range: {min: 1, max: 8, sweetMin: 2, sweetMax: 6}
+    damage: {min: 8, max: 13, type: bludgeon}
+    cost: 8
+
+  - id: malgrath-binding-words
+    name: "Binding words"
+    type: spell
+    tell: "He murmurs — low, quick, a language older than the realm — and threads of grey light spin from his fingers toward your wrists and your ankles."
+    vagueTell: "He murmurs."
+    windupMs: 4600
+    counters: [strike]
+    range: {min: 0, max: 10, sweetMin: 1, sweetMax: 8}
+    damage: {min: 4, max: 7, type: arcane}
+    cost: 9
+    effects:
+      # Modifiers do not tick down inside a fight and they stack, so this stays
+      # small: three castings is a real handicap, not a death sentence.
+      - {applyModifier: {stat: speed, add: -5, ticks: 3, label: "bound by grey words"}}
+
+  - id: malgrath-staff-strike
+    name: "Staff-strike"
+    type: thrust
+    tell: "He turns the staff in his hand, quick as a fencer, and brings the iron-shod foot of it snapping toward your breast."
+    vagueTell: "He turns the staff."
+    windupMs: 3000
+    counters: [parry, block]
+    range: {min: 0, max: 5.5, sweetMin: 0.5, sweetMax: 4}
+    damage: {min: 7, max: 11, type: pierce}
+    cost: 5
+
+  - id: malgrath-feint
+    name: "False cast"
+    type: feint
+    feint: true
+    tell: "His hand flicks, and the grey fire jumps in the staff — but his eyes go, for a moment, to the place where your blade would come."
+    vagueTell: "His hand flicks."
+    windupMs: 3000
+    counters: [strike]
+    range: {min: 0, max: 10, sweetMin: 1, sweetMax: 8}
+    cost: 3
+
+  # ── The shadow: his true form ──────────────────────────────────────────────
+  - id: shadow-rend
+    name: "Rending hands"
+    type: slash
+    tell: "Four of its long dark arms lift together, fingers spread like blades, and sweep inward."
+    vagueTell: "Its arms lift."
+    windupMs: 3800
+    counters: [block, parry]
+    range: {min: 0, max: 5.5, sweetMin: 1, sweetMax: 4}
+    damage: {min: 12, max: 18, type: slash}
+    cost: 8
+
+  - id: shadow-surge
+    name: "The reaching dark"
+    type: grapple
+    tell: "The darkness at its feet runs out across the floor in every direction at once, and reaches up as it comes, like hands out of water."
+    vagueTell: "The darkness spreads."
+    windupMs: 4400
+    counters: [strike]
+    range: {min: 0, max: 6, sweetMin: 1, sweetMax: 5}
+    damage: {min: 10, max: 14, type: crush}
+    cost: 8
+
+  - id: shadow-wail
+    name: "The wail"
+    type: shout
+    tell: "It throws back what would be its head, and from every side of it, a hundred voices begin to cry out at once: the king's, the lost prince's, the voices of everyone it has ever silenced."
+    vagueTell: "The shadow wails."
+    windupMs: 3800
+    counters: [block]
+    range: {min: 0, max: 10, sweetMin: 1, sweetMax: 8}
+    damage: {min: 8, max: 12, type: arcane}
+    cost: 7
+
+  - id: shadow-pall
+    name: "The black tide"
+    type: sweep
+    tell: "It sinks, and spreads, and a flat black tide runs across the hall, taller than a man's ankle, swallowing the light as it goes."
+    vagueTell: "It sinks, and spreads."
+    windupMs: 4600
+    counters: [jump]
+    range: {min: 1, max: 9, sweetMin: 2, sweetMax: 7}
+    damage: {min: 10, max: 15, type: arcane}
+    cost: 9
+
+  - id: shadow-fire
+    name: "Cold fire"
+    type: overhead
+    tell: "Its white eyes narrow, and a grey flame like the one the sorcerer wielded gathers in the dark of its chest, a hundred times the size, and rises."
+    vagueTell: "A grey flame gathers."
+    windupMs: 5200
+    counters: [dodge]
+    range: {min: 2, max: 10, sweetMin: 3, sweetMax: 8}
+    damage: {min: 14, max: 20, type: fire}
+    cost: 13
+
+  - id: shadow-feint
+    name: "The empty reach"
+    type: feint
+    feint: true
+    tell: "Its arms lift, and spread, and begin to fall — and stop, hovering, a hand's breadth from you. They are watching what you will do."
+    vagueTell: "Its arms lift."
+    windupMs: 3000
+    counters: [strike]
+    range: {min: 0, max: 6, sweetMin: 1, sweetMax: 4}
+    cost: 3
+
+
+combatProfiles:
+
+  - id: malgrath-sorcerer-profile
+    name: "Malgrath the sorcerer"
+    moves: [malgrath-grey-fire, malgrath-shadow-lash, malgrath-binding-words, malgrath-staff-strike, malgrath-feint, dodge, block]
+    aggression: 0.65
+    feintChance: 0.2
+    tellClarity: 0.8
+    fleeThreshold: 0.0
+    windedText: "Malgrath leans on his staff, and for the first time, you see that his hand is shaking."
+    tiredText: "The grey flame is slower to answer his hand."
+    patterns:
+      - {sequence: [malgrath-binding-words, malgrath-grey-fire], weight: 30}
+      - {sequence: [malgrath-feint, malgrath-shadow-lash, malgrath-staff-strike], weight: 30}
+      - {sequence: [malgrath-staff-strike, malgrath-staff-strike, malgrath-grey-fire], weight: 20}
+      - {sequence: [malgrath-shadow-lash, malgrath-binding-words], weight: 20}
+
+  - id: malgrath-shadow-profile
+    name: "The shadow of Malgrath"
+    moves: [shadow-rend, shadow-surge, shadow-wail, shadow-pall, shadow-fire, shadow-feint, dodge]
+    aggression: 0.8
+    feintChance: 0.15
+    tellClarity: 0.75
+    fleeThreshold: 0.0
+    windedText: "The shadow thins and flickers, and for a moment you can see the far wall through it."
+    tiredText: "Its edges are beginning to fray."
+    patterns:
+      - {sequence: [shadow-rend, shadow-rend, shadow-fire], weight: 30}
+      - {sequence: [shadow-surge, shadow-wail, shadow-pall], weight: 30}
+      - {sequence: [shadow-feint, shadow-rend, shadow-surge], weight: 20}
+      - {sequence: [shadow-pall, shadow-fire], weight: 20}
+
+
+quests:
+
+  - id: the-rightful-king
+    name: "The Rightful King"
+    summary: "Take back the throne of Aldmere."
+    stages:
+      - id: at-the-gates
+        journal: "Kingsholt lies ahead, white towers under grey banners. No one there knows the bearded stranger. Go in through the gate like any traveller."
+        complete:
+          - {flag: {entity: player, flag: passed-the-gate}}
+      - id: a-friend-in-the-college
+        journal: "You are inside. The palace is guarded by the Hand, but the College where you studied for six years stands in the lower city, and the old Master there may still be alive. Find him."
+        complete:
+          - {flag: {entity: player, flag: master-recognised-you}}
+      - id: the-old-passage
+        journal: "Master Ansel knew you by your father's ring. The College has a passage into the palace yard that only the Masters know. Wait for Haldor's host to reach the walls, so the guard is drawn away, and go in."
+        complete:
+          - {flag: {entity: player, flag: entered-the-palace-yard}}
+      - id: the-grey-knights
+        journal: "You stand in the palace yard, with the Hand's last knights between you and the great doors. Break them, and go in to the throne."
+        complete:
+          - {flag: {entity: player, flag: entered-the-throne-hall}}
+      - id: the-regent
+        journal: "Malgrath sits on your father's throne. Show him the signet, name yourself, and take it back, from the sorcerer and from whatever lies beneath him."
+        complete:
+          - {flag: {entity: player, flag: malgrath-defeated}}
+    # The last stage completing wins the game; the ending scene `the-crowning`
+    # then plays. No endGame is needed.
+
+
+scenes:
+
+  # ── The approach ──────────────────────────────────────────────────────────
+  - id: kingsholt-arrival
+    once: true
+    say:
+      - "The King's Road runs the last mile through fields gone to weed, and then there is the wall, and the great gate, and the grey cloaks."
+      - "You have been afraid of this place, you realise, since the Weeping Ledge. You are not afraid now. What you feel instead is a vast, quiet, steady anger, like the anger of a mountain, and a great tenderness, for the white towers, and the fields, and the people who live between them."
+
+  - id: kingsholt-arrival-memory
+    prompt: "Look at the white towers"
+    say:
+      - "Seven towers, each for one of the seven stars of the House of Aldric, and the seven are still standing. A boy on a pony, you remember, riding under them with his father on festival mornings, the banners blue as a summer sky and the people calling his name."
+      - "Now the grey banners hang from the wall-walks, and the gate is a mouth. Yet you can hear, very faint, from somewhere inside, a bell, ringing for the hour as it has always rung. It is still the same bell. It will ring the same for you."
+
+  - id: look-at-kingsholt
+    prompt: "Look at the city"
+    say:
+      - "From the road, the walls are the oldest in Aldmere, and the least defended. Grey knights stand on them at every tower, and a banner of the Regent's hangs from the barbican: a white hand, open, on grey."
+      - "The traffic through the gate is thin: a few carts, a farmer driving geese, an old woman with a bundle. Every one of them gets a long look from the sergeant. Nobody has looked at you."
+      - "You are, you realise, quite right: you are a stranger. A bearded, road-weary, sun-darkened stranger with an old sword and a worn cloak, and the Hand is looking for a pale young scholar, of whom there is no trace."
+
+  - id: speak-with-the-sergeant
+    prompt: "Speak with the sergeant at the gate"
+    say:
+      - {text: "\"Name and business,\" says the sergeant, in the bored voice of a man who has said it two thousand times. His eye slides over your face and onto the road behind you.", when: {not: {flag: {entity: player, flag: passed-the-gate}}}}
+      - {text: "\"You again. Move along, will you?\"", when: {flag: {entity: player, flag: passed-the-gate}}}
+    choices:
+      - prompt: "\"Tam, of Haverford. Carting grain.\""
+        when: [{not: {flag: {entity: player, flag: passed-the-gate}}}]
+        goto: the-gate-lie
+      - prompt: "\"A traveller. I have come to see the king's city.\""
+        when: [{not: {flag: {entity: player, flag: passed-the-gate}}}]
+        goto: the-gate-truth
+      - prompt: "Say nothing, and meet his eye"
+        when: [{not: {flag: {entity: player, flag: passed-the-gate}}}]
+        goto: the-gate-stare
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Mind yourself,\" he says, and looks away."]}
+
+  - id: the-gate-lie
+    visible: false
+    say:
+      - "\"No cart,\" says the sergeant, very slowly, as if it were a sentence he was learning to read. \"No grain.\""
+      - "\"They took the cart at the ford, sergeant, and the grain with it, and I have been walking since.\" You hold his eye, and let a little bitterness into your voice. It is not hard."
+      - "He grunts, and waves you through. Somebody, you feel, has taken more from him than a cartload of grain."
+    effects:
+      - {setFlag: {entity: player, flag: passed-the-gate}}
+
+  - id: the-gate-truth
+    visible: false
+    say:
+      - "\"To see the city,\" says the sergeant. \"Which city is that, friend? There's no king in it, to see.\""
+      - "\"The city, then.\""
+      - "He looks you up and down, once, the beard and the sword and the stained cloak, and decides, visibly, that you are not worth the trouble. \"Take your hand off the hilt,\" he says, and then, quite quietly, \"and for your own sake, friend, don't stay past dusk.\" He waves you through."
+    effects:
+      - {setFlag: {entity: player, flag: passed-the-gate}}
+
+  - id: the-gate-stare
+    visible: false
+    say:
+      - "You say nothing. You meet his eye, and for a long moment, in the dust of the road, in the bar of shadow from the gate, the sergeant of the Hand looks at the heir of Aldmere, and sees a tired man."
+      - "He looks away first. He cannot tell you why. \"Go on,\" he mutters. \"Go on, go on.\""
+    effects:
+      - {setFlag: {entity: player, flag: passed-the-gate}}
+
+  # ── The lower city ────────────────────────────────────────────────────────
+  - id: lower-city-arrival
+    once: true
+    say:
+      - "The street swallows you. Stone that you know under your feet, a smell of smoke and bread and drains that you have never forgotten, and your feet know the turns before your head does."
+      - "A grey patrol comes down the street, a dozen knights in step. The people in the street step into doorways. You step aside with them, and the grey helmets go by, eyes forward. Not one of them turns."
+      - "A lane leads up from the market, steep, between high walls: the College lane. You walked it every day for six years."
+
+  - id: look-over-the-market
+    prompt: "Look over the market"
+    say:
+      - "Half the stalls are shut. Of the rest, most hold nothing but a few thin vegetables and a crock of dripping. The prices on the boards are the prices of a siege."
+      - "Over the fountain, a grey banner. Under it, scratched in chalk on the stone, so low that only a child could have done it: a small blue oak, and seven dots."
+
+  - id: speak-with-hesper
+    prompt: "Speak with Dame Hesper"
+    say:
+      - "\"Pie? Thin as it is,\" says Hesper, and then, more quietly, looking at your face, \"you're no Hand, are you, love? No. You've the look of a man who's been hungry honest.\""
+    choices:
+      - prompt: "Ask what is happening in the city"
+        goto: hesper-tells-the-news
+      - prompt: "Buy a pie (2 gold)"
+        when: [{hasItem: {actor: player, item: fantasy.core:gold, qty: 2}}]
+        showWhenUnavailable: true
+        unavailableHint: "You don't have two gold."
+        goto: hesper-sells-a-pie
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Keep your head down,\" she says. \"And keep it, love.\""]}
+
+  - id: hesper-tells-the-news
+    visible: false
+    say:
+      - "\"The Regent means to be crowned at the next noon,\" she says, low. \"He's had the criers up since the Hand got word the prince might be alive. Crowned, and then no one can say 'until the heir is found', can they? That is all he has wanted, all these years.\""
+      - "\"The College's shut, and the Masters scattered, or dead. They say Master Ansel is in there still, the mad old thing, with his lamp. And there's chalk on the walls, little blue oaks, that the Hand scrubs and the children draw again. There's a rumour in the town, love, that someone's coming. Folk have been looking at the west road.\""
+      - "She looks at you, a long, level look. \"I don't ask who. I just sell pies.\""
+
+  - id: hesper-sells-a-pie
+    visible: false
+    say:
+      - "The pie is hot and thin and mostly turnip. It is the best thing you have ever eaten."
+    effects:
+      - {takeItem: {actor: player, item: fantasy.core:gold, qty: 2}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 5, reason: "a hot pie"}}
+
+  - id: speak-with-wat
+    prompt: "Speak with the boy on the fountain"
+    say:
+      - {text: "The boy looks up at you with the hard, wary eyes of a child who has learned how fast a street can change.", when: {not: {flag: {entity: player, flag: wat-fed}}}}
+      - {text: "\"Hello again,\" he says, and shows you a knot of blue thread on his wrist.", when: {flag: {entity: player, flag: wat-fed}}}
+    choices:
+      - prompt: "Give him your bread"
+        when:
+          - {hasItem: {actor: player, item: fantasy.core:bread}}
+          - {not: {flag: {entity: player, flag: wat-fed}}}
+        goto: wat-eats
+      - prompt: "Give him two gold"
+        when:
+          - {hasItem: {actor: player, item: fantasy.core:gold, qty: 2}}
+          - {not: {flag: {entity: player, flag: wat-fed}}}
+        goto: wat-takes-the-gold
+      - prompt: "Ask what the chalk oaks are for"
+        goto: wat-on-the-oaks
+      - prompt: "Leave him be"
+        effects:
+          - {say: ["He watches you go."]}
+
+  - id: wat-eats
+    visible: false
+    say:
+      - "He takes the bread in both hands and does not say thank you; he is too busy. When it is gone, he wipes his mouth, and looks at you with a different kind of look."
+      - "\"You're not from here. But you've the look of somebody. My gran said there'd be a day when somebody would come back.\" He pulls a knot of blue thread from his pocket and ties it round his own wrist. \"Don't tell the Hand.\""
+    effects:
+      - {takeItem: {actor: player, item: fantasy.core:bread}}
+      - {setFlag: {entity: player, flag: wat-fed}}
+
+  - id: wat-takes-the-gold
+    visible: false
+    say:
+      - "The coins vanish into the coat. \"I'll buy bread,\" he says, with dignity, \"and share it.\" He ties a knot of blue thread round his wrist and looks at you sideways. \"Somebody's coming. My gran said.\""
+    effects:
+      - {takeItem: {actor: player, item: fantasy.core:gold, qty: 2}}
+      - {setFlag: {entity: player, flag: wat-fed}}
+
+  - id: wat-on-the-oaks
+    visible: false
+    say:
+      - "\"Blue oak,\" he says. \"With seven stars. Everybody knows what it means. You're not supposed to say.\" He looks left, and right. \"It means: the king's coming home.\""
+
+  # ── The College ───────────────────────────────────────────────────────────
+  - id: college-arrival
+    once: true
+    say:
+      - "The bronze gate stands ajar. In the courtyard the fig-tree has grown wild, and the pavement is strewn with burned paper, the ash of a thousand books. Somebody has swept a path through it, narrow as a footprint, to the door."
+      - "A lamp burns in a window under the roof."
+
+  - id: speak-with-master-ansel
+    prompt: "Speak with the old man in the lamplight"
+    say:
+      - {text: "An old man sits in a window-seat among half-emptied shelves, a book open on his knee and a candle at his elbow. He looks up, peering through mended spectacles, and says, in a thread of a voice: \"Ah. A visitor. I regret the state of the place. I have been expecting no one for some time.\"", when: {not: {flag: {entity: player, flag: master-recognised-you}}}}
+      - {text: "\"Edran,\" says the old man softly, and puts his hand over yours, as he used to when you were small and had read the wrong page.", when: [{flag: {entity: player, flag: master-recognised-you}}, {not: {flag: {entity: player, flag: host-at-the-walls}}}]}
+      - {text: "\"Go, Edran. Go with my blessing, such as it is.\"", when: {flag: {entity: player, flag: host-at-the-walls}}}
+    choices:
+      - prompt: "Show him the signet of Aldric"
+        when: [{not: {flag: {entity: player, flag: master-recognised-you}}}]
+        goto: ansel-recognises
+      - prompt: "Ask how to reach the palace"
+        when:
+          - {flag: {entity: player, flag: master-recognised-you}}
+          - {not: {flag: {entity: player, flag: knows-the-old-passage}}}
+        goto: ansel-explains-the-passage
+      - prompt: "Ask him to tell you what the city has been, these months"
+        when: [{flag: {entity: player, flag: master-recognised-you}}]
+        goto: ansel-on-the-regency
+      - prompt: "Wait with him for Haldor's horns"
+        when:
+          - {flag: {entity: player, flag: knows-the-old-passage}}
+          - {not: {flag: {entity: player, flag: host-at-the-walls}}}
+        goto: waiting-for-the-horns
+      - prompt: "Take your leave"
+        effects:
+          - {say: ["\"Mind the third stair,\" he says, \"it was always loose.\""]}
+
+  - id: ansel-recognises
+    visible: false
+    say:
+      - "You do not say anything. You turn your hand over in the candlelight so that the ring shows: an oak, crowned with seven stars, gold on a hand that has held a sword for months."
+      - "The old man looks at it for a long time. He takes his spectacles off. He puts them on again. He leans forward, and he reaches out one dry hand, and touches the ring, very lightly, as if it might burn."
+      - "\"I was told,\" he says, \"that you were dead. I was told it in a very official manner. I did not believe it. But I had begun, you see, to be afraid that I had only chosen not to.\""
+      - "\"You have a beard,\" says Master Ansel. \"It does not suit you. Your father's chin, I always thought, was the best thing about him.\" And then he is weeping, quite silently, without any change in his face, and you take the old thin hands in yours, and say nothing at all, and the lamp burns."
+      - {text: "\"Edran,\" he says at last. \"The boy who read the margins. Oh, my dear boy. You came back.\"", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: master-recognised-you}}
+
+  - id: ansel-explains-the-passage
+    visible: false
+    say:
+      - "\"The palace has a library,\" Ansel says, \"and the library has a back stair that comes down under the fig-tree, in the cellar where the Masters keep the old maps. The Regent does not know of it. He never read anything that was not a threat.\""
+      - "\"It comes out in a well-house in the palace yard, where the knights stand guard. They will not be easy to pass. But by tomorrow's dawn — I have had word, boy, by my own roundabout means — a host will be at the western walls, and every sword in the garrison will be needed at the gates.\""
+      - "\"Sleep here. There is a bed upstairs that is not as damp as it looks. And wait for the horns.\""
+    effects:
+      - {setFlag: {entity: player, flag: knows-the-old-passage}}
+
+  - id: ansel-on-the-regency
+    visible: false
+    say:
+      - "\"It has been a long autumn,\" says Master Ansel. \"Your father died on a Tuesday, in the evening, saying a sentence I did not understand: 'The oak will keep.' Malgrath was with him. Malgrath is always with whoever is dying.\""
+      - "\"I knew, you know. I knew it the day he closed the College. A man who burns a library is not afraid of the books. He is afraid of what is written in the margins. He thought, I think, that you were hidden in them somewhere.\""
+      - "\"You are the answer to the marginalia, Edran. Go and tell him so.\""
+
+  - id: waiting-for-the-horns
+    visible: false
+    say:
+      - "The bed upstairs is as damp as it looks. You lie in it, and you do not sleep for a long time. Below, you hear the old man moving among his empty shelves, murmuring, as if reading aloud to some pupil who is no longer there."
+      - "When at last you wake, the window-glass is grey, and across the roofs of the city, from the west, deep and bronze and endless, a horn is blowing. And another. And another beyond it. Along the length of the western wall, a hundred horns are blowing, and over them, thin and high and quite clear, a great shout from ten thousand throats."
+      - "Haldor's host is at the walls."
+      - "In the courtyard, Master Ansel has set a bowl of bread and honey for you. \"Eat,\" he says. \"You will want it.\""
+    effects:
+      - {rest: {ticks: 14}}
+      - {setFlag: {entity: player, flag: host-at-the-walls}}
+
+  # ── The palace yard ───────────────────────────────────────────────────────
+  - id: palace-yard-arrival
+    once: true
+    say:
+      - "The grey oak door opens in the back of a well-house, and you step out into a sunlit yard. The horns are very loud here, beating off the high walls. Half the Hand's garrison has gone to the gates, as Master Ansel said they would. Not all of them."
+      - "Between you and the great bronze doors of the hall, in a line, stand the last knights of the Grey Hand, shield to shield. A white hand on every breast. They have turned to look at you."
+    effects:
+      - {setFlag: {entity: player, flag: entered-the-palace-yard}}
+
+  - id: the-doors-of-the-hall
+    prompt: "Look at the knights before the doors"
+    say:
+      - {text: "The knights stand shield to shield. The nearest says, in a voice made hollow by the helm: \"The yard is closed. Turn about.\"", when: {not: {flag: {entity: player, flag: yard-cleared}}}}
+      - {text: "The yard is quiet. The grey knights lie where they fell, and the great bronze doors stand unguarded.", when: {flag: {entity: player, flag: yard-cleared}}}
+    choices:
+      - prompt: "Draw Dawnbrand, and walk toward them"
+        when: [{not: {flag: {entity: player, flag: yard-cleared}}}]
+        goto: the-knights-fight
+      - prompt: "Fall back"
+        effects:
+          - {say: ["You step back toward the well-house. The knights do not follow, and do not take their eyes from you."]}
+
+  - id: the-knights-fight
+    visible: false
+    say:
+      - "\"I said turn about,\" says the knight, and his voice goes thin. \"There is a sword at your belt. You know that I am obliged —\""
+      - "You draw. In the morning light, Dawnbrand blazes like the sun coming up. The knights' shields wobble, ever so slightly, in the line. Some of them can see it too."
+      - "\"I am Edran, son of Aldric,\" you say. \"Stand aside, or stand against me.\""
+      - "A moment's silence. Then two of them step forward, and the others do not."
+    effects:
+      - startCombat:
+          against: [grey-hand-knight, grey-hand-knight]
+          canFlee: true
+          onWin: the-knights-fall
+          onLose: thrown-from-the-yard
+          onFlee: back-to-the-college
+
+  - id: the-knights-fall
+    visible: false
+    say:
+      - "The second knight goes down on the steps, and his shield rings like a bell on the paving. The others, behind, look at one another, at the sword, at their fallen fellows. They lay their arms in the sun, one by one, and walk away down the yard. Not one of them says a word."
+      - "The great bronze doors stand open."
+    effects:
+      - {setFlag: {entity: player, flag: yard-cleared}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 15, reason: "the blade's warmth"}}
+
+  - id: thrown-from-the-yard
+    visible: false
+    say:
+      - "A shield-boss takes you across the head, and the yard spins. You come to in the cool dark of the passage, and Master Ansel is bending over you with a damp cloth. The knights, it seems, thought you dead, and dragged you to the well-house like a sack."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 40}}
+      - {move: {to: kingsholt-college}}
+      - {advanceTime: {ticks: 4}}
+
+  - id: back-to-the-college
+    visible: false
+    say:
+      - "You break from the line and run for the well-house, and the knights do not pursue. The oak door swings shut behind you, and you lean against it in the dark, heart pounding."
+    effects:
+      - {move: {to: kingsholt-college}}
+
+  # ── The throne hall ───────────────────────────────────────────────────────
+  - id: throne-hall-arrival
+    once: true
+    say:
+      - "The doors of the great hall swing open at your touch, and the sound of the horns falls away behind you like the sound of the sea."
+      - "The court is gathered. A hundred courtiers and lords, and none of them looking at the doors. They stand in knots between the pillars, whispering, with the white faces of people waiting for something dreadful. The Regent's crowning was to be at noon; they were summoned early, when the horns began."
+      - "At the far end, on seven steps, stands the throne. The throne of Aldric, and of his father, and his father's father, back to the first king of the oak and stars. On it sits a man in grey."
+      - "Malgrath wears a face you remember: the long, weary, kindly face of the king's Lord Counsellor, the face of a man who loved the realm, and had been up all night over its accounts. He looks at the door, and sees a bearded stranger in a weathered cloak. His eyes slide over you, and move on."
+      - {text: "He does not know you. For the first time in your life, you know a thing that Malgrath does not.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: entered-the-throne-hall}}
+
+  - id: confront-malgrath
+    prompt: "Face the Regent"
+    say:
+      - {text: "The hall is very quiet. The Regent sits, patient, at the end of it, and watches you come.", when: {not: {flag: {entity: player, flag: malgrath-unmasked}}}}
+      - {text: "The grey shape rises from the throne, and grey fire runs along the wall-banners. \"Come,\" it says. \"Let us finish this.\"", when: [{flag: {entity: player, flag: malgrath-unmasked}}, {not: {flag: {entity: player, flag: sorcerer-broken}}}]}
+      - {text: "The sorcerer is broken, but he is not dead. In the corner of the hall, where his shadow lay, something is rising.", when: {flag: {entity: player, flag: sorcerer-broken}}}
+    choices:
+      - prompt: "Walk the length of the hall, and speak"
+        when: [{not: {flag: {entity: player, flag: malgrath-unmasked}}}]
+        goto: the-stranger-speaks
+      - prompt: "Face Malgrath"
+        when:
+          - {flag: {entity: player, flag: malgrath-unmasked}}
+          - {not: {flag: {entity: player, flag: sorcerer-broken}}}
+        goto: malgrath-fight-one
+      - prompt: "Rise, and face the shadow"
+        when:
+          - {flag: {entity: player, flag: sorcerer-broken}}
+          - {not: {flag: {entity: player, flag: malgrath-defeated}}}
+        goto: malgrath-fight-two
+      - prompt: "Look about the hall"
+        effects:
+          - {say: ["Pillars carved as oaks. Old blue banners hang folded in the gallery, where the Regent's servants have stacked them, and not burned."]}
+
+  - id: the-stranger-speaks
+    visible: false
+    say:
+      - "You walk the length of the hall. Your boots ring on the white stone, and the whispers die as you pass. The courtiers draw back. Whoever you are, they feel, you have not come to petition."
+      - "At the foot of the seven steps you stop. Malgrath looks down at you, a little irritated, the way a man looks at a draught from a door. \"You have come at an inconvenient hour,\" he says. \"The crown is not yet on. What do you want?\""
+      - "\"I have come,\" you say, and your voice is steadier than you expected, \"to ask where the king's son is.\""
+      - "A stir in the court. The Regent's face does not change, but one finger of his hand lifts from the arm of the throne, very slightly, and settles. \"The prince is dead,\" he says gently. \"Lost in the mountains, in the autumn. It is a grief to the realm. I have mourned him as a son.\""
+    choices:
+      - prompt: "Hold up the signet, and say your name"
+        goto: edran-unmasks
+      - prompt: "\"Then you will not mind my looking at your face.\""
+        goto: edran-unmasks
+
+  - id: edran-unmasks
+    visible: false
+    say:
+      - "You pull the glove from your left hand, and hold it up before the court, and the light from the high windows finds the ring: an oak, crowned with seven stars."
+      - "\"I am Edran, son of Aldric,\" you say, \"and I have come home.\""
+      - "A sound goes through the hall like wind through barley. A woman in the gallery cries out. The Lord Chamberlain, a stout old man in grey who has been pretending for months, sits down heavily on the steps, and puts his face in his hands."
+      - "And Malgrath looks at you. For the first time, he looks at you: not at the beard, or the sword, or the cloak, but at the face under them. His eyes widen. The long weary face of the king's counsellor twitches, and for a moment the whole thing slips, like a mask on a loose string, and you see what is behind it."
+      - "\"No,\" says Malgrath. \"No. I watched you fall. Vesk saw it. Vesk saw you fall into the gorge. The river took you. The river —\""
+      - "\"The river gave me back,\" you say."
+      - "\"You,\" says Malgrath, with a kind of terrible wonder. \"It was you. All this autumn. Brackwater. The mine. The sands. The fen. A thorn in my side, and I could not find the hand that held it, and all this time — all this time — \" His grey laugh is the sound of dry leaves. \"I thought you were dead. I sent Vesk to be sure. And you came to me by yourself, across the whole of Aldmere, undoing me, step by step, while I looked the other way.\""
+      - "\"My father was a good king,\" you say. \"You killed him.\""
+      - "\"Your father,\" says Malgrath, \"was a good man who would not do what the realm needed. Someone had to.\" He rises. The grey cloak settles about him, and the weariness leaves his face all at once, as if it had been a coat. What is left is not kind. \"Come, boy. We can end this like gentlemen. Stand with me, as you should have stood at the first. I will give you the West, and the Dragonspine, and a seat at my side. Or —\""
+    choices:
+      - prompt: "\"I will have my father's throne, and nothing less.\""
+        goto: malgrath-attacks
+      - prompt: "\"Yield, and you will go in chains to the people you've wronged — not to the block.\""
+        goto: malgrath-refuses-mercy
+
+  - id: malgrath-refuses-mercy
+    visible: false
+    say:
+      - "\"Mercy,\" says Malgrath, tasting the word. \"Your father had that disease. It is the reason he is dead.\""
+      - "\"It is not a disease,\" you say. \"It is the reason I came back.\""
+    goto: malgrath-attacks
+
+  - id: malgrath-attacks
+    visible: false
+    say:
+      - "The court breaks. Lords and ladies run for the side doors, and the guards at the pillars, grey knights who have stood with their hands on their hilts, look at one another, and do nothing."
+      - "Malgrath lifts his staff. The head of it kindles with a flame the colour of ash. \"Then let us do it the old way,\" says the Regent, and the grey fire runs down his arm."
+    effects:
+      - {setFlag: {entity: player, flag: malgrath-unmasked}}
+    goto: malgrath-fight-one
+
+  - id: malgrath-fight-one
+    visible: false
+    say:
+      - "Dawnbrand is in your hand, and bright, and the grey fire shrinks from it like a beast from a lamp."
+    effects:
+      - startCombat:
+          against: [malgrath-the-sorcerer]
+          canFlee: false
+          onWin: malgrath-sorcerer-breaks
+          onLose: malgrath-throws-you-down
+
+  - id: malgrath-throws-you-down
+    visible: false
+    say:
+      - "The grey fire takes you in the chest, and the world turns white, and you fall down the seven steps one by one. When you can see again, the Regent stands over you, a long grey shape against the roof. \"Poor boy,\" he says. \"Poor, brave, foolish boy.\""
+      - "But your hand is still on the hilt, and Dawnbrand is warm in it, warm as a hearth, as a father's hand. Slowly, painfully, you get one knee under you. And then the other."
+      - "\"I am not,\" you say, \"finished.\""
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 45}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: malgrath-sorcerer-breaks
+    visible: false
+    say:
+      - "The staff of grey wood splits across with a crack like a falling tree. Malgrath staggers, and drops to one knee on the top step of the throne, one hand pressed to his side. The grey fire is out. The grey cloak hangs in rags."
+      - "\"You cannot,\" he says. \"You cannot. I have been Malgrath for forty years.\""
+      - "The hall falls silent. And then, behind him, on the white wall where his shadow falls, the shadow does not stop moving. It rises. It climbs the wall and the roof. It tears free of the stone, and stands up, taller than the throne, with too many arms."
+      - "\"I was only ever its voice,\" whispers Malgrath. The man in grey withers where he kneels, and goes to dust and cloth on the step. And the shadow turns its white eyes on you."
+    effects:
+      - {setFlag: {entity: player, flag: sorcerer-broken}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 25, reason: "the blade's warmth"}}
+    goto: malgrath-fight-two
+
+  - id: malgrath-fight-two
+    visible: false
+    say:
+      - "The sword burns in your hand, and the hall is lit with it, and the dark shape comes down the seven steps one at a time, and it does not speak at all."
+    effects:
+      - startCombat:
+          against: [malgrath-shadow]
+          canFlee: false
+          onWin: malgrath-falls
+          onLose: the-shadow-throws-you-down
+
+  - id: the-shadow-throws-you-down
+    visible: false
+    say:
+      - "A hundred hands close on you, and the cold of them goes through bone, and the dark takes you. You hear, very far off, a voice you know, saying your name. Not Malgrath's. Your father's."
+      - "And then you are on the floor of the hall, on your face, on the cold white stone, and the dark is standing over you, patient. The sword is still in your hand. It is still warm."
+      - "You get up. You will always get up."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 50}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: malgrath-falls
+    visible: false
+    say:
+      - "The last blow goes in under the white eyes, and Dawnbrand blazes up the whole length of the blade like the sun clearing a ridge. The shadow does not scream. It comes apart, from the edges, like smoke in a strong wind, and the pieces of it go streaming up into the roof and are gone. Where it stood, there is only a long pale scorch on the floor, in the shape of a man."
+      - "Silence in the hall. Then, from the gallery, a thin sound, a single voice: a woman, weeping, not from grief."
+      - "The grey banners come down. The old Lord Chamberlain is the first to reach the cords, and then there are twenty hands at them, and the grey cloth goes down from the pillars in great sighing folds, and lies on the white stone like a fall of ash."
+      - "From the gallery, the blue banners come out. They had been folded and hidden, and not burned, and a boy runs up the stair with the first. It goes up the pillar. Blue as a summer sky. An oak, crowned with seven stars."
+      - {text: "Through the open doors, over the city, from the western wall, comes a sound you have never heard in your life: the horns of Haldor's host, no longer calling for war, but for joy. And the bell, the old bell, ringing the hour. Noon. The crowning was to have been at noon.", pause: true}
+      - {text: "Far to the north, a red glow stirs in the clouds over the Black Crags, and a dragon who keeps her promises lifts her head and smiles.", when: {flag: {entity: player, flag: promised-cindermaw}}}
+      - {text: "In the market square, a boy with a knot of blue thread on his wrist is shouting something at the top of his voice, over and over, and a woman with a pie-tray is crying and laughing at once.", when: {flag: {entity: player, flag: wat-fed}}}
+    effects:
+      - {setFlag: {entity: player, flag: malgrath-defeated}}

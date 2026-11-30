@@ -1,0 +1,258 @@
+story:
+  formatVersion: 1
+  pitch: 'You wake on the bank of the Silverrun with a gash on your brow, an arrow in your arm, and no
+    memory at all — not even your name. Chasing the scraps of your past across the realm of Aldmere, you
+    keep stumbling into the schemes of the Grey Hand, a secret brotherhood serving Malgrath the Regent,
+    and breaking them. Bearded, scarred and unrecognisable, you become a wizard and a warrior without
+    knowing why — until, at the ledge where the lost prince fell, you remember: you are Edran, the heir
+    to the throne, and the hunted man the Grey Hand never thought to look for in the stranger undoing
+    all their work.
+
+    '
+  goal: 'Defeat Malgrath the Regent in Kingsholt and take back the throne of Aldmere as its rightful king.
+
+    '
+  notes: 'Voice: high and old, in the manner of Tolkien — long views, deep time, songs and old stone,
+    plain brave folk, a dread from the throne. All names and places are our own.
+
+    The dramatic irony is the engine of the tale: the player is the lost heir the whole time. Seed it
+    but never say it — the fever-word "Dran", the pale ring-mark on his finger, the mountains that tighten
+    his chest, the grey thread on the arrow, the wanderer''s song. Grey Hand men look straight at the
+    bearded stranger and see nothing.
+
+    The prince before the ambush was gentle and bookish; the stranger becomes a wizard-warrior on the
+    road. Each chapter gives him something: a spell, a weapon, a skill, more hitpoints and stamina (raiseMax
+    at each chapter''s end).
+
+    Structure: Act I (waking, chapters 1–3), Act II (the Grey Hand, chapters 4–7: each a place a memory
+    leads to, a scheme to break, a grey-hand sigil and a new memory), Act III (the heir, chapters 8–11).
+    Every chapter''s quest starts the next one from its onComplete.
+
+    '
+  beats:
+  - id: wake-by-the-river
+    title: Wake by the Silverrun with an arrow in your arm
+    notes: 'Only the riverbank is on the map. Three days before gangrene. Explore — a snare at the ford
+      or smoke from the tor leads to Ferndell.
+
+      '
+    realizedBy:
+    - locations/silverrun-bank
+    - quests/the-arrows-bite
+  - id: the-healer
+    title: Bramwell the healer draws the arrow
+    notes: 'He recognises the Grey Hand''s arrow. He cannot restore your memory, but tells of the Glimmermere.
+      You ask how to repay him.
+
+      '
+    after:
+    - wake-by-the-river
+    realizedBy:
+    - scenes/bramwell-tends-you
+    - scenes/ask-bramwell-who-you-are
+    - scenes/ask-bramwell-how-to-repay
+  - id: the-minotaurs-word
+    title: Fetch the sorrowbloom; overhear the minotaur's spell
+    notes: 'In the Hornwood barrow-ground a minotaur mutters a word of mending over its own wound, and
+      the word wakes in you: your first spell. Bring the flower to Bramwell.
+
+      '
+    after:
+    - the-healer
+    realizedBy:
+    - quests/a-debt-of-herbs
+    - entities/horned-warden
+    - entities/word-of-mending
+  - id: a-new-face
+    title: Grow a beard, gain gear, become someone else
+    notes: 'Weeks of healing and hunting with Oswin''s men. A beard, a hunter''s gear, a harder body.
+      When you next look in still water, a stranger looks back — a different one.
+
+      '
+    after:
+    - the-minotaurs-word
+    realizedBy:
+    - entities/huntmaster-oswin
+    - entities/boar-spear
+  - id: the-glimmermere
+    title: Drink of the Glimmermere
+    notes: 'The Elves of Calithar test you and let you drink. Memories return in pieces: a lake town with
+      a serpent on its banner (Brackwater), a name — Haldor — and your old sword-forms. Not your own name.
+
+      '
+    after:
+    - a-new-face
+    realizedBy:
+    - quests/the-glimmermere
+    - locations/glimmermere-hollow
+  - id: brackwater
+    title: 'Brackwater: smugglers and the serpent of the Deepmere'
+    notes: 'The Grey Hand baits the lake serpent to keep fishers off the water while they run arms across
+      it by night. Break it; take the first sigil; remember a mine with a wolf''s head over the door.
+
+      '
+    after:
+    - the-glimmermere
+    realizedBy:
+    - quests/shadows-on-the-deepmere
+    - locations/brackwater
+  - id: delvhollow
+    title: 'Delvhollow: the mine and the goblin hive'
+    notes: 'The overseer sells iron to the Hand and miners to the goblins. Go into the Gnawing Deep and
+      bring the miners out. Second sigil; remember a city under the sand.
+
+      '
+    after:
+    - brackwater
+    realizedBy:
+    - quests/the-wolfs-head-mine
+    - locations/delvhollow
+  - id: qal-serith
+    title: 'Qal-Serith: the sunken city of the sand-mages'
+    notes: 'A Grey Hand envoy is turning the sand-folk against the crown. Expose her. The sand-mages teach
+      you a warding spell. Third sigil; remember a witch in a dead wood.
+
+      '
+    after:
+    - delvhollow
+    realizedBy:
+    - quests/the-sunken-city
+    - locations/qal-serith
+  - id: mirefen-and-dunt
+    title: The Mirefen and the Witch of Dunt
+    notes: 'A Grey Hand alchemist is poisoning the fen and breeding horrors. Burn the workshop. Old Morwen
+      lays the four sigils side by side: all one hand, reaching back to the Regent''s throne. She gives
+      you a spell of kindling and Haldor''s face, and the way to Thornhold.
+
+      '
+    after:
+    - qal-serith
+    realizedBy:
+    - quests/the-poisoned-fen
+    - locations/mirefen
+    - locations/dunt
+  - id: thornhold
+    title: Lord Haldor and the lost heir
+    notes: 'You lay the evidence before Haldor. Only the true heir can unite the realm — King Aldric was
+      murdered, Prince Edran lost on the Weeping Ledge in the Dragonspine. Go and find him.
+
+      '
+    after:
+    - mirefen-and-dunt
+    realizedBy:
+    - quests/the-wardens-counsel
+    - entities/lord-haldor
+  - id: the-revelation
+    title: At the Weeping Ledge, remember that you are the heir
+    notes: 'Through the dragons'' pass to the ledge over the Silverrun gorge. A signet ring caught in
+      the thorns where you fell. Every memory returns at once: you are Edran.
+
+      '
+    after:
+    - thornhold
+    realizedBy:
+    - quests/where-the-heir-fell
+    - entities/signet-of-aldric
+  - id: dawnbrand
+    title: Reclaim Dawnbrand from the Black Crags' Wound
+    notes: 'Your father''s sword was cast into the dragon Cindermaw''s hoard in the burning heart of the
+      Crags. Take it back.
+
+      '
+    after:
+    - the-revelation
+    realizedBy:
+    - quests/dawnbrand
+    - entities/dawnbrand-sword
+  - id: the-rightful-king
+    title: Overthrow Malgrath in Kingsholt
+    notes: 'No one in Kingsholt knows the bearded stranger. Walk into the throne hall and unmask the Regent.
+      Defeat him and be crowned.
+
+      '
+    after:
+    - dawnbrand
+    realizedBy:
+    - quests/the-rightful-king
+    - entities/malgrath-the-sorcerer
+  stubs:
+  - id: bramwell
+    kind: character
+    name: Bramwell the Healer
+    becomes: entities/bramwell-the-healer
+  - id: oswin
+    kind: character
+    name: Oswin Tallowby, Huntmaster
+    becomes: entities/huntmaster-oswin
+  - id: minotaur
+    kind: character
+    name: The Horned Warden of the Hornwood
+    becomes: entities/horned-warden
+  - id: sorrowbloom
+    kind: item
+    name: Sorrowbloom
+    becomes: entities/sorrowbloom
+  - id: mending-word
+    kind: item
+    name: The Word of Mending (spell)
+    becomes: entities/word-of-mending
+  - id: saelwen
+    kind: character
+    name: Lady Saelwen of Calithar
+    becomes: entities/lady-saelwen
+  - id: sedge
+    kind: character
+    name: Captain Sedge, smuggler of the Deepmere
+    becomes: entities/captain-sedge
+  - id: deepmere-serpent
+    kind: character
+    name: Old Coil, the serpent of the Deepmere
+    becomes: entities/old-coil
+  - id: overseer-harrow
+    kind: character
+    name: Overseer Corvin Harrow of Delvhollow
+    becomes: entities/overseer-harrow
+  - id: skrell
+    kind: character
+    name: Skrell the Many-Toothed, goblin chief
+    becomes: entities/skrell-the-many-toothed
+  - id: envoy-varn
+    kind: character
+    name: Envoy Thessaly Varn of the Grey Hand
+    becomes: entities/envoy-varn
+  - id: sandbinder
+    kind: character
+    name: Seren-Akhal, Sandbinder of Qal-Serith
+    becomes: entities/seren-akhal
+  - id: alchemist-quell
+    kind: character
+    name: Master Quell, alchemist of the Grey Hand
+    notes: Appears only in scenes (ch7); his creation is entities/quells-masterwork.
+  - id: morwen
+    kind: character
+    name: Old Morwen, the Witch of Dunt
+    becomes: entities/old-morwen
+  - id: haldor
+    kind: character
+    name: Lord Haldor, Warden of the West
+    becomes: entities/lord-haldor
+  - id: signet
+    kind: item
+    name: The signet of the House of Aldric
+    becomes: entities/signet-of-aldric
+  - id: cindermaw
+    kind: character
+    name: Cindermaw the dragon
+    becomes: entities/cindermaw
+  - id: dawnbrand-sword
+    kind: item
+    name: Dawnbrand, the king's sword
+    becomes: entities/dawnbrand-sword
+  - id: malgrath
+    kind: character
+    name: Malgrath the Regent
+    becomes: entities/malgrath-the-sorcerer
+  - id: grey-hand
+    kind: flag
+    name: The Grey Hand
+    becomes: entities/grey-hand-cutthroat

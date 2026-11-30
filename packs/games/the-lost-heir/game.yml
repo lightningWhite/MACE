@@ -1,0 +1,47 @@
+game:
+  name: "The Lost Heir"
+  tagline: "No name, no past, and an arrow in your arm."
+  authors: ["lightningWhite"]
+  difficulty: standard
+  estimatedMinutes: 180
+
+  introduction:
+    - "Cold water, and the sound of it. That is the first thing."
+    - "Then the light: grey dawn sifting down through the boughs of old trees, and a river running loud and silver beside you."
+    - "You lie half in the shallows, on stones worn smooth by more years than any king has counted. There is blood in your hair, and a gash above your brow that throbs with every beat of your heart."
+    - "And there is an arrow in your arm — black-fletched, the shaft snapped off a hand's breadth from the skin."
+    - {text: "You reach for your own name, as a man reaches for a sword he has always worn. Your hand closes on nothing.", pause: true}
+
+  player:
+    entity: the-stranger
+    startLocation: silverrun-bank
+
+  world:
+    minutesPerTick: 30
+    calendar: mace.core:standard-year
+    startTick: 11          # first grey of dawn, day 1
+    startSeason: summer
+    startRegion: eldwood
+
+  rules:
+    vitalPool: hitpoints
+    effortPool: stamina
+    combatMode: reflex
+    deathIsPermanent: false
+    economy: simple
+    currency: fantasy.core:gold
+
+  # Only the first two are open at the start. Every later quest is begun by
+  # the one before it (`advanceQuest` in an `onComplete`), so the journal
+  # fills as the story does.
+  quests: [the-arrows-bite, the-forgotten-name]
+
+  winConditions:
+    - {questComplete: the-rightful-king}
+
+  loseConditions:
+    - {questFailed: the-arrows-bite}
+    - {expr: "player.pools.hitpoints.current <= 0"}
+
+  onWin: the-crowning
+  onLose: the-long-dark
