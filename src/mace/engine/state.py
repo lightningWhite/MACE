@@ -842,6 +842,10 @@ class PendingChoice:
         Neither starts a new journey, which is why they are not `travel`.
     use : str or None
         Qualified id of an item this option spends.
+    equip : str or None
+        Qualified id of an item this option puts on or wields.
+    unequip : str or None
+        Qualified id of a worn item this option takes off.
     trade : str or None
         Instance id of a merchant to open a stall with. Set on the menu the
         engine offers; a scene's own choices never trade.
@@ -866,6 +870,8 @@ class PendingChoice:
     travel: str | None = None
     journey: str | None = None
     use: str | None = None
+    equip: str | None = None
+    unequip: str | None = None
     trade: str | None = None
     haggle: bool = False
     deal: tuple[str, int, bool] | None = None

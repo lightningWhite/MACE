@@ -155,7 +155,7 @@ def test_play_complains_about_a_number_that_is_not_on_offer(
     assert main(["play", "packs", "--pack", "peasants-quest"]) == 0
     printed = capsys.readouterr().out
     assert "Type the number" in printed
-    assert "Pick a number between 1 and 5." in printed
+    assert "Pick a number between 1 and 6." in printed
 
 
 def test_play_needs_to_know_which_game(

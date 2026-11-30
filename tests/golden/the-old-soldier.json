@@ -140,6 +140,16 @@
               "prompt": "Use Bread",
               "available": true,
               "hint": null
+            },
+            {
+              "prompt": "Wield Dagger",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Reaping Hook",
+              "available": true,
+              "hint": null
             }
           ]
         },
@@ -219,6 +229,16 @@
             },
             {
               "prompt": "Use Bread",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Wield Dagger",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Reaping Hook",
               "available": true,
               "hint": null
             }
@@ -354,6 +374,16 @@
             },
             {
               "prompt": "Use Bread",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Wield Dagger",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Reaping Hook",
               "available": true,
               "hint": null
             }
@@ -521,6 +551,16 @@
               "prompt": "Turn back to Fenmoor",
               "available": true,
               "hint": null
+            },
+            {
+              "prompt": "Wield Dagger",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Reaping Hook",
+              "available": true,
+              "hint": null
             }
           ]
         },
@@ -660,6 +700,16 @@
             },
             {
               "prompt": "Take the road south again",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Wield Dagger",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Reaping Hook",
               "available": true,
               "hint": null
             }
