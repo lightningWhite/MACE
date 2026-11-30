@@ -113,6 +113,13 @@ BASE_MOVE_STEP = 3.0
 #: (docs/07-combat.md § Range).
 MOVE_COST = 0.06
 
+#: An engine-played attacker whose drawn move would land at less than this
+#: share of full range effectiveness spends its beat on footwork toward the
+#: move's sweet band instead of swinging for almost nothing. `_reachable`
+#: alone only catches the impossible; this catches the pointless — a bite at
+#: the far edge of its 2 ft band (ADR-0016, docs/07-combat.md § Range).
+FOOTWORK_BELOW = 0.5
+
 #: The hardest a player may set the clock. A floor rather than an assertion:
 #: a session setting that could be zero would divide the window away entirely,
 #: and an unanswerable fight is a crash with better manners.
@@ -1331,15 +1338,18 @@ def _next_tell(context: RuleContext, events: list[Event]) -> None:
             _catch_breath(context, attacker, events)
             continue
 
-        if not _reachable(chosen[1].range, _distance(attacker, target)):
+        gap = _distance(attacker, target)
+        if (
+            not _reachable(chosen[1].range, gap)
+            or _range_factor(chosen[1].range, gap) < FOOTWORK_BELOW
+        ):
             # Whatever it just drew can't reach from here at all. Put the
             # pattern back exactly where it was — the same move is what's
             # waiting once distance closes — and spend this meter turn
             # moving instead of telegraphing something that could never
-            # land. A move sitting right at the zero-effectiveness edge of
-            # its own band is still attemptable — `_reachable` only refuses
-            # a distance strictly outside `[min, max]`, so this doesn't
-            # trigger on a weak hit, only an impossible one.
+            # land. The same beat is spent when the move is reachable but
+            # would land for under `FOOTWORK_BELOW` of full effect
+            # (ADR-0016): walk to the sweet band, not swing for nothing.
             attacker.combatant.pattern = before_pattern
             attacker.combatant.pattern_step = before_step
             _close_in(context, attacker, target, chosen[1], events)
@@ -2180,6 +2190,10 @@ def _close_in(
 ) -> None:
     """Spend a meter turn moving instead of telegraphing something out of reach.
 
+    Also the beat for a move that can reach but would land for less than
+    `FOOTWORK_BELOW` of full effect — then it walks only as far as the sweet
+    band's midpoint.
+
     Closes at full speed when too far to ever land, gives ground at full
     speed when already too close — a spear-wielder backing off a grappler is
     the same beat as a troll closing in, just the other sign.
@@ -2206,7 +2220,12 @@ def _close_in(
     """
     span = move.range or UNARMED_RANGE
     midpoint = (span.sweet_min + span.sweet_max) / 2.0
-    closing = _distance(target, attacker) > midpoint
+    gap = _distance(target, attacker)
+    closing = gap > midpoint
+    # Reachable-but-weak footwork stops at the midpoint rather than at full
+    # speed, so a short step cannot overshoot into the weak band on the far
+    # side and oscillate.
+    ask = abs(gap - midpoint) if _reachable(span, gap) else float("inf")
 
     effort = context.game.rules.effort_pool
     cost = _share(attacker, effort, MOVE_COST)
@@ -2214,7 +2233,7 @@ def _close_in(
         _stop_for_breath(context, attacker, events)
         return
 
-    _close_distance(attacker, target, float("inf") if closing else float("-inf"))
+    _close_distance(attacker, target, ask if closing else -ask)
     _move_pool(attacker, effort, -cost, None, events)
     verb = "closes the distance" if closing else "gives ground"
     events.append(Narrated(f"{attacker.name} {verb}.", pause=False))

@@ -314,12 +314,34 @@ barely registers, moving the full step every exchange adds up, the same
 "why you can't just spam" the [resources](#resources-why-you-cant-just-spam)
 section already covers for every other response.
 
-Enemies move the same way on their own meter turns: when an enemy's action
-meter fills and nothing in its current pattern step is in range, that turn is
-spent closing or opening distance instead of telegraphing — narrated, not
-silent ("The troll closes the distance."). This is the existing
-per-combatant meter ([multi-combatant fights](#multi-combatant-fights)),
-now sometimes producing a movement beat instead of a tell, not a second race.
+Enemies move the same way on their own meter turns: when an enemy's meter
+fills and the move it drew is either out of reach altogether or would land
+for less than `FOOTWORK_BELOW` (0.5) of its full effect at the current
+distance, that turn is spent walking toward the move's sweet band instead of
+telegraphing — narrated, not silent ("The troll closes the distance."). This
+is the existing per-combatant meter ([multi-combatant fights](#multi-combatant-fights)),
+now sometimes producing a movement beat instead of a tell, not a second race
+([ADR-0016](decisions/0016-enemy-footwork-into-the-sweet-band.md)).
+
+The second half of that rule is what stops a short-reach enemy being harmless.
+A fight opens at the player's weapon `sweetMax`, so a wolf's `bite` (sweet
+0.5–2.5 ft) against a 3.5 ft hook sits at a third of its effect; before
+ADR-0016 it would swing for that forever, because only a move *strictly*
+outside `[min, max]` counted as unreachable. Footwork toward a reachable-but-weak
+move stops at the sweet band's midpoint rather than at full speed, so a short
+step cannot overshoot into the weak band on the far side and oscillate; an
+out-of-reach move still moves at full speed. A move already in its sweet
+band never spends a beat on footwork.
+
+**A retreating player cannot pin an enemy for free.** Each follow-up costs the
+enemy the same `MOVE_COST` the player paid to step (the player's cost is
+prorated by distance, the enemy's is flat, so over a full step they are
+equal), at the same speed clamp, and the enemy still telegraphs on the very
+next beat once it has closed. What bounds a chase is the pool: the enemy pays
+for its steps *and* its swings, and when it can't afford either it stops to
+catch its breath, which is the player's opening. Retreating every exchange
+therefore buys one exchange of distance at a time and ends with the enemy
+winded, not with the enemy stuck at the edge of its band.
 
 `auto` mode's own defender — whoever's answering without a keypress, which
 is the player in a fully-`auto` fight and an ally answering on its own in
@@ -585,12 +607,23 @@ recover, so the table says nothing about pacing.)
 | | novice `.30/.25` | learning `.60/.55` | veteran `.85/.80` | expert `.98/.95` |
 |---|---|---|---|---|
 | Gorm the bridge troll | 1% / 8.2 | 28% / 10.2 | 72% / 8.4 | 92% / 6.8 |
-| one wolf | 58% / 16.1 | 98% / 4.5 | 100% / 2.8 | 100% / 2.6 |
-| two wolves | 12% / 24.8 | 67% / 14.2 | 93% / 7.2 | 100% / 4.8 |
-| Captain Orin | 1% / 10.2 | 20% / 10.6 | 55% / 8.5 | 80% / 6.5 |
+| one wolf | 16% / 15.4 | 78% / 7.6 | 96% / 4.7 | 100% / 3.7 |
+| two wolves | 1% / 16.9 | 16% / 16.7 | 46% / 13.4 | 68% / 10.4 |
+| Captain Orin | 2% / 10.0 | 17% / 10.3 | 57% / 7.8 | 85% / 6.0 |
+
+(Re-measured when enemies began walking into their sweet band
+([ADR-0016](decisions/0016-enemy-footwork-into-the-sweet-band.md)), 100 fights
+per cell. Gorm and Orin do not move: every one of their moves is at full or
+near-full effect at the reaping hook's 3.5 ft opening. The wolves do — their
+`bite` is at a third of its effect there, so before this change a wolf spent
+most of a fight swinging for almost nothing. The old rows were one wolf
+58/98/100/100% and two wolves 12/67/93/100%. The gradient is still monotone
+everywhere; the wolves are simply a real threat now, and `fantasy.core:wolf`
+is the first thing to retune if that is too sharp.)
 
 `auto` mode — the stats-only baseline, no player at all — wins 0% against Gorm,
-85% against one wolf, 41% against two, and 6% against Orin.
+37% against one wolf (it was 85% before ADR-0016), 5% against two (41%), and
+6% against Orin.
 
 Three things to read off this:
 

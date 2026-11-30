@@ -22,6 +22,7 @@ months later — and that if it *is* revisited, the reasons are on the table.
 | [0013](0013-the-wizard-runs-in-the-tab.md) | The wizard runs in the tab, like the game | Accepted |
 | [0014](0014-games-live-in-their-authors-repos.md) | Games live in their authors' repos; the gallery takes submissions | Accepted |
 | [0015](0015-map-features.md) | Map features: rivers and forests as drawn lines and areas, presentation only | Accepted |
+| [0016](0016-enemy-footwork-into-the-sweet-band.md) | Enemies walk into their sweet band, not only into reach | Accepted |
 
 **Format:** Context (what problem), Decision (what we're doing), Alternatives
 (what we rejected and why), Consequences (what this costs us).
