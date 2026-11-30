@@ -105,7 +105,7 @@ GitHub panel cosmetics:
 - [ ] Phase 8, shared worlds. Far off. The direction is settled in
       open question 10.
 
-## 6. Found building The Lost Heir (2026-11-29)
+## 6. Found building The Lost Heir (2026-11-29; shipped 2026-11-30 except where open)
 
 An eleven-chapter game (`packs/games/the-lost-heir`) was built end to end,
 partly by AI agents, as a stress test of what the engine and the wizard can
@@ -116,7 +116,7 @@ quests begun by `advanceQuest`, and a beaten player losing their location.
 
 ### Engine
 
-- [ ] **Enemy footwork into the sweet band (decide first — changes combat
+- [x] **Enemy footwork into the sweet band (decide first — changes combat
       feel and goldens).** An enemy closes only when its move is strictly out
       of reach (`_reachable`), so at the zero-effectiveness edge of its band it
       swings for nothing, forever. Fights open at the player's weapon
@@ -130,23 +130,23 @@ quests begun by `advanceQuest`, and a beaten player losing their location.
       the story becomes a "Speak with X" hub with conditional choices and a
       "Take your leave". Want `visible:` to accept a condition, or a first-class
       talk/topics construct.
-- [ ] **Worn gear and artifacts.** `equippable()` requires `damage`, so armour
+- [x] **Worn gear and artifacts.** `equippable()` requires `damage`, so armour
       can never be worn and nothing is equipped outside a fight. Want armour and
       accessory slots (rings, amulets, cloaks) with passive effects while worn,
       "Wield/Wear X" outside combat, putting one on or off as a fight response
       costing a beat (the owner's example: a ring of invisibility), and an
       `equip` effect.
-- [ ] **Combat-scoped states.** `applyModifier` ticks don't elapse inside a
+- [x] **Combat-scoped states.** `applyModifier` ticks don't elapse inside a
       fight and modifiers stack: Malgrath's "binding words" (speed −15 for 3
       ticks) compounded every cast until timing windows vanished. Want
       modifiers that count exchanges, a no-stack/refresh option, and states an
       item or spell can grant (obscured/invisible, warded, hastened).
-- [ ] **Offensive spells.** A `use` effect can't target the opponent, so magic
+- [x] **Offensive spells.** A `use` effect can't target the opponent, so magic
       is limited to heal/buff (the game's spells are usable items). Want an
       opponent target for use-effects in combat.
 - [x] **`deadlineTicks` does nothing.** It is in the model, schema and wizard;
       the engine never reads it. Implement it or remove it.
-- [ ] **`rules.onDefeat`.** A road encounter's bare `combat:` entry has no
+- [x] **`rules.onDefeat`.** A road encounter's bare `combat:` entry has no
       `onLose`, so losing a random fight ends a three-hour game. Want a
       game-wide "struck down" scene (or `onLose` on combat entries).
 - [x] **Wait until.** `advanceTime` takes fixed ticks, so "wait for nightfall"
@@ -154,34 +154,40 @@ quests begun by `advanceQuest`, and a beaten player losing their location.
 - [x] **Rename the player.** The reveal ("you are Edran") can't change the
       protagonist's name. Want `setName` or a name per flag.
 - [x] **`game.openingScene`.** Only backgrounds can open on a scene.
-- [ ] **`clearModifier: {label}`** — lift a timed penalty early (a healed wound).
+- [x] **`clearModifier: {label}`** — lift a timed penalty early (a healed wound).
 - [x] **`scenePlayed` condition** instead of a hand-set flag per scene.
 - [x] **Rehearsal setup** allows only setFlag/giveItem/advanceQuest/reveal, so
       "playtest from chapter 9" starts at chapter-1 strength. Allow
       `setStat`/`raiseMax`/equip. Done for setStat, raiseMax, setVar and
       setName; equip waits on worn gear.
-- [ ] **Balance tool.** Auto mode never draws a weapon or uses items and reads
+- [x] **Balance tool.** Auto mode never draws a weapon or uses items and reads
       at ~50%, so it can't judge a fight. A simulator with novice / learning /
       veteran / expert players (win rate, exchanges, HP left per fight) was
       essential and should ship as `mace balance`, with a wizard panel on an
       enemy. Validation could also warn about attack moves whose sweet band ends
       before 3 ft.
 
+- [ ] **An "in a fight" condition.** An item's `use` effects can't branch on
+      whether a fight is on, and fight-scoped effects (`exchanges`,
+      `combatState`) are errors outside one — so a spell that should haste you
+      in a fight and do something gentler outside it can't be written. Want
+      `{inCombat: true}`, or per-context `use` effects.
+
 ### Wizard (what a person without AI couldn't author)
 
-- [ ] **`scene.when` copy is wrong.** "When is it available? Empty means
+- [x] **`scene.when` copy is wrong.** "When is it available? Empty means
       always" — but `when` doesn't hide a menu scene (see above).
-- [ ] **Narration variants.** `say`, `description` and `legDescriptions` are
+- [x] **Narration variants.** `say`, `description` and `legDescriptions` are
       plain text lists: no `{text, when}` variants and no `pause`.
-- [ ] **Location:** no `discovered` (essential for a hidden map), `visible`,
+- [x] **Location:** no `discovered` (essential for a hidden map), `visible`,
       `type`, `climate` override or `flags`.
-- [ ] **Exit:** no `hiddenUntil` (secret or learned ways).
-- [ ] **Route:** no `waypoints` (with `stopIf`/`barredText`), `description` or `when`.
-- [ ] **Entity/item:** no `item.range`, `item.ammo`, `env`, `skills`,
+- [x] **Exit:** no `hiddenUntil` (secret or learned ways).
+- [x] **Route:** no `waypoints` (with `stopIf`/`barredText`), `description` or `when`.
+- [x] **Entity/item:** no `item.range`, `item.ammo`, `env`, `skills`,
       `equipment`, `merchant`, `visible`, `flags`.
-- [ ] **No flows at all** for pressureEvents, celestialEvents, markets, goods,
+- [x] **No flows at all** for pressureEvents, celestialEvents, markets, goods,
       calendars.
-- [ ] **Big packs.** ~1,000 objects over 15 files: the studio needs search,
+- [x] **Big packs.** ~1,000 objects over 15 files: the studio needs search,
       and grouping by file or by beat. New-scene ids should be suggested with a
       place prefix — parallel authoring hit id collisions (`hall-arrival`,
       `the-beacon-burns`, `speak-with-pip`) three times.
@@ -190,7 +196,7 @@ quests begun by `advanceQuest`, and a beaten player losing their location.
       Gnawing Deep on day one. Validation could note a location that starts
       discovered when most of the game's places don't, and the wizard could
       default a new place's `discovered` to whatever its game mostly uses.
-- [ ] Verify: EffectBuilder's scene pickers for `startCombat`
+- [x] Verify: EffectBuilder's scene pickers for `startCombat`
       `onWin`/`onLose`/`onFlee`; nested `not`/`any`/`all` in the
       ConditionBuilder; a choice whose `goto` loops back to its own scene
       after effects ("wait, then look again").
