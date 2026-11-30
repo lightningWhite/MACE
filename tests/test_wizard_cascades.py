@@ -24,12 +24,12 @@ def test_a_modifier_can_last_exchanges_and_refuse_to_stack() -> None:
 
 
 def test_a_modifier_needs_exactly_one_clock() -> None:
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         build_effect(
             recipe("applyModifier"),
             {"stat": "speed", "add": 1, "ticks": 4, "exchanges": 2},
         )
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         build_effect(recipe("applyModifier"), {"stat": "speed", "add": 1})
 
 
@@ -41,7 +41,7 @@ def test_time_can_pass_until_a_day_part_or_a_season() -> None:
     assert build_effect(recipe("advanceTime"), {"ticks": 4}) == {
         "advanceTime": {"ticks": 4}
     }
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         build_effect(recipe("advanceTime"), {"ticks": 4, "until.dayPart": ["night"]})
 
 

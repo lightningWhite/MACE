@@ -515,7 +515,9 @@ EFFECTS: tuple[Recipe, ...] = (
             Ask(
                 "item",
                 "Which item?",
-                Select(options=Query("entities", where={"kind": "item"}), optional=True),
+                Select(
+                    options=Query("entities", where={"kind": "item"}), optional=True
+                ),
                 help="Give this or a slot, not both.",
             ),
             Ask(
