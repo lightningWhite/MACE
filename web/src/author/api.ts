@@ -344,10 +344,19 @@ export function create(
   name: string,
   section?: string | null,
   answers?: Record<string, unknown>,
+  /** `id` overrides the suggested id; `context` is the `collection/id` of the
+   * object the author was editing, which a new scene is named after. */
+  extra?: { id?: string; context?: string | null },
 ): Promise<Frame> {
   return ask<Frame>(
     `/objects/${encodeURIComponent(collection)}`,
-    sending({ name, section: section ?? null, answers: answers ?? {} }),
+    sending({
+      name,
+      section: section ?? null,
+      answers: answers ?? {},
+      ...(extra?.id ? { id: extra.id } : {}),
+      ...(extra?.context ? { context: extra.context } : {}),
+    }),
   );
 }
 

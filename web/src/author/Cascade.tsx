@@ -20,7 +20,8 @@ import { useEffect, useState } from "react";
 import * as api from "./api";
 import { StudioError } from "./api";
 import { Control } from "./Control";
-import type { Built, FieldSpec, Recipe, Vocabulary } from "./protocol";
+import { PiecesEditor } from "./Field";
+import type { Built, FieldSpec, Piece, Recipe, Vocabulary } from "./protocol";
 
 /** What is on the wire, once, for as long as the tab is open. */
 let held: Vocabulary | null = null;
@@ -184,6 +185,10 @@ function Questions({
   onCancel: () => void;
 }) {
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
+  // The English of any nested conditions or effects, kept beside the raw
+  // answer — "all of", "any of", "the opposite of", a fight's outcomes and an
+  // ally's `until` are themselves built by a cascade, one level down.
+  const [pieces, setPieces] = useState<Record<string, Piece[]>>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -218,15 +223,36 @@ function Questions({
               Leave it for <code>{JSON.stringify(ask.default)}</code>.
             </p>
           )}
-          <Control
-            id={`ask-${recipe.tag}-${ask.key}`}
-            field={scopedField(ask.field, ask.dependsOn, answers)}
-            value={answers[ask.key] ?? null}
-            busy={busy}
-            onChange={(value) =>
-              setAnswers((current) => ({ ...current, [ask.key]: value }))
-            }
-          />
+          {ask.field.kind === "conditions" || ask.field.kind === "effects" ? (
+            <PiecesEditor
+              kind={ask.field.kind}
+              single={ask.field.single === true}
+              busy={busy}
+              held={pieces[ask.key] ?? []}
+              onChange={(next) => {
+                setPieces((current) => ({ ...current, [ask.key]: next }));
+                setAnswers((current) => ({
+                  ...current,
+                  [ask.key]:
+                    ask.field.single === true
+                      ? (next[0]?.authored ?? null)
+                      : next.length === 0
+                        ? null
+                        : next.map((one) => one.authored),
+                }));
+              }}
+            />
+          ) : (
+            <Control
+              id={`ask-${recipe.tag}-${ask.key}`}
+              field={scopedField(ask.field, ask.dependsOn, answers)}
+              value={answers[ask.key] ?? null}
+              busy={busy}
+              onChange={(value) =>
+                setAnswers((current) => ({ ...current, [ask.key]: value }))
+              }
+            />
+          )}
         </div>
       ))}
 

@@ -71,6 +71,46 @@ const VOCABULARY: Vocabulary = {
         },
       ],
     },
+    {
+      tag: "not",
+      label: "The opposite of something",
+      group: "Chance and combinations",
+      help: "",
+      bare: true,
+      asks: [
+        {
+          key: "",
+          title: "Which condition?",
+          help: "",
+          default: null,
+          dependsOn: "",
+          field: {
+            kind: "conditions",
+            optional: false,
+            interactive: true,
+            hint: "",
+            single: true,
+          },
+        },
+      ],
+    },
+    {
+      tag: "flag",
+      label: "A flag is set",
+      group: "The story",
+      help: "",
+      bare: false,
+      asks: [
+        {
+          key: "flag",
+          title: "Which flag?",
+          help: "",
+          default: null,
+          dependsOn: "",
+          field: { kind: "text", optional: false, interactive: false, hint: "" },
+        },
+      ],
+    },
   ],
   effects: [],
 };
@@ -78,8 +118,20 @@ const VOCABULARY: Vocabulary = {
 function stub() {
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (input: RequestInfo | URL) => {
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const path = String(input);
+      if (path.endsWith("/build")) {
+        const sent = JSON.parse(String(init?.body ?? "{}")) as {
+          tag: string;
+          answers: Record<string, unknown>;
+        };
+        const authored =
+          sent.tag === "not" ? { not: sent.answers[""] } : { flag: sent.answers.flag };
+        return new Response(JSON.stringify({ authored, said: `said ${sent.tag}` }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
       if (path.endsWith("/vocabulary")) {
         return new Response(JSON.stringify(VOCABULARY), {
           status: 200,
@@ -141,5 +193,31 @@ describe("a dependent ask", () => {
     const labels = Array.from(stage.options).map((option) => option.textContent);
     expect(labels.some((one) => one?.startsWith("set out"))).toBe(true);
     expect(labels.some((one) => one?.startsWith("case the vault"))).toBe(false);
+  });
+});
+
+describe("a condition inside a condition", () => {
+  it("builds the opposite of another condition one level down", async () => {
+    stub();
+    const user = userEvent.setup();
+    const onBuilt = vi.fn();
+    render(<Cascade kind="conditions" onBuilt={onBuilt} onCancel={() => {}} />);
+
+    await user.click(
+      await screen.findByRole("button", { name: /The opposite of something/ }),
+    );
+    await user.click(await screen.findByRole("button", { name: "Add a condition" }));
+    await user.click(await screen.findByRole("button", { name: /A flag is set/ }));
+    await user.type(screen.getByLabelText("Which flag?"), "met-troll");
+    const inner = screen.getAllByRole("button", { name: "Add it" });
+    await user.click(inner[0] as HTMLElement);
+    // Back in the outer question, with the inner condition held.
+    expect(await screen.findByText("said flag")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Add it" }));
+
+    expect(onBuilt).toHaveBeenCalledWith({
+      authored: { not: { flag: "met-troll" } },
+      said: "said not",
+    });
   });
 });

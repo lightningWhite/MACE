@@ -22,6 +22,7 @@ import * as api from "./api";
 import { StudioError } from "./api";
 import { CopyBrief } from "./CopyBrief";
 import { Field } from "./Field";
+import { MadeFrom } from "./madeFrom";
 import { GamePicker } from "./GamePicker";
 import { ImportChanges } from "./ImportChanges";
 import { MapEditor } from "./MapEditor";
@@ -847,36 +848,13 @@ function Section({
       {screen.objects.length === 0 ? (
         <p className="empty">Nothing here yet.</p>
       ) : (
-        <ul className="object-list">
-          {screen.objects.map((one) => (
-            <li key={`${one.collection}/${one.id}`}>
-              <button
-                type="button"
-                className="object"
-                aria-label={`Open ${one.label}`}
-                onClick={() => onOpen(one.collection, one.id)}
-              >
-                <span className="object-label">{one.label}</span>
-                {mixed ? (
-                  <span className="object-kind dim">{singular(one.collection)}</span>
-                ) : null}
-                <span className="dim">{one.id}</span>
-                {one.unfinished ? (
-                  <span className="object-unfinished">unfinished</span>
-                ) : null}
-              </button>
-              <button
-                type="button"
-                className="object-delete"
-                disabled={busy}
-                onClick={() => onDelete(one.collection, one.id)}
-                aria-label={`Delete ${one.label}`}
-              >
-                delete
-              </button>
-            </li>
-          ))}
-        </ul>
+        <ObjectList
+          objects={screen.objects}
+          mixed={mixed}
+          busy={busy}
+          onOpen={onOpen}
+          onDelete={onDelete}
+        />
       )}
 
       {screen.creates.length === 0 ? (
@@ -924,6 +902,134 @@ function Section({
   );
 }
 
+type Held = SectionScreen["objects"][number];
+
+/** How a long list is broken up. A short one is not. */
+type Grouping = "none" | "file" | "beat";
+
+/** More than this and the list starts grouped by file, collapsed. */
+const LONG_LIST = 40;
+
+/**
+ * A section's objects, with a search box and optional grouping.
+ *
+ * A pack with a thousand objects across fifteen files is unusable as one flat
+ * list. Search matches the label, the id, the file, and the story beat the
+ * object realizes; grouping by file (or by beat) folds the list into sections
+ * that open on demand, and a search opens every group that still has a match.
+ */
+export function ObjectList({
+  objects,
+  mixed,
+  busy,
+  onOpen,
+  onDelete,
+}: {
+  objects: Held[];
+  mixed: boolean;
+  busy: boolean;
+  onOpen: (collection: string, id: string) => void;
+  onDelete: (collection: string, id: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [grouping, setGrouping] = useState<Grouping>(
+    objects.length > LONG_LIST ? "file" : "none",
+  );
+  const needle = query.trim().toLowerCase();
+  const shown = objects.filter((one) =>
+    needle === ""
+      ? true
+      : [one.label, one.id, one.file ?? "", one.beat ?? "", one.collection]
+          .join("\n")
+          .toLowerCase()
+          .includes(needle),
+  );
+  const hasBeats = objects.some((one) => (one.beat ?? "") !== "");
+
+  const row = (one: Held) => (
+    <li key={`${one.collection}/${one.id}`}>
+      <button
+        type="button"
+        className="object"
+        aria-label={`Open ${one.label}`}
+        onClick={() => onOpen(one.collection, one.id)}
+      >
+        <span className="object-label">{one.label}</span>
+        {mixed ? (
+          <span className="object-kind dim">{singular(one.collection)}</span>
+        ) : null}
+        <span className="dim">{one.id}</span>
+        {one.unfinished ? <span className="object-unfinished">unfinished</span> : null}
+      </button>
+      <button
+        type="button"
+        className="object-delete"
+        disabled={busy}
+        onClick={() => onDelete(one.collection, one.id)}
+        aria-label={`Delete ${one.label}`}
+      >
+        delete
+      </button>
+    </li>
+  );
+
+  const groups = new Map<string, Held[]>();
+  if (grouping !== "none") {
+    for (const one of shown) {
+      const key =
+        grouping === "file"
+          ? one.file || "(from a library)"
+          : one.beat || "(not linked to a beat)";
+      groups.set(key, [...(groups.get(key) ?? []), one]);
+    }
+  }
+
+  return (
+    <div className="object-browser">
+      {objects.length > 8 || grouping !== "none" ? (
+        <div className="object-tools">
+          <input
+            type="search"
+            className="field-input"
+            value={query}
+            placeholder="Search by name, id, file or beat"
+            aria-label="Search this list"
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <select
+            className="field-input"
+            value={grouping}
+            aria-label="Group by"
+            onChange={(event) => setGrouping(event.target.value as Grouping)}
+          >
+            <option value="none">no grouping</option>
+            <option value="file">group by file</option>
+            {hasBeats ? <option value="beat">group by story beat</option> : null}
+          </select>
+          <span className="dim">
+            {shown.length === objects.length
+              ? `${objects.length}`
+              : `${shown.length} of ${objects.length}`}
+          </span>
+        </div>
+      ) : null}
+      {shown.length === 0 ? <p className="empty">Nothing matches.</p> : null}
+      {grouping === "none" ? (
+        <ul className="object-list">{shown.map(row)}</ul>
+      ) : (
+        [...groups.entries()].map(([name, held]) => (
+          <details key={name} className="object-group" open={needle !== ""}>
+            <summary>
+              {name} <span className="dim">{held.length}</span>
+            </summary>
+            <ul className="object-list">{held.map(row)}</ul>
+          </details>
+        ))
+      )}
+    </div>
+  );
+}
+
 function ObjectForm({
   screen,
   busy,
@@ -948,18 +1054,22 @@ function ObjectForm({
           version={written}
         />
       )}
-      <div className="fields">
-        {screen.steps
-          .filter((step) => step.visible)
-          .map((step) => (
-            <Field
-              key={step.id}
-              step={step}
-              busy={busy}
-              onAnswer={(value) => onAnswer(step.id, value)}
-            />
-          ))}
-      </div>
+      <MadeFrom.Provider
+        value={screen.id === null ? null : `${screen.collection}/${screen.id}`}
+      >
+        <div className="fields">
+          {screen.steps
+            .filter((step) => step.visible)
+            .map((step) => (
+              <Field
+                key={step.id}
+                step={step}
+                busy={busy}
+                onAnswer={(value) => onAnswer(step.id, value)}
+              />
+            ))}
+        </div>
+      </MadeFrom.Provider>
     </section>
   );
 }
