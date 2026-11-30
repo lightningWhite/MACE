@@ -184,6 +184,11 @@ quests begun by `advanceQuest`, and a beaten player losing their location.
       and grouping by file or by beat. New-scene ids should be suggested with a
       place prefix — parallel authoring hit id collisions (`hall-arrival`,
       `the-beacon-burns`, `speak-with-pip`) three times.
+- [ ] **Hidden-map consistency.** Seven places in a hidden-map game were left
+      visible by default (no `discovered: false`), so the player saw the
+      Gnawing Deep on day one. Validation could note a location that starts
+      discovered when most of the game's places don't, and the wizard could
+      default a new place's `discovered` to whatever its game mostly uses.
 - [ ] Verify: EffectBuilder's scene pickers for `startCombat`
       `onWin`/`onLose`/`onFlee`; nested `not`/`any`/`all` in the
       ConditionBuilder; a choice whose `goto` loops back to its own scene
