@@ -46,6 +46,7 @@ __all__ = [
     "MarketRef",
     "MoveRef",
     "QuestRef",
+    "OPPONENT",
     "RESERVED_ACTORS",
     "RESERVED_RESPONSES",
     "Reference",
@@ -148,6 +149,11 @@ WeatherRef = Annotated[Ref, Reference("weatherConditions")]
 #: defined. `player` is whichever entity `game.player.entity` names, so content
 #: can be written once and reused by any protagonist.
 RESERVED_ACTORS = frozenset({"player"})
+
+#: What an effect run during a fight calls the enemy it is aimed at: whoever is
+#: telegraphing at the player, or the first enemy still standing. Not in
+#: `RESERVED_ACTORS` because it only means something inside a fight.
+OPPONENT = "opponent"
 
 #: Combat responses the engine supplies rather than content — `flee` and
 #: `recover` are always available where they apply at all, and `focus` is

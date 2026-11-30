@@ -344,9 +344,25 @@ def say_effect(effect: Effect, names: Names) -> str:
         if get("mult") is not None:
             parts.append(f"×{_number(get('mult'))}")
         label = f" ({get('label')})" if get("label") else ""
+        if get("exchanges") is not None:
+            count = get("exchanges")
+            span = f"{count} exchange{'' if count == 1 else 's'} of the fight"
+        else:
+            span = _ticks(get("ticks"))
+        refresh = "" if get("stacks") in (None, True) else ", replacing any before it"
         return (
             f"{' and '.join(parts)} to {whose} {get('stat')} "
-            f"for {_ticks(get('ticks'))}{label}"
+            f"for {span}{label}{refresh}"
+        )
+    if tag == "clearModifier":
+        whose = names.possessive(get("actor"))
+        return f"{whose} \u201c{get('label')}\u201d modifiers are removed"
+    if tag == "combatState":
+        count = get("exchanges")
+        who = names.of(get("actor"), "entities")
+        return (
+            f"{who} is {get('state')} for {count} "
+            f"exchange{'' if count == 1 else 's'} of the fight"
         )
     if tag == "setDisposition":
         return f"{names.of(get('actor'), 'entities')} turns {get('to')}"

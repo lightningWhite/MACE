@@ -395,6 +395,22 @@ export interface CombatEnded {
   spoils: Spoil[];
 }
 
+/** A fight-scoped state began, did something, or ended on a combatant. */
+export interface CombatStateChanged {
+  kind: "combat.state";
+  combat: string;
+  actor: string;
+  /** `obscured`, `warded` or `hastened`. */
+  state: string;
+  /**
+   * `begin` when it lands, `trigger` when it did something this exchange (a
+   * blow turned aside), `end` when it lapses or the fight does.
+   */
+  phase: "begin" | "trigger" | "end" | string;
+  /** On `begin`, how many exchanges it lasts; 0 otherwise. */
+  exchanges: number;
+}
+
 export interface GameOver {
   kind: "game.over";
   outcome: string;
@@ -433,6 +449,7 @@ export type GameEvent =
   | ResponsesOffered
   | CombatResolved
   | CombatEnded
+  | CombatStateChanged
   | GameOver
   | RuleFailed
   | OtherEvent;

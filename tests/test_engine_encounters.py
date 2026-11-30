@@ -406,13 +406,13 @@ def surprise_pack(root: Path, *, surprise: bool) -> Any:
                         "windupMs": 800,
                         "counters": ["dodge"],
                         "damage": {"min": 2, "max": 4},
-                        # Wide enough to be reachable at either opening
+                        # Fully effective at either opening
                         # distance this test checks — melee (surprise) or
                         # the bow's 40 ft sweetMax (no surprise) — so the
                         # fight's first tell fires before anyone has to
                         # close in, and the recorded position is the
                         # engagement distance itself, not a moved one.
-                        "range": {"min": 0, "max": 50, "sweetMin": 20, "sweetMax": 45},
+                        "range": {"min": 0, "max": 50, "sweetMin": 0, "sweetMax": 50},
                     },
                 ],
                 "combatProfiles": [

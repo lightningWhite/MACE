@@ -102,6 +102,8 @@ EFFECT_ROLES: dict[str, str] = {
     "advanceQuest": "quest",
     "advanceTime": "none",
     "applyModifier": "none",
+    "clearModifier": "none",
+    "combatState": "none",
     "attachAlly": "none",
     "closeRoute": "none",
     "damage": "none",

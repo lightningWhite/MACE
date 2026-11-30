@@ -11,7 +11,7 @@
  * of those.
  */
 
-import type { CombatResolved, GameEvent } from "./protocol";
+import type { CombatResolved, CombatStateChanged, GameEvent } from "./protocol";
 import { isKind } from "./protocol";
 
 /** How a line reads, which is all a stylesheet needs to know about it. */
@@ -226,6 +226,9 @@ function describe(event: GameEvent): Line | null {
   if (isKind(event, "combat.resolve")) {
     return line(exchangeTone(event), exchange(event));
   }
+  if (isKind(event, "combat.state")) {
+    return line("exchange", stateLine(event));
+  }
   if (isKind(event, "combat.end")) {
     return line("exchange", FINISHED[event.outcome] ?? event.outcome);
   }
@@ -236,6 +239,17 @@ function describe(event: GameEvent): Line | null {
     return line("ending", event.outcome === "won" ? "You won." : "You lost.");
   }
   return null;
+}
+
+/** What a combat state did, in a line: it began, turned a blow, or ended. */
+function stateLine(event: CombatStateChanged): string {
+  const who = local(event.actor);
+  if (event.phase === "begin") {
+    const span = event.exchanges === 1 ? "1 exchange" : `${event.exchanges} exchanges`;
+    return `${who} is ${event.state} for ${span}.`;
+  }
+  if (event.phase === "trigger") return `${who} is ${event.state}: the blow goes wide.`;
+  return `${who} is no longer ${event.state}.`;
 }
 
 /**

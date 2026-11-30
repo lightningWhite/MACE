@@ -1502,8 +1502,45 @@ def test_switching_to_something_not_carried_is_refused(tmp_path: Path) -> None:
 # ── Movement ──────────────────────────────────────────────────────────────────
 
 
+def rooted_pack(tmp_path: Path) -> Library:
+    """A brawl whose thug swings equally well at any distance up to 40 ft.
+
+    The movement tests below are about the *player's* footwork; a thug whose
+    own band is the melee default would step in or out on its next beat
+    (ADR-0016) and muddy what they measure.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Where to write it.
+
+    Returns
+    -------
+    Library
+        The loaded library.
+    """
+    return brawl_pack(
+        tmp_path,
+        moves=[
+            {"id": "guard", "kind": "defense", "type": "block", "cost": 4},
+            {"id": "duck", "kind": "defense", "type": "dodge", "cost": 3},
+            {
+                "id": "swing",
+                "type": "slash",
+                "tell": "He swings.",
+                "vagueTell": "He moves.",
+                "windupMs": 1000,
+                "counters": ["block"],
+                "damage": {"min": 6, "max": 6},
+                "range": {"min": 0, "max": 40, "sweetMin": 0, "sweetMax": 40},
+                "cost": 5,
+            },
+        ],
+    )
+
+
 def test_closing_shrinks_the_distance(tmp_path: Path) -> None:
-    library = brawl_pack(tmp_path)
+    library = rooted_pack(tmp_path)
     state = start(library).state
     fight = state.combat
     assert fight is not None
@@ -1514,7 +1551,7 @@ def test_closing_shrinks_the_distance(tmp_path: Path) -> None:
 
 
 def test_opening_widens_the_distance(tmp_path: Path) -> None:
-    library = brawl_pack(tmp_path)
+    library = rooted_pack(tmp_path)
     state = start(library).state
     fight = state.combat
     assert fight is not None
@@ -1526,7 +1563,7 @@ def test_opening_widens_the_distance(tmp_path: Path) -> None:
 
 def test_movement_is_clamped_by_speed(tmp_path: Path) -> None:
     """`moveBy` beyond `BASE_MOVE_STEP` at neutral speed goes no further."""
-    library = brawl_pack(tmp_path)
+    library = rooted_pack(tmp_path)
     state = start(library).state
     fight = state.combat
     assert fight is not None
@@ -1538,7 +1575,7 @@ def test_movement_is_clamped_by_speed(tmp_path: Path) -> None:
 
 def test_closing_cannot_walk_through_the_attacker(tmp_path: Path) -> None:
     """Distance floors at zero rather than crossing to the other side."""
-    library = brawl_pack(tmp_path)
+    library = rooted_pack(tmp_path)
     state = start(library).state
     fight = state.combat
     assert fight is not None
@@ -1550,7 +1587,7 @@ def test_closing_cannot_walk_through_the_attacker(tmp_path: Path) -> None:
 
 
 def test_no_move_by_leaves_the_distance_unchanged(tmp_path: Path) -> None:
-    library = brawl_pack(tmp_path)
+    library = rooted_pack(tmp_path)
     state = start(library).state
     fight = state.combat
     assert fight is not None
@@ -1558,6 +1595,99 @@ def test_no_move_by_leaves_the_distance_unchanged(tmp_path: Path) -> None:
     answer(state, library, "block")
     after = fight.combatants[0].position - fight.combatants[1].position
     assert after == before
+
+
+def short_reach_pack(tmp_path: Path, **reach: float) -> Library:
+    """A brawl whose thug only reaches 0-4 ft, sweet 0.5-1.5 ft.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Where to write it.
+    **reach
+        Overrides for the swing's range band.
+
+    Returns
+    -------
+    Library
+        The loaded library.
+    """
+    band = {"min": 0, "max": 4, "sweetMin": 0.5, "sweetMax": 1.5, **reach}
+    return brawl_pack(
+        tmp_path,
+        moves=[
+            {"id": "guard", "kind": "defense", "type": "block", "cost": 4},
+            {"id": "duck", "kind": "defense", "type": "dodge", "cost": 3},
+            {
+                "id": "swing",
+                "type": "slash",
+                "tell": "He swings.",
+                "vagueTell": "He moves.",
+                "windupMs": 1000,
+                "counters": ["block"],
+                "damage": {"min": 6, "max": 6},
+                "range": band,
+                "cost": 5,
+            },
+        ],
+    )
+
+
+def test_a_short_reach_enemy_at_the_edge_of_its_band_closes_in(
+    tmp_path: Path,
+) -> None:
+    """Fights open at 3 ft; a 1.5 ft sweet band is at 0.2 effectiveness there.
+
+    The swing is reachable but near-worthless, so the thug walks to the sweet
+    band's midpoint (1 ft) and only then telegraphs (ADR-0016).
+    """
+    result = start(short_reach_pack(tmp_path))
+    narrated = [e.payload()["text"] for e in result.events if e.kind == "narrate"]
+    assert any("closes the distance" in text for text in narrated)
+    fight = result.state.combat
+    assert fight is not None
+    thug = next(c for c in fight.combatants if c.side == "enemy")
+    hero = next(c for c in fight.combatants if c.side == "player")
+    assert abs(thug.position - hero.position) == 1.0
+    assert "combat.tell" in kinds(result)
+
+
+def test_an_enemy_already_in_its_band_spends_no_beat_on_footwork(
+    tmp_path: Path,
+) -> None:
+    """Inside the sweet band the thug telegraphs at once, without moving."""
+    result = start(short_reach_pack(tmp_path, sweetMin=2.5, sweetMax=3.5, max=5))
+    narrated = [e.payload()["text"] for e in result.events if e.kind == "narrate"]
+    assert not any("closes the distance" in t or "gives ground" in t for t in narrated)
+    assert "combat.tell" in kinds(result)
+
+
+def test_an_enemy_follows_a_retreating_player_until_it_runs_dry(
+    tmp_path: Path,
+) -> None:
+    """A player stepping out every exchange cannot pin the enemy for free.
+
+    The enemy follows at the same speed and for the same `MOVE_COST` the
+    player pays to step, and it still telegraphs once it has closed. What
+    bounds the chase is the enemy's pool: its follow-up swings and its steps
+    drain it until it is winded, which hands the retreater an opening. The
+    retreat never leaves the enemy stuck at the edge of its band.
+    """
+    library = short_reach_pack(tmp_path)
+    state = start(library).state
+    follows = 0
+    for _ in range(12):
+        fight = state.combat
+        assert fight is not None and fight.tell is not None
+        if fight.tell.opening:
+            break
+        result = answer(state, library, "block", move_by=-3.0)
+        state = result.state
+        narrated = [e.payload()["text"] for e in result.events if e.kind == "narrate"]
+        follows += any("closes the distance" in t for t in narrated)
+    assert follows >= 4
+    assert state.combat is not None and state.combat.tell is not None
+    assert state.combat.tell.opening
 
 
 def test_an_enemy_closes_the_distance_before_it_can_telegraph(tmp_path: Path) -> None:

@@ -314,12 +314,34 @@ barely registers, moving the full step every exchange adds up, the same
 "why you can't just spam" the [resources](#resources-why-you-cant-just-spam)
 section already covers for every other response.
 
-Enemies move the same way on their own meter turns: when an enemy's action
-meter fills and nothing in its current pattern step is in range, that turn is
-spent closing or opening distance instead of telegraphing — narrated, not
-silent ("The troll closes the distance."). This is the existing
-per-combatant meter ([multi-combatant fights](#multi-combatant-fights)),
-now sometimes producing a movement beat instead of a tell, not a second race.
+Enemies move the same way on their own meter turns: when an enemy's meter
+fills and the move it drew is either out of reach altogether or would land
+for less than `FOOTWORK_BELOW` (0.5) of its full effect at the current
+distance, that turn is spent walking toward the move's sweet band instead of
+telegraphing — narrated, not silent ("The troll closes the distance."). This
+is the existing per-combatant meter ([multi-combatant fights](#multi-combatant-fights)),
+now sometimes producing a movement beat instead of a tell, not a second race
+([ADR-0016](decisions/0016-enemy-footwork-into-the-sweet-band.md)).
+
+The second half of that rule is what stops a short-reach enemy being harmless.
+A fight opens at the player's weapon `sweetMax`, so a wolf's `bite` (sweet
+0.5–2.5 ft) against a 3.5 ft hook sits at a third of its effect; before
+ADR-0016 it would swing for that forever, because only a move *strictly*
+outside `[min, max]` counted as unreachable. Footwork toward a reachable-but-weak
+move stops at the sweet band's midpoint rather than at full speed, so a short
+step cannot overshoot into the weak band on the far side and oscillate; an
+out-of-reach move still moves at full speed. A move already in its sweet
+band never spends a beat on footwork.
+
+**A retreating player cannot pin an enemy for free.** Each follow-up costs the
+enemy the same `MOVE_COST` the player paid to step (the player's cost is
+prorated by distance, the enemy's is flat, so over a full step they are
+equal), at the same speed clamp, and the enemy still telegraphs on the very
+next beat once it has closed. What bounds a chase is the pool: the enemy pays
+for its steps *and* its swings, and when it can't afford either it stops to
+catch its breath, which is the player's opening. Retreating every exchange
+therefore buys one exchange of distance at a time and ends with the enemy
+winded, not with the enemy stuck at the edge of its band.
 
 `auto` mode's own defender — whoever's answering without a keypress, which
 is the player in a fully-`auto` fight and an ally answering on its own in
@@ -360,6 +382,80 @@ response, offered only when the inventory holds another weapon-kind item,
 costing the exchange the same way `use:<item>` already does: the move that
 was coming lands unanswered. It's the actual fix for "my ranged weapon got
 closed on" — not a hardcoded fallback, a real decision that costs a beat.
+
+## Combat states and fight-scoped modifiers
+
+Items and moves can change a fight without touching the character sheet, and
+without outliving the fight. Everything here is an ordinary effect
+([03 § Effects](03-content-model.md#effects)), so it works from an item's `use`
+block (the exchange it costs is the usual `use:` price) and from a move's
+`effects`.
+
+**Fight-scoped modifiers.** `applyModifier` takes `exchanges: N` instead of
+`ticks: N`. Fights happen inside a tick and never move the clock, so a
+tick-timed modifier applied mid-fight never runs down until the fight is long
+over; an `exchanges` modifier counts down once per resolved exchange and is
+removed when the fight ends, whatever it had left. It counts the exchange it
+was applied in: from an item (applied before the exchange resolves) `exchanges:
+2` covers the spent exchange and the next; a move's `effects` run after that
+exchange's damage was worked out, so there the first exchange it covers is the
+next one. `stacks: false` makes a same-`label`, same-stat modifier on the same
+actor *replace* the old one, so a move that saps strength every time it lands
+refreshes the sap instead of compounding it; with the default `stacks: true`
+they add up. `clearModifier: {label}` removes every modifier with a label from
+an actor, player by default. Exactly one of `ticks` and `exchanges` is
+required, and `exchanges` only works while a fight is on.
+
+**Combat states.** `combatState: {state, exchanges, actor?}` puts one of three
+engine-defined states on a fighter. They are not stats, and they live on the
+fight's combatant, so they cannot outlast it.
+
+| State | Effect |
+|---|---|
+| `obscured` | Every blow aimed at the actor has a 50% chance (`OBSCURED_MISS`) to miss outright and do nothing. The roll is drawn on its own seeded stream, `combat.<id>.obscured`, only when there is a blow to turn aside, so adding the state to a fight shifts no other roll in it. It applies both ways: an obscured enemy turns aside the player's counter, press and strike too. |
+| `warded` | Damage the actor takes is multiplied by 0.5 (`WARDED_DAMAGE`), whoever dealt it. |
+| `hastened` | The actor's reaction windows are 1.5x as long (`HASTENED_SPEED`), the same lever speed pulls, pulled harder. For an engine-played enemy, which answers nobody, the same factor speeds its action meter instead. |
+
+A state lasts `exchanges` exchanges counting the one it was applied in, and ends
+with the fight. Reapplying one refreshes it. The engine tells the front-end
+about every state with a `combat.state` event: `phase: begin` (with
+`exchanges`) when it lands, `trigger` when an `obscured` combatant had a blow
+turned aside, and `end` when it lapses or the fight does. The CLI prints a line
+for each; the web client adds one to the fight's transcript.
+
+```yaml
+- id: smoke-bomb
+  kind: item
+  name: "Smoke Bomb"
+  item:
+    use:
+      consumed: true
+      effects:
+        - {combatState: {actor: player, state: obscured, exchanges: 3}}
+```
+
+## Offensive spells
+
+An item's `use` effects can reach the other side of the fight. `actor: opponent`
+(accepted wherever an effect takes an `actor`) means the enemy currently
+telegraphing at the player or, with none winding up, the first enemy still
+standing; outside a fight it names nothing and the effect fails. A `damage`
+effect that empties the vital pool of whoever it hits marks them defeated
+through the same path a landed blow takes, so an item can finish an enemy and
+the fight ends in the usual way (`won`, spoils and all). Since using an item
+costs the exchange, a spell that doesn't kill still lets the blow it interrupted
+land; one that does kill takes the blow with it:
+
+```yaml
+- id: fire-bolt
+  kind: item
+  name: "Scroll of Fire-bolt"
+  item:
+    use:
+      consumed: true
+      effects:
+        - {damage: {actor: opponent, amount: 12, reason: "fire-bolt"}}
+```
 
 ## Resources — why you can't just spam
 
@@ -585,12 +681,23 @@ recover, so the table says nothing about pacing.)
 | | novice `.30/.25` | learning `.60/.55` | veteran `.85/.80` | expert `.98/.95` |
 |---|---|---|---|---|
 | Gorm the bridge troll | 1% / 8.2 | 28% / 10.2 | 72% / 8.4 | 92% / 6.8 |
-| one wolf | 58% / 16.1 | 98% / 4.5 | 100% / 2.8 | 100% / 2.6 |
-| two wolves | 12% / 24.8 | 67% / 14.2 | 93% / 7.2 | 100% / 4.8 |
-| Captain Orin | 1% / 10.2 | 20% / 10.6 | 55% / 8.5 | 80% / 6.5 |
+| one wolf | 16% / 15.4 | 78% / 7.6 | 96% / 4.7 | 100% / 3.7 |
+| two wolves | 1% / 16.9 | 16% / 16.7 | 46% / 13.4 | 68% / 10.4 |
+| Captain Orin | 2% / 10.0 | 17% / 10.3 | 57% / 7.8 | 85% / 6.0 |
+
+(Re-measured when enemies began walking into their sweet band
+([ADR-0016](decisions/0016-enemy-footwork-into-the-sweet-band.md)), 100 fights
+per cell. Gorm and Orin do not move: every one of their moves is at full or
+near-full effect at the reaping hook's 3.5 ft opening. The wolves do — their
+`bite` is at a third of its effect there, so before this change a wolf spent
+most of a fight swinging for almost nothing. The old rows were one wolf
+58/98/100/100% and two wolves 12/67/93/100%. The gradient is still monotone
+everywhere; the wolves are simply a real threat now, and `fantasy.core:wolf`
+is the first thing to retune if that is too sharp.)
 
 `auto` mode — the stats-only baseline, no player at all — wins 0% against Gorm,
-85% against one wolf, 41% against two, and 6% against Orin.
+37% against one wolf (it was 85% before ADR-0016), 5% against two (41%), and
+6% against Orin.
 
 Three things to read off this:
 

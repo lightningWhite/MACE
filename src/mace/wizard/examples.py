@@ -43,6 +43,8 @@ EFFECT_EXAMPLES: dict[str, dict[str, Any]] = {
     "setStat": {"stat": "hitpoints", "value": 20},
     "raiseMax": {"stat": "stamina", "amount": 5},
     "applyModifier": {"stat": "speed", "add": 5, "ticks": 12},
+    "clearModifier": {"label": "Elixir of Haste"},
+    "combatState": {"state": "warded", "exchanges": 3},
     "damage": {"amount": 8},
     "rest": {},
     "marketShock": {"mult": 2.5, "decayTicks": 600},

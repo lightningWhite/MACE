@@ -45,6 +45,7 @@ from mace.engine.events import (
     CombatBegan,
     CombatEnded,
     CombatResolved,
+    CombatStateChanged,
     CombatTell,
     Event,
     Narrated,
@@ -61,6 +62,12 @@ __all__ = ["OPENING_RESPONSES", "begin", "respond", "responses_for"]
 
 #: What a winded enemy's opening offers, in presentation order.
 OPENING_RESPONSES = (PRESS, RECOVER)
+
+#: The combat states an effect can put on a combatant
+#: (`mace.model.effects.CombatStateName`).
+OBSCURED = "obscured"
+WARDED = "warded"
+HASTENED = "hastened"
 
 #: The response recorded when the defender never answered at all — a failed
 #: break for it. Distinct from `recover`, which is a *choice* to breathe and
@@ -112,6 +119,25 @@ BASE_MOVE_STEP = 3.0
 #: thing that stops a fast, sturdy kiter backpedaling forever for free
 #: (docs/07-combat.md § Range).
 MOVE_COST = 0.06
+
+#: An engine-played attacker whose drawn move would land at less than this
+#: share of full range effectiveness spends its beat on footwork toward the
+#: move's sweet band instead of swinging for almost nothing. `_reachable`
+#: alone only catches the impossible; this catches the pointless — a bite at
+#: the far edge of its 2 ft band (ADR-0016, docs/07-combat.md § Range).
+FOOTWORK_BELOW = 0.5
+
+#: The chance an attack against an `obscured` combatant misses outright.
+#: Rolled on its own stream, `combat.<id>.obscured`, so no other roll in the
+#: fight shifts when a state is added (docs/07-combat.md § Combat states).
+OBSCURED_MISS = 0.5
+
+#: What a `warded` combatant's incoming damage is multiplied by.
+WARDED_DAMAGE = 0.5
+
+#: What a `hastened` combatant's reaction window, or action-meter rate, is
+#: multiplied by — the same lever speed pulls, pulled harder.
+HASTENED_SPEED = 1.5
 
 #: The hardest a player may set the clock. A floor rather than an assertion:
 #: a session setting that could be zero would divide the window away entirely,
@@ -411,6 +437,7 @@ def _end(context: RuleContext, outcome: str, events: list[Event]) -> None:
     assert fight is not None
     fight.outcome = outcome
     fight.tell = None
+    _clear_fight_scoped(context, fight, events)
 
     if outcome == "won":
         _take_spoils(context, fight)
@@ -426,6 +453,131 @@ def _end(context: RuleContext, outcome: str, events: list[Event]) -> None:
     # The fight stays on the state until the step runner has read its outcome
     # and decided what happens next — a flee scene, a lost game, a road to
     # carry on down. `mace.engine.step` clears it.
+
+
+def _soften(
+    context: RuleContext,
+    fight: CombatState,
+    target: Fighter,
+    amount: float,
+    events: list[Event],
+) -> float:
+    """What a blow is worth once the target's combat states have had a say.
+
+    `obscured` turns a blow aside outright half the time (`OBSCURED_MISS`, on
+    its own seeded stream, drawn only when there is a blow to turn aside);
+    `warded` halves what gets through. Applies to every blow in the fight,
+    whoever is swinging — the player's counter against an obscured enemy
+    misses the same way an enemy's swing at an obscured player does.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    fight : CombatState
+        The fight.
+    target : Fighter
+        Who the blow is landing on.
+    amount : float
+        Damage before states.
+    events : list of Event
+        Accumulator, for the `trigger` report when a blow is turned aside.
+
+    Returns
+    -------
+    float
+        Damage after states, rounded to a tenth.
+    """
+    if amount <= 0.0 or not target.combatant.states:
+        return amount
+    if OBSCURED in target.combatant.states:
+        stream = context.state.rng.stream(f"combat.{fight.id}.obscured")
+        if stream.chance(OBSCURED_MISS):
+            events.append(
+                CombatStateChanged(
+                    combat=fight.id,
+                    actor=target.actor,
+                    state=OBSCURED,
+                    phase="trigger",
+                )
+            )
+            return 0.0
+    if WARDED in target.combatant.states:
+        amount = round(amount * WARDED_DAMAGE, 1)
+    return amount
+
+
+def _age_fight_scoped(
+    context: RuleContext, fight: CombatState, events: list[Event]
+) -> None:
+    """Let fight-scoped states and modifiers lapse, once per exchange.
+
+    Called right after the exchange counter moves. Both kinds record the
+    exchange count at which they lapse, so "counts down once per exchange" is
+    a comparison rather than a mutation, and a state applied mid-exchange
+    counts the exchange it was applied in.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    fight : CombatState
+        The fight.
+    events : list of Event
+        Accumulator.
+    """
+    for combatant in fight.combatants:
+        for name in sorted(combatant.states):
+            if combatant.states[name] <= fight.exchange:
+                del combatant.states[name]
+                events.append(
+                    CombatStateChanged(
+                        combat=fight.id,
+                        actor=combatant.actor,
+                        state=name,
+                        phase="end",
+                    )
+                )
+    for entity in context.state.entities.values():
+        if any(m.expires_at_exchange is not None for m in entity.modifiers):
+            entity.modifiers = [
+                m
+                for m in entity.modifiers
+                if m.expires_at_exchange is None
+                or m.expires_at_exchange > fight.exchange
+            ]
+
+
+def _clear_fight_scoped(
+    context: RuleContext, fight: CombatState, events: list[Event]
+) -> None:
+    """End every state and modifier that only lives as long as the fight.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    fight : CombatState
+        The fight that just ended.
+    events : list of Event
+        Accumulator.
+    """
+    for combatant in fight.combatants:
+        for name in sorted(combatant.states):
+            events.append(
+                CombatStateChanged(
+                    combat=fight.id,
+                    actor=combatant.actor,
+                    state=name,
+                    phase="end",
+                )
+            )
+        combatant.states.clear()
+    for entity in context.state.entities.values():
+        if any(m.expires_at_exchange is not None for m in entity.modifiers):
+            entity.modifiers = [
+                m for m in entity.modifiers if m.expires_at_exchange is None
+            ]
 
 
 def _take_spoils(context: RuleContext, fight: CombatState) -> None:
@@ -601,6 +753,7 @@ def _resolve(
         ),
         move_by=move_by,
     )
+    exchange.taken = _soften(context, fight, defender, exchange.taken, events)
 
     if response == RECOVER:
         exchange.spent = -_share(defender, effort, RECOVER_REGEN)
@@ -619,12 +772,14 @@ def _resolve(
         exchange.dealt, exchange.critical = _opening(
             context, defender, attacker, chosen, stream
         )
+        exchange.dealt = _soften(context, fight, attacker, exchange.dealt, events)
         _consume_ammo(defender)
 
     _apply(context, attacker, defender, exchange, move, events)
     _remember(defender, attacker, exchange)
 
     fight.exchange += 1
+    _age_fight_scoped(context, fight, events)
     defender.combatant.momentum = resolution.momentum_after(
         defender.combatant.momentum, outcome
     )
@@ -1118,9 +1273,24 @@ def _reach_for_it(
 
     spend_item(response.split(":", 1)[1], context, events)
 
+    # Whatever the item did to the vital pools — a fire-bolt at `opponent` —
+    # goes down the same defeat path a landed blow does.
+    vital = context.game.rules.vital_pool
+    for fighter in _roster(fight, context).values():
+        if fighter.pool(vital) <= 0.0:
+            fighter.combatant.defeated = True
+
     tell = fight.tell
     assert tell is not None
-    _resolve(context, roster, tell, CAUGHT, None, events, move_by=move_by)
+    attacker = fight.find(tell.attacker)
+    if attacker is not None and attacker.defeated:
+        # The thing that was swinging is down: nothing lands. The exchange was
+        # still spent on the item, so it still counts.
+        fight.exchange += 1
+        _age_fight_scoped(context, fight, events)
+        fight.tell = None
+    else:
+        _resolve(context, roster, tell, CAUGHT, None, events, move_by=move_by)
     if _settled(context, events):
         return
     _next_tell(context, events)
@@ -1331,15 +1501,18 @@ def _next_tell(context: RuleContext, events: list[Event]) -> None:
             _catch_breath(context, attacker, events)
             continue
 
-        if not _reachable(chosen[1].range, _distance(attacker, target)):
+        gap = _distance(attacker, target)
+        if (
+            not _reachable(chosen[1].range, gap)
+            or _range_factor(chosen[1].range, gap) < FOOTWORK_BELOW
+        ):
             # Whatever it just drew can't reach from here at all. Put the
             # pattern back exactly where it was — the same move is what's
             # waiting once distance closes — and spend this meter turn
             # moving instead of telegraphing something that could never
-            # land. A move sitting right at the zero-effectiveness edge of
-            # its own band is still attemptable — `_reachable` only refuses
-            # a distance strictly outside `[min, max]`, so this doesn't
-            # trigger on a weak hit, only an impossible one.
+            # land. The same beat is spent when the move is reachable but
+            # would land for under `FOOTWORK_BELOW` of full effect
+            # (ADR-0016): walk to the sweet band, not swing for nothing.
             attacker.combatant.pattern = before_pattern
             attacker.combatant.pattern_step = before_step
             _close_in(context, attacker, target, chosen[1], events)
@@ -1422,6 +1595,8 @@ def _telegraph(
     ease /= max(context.state.time_pressure, MIN_TIME_PRESSURE)
     tired = _is_tired(context, attacker)
     windup = round(move.windup_ms * TIRED_WINDUP) if tired else move.windup_ms
+    if HASTENED in target.combatant.states:
+        ease *= HASTENED_SPEED
     window = resolution.window_ms(windup, target.stat("speed"), ease)
     clear = _is_clear(context, fight, attacker, target)
     fight.tell = PendingTell(
@@ -1477,7 +1652,9 @@ def _advance_meters(
     # A fighter with no speed still gets a turn, eventually. Otherwise content
     # that forgot to give a wolf a `speed` stat would hang the fight.
     rates = {
-        c.actor: max(roster[c.actor].stat("speed"), MIN_SPEED) / METER_SCALE
+        c.actor: max(roster[c.actor].stat("speed"), MIN_SPEED)
+        / METER_SCALE
+        * (HASTENED_SPEED if HASTENED in c.states else 1.0)
         for c in standing
     }
     for _beat in range(MAX_BEATS):
@@ -2131,6 +2308,7 @@ def _take_opening(
         # far as speed allows, the same footwork `auto` does when stuck.
         _close_distance(player, attacker, _auto_move(player, attacker))
         dealt, critical = _opening(context, player, attacker, None, stream)
+        dealt = _soften(context, fight, attacker, dealt, events)
         _consume_ammo(player)
         gain = _share(player, effort, PASSIVE_REGEN)
         player.combatant.momentum = resolution.momentum_after(
@@ -2149,6 +2327,7 @@ def _take_opening(
         attacker.combatant.defeated = True
 
     fight.exchange += 1
+    _age_fight_scoped(context, fight, events)
     events.append(
         CombatResolved(
             combat=fight.id,
@@ -2180,6 +2359,10 @@ def _close_in(
 ) -> None:
     """Spend a meter turn moving instead of telegraphing something out of reach.
 
+    Also the beat for a move that can reach but would land for less than
+    `FOOTWORK_BELOW` of full effect — then it walks only as far as the sweet
+    band's midpoint.
+
     Closes at full speed when too far to ever land, gives ground at full
     speed when already too close — a spear-wielder backing off a grappler is
     the same beat as a troll closing in, just the other sign.
@@ -2206,7 +2389,12 @@ def _close_in(
     """
     span = move.range or UNARMED_RANGE
     midpoint = (span.sweet_min + span.sweet_max) / 2.0
-    closing = _distance(target, attacker) > midpoint
+    gap = _distance(target, attacker)
+    closing = gap > midpoint
+    # Reachable-but-weak footwork stops at the midpoint rather than at full
+    # speed, so a short step cannot overshoot into the weak band on the far
+    # side and oscillate.
+    ask = abs(gap - midpoint) if _reachable(span, gap) else float("inf")
 
     effort = context.game.rules.effort_pool
     cost = _share(attacker, effort, MOVE_COST)
@@ -2214,7 +2402,7 @@ def _close_in(
         _stop_for_breath(context, attacker, events)
         return
 
-    _close_distance(attacker, target, float("inf") if closing else float("-inf"))
+    _close_distance(attacker, target, ask if closing else -ask)
     _move_pool(attacker, effort, -cost, None, events)
     verb = "closes the distance" if closing else "gives ground"
     events.append(Narrated(f"{attacker.name} {verb}.", pause=False))

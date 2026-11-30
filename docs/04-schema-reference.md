@@ -702,6 +702,32 @@ with `advanceTime` among its own effects. Mid-fight it costs the *exchange* —
 the move that was coming lands unanswered — which is what makes a healing
 draught a decision about when.
 
+### Effects that only mean something in a fight
+
+| Effect | Body | Notes |
+|---|---|---|
+| `applyModifier` | `{actor?, stat, add?, mult?, ticks? or exchanges?, stacks?, label?}` | Exactly one of `ticks` (world time) or `exchanges` (a fight; removed when it ends, and only valid during one). `stacks: false` (needs a `label`) replaces a modifier with the same label on the same stat of that actor instead of adding. Default `stacks: true`. |
+| `clearModifier` | `{label, actor?}` | Removes every modifier with that label. Player by default. |
+| `combatState` | `{state, exchanges, actor?}` | `obscured`, `warded` or `hastened`, for `exchanges` exchanges (counting the one it lands in). Only valid during a fight. |
+| `damage` | `{actor?, amount, reason?}` | As anywhere, but `actor: opponent` is the enemy this item or move is aimed at, and a hit that empties its vital pool defeats it. |
+
+```yaml
+- id: fire-bolt
+  kind: item
+  name: "Scroll of Fire-bolt"
+  item:
+    use:
+      consumed: true
+      effects:
+        - {damage: {actor: opponent, amount: 12, reason: "fire-bolt"}}
+        - {combatState: {actor: opponent, state: obscured, exchanges: 2}}
+```
+
+`game.yml` gains `rules.onDefeat: <scene>`: played after any lost fight with no
+`onLose` of its own, before win/lose is judged. Because the game is lost when
+the vital pool is 0, that scene must restore it; `mace validate` warns if it
+doesn't.
+
 ### The ones that hand over the loop
 
 | Effect | Body | Notes |
