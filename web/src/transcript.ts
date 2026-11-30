@@ -245,6 +245,7 @@ function describe(event: GameEvent): Line | null {
 function stateLine(event: CombatStateChanged): string {
   const who = local(event.actor);
   if (event.phase === "begin") {
+    if (!event.exchanges) return `${who} is ${event.state}.`;
     const span = event.exchanges === 1 ? "1 exchange" : `${event.exchanges} exchanges`;
     return `${who} is ${event.state} for ${span}.`;
   }

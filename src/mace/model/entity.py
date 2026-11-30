@@ -31,7 +31,7 @@ from mace.model.base import (
 )
 from mace.model.conditions import Conditions
 from mace.model.economy import Merchant
-from mace.model.effects import Effect
+from mace.model.effects import CombatStateName, Effect
 from mace.model.text import Description
 
 __all__ = [
@@ -51,6 +51,7 @@ __all__ = [
     "RelativeValue",
     "Stat",
     "StatModifier",
+    "WornEffects",
 ]
 
 EntityKind = Literal["actor", "item", "fixture", "container", "portal"]
@@ -342,6 +343,27 @@ class ItemUse(ContentModel):
     consumed: bool = False
 
 
+class WornEffects(ContentModel):
+    """What an item does for as long as it is equipped (`item.worn`).
+
+    Attributes
+    ----------
+    modify : tuple of StatModifier
+        Stat modifiers held while the item is worn, the way `env.modify`
+        holds them while a condition does. Put on, they apply; taken off,
+        they go. They compose with every other modifier in the order they
+        were applied (docs/03-content-model.md § Worn gear).
+    states : tuple of str
+        Combat states (`obscured`, `warded`, `hastened`) that are active for
+        the whole of any fight while it is worn — including one it is put on
+        in the middle of, from the exchange it is put on. They never lapse
+        and take no exchange count; taking the item off ends them.
+    """
+
+    modify: tuple[StatModifier, ...] = ()
+    states: tuple[CombatStateName, ...] = ()
+
+
 class ItemProps(ContentModel):
     """The `kind: item` block.
 
@@ -387,6 +409,14 @@ class ItemProps(ContentModel):
     moves: tuple[MoveRef, ...] = ()
     use: ItemUse | None = None
     base_value: float | None = None
+    worn: WornEffects | None = None
+
+    @model_validator(mode="after")
+    def _worn_needs_a_slot(self) -> ItemProps:
+        """Gear that does something while worn has to be wearable."""
+        if self.worn is not None and self.equip_slot is None:
+            raise ValueError("`worn` needs an `equipSlot` — what is it worn in?")
+        return self
 
 
 class ContainerProps(ContentModel):

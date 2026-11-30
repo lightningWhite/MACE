@@ -1,0 +1,432 @@
+# A full playthrough of The Lost Heir, one menu choice per line (a case-insensitive
+# piece of the option text). `GOTO <place>` walks the roads there; a leading `?`
+# means "only if offered". Play it with scripts/walkthrough.py — authoring aid,
+# not content; the engine never reads .mace/.
+look at the arrow
+bind it
+upstream
+search the wrack
+downstream
+climb the rocky
+look out
+make for the smoke
+speak with bramwell
+let him
+speak with bramwell
+ask if he
+speak with bramwell
+ask how
+speak with marta
+introduce
+speak with bramwell
+take your leave
+?Take a bed
+Take the trail into the Hornwood
+Look at the gouged
+Go on, south-west
+Drop into the bracken
+Go on, west
+Speak the Word
+Offer to close
+Ask what it guards
+Ask how it came
+Ask it for a sorrowbloom
+Stand in the ring
+Rest in the ring
+Go back to the barrows
+Look over the barrow
+Read the letters
+Go back through the oaks
+Go back to Ferndell
+Speak with Bramwell
+Give him the sorrowbloom
+Speak with Bramwell
+Ask him about the Glimmermere
+Speak with Oswin
+Tell him how it went
+Speak with Oswin
+Ask if you may hunt
+Speak with Oswin
+Ask how the hunt
+Speak with Bramwell
+Ask him about the Glimmermere
+Climb the High Path
+Look out over
+Climb on toward
+Look up the White
+Speak with Idrenne
+Show her the silver leaf
+Ask what the White Stair
+Ask what became of Maelir
+Ask to be tried
+I do not know. I woke
+Walk it, upright
+Only as much as I can
+Climb the White Stair
+Speak with Lady Saelwen
+Ask what she sees
+Ask about the Glimmermere
+Ask leave to drink
+Speak with Corlith
+Ask him about the Elves
+Ask him to sing
+road-food
+Take your leave
+Go up to the hollow
+Go down to the water
+Kneel, and drink
+Reach for it
+Go down to the water
+Look into the water
+GOTO haverford
+GOTO brackwater
+speak with reeve
+ask what has frightened
+go down to the docks
+search under the old pier
+take a boat out
+drift, and watch
+keep still
+speak the word
+pull back
+follow the drag
+lie up in the reeds
+?lie still and wait
+?lie still and wait
+?lie still until
+watch the night crossing
+move against sedge
+call old coil
+creep back along
+go back up into the town
+walk out along the shingle
+speak with mother nettle
+ask if she knows a mine
+go back along the shingle
+speak with reeve
+tell him what happened
+GOTO haverford
+speak with goodman pell
+?take a room
+GOTO delvhollow
+speak with gaffer
+ask what ails
+speak with gaffer
+ask what the miners
+speak with widow
+ask about her husband
+look up at the black rock
+climb the stair-street
+deal with overseer
+confront harrow openly
+go back down
+speak with gaffer
+show him the overseer
+follow the ore-road
+look up at the carved
+go down the old level nine
+look for a way through
+hide in a side-niche
+search the goblins
+follow the tunnel to the delve-cells
+see to the miners
+cut down the goblin
+?Use Word of Mending
+see to the miners
+take the keys
+speak with dunstan
+ask how he came
+speak with dunstan
+ask about the wolf
+speak with dunstan
+hum the tune
+speak with dunstan
+ask whether he knows a way
+go back to the warrens
+follow the drumming
+deal with skrell
+bring down the mother prop
+back up the stair
+follow the tunnel to the delve-cells
+see to the miners
+lead the miners out
+Let the miners judge
+GOTO haverford
+speak with goodman pell
+?take a room
+GOTO qal-serith
+Rest a while
+Look up the Lightwell
+Speak with Ishmeri
+Ask who you should see
+Go down to the market
+Wander the stalls
+Speak with Doshen
+Ask who writes
+Speak with Hessa
+Ask what she makes
+Climb back
+Go to the Hall of Binding
+Watch the Sandbinders
+Speak with Seren
+Introduce yourself
+Speak with Seren
+Ask to see the envoy
+Return to the Lightwell
+Go down to the market
+Speak with Doshen
+Tell him you can read
+Climb back
+Go to the envoy
+Speak with Envoy
+Hear her offer
+Take her gold
+Look for a way
+Tell the guard
+Return to the Lightwell
+Descend to the great
+Lay your hand
+Search the foot
+Step round the pillar
+Climb back
+Go to the Hall of Binding
+Speak with Seren
+Ask her to call the council
+Lay the forged letter
+Bring Doshen
+Lay the envoy's cipher
+Set the grey-iron
+Name the envoy
+Let her go back north
+Speak with Seren
+Ask what she can teach
+GOTO mirefen
+Look closely at the black water
+Follow the stilt-walks
+Speak with Withy
+Tell her who sent
+Speak with Withy
+Ask what has gone wrong
+Speak with Withy
+Ask whether anyone here
+Speak with Withy
+Give the sick boy
+Rest a while
+Go to the water's edge
+Speak with Wren
+Ask what he has seen
+Sleep until morning
+Walk back along
+Wade out across
+Look out across
+Watch the wisps
+Leave them be
+Wade back
+Rest a while
+Pick a way
+Study the sunken tower
+Slip in by the water-gate
+Study the sunken tower
+Search the alchemist
+Study the sunken tower
+Go down to the breeding
+Study the sunken tower
+Confront Master Quell
+Make him brew
+Study the sunken tower
+Put the workshop
+Pick your way back
+Use Healing Draught
+Use Healing Draught
+Take the Witch's Path
+Look at the dead trees
+Speak with Old Morwen
+Come closer
+Speak with Old Morwen
+Ask about the song
+Speak with Old Morwen
+Ask whether she remembers
+Speak with Old Morwen
+Ask about the dead wood
+Speak with Old Morwen
+Lay the four
+Speak with Old Morwen
+Ask her to teach
+GOTO thornhold
+Rest a while
+Speak with Sergeant Harl
+tried by the Master
+Take up the blade
+Pass through the thorn gate
+Speak with Garrow
+Ask about the riders
+Speak with Garrow
+Ask what Lord Haldor
+Speak with Garrow
+Take your leave
+Cross to the stables
+Go to Barley
+Stroke his neck
+Go to Barley
+loose board
+Go back out to the yard
+Climb the steps
+Speak with Maeve
+shield
+Speak with Maeve
+prince
+Speak with Lord Haldor
+Tell him why
+Speak with Lord Haldor
+Lay the four
+Speak with Lord Haldor
+how King Aldric
+Speak with Lord Haldor
+Ask about Prince Edran
+Speak with Lord Haldor
+signet
+Speak with Lord Haldor
+dragons
+Speak with Lord Haldor
+Weeping Ledge
+GOTO weeping-ledge
+hermit
+Go to the brink
+Climb to the old cairn
+Follow the goat-track
+Reach into the thornbush
+Say nothing
+Look up toward
+Rise, and answer
+Spare him
+Look up toward
+Look away
+Climb the goat-track
+Look at the old beacon
+Light the beacon
+GOTO crags-wound
+Look out over the Wound
+Follow the heat
+Look at the old sluice
+Draw out the jamming
+Go back down
+Climb down to the drowned
+Search the hall
+Sift the silt
+Climb back up
+Follow the heat
+Look for a living coal
+Lift a living coal
+Go back down
+Climb down to the drowned
+Go to the hearth
+Lay the coal
+Climb back up
+bridge of black glass
+Cross to the cave
+Speak with the dragon
+Offer to answer her riddles
+"A fire
+?Speak with the dragon
+?Offer to answer her riddles
+?"A fire
+"A promise
+?Take your leave
+Leave by the bridge
+Go back to the Wound
+Climb down to the drowned
+Go to the hearth
+Lay the crusted
+Quench it in the black
+Climb back
+Follow the heat
+Climb the stair
+?Light the old beacon
+?Come away
+GOTO kingsholt
+Look at the white towers
+Speak with the sergeant
+Tam, of Haverford
+Go in through the gate
+Look over the market
+Speak with Dame Hesper
+Ask what is happening
+Speak with Dame Hesper
+Buy a pie
+Speak with the boy
+Give him your bread
+Go up the lane
+Speak with the old man
+Show him the signet
+Speak with the old man
+Ask how to reach
+Speak with the old man
+for Haldor's horns
+Follow the old passage
+Look at the knights
+Draw Dawnbrand
+Go through the great doors
+Face the Regent
+Walk the length
+Hold up the signet
+I will have my father
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow
+?Face Malgrath
+?Face the Regent
+?Rise, and face the shadow

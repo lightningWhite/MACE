@@ -62,6 +62,7 @@ EFFECTS: dict[str, Any] = {
     "damage": {"damage": {"actor": "gorm", "amount": 8}},
     "dismissAlly": {"dismissAlly": {"entity": "gorm"}},
     "endGame": {"endGame": {}},
+    "equip": {"equip": {"item": "fantasy.core:dagger"}},
     "fireEvent": {"fireEvent": "the-kings-riders"},
     "giveItem": {"giveItem": {"item": "fantasy.core:gold", "qty": 4}},
     "marketShock": {
@@ -89,6 +90,7 @@ EFFECTS: dict[str, Any] = {
     },
     "startCombat": {"startCombat": {"against": ["gorm"]}},
     "takeItem": {"takeItem": {"item": "fantasy.core:gold", "qty": 10}},
+    "unequip": {"unequip": {"slot": "finger"}},
     "tellNews": {"tellNews": 1},
     "transferContents": {"transferContents": {"from": "gorm", "to": "player"}},
 }

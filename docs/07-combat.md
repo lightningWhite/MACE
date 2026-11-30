@@ -457,6 +457,47 @@ land; one that does kill takes the blow with it:
         - {damage: {actor: opponent, amount: 12, reason: "fire-bolt"}}
 ```
 
+## Worn gear and artifacts
+
+Any item with an `equipSlot` can be equipped — weapons and worn gear alike. The
+slot name is the author's (`mainHand`, `body`, `finger`, `neck`...); an item
+takes its slot and whatever was in it goes back to the pack. Two items may share
+a slot (that is how one ring replaces another).
+
+**Out of a fight**, the menu offers "Wield X" (an item with `damage`) or "Wear X"
+(anything else) for each equippable item in the pack, and "Take off X" for each
+worn one, after the "Use X" options. They cost nothing and no tick. A scene can
+dress someone too: `equip: {item}` / `unequip: {slot|item}`.
+
+**In a fight**, `equip:<item>` (labelled "Wield X" / "Put on X") and
+`unequip:<item>` ("Take off X") are responses. They are priced like `use:`: the
+exchange is spent and the move that was coming lands unanswered — but against
+the gear as it now is, so a ring of shadows put on in response to a troll's
+windup already gives that blow its 50% chance to miss.
+
+**What gear does.**
+
+- `armor` is summed over everything equipped and taken off every blow. Only an
+  item with `damage` can be the weapon (the first by slot order); a mail shirt
+  never replaces the sword's damage or range. Worn gear's `moves` (a shield's
+  `block`) are granted too.
+- `worn.modify` holds stat modifiers for as long as the item is equipped. They
+  are ordinary modifiers sourced `worn:<item id>`, added on equip and removed on
+  unequip; they persist in saves and also apply to NPCs that start with the item
+  in `equipment`.
+- `worn.states` lists combat states active for the *whole* of any fight while
+  the item is worn, with no exchange count and no lapse. They are derived from
+  what is equipped each time a fighter is built, nothing is stored, so putting
+  the item on mid-fight starts the state at once and taking it off ends it. A
+  timed `combatState` of the same name simply overlaps; the state is on while
+  either holds. `obscured`'s misses use the same `combat.<id>.obscured` stream,
+  so replays stay byte-identical.
+- A fight begins with a `combat.state` `begin` event, `exchanges: 0` (meaning
+  "while worn"), for each worn state; equipping or unequipping mid-fight emits
+  `begin`/`end`. Front-ends read `exchanges: 0` as "is obscured." with no length.
+
+Example: the mail shirt and ring of shadows in [04 § WornEffects](04-schema-reference.md#worneffects).
+
 ## Resources — why you can't just spam
 
 **Stamina** (`effortPool`) is spent by every action, **by whoever takes it** —

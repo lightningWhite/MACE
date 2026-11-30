@@ -99,10 +99,26 @@ see [`docs/09-authoring-and-wizard.md`](09-authoring-and-wizard.md).
 | `stackable` | bool? | Default true for items with no state. |
 | `equipSlot` | str? | Which slot it occupies when equipped. |
 | `damage` | {min, max, type}? | For weapons. `type` is author-defined (`slash`, `pierce`, `plasma`). `min`/`max` may each be a plain number or `RelativeValue` (see [Stat](#stat)). |
-| `armor` | number? | Damage reduction. |
+| `armor` | number? | Damage taken off every blow while the item is equipped. Any item with an `equipSlot` counts, so a mail shirt (`{equipSlot: body, armor: 3}`) works worn alongside a sword; only an item with `damage` is ever *the weapon*. |
 | `moves` | [Ref]? | Combat moves this weapon grants its wielder. |
 | `use` | {effects: [Effect], consumed?: bool}? | What happens when used from inventory. |
+| `worn` | WornEffects? | What the item does while equipped. Needs `equipSlot` (a validation error otherwise). See below. |
 | `baseValue` | number? | The price anchor. A `simple` economy uses it as the price; a `market` one prices around it. |
+
+### WornEffects
+
+| Field | Type | Notes |
+|---|---|---|
+| `modify` | [{stat, add?, mult?}] | Stat modifiers held while the item is equipped, like an `EnvResponse`'s. Labelled with the item's name. |
+| `states` | [str]? | Combat states (`obscured`, `warded`, `hastened`) active for the whole of any fight while it is worn. |
+
+```yaml
+- {id: mail-shirt, kind: item, name: "Mail Shirt", item: {equipSlot: body, armor: 3}}
+- id: ring-of-shadows
+  kind: item
+  name: "Ring of Shadows"
+  item: {equipSlot: finger, worn: {states: [obscured], modify: [{stat: stealth, add: 10}]}}
+```
 
 ### EnvResponse
 
@@ -713,6 +729,8 @@ draught a decision about when.
 | Effect | Body | Notes |
 |---|---|---|
 | `applyModifier` | `{actor?, stat, add?, mult?, ticks? or exchanges?, stacks?, label?}` | Exactly one of `ticks` (world time) or `exchanges` (a fight; removed when it ends, and only valid during one). `stacks: false` (needs a `label`) replaces a modifier with the same label on the same stat of that actor instead of adding. Default `stacks: true`. |
+| `equip` | `{item, actor?}` | Equips an item the actor already holds (give it first); whatever was in its `equipSlot` returns to the pack. Gives nothing. Allowed in a rehearsal `setup`. |
+| `unequip` | `{slot or item, actor?}` | Takes the item in that slot, or that item, off and into the pack. Exactly one of `slot`/`item`. Allowed in a rehearsal `setup`. |
 | `clearModifier` | `{label, actor?}` | Removes every modifier with that label. Player by default. |
 | `combatState` | `{state, exchanges, actor?}` | `obscured`, `warded` or `hastened`, for `exchanges` exchanges (counting the one it lands in). Only valid during a fight. |
 | `damage` | `{actor?, amount, reason?}` | As anywhere, but `actor: opponent` is the enemy this item or move is aimed at, and a hit that empties its vital pool defeats it. |

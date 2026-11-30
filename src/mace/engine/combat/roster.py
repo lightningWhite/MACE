@@ -25,7 +25,15 @@ from mace.engine.stats import effective, pool_bounds
 from mace.model import CombatProfile, Damage, Entity, ItemProps, Move, Range
 from mace.model.base import RESERVED_RESPONSES
 
-__all__ = ["FLEE", "PRESS", "RECOVER", "RESERVED_RESPONSES", "Fighter", "fighter_for"]
+__all__ = [
+    "FLEE",
+    "PRESS",
+    "RECOVER",
+    "RESERVED_RESPONSES",
+    "UNEQUIP",
+    "Fighter",
+    "fighter_for",
+]
 
 #: Responses the engine supplies rather than content. `flee` is always
 #: available where fleeing is allowed at all, and `recover` is the exchange
@@ -51,6 +59,11 @@ USE = "use"
 #: its range from whatever's equipped, so this is what changes it
 #: (docs/07-combat.md § Range).
 EQUIP = "equip"
+
+#: Take something you are wearing off instead of answering —
+#: `unequip:fantasy.core:ring-of-shadows`. The other half of `equip`, same cost
+#: (docs/07-combat.md § Worn gear).
+UNEQUIP = "unequip"
 
 #: Take the free hit a winded enemy leaves you. Only ever offered on an
 #: opening beat (docs/07-combat.md § Resources), alongside `recover`.
@@ -113,6 +126,11 @@ class Fighter:
         anything has been fired (docs/07-combat.md § Range).
     armor : float
         What its gear takes off every hit.
+    worn_states : frozenset of str
+        Combat states its worn gear holds for the whole fight
+        (`item.worn.states`). Derived from what is equipped each time the
+        fighter is built, so putting a ring on mid-fight starts the state at
+        once and taking it off ends it, with nothing stored to go stale.
     """
 
     combatant: Combatant
@@ -126,6 +144,23 @@ class Fighter:
     weapon_range: Range = UNARMED_RANGE
     weapon_ammo: int | None = None
     armor: float = 0.0
+    worn_states: frozenset[str] = frozenset()
+
+    def has_state(self, name: str) -> bool:
+        """Whether a combat state is on this fighter, timed or worn.
+
+        Parameters
+        ----------
+        name : str
+            `obscured`, `warded`, or `hastened`.
+
+        Returns
+        -------
+        bool
+            True when an effect put it on and it has not lapsed, or worn gear
+            holds it.
+        """
+        return name in self.combatant.states or name in self.worn_states
 
     @property
     def actor(self) -> str:
@@ -359,6 +394,12 @@ def fighter_for(
         weapon_range=weapon_range,
         weapon_ammo=weapon_ammo,
         armor=sum(float(item.armor or 0.0) for _id, item in gear),
+        worn_states=frozenset(
+            name
+            for _id, item in gear
+            if item.worn is not None
+            for name in item.worn.states
+        ),
     )
 
 

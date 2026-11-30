@@ -31,6 +31,8 @@ SETUP_TAGS = frozenset(
     {
         "setFlag",
         "giveItem",
+        "equip",
+        "unequip",
         "advanceQuest",
         "reveal",
         "setStat",

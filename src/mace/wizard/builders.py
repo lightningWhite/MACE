@@ -496,6 +496,27 @@ EFFECTS: tuple[Recipe, ...] = (
         ),
     ),
     Recipe(
+        label="Put something on, or wield it",
+        tag="equip",
+        group="Things and people",
+        help="Dresses them for the scene. Gives nothing: they must already "
+        "carry it, so give it first.",
+        asks=(
+            Ask("item", "Which item?", _ITEM),
+            Ask("actor", "Who?", _ACTOR, default="player"),
+        ),
+    ),
+    Recipe(
+        label="Take something off",
+        tag="unequip",
+        group="Things and people",
+        help="Back into the pack.",
+        asks=(
+            Ask("item", "Which item?", _ITEM),
+            Ask("actor", "Who?", _ACTOR, default="player"),
+        ),
+    ),
+    Recipe(
         label="Empty one thing into another",
         tag="transferContents",
         group="Things and people",

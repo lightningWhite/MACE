@@ -277,6 +277,8 @@ _REFERENCES = {
     "reveal": (("location", "locations"),),
     "setStat": (("actor", "entities"),),
     "raiseMax": (("actor", "entities"),),
+    "equip": (("actor", "entities"), ("item", "entities")),
+    "unequip": (("actor", "entities"), ("item", "entities")),
     "setVar": (),
     "setName": (("actor", "entities"),),
 }

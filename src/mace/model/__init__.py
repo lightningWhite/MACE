@@ -76,6 +76,7 @@ from mace.model.entity import (
     RelativeStat,
     Stat,
     StatModifier,
+    WornEffects,
 )
 from mace.model.event import (
     CelestialEvent,
@@ -201,6 +202,7 @@ __all__ = [
     "Stat",
     "StatGrant",
     "StatModifier",
+    "WornEffects",
     "Stock",
     "Tag",
     "TagWeight",

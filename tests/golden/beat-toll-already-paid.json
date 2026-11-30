@@ -119,6 +119,11 @@
               "prompt": "Use Bread",
               "available": true,
               "hint": null
+            },
+            {
+              "prompt": "Take off Reaping Hook",
+              "available": true,
+              "hint": null
             }
           ]
         },
@@ -198,6 +203,11 @@
             },
             {
               "prompt": "Use Bread",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Reaping Hook",
               "available": true,
               "hint": null
             }
@@ -377,6 +387,11 @@
             },
             {
               "prompt": "Use Bread",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Reaping Hook",
               "available": true,
               "hint": null
             }
