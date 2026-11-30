@@ -28,7 +28,17 @@ from mace.wizard.fields import Field, Text
 from mace.wizard.project import Project
 from mace.wizard.story import realize_stubs
 
-__all__ = ["Binding", "Flow", "Step", "answered", "dig", "plant", "slug"]
+__all__ = [
+    "Binding",
+    "Flow",
+    "Step",
+    "answered",
+    "dig",
+    "free_id",
+    "plant",
+    "scoped_slug",
+    "slug",
+]
 
 #: The binding target that means the `game:` manifest rather than a collection.
 GAME_TARGET = "game"
@@ -116,8 +126,14 @@ class Binding:
         # object already has from its parent. What an author still has to fill
         # in is what the *object* is missing, not what its file is missing.
         top = project.effective(self.collection, object_id, self.path[0])
-        if len(self.path) == 1 or not isinstance(top, Mapping):
+        if len(self.path) == 1:
             return top
+        if not isinstance(top, Mapping):
+            # `period: 30` is shorthand for `period: {days: 30}`; reading the
+            # long path through the short form gives the number back.
+            if len(self.path) == 2 and isinstance(top, int | float):
+                return top
+            return None
         return dig(top, self.path[1:])
 
     def write(self, project: Project, object_id: str | None, value: Any) -> None:
@@ -243,7 +259,9 @@ class Step:
             Which object the flow is editing. A `stub:<id>` anywhere in the
             value first becomes a real object, and the real id is written.
         """
-        self.binding.write(project, object_id, realize_stubs(project, value))
+        self.binding.write(
+            project, object_id, realize_stubs(project, self.field.collapse(value))
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -417,6 +435,58 @@ def slug(name: str) -> str:
     """
     kept = [one.lower() if one.isalnum() else "-" for one in name]
     return "-".join(part for part in "".join(kept).split("-") if part) or "untitled"
+
+
+def scoped_slug(name: str, context_id: str | None) -> str:
+    """Turn a name into an id that says where it belongs.
+
+    A big pack has hundreds of scenes, and `hall-arrival` is what three
+    different authors call the first scene in three different halls. A scene
+    made from a place or a person gets that place or person's id in front of
+    its own, so the id says what it is for and does not collide.
+
+    Parameters
+    ----------
+    name : str
+        What the author typed.
+    context_id : str or None
+        The local id of the place or entity it is being made from. None, or a
+        name that already starts with it, changes nothing.
+
+    Returns
+    -------
+    str
+        `old-bridge-troll-toll`.
+    """
+    plain_id = slug(name)
+    if not context_id or plain_id == context_id:
+        return plain_id
+    if plain_id.startswith(f"{context_id}-"):
+        return plain_id
+    return slug(f"{context_id}-{plain_id}")
+
+
+def free_id(taken: Sequence[str] | set[str], wanted: str) -> str:
+    """The nearest id to `wanted` that nothing has yet.
+
+    Parameters
+    ----------
+    taken : collection of str
+        The ids already in use.
+    wanted : str
+        The id the author would like.
+
+    Returns
+    -------
+    str
+        `wanted`, or `wanted-2`, `wanted-3`, ...
+    """
+    if wanted not in taken:
+        return wanted
+    number = 2
+    while f"{wanted}-{number}" in taken:
+        number += 1
+    return f"{wanted}-{number}"
 
 
 def dig(holder: Mapping[str, Any], path: Sequence[str]) -> Any:

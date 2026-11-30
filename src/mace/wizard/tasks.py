@@ -87,6 +87,11 @@ class Section:
         entities" is telling them about the model rather than their world.
     help : str
         A sentence about what belongs here.
+    optional : bool
+        Whether a game can be complete without anything here. An optional
+        section nobody has started is left out of the progress figure rather
+        than counted against it: most games have no market economy, and a
+        finished game should not read as unfinished for lacking one.
     """
 
     id: str
@@ -96,6 +101,7 @@ class Section:
     flow: str | None = None
     noun: tuple[str, str] | None = None
     help: str = ""
+    optional: bool = False
 
 
 #: The task list, in the order an author usually gets to them. Game setup
@@ -192,6 +198,41 @@ SECTIONS: tuple[Section, ...] = (
         noun=("profile", "profiles"),
         help="Which moves something knows, and how it favors using them.",
     ),
+    Section(
+        id="economy",
+        title="Goods & markets",
+        collections=("goods", "markets"),
+        flow="markets",
+        optional=True,
+        help=(
+            "Only for a game that runs a market economy: what is bought and "
+            "sold, and which settlements stock and price it."
+        ),
+    ),
+    Section(
+        id="calendar",
+        title="Calendar",
+        collections=("calendars",),
+        flow="calendars",
+        noun=("calendar", "calendars"),
+        optional=True,
+        help=(
+            "How days, seasons and the parts of a day are counted. A game that "
+            "names none gets the standard year."
+        ),
+    ),
+    Section(
+        id="events",
+        title="World events",
+        collections=("celestialEvents", "pressureEvents"),
+        flow="pressureEvents",
+        noun=("event", "events"),
+        optional=True,
+        help=(
+            "Things that happen to the world: an eclipse the calendar "
+            "schedules, a mountain that builds toward waking and warns you."
+        ),
+    ),
 )
 
 
@@ -279,10 +320,15 @@ class TaskList:
         int
             0 to 100.
         """
-        if not self.tasks:
+        counted = [
+            task
+            for task in self.tasks
+            if not (task.section.optional and task.state is State.EMPTY)
+        ]
+        if not counted:
             return 0  # pragma: no cover — SECTIONS is never empty
-        done = sum(1 for task in self.tasks if task.state is State.DONE)
-        return round(done * 100 / len(self.tasks))
+        done = sum(1 for task in counted if task.state is State.DONE)
+        return round(done * 100 / len(counted))
 
     @property
     def problems(self) -> int:

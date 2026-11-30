@@ -190,7 +190,7 @@ def test_an_object_that_is_not_there_is_a_404(studio: Studio) -> None:
 
 def test_a_collection_with_no_flow_is_a_404(studio: Studio) -> None:
     with pytest.raises(Unknown, match="nothing authors"):
-        studio.object("calendars", "standard-year")
+        studio.object("sprockets", "standard-year")
 
 
 def test_a_collection_binding_without_an_object_is_refused(studio: Studio) -> None:
@@ -537,7 +537,7 @@ def test_a_caller_supplied_stats_answer_is_not_overridden(studio: Studio) -> Non
 
 
 def test_creating_something_that_is_already_there_is_refused(studio: Studio) -> None:
-    with pytest.raises(ContentError, match="already there"):
+    with pytest.raises(ContentError, match="already a location"):
         studio.create("locations", "Home")
 
 
@@ -1110,7 +1110,7 @@ def test_a_road_from_a_place_to_itself_is_refused(studio: Studio) -> None:
 def test_a_road_that_is_already_there_is_refused(studio: Studio) -> None:
     studio.create("locations", "Moor")
     studio.link("home", "moor", 5)
-    with pytest.raises(ContentError, match="already there"):
+    with pytest.raises(ContentError, match="already a location"):
         studio.link("home", "moor", 5)
 
 

@@ -58,6 +58,7 @@ from mace.wizard.fields import (
     EffectBuilder,
     Field,
     Fixed,
+    Lines,
     MapEditor,
     MultiSelect,
     Number,
@@ -68,7 +69,7 @@ from mace.wizard.fields import (
     Text,
     TextList,
 )
-from mace.wizard.flow import Flow, Step, answered, dig, slug
+from mace.wizard.flow import Flow, Step, answered, dig, free_id, scoped_slug, slug
 from mace.wizard.flows import FLOWS, GAME
 from mace.wizard.language import Names, say_conditions, say_effects
 from mace.wizard.notes import PlaytestSetup, ProjectNotes
@@ -293,11 +294,17 @@ class Studio:
         """
         found = _section(section_id)
         catalog = self.catalog
+        beats: dict[str, str] = {}
+        for beat in self.project.story.beats:
+            for reference in beat.realized_by:
+                beats.setdefault(reference, beat.title)
         held = [
             {
                 "collection": collection,
                 "id": option.value,
                 "label": option.label,
+                "file": self._home_of(collection, option.value),
+                "beat": beats.get(f"{collection}/{option.value}"),
                 "unfinished": (
                     bool(FLOWS[collection].unanswered(self.project, option.value))
                     if collection in FLOWS
@@ -322,6 +329,25 @@ class Studio:
                 _problem(one) for one in review(self.project).task(found.id).problems
             ],
         }
+
+    def _home_of(self, collection: str, local_id: str) -> str:
+        """The file an object is written in, for grouping a long list.
+
+        Parameters
+        ----------
+        collection : str
+            Which collection.
+        local_id : str
+            Which object.
+
+        Returns
+        -------
+        str
+            A path relative to the pack, or an empty string for an object
+            that is only in a library.
+        """
+        held = self.project.objects.get(collection, {}).get(local_id)
+        return "" if held is None else str(held.home)
 
     def atlas(self) -> dict[str, Any]:
         """The world map as the author has drawn it so far.
@@ -1122,6 +1148,8 @@ class Studio:
         *,
         section: str | None = None,
         answers: Mapping[str, Any] | None = None,
+        new_id: str | None = None,
+        context: str | None = None,
     ) -> str:
         """Make a new object, from as little as its name.
 
@@ -1143,6 +1171,13 @@ class Studio:
             answering a question about it.
         answers : mapping or None
             Any other steps already answered, by step id.
+        new_id : str or None
+            The id the author chose, when they did not take the suggestion.
+            Must already be a valid id (`kebab-case`).
+        context : str or None
+            `collection/id` of the object the author was editing when they
+            made this one. A scene made from a place or a person is given that
+            id as a prefix, so ids in a large pack say what they belong to.
 
         Returns
         -------
@@ -1164,10 +1199,19 @@ class Studio:
                 f"a new {flow.noun} needs a name", collection=flow.collection
             )
 
-        local_id = slug(name)
+        if new_id:
+            if slug(new_id) != new_id:
+                raise ContentError(
+                    f"`{new_id}` is not a usable id — lower case letters, "
+                    f"digits and hyphens only; `{slug(new_id)}` would do",
+                    collection=flow.collection,
+                )
+            local_id = new_id
+        else:
+            local_id = self.suggest_id(flow.collection, name, context)
         if self.project.get(flow.collection, local_id) is not None:
             raise ContentError(
-                f"`{local_id}` is already there", collection=flow.collection
+                self._taken(flow.collection, local_id), collection=flow.collection
             )
 
         body: dict[str, Any] = {"id": local_id}
@@ -1190,6 +1234,52 @@ class Studio:
             if answered(value):
                 flow.step(step_id).write(self.project, value, local_id)
         return local_id
+
+    def suggest_id(self, collection: str, name: str, context: str | None = None) -> str:
+        """The id a new object would get from this name, here.
+
+        Parameters
+        ----------
+        collection : str
+            Which collection.
+        name : str
+            What the author called it.
+        context : str or None
+            `collection/id` of the place or person it is being made from.
+
+        Returns
+        -------
+        str
+            The id. A scene made from a place or a person starts with theirs.
+        """
+        _, _, context_id = (context or "").rpartition("/")
+        if collection == "scenes" and context_id:
+            return scoped_slug(name, context_id)
+        return slug(name)
+
+    def _taken(self, collection: str, local_id: str) -> str:
+        """Say, usefully, that an id is already in use.
+
+        Parameters
+        ----------
+        collection : str
+            Which collection.
+        local_id : str
+            The id someone tried.
+
+        Returns
+        -------
+        str
+            A sentence naming the file it is in and an id that is free.
+        """
+        held = self.project.objects.get(collection, {}).get(local_id)
+        where = f" (in {held.home})" if held is not None else ""
+        singular = collection.rstrip("s") if collection != "entities" else "entity"
+        free = free_id(set(self.project.ids(collection)), local_id)
+        return (
+            f"there is already a {singular} with the id `{local_id}` in this "
+            f"pack{where}. Give it a more specific name, or use `{free}`."
+        )
 
     def _pool_names(self) -> tuple[str, str]:
         """This game's vital and effort pool names, in this project right now.
@@ -1525,7 +1615,7 @@ class Studio:
                     "summary": _summarise(one),
                     "pieces": self._entry_pieces(field, one),
                 }
-                for one in _sequence(value)
+                for one in _sequence(field.expand(value))
             ]
 
         if isinstance(field, StatAllocator):
@@ -2064,6 +2154,10 @@ def _field(
         body["single"] = one.single
     elif isinstance(one, Repeat):
         body["of"] = one.of
+        if isinstance(one, Lines):
+            body["placeholder"] = one.placeholder
+            body["minItems"] = one.min_items
+            body["pausable"] = one.pausable
         body["steps"] = [
             {
                 "id": step.id,
@@ -2471,6 +2565,13 @@ def _summarise(entry: Any) -> str:
     """
     if not isinstance(entry, Mapping):
         return str(entry)
+    if isinstance(entry.get("text"), str):
+        notes = [
+            "only when…" if entry.get("when") else "",
+            "then waits" if entry.get("pause") else "",
+        ]
+        tail = "".join(f" [{note}]" for note in notes if note)
+        return f"{entry['text']}{tail}"
     return " · ".join(f"{key}: {value}" for key, value in entry.items())
 
 

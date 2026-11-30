@@ -18,7 +18,9 @@ from mace.wizard.fields import (
     Bool,
     ConditionBuilder,
     EffectBuilder,
+    EnvRows,
     Fixed,
+    Lines,
     MapEditor,
     MultiSelect,
     Number,
@@ -30,6 +32,8 @@ from mace.wizard.fields import (
     TextList,
 )
 from mace.wizard.flow import Flow, Step
+from mace.wizard.flows_extra import EXTRA_FLOWS
+from mace.wizard.flows_extra import extends_step as _extends
 from mace.wizard.query import Distinct, Query
 
 __all__ = ["FLOWS", "flow_for"]
@@ -68,6 +72,61 @@ ECONOMIES = Fixed.of(
 )
 
 
+def _range_steps(
+    prefix: str, flow_id: str, visible_when: tuple[str, object] | None = None
+) -> tuple[Step, ...]:
+    """The four numbers of a weapon's or a move's `range`.
+
+    Parameters
+    ----------
+    prefix : str
+        The binding up to and including `.range`.
+    flow_id : str
+        The flow's id.
+    visible_when : tuple or None
+        A sibling condition, for the entity flow's item-only steps.
+
+    Returns
+    -------
+    tuple of Step
+        Minimum, maximum, and the sweet spot's two ends.
+    """
+    rows = (
+        (
+            "min",
+            "How close can it be used from, in feet?",
+            "Nearer than this and it cannot be attempted at all.",
+        ),
+        (
+            "max",
+            "How far can it reach, in feet?",
+            "Set all four or none: a band with a missing end is rejected.",
+        ),
+        (
+            "sweetMin",
+            "Where does its sweet spot start?",
+            "Inside the band, where it works at its best.",
+        ),
+        (
+            "sweetMax",
+            "Where does its sweet spot end?",
+            "In order: min, sweet start, sweet end, max.",
+        ),
+    )
+    return tuple(
+        Step(
+            id=f"{flow_id}.range.{leaf}",
+            title=title,
+            binds=f"{prefix}.{leaf}",
+            field=Number(minimum=0, integer=False, optional=True),
+            help=help_,
+            optional=True,
+            visible_when=visible_when,
+        )
+        for leaf, title, help_ in rows
+    )
+
+
 GAME = Flow(
     id="game",
     noun="game",
@@ -96,7 +155,8 @@ GAME = Flow(
             id="game.introduction",
             title="Write the introduction",
             binds="game.introduction",
-            field=TextList(
+            field=Lines(
+                pausable=True,
                 min_items=1,
                 placeholder="One morning the king's riders come through the barley…",
             ),
@@ -335,6 +395,22 @@ GAME = Flow(
             help="",
             optional=True,
         ),
+        Step(
+            id="game.authors",
+            title="Who wrote it?",
+            binds="game.authors",
+            field=MultiSelect(options=Fixed(()), free_text=True),
+            help="Names, shown on the title screen and in the game's page.",
+            optional=True,
+        ),
+        Step(
+            id="game.estimatedMinutes",
+            title="About how long does it take to play?",
+            binds="game.estimatedMinutes",
+            field=Number(minimum=1, optional=True),
+            help="Minutes. A guess is fine.",
+            optional=True,
+        ),
     ),
 )
 
@@ -357,7 +433,7 @@ LOCATION = Flow(
             id="location.description",
             title="What does it look like?",
             binds="locations[{id}].description",
-            field=TextList(
+            field=Lines(
                 min_items=1,
                 placeholder="A stone span over black water, and moss on everything.",
             ),
@@ -493,6 +569,18 @@ LOCATION = Flow(
                         help="Leave it empty and the way is always open.",
                         optional=True,
                     ),
+                    Step(
+                        id="exit.hiddenUntil",
+                        title="Is it a secret passage?",
+                        binds="exits.hiddenUntil",
+                        field=ConditionBuilder(),
+                        help=(
+                            "Conditions that reveal it. Until they hold the "
+                            "exit is not listed; leave it empty for an exit "
+                            "that is always in plain sight."
+                        ),
+                        optional=True,
+                    ),
                 ),
             ),
             help=(
@@ -512,6 +600,83 @@ LOCATION = Flow(
             ),
             optional=True,
         ),
+        Step(
+            id="location.biome",
+            title="Does it have a biome label?",
+            binds="locations[{id}].biome",
+            field=Text(placeholder="forest", optional=True),
+            help="A free reference other content can match on. Optional.",
+            optional=True,
+        ),
+        Step(
+            id="location.type",
+            title="What sort of place is it?",
+            binds="locations[{id}].type",
+            field=Text(placeholder="village", optional=True),
+            help=(
+                "A free label — `village`, `ruin`, `inn`. Nothing in the "
+                "engine reads it; scenes and tools can group by it."
+            ),
+            optional=True,
+        ),
+        Step(
+            id="location.visible",
+            title="Can the player see it on the map?",
+            binds="locations[{id}].visible",
+            field=Bool(optional=True),
+            help=(
+                "No hides it from the map until something reveals it. Leave "
+                "it unanswered for yes."
+            ),
+            optional=True,
+        ),
+        Step(
+            id="location.discovered",
+            title="Does the player know it exists at the start?",
+            binds="locations[{id}].discovered",
+            field=Bool(optional=True),
+            help=(
+                "Unanswered follows 'can the player see it'. Say no to a "
+                "place that is on the map but has to be found first."
+            ),
+            optional=True,
+        ),
+        Step(
+            id="location.climate.condition",
+            title="Is the weather here always the same?",
+            binds="locations[{id}].climate.condition",
+            field=Select(options=Query("weatherConditions"), optional=True),
+            help=(
+                "Pins the weather to one condition whatever the sky is doing "
+                "elsewhere: it is always winter on the Dark Mountain."
+            ),
+            optional=True,
+        ),
+        Step(
+            id="location.climate.dayPart",
+            title="Is the time of day always the same?",
+            binds="locations[{id}].climate.dayPart",
+            field=Text(placeholder="night", optional=True),
+            help="A day part that always holds here — caves, deep forest.",
+            optional=True,
+        ),
+        Step(
+            id="location.climate.locked",
+            title="Does it hold against weather fronts?",
+            binds="locations[{id}].climate.locked",
+            field=Bool(optional=True),
+            help="Yes means a front rolling through does not disturb the override.",
+            optional=True,
+        ),
+        Step(
+            id="location.flags",
+            title="Does it carry any flags?",
+            binds="locations[{id}].flags",
+            field=MultiSelect(options=Distinct("locations", "flags"), free_text=True),
+            help="Flags set on this place when the game begins.",
+            optional=True,
+        ),
+        _extends("locations", "location", "place"),
     ),
 )
 
@@ -609,7 +774,7 @@ ENTITY = Flow(
             id="entity.description",
             title="What does the player notice about it?",
             binds="entities[{id}].description",
-            field=TextList(
+            field=Lines(
                 placeholder="Moss in its hair, and the patient look of "
                 "something that gets paid eventually.",
             ),
@@ -823,6 +988,361 @@ ENTITY = Flow(
             help="Only the protagonist needs this.",
             optional=True,
         ),
+        Step(
+            id="entity.merchant.market",
+            title="Which market does it deal for?",
+            binds="entities[{id}].merchant.market",
+            field=Select(options=Query("markets"), optional=True),
+            help=(
+                "Blank is the market where it stands. A caravan (see below) carries "
+                "its own."
+            ),
+            optional=True,
+            visible_when=("entity.kind", "actor"),
+        ),
+        Step(
+            id="entity.merchant.mobile",
+            title="Is it a caravan rather than a stall?",
+            binds="entities[{id}].merchant.mobile",
+            field=Bool(optional=True),
+            help=(
+                "A caravan deals out of its own inventory at ordinary prices, "
+                "wherever you find it."
+            ),
+            optional=True,
+            visible_when=("entity.kind", "actor"),
+        ),
+        Step(
+            id="entity.merchant.wealth",
+            title="How much will it pay, from 0 to 1?",
+            binds="entities[{id}].merchant.wealth",
+            field=Number(minimum=0, maximum=1, integer=False, optional=True),
+            help="For a caravan only. A stall's prices come from its market.",
+            optional=True,
+            visible_when=("entity.kind", "actor"),
+        ),
+        Step(
+            id="entity.merchant.spread",
+            title="How wide is its margin?",
+            binds="entities[{id}].merchant.spread",
+            field=Number(minimum=0, maximum=0.99, integer=False, optional=True),
+            help=(
+                "The gap between what it buys and sells at, as a fraction of the "
+                "price. 0.25 buys at 0.875x and sells at 1.125x."
+            ),
+            optional=True,
+            visible_when=("entity.kind", "actor"),
+        ),
+        Step(
+            id="entity.merchant.buys.goods",
+            title="Which goods will it buy?",
+            binds="entities[{id}].merchant.buys.goods",
+            field=MultiSelect(options=Query("goods"), allow_create="goods"),
+            help="Name nothing and it buys whatever its market deals in.",
+            optional=True,
+            visible_when=("entity.kind", "actor"),
+        ),
+        Step(
+            id="entity.merchant.buys.categories",
+            title="Which kinds of goods will it buy?",
+            binds="entities[{id}].merchant.buys.categories",
+            field=MultiSelect(options=Distinct("goods", "category"), free_text=True),
+            help="Whole classes by a good's category — `food`, `metal`.",
+            optional=True,
+            visible_when=("entity.kind", "actor"),
+        ),
+        Step(
+            id="entity.merchant.sells.goods",
+            title="Which goods will it sell?",
+            binds="entities[{id}].merchant.sells.goods",
+            field=MultiSelect(options=Query("goods"), allow_create="goods"),
+            optional=True,
+            visible_when=("entity.kind", "actor"),
+        ),
+        Step(
+            id="entity.merchant.sells.categories",
+            title="Which kinds of goods will it sell?",
+            binds="entities[{id}].merchant.sells.categories",
+            field=MultiSelect(options=Distinct("goods", "category"), free_text=True),
+            optional=True,
+            visible_when=("entity.kind", "actor"),
+        ),
+        Step(
+            id="entity.merchant.capital",
+            title="How much can it pay out?",
+            binds="entities[{id}].merchant.capital",
+            field=Number(minimum=0, integer=False, optional=True),
+            help="Blank is bottomless. A number makes it a person with a purse.",
+            optional=True,
+            visible_when=("entity.kind", "actor"),
+        ),
+        Step(
+            id="entity.merchant.restockTicks",
+            title="How often does the purse refill, in ticks?",
+            binds="entities[{id}].merchant.restockTicks",
+            field=Number(minimum=1, optional=True),
+            help="Needs a capital to come back up to.",
+            optional=True,
+            visible_when=("entity.kind", "actor"),
+        ),
+        Step(
+            id="entity.merchant.maxSwing",
+            title="Does it haggle? By how much?",
+            binds="entities[{id}].merchant.maxSwing",
+            field=Number(minimum=0.01, maximum=1, integer=False, optional=True),
+            help=(
+                "A fraction of the item's value. Blank is a fixed rate; 0.2 is a "
+                "peddler who expects to be argued with."
+            ),
+            optional=True,
+            visible_when=("entity.kind", "actor"),
+        ),
+        Step(
+            id="entity.merchant.patience",
+            title="How many pushes before it turns on the player?",
+            binds="entities[{id}].merchant.patience",
+            field=Number(minimum=1, optional=True),
+            help="Only matters if it haggles.",
+            optional=True,
+            visible_when=("entity.kind", "actor"),
+        ),
+        Step(
+            id="entity.merchant.prompt",
+            title="What does the option to trade say?",
+            binds="entities[{id}].merchant.prompt",
+            field=Text(placeholder="Haggle with the smith", optional=True),
+            help="Blank gives `Trade with <name>`.",
+            optional=True,
+            visible_when=("entity.kind", "actor"),
+        ),
+        Step(
+            id="entity.merchant.remarks",
+            title="What does it say about its prices?",
+            binds="entities[{id}].merchant.remarks",
+            field=Lines(placeholder="Grain? You'll pay for grain this week."),
+            help=(
+                "The first line whose conditions hold. A `priceOf` condition is what "
+                "makes one about a shortage."
+            ),
+            optional=True,
+            visible_when=("entity.kind", "actor"),
+        ),
+        Step(
+            id="entity.env",
+            title="How does it answer the weather, the dark, or the season?",
+            binds="entities[{id}].env",
+            field=EnvRows(
+                of="response",
+                steps=(
+                    Step(
+                        id="env.when",
+                        title="When does this apply?",
+                        binds="env.when",
+                        field=ConditionBuilder(),
+                    ),
+                    Step(
+                        id="env.stat",
+                        title="Which stat does it change while that holds?",
+                        binds="env.stat",
+                        field=Text(placeholder="speed", optional=True),
+                        help=(
+                            "Leave blank for a response that only fires "
+                            "effects. For a second stat, add another row "
+                            "with the same conditions."
+                        ),
+                        optional=True,
+                    ),
+                    Step(
+                        id="env.add",
+                        title="Add how much?",
+                        binds="env.add",
+                        field=Number(integer=False, optional=True),
+                        optional=True,
+                    ),
+                    Step(
+                        id="env.mult",
+                        title="Multiply by how much?",
+                        binds="env.mult",
+                        field=Number(minimum=0, integer=False, optional=True),
+                        help="Applied after the addition. 0.5 halves it.",
+                        optional=True,
+                    ),
+                    Step(
+                        id="env.effects",
+                        title="What happens once, when it starts to apply?",
+                        binds="env.effects",
+                        field=EffectBuilder(),
+                        optional=True,
+                    ),
+                ),
+            ),
+            help="Cold slows a lizard; dark frightens a horse.",
+            optional=True,
+        ),
+        Step(
+            id="entity.container.capacity",
+            title="How much can it hold?",
+            binds="entities[{id}].container.capacity",
+            field=Number(minimum=1, optional=True),
+            help="Blank is no limit.",
+            optional=True,
+            visible_when=("entity.kind", "container"),
+        ),
+        Step(
+            id="entity.container.contents",
+            title="What is inside at the start?",
+            binds="entities[{id}].container.contents",
+            field=Repeat(
+                of="stack",
+                steps=(
+                    Step(
+                        id="contents.item",
+                        title="Which item?",
+                        binds="contents.item",
+                        field=Select(
+                            options=Query("entities", where={"kind": "item"}),
+                            allow_create="entities",
+                        ),
+                    ),
+                    Step(
+                        id="contents.qty",
+                        title="How many?",
+                        binds="contents.qty",
+                        field=Number(minimum=1, optional=True),
+                        optional=True,
+                    ),
+                ),
+            ),
+            optional=True,
+            visible_when=("entity.kind", "container"),
+        ),
+        Step(
+            id="entity.portal.route",
+            title="Which road does it guard?",
+            binds="entities[{id}].portal.route",
+            field=Select(options=Query("routes"), allow_create="routes"),
+            visible_when=("entity.kind", "portal"),
+        ),
+        Step(
+            id="entity.portal.requiresItem",
+            title="What opens it?",
+            binds="entities[{id}].portal.requiresItem",
+            field=Select(
+                options=Query("entities", where={"kind": "item"}), optional=True
+            ),
+            help="A key, a writ, a password token. Blank means nothing is needed.",
+            optional=True,
+            visible_when=("entity.kind", "portal"),
+        ),
+        Step(
+            id="entity.visible",
+            title="Is it listed when the player looks around?",
+            binds="entities[{id}].visible",
+            field=Bool(optional=True),
+            help="No hides it: it exists, scenes can use it, but it is not listed.",
+            optional=True,
+        ),
+        Step(
+            id="entity.flags",
+            title="Does it carry any flags?",
+            binds="entities[{id}].flags",
+            field=MultiSelect(options=Distinct("entities", "flags"), free_text=True),
+            optional=True,
+        ),
+        Step(
+            id="entity.pools",
+            title="What are its pools worth when the game starts?",
+            binds="entities[{id}].pools",
+            field=Repeat(
+                of="pool",
+                key="pool",
+                value="amount",
+                steps=(
+                    Step(
+                        id="pool.pool",
+                        title="Which pool?",
+                        binds="pools.pool",
+                        field=Text(placeholder="hitpoints"),
+                    ),
+                    Step(
+                        id="pool.amount",
+                        title="How full is it at the start?",
+                        binds="pools.amount",
+                        field=Number(minimum=0, integer=False),
+                    ),
+                ),
+            ),
+            help="Only needed to start a pool part-full; the default is full.",
+            optional=True,
+        ),
+        Step(
+            id="entity.equipment",
+            title="What is it wearing or wielding?",
+            binds="entities[{id}].equipment",
+            field=Repeat(
+                of="slot",
+                key="slot",
+                value="item",
+                steps=(
+                    Step(
+                        id="slot.slot",
+                        title="Which slot?",
+                        binds="slot.slot",
+                        field=Text(placeholder="mainHand"),
+                    ),
+                    Step(
+                        id="slot.item",
+                        title="Which item?",
+                        binds="slot.item",
+                        field=Select(
+                            options=Query("entities", where={"kind": "item"}),
+                            allow_create="entities",
+                        ),
+                    ),
+                ),
+            ),
+            help="Slot names are free — whatever the items' `equipSlot` say.",
+            optional=True,
+        ),
+        Step(
+            id="entity.skills",
+            title="What is it skilled with?",
+            binds="entities[{id}].skills",
+            field=Repeat(
+                of="skill",
+                key="skill",
+                value="level",
+                steps=(
+                    Step(
+                        id="skill.skill",
+                        title="Skilled with which item?",
+                        binds="skill.skill",
+                        field=Select(
+                            options=Query("entities", where={"kind": "item"}),
+                        ),
+                    ),
+                    Step(
+                        id="skill.level",
+                        title="How skilled?",
+                        binds="skill.level",
+                        field=Number(minimum=0),
+                    ),
+                ),
+            ),
+            optional=True,
+        ),
+        *_range_steps(
+            "entities[{id}].item.range", "entity.item", ("entity.kind", "item")
+        ),
+        Step(
+            id="entity.item.ammo",
+            title="How many uses before it is spent?",
+            binds="entities[{id}].item.ammo",
+            field=Number(minimum=1, optional=True),
+            help="Blank is unlimited, a sword. A thrown rock is 1.",
+            optional=True,
+            visible_when=("entity.kind", "item"),
+        ),
     ),
 )
 
@@ -901,7 +1421,7 @@ ROUTE = Flow(
             id="route.legDescriptions",
             title="What does the journey look like?",
             binds="routes[{id}].legDescriptions",
-            field=TextList(
+            field=Lines(
                 placeholder="The barley gives out and the wood starts.",
             ),
             help=(
@@ -916,6 +1436,86 @@ ROUTE = Flow(
             binds="routes[{id}].bidirectional",
             field=Bool(optional=True),
             help="Almost always yes. A cliff you can only climb down is no.",
+            optional=True,
+        ),
+        Step(
+            id="route.description",
+            title="How is the road described when it is chosen?",
+            binds="routes[{id}].description",
+            field=Lines(placeholder="The north road climbs out of the valley."),
+            help="One line, or several that depend on the weather or the hour.",
+            optional=True,
+        ),
+        Step(
+            id="route.when",
+            title="Is the road ever closed?",
+            binds="routes[{id}].when",
+            field=ConditionBuilder(),
+            help="Leave it empty and the road is always open.",
+            optional=True,
+        ),
+        Step(
+            id="route.tradeCapacity",
+            title="How much trade does it carry?",
+            binds="routes[{id}].tradeCapacity",
+            field=Number(minimum=0, integer=False, optional=True),
+            help=(
+                "1 is an ordinary road, 2 a highway, 0.2 a goat path. Only "
+                "matters in a game with a market economy."
+            ),
+            optional=True,
+        ),
+        Step(
+            id="route.waypoints",
+            title="What does it pass through?",
+            binds="routes[{id}].waypoints",
+            field=Repeat(
+                of="waypoint",
+                steps=(
+                    Step(
+                        id="waypoint.location",
+                        title="Which place is it?",
+                        binds="waypoints.location",
+                        field=Select(
+                            options=Query("locations"), allow_create="locations"
+                        ),
+                    ),
+                    Step(
+                        id="waypoint.atTick",
+                        title="How many ticks into the journey?",
+                        binds="waypoints.atTick",
+                        field=Number(minimum=0, optional=True),
+                        help="Blank spaces the waypoints out evenly.",
+                        optional=True,
+                    ),
+                    Step(
+                        id="waypoint.stopIf",
+                        title="Does anything stop the traveller here?",
+                        binds="waypoints.stopIf",
+                        field=ConditionBuilder(),
+                        help="A bridge with a troll on it, a gate that is shut.",
+                        optional=True,
+                    ),
+                    Step(
+                        id="waypoint.barredText",
+                        title="What does the player read when they are stopped?",
+                        binds="waypoints.barredText",
+                        field=Text(
+                            placeholder="A troll squats in the middle of the span.",
+                            optional=True,
+                        ),
+                        optional=True,
+                    ),
+                    Step(
+                        id="waypoint.encounters",
+                        title="Is there something extra rolled here?",
+                        binds="waypoints.encounters",
+                        field=Select(options=Query("encounterTables"), optional=True),
+                        optional=True,
+                    ),
+                ),
+            ),
+            help="Places the road passes through on the way, in order.",
             optional=True,
         ),
     ),
@@ -940,7 +1540,7 @@ REGION = Flow(
             id="region.description",
             title="How does it read from a distance?",
             binds="regions[{id}].description",
-            field=TextList(placeholder="A grey smear of cloud over the hills."),
+            field=Lines(placeholder="A grey smear of cloud over the hills."),
             help="Named at a distance — a front seen from the next valley over.",
             optional=True,
         ),
@@ -989,6 +1589,15 @@ REGION = Flow(
             ),
             optional=True,
         ),
+        _extends("regions", "region", "region"),
+        Step(
+            id="region.biome",
+            title="Does it have a biome label?",
+            binds="regions[{id}].biome",
+            field=Text(placeholder="forest", optional=True),
+            help="A free reference other content can match on. Optional.",
+            optional=True,
+        ),
     ),
 )
 
@@ -1014,17 +1623,23 @@ SCENE = Flow(
         ),
         Step(
             id="scene.when",
-            title="When is it available?",
+            title="When does it play?",
             binds="scenes[{id}].when",
             field=ConditionBuilder(),
-            help="Empty means always.",
+            help=(
+                "Decides whether this scene plays when it is reached. If the "
+                "conditions fail it plays its `else` scene instead, or "
+                "nothing. It does not hide the scene from a menu — that is "
+                "'is it offered in menus' below. Empty means it always plays."
+            ),
             optional=True,
         ),
         Step(
             id="scene.say",
             title="What does the player read?",
             binds="scenes[{id}].say",
-            field=TextList(
+            field=Lines(
+                pausable=True,
                 min_items=1,
                 placeholder='"Toll," it says. "Ten gold, or swim."',
             ),
@@ -1096,13 +1711,14 @@ SCENE = Flow(
                     ),
                     Step(
                         id="choice.effects",
-                        title="Or does it just do something?",
+                        title="Does it also do something?",
                         binds="choices.effects",
                         field=EffectBuilder(),
                         help=(
                             "A choice needs to lead somewhere or change "
-                            "something: pick a scene above, add an effect "
-                            "here, or both."
+                            "something: a scene above, effects here, or both "
+                            "— effects run first, then the scene. A choice "
+                            "may lead back to its own scene."
                         ),
                         optional=True,
                     ),
@@ -1136,6 +1752,27 @@ SCENE = Flow(
             help=(
                 "The fallback when this scene's own conditions fail. This is "
                 "what stops a talked-out character going silent."
+            ),
+            optional=True,
+        ),
+        Step(
+            id="scene.tags",
+            title="Any labels for finding it again?",
+            binds="scenes[{id}].tags",
+            field=MultiSelect(options=Distinct("scenes", "tags"), free_text=True),
+            help="Free labels. Nothing in the engine reads them.",
+            optional=True,
+        ),
+        Step(
+            id="scene.visible",
+            title="Is it offered in menus?",
+            binds="scenes[{id}].visible",
+            field=Bool(optional=True),
+            help=(
+                "No keeps the scene out of every menu, so it can only be "
+                "reached by another scene's `goto`. Unanswered is yes. This "
+                "is different from 'when does it play': a scene can be "
+                "offered and still fall through to its `else`."
             ),
             optional=True,
         ),
@@ -1242,6 +1879,17 @@ QUEST = Flow(
             field=EffectBuilder(),
             optional=True,
         ),
+        Step(
+            id="quest.hiddenUntil",
+            title="Is it hidden from the journal at first?",
+            binds="quests[{id}].hiddenUntil",
+            field=ConditionBuilder(),
+            help=(
+                "The quest is not shown in the journal until these hold. "
+                "Leave it empty to show it as soon as it starts."
+            ),
+            optional=True,
+        ),
     ),
 )
 
@@ -1286,7 +1934,7 @@ MOVE = Flow(
             id="move.tell",
             title="How is it telegraphed?",
             binds="moves[{id}].tell",
-            field=TextList(
+            field=Lines(
                 placeholder=(
                     "The troll heaves its club high — it's going to smash down."
                 ),
@@ -1299,7 +1947,7 @@ MOVE = Flow(
             id="move.vagueTell",
             title="What if the tell isn't read clearly yet?",
             binds="moves[{id}].vagueTell",
-            field=TextList(placeholder="The troll's arms start to rise."),
+            field=Lines(placeholder="The troll's arms start to rise."),
             help=(
                 "Shown instead of the plain tell under low familiarity — "
                 "partial, but honest: it should still point toward the right "
@@ -1386,6 +2034,8 @@ MOVE = Flow(
             field=MultiSelect(options=Distinct("moves", "tags"), free_text=True),
             optional=True,
         ),
+        *_range_steps("moves[{id}].range", "move"),
+        _extends("moves", "move", "move"),
     ),
 )
 
@@ -1509,6 +2159,7 @@ COMBAT_PROFILE = Flow(
             ),
             optional=True,
         ),
+        _extends("combatProfiles", "combatProfile", "combat profile"),
     ),
 )
 
@@ -1532,7 +2183,7 @@ WEATHER_CONDITION = Flow(
             id="weatherCondition.description",
             title="What does it look like when it starts?",
             binds="weatherConditions[{id}].description",
-            field=TextList(placeholder="A thin rain starts."),
+            field=Lines(placeholder="A thin rain starts."),
             help="One line is enough. Write more and you can make them "
             "conditional later — the same rain, but read differently at night.",
             optional=True,
@@ -1632,6 +2283,7 @@ WEATHER_CONDITION = Flow(
             help="The same wet draw is rain above zero and this below it.",
             optional=True,
         ),
+        _extends("weatherConditions", "weatherCondition", "weather condition"),
     ),
 )
 
@@ -1757,10 +2409,11 @@ WEATHER_FRONT = Flow(
             id="weatherFront.omen",
             title="What does the player see when it's one region away?",
             binds="weatherFronts[{id}].omen",
-            field=TextList(placeholder="The wind has come round to the west."),
+            field=Lines(placeholder="The wind has come round to the west."),
             help="Ordinary narration, never a system message.",
             optional=True,
         ),
+        _extends("weatherFronts", "weatherFront", "weather front"),
     ),
 )
 
@@ -1821,6 +2474,7 @@ TERRAIN = Flow(
             field=MultiSelect(options=Distinct("terrains", "tags"), free_text=True),
             optional=True,
         ),
+        _extends("terrains", "terrain", "terrain"),
     ),
 )
 
@@ -2044,6 +2698,7 @@ CLIMATE = Flow(
             "Once chosen, a sequence plays out uninterrupted.",
             optional=True,
         ),
+        _extends("climates", "climate", "climate"),
     ),
 )
 
@@ -2281,6 +2936,34 @@ BACKGROUND = Flow(
             help="Played instead of the start location's arrival scene.",
             optional=True,
         ),
+        Step(
+            id="background.skills",
+            title="What are they already skilled with?",
+            binds="backgrounds[{id}].skills",
+            field=Repeat(
+                of="skill",
+                key="skill",
+                value="level",
+                steps=(
+                    Step(
+                        id="skill.skill",
+                        title="Skilled with which item?",
+                        binds="skill.skill",
+                        field=Select(
+                            options=Query("entities", where={"kind": "item"}),
+                        ),
+                    ),
+                    Step(
+                        id="skill.level",
+                        title="How skilled?",
+                        binds="skill.level",
+                        field=Number(minimum=0),
+                    ),
+                ),
+            ),
+            optional=True,
+        ),
+        _extends("backgrounds", "background", "background"),
     ),
 )
 
@@ -2302,6 +2985,7 @@ FLOWS: dict[str, Flow] = {
     "terrains": TERRAIN,
     "weatherConditions": WEATHER_CONDITION,
     "weatherFronts": WEATHER_FRONT,
+    **EXTRA_FLOWS,
 }
 
 

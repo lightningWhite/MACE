@@ -31,9 +31,11 @@ __all__ = [
     "Bool",
     "ConditionBuilder",
     "EffectBuilder",
+    "EnvRows",
     "Field",
     "Fixed",
     "Invalid",
+    "Lines",
     "MapEditor",
     "MultiSelect",
     "NotOneLine",
@@ -41,6 +43,7 @@ __all__ = [
     "RelativeNumber",
     "Repeat",
     "Select",
+    "SeasonRows",
     "Source",
     "StatAllocator",
     "Text",
@@ -237,6 +240,44 @@ class Field:
             The hint, or an empty string when the title says enough.
         """
         return ""
+
+    def expand(self, value: Any) -> Any:
+        """The authored value, in the shape a form edits.
+
+        Most fields are edited in the shape they are stored in. A few are
+        stored compactly — a bare string for a line, a mapping for a list of
+        named rows — and a form wants uniform entries to add, edit and remove.
+
+        Parameters
+        ----------
+        value : object
+            The authored value, as the project holds it.
+
+        Returns
+        -------
+        object
+            The editable form of it.
+        """
+        return value
+
+    def collapse(self, value: Any) -> Any:
+        """The editable value, back in the shape content stores.
+
+        The inverse of `expand`, and idempotent: collapsing something already
+        stored compactly leaves it alone, which is what lets both front-ends
+        call it on every write without knowing which of them already did.
+
+        Parameters
+        ----------
+        value : object
+            What a form produced.
+
+        Returns
+        -------
+        object
+            The authored value.
+        """
+        return value
 
 
 @dataclass(frozen=True, slots=True)
@@ -668,6 +709,16 @@ class Repeat(Field):
     steps : tuple
         The steps that build one entry. Held loosely typed to keep this module
         free of a cycle with `flow`; the flow module is what walks them.
+    key : str or None
+        When set, the content is a *mapping* rather than a list, and this is
+        the entry key (a binding leaf, e.g. `good`) whose answer becomes the
+        mapping's key. This is how `market.stock` and `entity.skills` are
+        authored without reshaping their models: a form edits rows, content
+        keeps its mapping.
+    value : str or None
+        With `key`: the entry key whose answer is the mapping's *value*, for
+        a mapping of scalars (`skills: {athletics: 3}`). None means the rest
+        of the entry is the value (`stock: {grain: {capacity: 40}}`).
     """
 
     kind: ClassVar[str] = "repeat"
@@ -675,9 +726,11 @@ class Repeat(Field):
 
     of: str = "entry"
     steps: tuple[Any, ...] = ()
+    key: str | None = None
+    value: str | None = None
 
     def describe(self, value: Any, catalog: Catalog) -> str:
-        entries = _sequence(value)
+        entries = _sequence(self.expand(value))
         if not entries:
             return "—"
         return f"{len(entries)} {self.of}{'' if len(entries) == 1 else 's'}"
@@ -687,6 +740,252 @@ class Repeat(Field):
 
     def hint(self, catalog: Catalog) -> str:
         return f"add {self.of}s one at a time"
+
+    def expand(self, value: Any) -> Any:
+        if self.key is None or not isinstance(value, Mapping):
+            return value
+        rows: list[Any] = []
+        for name, held in value.items():
+            if self.value is not None:
+                rows.append({self.key: name, self.value: held})
+            elif isinstance(held, Mapping):
+                rows.append({self.key: name, **held})
+            else:
+                rows.append({self.key: name})
+        return rows
+
+    def collapse(self, value: Any) -> Any:
+        if self.key is None or not isinstance(value, list | tuple):
+            return value
+        out: dict[str, Any] = {}
+        for row in value:
+            if not isinstance(row, Mapping) or self.key not in row:
+                continue
+            name = str(row[self.key])
+            if self.value is not None:
+                if self.value in row:
+                    out[name] = row[self.value]
+            else:
+                out[name] = {k: v for k, v in row.items() if k != self.key}
+        return out
+
+
+@dataclass(frozen=True, slots=True)
+class EnvRows(Repeat):
+    """An entity's `env`: weather and darkness responses, one modifier a row.
+
+    A response is `{when, modify: [..], effects: [..]}`, and `modify` is
+    itself a list — a list inside a list, which a browser form cannot nest.
+    So the form edits one *row* per modifier instead: a response with two
+    modifiers is two rows sharing a `when`, the first carrying the effects.
+    Saving folds adjacent rows with the same `when` (and no effects of their
+    own) back into one response, which means the same thing to the engine as
+    two responses on one condition. Nothing is lost either way.
+    """
+
+    def expand(self, value: Any) -> Any:
+        if value is None:
+            return value
+        rows: list[Any] = []
+        for response in _sequence(value):
+            if not isinstance(response, Mapping):
+                rows.append(response)
+                continue
+            modifiers = _sequence(response.get("modify"))
+            head = {k: v for k, v in response.items() if k != "modify"}
+            if not modifiers:
+                rows.append(head)
+                continue
+            for index, modifier in enumerate(modifiers):
+                row: dict[str, Any] = {"when": response.get("when")}
+                if isinstance(modifier, Mapping):
+                    row.update(modifier)
+                if index == 0 and response.get("effects"):
+                    row["effects"] = response["effects"]
+                rows.append({k: v for k, v in row.items() if v is not None})
+        return rows
+
+    def collapse(self, value: Any) -> Any:
+        if not isinstance(value, list | tuple):
+            return value
+        out: list[dict[str, Any]] = []
+        for row in value:
+            if not isinstance(row, Mapping):
+                continue
+            modifier = {k: row[k] for k in ("stat", "add", "mult") if k in row}
+            previous = out[-1] if out else None
+            if (
+                previous is not None
+                and not row.get("effects")
+                and (modifier or not row.get("when"))
+                and row.get("when") == previous.get("when")
+            ):
+                if modifier:
+                    previous.setdefault("modify", []).append(modifier)
+                continue
+            response: dict[str, Any] = {}
+            if "when" in row:
+                response["when"] = row["when"]
+            if modifier:
+                response["modify"] = [modifier]
+            if row.get("effects"):
+                response["effects"] = row["effects"]
+            out.append(response)
+        return out
+
+
+@dataclass(frozen=True, slots=True)
+class SeasonRows(Repeat):
+    """A calendar's seasons, one day-part shift a row.
+
+    A season's `dayPartShift` is a mapping inside a list entry, which a
+    browser form cannot nest. The form edits one row per shift instead —
+    `{id, name, days, dayPart, ticks}` — and a season with two shifts is two
+    rows with the same `id`. Saving folds adjacent rows with the same `id`
+    back into one season.
+    """
+
+    def expand(self, value: Any) -> Any:
+        if value is None:
+            return value
+        rows: list[Any] = []
+        for season in _sequence(value):
+            if not isinstance(season, Mapping):
+                rows.append(season)
+                continue
+            head = {k: v for k, v in season.items() if k != "dayPartShift"}
+            shifts = season.get("dayPartShift")
+            if not isinstance(shifts, Mapping) or not shifts:
+                rows.append(head)
+                continue
+            for part, ticks in shifts.items():
+                rows.append({**head, "dayPart": part, "ticks": ticks})
+        return rows
+
+    def collapse(self, value: Any) -> Any:
+        if not isinstance(value, list | tuple):
+            return value
+        out: list[dict[str, Any]] = []
+        for row in value:
+            if not isinstance(row, Mapping):
+                continue
+            head = {k: v for k, v in row.items() if k not in ("dayPart", "ticks")}
+            previous = out[-1] if out else None
+            if previous is None or previous.get("id") != row.get("id"):
+                previous = dict(head)
+                out.append(previous)
+            else:
+                for key, held in head.items():
+                    previous.setdefault(key, held)
+            if row.get("dayPart") and row.get("ticks") is not None:
+                previous.setdefault("dayPartShift", {})[row["dayPart"]] = row["ticks"]
+        return out
+
+
+@dataclass(frozen=True, slots=True)
+class Lines(Repeat):
+    """Narration: lines that may carry a `when` and, in a scene, a `pause`.
+
+    Backs the model's `Description` and `Say` — a bare string is one plain
+    line, and `{text, when, pause}` is a line with conditions. The editable
+    form is always the mapping (`{text: ...}`); the stored form drops back to
+    a bare string whenever a line carries nothing but text, so a plain
+    description stays plain on disk.
+
+    Attributes
+    ----------
+    placeholder : str
+        An example line.
+    min_items : int
+        How many are needed before the step counts as answered.
+    pausable : bool
+        Whether a line can ask the player to press enter before the next one.
+        Scene narration can; a description cannot.
+    """
+
+    kind: ClassVar[str] = "lines"
+
+    placeholder: str = ""
+    min_items: int = 0
+    pausable: bool = False
+
+    def __post_init__(self) -> None:
+        if not self.steps:
+            object.__setattr__(self, "steps", self._line_steps())
+        object.__setattr__(self, "of", "line")
+
+    def _line_steps(self) -> tuple[Any, ...]:
+        # Imported here: `flow` imports this module.
+        from mace.wizard.flow import Step
+
+        steps: list[Any] = [
+            Step(
+                id="line.text",
+                title="What does it say?",
+                binds="lines.text",
+                field=Text(placeholder=self.placeholder),
+            ),
+            Step(
+                id="line.when",
+                title="Only when…?",
+                binds="lines.when",
+                field=ConditionBuilder(),
+                help=(
+                    "Leave it empty and the line is always a candidate. In a "
+                    "description the first line whose conditions hold is the "
+                    "one shown, so put the specific ones first and a plain "
+                    "fallback last."
+                ),
+                optional=True,
+            ),
+        ]
+        if self.pausable:
+            steps.append(
+                Step(
+                    id="line.pause",
+                    title="Wait for the player after it?",
+                    binds="lines.pause",
+                    field=Bool(optional=True),
+                    help="The player presses enter before the next line.",
+                    optional=True,
+                )
+            )
+        return tuple(steps)
+
+    def describe(self, value: Any, catalog: Catalog) -> str:
+        lines = _sequence(value)
+        if not lines:
+            return "—"
+        first = str(_line_text(lines[0]))
+        extra = f" (+{len(lines) - 1} more)" if len(lines) > 1 else ""
+        return f"{_shorten(first)}{extra}"
+
+    def hint(self, catalog: Catalog) -> str:
+        return "one line at a time; a line can be made conditional"
+
+    def expand(self, value: Any) -> Any:
+        if value is None:
+            return value
+        return [
+            {"text": one} if isinstance(one, str) else one for one in _sequence(value)
+        ]
+
+    def collapse(self, value: Any) -> Any:
+        if not isinstance(value, list | tuple):
+            return value
+        out: list[Any] = []
+        for one in value:
+            if isinstance(one, Mapping):
+                extras = {
+                    k: v
+                    for k, v in one.items()
+                    if k != "text" and v not in (None, False, [], ())
+                }
+                if not extras and isinstance(one.get("text"), str):
+                    out.append(one["text"])
+                    continue
+            out.append(one)
+        return out
 
 
 def _base(stat: Any) -> Any:

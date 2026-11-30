@@ -50,7 +50,7 @@ Step(
 )
 ```
 
-Field types (`mace.wizard.fields`): `Text`, `TextList`, `Number`,
+Field types (`mace.wizard.fields`): `Text`, `TextList`, `Lines`, `Number`,
 `RelativeNumber`, `Bool`, `Select`, `MultiSelect`, `StatAllocator`,
 `ConditionBuilder`, `EffectBuilder`, `MapEditor`, `Repeat`. Each one answers
 two questions — `describe`, what the current value is in English, and
@@ -65,6 +65,43 @@ reference to the player's own stat (`{relativeToPlayer: {stat, factor}}`,
 stat names in the browser. `StatAllocator`'s own entries (a stat's `base`/
 `max`) carry the same duality, one fixed/relative toggle per number, since a
 statblock is several of these at once rather than one field on its own.
+
+**Narration is `Lines`, not `TextList`.** A description, a scene's `say`, a
+weather condition's text, a route's `description`, a move's `tell`, a
+merchant's `remarks` are all lists of `string | {text, when, pause}`. `Lines`
+is a `Repeat` whose entry is `{text, when, pause}` (`pause` only where the
+model has it — scene narration, not descriptions). It stores a line as a bare
+string whenever the line carries only text, so a plain description stays
+plain on disk; the form always edits the mapping. The web client draws it with
+the ordinary entry form, which is why that form renders a `ConditionBuilder`
+inside an entry; the terminal takes a line at a time and `/when N`,
+`/edit N`, `/remove N` and `/pause N` for the ones already there.
+
+**Rows over mappings.** Some content is a mapping a form cannot address
+(`skills: {dagger: 20}`, `market.stock: {grain: {capacity: 40}}`) or a list
+inside a list (an entity's `env[].modify`, a calendar's
+`seasons[].dayPartShift`). The model is unchanged; the field type translates.
+`Repeat(key="good")` edits a mapping as rows whose `good` column is the key
+(`value="level"` for a mapping of scalars); `EnvRows` and `SeasonRows` spread
+the inner list across rows that share their outer columns and fold them back
+on save. Every `Field` has `expand` (stored to editable) and `collapse`
+(editable to stored, idempotent); `Step.write` collapses, `studio` and the
+terminal expand. Reopening an entry in the browser keeps any key its form has
+no step for, so a row authored with something the form cannot show is never
+silently trimmed.
+
+`tests/test_wizard_coverage.py` walks every object of every pack under
+`packs/` and fails if a key is bound by no step (and the model-field half
+fails if a model field has none), so "an author without an AI can write
+everything the shipped content uses" is checked, not hoped. The one known
+gap, with its reason, is listed there.
+
+**Naming and big packs.** A scene made from a place's or a person's own screen
+is named after it (`great-hall-arrival`), shown as an editable id before it is
+made; an id already in the pack is refused with the file it is in and the
+nearest free one. Section lists carry each object's file and the story beat
+that realizes it, and the browser offers search plus grouping by file or beat
+(grouped by file by default over forty objects).
 
 `Query` is the piece that fixes the biggest v0 gap: it asks the loaded project
 and its libraries for valid options, so the author picks `Bridge Troll` from a
