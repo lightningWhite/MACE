@@ -45,7 +45,7 @@ import type {
 import { isKind } from "./protocol";
 import type { Linked } from "./Linked";
 import { RemoteBanner } from "./panels/RemoteBanner";
-import { forget, keep, keepMemory, kept, keptMemory } from "./storage";
+import { allKept, forget, keep, keepMemory, kept, keptMemory, type SavedGame } from "./storage";
 import { useSplitGrid } from "./useSplitGrid";
 import {
   fightEnded,
@@ -169,7 +169,12 @@ export function App({
   // `sheet` only matters on a phone — see `.sheet-open` in styles.css.
   const [panel, setPanel] = useState<PanelId>("map");
   const [sheet, setSheet] = useState(false);
-  const [saved, setSaved] = useState<SaveRecord | null>(() => kept(slot));
+  // One save per game. A linked game has a single slot of its own.
+  const [saves, setSaves] = useState<Record<string, SavedGame>>(() => {
+    if (linked === undefined) return allKept();
+    const only = kept(linked.game.id, slot);
+    return only === null ? {} : { [linked.game.id]: { save: only, glance: null } };
+  });
   const [service, setService] = useState<Service | null>(null);
   const [progress, setProgress] = useState<Progress>(null);
 
@@ -350,9 +355,16 @@ export function App({
     service
       .fetchSave(session)
       .then((save) => {
-        keep(save, slot);
-        keepMemory(before, save.actions.length, slot);
-        setSaved(save);
+        // Where the game had got to, so the games list can say so.
+        const standing = statusOf(frame?.events ?? []) ?? status;
+        const glance = {
+          day: standing?.day ?? 1,
+          place: standing?.place ?? "",
+          finished: frame?.playing === false,
+        };
+        keep(save, slot, glance);
+        keepMemory(before, save.actions.length, save.pack, slot);
+        setSaves((current) => ({ ...current, [save.pack]: { save, glance } }));
       })
       .catch(() => undefined);
   }, [frame, service]);
@@ -436,7 +448,7 @@ export function App({
         attach(opened, service);
         // The silent replay brings back the room but not the story that led
         // to it, so the transcript kept beside the save goes in front.
-        const memory = keptMemory(save.actions.length, slot);
+        const memory = keptMemory(save.pack, save.actions.length, slot);
         if (memory !== null && memory.length > 0) {
           setThread((current) => ({
             history: [...relabel(memory), ...current.history],
@@ -450,9 +462,12 @@ export function App({
       .catch((error: Error) => setFailure(error.message));
   }
 
-  function startOver(): void {
-    forget(slot);
-    setSaved(null);
+  function startOver(pack: string): void {
+    forget(pack, slot);
+    setSaves((current) => {
+      const { [pack]: _gone, ...rest } = current;
+      return rest;
+    });
   }
 
   function choose(option: number): void {
@@ -519,7 +534,7 @@ export function App({
       <Opening
         service={service}
         progress={progress}
-        saved={saved}
+        saves={saves}
         onBegin={begin}
         onResume={carryOn}
         onForget={startOver}

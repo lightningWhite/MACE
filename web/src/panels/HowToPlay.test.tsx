@@ -47,7 +47,7 @@ describe("the how-to-play sheet", () => {
       <Opening
         service={null}
         progress={null}
-        saved={null}
+        saves={{}}
         onBegin={vi.fn()}
         onResume={vi.fn()}
         onForget={vi.fn()}
