@@ -110,6 +110,10 @@ class Recipe:
         Which heading it sits under in a long menu.
     help : str
         Shown under the label when the menu has room.
+    multiply : tuple of (str, str) or None
+        A list ask and the ask that says how many times to repeat it — three
+        wolves is `[wolf, wolf, wolf]`, and a picker that dedupes cannot say
+        so. The count is an answer, not a payload key.
     fixed : mapping
         Payload keys this recipe always sets. `statAtLeast` and `statAtMost`
         are one question with two answers, and `questComplete` differs from
@@ -123,6 +127,7 @@ class Recipe:
     group: str = ""
     help: str = ""
     fixed: Mapping[str, Any] = field(default_factory=dict)
+    multiply: tuple[str, str] | None = None
 
     def build(self, answers: Mapping[str, Any]) -> dict[str, Any]:
         """Assemble the authored mapping this recipe produces.
@@ -145,12 +150,20 @@ class Recipe:
 
         payload: dict[str, Any] = dict(self.fixed)
         for ask in self.asks:
+            if self.multiply is not None and ask.key == self.multiply[1]:
+                continue
             value = answers.get(ask.key)
             if value is None:
                 value = ask.default
             if value is None:
                 continue
             _plant(payload, ask.key.split("."), value)
+        if self.multiply is not None:
+            held, counted = self.multiply
+            times = answers.get(counted)
+            if isinstance(times, int | float) and times > 1:
+                if isinstance(payload.get(held), list):
+                    payload[held] = payload[held] * int(times)
         return {self.tag: payload}
 
     @property
@@ -586,6 +599,12 @@ EFFECTS: tuple[Recipe, ...] = (
             Ask("amount", "How much?", Number(integer=False)),
             Ask("actor", "Who?", _ANY_ENTITY, default="player"),
             Ask("reason", "From what?", Text(optional=True)),
+            Ask(
+                "inRegion",
+                "Or everyone in a region?",
+                Select(options=Query("regions"), optional=True),
+                help="Instead of one person: everybody standing in it.",
+            ),
         ),
     ),
     Recipe(
@@ -599,6 +618,18 @@ EFFECTS: tuple[Recipe, ...] = (
                 "For how many ticks?",
                 Number(minimum=1, optional=True),
                 default=8,
+            ),
+            Ask(
+                "fraction",
+                "How much of each pool comes back, from 0 to 1?",
+                Number(minimum=0, maximum=1, integer=False, optional=True),
+                help="Blank is all of it.",
+            ),
+            Ask(
+                "pools",
+                "Only which pools?",
+                MultiSelect(options=Fixed(()), free_text=True),
+                help="Blank is every pool. Name them to refill only some.",
             ),
         ),
     ),
@@ -741,19 +772,48 @@ EFFECTS: tuple[Recipe, ...] = (
                 Select(options=Query("weatherFronts"), allow_create="weatherFronts"),
             ),
             Ask("at", "Forming over where?", Select(options=Query("regions"))),
+            Ask(
+                "heading",
+                "Which regions is it heading for?",
+                MultiSelect(options=Query("regions")),
+                help="In order. Blank lets the weather model choose.",
+            ),
+            Ask(
+                "intensity",
+                "How strong, from 0 to 1?",
+                Number(minimum=0, maximum=1, integer=False, optional=True),
+            ),
+            Ask(
+                "lifespanTicks",
+                "How long does it last, in ticks?",
+                Number(minimum=1, optional=True),
+            ),
         ),
     ),
     Recipe(
         label="Start a fight",
         tag="startCombat",
         group="Combat and company",
+        multiply=("against", "copies"),
         asks=(
             Ask(
                 "against",
                 "Against whom?",
                 MultiSelect(options=Query("entities"), min_items=1),
             ),
+            Ask(
+                "copies",
+                "How many of each?",
+                Number(minimum=1, optional=True),
+                help="Three wolves is wolf, with 3 here.",
+            ),
             Ask("canFlee", "Can the player run?", Bool(optional=True), default=True),
+            Ask(
+                "surprise",
+                "Is it an ambush?",
+                Bool(optional=True),
+                help="An ambush opens at melee distance whatever the player has armed.",
+            ),
             Ask(
                 "onWin",
                 "Which scene if they win?",

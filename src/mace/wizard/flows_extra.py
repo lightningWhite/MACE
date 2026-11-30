@@ -1,0 +1,837 @@
+"""Flows for the collections that had none: goods, markets, calendars, events.
+
+Kept apart from `flows` only because that module is already long. Nothing here
+is different in kind — every flow is data, and everything an author writes is
+reached through the same field types. Where a model field is shaped in a way a
+form cannot address (a mapping, or a list inside a list) the field type does
+the translation (`Repeat(key=...)`, `SeasonRows`), so the content models are
+exactly what they were.
+"""
+
+from __future__ import annotations
+
+from mace.wizard.fields import (
+    Bool,
+    ConditionBuilder,
+    EffectBuilder,
+    Fixed,
+    Lines,
+    MultiSelect,
+    Number,
+    Repeat,
+    SeasonRows,
+    Select,
+    Text,
+)
+from mace.wizard.flow import Flow, Step
+from mace.wizard.query import Distinct, Query
+
+__all__ = ["EXTRA_FLOWS", "extends_step"]
+
+
+def extends_step(collection: str, flow_id: str, noun: str) -> Step:
+    """The "is it a version of something else" step collections share.
+
+    Parameters
+    ----------
+    collection : str
+        The collection, which is also what it may extend.
+    flow_id : str
+        The flow's id, for the step's own.
+    noun : str
+        What one is called.
+
+    Returns
+    -------
+    Step
+        The step.
+    """
+    return Step(
+        id=f"{flow_id}.extends",
+        title=f"Is it a version of another {noun}?",
+        binds=f"{collection}[{{id}}].extends",
+        field=Select(options=Query(collection), optional=True),
+        help=(
+            "Inherits everything from the one you pick; whatever you write "
+            "here replaces it. A list is replaced whole, not added to."
+        ),
+        optional=True,
+    )
+
+
+def _opt(
+    sid: str,
+    title: str,
+    binds: str,
+    field: object,
+    help_: str = "",
+    visible_when: tuple[str, object] | None = None,
+) -> Step:
+    """An optional step, written compactly.
+
+    Parameters
+    ----------
+    sid, title, binds : str
+        The step's id, question and binding.
+    field : Field
+        What kind of answer.
+    help_ : str
+        The help line.
+    visible_when : tuple or None
+        A sibling step's id and the value it must hold.
+
+    Returns
+    -------
+    Step
+        The step.
+    """
+    return Step(
+        id=sid,
+        title=title,
+        binds=binds,
+        field=field,  # type: ignore[arg-type]
+        help=help_,
+        optional=True,
+        visible_when=visible_when,
+    )
+
+
+# ── Goods and markets ───────────────────────────────────────────────────────
+
+SIZES = Fixed.of("hamlet", "village", "town", "city")
+
+GOOD = Flow(
+    id="good",
+    noun="good",
+    title="Something that is bought and sold",
+    collection="goods",
+    identity=("good.item",),
+    steps=(
+        Step(
+            id="good.item",
+            title="Which item is it the market behaviour of?",
+            binds="goods[{id}].item",
+            field=Select(
+                options=Query("entities", where={"kind": "item"}),
+                allow_create="entities",
+            ),
+            help=(
+                "A good is not a second kind of bread: its name, weight and "
+                "price anchor all live on the item."
+            ),
+        ),
+        _opt(
+            "good.category",
+            "What class of good is it?",
+            "goods[{id}].category",
+            Text(placeholder="food", optional=True),
+            "`food`, `metal`, `luxury`. A shock or a merchant can name a whole class.",
+        ),
+        _opt(
+            "good.elasticity",
+            "How hard does demand fall as the price rises?",
+            "goods[{id}].elasticity",
+            Number(minimum=0.01, integer=False, optional=True),
+            "Below 1 is a necessity: scarcity makes it dear. Above 1 is a "
+            "luxury: scarcity makes it simply absent. Grain is 0.4.",
+        ),
+        _opt(
+            "good.perishable.ticksToSpoil",
+            "How long does a unit last, in ticks?",
+            "goods[{id}].perishable.ticksToSpoil",
+            Number(minimum=1, optional=True),
+            "Blank keeps forever.",
+        ),
+        _opt(
+            "good.producedBy",
+            "Which kinds of market make it?",
+            "goods[{id}].producedBy",
+            MultiSelect(options=Distinct("markets", "tags"), free_text=True),
+            "Market tags. A market tagged `farmland` grows every good that "
+            "names `farmland` here.",
+        ),
+        _opt(
+            "good.consumedBy",
+            "Which kinds of market use it?",
+            "goods[{id}].consumedBy",
+            MultiSelect(options=Distinct("markets", "tags"), free_text=True),
+        ),
+        extends_step("goods", "good", "good"),
+    ),
+)
+
+
+def _flow_rows(of: str, prefix: str) -> Repeat:
+    """A market's `produces` or `consumes`: which good, how fast.
+
+    Parameters
+    ----------
+    of : str
+        What one row is called.
+    prefix : str
+        The binding leaf, `produces` or `consumes`.
+
+    Returns
+    -------
+    Repeat
+        The field.
+    """
+    return Repeat(
+        of=of,
+        steps=(
+            Step(
+                id=f"{prefix}.good",
+                title="Which good?",
+                binds=f"{prefix}.good",
+                field=Select(options=Query("goods"), allow_create="goods"),
+            ),
+            Step(
+                id=f"{prefix}.perTick",
+                title="How many units a tick?",
+                binds=f"{prefix}.perTick",
+                field=Number(minimum=0.001, integer=False),
+                help="Small numbers: 0.8 a tick is a few hundred over a season.",
+            ),
+        ),
+    )
+
+
+MARKET = Flow(
+    id="market",
+    noun="market",
+    title="A settlement's shelves and prices",
+    collection="markets",
+    identity=("market.location",),
+    steps=(
+        Step(
+            id="market.location",
+            title="Where is it?",
+            binds="markets[{id}].location",
+            field=Select(options=Query("locations"), allow_create="locations"),
+            help="The player has to be standing here to trade.",
+        ),
+        _opt(
+            "market.name",
+            "What is it called?",
+            "markets[{id}].name",
+            Text(placeholder="Haverford Market", optional=True),
+            "Blank takes the place's name.",
+        ),
+        _opt(
+            "market.size",
+            "How big is the place?",
+            "markets[{id}].size",
+            Select(options=SIZES, optional=True),
+            "Scales how deep its shelves are.",
+        ),
+        _opt(
+            "market.wealth",
+            "How much will it pay, from 0 to 1?",
+            "markets[{id}].wealth",
+            Number(minimum=0, maximum=1, integer=False, optional=True),
+            "A city bids over the odds for what it wants; a hamlet cannot.",
+        ),
+        _opt(
+            "market.tags",
+            "How would you describe it to a good?",
+            "markets[{id}].tags",
+            MultiSelect(options=Distinct("markets", "tags"), free_text=True),
+            "Labels a good's `producedBy` and `consumedBy` match against.",
+        ),
+        _opt(
+            "market.produces",
+            "What does it make?",
+            "markets[{id}].produces",
+            _flow_rows("product", "produces"),
+            "Spelled out, this overrides whatever its tags imply.",
+        ),
+        _opt(
+            "market.consumes",
+            "What does it use?",
+            "markets[{id}].consumes",
+            _flow_rows("need", "consumes"),
+        ),
+        _opt(
+            "market.trades",
+            "What does it buy and sell without making or using?",
+            "markets[{id}].trades",
+            MultiSelect(options=Query("goods"), allow_create="goods"),
+            "A middleman's stock in trade.",
+        ),
+        _opt(
+            "market.stock",
+            "How much of anything does it hold at the start?",
+            "markets[{id}].stock",
+            Repeat(
+                of="shelf",
+                key="good",
+                steps=(
+                    Step(
+                        id="stock.good",
+                        title="Which good?",
+                        binds="stock.good",
+                        field=Select(options=Query("goods")),
+                    ),
+                    Step(
+                        id="stock.capacity",
+                        title="The most it can hold?",
+                        binds="stock.capacity",
+                        field=Number(minimum=0.001, integer=False),
+                    ),
+                    Step(
+                        id="stock.target",
+                        title="What does it aim to have?",
+                        binds="stock.target",
+                        field=Number(minimum=0.001, integer=False, optional=True),
+                        help="This sets the price. Blank is half of capacity.",
+                        optional=True,
+                    ),
+                    Step(
+                        id="stock.initial",
+                        title="What does it start with?",
+                        binds="stock.initial",
+                        field=Number(minimum=0, integer=False, optional=True),
+                        help=(
+                            "Blank starts at the target, so the game opens at the "
+                            "ordinary price."
+                        ),
+                        optional=True,
+                    ),
+                ),
+            ),
+            "Only needed to override the depth its size would give a good.",
+        ),
+        extends_step("markets", "market", "market"),
+    ),
+)
+
+
+# ── Calendars ───────────────────────────────────────────────────────────────
+
+CALENDAR = Flow(
+    id="calendar",
+    noun="calendar",
+    title="How a world divides its time",
+    collection="calendars",
+    identity=("calendar.name",),
+    steps=(
+        Step(
+            id="calendar.name",
+            title="What is the calendar called?",
+            binds="calendars[{id}].name",
+            field=Text(placeholder="The Standard Year"),
+        ),
+        _opt(
+            "calendar.ticksPerDay",
+            "How many ticks in a day?",
+            "calendars[{id}].ticksPerDay",
+            Number(minimum=1, optional=True),
+            "With 30 minutes a tick, 48 gives the twenty-four hours everyone expects.",
+        ),
+        Step(
+            id="calendar.dayParts",
+            title="What are the parts of the day?",
+            binds="calendars[{id}].dayParts",
+            field=Repeat(
+                of="part of the day",
+                steps=(
+                    Step(
+                        id="dayPart.id",
+                        title="What is it called, in a word?",
+                        binds="dayParts.id",
+                        field=Text(placeholder="dusk"),
+                        help="What conditions name: `dayPart: [dusk, night]`.",
+                    ),
+                    Step(
+                        id="dayPart.name",
+                        title="What does the player read?",
+                        binds="dayParts.name",
+                        field=Text(placeholder="dusk", optional=True),
+                        optional=True,
+                    ),
+                    Step(
+                        id="dayPart.startTick",
+                        title="Which tick does it begin on?",
+                        binds="dayParts.startTick",
+                        field=Number(minimum=0),
+                        help=(
+                            "In the order the day runs. The last one wraps past "
+                            "midnight."
+                        ),
+                    ),
+                    Step(
+                        id="dayPart.light",
+                        title="How much light, from 0 to 1?",
+                        binds="dayParts.light",
+                        field=Number(
+                            minimum=0, maximum=1, integer=False, optional=True
+                        ),
+                        optional=True,
+                    ),
+                ),
+            ),
+            help="Written in the order the day runs through them.",
+        ),
+        Step(
+            id="calendar.seasons",
+            title="What are the seasons?",
+            binds="calendars[{id}].seasons",
+            field=SeasonRows(
+                of="season row",
+                steps=(
+                    Step(
+                        id="season.id",
+                        title="What is it called, in a word?",
+                        binds="seasons.id",
+                        field=Text(placeholder="autumn"),
+                        help=(
+                            "How a climate keys its weather. A season with two shifts "
+                            "takes two rows with the same name."
+                        ),
+                    ),
+                    Step(
+                        id="season.name",
+                        title="What does the player read?",
+                        binds="seasons.name",
+                        field=Text(placeholder="Autumn", optional=True),
+                        optional=True,
+                    ),
+                    Step(
+                        id="season.days",
+                        title="How many days does it last?",
+                        binds="seasons.days",
+                        field=Number(minimum=1),
+                    ),
+                    Step(
+                        id="season.dayPart",
+                        title="Does it move a part of the day?",
+                        binds="seasons.dayPart",
+                        field=Text(placeholder="night", optional=True),
+                        help="Which day part, by name — a long summer evening.",
+                        optional=True,
+                    ),
+                    Step(
+                        id="season.ticks",
+                        title="By how many ticks?",
+                        binds="seasons.ticks",
+                        field=Number(integer=True, optional=True),
+                        help="Negative is earlier, positive later.",
+                        optional=True,
+                    ),
+                ),
+            ),
+            help="The seasons together are the year.",
+        ),
+        _opt(
+            "calendar.dayNames",
+            "What are the days of the week called?",
+            "calendars[{id}].dayNames",
+            MultiSelect(options=Fixed(()), free_text=True),
+            "A repeating cycle, for the journal and status line.",
+        ),
+        _opt(
+            "calendar.monthNames",
+            "What are the months called?",
+            "calendars[{id}].monthNames",
+            MultiSelect(options=Fixed(()), free_text=True),
+            "Naming only; nothing in the simulation reads them.",
+        ),
+        extends_step("calendars", "calendar", "calendar"),
+    ),
+)
+
+
+# ── World events ────────────────────────────────────────────────────────────
+
+
+def _while_steps(prefix: str, flow_id: str) -> tuple[Step, ...]:
+    """How the world is different while an event runs.
+
+    Parameters
+    ----------
+    prefix : str
+        The collection and id binding, `celestialEvents[{id}]`.
+    flow_id : str
+        The flow's id.
+
+    Returns
+    -------
+    tuple of Step
+        The five standing changes an event can make.
+    """
+    return (
+        _opt(
+            f"{flow_id}.while.light",
+            "Does it change how bright the sky is?",
+            f"{prefix}.while.light",
+            Number(minimum=0, maximum=1, integer=False, optional=True),
+            "Overrides the light entirely, 0 to 1. Night at noon is 0.",
+        ),
+        _opt(
+            f"{flow_id}.while.weatherTags",
+            "What does it add to the weather?",
+            f"{prefix}.while.weatherTags",
+            MultiSelect(options=Distinct("weatherConditions", "tags"), free_text=True),
+            "Tags that responses and encounter conditions will see.",
+        ),
+        _opt(
+            f"{flow_id}.while.travelMultiplier",
+            "How much does it slow the roads?",
+            f"{prefix}.while.travelMultiplier",
+            Number(minimum=0.01, integer=False, optional=True),
+            "Multiplied into every road's own. 2 doubles every journey.",
+        ),
+        _opt(
+            f"{flow_id}.while.blocksTravel",
+            "Does it close the roads?",
+            f"{prefix}.while.blocksTravel",
+            Bool(optional=True),
+        ),
+        _opt(
+            f"{flow_id}.while.encounters",
+            "Is there a hazard table rolled on top?",
+            f"{prefix}.while.encounters",
+            Select(options=Query("encounterTables"), optional=True),
+        ),
+    )
+
+
+CELESTIAL_EVENT = Flow(
+    id="celestialEvent",
+    noun="celestial event",
+    title="An event the calendar decides",
+    collection="celestialEvents",
+    identity=("celestialEvent.name",),
+    steps=(
+        Step(
+            id="celestialEvent.name",
+            title="What is it called?",
+            binds="celestialEvents[{id}].name",
+            field=Text(placeholder="The Long Eclipse"),
+        ),
+        Step(
+            id="celestialEvent.period.days",
+            title="How many days between one and the next?",
+            binds="celestialEvents[{id}].period.days",
+            field=Number(minimum=1),
+            help=(
+                "Timing is a pure function of the calendar, so the player can learn "
+                "it."
+            ),
+        ),
+        _opt(
+            "celestialEvent.phase.day",
+            "On which day is the first one?",
+            "celestialEvents[{id}].phase.day",
+            Number(minimum=1, optional=True),
+            "Counting from one.",
+        ),
+        _opt(
+            "celestialEvent.durationTicks",
+            "How long does it last, in ticks?",
+            "celestialEvents[{id}].durationTicks",
+            Number(minimum=1, optional=True),
+        ),
+        _opt(
+            "celestialEvent.warnTicks",
+            "How far ahead does the world start saying so?",
+            "celestialEvents[{id}].warnTicks",
+            Number(minimum=0, optional=True),
+        ),
+        _opt(
+            "celestialEvent.global",
+            "Can it be seen from anywhere?",
+            "celestialEvents[{id}].global",
+            Bool(optional=True),
+        ),
+        _opt(
+            "celestialEvent.regions",
+            "Where can it be seen, if not everywhere?",
+            "celestialEvents[{id}].regions",
+            MultiSelect(options=Query("regions"), allow_create="regions"),
+        ),
+        _opt(
+            "celestialEvent.forecastable",
+            "Can an almanac name the date?",
+            "celestialEvents[{id}].forecastable",
+            Bool(optional=True),
+        ),
+        _opt(
+            "celestialEvent.warning",
+            "What is said when the warning window opens?",
+            "celestialEvents[{id}].warning",
+            Lines(placeholder="The priests say the sun will fail in three days."),
+        ),
+        _opt(
+            "celestialEvent.announce",
+            "What is said when it begins?",
+            "celestialEvents[{id}].announce",
+            Lines(pausable=True, placeholder="The light goes out of the sky."),
+        ),
+        *_while_steps("celestialEvents[{id}]", "celestialEvent"),
+        _opt(
+            "celestialEvent.effects",
+            "What changes when it begins?",
+            "celestialEvents[{id}].effects",
+            EffectBuilder(),
+        ),
+        _opt(
+            "celestialEvent.aftermath",
+            "What changes when it ends?",
+            "celestialEvents[{id}].aftermath",
+            EffectBuilder(),
+        ),
+        extends_step("celestialEvents", "celestialEvent", "event"),
+    ),
+)
+
+SCOPES = Fixed.of(
+    ("region", "region — a stretch of the map"),
+    ("route", "route — one road"),
+    ("location", "location — one place"),
+)
+
+PRESSURE_EVENT = Flow(
+    id="pressureEvent",
+    noun="pressure event",
+    title="An event that builds, and warns you",
+    collection="pressureEvents",
+    identity=("pressureEvent.name",),
+    steps=(
+        Step(
+            id="pressureEvent.name",
+            title="What is it called?",
+            binds="pressureEvents[{id}].name",
+            field=Text(placeholder="The Mountain Wakes"),
+        ),
+        _opt(
+            "pressureEvent.scope",
+            "What does it affect?",
+            "pressureEvents[{id}].scope",
+            Select(options=SCOPES, optional=True),
+            "A hillside that comes down on one road is the same machinery "
+            "as a volcano, scaled down.",
+        ),
+        _opt(
+            "pressureEvent.regions",
+            "Which regions?",
+            "pressureEvents[{id}].regions",
+            MultiSelect(options=Query("regions"), allow_create="regions"),
+            "Used when it affects a region, which is the default.",
+        ),
+        _opt(
+            "pressureEvent.route",
+            "Which road?",
+            "pressureEvents[{id}].route",
+            Select(options=Query("routes"), optional=True),
+            visible_when=("pressureEvent.scope", "route"),
+        ),
+        _opt(
+            "pressureEvent.location",
+            "Which place?",
+            "pressureEvents[{id}].location",
+            Select(options=Query("locations"), optional=True),
+            visible_when=("pressureEvent.scope", "location"),
+        ),
+        _opt(
+            "pressureEvent.epicenter",
+            "Where does it visibly start?",
+            "pressureEvents[{id}].epicenter",
+            Select(options=Query("locations"), optional=True),
+        ),
+        _opt(
+            "pressureEvent.pressure.start.min",
+            "Lowest the hidden pressure can start?",
+            "pressureEvents[{id}].pressure.start.min",
+            Number(minimum=0, integer=False, optional=True),
+            "Pressure is a hidden number that rises until it reaches the "
+            "threshold. Some worlds begin closer to the edge than others.",
+        ),
+        _opt(
+            "pressureEvent.pressure.start.max",
+            "Highest it can start?",
+            "pressureEvents[{id}].pressure.start.max",
+            Number(minimum=0, integer=False, optional=True),
+        ),
+        _opt(
+            "pressureEvent.pressure.ratePerTick",
+            "How fast does it rise each tick?",
+            "pressureEvents[{id}].pressure.ratePerTick",
+            Number(minimum=0, integer=False, optional=True),
+        ),
+        _opt(
+            "pressureEvent.pressure.variance",
+            "How jittery is the rise, from 0 to 1?",
+            "pressureEvents[{id}].pressure.variance",
+            Number(minimum=0, maximum=1, integer=False, optional=True),
+            "Without jitter an attentive player could count ticks and derive the date.",
+        ),
+        _opt(
+            "pressureEvent.pressure.threshold",
+            "What does it have to reach?",
+            "pressureEvents[{id}].pressure.threshold",
+            Number(minimum=0.001, integer=False, optional=True),
+        ),
+        _opt(
+            "pressureEvent.pressure.modifiers",
+            "What makes it build faster or slower?",
+            "pressureEvents[{id}].pressure.modifiers",
+            Repeat(
+                of="modifier",
+                steps=(
+                    Step(
+                        id="modifier.when",
+                        title="When does it apply?",
+                        binds="modifiers.when",
+                        field=ConditionBuilder(),
+                    ),
+                    Step(
+                        id="modifier.mult",
+                        title="Multiply the rate by?",
+                        binds="modifiers.mult",
+                        field=Number(minimum=0.001, integer=False),
+                        help="0.1 buys the valley years; 4 is a ritual gone wrong.",
+                    ),
+                ),
+            ),
+        ),
+        _opt(
+            "pressureEvent.omens",
+            "What signs warn the player?",
+            "pressureEvents[{id}].omens",
+            Repeat(
+                of="omen",
+                steps=(
+                    Step(
+                        id="omen.text",
+                        title="What does the player read?",
+                        binds="omens.text",
+                        field=Text(placeholder="The spring runs warm this morning."),
+                        help="Ordinary narration, never a system message.",
+                    ),
+                    Step(
+                        id="omen.atPressure",
+                        title="At what share of the threshold, 0 to 1?",
+                        binds="omens.atPressure",
+                        field=Number(
+                            minimum=0, maximum=1, integer=False, optional=True
+                        ),
+                        help="Omens show more often as the pressure climbs.",
+                        optional=True,
+                    ),
+                    Step(
+                        id="omen.weight",
+                        title="How common among the ones that can show?",
+                        binds="omens.weight",
+                        field=Number(minimum=0.001, integer=False, optional=True),
+                        optional=True,
+                    ),
+                    Step(
+                        id="omen.once",
+                        title="Only once a game?",
+                        binds="omens.once",
+                        field=Bool(optional=True),
+                        optional=True,
+                    ),
+                    Step(
+                        id="omen.id",
+                        title="A short name, if something refers to it",
+                        binds="omens.id",
+                        field=Text(placeholder="warm-spring", optional=True),
+                        optional=True,
+                    ),
+                    Step(
+                        id="omen.regions",
+                        title="Seen only in which regions?",
+                        binds="omens.regions",
+                        field=MultiSelect(options=Query("regions")),
+                        help="Blank means the event's own regions.",
+                        optional=True,
+                    ),
+                ),
+            ),
+        ),
+        _opt(
+            "pressureEvent.imminentAtPressure",
+            "At what share does the last warning fire?",
+            "pressureEvents[{id}].imminentAtPressure",
+            Number(minimum=0, maximum=1, integer=False, optional=True),
+            "Late: the tension lives in the gap between probably and certainly.",
+        ),
+        _opt(
+            "pressureEvent.imminent.announce",
+            "What is the unambiguous last warning?",
+            "pressureEvents[{id}].imminent.announce",
+            Lines(pausable=True, placeholder="The birds are gone from the valley."),
+        ),
+        _opt(
+            "pressureEvent.imminent.effects",
+            "What changes at the last warning?",
+            "pressureEvents[{id}].imminent.effects",
+            EffectBuilder(),
+            "Routes close, people flee.",
+        ),
+        _opt(
+            "pressureEvent.onset.announce",
+            "What does the moment itself say?",
+            "pressureEvents[{id}].onset.announce",
+            Lines(pausable=True, placeholder="The mountain opens."),
+        ),
+        _opt(
+            "pressureEvent.onset.effects",
+            "What changes at the moment itself?",
+            "pressureEvents[{id}].onset.effects",
+            EffectBuilder(),
+        ),
+        _opt(
+            "pressureEvent.activeTicks",
+            "How long does the world stay disrupted, in ticks?",
+            "pressureEvents[{id}].activeTicks",
+            Number(minimum=0, optional=True),
+        ),
+        *_while_steps("pressureEvents[{id}]", "pressureEvent"),
+        _opt(
+            "pressureEvent.aftermath",
+            "What does it leave behind, for good?",
+            "pressureEvents[{id}].aftermath",
+            EffectBuilder(),
+            "If an event leaves nothing behind it was a cutscene, and "
+            "should have been a scene.",
+        ),
+        _opt(
+            "pressureEvent.earliestDay",
+            "Earliest day it can happen?",
+            "pressureEvents[{id}].earliestDay",
+            Number(minimum=1, optional=True),
+        ),
+        _opt(
+            "pressureEvent.latestDay",
+            "Latest day it must have happened by?",
+            "pressureEvents[{id}].latestDay",
+            Number(minimum=1, optional=True),
+        ),
+        _opt(
+            "pressureEvent.requires",
+            "What must be true before it can start building?",
+            "pressureEvents[{id}].requires",
+            ConditionBuilder(),
+            "Gate it on story state, so the payoff always lands.",
+        ),
+        _opt(
+            "pressureEvent.maxPerGame",
+            "How many times can it happen?",
+            "pressureEvents[{id}].maxPerGame",
+            Number(minimum=1, optional=True),
+        ),
+        extends_step("pressureEvents", "pressureEvent", "event"),
+    ),
+)
+
+#: The flows this module adds, by the collection each authors.
+EXTRA_FLOWS: dict[str, Flow] = {
+    "calendars": CALENDAR,
+    "celestialEvents": CELESTIAL_EVENT,
+    "goods": GOOD,
+    "markets": MARKET,
+    "pressureEvents": PRESSURE_EVENT,
+}

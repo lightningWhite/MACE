@@ -11,7 +11,7 @@
     "unreadable": [],
     "desk": {
       "name": "A Peasant's Quest",
-      "percent": 73,
+      "percent": 77,
       "problems": 0,
       "errors": 0,
       "tasks": [
@@ -161,6 +161,47 @@
           "collections": [
             "combatProfiles"
           ]
+        },
+        {
+          "section": "economy",
+          "title": "Goods & markets",
+          "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+          "state": "done",
+          "summary": "3 markets",
+          "note": "",
+          "errors": 0,
+          "flow": "markets",
+          "collections": [
+            "goods",
+            "markets"
+          ]
+        },
+        {
+          "section": "calendar",
+          "title": "Calendar",
+          "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+          "state": "empty",
+          "summary": "nothing yet",
+          "note": "",
+          "errors": 0,
+          "flow": "calendars",
+          "collections": [
+            "calendars"
+          ]
+        },
+        {
+          "section": "events",
+          "title": "World events",
+          "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+          "state": "done",
+          "summary": "1 event, 2 events",
+          "note": "",
+          "errors": 0,
+          "flow": "pressureEvents",
+          "collections": [
+            "celestialEvents",
+            "pressureEvents"
+          ]
         }
       ],
       "story": {
@@ -188,7 +229,7 @@
       "unreadable": [],
       "desk": {
         "name": "A Peasant's Quest",
-        "percent": 73,
+        "percent": 77,
         "problems": 0,
         "errors": 0,
         "tasks": [
@@ -337,6 +378,47 @@
             "flow": "combatProfiles",
             "collections": [
               "combatProfiles"
+            ]
+          },
+          {
+            "section": "economy",
+            "title": "Goods & markets",
+            "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+            "state": "done",
+            "summary": "3 markets",
+            "note": "",
+            "errors": 0,
+            "flow": "markets",
+            "collections": [
+              "goods",
+              "markets"
+            ]
+          },
+          {
+            "section": "calendar",
+            "title": "Calendar",
+            "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "calendars",
+            "collections": [
+              "calendars"
+            ]
+          },
+          {
+            "section": "events",
+            "title": "World events",
+            "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+            "state": "done",
+            "summary": "1 event, 2 events",
+            "note": "",
+            "errors": 0,
+            "flow": "pressureEvents",
+            "collections": [
+              "celestialEvents",
+              "pressureEvents"
             ]
           }
         ],
@@ -367,66 +449,88 @@
             "collection": "locations",
             "id": "fenmoor",
             "label": "Fenmoor",
+            "file": "locations.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "locations",
             "id": "hagans-castle",
             "label": "Hagan's Castle",
+            "file": "locations.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "locations",
             "id": "traders-post",
             "label": "Trader's Post",
+            "file": "locations.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "locations",
             "id": "troll-bridge",
             "label": "The Old Bridge",
+            "file": "locations.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "routes",
             "id": "north-road",
             "label": "The North Road",
+            "file": "routes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "routes",
             "id": "south-track",
             "label": "The Trader's Track",
+            "file": "routes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "regions",
             "id": "the-lowlands",
             "label": "The Lowlands",
+            "file": "regions.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "regions",
             "id": "the-marches",
             "label": "The Marches",
+            "file": "regions.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "regions",
             "id": "the-northwood",
             "label": "The Northwood",
+            "file": "regions.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "mapFeatures",
             "id": "the-northwood",
             "label": "The Northwood",
+            "file": "mapFeatures.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "mapFeatures",
             "id": "the-wend",
             "label": "The Wend",
+            "file": "mapFeatures.yml",
+            "beat": null,
             "unfinished": false
           }
         ],
@@ -444,7 +548,7 @@
       "unreadable": [],
       "desk": {
         "name": "A Peasant's Quest",
-        "percent": 73,
+        "percent": 77,
         "problems": 0,
         "errors": 0,
         "tasks": [
@@ -593,6 +697,47 @@
             "flow": "combatProfiles",
             "collections": [
               "combatProfiles"
+            ]
+          },
+          {
+            "section": "economy",
+            "title": "Goods & markets",
+            "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+            "state": "done",
+            "summary": "3 markets",
+            "note": "",
+            "errors": 0,
+            "flow": "markets",
+            "collections": [
+              "goods",
+              "markets"
+            ]
+          },
+          {
+            "section": "calendar",
+            "title": "Calendar",
+            "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "calendars",
+            "collections": [
+              "calendars"
+            ]
+          },
+          {
+            "section": "events",
+            "title": "World events",
+            "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+            "state": "done",
+            "summary": "1 event, 2 events",
+            "note": "",
+            "errors": 0,
+            "flow": "pressureEvents",
+            "collections": [
+              "celestialEvents",
+              "pressureEvents"
             ]
           }
         ],
@@ -620,168 +765,224 @@
             "collection": "scenes",
             "id": "a-traveller-with-news",
             "label": "a traveller with news",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "beaten-by-gorm",
             "label": "beaten by gorm",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "buy-bread",
             "label": "buy bread",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "buy-rope",
             "label": "buy rope",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "cannot-afford",
             "label": "cannot afford",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "castle-arrival",
             "label": "castle arrival",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "defeat",
             "label": "defeat",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "fenmoor-arrival",
             "label": "fenmoor arrival",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "fight-gorm",
             "label": "fight gorm",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "fled-from-gorm",
             "label": "fled from gorm",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "gorm-beaten",
             "label": "gorm beaten",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "gorm-has-been-paid",
             "label": "gorm has been paid",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "gorm-on-the-road",
             "label": "gorm on the road",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "gorm-refuses-to-haggle",
             "label": "gorm refuses to haggle",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "haggle-with-gorm",
             "label": "haggle with gorm",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "nothing-to-sell",
             "label": "nothing to sell",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "pay-in-bread",
             "label": "pay in bread",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "pay-the-toll",
             "label": "pay the toll",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "report-to-orin",
             "label": "report to orin",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "riders-going-north",
             "label": "riders going north",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "say-goodbye-to-hallam",
             "label": "say goodbye to hallam",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "sell-reaping-hook",
             "label": "sell reaping hook",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "sell-rope",
             "label": "sell rope",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "talk-to-gorm",
             "label": "talk to gorm",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "talk-to-peddler",
             "label": "talk to peddler",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "the-wolves-decide-otherwise",
             "label": "the wolves decide otherwise",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "victory",
             "label": "victory",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "scenes",
             "id": "wolves-on-the-road",
             "label": "wolves on the road",
+            "file": "scenes.yml",
+            "beat": null,
             "unfinished": false
           }
         ],
@@ -799,7 +1000,7 @@
       "unreadable": [],
       "desk": {
         "name": "A Peasant's Quest",
-        "percent": 73,
+        "percent": 77,
         "problems": 0,
         "errors": 0,
         "tasks": [
@@ -949,6 +1150,47 @@
             "collections": [
               "combatProfiles"
             ]
+          },
+          {
+            "section": "economy",
+            "title": "Goods & markets",
+            "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+            "state": "done",
+            "summary": "3 markets",
+            "note": "",
+            "errors": 0,
+            "flow": "markets",
+            "collections": [
+              "goods",
+              "markets"
+            ]
+          },
+          {
+            "section": "calendar",
+            "title": "Calendar",
+            "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "calendars",
+            "collections": [
+              "calendars"
+            ]
+          },
+          {
+            "section": "events",
+            "title": "World events",
+            "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+            "state": "done",
+            "summary": "1 event, 2 events",
+            "note": "",
+            "errors": 0,
+            "flow": "pressureEvents",
+            "collections": [
+              "celestialEvents",
+              "pressureEvents"
+            ]
           }
         ],
         "story": {
@@ -975,42 +1217,56 @@
             "collection": "entities",
             "id": "captain-orin",
             "label": "Captain Orin",
+            "file": "entities.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "entities",
             "id": "gorm",
             "label": "Gorm",
+            "file": "entities.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "entities",
             "id": "letholin",
             "label": "Letholin",
+            "file": "entities.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "entities",
             "id": "mereth-the-reeve",
             "label": "Mereth the Reeve",
+            "file": "entities.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "entities",
             "id": "old-hallam",
             "label": "Old Hallam",
+            "file": "entities.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "entities",
             "id": "peddler",
             "label": "The Peddler",
+            "file": "entities.yml",
+            "beat": null,
             "unfinished": false
           },
           {
             "collection": "entities",
             "id": "quartermaster-bel",
             "label": "Quartermaster Bel",
+            "file": "entities.yml",
+            "beat": null,
             "unfinished": false
           }
         ],
@@ -1029,7 +1285,7 @@
     "unreadable": [],
     "desk": {
       "name": "A Peasant's Quest",
-      "percent": 73,
+      "percent": 77,
       "problems": 0,
       "errors": 0,
       "tasks": [
@@ -1178,6 +1434,47 @@
           "flow": "combatProfiles",
           "collections": [
             "combatProfiles"
+          ]
+        },
+        {
+          "section": "economy",
+          "title": "Goods & markets",
+          "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+          "state": "done",
+          "summary": "3 markets",
+          "note": "",
+          "errors": 0,
+          "flow": "markets",
+          "collections": [
+            "goods",
+            "markets"
+          ]
+        },
+        {
+          "section": "calendar",
+          "title": "Calendar",
+          "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+          "state": "empty",
+          "summary": "nothing yet",
+          "note": "",
+          "errors": 0,
+          "flow": "calendars",
+          "collections": [
+            "calendars"
+          ]
+        },
+        {
+          "section": "events",
+          "title": "World events",
+          "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+          "state": "done",
+          "summary": "1 event, 2 events",
+          "note": "",
+          "errors": 0,
+          "flow": "pressureEvents",
+          "collections": [
+            "celestialEvents",
+            "pressureEvents"
           ]
         }
       ],
@@ -1255,14 +1552,88 @@
           "answered": true,
           "visible": true,
           "field": {
-            "kind": "text-list",
+            "kind": "lines",
             "optional": false,
             "interactive": true,
-            "hint": "one line at a time; a blank line ends it",
+            "hint": "one line at a time; a line can be made conditional",
+            "of": "line",
             "placeholder": "One morning the king's riders come through the barley\u2026",
-            "minItems": 1
+            "minItems": 1,
+            "pausable": true,
+            "steps": [
+              {
+                "id": "line.text",
+                "title": "What does it say?",
+                "help": "",
+                "binds": "lines.text",
+                "optional": false,
+                "field": {
+                  "kind": "text",
+                  "optional": false,
+                  "interactive": false,
+                  "hint": "e.g. One morning the king's riders come through the barley\u2026",
+                  "placeholder": "One morning the king's riders come through the barley\u2026"
+                }
+              },
+              {
+                "id": "line.when",
+                "title": "Only when\u2026?",
+                "help": "Leave it empty and the line is always a candidate. In a description the first line whose conditions hold is the one shown, so put the specific ones first and a plain fallback last.",
+                "binds": "lines.when",
+                "optional": true,
+                "field": {
+                  "kind": "conditions",
+                  "optional": false,
+                  "interactive": true,
+                  "hint": "built one question at a time",
+                  "single": false
+                }
+              },
+              {
+                "id": "line.pause",
+                "title": "Wait for the player after it?",
+                "help": "The player presses enter before the next line.",
+                "binds": "lines.pause",
+                "optional": true,
+                "field": {
+                  "kind": "bool",
+                  "optional": true,
+                  "interactive": false,
+                  "hint": "y / n"
+                }
+              }
+            ]
           },
-          "entries": null
+          "entries": [
+            {
+              "values": {
+                "text": "You are a peasant. You have worked your old friend's farm for twenty-five years."
+              },
+              "summary": "You are a peasant. You have worked your old friend's farm for twenty-five years.",
+              "pieces": {
+                "when": []
+              }
+            },
+            {
+              "values": {
+                "text": "One morning, as you cut barley in the low field, a host of the king's guard rides through the standing crop as though it were water."
+              },
+              "summary": "One morning, as you cut barley in the low field, a host of the king's guard rides through the standing crop as though it were water.",
+              "pieces": {
+                "when": []
+              }
+            },
+            {
+              "values": {
+                "text": "They tell you the king has called every man between twenty-two and thirty-five to the Dark Mountain. You have seven days to reach Hagan's Castle.",
+                "pause": true
+              },
+              "summary": "They tell you the king has called every man between twenty-two and thirty-five to the Dark Mountain. You have seven days to reach Hagan's Castle. [then waits]",
+              "pieces": {
+                "when": []
+              }
+            }
+          ]
         },
         {
           "id": "game.player.entity",
@@ -2445,6 +2816,51 @@
             "allowCreate": "scenes"
           },
           "entries": null
+        },
+        {
+          "id": "game.authors",
+          "title": "Who wrote it?",
+          "help": "Names, shown on the title screen and in the game's page.",
+          "optional": true,
+          "binds": "game.authors",
+          "value": [
+            "lightningWhite"
+          ],
+          "described": "lightningWhite (?)",
+          "answered": true,
+          "visible": true,
+          "field": {
+            "kind": "multi-select",
+            "optional": false,
+            "interactive": false,
+            "hint": "names separated by commas \u2014 pick one shown, or type a new one",
+            "options": [],
+            "allowCreate": null,
+            "minItems": 0,
+            "freeText": true
+          },
+          "entries": null
+        },
+        {
+          "id": "game.estimatedMinutes",
+          "title": "About how long does it take to play?",
+          "help": "Minutes. A guess is fine.",
+          "optional": true,
+          "binds": "game.estimatedMinutes",
+          "value": 15,
+          "described": "15",
+          "answered": true,
+          "visible": true,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "1 or more",
+            "minimum": 1,
+            "maximum": null,
+            "integer": true
+          },
+          "entries": null
         }
       ]
     }
@@ -2460,7 +2876,7 @@
     "unreadable": [],
     "desk": {
       "name": "A Peasant's Quest",
-      "percent": 73,
+      "percent": 77,
       "problems": 0,
       "errors": 0,
       "tasks": [
@@ -2610,6 +3026,47 @@
           "collections": [
             "combatProfiles"
           ]
+        },
+        {
+          "section": "economy",
+          "title": "Goods & markets",
+          "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+          "state": "done",
+          "summary": "3 markets",
+          "note": "",
+          "errors": 0,
+          "flow": "markets",
+          "collections": [
+            "goods",
+            "markets"
+          ]
+        },
+        {
+          "section": "calendar",
+          "title": "Calendar",
+          "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+          "state": "empty",
+          "summary": "nothing yet",
+          "note": "",
+          "errors": 0,
+          "flow": "calendars",
+          "collections": [
+            "calendars"
+          ]
+        },
+        {
+          "section": "events",
+          "title": "World events",
+          "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+          "state": "done",
+          "summary": "1 event, 2 events",
+          "note": "",
+          "errors": 0,
+          "flow": "pressureEvents",
+          "collections": [
+            "celestialEvents",
+            "pressureEvents"
+          ]
         }
       ],
       "story": {
@@ -2662,14 +3119,56 @@
           "answered": true,
           "visible": true,
           "field": {
-            "kind": "text-list",
+            "kind": "lines",
             "optional": false,
             "interactive": true,
-            "hint": "one line at a time; a blank line ends it",
+            "hint": "one line at a time; a line can be made conditional",
+            "of": "line",
             "placeholder": "A stone span over black water, and moss on everything.",
-            "minItems": 1
+            "minItems": 1,
+            "pausable": false,
+            "steps": [
+              {
+                "id": "line.text",
+                "title": "What does it say?",
+                "help": "",
+                "binds": "lines.text",
+                "optional": false,
+                "field": {
+                  "kind": "text",
+                  "optional": false,
+                  "interactive": false,
+                  "hint": "e.g. A stone span over black water, and moss on everything.",
+                  "placeholder": "A stone span over black water, and moss on everything."
+                }
+              },
+              {
+                "id": "line.when",
+                "title": "Only when\u2026?",
+                "help": "Leave it empty and the line is always a candidate. In a description the first line whose conditions hold is the one shown, so put the specific ones first and a plain fallback last.",
+                "binds": "lines.when",
+                "optional": true,
+                "field": {
+                  "kind": "conditions",
+                  "optional": false,
+                  "interactive": true,
+                  "hint": "built one question at a time",
+                  "single": false
+                }
+              }
+            ]
           },
-          "entries": null
+          "entries": [
+            {
+              "values": {
+                "text": "Six houses, a well, and more geese than people. The barley stands unfinished in the low field."
+              },
+              "summary": "Six houses, a well, and more geese than people. The barley stands unfinished in the low field.",
+              "pieces": {
+                "when": []
+              }
+            }
+          ]
         },
         {
           "id": "location.region",
@@ -3634,6 +4133,20 @@
                   "hint": "built one question at a time",
                   "single": false
                 }
+              },
+              {
+                "id": "exit.hiddenUntil",
+                "title": "Is it a secret passage?",
+                "help": "Conditions that reveal it. Until they hold the exit is not listed; leave it empty for an exit that is always in plain sight.",
+                "binds": "exits.hiddenUntil",
+                "optional": true,
+                "field": {
+                  "kind": "conditions",
+                  "optional": false,
+                  "interactive": true,
+                  "hint": "built one question at a time",
+                  "single": false
+                }
               }
             ]
           },
@@ -3645,7 +4158,8 @@
               },
               "summary": "to: traders-post \u00b7 route: south-track",
               "pieces": {
-                "when": []
+                "when": [],
+                "hiddenUntil": []
               }
             },
             {
@@ -3656,7 +4170,8 @@
               },
               "summary": "to: hagans-castle \u00b7 route: north-road \u00b7 label: Take the north road",
               "pieces": {
-                "when": []
+                "when": [],
+                "hiddenUntil": []
               }
             }
           ]
@@ -3681,6 +4196,259 @@
             "hint": "`x y` \u2014 or leave it blank and let the map lay itself out"
           },
           "entries": null
+        },
+        {
+          "id": "location.biome",
+          "title": "Does it have a biome label?",
+          "help": "A free reference other content can match on. Optional.",
+          "optional": true,
+          "binds": "locations[{id}].biome",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "text",
+            "optional": true,
+            "interactive": false,
+            "hint": "e.g. forest",
+            "placeholder": "forest"
+          },
+          "entries": null
+        },
+        {
+          "id": "location.type",
+          "title": "What sort of place is it?",
+          "help": "A free label \u2014 `village`, `ruin`, `inn`. Nothing in the engine reads it; scenes and tools can group by it.",
+          "optional": true,
+          "binds": "locations[{id}].type",
+          "value": "settlement",
+          "described": "settlement",
+          "answered": true,
+          "visible": true,
+          "field": {
+            "kind": "text",
+            "optional": true,
+            "interactive": false,
+            "hint": "e.g. village",
+            "placeholder": "village"
+          },
+          "entries": null
+        },
+        {
+          "id": "location.visible",
+          "title": "Can the player see it on the map?",
+          "help": "No hides it from the map until something reveals it. Leave it unanswered for yes.",
+          "optional": true,
+          "binds": "locations[{id}].visible",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "bool",
+            "optional": true,
+            "interactive": false,
+            "hint": "y / n"
+          },
+          "entries": null
+        },
+        {
+          "id": "location.discovered",
+          "title": "Does the player know it exists at the start?",
+          "help": "Unanswered follows 'can the player see it'. Say no to a place that is on the map but has to be found first.",
+          "optional": true,
+          "binds": "locations[{id}].discovered",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "bool",
+            "optional": true,
+            "interactive": false,
+            "hint": "y / n"
+          },
+          "entries": null
+        },
+        {
+          "id": "location.climate.condition",
+          "title": "Is the weather here always the same?",
+          "help": "Pins the weather to one condition whatever the sky is doing elsewhere: it is always winter on the Dark Mountain.",
+          "optional": true,
+          "binds": "locations[{id}].climate.condition",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "select",
+            "optional": true,
+            "interactive": false,
+            "hint": "",
+            "options": [
+              {
+                "value": "fantasy.core:blizzard",
+                "label": "blizzard",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:clear",
+                "label": "clear",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:drizzle",
+                "label": "drizzle",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:fog",
+                "label": "fog",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:light-snow",
+                "label": "light snow",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:overcast",
+                "label": "overcast",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:rain",
+                "label": "rain",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:sleet",
+                "label": "sleet",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:storm",
+                "label": "storm",
+                "note": "fantasy.core",
+                "scope": ""
+              }
+            ],
+            "allowCreate": null
+          },
+          "entries": null
+        },
+        {
+          "id": "location.climate.dayPart",
+          "title": "Is the time of day always the same?",
+          "help": "A day part that always holds here \u2014 caves, deep forest.",
+          "optional": true,
+          "binds": "locations[{id}].climate.dayPart",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "text",
+            "optional": true,
+            "interactive": false,
+            "hint": "e.g. night",
+            "placeholder": "night"
+          },
+          "entries": null
+        },
+        {
+          "id": "location.climate.locked",
+          "title": "Does it hold against weather fronts?",
+          "help": "Yes means a front rolling through does not disturb the override.",
+          "optional": true,
+          "binds": "locations[{id}].climate.locked",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "bool",
+            "optional": true,
+            "interactive": false,
+            "hint": "y / n"
+          },
+          "entries": null
+        },
+        {
+          "id": "location.flags",
+          "title": "Does it carry any flags?",
+          "help": "Flags set on this place when the game begins.",
+          "optional": true,
+          "binds": "locations[{id}].flags",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "multi-select",
+            "optional": false,
+            "interactive": false,
+            "hint": "names separated by commas \u2014 pick one shown, or type a new one",
+            "options": [],
+            "allowCreate": null,
+            "minItems": 0,
+            "freeText": true
+          },
+          "entries": null
+        },
+        {
+          "id": "location.extends",
+          "title": "Is it a version of another place?",
+          "help": "Inherits everything from the one you pick; whatever you write here replaces it. A list is replaced whole, not added to.",
+          "optional": true,
+          "binds": "locations[{id}].extends",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "select",
+            "optional": true,
+            "interactive": false,
+            "hint": "",
+            "options": [
+              {
+                "value": "fenmoor",
+                "label": "Fenmoor",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "hagans-castle",
+                "label": "Hagan's Castle",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "traders-post",
+                "label": "Trader's Post",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "troll-bridge",
+                "label": "The Old Bridge",
+                "note": "this pack",
+                "scope": ""
+              }
+            ],
+            "allowCreate": null
+          },
+          "entries": null
         }
       ]
     }
@@ -3696,7 +4464,7 @@
     "unreadable": [],
     "desk": {
       "name": "A Peasant's Quest",
-      "percent": 73,
+      "percent": 77,
       "problems": 0,
       "errors": 0,
       "tasks": [
@@ -3846,6 +4614,47 @@
           "collections": [
             "combatProfiles"
           ]
+        },
+        {
+          "section": "economy",
+          "title": "Goods & markets",
+          "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+          "state": "done",
+          "summary": "3 markets",
+          "note": "",
+          "errors": 0,
+          "flow": "markets",
+          "collections": [
+            "goods",
+            "markets"
+          ]
+        },
+        {
+          "section": "calendar",
+          "title": "Calendar",
+          "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+          "state": "empty",
+          "summary": "nothing yet",
+          "note": "",
+          "errors": 0,
+          "flow": "calendars",
+          "collections": [
+            "calendars"
+          ]
+        },
+        {
+          "section": "events",
+          "title": "World events",
+          "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+          "state": "done",
+          "summary": "1 event, 2 events",
+          "note": "",
+          "errors": 0,
+          "flow": "pressureEvents",
+          "collections": [
+            "celestialEvents",
+            "pressureEvents"
+          ]
         }
       ],
       "story": {
@@ -3887,8 +4696,8 @@
         },
         {
           "id": "scene.when",
-          "title": "When is it available?",
-          "help": "Empty means always.",
+          "title": "When does it play?",
+          "help": "Decides whether this scene plays when it is reached. If the conditions fail it plays its `else` scene instead, or nothing. It does not hide the scene from a menu \u2014 that is 'is it offered in menus' below. Empty means it always plays.",
           "optional": true,
           "binds": "scenes[{id}].when",
           "value": [
@@ -3940,14 +4749,79 @@
           "answered": true,
           "visible": true,
           "field": {
-            "kind": "text-list",
+            "kind": "lines",
             "optional": false,
             "interactive": true,
-            "hint": "one line at a time; a blank line ends it",
+            "hint": "one line at a time; a line can be made conditional",
+            "of": "line",
             "placeholder": "\"Toll,\" it says. \"Ten gold, or swim.\"",
-            "minItems": 1
+            "minItems": 1,
+            "pausable": true,
+            "steps": [
+              {
+                "id": "line.text",
+                "title": "What does it say?",
+                "help": "",
+                "binds": "lines.text",
+                "optional": false,
+                "field": {
+                  "kind": "text",
+                  "optional": false,
+                  "interactive": false,
+                  "hint": "e.g. \"Toll,\" it says. \"Ten gold, or swim.\"",
+                  "placeholder": "\"Toll,\" it says. \"Ten gold, or swim.\""
+                }
+              },
+              {
+                "id": "line.when",
+                "title": "Only when\u2026?",
+                "help": "Leave it empty and the line is always a candidate. In a description the first line whose conditions hold is the one shown, so put the specific ones first and a plain fallback last.",
+                "binds": "lines.when",
+                "optional": true,
+                "field": {
+                  "kind": "conditions",
+                  "optional": false,
+                  "interactive": true,
+                  "hint": "built one question at a time",
+                  "single": false
+                }
+              },
+              {
+                "id": "line.pause",
+                "title": "Wait for the player after it?",
+                "help": "The player presses enter before the next line.",
+                "binds": "lines.pause",
+                "optional": true,
+                "field": {
+                  "kind": "bool",
+                  "optional": true,
+                  "interactive": false,
+                  "hint": "y / n"
+                }
+              }
+            ]
           },
-          "entries": null
+          "entries": [
+            {
+              "values": {
+                "text": "The troll unfolds itself from beneath the bridge, and the bridge seems glad to be rid of the weight."
+              },
+              "summary": "The troll unfolds itself from beneath the bridge, and the bridge seems glad to be rid of the weight.",
+              "pieces": {
+                "when": []
+              }
+            },
+            {
+              "values": {
+                "text": "\"Toll,\" it says. \"Ten gold, or swim.\"",
+                "pause": true
+              },
+              "summary": "\"Toll,\" it says. \"Ten gold, or swim.\" [then waits]",
+              "pieces": {
+                "when": []
+              }
+            }
+          ]
         },
         {
           "id": "scene.effects",
@@ -4351,8 +5225,8 @@
               },
               {
                 "id": "choice.effects",
-                "title": "Or does it just do something?",
-                "help": "A choice needs to lead somewhere or change something: pick a scene above, add an effect here, or both.",
+                "title": "Does it also do something?",
+                "help": "A choice needs to lead somewhere or change something: a scene above, effects here, or both \u2014 effects run first, then the scene. A choice may lead back to its own scene.",
                 "binds": "choices.effects",
                 "optional": true,
                 "field": {
@@ -4993,6 +5867,46 @@
             "allowCreate": "scenes"
           },
           "entries": null
+        },
+        {
+          "id": "scene.tags",
+          "title": "Any labels for finding it again?",
+          "help": "Free labels. Nothing in the engine reads them.",
+          "optional": true,
+          "binds": "scenes[{id}].tags",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "multi-select",
+            "optional": false,
+            "interactive": false,
+            "hint": "names separated by commas \u2014 pick one shown, or type a new one",
+            "options": [],
+            "allowCreate": null,
+            "minItems": 0,
+            "freeText": true
+          },
+          "entries": null
+        },
+        {
+          "id": "scene.visible",
+          "title": "Is it offered in menus?",
+          "help": "No keeps the scene out of every menu, so it can only be reached by another scene's `goto`. Unanswered is yes. This is different from 'when does it play': a scene can be offered and still fall through to its `else`.",
+          "optional": true,
+          "binds": "scenes[{id}].visible",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "bool",
+            "optional": true,
+            "interactive": false,
+            "hint": "y / n"
+          },
+          "entries": null
         }
       ]
     }
@@ -5008,7 +5922,7 @@
     "unreadable": [],
     "desk": {
       "name": "A Peasant's Quest",
-      "percent": 73,
+      "percent": 77,
       "problems": 0,
       "errors": 0,
       "tasks": [
@@ -5158,6 +6072,47 @@
           "collections": [
             "combatProfiles"
           ]
+        },
+        {
+          "section": "economy",
+          "title": "Goods & markets",
+          "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+          "state": "done",
+          "summary": "3 markets",
+          "note": "",
+          "errors": 0,
+          "flow": "markets",
+          "collections": [
+            "goods",
+            "markets"
+          ]
+        },
+        {
+          "section": "calendar",
+          "title": "Calendar",
+          "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+          "state": "empty",
+          "summary": "nothing yet",
+          "note": "",
+          "errors": 0,
+          "flow": "calendars",
+          "collections": [
+            "calendars"
+          ]
+        },
+        {
+          "section": "events",
+          "title": "World events",
+          "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+          "state": "done",
+          "summary": "1 event, 2 events",
+          "note": "",
+          "errors": 0,
+          "flow": "pressureEvents",
+          "collections": [
+            "celestialEvents",
+            "pressureEvents"
+          ]
         }
       ],
       "story": {
@@ -5259,14 +6214,56 @@
           "answered": true,
           "visible": true,
           "field": {
-            "kind": "text-list",
+            "kind": "lines",
             "optional": false,
             "interactive": true,
-            "hint": "one line at a time; a blank line ends it",
+            "hint": "one line at a time; a line can be made conditional",
+            "of": "line",
             "placeholder": "Moss in its hair, and the patient look of something that gets paid eventually.",
-            "minItems": 0
+            "minItems": 0,
+            "pausable": false,
+            "steps": [
+              {
+                "id": "line.text",
+                "title": "What does it say?",
+                "help": "",
+                "binds": "lines.text",
+                "optional": false,
+                "field": {
+                  "kind": "text",
+                  "optional": false,
+                  "interactive": false,
+                  "hint": "e.g. Moss in its hair, and the patient look of something that gets paid eventually.",
+                  "placeholder": "Moss in its hair, and the patient look of something that gets paid eventually."
+                }
+              },
+              {
+                "id": "line.when",
+                "title": "Only when\u2026?",
+                "help": "Leave it empty and the line is always a candidate. In a description the first line whose conditions hold is the one shown, so put the specific ones first and a plain fallback last.",
+                "binds": "lines.when",
+                "optional": true,
+                "field": {
+                  "kind": "conditions",
+                  "optional": false,
+                  "interactive": true,
+                  "hint": "built one question at a time",
+                  "single": false
+                }
+              }
+            ]
           },
-          "entries": null
+          "entries": [
+            {
+              "values": {
+                "text": "It has moss in its hair and the patient look of something that gets paid eventually."
+              },
+              "summary": "It has moss in its hair and the patient look of something that gets paid eventually.",
+              "pieces": {
+                "when": []
+              }
+            }
+          ]
         },
         {
           "id": "entity.extends",
@@ -5690,9 +6687,9 @@
           "help": "The profile is the pattern the player learns to read. Two creatures sharing one are two creatures that fight the same, which is usually what you want.",
           "optional": true,
           "binds": "entities[{id}].combat.profile",
-          "value": "profile='bridge-troll-profile' moves=()",
-          "described": "profile='bridge-troll-profile' moves=() (?)",
-          "answered": true,
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
           "visible": true,
           "field": {
             "kind": "select",
@@ -5747,9 +6744,9 @@
           "help": "On top of whatever its combat profile already grants \u2014 a veteran with the same style as every other guard, but one move they alone have picked up.",
           "optional": true,
           "binds": "entities[{id}].combat.moves",
-          "value": "profile='bridge-troll-profile' moves=()",
-          "described": "profile='bridge-troll-profile' moves=() (?)",
-          "answered": true,
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
           "visible": true,
           "field": {
             "kind": "multi-select",
@@ -6599,6 +7596,1204 @@
             "hint": "y / n"
           },
           "entries": null
+        },
+        {
+          "id": "entity.merchant.market",
+          "title": "Which market does it deal for?",
+          "help": "Blank is the market where it stands. A caravan (see below) carries its own.",
+          "optional": true,
+          "binds": "entities[{id}].merchant.market",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "select",
+            "optional": true,
+            "interactive": false,
+            "hint": "",
+            "options": [
+              {
+                "value": "castle-market",
+                "label": "castle market",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "fenmoor-market",
+                "label": "fenmoor market",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "traders-post-market",
+                "label": "traders post market",
+                "note": "this pack",
+                "scope": ""
+              }
+            ],
+            "allowCreate": null
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.merchant.mobile",
+          "title": "Is it a caravan rather than a stall?",
+          "help": "A caravan deals out of its own inventory at ordinary prices, wherever you find it.",
+          "optional": true,
+          "binds": "entities[{id}].merchant.mobile",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "bool",
+            "optional": true,
+            "interactive": false,
+            "hint": "y / n"
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.merchant.wealth",
+          "title": "How much will it pay, from 0 to 1?",
+          "help": "For a caravan only. A stall's prices come from its market.",
+          "optional": true,
+          "binds": "entities[{id}].merchant.wealth",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "0 to 1",
+            "minimum": 0,
+            "maximum": 1,
+            "integer": false
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.merchant.spread",
+          "title": "How wide is its margin?",
+          "help": "The gap between what it buys and sells at, as a fraction of the price. 0.25 buys at 0.875x and sells at 1.125x.",
+          "optional": true,
+          "binds": "entities[{id}].merchant.spread",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "0 to 0.99",
+            "minimum": 0,
+            "maximum": 0.99,
+            "integer": false
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.merchant.buys.goods",
+          "title": "Which goods will it buy?",
+          "help": "Name nothing and it buys whatever its market deals in.",
+          "optional": true,
+          "binds": "entities[{id}].merchant.buys.goods",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "multi-select",
+            "optional": false,
+            "interactive": false,
+            "hint": "numbers separated by commas, or blank for none",
+            "options": [
+              {
+                "value": "fantasy.core:grain",
+                "label": "grain",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:iron-ingot",
+                "label": "iron ingot",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:salt",
+                "label": "salt",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:wool",
+                "label": "wool",
+                "note": "fantasy.core",
+                "scope": ""
+              }
+            ],
+            "allowCreate": "goods",
+            "minItems": 0,
+            "freeText": false
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.merchant.buys.categories",
+          "title": "Which kinds of goods will it buy?",
+          "help": "Whole classes by a good's category \u2014 `food`, `metal`.",
+          "optional": true,
+          "binds": "entities[{id}].merchant.buys.categories",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "multi-select",
+            "optional": false,
+            "interactive": false,
+            "hint": "names separated by commas \u2014 pick one shown, or type a new one",
+            "options": [],
+            "allowCreate": null,
+            "minItems": 0,
+            "freeText": true
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.merchant.sells.goods",
+          "title": "Which goods will it sell?",
+          "help": "",
+          "optional": true,
+          "binds": "entities[{id}].merchant.sells.goods",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "multi-select",
+            "optional": false,
+            "interactive": false,
+            "hint": "numbers separated by commas, or blank for none",
+            "options": [
+              {
+                "value": "fantasy.core:grain",
+                "label": "grain",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:iron-ingot",
+                "label": "iron ingot",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:salt",
+                "label": "salt",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:wool",
+                "label": "wool",
+                "note": "fantasy.core",
+                "scope": ""
+              }
+            ],
+            "allowCreate": "goods",
+            "minItems": 0,
+            "freeText": false
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.merchant.sells.categories",
+          "title": "Which kinds of goods will it sell?",
+          "help": "",
+          "optional": true,
+          "binds": "entities[{id}].merchant.sells.categories",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "multi-select",
+            "optional": false,
+            "interactive": false,
+            "hint": "names separated by commas \u2014 pick one shown, or type a new one",
+            "options": [],
+            "allowCreate": null,
+            "minItems": 0,
+            "freeText": true
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.merchant.capital",
+          "title": "How much can it pay out?",
+          "help": "Blank is bottomless. A number makes it a person with a purse.",
+          "optional": true,
+          "binds": "entities[{id}].merchant.capital",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "0 or more",
+            "minimum": 0,
+            "maximum": null,
+            "integer": false
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.merchant.restockTicks",
+          "title": "How often does the purse refill, in ticks?",
+          "help": "Needs a capital to come back up to.",
+          "optional": true,
+          "binds": "entities[{id}].merchant.restockTicks",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "1 or more",
+            "minimum": 1,
+            "maximum": null,
+            "integer": true
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.merchant.maxSwing",
+          "title": "Does it haggle? By how much?",
+          "help": "A fraction of the item's value. Blank is a fixed rate; 0.2 is a peddler who expects to be argued with.",
+          "optional": true,
+          "binds": "entities[{id}].merchant.maxSwing",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "0.01 to 1",
+            "minimum": 0.01,
+            "maximum": 1,
+            "integer": false
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.merchant.patience",
+          "title": "How many pushes before it turns on the player?",
+          "help": "Only matters if it haggles.",
+          "optional": true,
+          "binds": "entities[{id}].merchant.patience",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "1 or more",
+            "minimum": 1,
+            "maximum": null,
+            "integer": true
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.merchant.prompt",
+          "title": "What does the option to trade say?",
+          "help": "Blank gives `Trade with <name>`.",
+          "optional": true,
+          "binds": "entities[{id}].merchant.prompt",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "text",
+            "optional": true,
+            "interactive": false,
+            "hint": "e.g. Haggle with the smith",
+            "placeholder": "Haggle with the smith"
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.merchant.remarks",
+          "title": "What does it say about its prices?",
+          "help": "The first line whose conditions hold. A `priceOf` condition is what makes one about a shortage.",
+          "optional": true,
+          "binds": "entities[{id}].merchant.remarks",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "lines",
+            "optional": false,
+            "interactive": true,
+            "hint": "one line at a time; a line can be made conditional",
+            "of": "line",
+            "placeholder": "Grain? You'll pay for grain this week.",
+            "minItems": 0,
+            "pausable": false,
+            "steps": [
+              {
+                "id": "line.text",
+                "title": "What does it say?",
+                "help": "",
+                "binds": "lines.text",
+                "optional": false,
+                "field": {
+                  "kind": "text",
+                  "optional": false,
+                  "interactive": false,
+                  "hint": "e.g. Grain? You'll pay for grain this week.",
+                  "placeholder": "Grain? You'll pay for grain this week."
+                }
+              },
+              {
+                "id": "line.when",
+                "title": "Only when\u2026?",
+                "help": "Leave it empty and the line is always a candidate. In a description the first line whose conditions hold is the one shown, so put the specific ones first and a plain fallback last.",
+                "binds": "lines.when",
+                "optional": true,
+                "field": {
+                  "kind": "conditions",
+                  "optional": false,
+                  "interactive": true,
+                  "hint": "built one question at a time",
+                  "single": false
+                }
+              }
+            ]
+          },
+          "entries": []
+        },
+        {
+          "id": "entity.env",
+          "title": "How does it answer the weather, the dark, or the season?",
+          "help": "Cold slows a lizard; dark frightens a horse.",
+          "optional": true,
+          "binds": "entities[{id}].env",
+          "value": [
+            "when=(Condition(tag='weatherTag', payload=WeatherTagIs(tags=('dark',))),) modify=(StatModifier(stat='strength', add=10.0, mult=None), StatModifier(stat='stealth', add=20.0, mult=None)) effects=()",
+            "when=(Condition(tag='weatherTag', payload=WeatherTagIs(tags=('wet',))),) modify=(StatModifier(stat='strength', add=8.0, mult=None),) effects=()"
+          ],
+          "described": "2 responses",
+          "answered": true,
+          "visible": true,
+          "field": {
+            "kind": "repeat",
+            "optional": false,
+            "interactive": true,
+            "hint": "add responses one at a time",
+            "of": "response",
+            "steps": [
+              {
+                "id": "env.when",
+                "title": "When does this apply?",
+                "help": "",
+                "binds": "env.when",
+                "optional": false,
+                "field": {
+                  "kind": "conditions",
+                  "optional": false,
+                  "interactive": true,
+                  "hint": "built one question at a time",
+                  "single": false
+                }
+              },
+              {
+                "id": "env.stat",
+                "title": "Which stat does it change while that holds?",
+                "help": "Leave blank for a response that only fires effects. For a second stat, add another row with the same conditions.",
+                "binds": "env.stat",
+                "optional": true,
+                "field": {
+                  "kind": "text",
+                  "optional": true,
+                  "interactive": false,
+                  "hint": "e.g. speed",
+                  "placeholder": "speed"
+                }
+              },
+              {
+                "id": "env.add",
+                "title": "Add how much?",
+                "help": "",
+                "binds": "env.add",
+                "optional": true,
+                "field": {
+                  "kind": "number",
+                  "optional": true,
+                  "interactive": false,
+                  "hint": "",
+                  "minimum": null,
+                  "maximum": null,
+                  "integer": false
+                }
+              },
+              {
+                "id": "env.mult",
+                "title": "Multiply by how much?",
+                "help": "Applied after the addition. 0.5 halves it.",
+                "binds": "env.mult",
+                "optional": true,
+                "field": {
+                  "kind": "number",
+                  "optional": true,
+                  "interactive": false,
+                  "hint": "0 or more",
+                  "minimum": 0,
+                  "maximum": null,
+                  "integer": false
+                }
+              },
+              {
+                "id": "env.effects",
+                "title": "What happens once, when it starts to apply?",
+                "help": "",
+                "binds": "env.effects",
+                "optional": true,
+                "field": {
+                  "kind": "effects",
+                  "optional": false,
+                  "interactive": true,
+                  "hint": "built one question at a time"
+                }
+              }
+            ]
+          },
+          "entries": [
+            {
+              "values": "when=(Condition(tag='weatherTag', payload=WeatherTagIs(tags=('dark',))),) modify=(StatModifier(stat='strength', add=10.0, mult=None), StatModifier(stat='stealth', add=20.0, mult=None)) effects=()",
+              "summary": "when=(Condition(tag='weatherTag', payload=WeatherTagIs(tags=('dark',))),) modify=(StatModifier(stat='strength', add=10.0, mult=None), StatModifier(stat='stealth', add=20.0, mult=None)) effects=()",
+              "pieces": {
+                "when": [],
+                "effects": []
+              }
+            },
+            {
+              "values": "when=(Condition(tag='weatherTag', payload=WeatherTagIs(tags=('wet',))),) modify=(StatModifier(stat='strength', add=8.0, mult=None),) effects=()",
+              "summary": "when=(Condition(tag='weatherTag', payload=WeatherTagIs(tags=('wet',))),) modify=(StatModifier(stat='strength', add=8.0, mult=None),) effects=()",
+              "pieces": {
+                "when": [],
+                "effects": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "entity.container.capacity",
+          "title": "How much can it hold?",
+          "help": "Blank is no limit.",
+          "optional": true,
+          "binds": "entities[{id}].container.capacity",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": false,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "1 or more",
+            "minimum": 1,
+            "maximum": null,
+            "integer": true
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.container.contents",
+          "title": "What is inside at the start?",
+          "help": "",
+          "optional": true,
+          "binds": "entities[{id}].container.contents",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": false,
+          "field": {
+            "kind": "repeat",
+            "optional": false,
+            "interactive": true,
+            "hint": "add stacks one at a time",
+            "of": "stack",
+            "steps": [
+              {
+                "id": "contents.item",
+                "title": "Which item?",
+                "help": "",
+                "binds": "contents.item",
+                "optional": false,
+                "field": {
+                  "kind": "select",
+                  "optional": false,
+                  "interactive": false,
+                  "hint": "",
+                  "options": [
+                    {
+                      "value": "kings-token",
+                      "label": "The King's Token",
+                      "note": "this pack",
+                      "scope": ""
+                    },
+                    {
+                      "value": "reaping-hook",
+                      "label": "Reaping Hook",
+                      "note": "this pack",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:bread",
+                      "label": "Bread",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:dagger",
+                      "label": "Dagger",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:gold",
+                      "label": "Gold",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:grain",
+                      "label": "Grain",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:healing-draught",
+                      "label": "Healing Draught",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:iron-ingot",
+                      "label": "Iron Ingot",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:rope",
+                      "label": "Rope",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:salt",
+                      "label": "Salt",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:wool",
+                      "label": "Wool",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    }
+                  ],
+                  "allowCreate": "entities"
+                }
+              },
+              {
+                "id": "contents.qty",
+                "title": "How many?",
+                "help": "",
+                "binds": "contents.qty",
+                "optional": true,
+                "field": {
+                  "kind": "number",
+                  "optional": true,
+                  "interactive": false,
+                  "hint": "1 or more",
+                  "minimum": 1,
+                  "maximum": null,
+                  "integer": true
+                }
+              }
+            ]
+          },
+          "entries": []
+        },
+        {
+          "id": "entity.portal.route",
+          "title": "Which road does it guard?",
+          "help": "",
+          "optional": false,
+          "binds": "entities[{id}].portal.route",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": false,
+          "field": {
+            "kind": "select",
+            "optional": false,
+            "interactive": false,
+            "hint": "",
+            "options": [
+              {
+                "value": "north-road",
+                "label": "The North Road",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "south-track",
+                "label": "The Trader's Track",
+                "note": "this pack",
+                "scope": ""
+              }
+            ],
+            "allowCreate": "routes"
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.portal.requiresItem",
+          "title": "What opens it?",
+          "help": "A key, a writ, a password token. Blank means nothing is needed.",
+          "optional": true,
+          "binds": "entities[{id}].portal.requiresItem",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": false,
+          "field": {
+            "kind": "select",
+            "optional": true,
+            "interactive": false,
+            "hint": "",
+            "options": [
+              {
+                "value": "kings-token",
+                "label": "The King's Token",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "reaping-hook",
+                "label": "Reaping Hook",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:bread",
+                "label": "Bread",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:dagger",
+                "label": "Dagger",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:gold",
+                "label": "Gold",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:grain",
+                "label": "Grain",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:healing-draught",
+                "label": "Healing Draught",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:iron-ingot",
+                "label": "Iron Ingot",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:rope",
+                "label": "Rope",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:salt",
+                "label": "Salt",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:wool",
+                "label": "Wool",
+                "note": "fantasy.core",
+                "scope": ""
+              }
+            ],
+            "allowCreate": null
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.visible",
+          "title": "Is it listed when the player looks around?",
+          "help": "No hides it: it exists, scenes can use it, but it is not listed.",
+          "optional": true,
+          "binds": "entities[{id}].visible",
+          "value": true,
+          "described": "yes",
+          "answered": true,
+          "visible": true,
+          "field": {
+            "kind": "bool",
+            "optional": true,
+            "interactive": false,
+            "hint": "y / n"
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.flags",
+          "title": "Does it carry any flags?",
+          "help": "",
+          "optional": true,
+          "binds": "entities[{id}].flags",
+          "value": [],
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "multi-select",
+            "optional": false,
+            "interactive": false,
+            "hint": "names separated by commas \u2014 pick one shown, or type a new one",
+            "options": [],
+            "allowCreate": null,
+            "minItems": 0,
+            "freeText": true
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.pools",
+          "title": "What are its pools worth when the game starts?",
+          "help": "Only needed to start a pool part-full; the default is full.",
+          "optional": true,
+          "binds": "entities[{id}].pools",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "repeat",
+            "optional": false,
+            "interactive": true,
+            "hint": "add pools one at a time",
+            "of": "pool",
+            "steps": [
+              {
+                "id": "pool.pool",
+                "title": "Which pool?",
+                "help": "",
+                "binds": "pools.pool",
+                "optional": false,
+                "field": {
+                  "kind": "text",
+                  "optional": false,
+                  "interactive": false,
+                  "hint": "e.g. hitpoints",
+                  "placeholder": "hitpoints"
+                }
+              },
+              {
+                "id": "pool.amount",
+                "title": "How full is it at the start?",
+                "help": "",
+                "binds": "pools.amount",
+                "optional": false,
+                "field": {
+                  "kind": "number",
+                  "optional": false,
+                  "interactive": false,
+                  "hint": "0 or more",
+                  "minimum": 0,
+                  "maximum": null,
+                  "integer": false
+                }
+              }
+            ]
+          },
+          "entries": []
+        },
+        {
+          "id": "entity.equipment",
+          "title": "What is it wearing or wielding?",
+          "help": "Slot names are free \u2014 whatever the items' `equipSlot` say.",
+          "optional": true,
+          "binds": "entities[{id}].equipment",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "repeat",
+            "optional": false,
+            "interactive": true,
+            "hint": "add slots one at a time",
+            "of": "slot",
+            "steps": [
+              {
+                "id": "slot.slot",
+                "title": "Which slot?",
+                "help": "",
+                "binds": "slot.slot",
+                "optional": false,
+                "field": {
+                  "kind": "text",
+                  "optional": false,
+                  "interactive": false,
+                  "hint": "e.g. mainHand",
+                  "placeholder": "mainHand"
+                }
+              },
+              {
+                "id": "slot.item",
+                "title": "Which item?",
+                "help": "",
+                "binds": "slot.item",
+                "optional": false,
+                "field": {
+                  "kind": "select",
+                  "optional": false,
+                  "interactive": false,
+                  "hint": "",
+                  "options": [
+                    {
+                      "value": "kings-token",
+                      "label": "The King's Token",
+                      "note": "this pack",
+                      "scope": ""
+                    },
+                    {
+                      "value": "reaping-hook",
+                      "label": "Reaping Hook",
+                      "note": "this pack",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:bread",
+                      "label": "Bread",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:dagger",
+                      "label": "Dagger",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:gold",
+                      "label": "Gold",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:grain",
+                      "label": "Grain",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:healing-draught",
+                      "label": "Healing Draught",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:iron-ingot",
+                      "label": "Iron Ingot",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:rope",
+                      "label": "Rope",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:salt",
+                      "label": "Salt",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:wool",
+                      "label": "Wool",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    }
+                  ],
+                  "allowCreate": "entities"
+                }
+              }
+            ]
+          },
+          "entries": []
+        },
+        {
+          "id": "entity.skills",
+          "title": "What is it skilled with?",
+          "help": "",
+          "optional": true,
+          "binds": "entities[{id}].skills",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "repeat",
+            "optional": false,
+            "interactive": true,
+            "hint": "add skills one at a time",
+            "of": "skill",
+            "steps": [
+              {
+                "id": "skill.skill",
+                "title": "Skilled with which item?",
+                "help": "",
+                "binds": "skill.skill",
+                "optional": false,
+                "field": {
+                  "kind": "select",
+                  "optional": false,
+                  "interactive": false,
+                  "hint": "",
+                  "options": [
+                    {
+                      "value": "kings-token",
+                      "label": "The King's Token",
+                      "note": "this pack",
+                      "scope": ""
+                    },
+                    {
+                      "value": "reaping-hook",
+                      "label": "Reaping Hook",
+                      "note": "this pack",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:bread",
+                      "label": "Bread",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:dagger",
+                      "label": "Dagger",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:gold",
+                      "label": "Gold",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:grain",
+                      "label": "Grain",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:healing-draught",
+                      "label": "Healing Draught",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:iron-ingot",
+                      "label": "Iron Ingot",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:rope",
+                      "label": "Rope",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:salt",
+                      "label": "Salt",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    },
+                    {
+                      "value": "fantasy.core:wool",
+                      "label": "Wool",
+                      "note": "fantasy.core",
+                      "scope": ""
+                    }
+                  ],
+                  "allowCreate": null
+                }
+              },
+              {
+                "id": "skill.level",
+                "title": "How skilled?",
+                "help": "",
+                "binds": "skill.level",
+                "optional": false,
+                "field": {
+                  "kind": "number",
+                  "optional": false,
+                  "interactive": false,
+                  "hint": "0 or more",
+                  "minimum": 0,
+                  "maximum": null,
+                  "integer": true
+                }
+              }
+            ]
+          },
+          "entries": []
+        },
+        {
+          "id": "entity.item.range.min",
+          "title": "How close can it be used from, in feet?",
+          "help": "Nearer than this and it cannot be attempted at all.",
+          "optional": true,
+          "binds": "entities[{id}].item.range.min",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": false,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "0 or more",
+            "minimum": 0,
+            "maximum": null,
+            "integer": false
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.item.range.max",
+          "title": "How far can it reach, in feet?",
+          "help": "Set all four or none: a band with a missing end is rejected.",
+          "optional": true,
+          "binds": "entities[{id}].item.range.max",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": false,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "0 or more",
+            "minimum": 0,
+            "maximum": null,
+            "integer": false
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.item.range.sweetMin",
+          "title": "Where does its sweet spot start?",
+          "help": "Inside the band, where it works at its best.",
+          "optional": true,
+          "binds": "entities[{id}].item.range.sweetMin",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": false,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "0 or more",
+            "minimum": 0,
+            "maximum": null,
+            "integer": false
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.item.range.sweetMax",
+          "title": "Where does its sweet spot end?",
+          "help": "In order: min, sweet start, sweet end, max.",
+          "optional": true,
+          "binds": "entities[{id}].item.range.sweetMax",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": false,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "0 or more",
+            "minimum": 0,
+            "maximum": null,
+            "integer": false
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.item.ammo",
+          "title": "How many uses before it is spent?",
+          "help": "Blank is unlimited, a sword. A thrown rock is 1.",
+          "optional": true,
+          "binds": "entities[{id}].item.ammo",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": false,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "1 or more",
+            "minimum": 1,
+            "maximum": null,
+            "integer": true
+          },
+          "entries": null
         }
       ]
     }
@@ -6616,7 +8811,7 @@
     "unreadable": [],
     "desk": {
       "name": "A Peasant's Quest",
-      "percent": 73,
+      "percent": 77,
       "problems": 0,
       "errors": 0,
       "tasks": [
@@ -6766,6 +8961,47 @@
           "collections": [
             "combatProfiles"
           ]
+        },
+        {
+          "section": "economy",
+          "title": "Goods & markets",
+          "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+          "state": "done",
+          "summary": "3 markets",
+          "note": "",
+          "errors": 0,
+          "flow": "markets",
+          "collections": [
+            "goods",
+            "markets"
+          ]
+        },
+        {
+          "section": "calendar",
+          "title": "Calendar",
+          "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+          "state": "empty",
+          "summary": "nothing yet",
+          "note": "",
+          "errors": 0,
+          "flow": "calendars",
+          "collections": [
+            "calendars"
+          ]
+        },
+        {
+          "section": "events",
+          "title": "World events",
+          "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+          "state": "done",
+          "summary": "1 event, 2 events",
+          "note": "",
+          "errors": 0,
+          "flow": "pressureEvents",
+          "collections": [
+            "celestialEvents",
+            "pressureEvents"
+          ]
         }
       ],
       "story": {
@@ -6811,7 +9047,7 @@
     "unreadable": [],
     "desk": {
       "name": "A Peasant's Quest",
-      "percent": 64,
+      "percent": 69,
       "problems": 1,
       "errors": 0,
       "tasks": [
@@ -6961,6 +9197,47 @@
           "collections": [
             "combatProfiles"
           ]
+        },
+        {
+          "section": "economy",
+          "title": "Goods & markets",
+          "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+          "state": "done",
+          "summary": "3 markets",
+          "note": "",
+          "errors": 0,
+          "flow": "markets",
+          "collections": [
+            "goods",
+            "markets"
+          ]
+        },
+        {
+          "section": "calendar",
+          "title": "Calendar",
+          "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+          "state": "empty",
+          "summary": "nothing yet",
+          "note": "",
+          "errors": 0,
+          "flow": "calendars",
+          "collections": [
+            "calendars"
+          ]
+        },
+        {
+          "section": "events",
+          "title": "World events",
+          "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+          "state": "done",
+          "summary": "1 event, 2 events",
+          "note": "",
+          "errors": 0,
+          "flow": "pressureEvents",
+          "collections": [
+            "celestialEvents",
+            "pressureEvents"
+          ]
         }
       ],
       "story": {
@@ -7011,14 +9288,46 @@
           "answered": false,
           "visible": true,
           "field": {
-            "kind": "text-list",
+            "kind": "lines",
             "optional": false,
             "interactive": true,
-            "hint": "one line at a time; a blank line ends it",
+            "hint": "one line at a time; a line can be made conditional",
+            "of": "line",
             "placeholder": "A stone span over black water, and moss on everything.",
-            "minItems": 1
+            "minItems": 1,
+            "pausable": false,
+            "steps": [
+              {
+                "id": "line.text",
+                "title": "What does it say?",
+                "help": "",
+                "binds": "lines.text",
+                "optional": false,
+                "field": {
+                  "kind": "text",
+                  "optional": false,
+                  "interactive": false,
+                  "hint": "e.g. A stone span over black water, and moss on everything.",
+                  "placeholder": "A stone span over black water, and moss on everything."
+                }
+              },
+              {
+                "id": "line.when",
+                "title": "Only when\u2026?",
+                "help": "Leave it empty and the line is always a candidate. In a description the first line whose conditions hold is the one shown, so put the specific ones first and a plain fallback last.",
+                "binds": "lines.when",
+                "optional": true,
+                "field": {
+                  "kind": "conditions",
+                  "optional": false,
+                  "interactive": true,
+                  "hint": "built one question at a time",
+                  "single": false
+                }
+              }
+            ]
           },
-          "entries": null
+          "entries": []
         },
         {
           "id": "location.region",
@@ -7982,6 +10291,20 @@
                   "hint": "built one question at a time",
                   "single": false
                 }
+              },
+              {
+                "id": "exit.hiddenUntil",
+                "title": "Is it a secret passage?",
+                "help": "Conditions that reveal it. Until they hold the exit is not listed; leave it empty for an exit that is always in plain sight.",
+                "binds": "exits.hiddenUntil",
+                "optional": true,
+                "field": {
+                  "kind": "conditions",
+                  "optional": false,
+                  "interactive": true,
+                  "hint": "built one question at a time",
+                  "single": false
+                }
               }
             ]
           },
@@ -8002,6 +10325,265 @@
             "optional": true,
             "interactive": false,
             "hint": "`x y` \u2014 or leave it blank and let the map lay itself out"
+          },
+          "entries": null
+        },
+        {
+          "id": "location.biome",
+          "title": "Does it have a biome label?",
+          "help": "A free reference other content can match on. Optional.",
+          "optional": true,
+          "binds": "locations[{id}].biome",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "text",
+            "optional": true,
+            "interactive": false,
+            "hint": "e.g. forest",
+            "placeholder": "forest"
+          },
+          "entries": null
+        },
+        {
+          "id": "location.type",
+          "title": "What sort of place is it?",
+          "help": "A free label \u2014 `village`, `ruin`, `inn`. Nothing in the engine reads it; scenes and tools can group by it.",
+          "optional": true,
+          "binds": "locations[{id}].type",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "text",
+            "optional": true,
+            "interactive": false,
+            "hint": "e.g. village",
+            "placeholder": "village"
+          },
+          "entries": null
+        },
+        {
+          "id": "location.visible",
+          "title": "Can the player see it on the map?",
+          "help": "No hides it from the map until something reveals it. Leave it unanswered for yes.",
+          "optional": true,
+          "binds": "locations[{id}].visible",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "bool",
+            "optional": true,
+            "interactive": false,
+            "hint": "y / n"
+          },
+          "entries": null
+        },
+        {
+          "id": "location.discovered",
+          "title": "Does the player know it exists at the start?",
+          "help": "Unanswered follows 'can the player see it'. Say no to a place that is on the map but has to be found first.",
+          "optional": true,
+          "binds": "locations[{id}].discovered",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "bool",
+            "optional": true,
+            "interactive": false,
+            "hint": "y / n"
+          },
+          "entries": null
+        },
+        {
+          "id": "location.climate.condition",
+          "title": "Is the weather here always the same?",
+          "help": "Pins the weather to one condition whatever the sky is doing elsewhere: it is always winter on the Dark Mountain.",
+          "optional": true,
+          "binds": "locations[{id}].climate.condition",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "select",
+            "optional": true,
+            "interactive": false,
+            "hint": "",
+            "options": [
+              {
+                "value": "fantasy.core:blizzard",
+                "label": "blizzard",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:clear",
+                "label": "clear",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:drizzle",
+                "label": "drizzle",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:fog",
+                "label": "fog",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:light-snow",
+                "label": "light snow",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:overcast",
+                "label": "overcast",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:rain",
+                "label": "rain",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:sleet",
+                "label": "sleet",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:storm",
+                "label": "storm",
+                "note": "fantasy.core",
+                "scope": ""
+              }
+            ],
+            "allowCreate": null
+          },
+          "entries": null
+        },
+        {
+          "id": "location.climate.dayPart",
+          "title": "Is the time of day always the same?",
+          "help": "A day part that always holds here \u2014 caves, deep forest.",
+          "optional": true,
+          "binds": "locations[{id}].climate.dayPart",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "text",
+            "optional": true,
+            "interactive": false,
+            "hint": "e.g. night",
+            "placeholder": "night"
+          },
+          "entries": null
+        },
+        {
+          "id": "location.climate.locked",
+          "title": "Does it hold against weather fronts?",
+          "help": "Yes means a front rolling through does not disturb the override.",
+          "optional": true,
+          "binds": "locations[{id}].climate.locked",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "bool",
+            "optional": true,
+            "interactive": false,
+            "hint": "y / n"
+          },
+          "entries": null
+        },
+        {
+          "id": "location.flags",
+          "title": "Does it carry any flags?",
+          "help": "Flags set on this place when the game begins.",
+          "optional": true,
+          "binds": "locations[{id}].flags",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "multi-select",
+            "optional": false,
+            "interactive": false,
+            "hint": "names separated by commas \u2014 pick one shown, or type a new one",
+            "options": [],
+            "allowCreate": null,
+            "minItems": 0,
+            "freeText": true
+          },
+          "entries": null
+        },
+        {
+          "id": "location.extends",
+          "title": "Is it a version of another place?",
+          "help": "Inherits everything from the one you pick; whatever you write here replaces it. A list is replaced whole, not added to.",
+          "optional": true,
+          "binds": "locations[{id}].extends",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "select",
+            "optional": true,
+            "interactive": false,
+            "hint": "",
+            "options": [
+              {
+                "value": "fenmoor",
+                "label": "Fenmoor",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "hagans-castle",
+                "label": "Hagan's Castle",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "the-long-moor",
+                "label": "The Long Moor",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "traders-post",
+                "label": "Trader's Post",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "troll-bridge",
+                "label": "The Old Bridge",
+                "note": "this pack",
+                "scope": ""
+              }
+            ],
+            "allowCreate": null
           },
           "entries": null
         }
@@ -8438,7 +11020,7 @@
       "unreadable": [],
       "desk": {
         "name": "A Peasant's Quest",
-        "percent": 64,
+        "percent": 69,
         "problems": 3,
         "errors": 0,
         "tasks": [
@@ -8587,6 +11169,47 @@
             "flow": "combatProfiles",
             "collections": [
               "combatProfiles"
+            ]
+          },
+          {
+            "section": "economy",
+            "title": "Goods & markets",
+            "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+            "state": "done",
+            "summary": "3 markets",
+            "note": "",
+            "errors": 0,
+            "flow": "markets",
+            "collections": [
+              "goods",
+              "markets"
+            ]
+          },
+          {
+            "section": "calendar",
+            "title": "Calendar",
+            "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "calendars",
+            "collections": [
+              "calendars"
+            ]
+          },
+          {
+            "section": "events",
+            "title": "World events",
+            "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+            "state": "done",
+            "summary": "1 event, 2 events",
+            "note": "",
+            "errors": 0,
+            "flow": "pressureEvents",
+            "collections": [
+              "celestialEvents",
+              "pressureEvents"
             ]
           }
         ],
@@ -8892,7 +11515,7 @@
       "unreadable": [],
       "desk": {
         "name": "A Peasant's Quest",
-        "percent": 64,
+        "percent": 69,
         "problems": 3,
         "errors": 0,
         "tasks": [
@@ -9041,6 +11664,47 @@
             "flow": "combatProfiles",
             "collections": [
               "combatProfiles"
+            ]
+          },
+          {
+            "section": "economy",
+            "title": "Goods & markets",
+            "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+            "state": "done",
+            "summary": "3 markets",
+            "note": "",
+            "errors": 0,
+            "flow": "markets",
+            "collections": [
+              "goods",
+              "markets"
+            ]
+          },
+          {
+            "section": "calendar",
+            "title": "Calendar",
+            "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "calendars",
+            "collections": [
+              "calendars"
+            ]
+          },
+          {
+            "section": "events",
+            "title": "World events",
+            "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+            "state": "done",
+            "summary": "1 event, 2 events",
+            "note": "",
+            "errors": 0,
+            "flow": "pressureEvents",
+            "collections": [
+              "celestialEvents",
+              "pressureEvents"
             ]
           }
         ],
@@ -9346,7 +12010,7 @@
       "unreadable": [],
       "desk": {
         "name": "A Peasant's Quest",
-        "percent": 64,
+        "percent": 69,
         "problems": 3,
         "errors": 0,
         "tasks": [
@@ -9495,6 +12159,47 @@
             "flow": "combatProfiles",
             "collections": [
               "combatProfiles"
+            ]
+          },
+          {
+            "section": "economy",
+            "title": "Goods & markets",
+            "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+            "state": "done",
+            "summary": "3 markets",
+            "note": "",
+            "errors": 0,
+            "flow": "markets",
+            "collections": [
+              "goods",
+              "markets"
+            ]
+          },
+          {
+            "section": "calendar",
+            "title": "Calendar",
+            "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "calendars",
+            "collections": [
+              "calendars"
+            ]
+          },
+          {
+            "section": "events",
+            "title": "World events",
+            "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+            "state": "done",
+            "summary": "1 event, 2 events",
+            "note": "",
+            "errors": 0,
+            "flow": "pressureEvents",
+            "collections": [
+              "celestialEvents",
+              "pressureEvents"
             ]
           }
         ],
@@ -10944,7 +13649,7 @@
       "unreadable": [],
       "desk": {
         "name": "A Peasant's Quest",
-        "percent": 64,
+        "percent": 69,
         "problems": 3,
         "errors": 0,
         "tasks": [
@@ -11093,6 +13798,47 @@
             "flow": "combatProfiles",
             "collections": [
               "combatProfiles"
+            ]
+          },
+          {
+            "section": "economy",
+            "title": "Goods & markets",
+            "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+            "state": "done",
+            "summary": "3 markets",
+            "note": "",
+            "errors": 0,
+            "flow": "markets",
+            "collections": [
+              "goods",
+              "markets"
+            ]
+          },
+          {
+            "section": "calendar",
+            "title": "Calendar",
+            "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "calendars",
+            "collections": [
+              "calendars"
+            ]
+          },
+          {
+            "section": "events",
+            "title": "World events",
+            "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+            "state": "done",
+            "summary": "1 event, 2 events",
+            "note": "",
+            "errors": 0,
+            "flow": "pressureEvents",
+            "collections": [
+              "celestialEvents",
+              "pressureEvents"
             ]
           }
         ],
@@ -11406,7 +14152,7 @@
       "unreadable": [],
       "desk": {
         "name": "A Peasant's Quest",
-        "percent": 64,
+        "percent": 69,
         "problems": 3,
         "errors": 0,
         "tasks": [
@@ -11555,6 +14301,47 @@
             "flow": "combatProfiles",
             "collections": [
               "combatProfiles"
+            ]
+          },
+          {
+            "section": "economy",
+            "title": "Goods & markets",
+            "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+            "state": "done",
+            "summary": "3 markets",
+            "note": "",
+            "errors": 0,
+            "flow": "markets",
+            "collections": [
+              "goods",
+              "markets"
+            ]
+          },
+          {
+            "section": "calendar",
+            "title": "Calendar",
+            "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "calendars",
+            "collections": [
+              "calendars"
+            ]
+          },
+          {
+            "section": "events",
+            "title": "World events",
+            "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+            "state": "done",
+            "summary": "1 event, 2 events",
+            "note": "",
+            "errors": 0,
+            "flow": "pressureEvents",
+            "collections": [
+              "celestialEvents",
+              "pressureEvents"
             ]
           }
         ],
@@ -12155,7 +14942,7 @@
       "unreadable": [],
       "desk": {
         "name": "A Peasant's Quest",
-        "percent": 64,
+        "percent": 69,
         "problems": 13,
         "errors": 0,
         "tasks": [
@@ -12304,6 +15091,47 @@
             "flow": "combatProfiles",
             "collections": [
               "combatProfiles"
+            ]
+          },
+          {
+            "section": "economy",
+            "title": "Goods & markets",
+            "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+            "state": "done",
+            "summary": "3 markets",
+            "note": "",
+            "errors": 0,
+            "flow": "markets",
+            "collections": [
+              "goods",
+              "markets"
+            ]
+          },
+          {
+            "section": "calendar",
+            "title": "Calendar",
+            "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "calendars",
+            "collections": [
+              "calendars"
+            ]
+          },
+          {
+            "section": "events",
+            "title": "World events",
+            "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+            "state": "done",
+            "summary": "1 event, 2 events",
+            "note": "",
+            "errors": 0,
+            "flow": "pressureEvents",
+            "collections": [
+              "celestialEvents",
+              "pressureEvents"
             ]
           }
         ],
@@ -12824,7 +15652,7 @@
       "unreadable": [],
       "desk": {
         "name": "A Peasant's Quest",
-        "percent": 64,
+        "percent": 69,
         "problems": 17,
         "errors": 0,
         "tasks": [
@@ -12973,6 +15801,47 @@
             "flow": "combatProfiles",
             "collections": [
               "combatProfiles"
+            ]
+          },
+          {
+            "section": "economy",
+            "title": "Goods & markets",
+            "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+            "state": "done",
+            "summary": "3 markets",
+            "note": "",
+            "errors": 0,
+            "flow": "markets",
+            "collections": [
+              "goods",
+              "markets"
+            ]
+          },
+          {
+            "section": "calendar",
+            "title": "Calendar",
+            "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "calendars",
+            "collections": [
+              "calendars"
+            ]
+          },
+          {
+            "section": "events",
+            "title": "World events",
+            "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+            "state": "done",
+            "summary": "1 event, 2 events",
+            "note": "",
+            "errors": 0,
+            "flow": "pressureEvents",
+            "collections": [
+              "celestialEvents",
+              "pressureEvents"
             ]
           }
         ],
@@ -13020,7 +15889,7 @@
       "unreadable": [],
       "desk": {
         "name": "A Peasant's Quest",
-        "percent": 64,
+        "percent": 69,
         "problems": 17,
         "errors": 0,
         "tasks": [
@@ -13169,6 +16038,47 @@
             "flow": "combatProfiles",
             "collections": [
               "combatProfiles"
+            ]
+          },
+          {
+            "section": "economy",
+            "title": "Goods & markets",
+            "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+            "state": "done",
+            "summary": "3 markets",
+            "note": "",
+            "errors": 0,
+            "flow": "markets",
+            "collections": [
+              "goods",
+              "markets"
+            ]
+          },
+          {
+            "section": "calendar",
+            "title": "Calendar",
+            "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "calendars",
+            "collections": [
+              "calendars"
+            ]
+          },
+          {
+            "section": "events",
+            "title": "World events",
+            "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+            "state": "done",
+            "summary": "1 event, 2 events",
+            "note": "",
+            "errors": 0,
+            "flow": "pressureEvents",
+            "collections": [
+              "celestialEvents",
+              "pressureEvents"
             ]
           }
         ],
@@ -13360,7 +16270,7 @@
       "unreadable": [],
       "desk": {
         "name": "A Peasant's Quest",
-        "percent": 64,
+        "percent": 69,
         "problems": 17,
         "errors": 0,
         "tasks": [
@@ -13509,6 +16419,47 @@
             "flow": "combatProfiles",
             "collections": [
               "combatProfiles"
+            ]
+          },
+          {
+            "section": "economy",
+            "title": "Goods & markets",
+            "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+            "state": "done",
+            "summary": "3 markets",
+            "note": "",
+            "errors": 0,
+            "flow": "markets",
+            "collections": [
+              "goods",
+              "markets"
+            ]
+          },
+          {
+            "section": "calendar",
+            "title": "Calendar",
+            "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "calendars",
+            "collections": [
+              "calendars"
+            ]
+          },
+          {
+            "section": "events",
+            "title": "World events",
+            "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+            "state": "done",
+            "summary": "1 event, 2 events",
+            "note": "",
+            "errors": 0,
+            "flow": "pressureEvents",
+            "collections": [
+              "celestialEvents",
+              "pressureEvents"
             ]
           }
         ],
@@ -13675,7 +16626,7 @@
       "unreadable": [],
       "desk": {
         "name": "A Peasant's Quest",
-        "percent": 64,
+        "percent": 69,
         "problems": 15,
         "errors": 0,
         "tasks": [
@@ -13825,6 +16776,47 @@
             "collections": [
               "combatProfiles"
             ]
+          },
+          {
+            "section": "economy",
+            "title": "Goods & markets",
+            "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+            "state": "done",
+            "summary": "3 markets",
+            "note": "",
+            "errors": 0,
+            "flow": "markets",
+            "collections": [
+              "goods",
+              "markets"
+            ]
+          },
+          {
+            "section": "calendar",
+            "title": "Calendar",
+            "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "calendars",
+            "collections": [
+              "calendars"
+            ]
+          },
+          {
+            "section": "events",
+            "title": "World events",
+            "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+            "state": "done",
+            "summary": "1 event, 2 events",
+            "note": "",
+            "errors": 0,
+            "flow": "pressureEvents",
+            "collections": [
+              "celestialEvents",
+              "pressureEvents"
+            ]
           }
         ],
         "story": {
@@ -13901,7 +16893,7 @@
       "unreadable": [],
       "desk": {
         "name": "A Peasant's Quest",
-        "percent": 64,
+        "percent": 69,
         "problems": 16,
         "errors": 0,
         "tasks": [
@@ -14050,6 +17042,47 @@
             "flow": "combatProfiles",
             "collections": [
               "combatProfiles"
+            ]
+          },
+          {
+            "section": "economy",
+            "title": "Goods & markets",
+            "help": "Only for a game that runs a market economy: what is bought and sold, and which settlements stock and price it.",
+            "state": "done",
+            "summary": "3 markets",
+            "note": "",
+            "errors": 0,
+            "flow": "markets",
+            "collections": [
+              "goods",
+              "markets"
+            ]
+          },
+          {
+            "section": "calendar",
+            "title": "Calendar",
+            "help": "How days, seasons and the parts of a day are counted. A game that names none gets the standard year.",
+            "state": "empty",
+            "summary": "nothing yet",
+            "note": "",
+            "errors": 0,
+            "flow": "calendars",
+            "collections": [
+              "calendars"
+            ]
+          },
+          {
+            "section": "events",
+            "title": "World events",
+            "help": "Things that happen to the world: an eclipse the calendar schedules, a mountain that builds toward waking and warns you.",
+            "state": "done",
+            "summary": "1 event, 2 events",
+            "note": "",
+            "errors": 0,
+            "flow": "pressureEvents",
+            "collections": [
+              "celestialEvents",
+              "pressureEvents"
             ]
           }
         ],

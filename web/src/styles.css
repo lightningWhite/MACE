@@ -4231,3 +4231,21 @@ button:disabled {
     white-space: nowrap;
   }
 }
+
+.object-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.object-tools input[type="search"] {
+  flex: 1 1 14rem;
+}
+
+.object-group > summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+  font-weight: 600;
+}

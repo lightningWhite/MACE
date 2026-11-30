@@ -42,6 +42,7 @@ from mace.wizard.fields import (
     EffectBuilder,
     Field,
     Invalid,
+    Lines,
     MultiSelect,
     Repeat,
     Select,
@@ -49,7 +50,16 @@ from mace.wizard.fields import (
     TextList,
     parse_relative,
 )
-from mace.wizard.flow import Flow, Step, answered, dig, plant, slug
+from mace.wizard.flow import (
+    Flow,
+    Step,
+    answered,
+    dig,
+    free_id,
+    plant,
+    scoped_slug,
+    slug,
+)
 from mace.wizard.flows import FLOWS, GAME
 from mace.wizard.generators import FLAVOURS, PRESETS, SIZES, start_world, suggest_table
 from mace.wizard.language import Names, say_conditions
@@ -97,6 +107,9 @@ class Wizard:
     out: TextIO
     interactive: bool = True
     _catalog: Catalog | None = field(default=None, init=False)
+    #: The object being edited right now, so a scene made from a place or a
+    #: person can be named after it.
+    _editing: str | None = field(default=None, init=False)
 
     @property
     def catalog(self) -> Catalog:
@@ -365,11 +378,22 @@ class Wizard:
         kinds = [
             collection for collection in task.section.collections if collection in FLOWS
         ]
+        narrowed = ""
         while True:
             self._outside()
-            listed = self._objects(task)
+            everything = self._objects(task)
+            listed = [
+                (collection, option)
+                for collection, option in everything
+                if narrowed in f"{option.label} {option.value}".lower()
+            ]
             self.say("")
             self.say(f"  {task.section.title.upper()} — {task.section.help}")
+            if narrowed:
+                self.say(
+                    f"  (showing {len(listed)} of {len(everything)} matching "
+                    f"`{narrowed}` — `/` alone shows everything)"
+                )
             self.say("")
             if not listed:
                 self.say("    nothing here yet")
@@ -387,9 +411,14 @@ class Wizard:
                 actions = f"[g] {_GENERATORS[task.section.id]}   {actions}"
             if not kinds:
                 self.say("      This one is hand-written for now — no flow yet.")
+            if len(everything) > 12:
+                actions = f"/text to search   {actions}"
             self.say(f"      {actions}")
 
             typed = self.ask().lower()
+            if typed.startswith("/"):
+                narrowed = typed[1:].strip()
+                continue
             if typed in {"b", "back", ""}:
                 raise Leave
             if typed in {"q", "quit"}:
@@ -518,7 +547,11 @@ class Wizard:
             return None
         local_id = slug(name)
         if local_id in self.project.ids(flow.collection):
-            self.say(f"  There is already a `{local_id}`.")
+            free = free_id(set(self.project.ids(flow.collection)), local_id)
+            self.say(
+                f"  There is already a {flow.noun} with the id `{local_id}` in "
+                f"this pack. Try a more specific name, or `{free}`."
+            )
             return None
 
         authored: dict[str, Any] = {"id": local_id}
@@ -699,6 +732,30 @@ class Wizard:
         Stop
             When the author is done.
         """
+        previous = self._editing
+        self._editing = object_id if flow.collection != "scenes" else previous
+        try:
+            self._object_loop(flow, object_id)
+        finally:
+            self._editing = previous
+
+    def _object_loop(self, flow: Flow, object_id: str | None) -> None:
+        """Show an object's steps until the author leaves it.
+
+        Parameters
+        ----------
+        flow : Flow
+            Which flow builds it.
+        object_id : str or None
+            Which object.
+
+        Raises
+        ------
+        Leave
+            When the author goes back.
+        Stop
+            When the author is done.
+        """
         while True:
             self.say("")
             title = flow.title if object_id is None else f"{flow.title} — {object_id}"
@@ -782,6 +839,8 @@ class Wizard:
         Stop
             When the author is done.
         """
+        if isinstance(one, Lines):
+            return self._narration(one, current)
         if isinstance(one, TextList):
             return self._lines(current)
         if isinstance(one, ConditionBuilder):
@@ -877,7 +936,16 @@ class Wizard:
         name = self.ask(f"What is the new {flow.noun} called?  ")
         if not name:
             return None
-        local_id = slug(name)
+        local_id = (
+            scoped_slug(name, self._editing) if collection == "scenes" else slug(name)
+        )
+        if local_id in self.project.ids(collection):
+            free = free_id(set(self.project.ids(collection)), local_id)
+            self.say(
+                f"    There is already a {flow.noun} with the id `{local_id}` "
+                f"in this pack. Try a more specific name, or `{free}`."
+            )
+            return None
         authored: dict[str, Any] = {"id": local_id}
         if any(step.binding.leaf == "name" for step in flow.steps):
             authored["name"] = name
@@ -915,6 +983,92 @@ class Wizard:
             if not typed:
                 return kept
             kept.append(typed)
+
+    def _narration(self, one: Lines, current: Any) -> list[Any]:
+        """Collect narration lines, each of which may carry a condition.
+
+        Typing a line adds it. A line starting with `/` is a command on one
+        already there — so the common case, writing prose, is still one line
+        at a time and a blank line to finish.
+
+        Parameters
+        ----------
+        one : Lines
+            The field.
+        current : object
+            What is there now.
+
+        Returns
+        -------
+        list
+            The lines, plain strings where a line carries only text.
+
+        Raises
+        ------
+        Stop
+            When the author is done.
+        """
+        kept: list[Any] = list(_as_list(one.expand(current)))
+
+        def show() -> None:
+            for number, line in enumerate(kept, start=1):
+                notes = []
+                if isinstance(line, Mapping) and line.get("when"):
+                    said = one.steps[1].field.describe(line["when"], self.catalog)
+                    notes.append(f"only when {said}")
+                if isinstance(line, Mapping) and line.get("pause"):
+                    notes.append("then waits")
+                tail = f"   [{'; '.join(notes)}]" if notes else ""
+                self.say(f"      {number:>2}. {_line_text(line)}{tail}")
+
+        show()
+        commands = "/when N  /edit N  /remove N"
+        if one.pausable:
+            commands += "  /pause N"
+        self.say(
+            "    One line at a time. A blank line ends it. To change one "
+            f"already here: {commands}"
+        )
+        while True:
+            typed = self.ask("  + ")
+            if not typed:
+                return list(one.collapse(kept))
+            if not typed.startswith("/"):
+                kept.append({"text": typed})
+                continue
+            command, _, rest = typed[1:].partition(" ")
+            number = rest.strip()
+            if not number.isdigit() or not 1 <= int(number) <= len(kept):
+                self.say("    A command and a line number, like `/when 2`.")
+                continue
+            index = int(number) - 1
+            line = dict(kept[index])
+            if command == "remove":
+                kept.pop(index)
+            elif command == "edit":
+                text = self.ask("  text: ")
+                if text:
+                    line["text"] = text
+                    kept[index] = line
+            elif command == "pause" and one.pausable:
+                line["pause"] = not line.get("pause", False)
+                kept[index] = line
+            elif command == "when":
+                try:
+                    built = self._conditions(
+                        ConditionBuilder(optional=True), line.get("when")
+                    )
+                except Leave:
+                    continue
+                if built:
+                    line["when"] = built
+                else:
+                    line.pop("when", None)
+                kept[index] = line
+            else:
+                self.say("    One of /when /edit /remove /pause.")
+                continue
+            show()
 
     def _statblock(self, one: StatAllocator, current: Any) -> dict[str, Any]:
         """Collect named numbers, against a budget where there is one.
@@ -1131,7 +1285,7 @@ class Wizard:
             self.say(f"      ! that is not a valid {noun}: {_first_line(error)}")
             return None
 
-    def _repeat(self, one: Repeat, current: Any) -> list[Any]:
+    def _repeat(self, one: Repeat, current: Any) -> Any:
         """Collect a list of sub-objects, each built by its own little flow.
 
         Parameters
@@ -1143,15 +1297,15 @@ class Wizard:
 
         Returns
         -------
-        list
-            The entries.
+        object
+            The entries — a mapping, for a field whose content is one.
 
         Raises
         ------
         Stop
             When the author is done.
         """
-        kept = list(_as_list(current))
+        kept = list(_as_list(one.expand(current)))
         while True:
             self.say("")
             for number, entry in enumerate(kept, start=1):
@@ -1162,7 +1316,7 @@ class Wizard:
             self.say("      [a] add   [e] edit   [r] remove   [d] done")
             typed = self.ask().lower()
             if typed in {"d", "done", ""}:
-                return kept
+                return one.collapse(kept)
             if typed in {"r", "remove"} and kept:
                 which = self.ask("Remove which number?  ")
                 if which.isdigit() and 1 <= int(which) <= len(kept):

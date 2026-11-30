@@ -134,6 +134,8 @@ export interface FieldSpec {
   single?: boolean;
   of?: string;
   steps?: StepSpec[];
+  /** `lines` only: whether a line may ask the player to press enter. */
+  pausable?: boolean;
 }
 
 /** One question inside a repeat, which has no answer of its own. */
@@ -221,6 +223,10 @@ export interface SectionScreen {
     id: string;
     label: string;
     unfinished: boolean;
+    /** The file it is written in, relative to the pack. */
+    file?: string;
+    /** The story beat it realizes, if the story sketch links one. */
+    beat?: string | null;
   }>;
   problems: Problem[];
 }

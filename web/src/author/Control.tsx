@@ -17,10 +17,11 @@
  * would lose an author's content silently.
  */
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 
 import * as api from "./api";
 import { StudioError } from "./api";
+import { MadeFrom, suggestId } from "./madeFrom";
 import { isObject, type FieldSpec, type Option } from "./protocol";
 
 /** A `select`'s value when the author picked "+ create a new one" instead of
@@ -345,8 +346,12 @@ function CreateInline({
   onCancel: () => void;
 }) {
   const [typed, setTyped] = useState("");
+  const [chosen, setChosen] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const from = useContext(MadeFrom);
+  const suggested = suggestId(collection, typed, from);
+  const id = chosen ?? suggested;
 
   return (
     <form
@@ -358,7 +363,7 @@ function CreateInline({
         setWorking(true);
         setFailure(null);
         void api
-          .create(collection, name)
+          .create(collection, name, null, {}, { id, context: from })
           .then((frame) => {
             const screen = frame.screen;
             if (isObject(screen) && screen.id !== null) {
@@ -383,6 +388,16 @@ function CreateInline({
         disabled={busy || working}
         onChange={(event) => setTyped(event.target.value)}
       />
+      {typed.trim() === "" ? null : (
+        <input
+          className="field-input"
+          value={id}
+          aria-label="Its id"
+          title="Its id: what other content refers to it by"
+          disabled={busy || working}
+          onChange={(event) => setChosen(event.target.value)}
+        />
+      )}
       <button type="submit" disabled={busy || working || typed.trim() === ""}>
         Create
       </button>

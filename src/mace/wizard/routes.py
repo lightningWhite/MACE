@@ -158,11 +158,18 @@ class Made(Request):
         The section it is being made in, for the fields that section fixes.
     answers : dict
         Any other steps already answered, by step id.
+    id : str or None
+        The id the author chose instead of the suggested one.
+    context : str or None
+        `collection/id` of the object the author was editing, so a scene made
+        from a place or a person is named after it.
     """
 
     name: str
     section: str | None = None
     answers: dict[str, Any] = {}  # noqa: RUF012 — pydantic copies per instance
+    id: str | None = None
+    context: str | None = None
 
 
 class Road(Request):
@@ -1200,7 +1207,12 @@ def create(desk: Desk, collection: str, body: Made) -> dict[str, Any]:
     """
     try:
         made = current(desk).create(
-            collection, body.name, section=body.section, answers=body.answers
+            collection,
+            body.name,
+            section=body.section,
+            answers=body.answers,
+            new_id=body.id,
+            context=body.context,
         )
     except Unknown as error:
         raise RouteError(404, str(error)) from error

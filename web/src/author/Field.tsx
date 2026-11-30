@@ -62,6 +62,7 @@ function Body({ step, onAnswer, busy }: Props) {
     case "effects":
       return <Pieces step={step} onAnswer={onAnswer} busy={busy} />;
     case "repeat":
+    case "lines":
       return <Entries step={step} onAnswer={onAnswer} busy={busy} />;
     case "stat-allocator":
       return <Statblock step={step} onAnswer={onAnswer} busy={busy} />;
@@ -164,7 +165,7 @@ function Pieces({ step, onAnswer, busy }: Props) {
  * line's `when` is one condition — so adding replaces rather than appends,
  * and the button says so.
  */
-function PiecesEditor({
+export function PiecesEditor({
   kind,
   single,
   busy,
@@ -241,6 +242,7 @@ function Entries({ step, onAnswer, busy }: Props) {
   const held = (step.entries ?? []) as Entry[];
   const noun = step.field.of ?? "entry";
   const steps = step.field.steps ?? [];
+  const isLines = step.field.kind === "lines";
 
   const add = (values: Record<string, unknown>) => {
     setComposing(null);
@@ -263,7 +265,7 @@ function Entries({ step, onAnswer, busy }: Props) {
   return (
     <div className="pieces">
       {held.length === 0 ? (
-        <p className="dim">No {noun}s yet.</p>
+        <p className="dim">{isLines ? "No lines yet." : `No ${noun}s yet.`}</p>
       ) : (
         <ul className="piece-list">
           {held.map((one, index) => (
@@ -409,7 +411,7 @@ function EntryForm({
         <button
           type="button"
           disabled={busy || missing.length > 0}
-          onClick={() => onDone(assemble(steps, values))}
+          onClick={() => onDone(assemble(steps, values, initial?.values))}
         >
           {initial ? "Save it" : "Add it"}
         </button>
@@ -766,8 +768,15 @@ function plant(holder: Record<string, unknown>, path: string[], value: unknown):
 function assemble(
   steps: StepSpec[],
   values: Record<string, unknown>,
+  before?: Record<string, unknown>,
 ): Record<string, unknown> {
+  // Keys the form has no step for are kept as they were: reopening a row
+  // authored with something this form cannot show must not quietly drop it.
+  const known = new Set(steps.map((step) => keyOf(step.binds).split(".")[0]));
   const entry: Record<string, unknown> = {};
+  for (const [key, held] of Object.entries(before ?? {})) {
+    if (!known.has(key)) entry[key] = held;
+  }
   for (const step of steps) {
     const key = keyOf(step.binds);
     const value = values[key];
