@@ -222,6 +222,7 @@ def create_app(
                     "name": pack.manifest.name,
                     "version": str(pack.manifest.version),
                     "description": pack.manifest.description,
+                    "tags": list(pack.manifest.tags),
                 }
                 for pack in loaded.games
             ]

@@ -239,7 +239,8 @@
           "leg": 1,
           "of": 6,
           "waypoint": null,
-          "text": "The rain finds every gap in your cloak."
+          "text": "The rain finds every gap in your cloak.",
+          "time": "12:00"
         },
         {
           "kind": "weather.changed",
@@ -261,7 +262,8 @@
           "leg": 2,
           "of": 6,
           "waypoint": null,
-          "text": "The rain finds every gap in your cloak."
+          "text": "The rain finds every gap in your cloak.",
+          "time": "13:00"
         },
         {
           "kind": "travel.leg",
@@ -269,7 +271,8 @@
           "leg": 3,
           "of": 6,
           "waypoint": "peasants-quest:troll-bridge",
-          "text": "The road climbs, and the barley country falls away behind you."
+          "text": "The road climbs, and the barley country falls away behind you.",
+          "time": "15:00"
         },
         {
           "kind": "narrate",

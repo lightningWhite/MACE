@@ -281,7 +281,8 @@
           "leg": 1,
           "of": 2,
           "waypoint": null,
-          "text": "Cart ruts, and a hedge somebody has been meaning to lay for years."
+          "text": "Cart ruts, and a hedge somebody has been meaning to lay for years.",
+          "time": "11:00"
         },
         {
           "kind": "travel.leg",
@@ -289,7 +290,8 @@
           "leg": 2,
           "of": 2,
           "waypoint": null,
-          "text": "Cart ruts, and a hedge somebody has been meaning to lay for years."
+          "text": "Cart ruts, and a hedge somebody has been meaning to lay for years.",
+          "time": "11:30"
         },
         {
           "kind": "world.time",
@@ -297,7 +299,8 @@
           "day": 1,
           "dayPart": "day",
           "season": "autumn",
-          "elapsed": 3
+          "elapsed": 3,
+          "minutes": 90
         },
         {
           "kind": "moved",
@@ -769,7 +772,8 @@
           "leg": 1,
           "of": 2,
           "waypoint": null,
-          "text": "Cart ruts, and a hedge somebody has been meaning to lay for years."
+          "text": "Cart ruts, and a hedge somebody has been meaning to lay for years.",
+          "time": "12:30"
         },
         {
           "kind": "travel.leg",
@@ -777,7 +781,8 @@
           "leg": 2,
           "of": 2,
           "waypoint": null,
-          "text": "Cart ruts, and a hedge somebody has been meaning to lay for years."
+          "text": "Cart ruts, and a hedge somebody has been meaning to lay for years.",
+          "time": "13:00"
         },
         {
           "kind": "world.time",
@@ -785,7 +790,8 @@
           "day": 1,
           "dayPart": "day",
           "season": "autumn",
-          "elapsed": 3
+          "elapsed": 3,
+          "minutes": 90
         },
         {
           "kind": "moved",
@@ -887,7 +893,8 @@
           "leg": 1,
           "of": 6,
           "waypoint": null,
-          "text": "Crows argue in the branches overhead."
+          "text": "Crows argue in the branches overhead.",
+          "time": "14:30"
         },
         {
           "kind": "travel.leg",
@@ -895,7 +902,8 @@
           "leg": 2,
           "of": 6,
           "waypoint": null,
-          "text": "Crows argue in the branches overhead."
+          "text": "Crows argue in the branches overhead.",
+          "time": "15:00"
         },
         {
           "kind": "encounter",
@@ -920,7 +928,8 @@
           "leg": 3,
           "of": 6,
           "waypoint": "peasants-quest:troll-bridge",
-          "text": "The road climbs, and the barley country falls away behind you."
+          "text": "The road climbs, and the barley country falls away behind you.",
+          "time": "16:00"
         },
         {
           "kind": "narrate",
@@ -1353,7 +1362,8 @@
           "leg": 4,
           "of": 6,
           "waypoint": null,
-          "text": "Crows argue in the branches overhead."
+          "text": "Crows argue in the branches overhead.",
+          "time": "16:30"
         },
         {
           "kind": "weather.changed",
@@ -1373,7 +1383,8 @@
           "leg": 5,
           "of": 6,
           "waypoint": null,
-          "text": "Crows argue in the branches overhead."
+          "text": "Crows argue in the branches overhead.",
+          "time": "17:30"
         },
         {
           "kind": "weather.front",
@@ -1396,7 +1407,8 @@
           "leg": 6,
           "of": 6,
           "waypoint": null,
-          "text": "The road climbs, and the barley country falls away behind you."
+          "text": "The road climbs, and the barley country falls away behind you.",
+          "time": "18:30"
         },
         {
           "kind": "world.time",
@@ -1404,7 +1416,8 @@
           "day": 1,
           "dayPart": "dusk",
           "season": "autumn",
-          "elapsed": 5
+          "elapsed": 5,
+          "minutes": 150
         },
         {
           "kind": "moved",

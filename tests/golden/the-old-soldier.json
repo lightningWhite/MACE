@@ -282,7 +282,8 @@
           "leg": 1,
           "of": 6,
           "waypoint": null,
-          "text": "The road climbs, and the barley country falls away behind you."
+          "text": "The road climbs, and the barley country falls away behind you.",
+          "time": "11:00"
         },
         {
           "kind": "travel.leg",
@@ -290,7 +291,8 @@
           "leg": 2,
           "of": 6,
           "waypoint": null,
-          "text": "Crows argue in the branches overhead."
+          "text": "Crows argue in the branches overhead.",
+          "time": "12:00"
         },
         {
           "kind": "encounter",
@@ -315,7 +317,8 @@
           "leg": 3,
           "of": 6,
           "waypoint": "peasants-quest:troll-bridge",
-          "text": "The road climbs, and the barley country falls away behind you."
+          "text": "The road climbs, and the barley country falls away behind you.",
+          "time": "12:30"
         },
         {
           "kind": "narrate",
@@ -596,7 +599,8 @@
           "leg": 4,
           "of": 6,
           "waypoint": null,
-          "text": "Crows argue in the branches overhead."
+          "text": "Crows argue in the branches overhead.",
+          "time": "13:30"
         },
         {
           "kind": "weather.changed",
@@ -618,7 +622,8 @@
           "leg": 5,
           "of": 6,
           "waypoint": null,
-          "text": "Crows argue in the branches overhead."
+          "text": "Crows argue in the branches overhead.",
+          "time": "14:30"
         },
         {
           "kind": "weather.changed",
@@ -638,7 +643,8 @@
           "leg": 6,
           "of": 6,
           "waypoint": null,
-          "text": "Crows argue in the branches overhead."
+          "text": "Crows argue in the branches overhead.",
+          "time": "15:30"
         },
         {
           "kind": "world.time",
@@ -646,7 +652,8 @@
           "day": 1,
           "dayPart": "day",
           "season": "autumn",
-          "elapsed": 6
+          "elapsed": 6,
+          "minutes": 180
         },
         {
           "kind": "moved",

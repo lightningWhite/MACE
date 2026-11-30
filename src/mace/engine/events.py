@@ -297,6 +297,9 @@ class TravelLeg(Event):
         A place reached on this leg, if one was.
     text : str or None
         A line of road flavor, chosen for the hour and the weather.
+    time : str or None
+        The wall-clock time (`HH:MM`) at the end of the leg, so repeated legs
+        read as the road going by.
     """
 
     kind: ClassVar[str] = "travel.leg"
@@ -305,6 +308,7 @@ class TravelLeg(Event):
     of: int
     waypoint: str | None = None
     text: str | None = None
+    time: str | None = None
 
     def payload(self) -> dict[str, Any]:
         return {
@@ -313,6 +317,7 @@ class TravelLeg(Event):
             "of": self.of,
             "waypoint": self.waypoint,
             "text": self.text,
+            "time": self.time,
         }
 
 
@@ -367,6 +372,10 @@ class TimePassed(Event):
         Which season the calendar says it is.
     elapsed : int
         How many ticks passed.
+    minutes : int
+        How much world time that was, in minutes — what a tick is worth is the
+        game's decision, so a front-end saying "an hour passes" cannot work it
+        out for itself.
     """
 
     kind: ClassVar[str] = "world.time"
@@ -375,6 +384,7 @@ class TimePassed(Event):
     day_part: str
     season: str = ""
     elapsed: int = 0
+    minutes: int = 0
 
     def payload(self) -> dict[str, Any]:
         return {
@@ -383,6 +393,7 @@ class TimePassed(Event):
             "dayPart": self.day_part,
             "season": self.season,
             "elapsed": self.elapsed,
+            "minutes": self.minutes,
         }
 
 
