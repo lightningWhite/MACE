@@ -903,6 +903,58 @@ ENTITY = Flow(
             visible_when=("entity.kind", "item"),
         ),
         Step(
+            id="entity.item.worn.modify",
+            title="What does it change in whoever wears it?",
+            binds="entities[{id}].item.worn.modify",
+            field=Repeat(
+                of="change",
+                steps=(
+                    Step(
+                        id="worn.stat",
+                        title="Which stat?",
+                        binds="modify.stat",
+                        field=Text(placeholder="speed"),
+                    ),
+                    Step(
+                        id="worn.add",
+                        title="Add how much?",
+                        binds="modify.add",
+                        field=Number(integer=False, optional=True),
+                        help="A flat change; negative takes away.",
+                        optional=True,
+                    ),
+                    Step(
+                        id="worn.mult",
+                        title="Multiply by how much?",
+                        binds="modify.mult",
+                        field=Number(integer=False, optional=True),
+                        help="Applied after the flat change. Give this, that, or both.",
+                        optional=True,
+                    ),
+                ),
+            ),
+            help=(
+                "Held for as long as it is worn: put it on and the change "
+                "applies, take it off and it goes. Needs a slot above."
+            ),
+            optional=True,
+            visible_when=("entity.kind", "item"),
+        ),
+        Step(
+            id="entity.item.worn.states",
+            title="Does it put a fighting state on the wearer?",
+            binds="entities[{id}].item.worn.states",
+            field=MultiSelect(options=Fixed.of("obscured", "warded", "hastened")),
+            help=(
+                "While worn, the wearer has these for the whole of every "
+                "fight — obscured (half the blows aimed at them miss), "
+                "warded (half damage), hastened (more time to react). They "
+                "never run out; taking the item off ends them."
+            ),
+            optional=True,
+            visible_when=("entity.kind", "item"),
+        ),
+        Step(
             id="entity.item.damage.min",
             title="Minimum damage, if it's a weapon?",
             binds="entities[{id}].item.damage.min",

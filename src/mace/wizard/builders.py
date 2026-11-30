@@ -510,9 +510,19 @@ EFFECTS: tuple[Recipe, ...] = (
         label="Take something off",
         tag="unequip",
         group="Things and people",
-        help="Back into the pack.",
+        help="Back into the pack. Name the item, or empty a slot whatever is in it.",
         asks=(
-            Ask("item", "Which item?", _ITEM),
+            Ask(
+                "item",
+                "Which item?",
+                Select(options=Query("entities", where={"kind": "item"}), optional=True),
+                help="Give this or a slot, not both.",
+            ),
+            Ask(
+                "slot",
+                "Or empty which slot?",
+                Text(placeholder="mainHand", optional=True),
+            ),
             Ask("actor", "Who?", _ACTOR, default="player"),
         ),
     ),

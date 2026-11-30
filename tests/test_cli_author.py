@@ -121,7 +121,7 @@ def test_answering_a_step_writes_it_into_the_project(project: Project) -> None:
 
 
 def test_a_bad_answer_is_refused_and_asked_again(project: Project) -> None:
-    shown = drive(project, "1", "8", "half", "45", "b", "q", "n")
+    shown = drive(project, "1", "9", "half", "45", "b", "q", "n")
 
     assert "whole number" in shown
     assert dict(project.game or {})["world"]["minutesPerTick"] == 45
