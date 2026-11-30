@@ -105,6 +105,90 @@ GitHub panel cosmetics:
 - [ ] Phase 8, shared worlds. Far off. The direction is settled in
       open question 10.
 
+## 6. Found building The Lost Heir (2026-11-29)
+
+An eleven-chapter game (`packs/games/the-lost-heir`) was built end to end,
+partly by AI agents, as a stress test of what the engine and the wizard can
+say. Everything below is something it needed and had to work around, or
+something a person without AI could not have authored in the wizard.
+Fixed in the same change: the validator's false "quest is never started" for
+quests begun by `advanceQuest`, and a beaten player losing their location.
+
+### Engine
+
+- [ ] **Enemy footwork into the sweet band (decide first — changes combat
+      feel and goldens).** An enemy closes only when its move is strictly out
+      of reach (`_reachable`), so at the zero-effectiveness edge of its band it
+      swings for nothing, forever. Fights open at the player's weapon
+      `sweetMax` (3 ft bare-handed), so any attack whose sweet band ends short
+      of 3–4 ft is harmless — including `fantasy.core:bite` against a
+      swordsman (0 damage at 4 ft). Proposal: step toward the sweet band when
+      the range factor is below ~0.5. The Lost Heir works around it in content
+      (see the note atop its `moves:` in `common.yml`).
+- [ ] **Hidden-when for menu scenes.** A scene's `when` never hides it from the
+      menu (deliberate, so `else` works). Every conversation that changes with
+      the story becomes a "Speak with X" hub with conditional choices and a
+      "Take your leave". Want `visible:` to accept a condition, or a first-class
+      talk/topics construct.
+- [ ] **Worn gear and artifacts.** `equippable()` requires `damage`, so armour
+      can never be worn and nothing is equipped outside a fight. Want armour and
+      accessory slots (rings, amulets, cloaks) with passive effects while worn,
+      "Wield/Wear X" outside combat, putting one on or off as a fight response
+      costing a beat (the owner's example: a ring of invisibility), and an
+      `equip` effect.
+- [ ] **Combat-scoped states.** `applyModifier` ticks don't elapse inside a
+      fight and modifiers stack: Malgrath's "binding words" (speed −15 for 3
+      ticks) compounded every cast until timing windows vanished. Want
+      modifiers that count exchanges, a no-stack/refresh option, and states an
+      item or spell can grant (obscured/invisible, warded, hastened).
+- [ ] **Offensive spells.** A `use` effect can't target the opponent, so magic
+      is limited to heal/buff (the game's spells are usable items). Want an
+      opponent target for use-effects in combat.
+- [ ] **`deadlineTicks` does nothing.** It is in the model, schema and wizard;
+      the engine never reads it. Implement it or remove it.
+- [ ] **`rules.onDefeat`.** A road encounter's bare `combat:` entry has no
+      `onLose`, so losing a random fight ends a three-hour game. Want a
+      game-wide "struck down" scene (or `onLose` on combat entries).
+- [ ] **Wait until.** `advanceTime` takes fixed ticks, so "wait for nightfall"
+      over- or undershoots with the season. Want `advanceTime: {until: {dayPart: night}}`.
+- [ ] **Rename the player.** The reveal ("you are Edran") can't change the
+      protagonist's name. Want `setName` or a name per flag.
+- [ ] **`game.openingScene`.** Only backgrounds can open on a scene.
+- [ ] **`clearModifier: {label}`** — lift a timed penalty early (a healed wound).
+- [ ] **`scenePlayed` condition** instead of a hand-set flag per scene.
+- [ ] **Rehearsal setup** allows only setFlag/giveItem/advanceQuest/reveal, so
+      "playtest from chapter 9" starts at chapter-1 strength. Allow
+      `setStat`/`raiseMax`/equip.
+- [ ] **Balance tool.** Auto mode never draws a weapon or uses items and reads
+      at ~50%, so it can't judge a fight. A simulator with novice / learning /
+      veteran / expert players (win rate, exchanges, HP left per fight) was
+      essential and should ship as `mace balance`, with a wizard panel on an
+      enemy. Validation could also warn about attack moves whose sweet band ends
+      before 3 ft.
+
+### Wizard (what a person without AI couldn't author)
+
+- [ ] **`scene.when` copy is wrong.** "When is it available? Empty means
+      always" — but `when` doesn't hide a menu scene (see above).
+- [ ] **Narration variants.** `say`, `description` and `legDescriptions` are
+      plain text lists: no `{text, when}` variants and no `pause`.
+- [ ] **Location:** no `discovered` (essential for a hidden map), `visible`,
+      `type`, `climate` override or `flags`.
+- [ ] **Exit:** no `hiddenUntil` (secret or learned ways).
+- [ ] **Route:** no `waypoints` (with `stopIf`/`barredText`), `description` or `when`.
+- [ ] **Entity/item:** no `item.range`, `item.ammo`, `env`, `skills`,
+      `equipment`, `merchant`, `visible`, `flags`.
+- [ ] **No flows at all** for pressureEvents, celestialEvents, markets, goods,
+      calendars.
+- [ ] **Big packs.** ~1,000 objects over 15 files: the studio needs search,
+      and grouping by file or by beat. New-scene ids should be suggested with a
+      place prefix — parallel authoring hit id collisions (`hall-arrival`,
+      `the-beacon-burns`, `speak-with-pip`) three times.
+- [ ] Verify: EffectBuilder's scene pickers for `startCombat`
+      `onWin`/`onLose`/`onFlee`; nested `not`/`any`/`all` in the
+      ConditionBuilder; a choice whose `goto` loops back to its own scene
+      after effects ("wait, then look again").
+
 ## Waiting on the owner (not code)
 
 - One-time GitHub setup: `docs/github-setup.md` (GitHub App, sign-in Worker,
