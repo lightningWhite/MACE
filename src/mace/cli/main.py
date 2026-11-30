@@ -1,6 +1,7 @@
 """Entry point for the `mace` console script."""
 
 import argparse
+import json
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -9,6 +10,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from mace import __version__
+from mace.balance import PlayerOverrides, measure
 from mace.cli.author import author
 from mace.cli.brief import write_brief
 from mace.cli.bundle import bundle
@@ -138,6 +140,44 @@ def build_parser() -> argparse.ArgumentParser:
         "--steps", type=int, default=400, help="actions per playthrough (default 400)"
     )
     smoker.set_defaults(run=run_smoke)
+
+    balancer = commands.add_parser(
+        "balance",
+        help="measure how often players of four skill levels win a fight",
+        description=(
+            "Play a fight many times with simulated players (novice, learning, "
+            "veteran, expert) and report win rate, mean exchanges and mean "
+            "hitpoints left. Builds the fight directly; the game's scenes are "
+            "not needed. With no --vs, measures every hostile actor the game "
+            "defines that has a combat profile. See docs/07-combat.md."
+        ),
+    )
+    balancer.add_argument(
+        "paths",
+        nargs="*",
+        type=Path,
+        default=[Path("packs")],
+        help="pack directories to load (default: packs/)",
+    )
+    balancer.add_argument(
+        "--pack", help="the game to measure, if there is more than one"
+    )
+    balancer.add_argument(
+        "--vs",
+        action="append",
+        metavar="ENEMY[,ENEMY...]",
+        help="one fight; comma-join ids for a group fight; repeat for more fights",
+    )
+    for stat in ("hp", "stamina", "strength", "speed"):
+        balancer.add_argument(
+            f"--{stat}", type=float, help=f"the player's starting {stat}"
+        )
+    balancer.add_argument("--weapon", help="an item to arm the player with")
+    balancer.add_argument(
+        "--runs", type=int, default=60, help="fights per cell (default 60)"
+    )
+    balancer.add_argument("--json", action="store_true", help="machine-readable output")
+    balancer.set_defaults(run=run_balance)
 
     player = commands.add_parser(
         "play",
@@ -1074,6 +1114,50 @@ def run_validate(options: argparse.Namespace) -> int:
     stream = sys.stdout if report.ok else sys.stderr
     print(report.format(include=include), file=stream)
     return 0 if report.ok else 1
+
+
+def run_balance(options: argparse.Namespace) -> int:
+    """Run `mace balance`.
+
+    Parameters
+    ----------
+    options : argparse.Namespace
+        Parsed arguments.
+
+    Returns
+    -------
+    int
+        0 on success, 1 when the content or the request is unusable.
+    """
+    try:
+        library = load_library(*options.paths)
+        pack_id = choose_game(library, options.pack)
+        fights = (
+            [[e for e in group.split(",") if e] for group in options.vs]
+            if options.vs
+            else None
+        )
+        report = measure(
+            library,
+            pack_id,
+            fights,
+            PlayerOverrides(
+                hitpoints=options.hp,
+                stamina=options.stamina,
+                strength=options.strength,
+                speed=options.speed,
+                weapon=options.weapon,
+            ),
+            runs=options.runs,
+        )
+    except (ContentError, ValueError, KeyError) as error:
+        print(f"mace: {error}", file=sys.stderr)
+        return 1
+    if options.json:
+        print(json.dumps(report.record(), indent=2))
+    else:
+        print(report.format())
+    return 0
 
 
 def run_smoke(options: argparse.Namespace) -> int:
