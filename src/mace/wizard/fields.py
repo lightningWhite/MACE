@@ -883,6 +883,80 @@ class SeasonRows(Repeat):
 
 
 @dataclass(frozen=True, slots=True)
+class Visibility(Repeat):
+    """A scene's `visible`: always, never, or only when conditions hold.
+
+    The model accepts a bare bool or a list of conditions, which no single
+    control draws. The form edits one row, `{mode, when}`, and saving folds it
+    back: `always` is `true`, `never` is `false`, `when` is the conditions.
+    No row at all is the default, which is always.
+    """
+
+    def __post_init__(self) -> None:
+        # Imported here: `flow` imports this module.
+        from mace.wizard.flow import Step
+
+        object.__setattr__(self, "of", "rule")
+        if not self.steps:
+            object.__setattr__(
+                self,
+                "steps",
+                (
+                    Step(
+                        id="visibility.mode",
+                        title="Is it offered in menus?",
+                        binds="visibility.mode",
+                        field=Select(
+                            options=Fixed.of(
+                                ("always", "always"),
+                                ("never", "never — only another scene can reach it"),
+                                ("when", "only when the conditions below hold"),
+                            )
+                        ),
+                    ),
+                    Step(
+                        id="visibility.when",
+                        title="Offered only when…",
+                        binds="visibility.when",
+                        field=ConditionBuilder(),
+                        help="Used only when you chose 'only when'; otherwise ignored.",
+                        optional=True,
+                    ),
+                ),
+            )
+
+    def describe(self, value: Any, catalog: Catalog) -> str:
+        if value is None:
+            return "always"
+        if isinstance(value, bool):
+            return "always" if value else "never"
+        return "only when conditions hold"
+
+    def hint(self, catalog: Catalog) -> str:
+        return "always, never, or only when some conditions hold"
+
+    def expand(self, value: Any) -> Any:
+        if value is None:
+            return value
+        if isinstance(value, bool):
+            return [{"mode": "always" if value else "never"}]
+        return [{"mode": "when", "when": list(_sequence(value))}]
+
+    def collapse(self, value: Any) -> Any:
+        if not isinstance(value, list | tuple) or not value:
+            return None
+        row = value[0]
+        if not isinstance(row, Mapping):
+            return value
+        mode = row.get("mode")
+        if mode == "never":
+            return False
+        if mode == "when" and row.get("when"):
+            return list(row["when"])
+        return True
+
+
+@dataclass(frozen=True, slots=True)
 class Lines(Repeat):
     """Narration: lines that may carry a `when` and, in a scene, a `pause`.
 

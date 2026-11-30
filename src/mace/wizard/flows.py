@@ -30,6 +30,7 @@ from mace.wizard.fields import (
     StatAllocator,
     Text,
     TextList,
+    Visibility,
 )
 from mace.wizard.flow import Flow, Step
 from mace.wizard.flows_extra import EXTRA_FLOWS
@@ -164,6 +165,20 @@ GAME = Flow(
                 "These lines set the stage. The player presses enter between "
                 "each one, so break them where you want a beat."
             ),
+        ),
+        Step(
+            id="game.openingScene",
+            title="Is there a scene that opens the game?",
+            binds="game.openingScene",
+            field=Select(options=Query("scenes"), allow_create="scenes", optional=True),
+            help=(
+                "Plays once, after the introduction and the first look at the "
+                "starting place, before the player's first menu. It is for a "
+                "game with no character creation that still wants to open on "
+                "a scene. If the background the player picks has an opening "
+                "scene of its own, that one plays instead."
+            ),
+            optional=True,
         ),
         Step(
             id="game.player.entity",
@@ -307,6 +322,20 @@ GAME = Flow(
             help=(
                 "Exposure and rest are what give the weather teeth. Hunger and "
                 "thirst are off unless your game is about rations."
+            ),
+            optional=True,
+        ),
+        Step(
+            id="game.rules.onDefeat",
+            title="Which scene plays after a lost fight?",
+            binds="game.rules.onDefeat",
+            field=Select(options=Query("scenes"), allow_create="scenes", optional=True),
+            help=(
+                "Plays after any lost fight that has no ending of its own, "
+                "road encounters included. It must put the life pool back — "
+                "set it or heal it, or let the player rest — or the game is "
+                "still lost, because the pool is still empty. Blank leaves a "
+                "beaten player at zero."
             ),
             optional=True,
         ),
@@ -1767,12 +1796,13 @@ SCENE = Flow(
             id="scene.visible",
             title="Is it offered in menus?",
             binds="scenes[{id}].visible",
-            field=Bool(optional=True),
+            field=Visibility(),
             help=(
-                "No keeps the scene out of every menu, so it can only be "
-                "reached by another scene's `goto`. Unanswered is yes. This "
-                "is different from 'when does it play': a scene can be "
-                "offered and still fall through to its `else`."
+                "Decides whether the scene appears in a menu: always, never "
+                "(so only another scene's `goto` can reach it), or only when "
+                "conditions hold. That is different from 'when does it "
+                "play', which decides whether it plays or falls through to "
+                "its `else` once reached. Leave it empty for always."
             ),
             optional=True,
         ),
@@ -1847,7 +1877,12 @@ QUEST = Flow(
                         title="Is there a deadline?",
                         binds="stages.deadlineTicks",
                         field=Number(minimum=1, optional=True),
-                        help="In ticks from when the stage began.",
+                        help=(
+                            "How many ticks the stage may stay current before "
+                            "the quest fails. A tick is the game's minutes per "
+                            "tick, so with thirty-minute ticks, 48 is a day. "
+                            "Leave it blank for no limit."
+                        ),
                         optional=True,
                     ),
                     Step(

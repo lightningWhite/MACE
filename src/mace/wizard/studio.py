@@ -2572,6 +2572,12 @@ def _summarise(entry: Any) -> str:
         ]
         tail = "".join(f" [{note}]" for note in notes if note)
         return f"{entry['text']}{tail}"
+    if entry.get("mode") in ("always", "never", "when"):
+        return {
+            "always": "offered always",
+            "never": "never offered",
+            "when": "offered only when conditions hold",
+        }[entry["mode"]]
     return " · ".join(f"{key}: {value}" for key, value in entry.items())
 
 

@@ -210,3 +210,64 @@ def test_every_model_field_is_bound(collection: str) -> None:
     walk(COLLECTION_MODELS[collection], ())
     del types
     assert not gaps, f"{collection}: model fields no step binds: {gaps}"
+
+
+def test_every_game_manifest_field_is_bound() -> None:
+    """The game manifest and its nested models are covered like a collection."""
+    import typing
+
+    from pydantic import BaseModel
+
+    from mace.model.game import Game
+
+    def submodel(annotation: Any) -> type[BaseModel] | None:
+        if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+            return annotation
+        for arg in typing.get_args(annotation):
+            found = submodel(arg)
+            if found is not None:
+                return found
+        return None
+
+    def camel(name: str) -> str:
+        head, *rest = name.split("_")
+        return head + "".join(part.title() for part in rest)
+
+    bound = {tuple(step.binding.path) for step in GAME.steps}
+    gaps: list[str] = []
+
+    def walk(model: type[BaseModel], prefix: tuple[str, ...]) -> None:
+        for name, info in model.model_fields.items():
+            path = (*prefix, info.alias or camel(name))
+            if path in bound:
+                continue
+            if any(b[: len(path)] == path for b in bound):
+                sub = submodel(info.annotation)
+                if sub is not None:
+                    walk(sub, path)
+                continue
+            gaps.append(".".join(path))
+
+    walk(Game, ())
+    assert not gaps, f"game manifest fields no step binds: {gaps}"
+
+
+@pytest.mark.parametrize(
+    "stored",
+    [True, False, [{"flag": "met-troll"}], [{"dayPart": ["night"]}, {"flag": "x"}]],
+)
+def test_scene_visible_round_trips_bool_and_conditions(stored: Any) -> None:
+    from mace.wizard.fields import Visibility
+
+    field = Visibility()
+    assert field.collapse(field.expand(stored)) == stored
+    assert field.collapse([]) is None
+    assert field.collapse([{"mode": "when"}]) is True
+
+
+def test_the_scene_flow_authors_visible_as_a_rule() -> None:
+    from mace.wizard.fields import Visibility
+
+    step = FLOWS["scenes"].step("scene.visible")
+    assert isinstance(step.field, Visibility)
+    assert "else" in step.help
