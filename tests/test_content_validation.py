@@ -261,6 +261,45 @@ def test_a_quest_nothing_starts_is_a_warning(tmp_path: Path) -> None:
     assert any(p.object_id == "forgotten" for p in report.warnings)
 
 
+def test_a_quest_another_starts_is_not_a_loose_end(tmp_path: Path) -> None:
+    """A quest begun by an `advanceQuest` effect is started, wherever it sits.
+
+    Chained quests — the next begun from the last one's `onComplete`, or from
+    a scene — were reported as never started because only `game.quests` was
+    consulted.
+    """
+    stage = {
+        "id": "one",
+        "journal": "Do the thing.",
+        "complete": [{"atLocation": {"location": "home"}}],
+    }
+    document = world(
+        quests=[
+            {
+                "id": "first",
+                "name": "First",
+                "stages": [stage],
+                "onComplete": [{"advanceQuest": {"quest": "second"}}],
+            },
+            {"id": "second", "name": "Second", "stages": [stage]},
+            {"id": "third", "name": "Third", "stages": [stage]},
+        ]
+    )
+    document["scenes"] = [
+        {"id": "begin-third", "effects": [{"advanceQuest": {"quest": "third"}}]}
+    ]
+    game = playable_game(quests=["first"])
+    write_pack(
+        tmp_path,
+        "chained",
+        kind="game",
+        files={"world.yml": document, "game.yml": game},
+    )
+    report = validate_paths(tmp_path / "chained")
+    unstarted = {p.object_id for p in report.warnings if "never started" in p.message}
+    assert unstarted == set()
+
+
 def test_a_scene_that_does_nothing_is_a_warning(tmp_path: Path) -> None:
     write_pack(tmp_path, "empty", files={"a.yml": {"scenes": [{"id": "nothing"}]}})
     report = validate_paths(tmp_path / "empty")

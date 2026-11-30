@@ -672,7 +672,11 @@ def _after_combat(context: RuleContext, events: list[Event]) -> bool:
             # was: the troll who lives under the bridge is still under the
             # bridge afterwards, and `onWin` decides what it says now.
             del state.entities[combatant.actor]
-        elif combatant.defeated:
+        elif combatant.defeated and combatant.actor != state.player:
+            # A beaten enemy leaves the board; a beaten player does not. Where
+            # they come to is the `onLose` scene's business — it may `move`
+            # them — and without one they come to where they fell, never
+            # nowhere (which would leave a menu with no place to offer).
             gone.location = None
 
     if fight.outcome == "fled" and _fled(fight, context, events):

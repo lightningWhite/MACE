@@ -41,7 +41,7 @@ from mace.model import (
 from mace.model.base import RESERVED_ACTORS, RESERVED_RESPONSES, ContentModel, Reference
 from mace.model.calendar import STANDARD_YEAR
 from mace.model.conditions import DayPartIs
-from mace.model.effects import FireEvent, SetPressure
+from mace.model.effects import AdvanceQuest, FireEvent, SetPressure
 
 __all__ = [
     "Problem",
@@ -651,8 +651,9 @@ def _check_game(library: Library, pack: LoadedPack) -> Iterator[Problem]:
             collection="game",
         )
 
+    started = set(game.quests) | _quests_started(pack)
     for local_id in sorted(pack.quests):
-        if local_id not in game.quests:
+        if local_id not in started:
             yield Problem(
                 severity=Severity.WARNING,
                 message=(
@@ -885,6 +886,63 @@ def _resolves(
     except ContentError:
         return False
     return True
+
+
+def _quests_started(pack: LoadedPack) -> set[str]:
+    """Every quest something in a pack starts with an `advanceQuest` effect.
+
+    A quest chained from another's `onComplete`, or begun by a scene, is as
+    started as one listed in `game.quests`; only a quest nothing starts at all
+    is a loose end.
+
+    Parameters
+    ----------
+    pack : LoadedPack
+        The pack to search.
+
+    Returns
+    -------
+    set of str
+        The quests named, as written (bare local ids, or `pack:id`).
+    """
+    started: set[str] = set()
+    for _collection, _local_id, definition in _each_definition(pack):
+        started.update(_advanced_in(definition))
+    if pack.game is not None:
+        started.update(_advanced_in(pack.game))
+    return {
+        reference.split(":", 1)[1] if reference.startswith(f"{pack.id}:") else reference
+        for reference in started
+    }
+
+
+def _advanced_in(value: Any) -> Iterator[str]:
+    """Find the quests `advanceQuest` effects name inside a validated value.
+
+    Parameters
+    ----------
+    value : object
+        A model, collection, or scalar.
+
+    Yields
+    ------
+    str
+        Each quest named.
+    """
+    if isinstance(value, AdvanceQuest):
+        yield value.quest
+        return
+    if isinstance(value, ContentModel):
+        for name in type(value).model_fields:
+            yield from _advanced_in(getattr(value, name))
+        return
+    if isinstance(value, Mapping):
+        for item in value.values():
+            yield from _advanced_in(item)
+        return
+    if isinstance(value, tuple | list):
+        for item in value:
+            yield from _advanced_in(item)
 
 
 def _events_named(

@@ -3133,3 +3133,38 @@ def test_an_enemys_winded_beat_is_always_against_the_player(tmp_path: Path) -> N
     openings = [t for t in tells if t["opening"]]
     assert openings, "a starved thug should have left the hero an opening"
     assert all(t["defender"] == "brawl:hero" for t in tells)
+
+
+def test_a_beaten_player_comes_to_where_they_fell(tmp_path: Path) -> None:
+    """Losing a fight never leaves the player standing nowhere.
+
+    A beaten enemy leaves the board; the protagonist used to be swept off it
+    too, so an `onLose` scene that heals rather than moves left the player
+    with no location and no menu to offer.
+    """
+    library = brawl_pack(
+        tmp_path,
+        scenes=[
+            {
+                "id": "pick-a-fight",
+                "prompt": "Start something",
+                "effects": [
+                    {"startCombat": {"against": "thug", "onLose": "you-came-to"}}
+                ],
+            },
+            {
+                "id": "you-came-to",
+                "visible": False,
+                "say": "You come to in the dirt.",
+                "effects": [{"setStat": {"stat": "hitpoints", "value": 5}}],
+            },
+        ],
+    )
+    result = start(library)
+    for _ in range(40):
+        if result.state.combat is None:
+            break
+        result = answer(result.state, library, "dodge", share=0.1)
+    assert "brawl:you-came-to" in result.state.played
+    assert result.state.location == "brawl:yard"
+    assert result.state.pending is not None and result.state.pending.options

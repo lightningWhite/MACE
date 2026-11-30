@@ -1215,7 +1215,7 @@
         },
         {
           "kind": "moved",
-          "from": null,
+          "from": "peasants-quest:troll-bridge",
           "to": "peasants-quest:fenmoor",
           "route": null,
           "ticks": 0
