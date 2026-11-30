@@ -250,6 +250,9 @@ def begin(
     state.combat_mode = combat_mode
     state.time_pressure = time_pressure
     opening = _create_character(library, pack_id, state, character)
+    if opening is None and pack.game.opening_scene is not None:
+        # A background's opening, when it has one, wins: it is more specific.
+        opening = library.resolve(pack.game.opening_scene, "scenes", within=pack_id)
     context = _context(library, state, pack.game)
     events: list[Event] = []
 
@@ -1624,7 +1627,7 @@ def _barred(
     )
     if blocker is None:
         return "the way is still barred" if still else "the way is barred"
-    name = context.definition(blocker).name
+    name = context.name_of(blocker)
     return f"{name} still bars the way" if still else f"{name} bars the way"
 
 
@@ -2623,7 +2626,12 @@ def _advance_quests(context: RuleContext, events: list[Event]) -> None:
         if stage is None:
             continue
 
-        if stage.fail and all_hold(stage.fail, context):
+        out_of_time = (
+            stage.deadline_ticks is not None
+            and progress.stage_entered_tick is not None
+            and state.tick - progress.stage_entered_tick >= stage.deadline_ticks
+        )
+        if out_of_time or (stage.fail and all_hold(stage.fail, context)):
             progress.status = QuestStatus.FAILED
             events.append(QuestUpdated(quest_id, "failed", progress.stage))
             outcome = apply_all(quest.on_fail, context, source=quest_id)
@@ -2641,6 +2649,7 @@ def _advance_quests(context: RuleContext, events: list[Event]) -> None:
         position = order.index(progress.stage)
         if position + 1 < len(order):
             progress.stage = order[position + 1]
+            progress.stage_entered_tick = state.tick
             journal = stages[progress.stage].journal
             events.append(QuestUpdated(quest_id, "active", progress.stage, journal))
             entered = apply_all(
@@ -2815,7 +2824,7 @@ def _offer_stallholder(
     block = market_trade.merchant_at(context, entity)
     if block is None or market_trade.look(context, entity) is None:
         return
-    name = context.definition(entity).name
+    name = context.name_of(entity)
     options.append(
         PendingChoice(
             prompt=block.prompt or f"Trade with {name}",
@@ -2868,7 +2877,12 @@ def _offer_scene(
     """
     scene_id = context.qualify(reference, "scenes")
     scene = _scene(scene_id, context)
-    if not scene.visible or scene.prompt is None:
+    if scene.prompt is None:
+        return
+    if isinstance(scene.visible, bool):
+        if not scene.visible:
+            return
+    elif not all_hold(scene.visible, context):
         return
     if scene.once and scene_id in context.state.played:
         return
@@ -2960,6 +2974,7 @@ def _initial_state(
             status=QuestStatus.ACTIVE,
             stage=_first_stage(library, quest_id),
             started_at_tick=state.tick,
+            stage_entered_tick=state.tick,
         )
     return state
 

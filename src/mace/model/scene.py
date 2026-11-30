@@ -58,11 +58,23 @@ class Choice(ContentModel):
 
 
 class Scene(ContentModel):
-    """A unit of interaction: some narration, some changes, and what comes next."""
+    """A unit of interaction: some narration, some changes, and what comes next.
+
+    Attributes
+    ----------
+    visible : bool or tuple of Condition
+        Whether the scene is offered in the location menu (it needs a `prompt`
+        to be offered at all). `false` never offers it; a condition, or a list
+        of them, offers it only while they all hold, so a talk scene can
+        appear after a flag is raised. This is about the *menu*, nothing else.
+    when : tuple of Condition or None
+        Conditions for the scene to play when it is reached. A scene whose
+        `when` fails does not hide from the menu — it plays its `else`.
+    """
 
     id: Id
     prompt: str | None = None
-    visible: bool = True
+    visible: bool | Conditions = True
     when: Conditions | None = None
     say: Say = ()
     effects: tuple[Effect, ...] = ()

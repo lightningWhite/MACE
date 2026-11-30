@@ -23,8 +23,22 @@ from mace.model import Effect
 
 __all__ = ["SETUP_TAGS", "parse"]
 
-#: The effects a setup may contain: state is set, nothing happens.
-SETUP_TAGS = frozenset({"setFlag", "giveItem", "advanceQuest", "reveal"})
+#: The effects a setup may contain: state is set, nothing happens. `setStat`
+#: and `raiseMax` let a playtest from chapter nine start at chapter-nine
+#: strength; `setVar` and `setName` carry the story's variables and the
+#: reveal. None of them narrates, draws a random number, or moves the clock.
+SETUP_TAGS = frozenset(
+    {
+        "setFlag",
+        "giveItem",
+        "advanceQuest",
+        "reveal",
+        "setStat",
+        "raiseMax",
+        "setVar",
+        "setName",
+    }
+)
 
 
 def parse(records: Sequence[Mapping[str, Any]]) -> tuple[Effect, ...]:

@@ -200,6 +200,18 @@ deadlines, moves weather fronts, and lets event pressure keep rising. So the
 decision "shelter here until it passes, or push on cold" is a real one with real
 stakes on both sides, and neither answer is always right.
 
+**Waiting until.** `advanceTime` takes either a fixed `ticks` or an `until`:
+`{advanceTime: {until: {dayPart: [night]}}}` runs the clock to the next tick
+that *begins* a listed day part, so "wait for nightfall" is right whatever the
+season shifts the parts to (`mace.core:wait-until-dark` and
+`wait-until-morning` are ready-made menu scenes). The rule when the clock is
+already inside a listed part: the wait is for the **next start**, a day away
+for the same part, never zero ticks. A wait is capped at one full day, so a
+list that names every part, or a part the calendar does not have, advances a
+day instead of hanging. `until: {season: [winter]}` works the same way against
+seasons, capped at one year. The time passes tick by tick like any wait, so an
+encounter can still cut it short.
+
 Hunger and thirst use the same machinery but are **optional**, enabled per game:
 
 ```yaml

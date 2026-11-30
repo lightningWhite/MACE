@@ -125,7 +125,7 @@ quests begun by `advanceQuest`, and a beaten player losing their location.
       swordsman (0 damage at 4 ft). Proposal: step toward the sweet band when
       the range factor is below ~0.5. The Lost Heir works around it in content
       (see the note atop its `moves:` in `common.yml`).
-- [ ] **Hidden-when for menu scenes.** A scene's `when` never hides it from the
+- [x] **Hidden-when for menu scenes.** A scene's `when` never hides it from the
       menu (deliberate, so `else` works). Every conversation that changes with
       the story becomes a "Speak with X" hub with conditional choices and a
       "Take your leave". Want `visible:` to accept a condition, or a first-class
@@ -144,21 +144,22 @@ quests begun by `advanceQuest`, and a beaten player losing their location.
 - [ ] **Offensive spells.** A `use` effect can't target the opponent, so magic
       is limited to heal/buff (the game's spells are usable items). Want an
       opponent target for use-effects in combat.
-- [ ] **`deadlineTicks` does nothing.** It is in the model, schema and wizard;
+- [x] **`deadlineTicks` does nothing.** It is in the model, schema and wizard;
       the engine never reads it. Implement it or remove it.
 - [ ] **`rules.onDefeat`.** A road encounter's bare `combat:` entry has no
       `onLose`, so losing a random fight ends a three-hour game. Want a
       game-wide "struck down" scene (or `onLose` on combat entries).
-- [ ] **Wait until.** `advanceTime` takes fixed ticks, so "wait for nightfall"
+- [x] **Wait until.** `advanceTime` takes fixed ticks, so "wait for nightfall"
       over- or undershoots with the season. Want `advanceTime: {until: {dayPart: night}}`.
-- [ ] **Rename the player.** The reveal ("you are Edran") can't change the
+- [x] **Rename the player.** The reveal ("you are Edran") can't change the
       protagonist's name. Want `setName` or a name per flag.
-- [ ] **`game.openingScene`.** Only backgrounds can open on a scene.
+- [x] **`game.openingScene`.** Only backgrounds can open on a scene.
 - [ ] **`clearModifier: {label}`** — lift a timed penalty early (a healed wound).
-- [ ] **`scenePlayed` condition** instead of a hand-set flag per scene.
-- [ ] **Rehearsal setup** allows only setFlag/giveItem/advanceQuest/reveal, so
+- [x] **`scenePlayed` condition** instead of a hand-set flag per scene.
+- [x] **Rehearsal setup** allows only setFlag/giveItem/advanceQuest/reveal, so
       "playtest from chapter 9" starts at chapter-1 strength. Allow
-      `setStat`/`raiseMax`/equip.
+      `setStat`/`raiseMax`/equip. Done for setStat, raiseMax, setVar and
+      setName; equip waits on worn gear.
 - [ ] **Balance tool.** Auto mode never draws a weapon or uses items and reads
       at ~50%, so it can't judge a fight. A simulator with novice / learning /
       veteran / expert players (win rate, exchanges, HP left per fight) was

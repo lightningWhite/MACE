@@ -407,6 +407,13 @@ CONDITIONS: tuple[Recipe, ...] = (
         ),
     ),
     Recipe(
+        label="A scene has played",
+        tag="scenePlayed",
+        group="The story",
+        help="True for the rest of the game once the scene has been reached.",
+        asks=(Ask("", "Which scene?", Select(options=Query("scenes"))),),
+    ),
+    Recipe(
         label="Random chance",
         tag="chance",
         group="Chance and combinations",
@@ -800,6 +807,16 @@ EFFECTS: tuple[Recipe, ...] = (
             Ask("entity", "On whom or what?", _ANY_ENTITY),
             Ask("flag", "Which flag?", Text(placeholder="has-spoken")),
             Ask("value", "Set it, or clear it?", Bool(optional=True), default=True),
+        ),
+    ),
+    Recipe(
+        label="Rename someone",
+        tag="setName",
+        group="The story",
+        help="The reveal — the stranger learns they are Edran. Display only.",
+        asks=(
+            Ask("name", "Their new name?", Text(placeholder="Edran")),
+            Ask("actor", "Who?", _ACTOR, default="player"),
         ),
     ),
     Recipe(

@@ -76,6 +76,7 @@ from mace.model.effects import (
     SetDisposition,
     SetFlag,
     SetLight,
+    SetName,
     SetPressure,
     SetRouteTicks,
     SetStat,
@@ -309,6 +310,10 @@ def apply(
         actor.disposition = payload.to
         return
 
+    if isinstance(payload, SetName):
+        _actor(payload.actor, context).display_name = payload.name
+        return
+
     if isinstance(payload, SetVar):
         raw = payload.value
         value = (
@@ -338,7 +343,15 @@ def apply(
         return
 
     if isinstance(payload, AdvanceTime):
-        outcome.elapsed += payload.ticks
+        if payload.until is None:
+            assert payload.ticks is not None
+            outcome.elapsed += payload.ticks
+        else:
+            outcome.elapsed += context.clock.ticks_until(
+                state.tick + outcome.elapsed,
+                day_parts=payload.until.day_part or (),
+                seasons=payload.until.season or (),
+            )
         return
 
     if isinstance(payload, Rest):
@@ -631,6 +644,7 @@ def _advance_quest(
     if progress.started_at_tick is None:
         progress.started_at_tick = context.state.tick
     progress.stage = stage
+    progress.stage_entered_tick = context.state.tick
     progress.status = QuestStatus.ACTIVE
     journal = next(entry.journal for entry in stages if entry.id == stage)
     outcome.events.append(QuestUpdated(quest_id, "active", stage, journal))

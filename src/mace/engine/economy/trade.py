@@ -943,7 +943,7 @@ def _stall(
 
     return Stall(
         merchant=entity.instance_id,
-        name=context.definition(entity).name,
+        name=context.name_of(entity),
         market=backing.id,
         mobile=backing.mobile,
         currency=currency,

@@ -208,6 +208,9 @@ class EntityState:
         authored `Condition` rather than re-derived, because the effect that
         attached them is long gone by the time it comes true — "as far as the
         castle" has to outlive the scene that said it.
+    display_name : str or None
+        What this entity is called now, when a `setName` effect renamed it.
+        `None` means the content's own name. Session state, never content.
     stat_caps : dict
         Permanent additions to a stat's ceiling, on top of whatever `max` the
         content declared — a heart found, a season of training, `chopped
@@ -238,6 +241,7 @@ class EntityState:
     ally: bool = False
     transient: bool = False
     ally_until: Any = None
+    display_name: str | None = None
     stat_caps: dict[str, float] = field(default_factory=dict)
     resolved_stats: dict[str, float] = field(default_factory=dict)
 
@@ -568,12 +572,17 @@ class QuestState:
         The current stage's id.
     started_at_tick : int or None
         When it became active, for deadline conditions.
+    stage_entered_tick : int or None
+        When the current stage became current, which is what a stage's
+        `deadlineTicks` counts from. It lives in state, not content, and is
+        rebuilt by replaying the action log like everything else.
     """
 
     quest: str
     status: QuestStatus = QuestStatus.HIDDEN
     stage: str | None = None
     started_at_tick: int | None = None
+    stage_entered_tick: int | None = None
 
 
 @dataclass(slots=True)

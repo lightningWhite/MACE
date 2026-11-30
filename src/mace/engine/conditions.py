@@ -35,6 +35,7 @@ from mace.model.conditions import (
     PriceIs,
     QuestAtStage,
     QuestOutcome,
+    ScenePlayed,
     SeasonIs,
     StatCompare,
     WeatherIs,
@@ -142,6 +143,9 @@ def holds(condition: Condition, context: RuleContext) -> bool:
     if isinstance(payload, QuestAtStage):
         quest = context.state.quests.get(_quest(payload.quest, context))
         return quest is not None and quest.stage == payload.stage
+
+    if isinstance(payload, ScenePlayed):
+        return context.qualify(payload.scene, "scenes") in context.state.played
 
     if isinstance(payload, QuestOutcome):
         quest = context.state.quests.get(_quest(payload.quest, context))

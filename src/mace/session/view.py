@@ -666,7 +666,7 @@ def _sheet(context: RuleContext) -> Sheet:
 
     return Sheet(
         entity=player.instance_id,
-        name=definition.name,
+        name=context.name_of(player),
         background=context.state.background,
         stats=tuple(gauges),
         exposure=player.exposure,

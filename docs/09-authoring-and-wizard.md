@@ -306,7 +306,7 @@ contributes, per linked object:
 
 | `realizedBy` | what is set up |
 | --- | --- |
-| `scenes/x` | the scene's own effects, limited to `setFlag` (when it sets), `giveItem`, `advanceQuest` and `reveal`. Its choices are branches the player picks between, so none is assumed. |
+| `scenes/x` | the scene's own effects, limited to `setFlag` (when it sets), `giveItem`, `advanceQuest`, `reveal`, `setStat`, `raiseMax`, `setVar` and `setName`. Its choices are branches the player picks between, so none is assumed. |
 | `quests/x` | the quest taken to its last stage and completed |
 | `locations/x` | the place revealed on the map |
 | anything else | nothing: a character or an item existing is not a thing that was *done* |
@@ -333,7 +333,12 @@ playtest to the same place. Content is never written to: it is flags on this
 playthrough's entities, items in this playthrough's pockets. A golden recording
 may carry `setup` (`tests/golden/beat-toll-already-paid.json`).
 
-The allowlist (`mace.engine.rehearsal.SETUP_TAGS`) is the safety: a setup may set
+The allowlist (`mace.engine.rehearsal.SETUP_TAGS`: `setFlag`, `giveItem`,
+`advanceQuest`, `reveal`, `setStat`, `raiseMax`, `setVar`, `setName`) is the
+safety. The last four are what let "playtest from chapter 9" begin at chapter-9
+strength and with the story's variables and names already set: a scene that
+raised the hero's maximum or set a stat does so in the setup too, in the order
+the scene wrote them. A setup may set
 world state and nothing else (no narration, fights, clock moves or ending the
 game), and the engine refuses any other tag whoever supplies it.
 
@@ -637,7 +642,8 @@ if a tag is added without saying whether it is a key.
   `flag ... is: false` require nothing. `expr`, `chance`, stat and price
   conditions are *opaque*: counted as met, and printed on the chart as
   "depends on ...". Weather, season and day part are *world*: the same.
-  `questFailed` is deliberately not a key.
+  `scenePlayed` is a key on reaching that scene (so a scene that plays gives
+  it). `questFailed` is deliberately not a key.
 - The reading plays the graph forward **optimistically** — opaque conditions
   pass, any provider anywhere counts — to find every key that can be had at
   all. Anything it cannot place behind a gate is treated as given freely by
@@ -660,6 +666,15 @@ The three problems, as built:
 - **Dead end** (note) is flags only, and a flag counts as checked if any condition
   mentions it (including under `not`) or any expression's text contains its
   name, since an expression can read a flag in ways a condition does not show.
+
+A scene's `visible` and its `when` are different questions, and the chart reads
+them differently. `when` gates what happens when the scene is reached (and its
+`else` is still reachable); `visible` gates whether a *location menu* offers the
+scene at all. A menu scene whose `visible` carries conditions therefore gets its
+own gate, "the menu entry for ...", requiring being at the place *and* those
+conditions, so a talk scene hidden until a flag is raised is a missing key if
+nothing raises the flag. `visible: true/false` is not a condition and adds
+nothing. A `scenePlayed` condition is a key on reaching that scene.
 
 `mace.wizard.dependencies.Analysis.record()` is the JSON-safe projection the
 client chart will draw: the tree, flat nodes and edges, and the problems.

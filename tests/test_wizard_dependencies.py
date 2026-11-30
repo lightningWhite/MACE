@@ -181,6 +181,7 @@ REQUIREMENT_FOR_ROLE = {
     "place": "key",
     "stage": "key",
     "complete": "key",
+    "scene": "key",
     "all": "all",
     "any": "any",
     "not": None,
@@ -665,3 +666,31 @@ def test_a_bug_in_the_reading_is_a_note_not_a_crash(
     report = validate_library(load_library(Path("packs")))
     notes = [p for p in report.problems if "dependency check" in p.message]
     assert notes and all(p.severity is Severity.NOTE for p in notes)
+
+
+def test_a_menu_scene_hidden_until_a_key_nothing_gives_is_a_warning(
+    tmp_path: Path,
+) -> None:
+    world = gated_scene(None)
+    world["scenes"][0]["prompt"] = "Hail the ferry"
+    world["scenes"][0]["visible"] = [{"hasItem": {"item": "locket"}}]
+    [message] = messages(read(tmp_path, **world), "missing-key")
+    assert "requires Locket; nothing in this game gives it" in message
+
+
+def test_a_menu_scene_hidden_until_a_key_something_gives_is_fine(
+    tmp_path: Path,
+) -> None:
+    world = gated_scene(None)
+    world["scenes"][0]["prompt"] = "Hail the ferry"
+    world["scenes"][0]["visible"] = [{"hasItem": {"item": "gold"}}]
+    assert messages(read(tmp_path, **world), "missing-key") == []
+
+
+def test_a_scene_played_condition_is_satisfied_by_reaching_the_scene(
+    tmp_path: Path,
+) -> None:
+    world = gated_scene({"scenePlayed": "pray"})
+    world["scenes"].append({"id": "pray", "say": ["You pray."]})
+    world["locations"][0]["onArrive"] = "pray"
+    assert messages(read(tmp_path, **world), "missing-key") == []

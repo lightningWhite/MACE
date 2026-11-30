@@ -329,7 +329,7 @@ branching is by `goto`, and conditions/effects are structured.
 ```yaml
 - id: talk-to-troll
   prompt: "Speak to the troll"          # what the player sees as an option
-  visible: true                          # is the option offered at all
+  visible: true                          # is the option offered at all (bool or conditions)
   when:                                  # must be true, else `else:` runs
     - {expr: "troll.disposition != 'hostile'"}
   say:
@@ -359,6 +359,22 @@ branching is by `goto`, and conditions/effects are structured.
   itself branch.
 - Special effects like the v0 `_attack_` keyword become real effect types:
   `{startCombat: {against: troll}}`.
+
+**`visible` and `when` are different questions.** `visible` decides whether
+the scene is *offered* in the location menu; `when` decides what happens when
+the scene is *reached* — it plays, or its `else` plays. A failing `when` never
+hides a scene from the menu, because that would make `else` unreachable. To
+hide a menu entry until something is true, give `visible` a condition (or a
+list, ANDed) instead of a bool:
+
+```yaml
+- id: ask-the-ferryman-about-the-bell
+  prompt: "Ask the ferryman about the bell"
+  visible:                               # offered only once you have heard it
+    - {flag: {entity: player, flag: heard-the-bell}}
+  say:
+    - "'Rings by itself, since the drowning,' he mutters."
+```
 
 Because scenes have ids, the wizard and the future web editor can draw the
 interaction graph, detect unreachable scenes, and let authors reuse a "shopkeeper
@@ -405,10 +421,17 @@ when:
   - {questStage: {quest: reach-the-castle, stage: travel}}
   - {questComplete: reach-the-castle}
   - {questFailed: reach-the-castle}
+  - {scenePlayed: meet-the-ferryman}                # that scene has played, this playthrough
   - {chance: 0.15}                                  # rolls on a scene-local stream
   - {priceOf: {good: fantasy.core:grain, above: 1.5}}   # dear, where you stand
   - {expr: "player.pools.hitpoints.current < player.pools.hitpoints.max * 0.25"}
 ```
+
+`scenePlayed` is true from the moment a scene is entered for the rest of the
+game, so a scene need not set a flag just to be remembered ("ask about the
+bell" is `visible` once `{scenePlayed: hear-the-bell}`). A scene that failed its
+`when` and fell through to its `else` has not played. It reads the engine's own
+record of played scenes, so it also works for `once` scenes.
 
 A list of conditions is ANDed. Use `{any: [...]}`, `{all: [...]}`, `{not: {...}}`
 for other logic.
@@ -435,6 +458,7 @@ effects:
   - {setFlag: {entity: chest, flag: locked, value: false}}
   - {setDisposition: {actor: troll, to: hostile}}
   - {setVar: {name: kingWarned, value: true}}
+  - {setName: {name: Edran}}                         # the reveal: rename the player (or `actor:`)
   - {reveal: {location: secret-cave}}
   - {say: "The troll grunts and steps aside."}
   - {advanceQuest: {quest: reach-the-castle, stage: deliver}}
@@ -448,6 +472,7 @@ effects:
   - {combatState: {actor: player, state: warded, exchanges: 3}}
   - {damage: {actor: opponent, amount: 12, reason: "fire-bolt"}}
   - {advanceTime: {ticks: 4}}
+  - {advanceTime: {until: {dayPart: [night]}}}      # wait for nightfall, in any season
   - {playScene: fantasy.core:generic-shop}
   - {restart: {}}
   - {endGame: {}}
@@ -511,6 +536,14 @@ middle layer, and they're what makes a game feel like it has a plot.
     - {playScene: deserters-end}
 ```
 
+A stage can also carry `deadlineTicks: 48`: if the stage has been *current* for
+that many ticks, the quest fails exactly as if a `fail` condition had held (its
+`onFail` runs). The count starts when the stage becomes current — whether the
+quest started there, the previous stage completed, or an `advanceQuest` effect
+moved it — not when the quest began. It is state, kept per playthrough and
+rebuilt by replaying the action log, so saves are unaffected. `fail` and
+`deadlineTicks` may both be written; either is enough to fail the quest.
+
 Quests are optional. A tiny game can still use only `game.winConditions`.
 
 ## Game manifest
@@ -526,6 +559,7 @@ game:
   introduction:
     - "You are a peasant who has worked your friend's farm for twenty-five years."
     - "One morning the king's riders come through the barley."
+  openingScene: the-riders-arrive   # played once, before the first menu
   player:
     entity: letholin              # an entity with playable: true
     startLocation: fenmoor
@@ -560,6 +594,16 @@ so the `onDefeat` scene has to put it back (`setStat`/`adjustStat` on the vital
 pool, or `rest`) for the player to carry on; `mace validate` warns when it
 doesn't. That is how a game makes a beaten player wake in a ditch, robbed,
 instead of ending.
+
+`openingScene` opens a game that has no character creation on a scene of its
+own. It plays once, after the `introduction` narration and the first look at
+the start location, and before the player's first menu, so it can set up the
+situation (or `playScene`/`goto` onward). It plays *instead of* the start
+location's `onArrive` on that first arrival only, the way a background's opening
+does. If the
+player picked a background that has its own `openingScene`, **the background's
+wins** and the game's is not played: the background is the more specific
+opening.
 
 `onWin` / `onLose` point at ordinary scenes, so the v0 idea of a "retry with
 your magic sword" fallback works with no special machinery — it's just a scene

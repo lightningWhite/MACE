@@ -667,7 +667,7 @@ time is spent after every effect in the block has run.
 
 | Effect | Body | Notes |
 |---|---|---|
-| `advanceTime` | `{ticks}` | A long conversation, a detour, a wait. |
+| `advanceTime` | `{ticks}` or `{until: {dayPart}}` or `{until: {season}}` | A long conversation, a detour, a wait. Exactly one of `ticks` and `until`. `until: {dayPart: [night]}` (one id may be bare: `dayPart: night`) waits for the next tick that *starts* a listed day part; see docs/05 § Exposure and rest (Waiting until). |
 | `rest` | `{ticks?, pools?, fraction?}` | Clears exposure and refills pools, and costs the hours. `ticks` defaults to 8, `pools` to every pool the actor has a maximum for, `fraction` to 1. |
 
 Rest recovery happens *after* the hours pass, not before, so a player who
@@ -677,6 +677,12 @@ took; in the open it sheds a quarter. Pools come back either way — sleep is
 sleep — which is what makes the inn worth the detour rather than the only
 option. `rest` needs `rest` in `game.rules.survival`, and reports
 `engine.unsupported` when a game has turned it off.
+
+### Renaming someone
+
+| Effect | Body | Notes |
+|---|---|---|
+| `setName` | `{name, actor?}` | Gives an entity a new display name for this playthrough (`actor` defaults to the player). `{setName: {name: Edran}}` is the reveal: the character sheet, fight narration, and prompts that name the entity say Edran from then on. Display only: ids, flags and content are untouched, it is quiet (no event), and it replays from the action log so saves round-trip it. |
 
 ### Using what you are carrying
 
@@ -760,7 +766,7 @@ running. Without `onLose` the vital pool is simply left empty and the game's own
 |---|---|---|
 | `id` | str | |
 | `prompt` | str? | The choice text. Empty means "just run it". |
-| `visible` | bool? | Whether the option is offered. Default true. |
+| `visible` | bool \| [Condition]? | Whether the option is offered in the location menu: `false` never, or conditions that must all hold (`visible: [{flag: {entity: player, flag: heard-the-bell}}]`). Default true. Unlike `when`, never changes what happens once the scene is reached. |
 | `when` | [Condition]? | Must pass, or `else` runs. |
 | `say` | [str \| Descr]? | Narration, in order. `pause: true` waits for the player. |
 | `effects` | [Effect]? | State changes, applied after `say`. |
@@ -769,6 +775,11 @@ running. Without `onLose` the vital pool is simply left empty and the game's own
 | `else` | Ref? | Scene to run when `when` fails. |
 | `once` | bool? | The scene can only fire once per playthrough. |
 | `tags` | [str]? | |
+
+A scene is remembered by the engine once it has played, so any condition can
+ask: `{scenePlayed: scene-id}` is true for the rest of the playthrough once that
+scene has been entered (a scene that fell through to its `else` has not played).
+Typical use: `visible: [{scenePlayed: hear-the-bell}]` on a follow-up scene.
 
 ### Choice
 
@@ -801,7 +812,15 @@ running. Without `onLose` the vital pool is simply left empty and the game's own
 | `complete` | [Condition] | Advances to the next stage. |
 | `fail` | [Condition]? | Fails the whole quest. |
 | `onEnter` | [Effect]? | |
-| `deadlineTicks` | int? | Shorthand for a tick-count fail condition. |
+| `deadlineTicks` | int? | Fails the quest when this stage has been current for this many ticks (counted from when the stage became current). Example: `deadlineTicks: 48`. |
+
+---
+
+## Game manifest: `openingScene`
+
+| Field | Type | Notes |
+|---|---|---|
+| `openingScene` | Ref? | A scene played once at the start, after `introduction` and the first look at the start location, instead of its `onArrive`. For games without character creation. A chosen background's own `openingScene` wins over it. Example: `openingScene: the-riders-arrive`. See docs/03 § Game manifest. |
 
 ---
 
@@ -818,7 +837,7 @@ Optional starting variants for the protagonist. Listed in `game.player.backgroun
 | `inventory` | [{item, qty}]? | Extra starting items. |
 | `skills` | {Ref: int}? | Starting proficiencies. |
 | `grantsFlag` | str? | A flag scenes can check later, for background-specific dialog. |
-| `openingScene` | Ref? | Played instead of the start location's `onArrive`. |
+| `openingScene` | Ref? | Played instead of the start location's `onArrive`. Wins over `game.openingScene`. |
 
 A background is a variation on the protagonist rather than a replacement for
 them, which is why `add` is the ordinary form: raising the protagonist's own

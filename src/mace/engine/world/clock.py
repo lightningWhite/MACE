@@ -14,6 +14,7 @@ See docs/05-world-simulation.md § Layer 1.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from mace.model.calendar import STANDARD_YEAR, Calendar, DayPart, Season
@@ -187,6 +188,49 @@ class Clock:
             The part in force, with the season's `dayPartShift` applied.
         """
         return self.calendar.part_at(self.tick_of_day(tick), self.season(tick))
+
+    def ticks_until(
+        self,
+        tick: int,
+        *,
+        day_parts: Sequence[str] = (),
+        seasons: Sequence[str] = (),
+    ) -> int:
+        """How long until a day part or season next *begins*.
+
+        A part counts as beginning on the first tick it is in force after a
+        tick it was not. Standing inside a listed part therefore means waiting
+        for its next start, not zero ticks.
+
+        Parameters
+        ----------
+        tick : int
+            Where the clock is now.
+        day_parts : sequence of str
+            Day part ids to wait for. Used when no seasons are given.
+        seasons : sequence of str
+            Season ids to wait for.
+
+        Returns
+        -------
+        int
+            At least one. Capped at a day (a year, for seasons), which is how
+            far a name that never comes round — or a list naming every part —
+            is allowed to carry the clock.
+        """
+        limit = self.ticks_per_day
+        if seasons:
+            limit *= self.calendar.days_per_year
+
+        def inside(at: int) -> bool:
+            if seasons:
+                return self.season(at).id in seasons
+            return self.day_part(at) in day_parts
+
+        for ahead in range(1, limit + 1):
+            if inside(tick + ahead) and not inside(tick + ahead - 1):
+                return ahead
+        return limit
 
     def day_part(self, tick: int) -> str:
         """Name the part of the day a tick falls in.

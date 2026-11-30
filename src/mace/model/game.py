@@ -130,7 +130,18 @@ class GameRules(ContentModel):
 
 
 class Game(ContentModel):
-    """The contents of a game pack's `game.yml`, under its `game:` key."""
+    """The contents of a game pack's `game.yml`, under its `game:` key.
+
+    Attributes
+    ----------
+    introduction : tuple of SayLine
+        Narration shown once, first of all.
+    opening_scene : str or None
+        A scene played once at the start, after the introduction and the first
+        look at the start location, before the first menu — for a game with
+        no character creation to open on a scene. If the chosen background has
+        an `openingScene` of its own, the background's is played instead.
+    """
 
     name: str
     tagline: str | None = None
@@ -138,6 +149,7 @@ class Game(ContentModel):
     difficulty: Id | None = None
     estimated_minutes: int | None = Field(default=None, gt=0)
     introduction: Say = ()
+    opening_scene: SceneRef | None = None
 
     player: PlayerSetup
     world: WorldSetup = WorldSetup()

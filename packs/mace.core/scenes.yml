@@ -34,3 +34,22 @@ scenes:
       - "Time goes by, in its usual way."
     effects:
       - {advanceTime: {ticks: 1}}
+
+  # Waiting for a part of the day rather than a number of ticks, so the wait
+  # is right in every season. Each is offered only when it makes sense, which
+  # is what `visible: <conditions>` is for.
+  - id: wait-until-dark
+    prompt: "Wait until dark"
+    visible: [{dayPart: [dawn, day, dusk]}]
+    say:
+      - "You let the hours go by until the light has gone."
+    effects:
+      - {advanceTime: {until: {dayPart: night}}}
+
+  - id: wait-until-morning
+    prompt: "Wait until morning"
+    visible: [{dayPart: [dusk, night]}]
+    say:
+      - "You wait out the dark, and the first grey of morning finds you at it."
+    effects:
+      - {advanceTime: {until: {dayPart: dawn}}}

@@ -52,6 +52,7 @@ _FIELD_COLLECTIONS: dict[str, str] = {
     "on_flee": "scenes",
     "on_lose": "scenes",
     "on_win": "scenes",
+    "opening_scene": "scenes",
     "quest": "quests",
     "route": "routes",
     "scene": "scenes",
@@ -200,6 +201,8 @@ def say_condition(condition: Condition, names: Names) -> str:
     if tag in {"questComplete", "questFailed"}:
         state = "is complete" if tag == "questComplete" else "has failed"
         return f"{names.of(get('quest'), 'quests')} {state}"
+    if tag == "scenePlayed":
+        return f"{names.of(get('scene'), 'scenes')} has played"
     if tag == "chance":
         return f"a {_percent(get('probability'))} chance"
     if tag == "expr":
@@ -384,6 +387,8 @@ def say_effect(effect: Effect, names: Names) -> str:
         entity = names.of(get("entity"), "entities")
         mark = "is flagged" if get("value") else "loses the flag"
         return f"{entity} {mark} `{get('flag')}`"
+    if tag == "setName":
+        return f"{names.of(get('actor'), 'entities')} is now called {get('name')}"
     if tag == "setVar":
         return f"`{get('name')}` becomes {_value(get('value'))}"
     if tag == "reveal":
@@ -411,6 +416,11 @@ def say_effect(effect: Effect, names: Names) -> str:
     if tag == "dismissAlly":
         return f"{names.of(get('entity'), 'entities')} goes their own way"
     if tag == "advanceTime":
+        until = get("until")
+        if until is not None:
+            parts = until.day_part
+            wait = until.season if parts is None else parts
+            return f"you wait until {_joined(list(wait or ()), 'or')} begins"
         return f"{_ticks(get('ticks'))} pass"
     if tag == "rest":
         pools = get("pools")

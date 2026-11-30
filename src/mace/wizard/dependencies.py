@@ -66,7 +66,8 @@ __all__ = [
 #: How the dependency reading treats each condition tag. The guard test holds
 #: this table to the vocabulary, so a new tag cannot ship unclassified.
 #:
-#: - `item`, `flag`, `place`, `stage`, `complete`: a **key** the player needs.
+#: - `item`, `flag`, `place`, `stage`, `complete`, `scene`: a **key** the player
+#:   needs (`scene`: a scene having been reached).
 #: - `all`, `any`, `not`: structure. `any` is alternatives; `not` needs nothing.
 #: - `opaque`: something the reading cannot see through. Counts as met, and is
 #:   said out loud on the chart ("depends on an expression").
@@ -86,6 +87,7 @@ CONDITION_ROLES: dict[str, str] = {
     "questComplete": "complete",
     "questFailed": "none",
     "questStage": "stage",
+    "scenePlayed": "scene",
     "season": "world",
     "statAtLeast": "opaque",
     "statAtMost": "opaque",
@@ -123,6 +125,7 @@ EFFECT_ROLES: dict[str, str] = {
     "setDisposition": "none",
     "setFlag": "flag",
     "setLight": "none",
+    "setName": "none",
     "setPressure": "none",
     "setRouteTicks": "none",
     "setStat": "none",
@@ -1197,6 +1200,9 @@ class _Builder:
                 return Req("opaque", text=text)
             place = self._resolve(get("location"), "locations", within)
             return Req("key", Key("place", place)) if place else None
+        if role == "scene":
+            scene = self._resolve(get("scene"), "scenes", within)
+            return Req("key", Key("scene", scene)) if scene else None
         if role in {"stage", "complete"}:
             quest = self._resolve(get("quest"), "quests", within)
             if quest is None:
@@ -1444,6 +1450,10 @@ class _Builder:
             qualified = self._resolve(quest, "quests", pack.id)
             if qualified:
                 gives.append(Key("quest", qualified))
+        if game.opening_scene:
+            opening = self._resolve(game.opening_scene, "scenes", pack.id)
+            if opening:
+                gives.append(Key("scene", opening))
         self._add(
             Gate("start", "start", "the start of the game", None, tuple(gives), pack.id)
         )
@@ -1644,11 +1654,35 @@ class _Builder:
             scenes = [*location.scenes]
             if location.on_arrive:
                 scenes.append(location.on_arrive)
-            gives = [
-                Key("scene", resolved)
-                for scene in scenes
-                if (resolved := self._resolve(scene, "scenes", pack.id))
-            ]
+            gives = []
+            for scene in scenes:
+                resolved = self._resolve(scene, "scenes", pack.id)
+                if not resolved:
+                    continue
+                # A menu scene with conditions on its `visible` is offered only
+                # while they hold, so it gets a gate of its own.
+                found_scene = self._find(resolved, "scenes")
+                shown = getattr(found_scene, "visible", True)
+                needs = (
+                    None
+                    if isinstance(shown, bool)
+                    else self.require(shown, resolved.partition(":")[0])
+                )
+                if needs is None:
+                    gives.append(Key("scene", resolved))
+                    continue
+                self._add(
+                    Gate(
+                        f"place-scene:{qualified}:{resolved}",
+                        "scene",
+                        f"the menu entry for {self.names.of(resolved, 'scenes')}",
+                        self._all(self._entry(here), needs),
+                        (Key("scene", resolved),),
+                        pack.id,
+                        "locations",
+                        local,
+                    )
+                )
             if gives:
                 self._add(
                     Gate(

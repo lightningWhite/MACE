@@ -32,6 +32,7 @@ from mace.model.base import (
     MarketRef,
     Name,
     QuestRef,
+    SceneRef,
     Tag,
     WeatherRef,
     one_or_many_schema,
@@ -59,6 +60,7 @@ ConditionTag = Literal[
     "questComplete",
     "questFailed",
     "questStage",
+    "scenePlayed",
     "season",
     "statAtLeast",
     "statAtMost",
@@ -107,6 +109,19 @@ class QuestAtStage(ConditionPayload):
 
     quest: QuestRef
     stage: Id
+
+
+class ScenePlayed(ConditionPayload):
+    """A scene has played at some point in this playthrough.
+
+    True from the moment the scene is entered, for the rest of the game — so
+    a scene need not set a flag just to be remembered. A scene whose own
+    `when` failed (and played its `else`) has not played.
+    """
+
+    shorthand_field: ClassVar[str] = "scene"
+
+    scene: SceneRef
 
 
 class QuestOutcome(ConditionPayload):
@@ -236,6 +251,7 @@ CONDITION_PAYLOADS: dict[ConditionTag, type[ConditionPayload]] = {
     "questComplete": QuestOutcome,
     "questFailed": QuestOutcome,
     "questStage": QuestAtStage,
+    "scenePlayed": ScenePlayed,
     "season": SeasonIs,
     "statAtLeast": StatCompare,
     "statAtMost": StatCompare,

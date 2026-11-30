@@ -222,17 +222,33 @@
     },
     "AdvanceTime": {
       "additionalProperties": false,
-      "description": "Push the world clock forward \u2014 resting, waiting, a long conversation.",
+      "description": "Push the world clock forward \u2014 resting, waiting, a long conversation.\n\nAttributes\n----------\nticks : int or None\n    A fixed number of ticks.\nuntil : WaitUntil or None\n    Or wait until a day part or season begins:\n    `until: {dayPart: [night]}`. Exactly one of `ticks` and `until`.",
       "properties": {
         "ticks": {
-          "exclusiveMinimum": 0,
-          "title": "Ticks",
-          "type": "integer"
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ticks"
+        },
+        "until": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WaitUntil"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
-      "required": [
-        "ticks"
-      ],
       "title": "AdvanceTime",
       "type": "object"
     },
@@ -1588,6 +1604,18 @@
         {
           "type": "object",
           "properties": {
+            "scenePlayed": {
+              "$ref": "#/$defs/ScenePlayed"
+            }
+          },
+          "required": [
+            "scenePlayed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "season": {
               "$ref": "#/$defs/SeasonIs"
             }
@@ -2263,6 +2291,18 @@
           },
           "required": [
             "setLight"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "setName": {
+              "$ref": "#/$defs/SetName"
+            }
+          },
+          "required": [
+            "setName"
           ],
           "additionalProperties": false
         },
@@ -3147,7 +3187,7 @@
     },
     "Game": {
       "additionalProperties": false,
-      "description": "The contents of a game pack's `game.yml`, under its `game:` key.",
+      "description": "The contents of a game pack's `game.yml`, under its `game:` key.\n\nAttributes\n----------\nintroduction : tuple of SayLine\n    Narration shown once, first of all.\nopening_scene : str or None\n    A scene played once at the start, after the introduction and the first\n    look at the start location, before the first menu \u2014 for a game with\n    no character creation to open on a scene. If the chosen background has\n    an `openingScene` of its own, the background's is played instead.",
       "properties": {
         "name": {
           "title": "Name",
@@ -3213,6 +3253,19 @@
           ],
           "default": [],
           "title": "Introduction"
+        },
+        "openingScene": {
+          "anyOf": [
+            {
+              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Openingscene"
         },
         "player": {
           "$ref": "#/$defs/PlayerSetup"
@@ -5401,7 +5454,7 @@
     },
     "QuestStage": {
       "additionalProperties": false,
-      "description": "One step of a quest.\n\nAttributes\n----------\nid : str\n    Stage id, referenced by the `questStage` condition.\njournal : str\n    What the player reads in the quest log while this stage is current.\ncomplete : tuple of Condition\n    Conditions that advance to the next stage.\nfail : tuple of Condition or None\n    Conditions that fail the whole quest.\non_enter : tuple of Effect\n    Effects fired when this stage becomes current.\ndeadline_ticks : int or None\n    Shorthand for a tick-count fail condition.",
+      "description": "One step of a quest.\n\nAttributes\n----------\nid : str\n    Stage id, referenced by the `questStage` condition.\njournal : str\n    What the player reads in the quest log while this stage is current.\ncomplete : tuple of Condition\n    Conditions that advance to the next stage.\nfail : tuple of Condition or None\n    Conditions that fail the whole quest.\non_enter : tuple of Effect\n    Effects fired when this stage becomes current.\ndeadline_ticks : int or None\n    Fails the quest once this stage has been current for this many ticks.\n    Shorthand for a tick-count `fail` condition, checked alongside `fail`\n    (either one failing the quest is enough).",
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -5948,7 +6001,7 @@
     },
     "Scene": {
       "additionalProperties": false,
-      "description": "A unit of interaction: some narration, some changes, and what comes next.",
+      "description": "A unit of interaction: some narration, some changes, and what comes next.\n\nAttributes\n----------\nvisible : bool or tuple of Condition\n    Whether the scene is offered in the location menu (it needs a `prompt`\n    to be offered at all). `false` never offers it; a condition, or a list\n    of them, offers it only while they all hold, so a talk scene can\n    appear after a flag is raised. This is about the *menu*, nothing else.\nwhen : tuple of Condition or None\n    Conditions for the scene to play when it is reached. A scene whose\n    `when` fails does not hide from the menu \u2014 it plays its `else`.",
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -5968,9 +6021,22 @@
           "title": "Prompt"
         },
         "visible": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/Condition"
+              },
+              "type": "array"
+            }
+          ],
           "default": true,
-          "title": "Visible",
-          "type": "boolean"
+          "title": "Visible"
         },
         "when": {
           "anyOf": [
@@ -6067,6 +6133,11 @@
       ],
       "title": "Scene",
       "type": "object"
+    },
+    "ScenePlayed": {
+      "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string",
+      "description": "A scene has played at some point in this playthrough.\n\nTrue from the moment the scene is entered, for the rest of the game \u2014 so\na scene need not set a flag just to be remembered. A scene whose own\n`when` failed (and played its `else`) has not played."
     },
     "Season": {
       "additionalProperties": false,
@@ -6221,6 +6292,28 @@
       ],
       "default": null,
       "description": "Override how much light the sky gives, until something clears it."
+    },
+    "SetName": {
+      "additionalProperties": false,
+      "description": "Give an entity a new display name, for this playthrough.\n\nThe reveal: the foundling who was \"the stranger\" learns they are Edran.\nOnly the name the *player is shown* changes \u2014 in the character sheet, in\nfight narration, in prompts that name the entity. The content is not\ntouched, and the entity's id and everything keyed on it are unchanged.\n\nAttributes\n----------\nname : str\n    The new name.\nactor : str\n    Whose name. Defaults to the player.",
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "actor": {
+          "default": "player",
+          "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Actor",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "SetName",
+      "type": "object"
     },
     "SetPressure": {
       "additionalProperties": false,
@@ -7001,6 +7094,60 @@
         "weight"
       ],
       "title": "Transition",
+      "type": "object"
+    },
+    "WaitUntil": {
+      "additionalProperties": false,
+      "description": "Where a wait ends: the next time the clock reaches a day part or season.\n\nExactly one of the two. The wait ends on the first tick that *starts* a\nlisted day part (or season): if the clock is already inside one, that is\nthe next time it comes round, not now. A wait is capped at one full day\n(one full year for seasons), so a name no calendar part carries cannot\nhang the clock.\n\nAttributes\n----------\nday_part : tuple of str or None\n    Day part ids, as `dayPart` conditions name them. One id may be written\n    bare: `dayPart: night`.\nseason : tuple of str or None\n    Season ids.",
+      "properties": {
+        "dayPart": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ],
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Daypart"
+        },
+        "season": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ],
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Season"
+        }
+      },
+      "title": "WaitUntil",
       "type": "object"
     },
     "Waypoint": {
