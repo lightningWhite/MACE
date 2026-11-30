@@ -4149,3 +4149,85 @@ button:disabled {
     text-align: center;
   }
 }
+
+/* ── The dock, packed for a phone held in one hand ───────────────────────────
+   At a large system font every answer wrapped to three lines and the dock
+   alone filled the screen. On a narrow screen: the cost sits on the name's
+   line, the "beats" line keeps one, the distance bar drops its scale (the
+   caption already says how far), and the reference row reads as two links. */
+@media (max-width: 52rem) {
+  .fight-dock .answer {
+    min-block-size: 0;
+    padding-block: 0.35rem;
+    row-gap: 0.05rem;
+  }
+
+  .fight-dock .answer-label {
+    font-size: 1rem;
+  }
+
+  .fight-dock .answer-beats {
+    font-size: 0.7rem;
+    line-height: 1.25;
+  }
+
+  .fight-dock .range-scale {
+    display: none;
+  }
+
+  .fight-dock .range-row {
+    padding-block: 0.15rem;
+  }
+
+  .fight-dock .range-step {
+    block-size: 1.75rem;
+    inline-size: 2.5rem;
+  }
+
+  .fight-tools .matrix-toggle {
+    border: none;
+    background: none;
+    padding: 0;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    color: var(--ink-dim);
+  }
+
+  .fight-tools .matrix-toggle[aria-expanded="true"] {
+    margin-block-end: 0.25rem;
+  }
+
+  .fight-middle .beat-landed {
+    margin: 0;
+    font-size: 0.8rem;
+  }
+}
+
+/* With no key badge, the cost moves up beside the name: "Duck … 4 stamina"
+   over "beats ram, strafe", two lines where there were three. */
+@media (max-width: 52rem) and (hover: none) and (pointer: coarse) {
+  .fight-dock .answer:not(.answer-aside) {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "label cost"
+      "beats beats";
+  }
+
+  .fight-dock .answer-beats {
+    display: contents;
+  }
+
+  .fight-dock .answer-what {
+    grid-area: beats;
+  }
+
+  .fight-dock .answer-sep {
+    display: none;
+  }
+
+  .fight-dock .answer-cost {
+    grid-area: cost;
+    align-self: center;
+    white-space: nowrap;
+  }
+}

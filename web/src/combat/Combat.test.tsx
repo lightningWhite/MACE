@@ -553,6 +553,16 @@ describe("each answer says what it beats", () => {
     expect(block.textContent).not.toMatch(/beats/);
   });
 
+  it("keeps the cost apart from the counters, so a phone can set it by the name", () => {
+    show(recorded());
+    const dodge = screen.getByRole("button", { name: /dodge/ });
+    const what = dodge.querySelector(".answer-what");
+    const cost = dodge.querySelector(".answer-cost");
+    expect(what?.textContent).toMatch(/^beats /);
+    if (cost !== null) expect(cost.textContent).toMatch(/stamina$/);
+    expect(dodge.querySelector(".answer-what .answer-cost")).toBeNull();
+  });
+
   it("keeps saying so while the table is closed", () => {
     show(recorded());
     expect(screen.getByRole("button", { name: /dodge/ }).textContent).toMatch(/beats/);

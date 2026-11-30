@@ -57,7 +57,7 @@ function said(event: CombatResolved, label: string, had: number | null): string 
 
 /** Where an answer landed, in words, from the fraction of the window used. */
 export function landed(at: number): string {
-  if (at >= 1) return "the window ran out";
+  if (at >= 1) return "too late — the window had run out";
   if (at < OPENS) return "far too early";
   const off = at - IDEAL;
   if (Math.abs(off) <= 0.04) return "right on perfect";

@@ -465,12 +465,12 @@ export function Combat({
         : "no blow lands"
       : spent
         ? `too tired — needs ${amount(cost)}`
-        : [
-            beaten.length > 0 ? `beats ${beaten.join(", ")}` : "",
-            cost > 0 ? `${amount(cost)} stamina` : "",
-          ]
-            .filter((part) => part !== "")
-            .join(" · ");
+        : beaten.length > 0
+          ? `beats ${beaten.join(", ")}`
+          : "";
+    // The cost rides in its own span so a phone can tuck it beside the
+    // answer's name instead of letting it wrap the "beats" line to a third row.
+    const price = !opening && !spent && cost > 0 ? `${amount(cost)} stamina` : "";
     const classes = ["answer", aside ? "answer-aside" : "", spent ? "answer-tired" : ""];
     if (catching) classes.push("answer-urgent");
     return (
@@ -493,7 +493,13 @@ export function Combat({
             {one.label}
             {breather && regain > 0 && <span className="answer-gain"> +{amount(regain)}</span>}
           </span>
-          {!aside && note !== "" && <span className="answer-beats">{note}</span>}
+          {!aside && (note !== "" || price !== "") && (
+            <span className="answer-beats">
+              {note !== "" && <span className="answer-what">{note}</span>}
+              {note !== "" && price !== "" && <span className="answer-sep"> · </span>}
+              {price !== "" && <span className="answer-cost">{price}</span>}
+            </span>
+          )}
         </button>
       </li>
     );
