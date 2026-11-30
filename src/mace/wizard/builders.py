@@ -387,13 +387,6 @@ CONDITIONS: tuple[Recipe, ...] = (
         asks=(Ask("", "Which quest?", Select(options=Query("quests"))),),
     ),
     Recipe(
-        label="A scene has played",
-        tag="scenePlayed",
-        group="The story",
-        help="True for the rest of the game once the scene has been reached.",
-        asks=(Ask("", "Which scene?", Select(options=Query("scenes"))),),
-    ),
-    Recipe(
         label="A quest has failed",
         tag="questFailed",
         group="The story",
@@ -412,6 +405,13 @@ CONDITIONS: tuple[Recipe, ...] = (
                 depends_on="quest",
             ),
         ),
+    ),
+    Recipe(
+        label="A scene has played",
+        tag="scenePlayed",
+        group="The story",
+        help="True for the rest of the game once the scene has been reached.",
+        asks=(Ask("", "Which scene?", Select(options=Query("scenes"))),),
     ),
     Recipe(
         label="Random chance",

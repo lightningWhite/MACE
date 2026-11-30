@@ -5,7 +5,8 @@ out. So "done" is read from that content and nothing else:
 
 - a **scene**: its own effects count, limited to the ones a setup may contain
   (`mace.engine.rehearsal.SETUP_TAGS` — flags raised, items given, quests moved
-  on, places revealed, stats set or raised, variables and names set). Its choices are branches the player picks between, so
+  on, places revealed, stats set or raised, variables and names set). Its
+  choices are branches the player picks between, so
   none is assumed.
 - a **quest**: complete.
 - a **location**: known to the player, on the map.

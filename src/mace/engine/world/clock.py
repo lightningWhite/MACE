@@ -218,12 +218,15 @@ class Clock:
             far a name that never comes round — or a list naming every part —
             is allowed to carry the clock.
         """
+        limit = self.ticks_per_day
         if seasons:
-            limit = self.ticks_per_day * self.calendar.days_per_year
-            inside = lambda at: self.season(at).id in seasons  # noqa: E731
-        else:
-            limit = self.ticks_per_day
-            inside = lambda at: self.day_part(at) in day_parts  # noqa: E731
+            limit *= self.calendar.days_per_year
+
+        def inside(at: int) -> bool:
+            if seasons:
+                return self.season(at).id in seasons
+            return self.day_part(at) in day_parts
+
         for ahead in range(1, limit + 1):
             if inside(tick + ahead) and not inside(tick + ahead - 1):
                 return ahead
