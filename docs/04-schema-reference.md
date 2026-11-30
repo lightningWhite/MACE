@@ -775,7 +775,7 @@ running. Without `onLose` the vital pool is simply left empty and the game's own
 | `complete` | [Condition] | Advances to the next stage. |
 | `fail` | [Condition]? | Fails the whole quest. |
 | `onEnter` | [Effect]? | |
-| `deadlineTicks` | int? | Shorthand for a tick-count fail condition. |
+| `deadlineTicks` | int? | Fails the quest when this stage has been current for this many ticks (counted from when the stage became current). Example: `deadlineTicks: 48`. |
 
 ---
 

@@ -2616,7 +2616,12 @@ def _advance_quests(context: RuleContext, events: list[Event]) -> None:
         if stage is None:
             continue
 
-        if stage.fail and all_hold(stage.fail, context):
+        out_of_time = (
+            stage.deadline_ticks is not None
+            and progress.stage_entered_tick is not None
+            and state.tick - progress.stage_entered_tick >= stage.deadline_ticks
+        )
+        if out_of_time or (stage.fail and all_hold(stage.fail, context)):
             progress.status = QuestStatus.FAILED
             events.append(QuestUpdated(quest_id, "failed", progress.stage))
             outcome = apply_all(quest.on_fail, context, source=quest_id)
@@ -2634,6 +2639,7 @@ def _advance_quests(context: RuleContext, events: list[Event]) -> None:
         position = order.index(progress.stage)
         if position + 1 < len(order):
             progress.stage = order[position + 1]
+            progress.stage_entered_tick = state.tick
             journal = stages[progress.stage].journal
             events.append(QuestUpdated(quest_id, "active", progress.stage, journal))
             entered = apply_all(
@@ -2958,6 +2964,7 @@ def _initial_state(
             status=QuestStatus.ACTIVE,
             stage=_first_stage(library, quest_id),
             started_at_tick=state.tick,
+            stage_entered_tick=state.tick,
         )
     return state
 

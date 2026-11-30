@@ -587,6 +587,7 @@ def _advance_quest(
     if progress.started_at_tick is None:
         progress.started_at_tick = context.state.tick
     progress.stage = stage
+    progress.stage_entered_tick = context.state.tick
     progress.status = QuestStatus.ACTIVE
     journal = next(entry.journal for entry in stages if entry.id == stage)
     outcome.events.append(QuestUpdated(quest_id, "active", stage, journal))

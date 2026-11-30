@@ -563,12 +563,17 @@ class QuestState:
         The current stage's id.
     started_at_tick : int or None
         When it became active, for deadline conditions.
+    stage_entered_tick : int or None
+        When the current stage became current, which is what a stage's
+        `deadlineTicks` counts from. It lives in state, not content, and is
+        rebuilt by replaying the action log like everything else.
     """
 
     quest: str
     status: QuestStatus = QuestStatus.HIDDEN
     stage: str | None = None
     started_at_tick: int | None = None
+    stage_entered_tick: int | None = None
 
 
 @dataclass(slots=True)

@@ -5286,7 +5286,7 @@
     },
     "QuestStage": {
       "additionalProperties": false,
-      "description": "One step of a quest.\n\nAttributes\n----------\nid : str\n    Stage id, referenced by the `questStage` condition.\njournal : str\n    What the player reads in the quest log while this stage is current.\ncomplete : tuple of Condition\n    Conditions that advance to the next stage.\nfail : tuple of Condition or None\n    Conditions that fail the whole quest.\non_enter : tuple of Effect\n    Effects fired when this stage becomes current.\ndeadline_ticks : int or None\n    Shorthand for a tick-count fail condition.",
+      "description": "One step of a quest.\n\nAttributes\n----------\nid : str\n    Stage id, referenced by the `questStage` condition.\njournal : str\n    What the player reads in the quest log while this stage is current.\ncomplete : tuple of Condition\n    Conditions that advance to the next stage.\nfail : tuple of Condition or None\n    Conditions that fail the whole quest.\non_enter : tuple of Effect\n    Effects fired when this stage becomes current.\ndeadline_ticks : int or None\n    Fails the quest once this stage has been current for this many ticks.\n    Shorthand for a tick-count `fail` condition, checked alongside `fail`\n    (either one failing the quest is enough).",
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",

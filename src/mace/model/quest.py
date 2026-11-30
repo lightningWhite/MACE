@@ -35,7 +35,9 @@ class QuestStage(ContentModel):
     on_enter : tuple of Effect
         Effects fired when this stage becomes current.
     deadline_ticks : int or None
-        Shorthand for a tick-count fail condition.
+        Fails the quest once this stage has been current for this many ticks.
+        Shorthand for a tick-count `fail` condition, checked alongside `fail`
+        (either one failing the quest is enough).
     """
 
     id: Id

@@ -158,3 +158,110 @@ def test_a_failing_when_still_offers_the_scene_and_plays_its_else(
     result = begin(library, "tiny")
     assert "Knock" in prompts(result)
     assert "Nobody answers." in said(pick(result, "Knock", library))
+
+
+# ── Quest stage deadlines ─────────────────────────────────────────────────────
+
+RUSH = {
+    "id": "rush",
+    "name": "Rush",
+    "stages": [
+        {
+            "id": "first",
+            "journal": "Hurry.",
+            "complete": [{"flag": {"entity": "player", "flag": "done"}}],
+            "deadlineTicks": 4,
+        },
+        {
+            "id": "second",
+            "journal": "Carry on.",
+            "complete": [{"flag": {"entity": "player", "flag": "never"}}],
+        },
+    ],
+    "onFail": [{"setFlag": {"entity": "player", "flag": "too-late"}}],
+}
+
+
+def waiting_pack(tmp_path: Path, **game: Any) -> Library:
+    """A game with a quest on a four-tick stage and scenes to dawdle or finish.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Pytest's temporary directory.
+    **game
+        Overrides for the game manifest.
+
+    Returns
+    -------
+    Library
+        The loaded pack.
+    """
+    return story_pack(
+        tmp_path,
+        [
+            {
+                "id": "dawdle",
+                "prompt": "Dawdle",
+                "effects": [{"advanceTime": {"ticks": 3}}],
+            },
+            {
+                "id": "finish",
+                "prompt": "Finish",
+                "effects": [{"setFlag": {"entity": "player", "flag": "done"}}],
+            },
+        ],
+        game={"quests": ["rush"], **game},
+        quests=[RUSH],
+    )
+
+
+def quest_status(result: StepResult) -> str:
+    """The status of the `rush` quest.
+
+    Parameters
+    ----------
+    result : StepResult
+        A step's result.
+
+    Returns
+    -------
+    str
+        `active`, `complete`, or `failed`.
+    """
+    return result.state.quests["tiny:rush"].status.value
+
+
+def test_a_stage_deadline_fails_the_quest_once_the_stage_has_run_out(
+    tmp_path: Path,
+) -> None:
+    library = waiting_pack(tmp_path)
+    result = begin(library, "tiny")
+    result = pick(result, "Dawdle", library)
+    assert quest_status(result) == "active"  # three of four ticks
+    result = pick(result, "Dawdle", library)
+    assert quest_status(result) == "failed"
+    assert "too-late" in result.state.protagonist.flags
+
+
+def test_a_stage_finished_in_time_does_not_fail(tmp_path: Path) -> None:
+    library = waiting_pack(tmp_path)
+    result = begin(library, "tiny")
+    result = pick(result, "Dawdle", library)
+    result = pick(result, "Finish", library)
+    assert quest_status(result) == "active"
+    assert result.state.quests["tiny:rush"].stage == "second"
+    result = pick(result, "Dawdle", library)
+    result = pick(result, "Dawdle", library)
+    assert quest_status(result) == "active"  # `second` has no deadline
+
+
+def test_the_deadline_counts_from_when_the_stage_became_current(
+    tmp_path: Path,
+) -> None:
+    library = waiting_pack(tmp_path)
+    result = begin(library, "tiny")
+    result = pick(result, "Dawdle", library)
+    result = pick(result, "Finish", library)
+    entered = result.state.quests["tiny:rush"].stage_entered_tick
+    assert entered == result.state.tick

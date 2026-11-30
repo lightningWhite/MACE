@@ -511,6 +511,14 @@ middle layer, and they're what makes a game feel like it has a plot.
     - {playScene: deserters-end}
 ```
 
+A stage can also carry `deadlineTicks: 48`: if the stage has been *current* for
+that many ticks, the quest fails exactly as if a `fail` condition had held (its
+`onFail` runs). The count starts when the stage becomes current — whether the
+quest started there, the previous stage completed, or an `advanceQuest` effect
+moved it — not when the quest began. It is state, kept per playthrough and
+rebuilt by replaying the action log, so saves are unaffected. `fail` and
+`deadlineTicks` may both be written; either is enough to fail the quest.
+
 Quests are optional. A tiny game can still use only `game.winConditions`.
 
 ## Game manifest
