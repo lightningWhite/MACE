@@ -291,6 +291,8 @@ class Renderer:
         state = payload["state"]
         if payload["phase"] == "begin":
             count = payload["exchanges"]
+            if not count:
+                return f"{who} is {state}."
             span = f"{count} exchange{'' if count == 1 else 's'}"
             return f"{who} is {state} for {span}."
         if payload["phase"] == "trigger":

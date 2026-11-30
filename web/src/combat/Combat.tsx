@@ -227,7 +227,13 @@ export function beatsOf(matrix: Counter[]): Map<string, string[]> {
  * the buttons under the thumb are the ones the tell is asking about.
  */
 function isAside(response: string): boolean {
-  return response === "flee" || response === "recover" || response.startsWith("use:");
+  return (
+    response === "flee" ||
+    response === "recover" ||
+    response.startsWith("use:") ||
+    response.startsWith("equip:") ||
+    response.startsWith("unequip:")
+  );
 }
 
 export function Combat({
