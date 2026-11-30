@@ -59,6 +59,8 @@ __all__ = [
 _ACTOR = Select(options=Query("entities", reserved=True))
 _ITEM = Select(options=Query("entities", where={"kind": "item"}))
 _ANY_ENTITY = Select(options=Query("entities", reserved=True))
+#: An actor in an effect that may run in a fight, where `opponent` is the enemy.
+_FIGHTER = Select(options=Query("entities", reserved=True, fight=True))
 
 
 @dataclass(frozen=True, slots=True)
@@ -155,7 +157,7 @@ class Recipe:
             value = answers.get(ask.key)
             if value is None:
                 value = ask.default
-            if value is None:
+            if value is None or (isinstance(value, list | tuple) and not value):
                 continue
             _plant(payload, ask.key.split("."), value)
         if self.multiply is not None:
@@ -526,7 +528,7 @@ EFFECTS: tuple[Recipe, ...] = (
                 "delta", "By how much? (negative takes it away)", Number(integer=False)
             ),
             Ask("reason", "Because of what?", Text(optional=True)),
-            Ask("actor", "Whose?", _ACTOR, default="player"),
+            Ask("actor", "Whose?", _FIGHTER, default="player"),
         ),
     ),
     Recipe(
@@ -536,7 +538,7 @@ EFFECTS: tuple[Recipe, ...] = (
         asks=(
             Ask("stat", "Which stat?", Text(placeholder="hitpoints")),
             Ask("value", "To what?", Number(integer=False)),
-            Ask("actor", "Whose?", _ACTOR, default="player"),
+            Ask("actor", "Whose?", _FIGHTER, default="player"),
         ),
     ),
     Recipe(
@@ -560,9 +562,32 @@ EFFECTS: tuple[Recipe, ...] = (
             Ask("stat", "Which stat?", Text(placeholder="speed")),
             Ask("add", "Add how much?", Number(integer=False, optional=True)),
             Ask("mult", "Multiply by how much?", Number(integer=False, optional=True)),
-            Ask("ticks", "For how many ticks?", Number(minimum=1)),
+            Ask(
+                "ticks",
+                "For how many ticks of the world's clock?",
+                Number(minimum=1, optional=True),
+                help="Give this or the fight length below, not both.",
+            ),
+            Ask(
+                "exchanges",
+                "Or for how many exchanges of a fight?",
+                Number(minimum=1, optional=True),
+                help=(
+                    "It counts down once per exchange and is gone when the "
+                    "fight ends. Only works applied during a fight."
+                ),
+            ),
             Ask("label", "Called what?", Text(optional=True)),
-            Ask("actor", "Whose?", _ACTOR, default="player"),
+            Ask(
+                "stacks",
+                "Does a second one add to the first?",
+                Bool(optional=True),
+                help=(
+                    "No means casting it again refreshes the old one instead "
+                    "of piling on. It needs a name above to know which one."
+                ),
+            ),
+            Ask("actor", "Whose?", _FIGHTER, default="player"),
         ),
     ),
     Recipe(
@@ -572,7 +597,7 @@ EFFECTS: tuple[Recipe, ...] = (
         help="Removes every modifier applied under that label.",
         asks=(
             Ask("label", "Called what?", Text(placeholder="Elixir of Haste")),
-            Ask("actor", "Whose?", _ACTOR, default="player"),
+            Ask("actor", "Whose?", _FIGHTER, default="player"),
         ),
     ),
     Recipe(
@@ -588,7 +613,7 @@ EFFECTS: tuple[Recipe, ...] = (
                 Select(options=Fixed.of("obscured", "warded", "hastened")),
             ),
             Ask("exchanges", "For how many exchanges?", Number(minimum=1)),
-            Ask("actor", "Whose?", _ACTOR, default="player"),
+            Ask("actor", "Whose?", _FIGHTER, default="player"),
         ),
     ),
     Recipe(
@@ -597,7 +622,7 @@ EFFECTS: tuple[Recipe, ...] = (
         group="Bodies and stats",
         asks=(
             Ask("amount", "How much?", Number(integer=False)),
-            Ask("actor", "Who?", _ANY_ENTITY, default="player"),
+            Ask("actor", "Who?", _FIGHTER, default="player"),
             Ask("reason", "From what?", Text(optional=True)),
             Ask(
                 "inRegion",
@@ -653,7 +678,29 @@ EFFECTS: tuple[Recipe, ...] = (
         label="Let time pass",
         tag="advanceTime",
         group="Place and time",
-        asks=(Ask("ticks", "How many ticks?", Number(minimum=1)),),
+        help=(
+            "Wait a set number of ticks, or until a part of the day or a "
+            "season begins. Choose one or the other."
+        ),
+        asks=(
+            Ask("ticks", "How many ticks?", Number(minimum=1, optional=True)),
+            Ask(
+                "until.dayPart",
+                "Or until which part of the day begins?",
+                MultiSelect(
+                    options=Fixed.of("dawn", "day", "dusk", "night"), free_text=True
+                ),
+                help="Waits for the next time it starts, then stops.",
+            ),
+            Ask(
+                "until.season",
+                "Or until which season begins?",
+                MultiSelect(
+                    options=Fixed.of("spring", "summer", "autumn", "winter"),
+                    free_text=True,
+                ),
+            ),
+        ),
     ),
     Recipe(
         label="Close a road",
