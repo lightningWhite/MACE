@@ -33,6 +33,7 @@ locations:
       - {to: mirefen, route: fen-causeway-road, label: "Take the Drowned Causeway into the Mirefen", hiddenUntil: [{flag: {entity: player, flag: knows-mirefen}}]}
 
   - id: brackwater-docks
+    discovered: false
     name: "The Docks and Net-Sheds"
     type: settlement
     region: deepmere
@@ -55,6 +56,7 @@ locations:
         hiddenUntil: [{flag: {entity: player, flag: heard-the-fishers}}]
 
   - id: nettles-cottage
+    discovered: false
     name: "Mother Nettle's Cottage"
     type: settlement
     region: deepmere

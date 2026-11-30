@@ -35,6 +35,7 @@ locations:
       - {to: crags-wound, route: wound-road, label: "Take the Ash Road into the Black Crags' Wound", hiddenUntil: [{flag: {entity: player, flag: knows-crags-wound}}]}
 
   - id: harrows-house
+    discovered: false
     name: "The Overseer's House"
     type: settlement
     region: black-crags
@@ -48,6 +49,7 @@ locations:
       - {to: delvhollow, route: harrow-lane, label: "Go back down into the town"}
 
   - id: wolfs-head-mine-door
+    discovered: false
     name: "The Wolf's-Head Mine"
     type: wilderness
     region: black-crags
@@ -64,6 +66,7 @@ locations:
         hiddenUntil: [{flag: {entity: player, flag: found-the-ledger}}]
 
   - id: gnawing-deep-warrens
+    discovered: false
     name: "The Gnawing Deep"
     type: wilderness
     region: black-crags
@@ -86,6 +89,7 @@ locations:
         hiddenUntil: [{flag: {entity: player, flag: watch-passed}}]
 
   - id: delve-cells
+    discovered: false
     name: "The Delve-Cells"
     type: wilderness
     region: black-crags
@@ -101,6 +105,7 @@ locations:
       - {to: gnawing-deep-warrens, route: the-sold-mens-way, label: "Go back to the warrens"}
 
   - id: skrells-hall
+    discovered: false
     name: "The Hall of Skrell"
     type: wilderness
     region: black-crags
