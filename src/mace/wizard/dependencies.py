@@ -1443,6 +1443,10 @@ class _Builder:
             qualified = self._resolve(quest, "quests", pack.id)
             if qualified:
                 gives.append(Key("quest", qualified))
+        if game.opening_scene:
+            opening = self._resolve(game.opening_scene, "scenes", pack.id)
+            if opening:
+                gives.append(Key("scene", opening))
         self._add(
             Gate("start", "start", "the start of the game", None, tuple(gives), pack.id)
         )

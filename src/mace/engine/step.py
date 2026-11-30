@@ -250,6 +250,9 @@ def begin(
     state.combat_mode = combat_mode
     state.time_pressure = time_pressure
     opening = _create_character(library, pack_id, state, character)
+    if opening is None and pack.game.opening_scene is not None:
+        # A background's opening, when it has one, wins: it is more specific.
+        opening = library.resolve(pack.game.opening_scene, "scenes", within=pack_id)
     context = _context(library, state, pack.game)
     events: list[Event] = []
 

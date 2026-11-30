@@ -52,6 +52,7 @@ _FIELD_COLLECTIONS: dict[str, str] = {
     "on_flee": "scenes",
     "on_lose": "scenes",
     "on_win": "scenes",
+    "opening_scene": "scenes",
     "quest": "quests",
     "route": "routes",
     "scene": "scenes",

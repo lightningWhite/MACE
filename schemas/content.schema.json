@@ -3073,7 +3073,7 @@
     },
     "Game": {
       "additionalProperties": false,
-      "description": "The contents of a game pack's `game.yml`, under its `game:` key.",
+      "description": "The contents of a game pack's `game.yml`, under its `game:` key.\n\nAttributes\n----------\nintroduction : tuple of SayLine\n    Narration shown once, first of all.\nopening_scene : str or None\n    A scene played once at the start, after the introduction and the first\n    look at the start location, before the first menu \u2014 for a game with\n    no character creation to open on a scene. If the chosen background has\n    an `openingScene` of its own, the background's is played instead.",
       "properties": {
         "name": {
           "title": "Name",
@@ -3139,6 +3139,19 @@
           ],
           "default": [],
           "title": "Introduction"
+        },
+        "openingScene": {
+          "anyOf": [
+            {
+              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Openingscene"
         },
         "player": {
           "$ref": "#/$defs/PlayerSetup"

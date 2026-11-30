@@ -414,3 +414,54 @@ def test_a_renamed_fighter_is_called_by_the_new_name_in_combat(
     assert fighter.name == "Hero"
     player.display_name = "Edran"
     assert fighter.name == "Edran"
+
+
+# ── Opening scene ─────────────────────────────────────────────────────────────
+
+OPENING_SCENES = [
+    {"id": "awake", "say": ["You wake."]},
+    {"id": "soldier-wakes", "say": ["You wake, soldier."]},
+    {"id": "look", "prompt": "Look about", "say": ["Hm."]},
+]
+
+
+def test_the_opening_scene_plays_after_the_introduction_before_the_menu(
+    tmp_path: Path,
+) -> None:
+    library = story_pack(
+        tmp_path,
+        OPENING_SCENES,
+        game={"introduction": ["Long ago."], "openingScene": "awake"},
+    )
+    result = begin(library, "tiny")
+    lines = said(result)
+    assert lines.index("Long ago.") < lines.index("You wake.")
+    assert "tiny:awake" in result.state.played
+    assert "Look about" in prompts(result)
+    # Once: going on and coming back does not replay it.
+    assert "You wake." not in said(pick(result, "Look about", library))
+
+
+def test_a_backgrounds_opening_scene_wins_over_the_games(tmp_path: Path) -> None:
+    from mace.engine.creation import Character
+
+    library = story_pack(
+        tmp_path,
+        OPENING_SCENES,
+        game={
+            "openingScene": "awake",
+            "player": {
+                "entity": "hero",
+                "startLocation": "home",
+                "backgrounds": ["soldier"],
+            },
+        },
+        backgrounds=[
+            {"id": "soldier", "name": "Soldier", "openingScene": "soldier-wakes"}
+        ],
+    )
+    plain = said(begin(library, "tiny"))
+    assert "You wake." in plain
+    chosen = said(begin(library, "tiny", character=Character("soldier")))
+    assert "You wake, soldier." in chosen
+    assert "You wake." not in chosen

@@ -785,6 +785,14 @@ running. Without `onLose` the vital pool is simply left empty and the game's own
 
 ---
 
+## Game manifest: `openingScene`
+
+| Field | Type | Notes |
+|---|---|---|
+| `openingScene` | Ref? | A scene played once at the start, after `introduction` and the first look at the start location, instead of its `onArrive`. For games without character creation. A chosen background's own `openingScene` wins over it. Example: `openingScene: the-riders-arrive`. See docs/03 § Game manifest. |
+
+---
+
 ## Background
 
 Optional starting variants for the protagonist. Listed in `game.player.backgrounds`.
@@ -798,7 +806,7 @@ Optional starting variants for the protagonist. Listed in `game.player.backgroun
 | `inventory` | [{item, qty}]? | Extra starting items. |
 | `skills` | {Ref: int}? | Starting proficiencies. |
 | `grantsFlag` | str? | A flag scenes can check later, for background-specific dialog. |
-| `openingScene` | Ref? | Played instead of the start location's `onArrive`. |
+| `openingScene` | Ref? | Played instead of the start location's `onArrive`. Wins over `game.openingScene`. |
 
 A background is a variation on the protagonist rather than a replacement for
 them, which is why `add` is the ordinary form: raising the protagonist's own

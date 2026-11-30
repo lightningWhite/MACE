@@ -536,6 +536,7 @@ game:
   introduction:
     - "You are a peasant who has worked your friend's farm for twenty-five years."
     - "One morning the king's riders come through the barley."
+  openingScene: the-riders-arrive   # played once, before the first menu
   player:
     entity: letholin              # an entity with playable: true
     startLocation: fenmoor
@@ -560,6 +561,16 @@ game:
   onWin:  victory-scene
   onLose: defeat-scene
 ```
+
+`openingScene` opens a game that has no character creation on a scene of its
+own. It plays once, after the `introduction` narration and the first look at
+the start location, and before the player's first menu, so it can set up the
+situation (or `playScene`/`goto` onward). It plays *instead of* the start
+location's `onArrive` on that first arrival only, the way a background's opening
+does. If the
+player picked a background that has its own `openingScene`, **the background's
+wins** and the game's is not played: the background is the more specific
+opening.
 
 `onWin` / `onLose` point at ordinary scenes, so the v0 idea of a "retry with
 your magic sword" fallback works with no special machinery — it's just a scene
