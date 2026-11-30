@@ -460,6 +460,7 @@ effects:
   - {dismissAlly: {entity: caravan-guard}}
   - {applyModifier: {actor: player, stat: speed, add: 10, ticks: 6, label: "Elixir of Haste"}}
   - {advanceTime: {ticks: 4}}
+  - {advanceTime: {until: {dayPart: [night]}}}      # wait for nightfall, in any season
   - {playScene: fantasy.core:generic-shop}
   - {restart: {}}
   - {endGame: {}}

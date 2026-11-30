@@ -16,9 +16,9 @@ vocabulary is a deliberate, reviewable act (ADR-0003).
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, ClassVar, Literal
+from typing import Annotated, Any, ClassVar, Literal
 
-from pydantic import Field, model_validator
+from pydantic import BeforeValidator, Field, WithJsonSchema, model_validator
 
 from mace.model.base import (
     AuthoredValue,
@@ -252,10 +252,81 @@ class DismissAlly(EffectPayload):
     entity: EntityRef
 
 
-class AdvanceTime(EffectPayload):
-    """Push the world clock forward — resting, waiting, a long conversation."""
+def _one_to_list(value: Any) -> Any:
+    """Accept a single id where a list of ids is expected.
 
-    ticks: int = Field(gt=0)
+    Parameters
+    ----------
+    value : object
+        The raw YAML value.
+
+    Returns
+    -------
+    object
+        A one-element list for a bare string; anything else unchanged.
+    """
+    return [value] if isinstance(value, str) else value
+
+
+IdList = Annotated[
+    tuple[Id, ...],
+    BeforeValidator(_one_to_list),
+    WithJsonSchema(
+        {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]}
+    ),
+]
+
+
+class WaitUntil(ContentModel):
+    """Where a wait ends: the next time the clock reaches a day part or season.
+
+    Exactly one of the two. The wait ends on the first tick that *starts* a
+    listed day part (or season): if the clock is already inside one, that is
+    the next time it comes round, not now. A wait is capped at one full day
+    (one full year for seasons), so a name no calendar part carries cannot
+    hang the clock.
+
+    Attributes
+    ----------
+    day_part : tuple of str or None
+        Day part ids, as `dayPart` conditions name them. One id may be written
+        bare: `dayPart: night`.
+    season : tuple of str or None
+        Season ids.
+    """
+
+    day_part: IdList | None = Field(default=None, min_length=1)
+    season: IdList | None = Field(default=None, min_length=1)
+
+    @model_validator(mode="after")
+    def _one_target(self) -> WaitUntil:
+        """A wait ends at a day part or a season, not both and not neither."""
+        if (self.day_part is None) == (self.season is None):
+            raise ValueError("`until` needs exactly one of `dayPart` or `season`")
+        return self
+
+
+class AdvanceTime(EffectPayload):
+    """Push the world clock forward — resting, waiting, a long conversation.
+
+    Attributes
+    ----------
+    ticks : int or None
+        A fixed number of ticks.
+    until : WaitUntil or None
+        Or wait until a day part or season begins:
+        `until: {dayPart: [night]}`. Exactly one of `ticks` and `until`.
+    """
+
+    ticks: int | None = Field(default=None, gt=0)
+    until: WaitUntil | None = None
+
+    @model_validator(mode="after")
+    def _one_length(self) -> AdvanceTime:
+        """Time passes for a number of ticks or until something, not both."""
+        if (self.ticks is None) == (self.until is None):
+            raise ValueError("`advanceTime` needs exactly one of `ticks` or `until`")
+        return self
 
 
 class Rest(EffectPayload):

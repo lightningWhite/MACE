@@ -395,6 +395,11 @@ def say_effect(effect: Effect, names: Names) -> str:
     if tag == "dismissAlly":
         return f"{names.of(get('entity'), 'entities')} goes their own way"
     if tag == "advanceTime":
+        until = get("until")
+        if until is not None:
+            parts = until.day_part
+            wait = until.season if parts is None else parts
+            return f"you wait until {_joined(list(wait or ()), 'or')} begins"
         return f"{_ticks(get('ticks'))} pass"
     if tag == "rest":
         pools = get("pools")

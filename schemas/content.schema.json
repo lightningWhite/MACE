@@ -222,17 +222,33 @@
     },
     "AdvanceTime": {
       "additionalProperties": false,
-      "description": "Push the world clock forward \u2014 resting, waiting, a long conversation.",
+      "description": "Push the world clock forward \u2014 resting, waiting, a long conversation.\n\nAttributes\n----------\nticks : int or None\n    A fixed number of ticks.\nuntil : WaitUntil or None\n    Or wait until a day part or season begins:\n    `until: {dayPart: [night]}`. Exactly one of `ticks` and `until`.",
       "properties": {
         "ticks": {
-          "exclusiveMinimum": 0,
-          "title": "Ticks",
-          "type": "integer"
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ticks"
+        },
+        "until": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WaitUntil"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
-      "required": [
-        "ticks"
-      ],
       "title": "AdvanceTime",
       "type": "object"
     },
@@ -6899,6 +6915,60 @@
         "weight"
       ],
       "title": "Transition",
+      "type": "object"
+    },
+    "WaitUntil": {
+      "additionalProperties": false,
+      "description": "Where a wait ends: the next time the clock reaches a day part or season.\n\nExactly one of the two. The wait ends on the first tick that *starts* a\nlisted day part (or season): if the clock is already inside one, that is\nthe next time it comes round, not now. A wait is capped at one full day\n(one full year for seasons), so a name no calendar part carries cannot\nhang the clock.\n\nAttributes\n----------\nday_part : tuple of str or None\n    Day part ids, as `dayPart` conditions name them. One id may be written\n    bare: `dayPart: night`.\nseason : tuple of str or None\n    Season ids.",
+      "properties": {
+        "dayPart": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ],
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Daypart"
+        },
+        "season": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ],
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Season"
+        }
+      },
+      "title": "WaitUntil",
       "type": "object"
     },
     "Waypoint": {

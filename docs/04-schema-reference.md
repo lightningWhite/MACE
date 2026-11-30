@@ -667,7 +667,7 @@ time is spent after every effect in the block has run.
 
 | Effect | Body | Notes |
 |---|---|---|
-| `advanceTime` | `{ticks}` | A long conversation, a detour, a wait. |
+| `advanceTime` | `{ticks}` or `{until: {dayPart}}` or `{until: {season}}` | A long conversation, a detour, a wait. Exactly one of `ticks` and `until`. `until: {dayPart: [night]}` (one id may be bare: `dayPart: night`) waits for the next tick that *starts* a listed day part; see docs/05 § Exposure and rest (Waiting until). |
 | `rest` | `{ticks?, pools?, fraction?}` | Clears exposure and refills pools, and costs the hours. `ticks` defaults to 8, `pools` to every pool the actor has a maximum for, `fraction` to 1. |
 
 Rest recovery happens *after* the hours pass, not before, so a player who

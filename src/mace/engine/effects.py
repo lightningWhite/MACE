@@ -294,7 +294,15 @@ def apply(
         return
 
     if isinstance(payload, AdvanceTime):
-        outcome.elapsed += payload.ticks
+        if payload.until is None:
+            assert payload.ticks is not None
+            outcome.elapsed += payload.ticks
+        else:
+            outcome.elapsed += context.clock.ticks_until(
+                state.tick + outcome.elapsed,
+                day_parts=payload.until.day_part or (),
+                seasons=payload.until.season or (),
+            )
         return
 
     if isinstance(payload, Rest):

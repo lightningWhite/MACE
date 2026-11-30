@@ -265,3 +265,81 @@ def test_the_deadline_counts_from_when_the_stage_became_current(
     result = pick(result, "Finish", library)
     entered = result.state.quests["tiny:rush"].stage_entered_tick
     assert entered == result.state.tick
+
+
+# ── Wait until ────────────────────────────────────────────────────────────────
+
+
+def clock_after(tmp_path: Path, until: Any, start_tick: int) -> int:
+    """The tick the clock reads after a scene waits `until`.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Pytest's temporary directory.
+    until : object
+        The `until` body.
+    start_tick : int
+        Where the game opens.
+
+    Returns
+    -------
+    int
+        The tick afterward.
+    """
+    library = story_pack(
+        tmp_path,
+        [
+            {
+                "id": "wait",
+                "prompt": "Wait",
+                "effects": [{"advanceTime": {"until": until}}],
+            }
+        ],
+        game={"world": {"startTick": start_tick}},
+    )
+    result = begin(library, "tiny")
+    return pick(result, "Wait", library).state.tick
+
+
+def test_waiting_until_night_stops_at_the_start_of_night(tmp_path: Path) -> None:
+    # Standard year: night begins on tick 40 of 48 (in spring).
+    assert clock_after(tmp_path, {"dayPart": ["night"]}, 14) == 40
+
+
+def test_a_single_day_part_may_be_written_bare(tmp_path: Path) -> None:
+    assert clock_after(tmp_path, {"dayPart": "night"}, 14) == 40
+
+
+def test_waiting_from_inside_the_part_waits_for_its_next_start(
+    tmp_path: Path,
+) -> None:
+    # Tick 42 is night already; the next night begins a day after tick 40.
+    assert clock_after(tmp_path, {"dayPart": ["night"]}, 42) == 88
+
+
+def test_a_wait_is_capped_at_one_day(tmp_path: Path) -> None:
+    every = ["dawn", "day", "dusk", "night"]
+    assert clock_after(tmp_path, {"dayPart": every}, 14) == 14 + 48
+    assert clock_after(tmp_path / "x", {"dayPart": ["no-such-part"]}, 14) == 14 + 48
+
+
+def test_waiting_until_a_season_stops_at_its_first_tick(tmp_path: Path) -> None:
+    assert clock_after(tmp_path, {"season": ["summer"]}, 0) == 30 * 48
+
+
+def test_advance_time_needs_exactly_one_of_ticks_and_until() -> None:
+    import pytest
+
+    from mace.model import Effect
+
+    with pytest.raises(ValueError, match="exactly one"):
+        Effect.model_validate({"advanceTime": {}})
+    with pytest.raises(ValueError, match="exactly one"):
+        Effect.model_validate(
+            {"advanceTime": {"ticks": 2, "until": {"dayPart": "night"}}}
+        )
+    with pytest.raises(ValueError, match="exactly one"):
+        Effect.model_validate(
+            {"advanceTime": {"until": {"dayPart": "night", "season": "winter"}}}
+        )
