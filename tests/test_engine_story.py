@@ -465,3 +465,50 @@ def test_a_backgrounds_opening_scene_wins_over_the_games(tmp_path: Path) -> None
     chosen = said(begin(library, "tiny", character=Character("soldier")))
     assert "You wake, soldier." in chosen
     assert "You wake." not in chosen
+
+
+# ── scenePlayed ───────────────────────────────────────────────────────────────
+
+
+def test_scene_played_is_true_once_the_scene_has_played(tmp_path: Path) -> None:
+    library = story_pack(
+        tmp_path,
+        [
+            {"id": "hear", "prompt": "Listen", "say": ["A bell."]},
+            {
+                "id": "ask",
+                "prompt": "Ask about the bell",
+                "visible": [{"scenePlayed": "hear"}],
+                "say": ["It rings by itself."],
+            },
+        ],
+    )
+    result = begin(library, "tiny")
+    assert "Ask about the bell" not in prompts(result)
+    result = pick(result, "Listen", library)
+    assert "Ask about the bell" in prompts(result)
+
+
+def test_a_scene_that_fell_through_to_its_else_has_not_played(
+    tmp_path: Path,
+) -> None:
+    library = story_pack(
+        tmp_path,
+        [
+            {
+                "id": "gate",
+                "prompt": "Knock",
+                "when": [HEARD],
+                "say": ["It opens."],
+                "else": "shut",
+            },
+            {"id": "shut", "say": ["Nobody answers."]},
+            {
+                "id": "after",
+                "prompt": "Mention the knock",
+                "visible": [{"scenePlayed": "gate"}],
+            },
+        ],
+    )
+    result = pick(begin(library, "tiny"), "Knock", library)
+    assert "Mention the knock" not in prompts(result)

@@ -41,6 +41,7 @@ CONDITIONS: dict[str, Any] = {
     "questComplete": {"questComplete": "the-kings-summons"},
     "questFailed": {"questFailed": "the-kings-summons"},
     "questStage": {"questStage": {"quest": "the-kings-summons", "stage": "set-out"}},
+    "scenePlayed": {"scenePlayed": "talk-to-peddler"},
     "season": {"season": ["autumn"]},
     "statAtLeast": {"statAtLeast": {"stat": "strength", "value": 40}},
     "statAtMost": {"statAtMost": {"stat": "strength", "value": 40}},

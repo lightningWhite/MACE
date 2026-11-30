@@ -750,6 +750,11 @@ running. Without `onLose` the vital pool is simply left empty and the game's own
 | `once` | bool? | The scene can only fire once per playthrough. |
 | `tags` | [str]? | |
 
+A scene is remembered by the engine once it has played, so any condition can
+ask: `{scenePlayed: scene-id}` is true for the rest of the playthrough once that
+scene has been entered (a scene that fell through to its `else` has not played).
+Typical use: `visible: [{scenePlayed: hear-the-bell}]` on a follow-up scene.
+
 ### Choice
 
 | Field | Type | Notes |

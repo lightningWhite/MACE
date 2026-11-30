@@ -24,6 +24,7 @@ CONDITION_EXAMPLES: dict[str, dict[str, Any]] = {
     "dayPart": {"": ["dawn"]},
     "questComplete": {"": "the-summons"},
     "questFailed": {"": "the-summons"},
+    "scenePlayed": {"": "the-ferryman-speaks"},
     "questStage": {"quest": "the-summons", "stage": "set-out"},
     "chance": {"": 0.15},
     "all": {"": [{"chance": 0.5}, {"season": ["autumn"]}]},

@@ -637,7 +637,8 @@ if a tag is added without saying whether it is a key.
   `flag ... is: false` require nothing. `expr`, `chance`, stat and price
   conditions are *opaque*: counted as met, and printed on the chart as
   "depends on ...". Weather, season and day part are *world*: the same.
-  `questFailed` is deliberately not a key.
+  `scenePlayed` is a key on reaching that scene (so a scene that plays gives
+  it). `questFailed` is deliberately not a key.
 - The reading plays the graph forward **optimistically** — opaque conditions
   pass, any provider anywhere counts — to find every key that can be had at
   all. Anything it cannot place behind a gate is treated as given freely by

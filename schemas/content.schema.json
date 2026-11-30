@@ -1526,6 +1526,18 @@
         {
           "type": "object",
           "properties": {
+            "scenePlayed": {
+              "$ref": "#/$defs/ScenePlayed"
+            }
+          },
+          "required": [
+            "scenePlayed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "season": {
               "$ref": "#/$defs/SeasonIs"
             }
@@ -6006,6 +6018,11 @@
       ],
       "title": "Scene",
       "type": "object"
+    },
+    "ScenePlayed": {
+      "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string",
+      "description": "A scene has played at some point in this playthrough.\n\nTrue from the moment the scene is entered, for the rest of the game \u2014 so\na scene need not set a flag just to be remembered. A scene whose own\n`when` failed (and played its `else`) has not played."
     },
     "Season": {
       "additionalProperties": false,

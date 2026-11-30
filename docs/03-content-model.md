@@ -421,10 +421,17 @@ when:
   - {questStage: {quest: reach-the-castle, stage: travel}}
   - {questComplete: reach-the-castle}
   - {questFailed: reach-the-castle}
+  - {scenePlayed: meet-the-ferryman}                # that scene has played, this playthrough
   - {chance: 0.15}                                  # rolls on a scene-local stream
   - {priceOf: {good: fantasy.core:grain, above: 1.5}}   # dear, where you stand
   - {expr: "player.pools.hitpoints.current < player.pools.hitpoints.max * 0.25"}
 ```
+
+`scenePlayed` is true from the moment a scene is entered for the rest of the
+game, so a scene need not set a flag just to be remembered ("ask about the
+bell" is `visible` once `{scenePlayed: hear-the-bell}`). A scene that failed its
+`when` and fell through to its `else` has not played. It reads the engine's own
+record of played scenes, so it also works for `once` scenes.
 
 A list of conditions is ANDed. Use `{any: [...]}`, `{all: [...]}`, `{not: {...}}`
 for other logic.

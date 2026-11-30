@@ -181,6 +181,7 @@ REQUIREMENT_FOR_ROLE = {
     "place": "key",
     "stage": "key",
     "complete": "key",
+    "scene": "key",
     "all": "all",
     "any": "any",
     "not": None,
@@ -683,4 +684,13 @@ def test_a_menu_scene_hidden_until_a_key_something_gives_is_fine(
     world = gated_scene(None)
     world["scenes"][0]["prompt"] = "Hail the ferry"
     world["scenes"][0]["visible"] = [{"hasItem": {"item": "gold"}}]
+    assert messages(read(tmp_path, **world), "missing-key") == []
+
+
+def test_a_scene_played_condition_is_satisfied_by_reaching_the_scene(
+    tmp_path: Path,
+) -> None:
+    world = gated_scene({"scenePlayed": "pray"})
+    world["scenes"].append({"id": "pray", "say": ["You pray."]})
+    world["locations"][0]["onArrive"] = "pray"
     assert messages(read(tmp_path, **world), "missing-key") == []

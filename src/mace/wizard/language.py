@@ -201,6 +201,8 @@ def say_condition(condition: Condition, names: Names) -> str:
     if tag in {"questComplete", "questFailed"}:
         state = "is complete" if tag == "questComplete" else "has failed"
         return f"{names.of(get('quest'), 'quests')} {state}"
+    if tag == "scenePlayed":
+        return f"{names.of(get('scene'), 'scenes')} has played"
     if tag == "chance":
         return f"a {_percent(get('probability'))} chance"
     if tag == "expr":

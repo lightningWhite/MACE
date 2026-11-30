@@ -66,7 +66,8 @@ __all__ = [
 #: How the dependency reading treats each condition tag. The guard test holds
 #: this table to the vocabulary, so a new tag cannot ship unclassified.
 #:
-#: - `item`, `flag`, `place`, `stage`, `complete`: a **key** the player needs.
+#: - `item`, `flag`, `place`, `stage`, `complete`, `scene`: a **key** the player
+#:   needs (`scene`: a scene having been reached).
 #: - `all`, `any`, `not`: structure. `any` is alternatives; `not` needs nothing.
 #: - `opaque`: something the reading cannot see through. Counts as met, and is
 #:   said out loud on the chart ("depends on an expression").
@@ -86,6 +87,7 @@ CONDITION_ROLES: dict[str, str] = {
     "questComplete": "complete",
     "questFailed": "none",
     "questStage": "stage",
+    "scenePlayed": "scene",
     "season": "world",
     "statAtLeast": "opaque",
     "statAtMost": "opaque",
@@ -1196,6 +1198,9 @@ class _Builder:
                 return Req("opaque", text=text)
             place = self._resolve(get("location"), "locations", within)
             return Req("key", Key("place", place)) if place else None
+        if role == "scene":
+            scene = self._resolve(get("scene"), "scenes", within)
+            return Req("key", Key("scene", scene)) if scene else None
         if role in {"stage", "complete"}:
             quest = self._resolve(get("quest"), "quests", within)
             if quest is None:
