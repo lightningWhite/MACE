@@ -1517,6 +1517,11 @@ def _move(library: Library, qualified: str) -> Move:
     return found
 
 
+#: Where a fight typically opens: the unarmed `sweetMax` in
+#: `mace.engine.combat.roster.UNARMED_RANGE` (content may not import the engine).
+_OPENING_DISTANCE = 3.0
+
+
 def _check_notes(library: Library, pack: LoadedPack) -> Iterator[Problem]:
     """Observations that are usually worth a look and sometimes deliberate.
 
@@ -1554,6 +1559,26 @@ def _check_notes(library: Library, pack: LoadedPack) -> Iterator[Problem]:
                 pack=pack.id,
                 collection="scenes",
                 object_id=local_id,
+            )
+
+    for local_id, move in pack.moves.items():
+        if (
+            move.kind == "attack"
+            and move.range is not None
+            and move.range.sweet_max < _OPENING_DISTANCE
+        ):
+            yield Problem(
+                severity=Severity.NOTE,
+                message=(
+                    f"is best at {move.range.sweet_min:g}-{move.range.sweet_max:g} ft, "
+                    f"but fights usually open about {_OPENING_DISTANCE:g} ft apart "
+                    "(unarmed reach), so it will rarely land at full strength "
+                    "until someone closes in; `mace balance` shows how it plays"
+                ),
+                pack=pack.id,
+                collection="moves",
+                object_id=local_id,
+                field="range",
             )
 
     yield from _check_dead_ends(library, pack)
