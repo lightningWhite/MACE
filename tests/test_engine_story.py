@@ -512,3 +512,51 @@ def test_a_scene_that_fell_through_to_its_else_has_not_played(
     )
     result = pick(begin(library, "tiny"), "Knock", library)
     assert "Mention the knock" not in prompts(result)
+
+
+# ── Rehearsal setup ───────────────────────────────────────────────────────────
+
+CHAPTER_NINE = [
+    {"raiseMax": {"stat": "hitpoints", "amount": 30}},
+    {"setStat": {"stat": "hitpoints", "value": 45}},
+    {"setVar": {"name": "chapter", "value": 9}},
+    {"setName": {"name": "Edran"}},
+]
+
+
+def test_a_setup_may_start_the_hero_at_late_game_strength(tmp_path: Path) -> None:
+    from mace.session import Session
+
+    library = story_pack(tmp_path, [])
+    session = Session.begin(library, "tiny", setup=CHAPTER_NINE)
+    hero = session.state.protagonist
+    assert hero.pools["hitpoints"] == 45
+    assert hero.stat_caps["hitpoints"] == 30
+    assert session.state.variables["chapter"] == 9
+    assert hero.display_name == "Edran"
+
+
+def test_the_widened_setup_is_still_quiet_and_does_not_disturb_the_dice(
+    tmp_path: Path,
+) -> None:
+    from mace.session import Session
+
+    library = story_pack(tmp_path, [])
+    plain = Session.begin(library, "tiny", seed="s")
+    rehearsed = Session.begin(library, "tiny", seed="s", setup=CHAPTER_NINE)
+    assert [e.record() for e in rehearsed.events] == [e.record() for e in plain.events]
+    assert rehearsed.state.tick == plain.state.tick
+    assert rehearsed.state.rng.snapshot() == plain.state.rng.snapshot()
+
+
+def test_a_setup_still_refuses_what_is_not_state() -> None:
+    import pytest
+
+    from mace.content import ContentError
+    from mace.engine.rehearsal import SETUP_TAGS, parse
+
+    assert {"setStat", "raiseMax", "setVar", "setName"} <= SETUP_TAGS
+    with pytest.raises(ContentError, match="may only use"):
+        parse([{"advanceTime": {"ticks": 3}}])
+    with pytest.raises(ContentError, match="may only use"):
+        parse([{"say": "Hello."}])

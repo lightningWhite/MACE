@@ -306,7 +306,7 @@ contributes, per linked object:
 
 | `realizedBy` | what is set up |
 | --- | --- |
-| `scenes/x` | the scene's own effects, limited to `setFlag` (when it sets), `giveItem`, `advanceQuest` and `reveal`. Its choices are branches the player picks between, so none is assumed. |
+| `scenes/x` | the scene's own effects, limited to `setFlag` (when it sets), `giveItem`, `advanceQuest`, `reveal`, `setStat`, `raiseMax`, `setVar` and `setName`. Its choices are branches the player picks between, so none is assumed. |
 | `quests/x` | the quest taken to its last stage and completed |
 | `locations/x` | the place revealed on the map |
 | anything else | nothing: a character or an item existing is not a thing that was *done* |
@@ -333,7 +333,12 @@ playtest to the same place. Content is never written to: it is flags on this
 playthrough's entities, items in this playthrough's pockets. A golden recording
 may carry `setup` (`tests/golden/beat-toll-already-paid.json`).
 
-The allowlist (`mace.engine.rehearsal.SETUP_TAGS`) is the safety: a setup may set
+The allowlist (`mace.engine.rehearsal.SETUP_TAGS`: `setFlag`, `giveItem`,
+`advanceQuest`, `reveal`, `setStat`, `raiseMax`, `setVar`, `setName`) is the
+safety. The last four are what let "playtest from chapter 9" begin at chapter-9
+strength and with the story's variables and names already set: a scene that
+raised the hero's maximum or set a stat does so in the setup too, in the order
+the scene wrote them. A setup may set
 world state and nothing else (no narration, fights, clock moves or ending the
 game), and the engine refuses any other tag whoever supplies it.
 
