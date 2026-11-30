@@ -111,6 +111,7 @@ EFFECT_ROLES: dict[str, str] = {
     "damage": "none",
     "dismissAlly": "none",
     "endGame": "none",
+    "equip": "none",
     "fireEvent": "none",
     "giveItem": "item",
     "marketShock": "none",
@@ -134,6 +135,7 @@ EFFECT_ROLES: dict[str, str] = {
     "spawnFront": "none",
     "startCombat": "scene",
     "takeItem": "none",
+    "unequip": "none",
     "tellNews": "none",
     "transferContents": "item",
 }

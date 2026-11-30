@@ -469,6 +469,8 @@ effects:
   - {applyModifier: {actor: player, stat: speed, add: 10, ticks: 6, label: "Elixir of Haste"}}
   - {applyModifier: {actor: opponent, stat: strength, mult: 0.8, exchanges: 3, label: "Sapped", stacks: false}}
   - {clearModifier: {label: "Sapped"}}
+  - {equip: {item: ring-of-shadows}}                 # dress the player (they must hold it)
+  - {unequip: {slot: finger}}                        # or {item: ring-of-shadows}
   - {combatState: {actor: player, state: warded, exchanges: 3}}
   - {damage: {actor: opponent, amount: 12, reason: "fire-bolt"}}
   - {advanceTime: {ticks: 4}}
@@ -489,6 +491,12 @@ some exchanges. And `actor: opponent` names the enemy an item or move is aimed
 at (whoever is winding up at the player, else the first enemy still standing),
 which is what makes a usable *fire-bolt* item possible. All of that is
 specified in [07-combat.md § Combat states](07-combat.md#combat-states-and-fight-scoped-modifiers).
+
+`equip` and `unequip` dress an actor from a scene: `equip` gives nothing (the
+actor must hold the item, so follow a `giveItem`), and what it displaces goes
+back in the pack. Both are quiet and allowed in a rehearsal `setup`. What worn
+gear *does* is specified in
+[07-combat.md § Worn gear](07-combat.md#worn-gear-and-artifacts).
 
 As with conditions, that is the whole vocabulary, enforced by
 `mace.model.effects.EFFECT_PAYLOADS`. Disposition is its own effect rather than
