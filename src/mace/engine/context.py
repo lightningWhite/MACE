@@ -20,7 +20,7 @@ from mace.engine.state import EntityState, GameState
 from mace.engine.stats import effective, pool_bounds
 from mace.engine.world import Clock, Observation, observe
 from mace.model import Entity, Game, Location
-from mace.model.base import RESERVED_ACTORS
+from mace.model.base import OPPONENT, RESERVED_ACTORS
 
 __all__ = ["RuleContext"]
 
@@ -109,6 +109,8 @@ class RuleContext:
         """
         if reference in RESERVED_ACTORS:
             return self.state.protagonist
+        if reference == OPPONENT:
+            return self.opponent()
         try:
             qualified = self.qualify(reference, "entities")
         except ContentError:
@@ -123,6 +125,35 @@ class RuleContext:
             return None
         here = self.state.location
         return next((e for e in matches if e.location == here), matches[0])
+
+    def opponent(self) -> EntityState | None:
+        """The enemy an effect run mid-fight means by `opponent`.
+
+        Whoever is telegraphing at the player right now, or failing that the
+        first enemy still standing. None outside a fight, or when nobody is
+        left on the other side.
+
+        Returns
+        -------
+        EntityState or None
+            The instance.
+        """
+        fight = self.state.combat
+        if fight is None or fight.outcome is not None:
+            return None
+        tell = fight.tell
+        if tell is not None and tell.defender == self.state.player:
+            attacker = fight.find(tell.attacker)
+            if (
+                attacker is not None
+                and attacker.side == "enemy"
+                and not attacker.defeated
+            ):
+                return self.state.entities.get(attacker.actor)
+        for combatant in fight.combatants:
+            if combatant.side == "enemy" and not combatant.defeated:
+                return self.state.entities.get(combatant.actor)
+        return None
 
     def here(self) -> Location | None:
         """The location definition the player is standing in.

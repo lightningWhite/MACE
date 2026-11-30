@@ -116,6 +116,7 @@ Selected event types (the full list lives with the code):
 | `combat.tell` | `move`, `type`, `text`, `windowMs`, `clear` | The telegraph the player reacts to. `type` is empty when the tell was not legible |
 | `combat.responses` | `options[]`, `stamina`, `momentum`, `streak` | What the player may answer with, and the resources they are spending. Each option is a `response` and a `label` |
 | `combat.resolve` | `read`, `result`, `precision`, `damageTaken`, `damageDealt`, `momentum` | Hit feedback that says *why* |
+| `combat.state` | `actor`, `state`, `phase`, `exchanges` | A fight-scoped state (`obscured`, `warded`, `hastened`) began (`begin`), turned a blow aside (`trigger`) or lapsed (`end`) |
 | `combat.end` | `outcome`, `exchanges`, `spoils` | Return to exploration |
 | `game.over` | `outcome`, `reason` | Win/lose sequence |
 

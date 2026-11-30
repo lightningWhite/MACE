@@ -55,7 +55,9 @@ EffectTag = Literal[
     "advanceTime",
     "applyModifier",
     "attachAlly",
+    "clearModifier",
     "closeRoute",
+    "combatState",
     "damage",
     "dismissAlly",
     "endGame",
@@ -130,21 +132,98 @@ class SetDisposition(EffectPayload):
 
 
 class ApplyModifier(EffectPayload):
-    """Apply a temporary stat modifier, the way a potion or a spell would."""
+    """Apply a temporary stat modifier, the way a potion or a spell would.
+
+    Exactly one clock runs it: `ticks` of world time, or `exchanges` of a
+    fight. An `exchanges` modifier counts the exchange it was applied in,
+    counts down once per exchange while a fight runs, and is removed when the
+    fight ends whether or not it ran out. It can only be applied during a
+    fight.
+
+    Attributes
+    ----------
+    actor : str
+        Who it lands on.
+    stat : str
+        The stat.
+    add, mult : float or None
+        A flat change, applied before the multiplier; either or both.
+    ticks : int or None
+        World ticks it lasts.
+    exchanges : int or None
+        Fight exchanges it lasts.
+    stacks : bool
+        When false, applying a modifier with the same `label` to the same
+        stat of the same actor replaces the old one instead of adding to it —
+        a move's debuff refreshes rather than compounding every cast. Needs a
+        `label`, which is what identifies the thing being refreshed.
+    label : str or None
+        What the player sees it called.
+    """
 
     actor: EntityRef = "player"
     stat: Name
     add: float | None = None
     mult: float | None = None
-    ticks: int = Field(gt=0)
+    ticks: int | None = Field(default=None, gt=0)
+    exchanges: int | None = Field(default=None, gt=0)
+    stacks: bool = True
     label: str | None = None
 
     @model_validator(mode="after")
     def _needs_a_change(self) -> ApplyModifier:
-        """A modifier that neither adds nor multiplies does nothing."""
+        """A modifier must change something, for a stated length of time."""
         if self.add is None and self.mult is None:
             raise ValueError("applyModifier needs `add`, `mult`, or both")
+        if (self.ticks is None) == (self.exchanges is None):
+            raise ValueError(
+                "applyModifier needs exactly one of `ticks` (world time) or "
+                "`exchanges` (a fight's length)"
+            )
+        if not self.stacks and not self.label:
+            raise ValueError("applyModifier with `stacks: false` needs a `label`")
         return self
+
+
+class ClearModifier(EffectPayload):
+    """Take every modifier with a given label off an actor.
+
+    Attributes
+    ----------
+    label : str
+        Which modifiers, by the label they were applied with.
+    actor : str
+        Whose. The player by default.
+    """
+
+    actor: EntityRef = "player"
+    label: str
+
+
+#: The states a fight can put on a combatant. What each does is engine rule,
+#: documented in docs/07-combat.md § Combat states.
+CombatStateName = Literal["obscured", "warded", "hastened"]
+
+
+class ApplyCombatState(EffectPayload):
+    """Put a fight-scoped state on a combatant for some exchanges.
+
+    Attributes
+    ----------
+    state : {'obscured', 'warded', 'hastened'}
+        `obscured`: attacks against the actor have a seeded 50% chance to
+        miss outright. `warded`: damage the actor takes is halved.
+        `hastened`: the actor's reaction windows are half again as long.
+    exchanges : int
+        How many exchanges it lasts, counting the one it was applied in. It
+        ends with the fight at the latest. Only valid during a fight.
+    actor : str
+        Who it lands on; the player by default, `opponent` for the enemy.
+    """
+
+    state: CombatStateName
+    exchanges: int = Field(gt=0)
+    actor: EntityRef = "player"
 
 
 class ItemTransfer(EffectPayload):
@@ -559,7 +638,9 @@ EFFECT_PAYLOADS: dict[EffectTag, type[EffectPayload]] = {
     "advanceTime": AdvanceTime,
     "applyModifier": ApplyModifier,
     "attachAlly": AttachAlly,
+    "clearModifier": ClearModifier,
     "closeRoute": CloseRoute,
+    "combatState": ApplyCombatState,
     "damage": DealDamage,
     "dismissAlly": DismissAlly,
     "endGame": NoArguments,

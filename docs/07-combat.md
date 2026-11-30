@@ -383,6 +383,80 @@ costing the exchange the same way `use:<item>` already does: the move that
 was coming lands unanswered. It's the actual fix for "my ranged weapon got
 closed on" — not a hardcoded fallback, a real decision that costs a beat.
 
+## Combat states and fight-scoped modifiers
+
+Items and moves can change a fight without touching the character sheet, and
+without outliving the fight. Everything here is an ordinary effect
+([03 § Effects](03-content-model.md#effects)), so it works from an item's `use`
+block (the exchange it costs is the usual `use:` price) and from a move's
+`effects`.
+
+**Fight-scoped modifiers.** `applyModifier` takes `exchanges: N` instead of
+`ticks: N`. Fights happen inside a tick and never move the clock, so a
+tick-timed modifier applied mid-fight never runs down until the fight is long
+over; an `exchanges` modifier counts down once per resolved exchange and is
+removed when the fight ends, whatever it had left. It counts the exchange it
+was applied in: from an item (applied before the exchange resolves) `exchanges:
+2` covers the spent exchange and the next; a move's `effects` run after that
+exchange's damage was worked out, so there the first exchange it covers is the
+next one. `stacks: false` makes a same-`label`, same-stat modifier on the same
+actor *replace* the old one, so a move that saps strength every time it lands
+refreshes the sap instead of compounding it; with the default `stacks: true`
+they add up. `clearModifier: {label}` removes every modifier with a label from
+an actor, player by default. Exactly one of `ticks` and `exchanges` is
+required, and `exchanges` only works while a fight is on.
+
+**Combat states.** `combatState: {state, exchanges, actor?}` puts one of three
+engine-defined states on a fighter. They are not stats, and they live on the
+fight's combatant, so they cannot outlast it.
+
+| State | Effect |
+|---|---|
+| `obscured` | Every blow aimed at the actor has a 50% chance (`OBSCURED_MISS`) to miss outright and do nothing. The roll is drawn on its own seeded stream, `combat.<id>.obscured`, only when there is a blow to turn aside, so adding the state to a fight shifts no other roll in it. It applies both ways: an obscured enemy turns aside the player's counter, press and strike too. |
+| `warded` | Damage the actor takes is multiplied by 0.5 (`WARDED_DAMAGE`), whoever dealt it. |
+| `hastened` | The actor's reaction windows are 1.5x as long (`HASTENED_SPEED`), the same lever speed pulls, pulled harder. For an engine-played enemy, which answers nobody, the same factor speeds its action meter instead. |
+
+A state lasts `exchanges` exchanges counting the one it was applied in, and ends
+with the fight. Reapplying one refreshes it. The engine tells the front-end
+about every state with a `combat.state` event: `phase: begin` (with
+`exchanges`) when it lands, `trigger` when an `obscured` combatant had a blow
+turned aside, and `end` when it lapses or the fight does. The CLI prints a line
+for each; the web client adds one to the fight's transcript.
+
+```yaml
+- id: smoke-bomb
+  kind: item
+  name: "Smoke Bomb"
+  item:
+    use:
+      consumed: true
+      effects:
+        - {combatState: {actor: player, state: obscured, exchanges: 3}}
+```
+
+## Offensive spells
+
+An item's `use` effects can reach the other side of the fight. `actor: opponent`
+(accepted wherever an effect takes an `actor`) means the enemy currently
+telegraphing at the player or, with none winding up, the first enemy still
+standing; outside a fight it names nothing and the effect fails. A `damage`
+effect that empties the vital pool of whoever it hits marks them defeated
+through the same path a landed blow takes, so an item can finish an enemy and
+the fight ends in the usual way (`won`, spoils and all). Since using an item
+costs the exchange, a spell that doesn't kill still lets the blow it interrupted
+land; one that does kill takes the blow with it:
+
+```yaml
+- id: fire-bolt
+  kind: item
+  name: "Scroll of Fire-bolt"
+  item:
+    use:
+      consumed: true
+      effects:
+        - {damage: {actor: opponent, amount: 12, reason: "fire-bolt"}}
+```
+
 ## Resources — why you can't just spam
 
 **Stamina** (`effortPool`) is spent by every action, **by whoever takes it** —

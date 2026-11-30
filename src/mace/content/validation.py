@@ -34,11 +34,18 @@ from mace.model import (
     ClimateOverride,
     Condition,
     Entity,
+    Game,
     Location,
     Move,
     Scene,
 )
-from mace.model.base import RESERVED_ACTORS, RESERVED_RESPONSES, ContentModel, Reference
+from mace.model.base import (
+    OPPONENT,
+    RESERVED_ACTORS,
+    RESERVED_RESPONSES,
+    ContentModel,
+    Reference,
+)
 from mace.model.calendar import STANDARD_YEAR
 from mace.model.conditions import DayPartIs
 from mace.model.effects import AdvanceQuest, FireEvent, SetPressure
@@ -532,7 +539,9 @@ def _check_references(library: Library, pack: LoadedPack) -> Iterator[Problem]:
         for found in references(definition):
             if found.collection not in COLLECTION_MODELS:
                 continue
-            if found.collection == "entities" and found.reference in RESERVED_ACTORS:
+            if found.collection == "entities" and (
+                found.reference in RESERVED_ACTORS or found.reference == OPPONENT
+            ):
                 continue
             try:
                 library.resolve(found.reference, found.collection, within=pack.id)
@@ -570,6 +579,17 @@ def _check_reserved_names(pack: LoadedPack) -> Iterator[Problem]:
             pack=pack.id,
             collection="entities",
             object_id=reserved,
+        )
+    if OPPONENT in pack.entities:
+        yield Problem(
+            severity=Severity.ERROR,
+            message=(
+                f"`{OPPONENT}` is reserved — an effect run during a fight uses "
+                "it to mean the enemy it is aimed at. Give this one another id."
+            ),
+            pack=pack.id,
+            collection="entities",
+            object_id=OPPONENT,
         )
 
 
@@ -643,6 +663,9 @@ def _check_game(library: Library, pack: LoadedPack) -> Iterator[Problem]:
                 field=f"stats.{stat}",
             )
 
+    if game.rules.on_defeat is not None:
+        yield from _check_on_defeat(library, pack, game)
+
     if not game.win_conditions and not game.quests:
         yield Problem(
             severity=Severity.WARNING,
@@ -664,6 +687,62 @@ def _check_game(library: Library, pack: LoadedPack) -> Iterator[Problem]:
                 collection="quests",
                 object_id=local_id,
             )
+
+
+def _check_on_defeat(
+    library: Library, pack: LoadedPack, game: Game
+) -> Iterator[Problem]:
+    """`rules.onDefeat` should put the vital pool back.
+
+    A lost fight leaves the player at zero of the vital pool, and most games
+    lose on exactly that. A defeat scene that never restores it is a game over
+    wearing a story.
+
+    Parameters
+    ----------
+    library : Library
+        The loaded packs, for resolving the scene.
+    pack : LoadedPack
+        The game pack.
+    game : Game
+        Its manifest.
+
+    Yields
+    ------
+    Problem
+        A warning when the scene cannot be shown to restore the pool.
+    """
+    assert game.rules.on_defeat is not None
+    try:
+        found = library.find(game.rules.on_defeat, "scenes", within=pack.id)
+    except ContentError:
+        return  # Already reported by the reference check.
+    if not isinstance(found, Scene):
+        return
+    vital = game.rules.vital_pool
+    effects = list(found.effects)
+    for choice in found.choices:
+        effects.extend(choice.effects)
+    for effect in effects:
+        body = effect.payload
+        if effect.tag == "rest":
+            return
+        if effect.tag in {"setStat", "adjustStat"} and (
+            getattr(body, "stat", None) == vital
+            and getattr(body, "actor", "player") in RESERVED_ACTORS
+        ):
+            return
+    yield Problem(
+        severity=Severity.WARNING,
+        message=(
+            f"`rules.onDefeat` is `{game.rules.on_defeat}`, which never restores "
+            f"`{vital}`; a player beaten to zero will still lose the game unless "
+            "that scene `setStat`s or `adjustStat`s it (or `rest`s)"
+        ),
+        pack=pack.id,
+        collection="game",
+        field="rules.onDefeat",
+    )
 
 
 def _check_economy(library: Library, pack: LoadedPack) -> Iterator[Problem]:

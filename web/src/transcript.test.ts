@@ -323,6 +323,23 @@ describe("statusOf", () => {
   });
 });
 
+describe("combat states", () => {
+  const base = { kind: "combat.state", combat: "combat#1", actor: "demo:hero" } as const;
+
+  it("says when a state begins, turns a blow, and ends", () => {
+    const events: GameEvent[] = [
+      { ...base, state: "warded", phase: "begin", exchanges: 3 },
+      { ...base, state: "obscured", phase: "trigger", exchanges: 0 },
+      { ...base, state: "warded", phase: "end", exchanges: 0 },
+    ];
+    expect(transcribe(events).map((one) => one.text)).toEqual([
+      "hero is warded for 3 exchanges.",
+      "hero is obscured: the blow goes wide.",
+      "hero is no longer warded.",
+    ]);
+  });
+});
+
 describe("menuOf", () => {
   it("finds the options on offer", () => {
     const options = menuOf(opening.events);

@@ -100,7 +100,11 @@ class Modifier:
     source : str
         Where it came from, for debugging and for removing a whole source.
     expires_at_tick : int or None
-        When it lapses. None never lapses.
+        When it lapses. None never lapses by the world clock.
+    expires_at_exchange : int or None
+        A fight-scoped modifier's end, as the fight's exchange count at which
+        it lapses. Such a modifier has no `expires_at_tick`, and the fight
+        removes it when it ends whether or not it ran out.
     """
 
     stat: str
@@ -109,6 +113,7 @@ class Modifier:
     label: str = ""
     source: str = ""
     expires_at_tick: int | None = None
+    expires_at_exchange: int | None = None
 
 
 @dataclass(slots=True)
@@ -659,6 +664,11 @@ class Combatant:
         Whether its profile's `tiredText` has been told this tired stretch.
         The hint is news once; on every tell after that it is noise. Cleared
         when it gets its breath back, so a second stretch says it again.
+    states : dict
+        Fight-scoped states (`obscured`, `warded`, `hastened`) to the
+        fight's exchange count at which each lapses. Lives here rather than
+        on the entity so it cannot outlast the fight
+        (docs/07-combat.md § Combat states).
     """
 
     actor: str
@@ -674,6 +684,7 @@ class Combatant:
     defeated: bool = False
     spawned: bool = False
     tired_said: bool = False
+    states: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass(slots=True)

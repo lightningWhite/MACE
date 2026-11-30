@@ -22,6 +22,7 @@ from mace.engine import economy
 from mace.engine.conditions import RuleError, all_hold
 from mace.engine.context import RuleContext
 from mace.engine.events import (
+    CombatStateChanged,
     Event,
     FlagChanged,
     InventoryChanged,
@@ -39,6 +40,7 @@ from mace.engine.events import (
 )
 from mace.engine.expr import Expression
 from mace.engine.state import (
+    CombatState,
     EntityState,
     FrontState,
     Modifier,
@@ -53,8 +55,10 @@ from mace.model.effects import (
     AdjustStat,
     AdvanceQuest,
     AdvanceTime,
+    ApplyCombatState,
     ApplyModifier,
     AttachAlly,
+    ClearModifier,
     CloseRoute,
     DealDamage,
     DismissAlly,
@@ -215,14 +219,54 @@ def apply(
 
     if isinstance(payload, ApplyModifier):
         actor = _actor(payload.actor, context)
+        until_tick: int | None = None
+        until_exchange: int | None = None
+        if payload.exchanges is not None:
+            fight = _live_fight(context, "applyModifier with `exchanges`")
+            until_exchange = fight.exchange + payload.exchanges
+        else:
+            assert payload.ticks is not None  # the model guarantees one clock
+            until_tick = state.tick + payload.ticks
+        label = payload.label or ""
+        if not payload.stacks:
+            # One of these at a time: a debuff refreshes, it does not compound.
+            actor.modifiers = [
+                one
+                for one in actor.modifiers
+                if not (one.label == label and one.stat == payload.stat)
+            ]
         actor.modifiers.append(
             Modifier(
                 stat=payload.stat,
                 add=float(payload.add or 0.0),
                 mult=float(payload.mult if payload.mult is not None else 1.0),
-                label=payload.label or "",
+                label=label,
                 source=source,
-                expires_at_tick=state.tick + payload.ticks,
+                expires_at_tick=until_tick,
+                expires_at_exchange=until_exchange,
+            )
+        )
+        return
+
+    if isinstance(payload, ClearModifier):
+        actor = _actor(payload.actor, context)
+        actor.modifiers = [one for one in actor.modifiers if one.label != payload.label]
+        return
+
+    if isinstance(payload, ApplyCombatState):
+        fight = _live_fight(context, "combatState")
+        actor = _actor(payload.actor, context)
+        combatant = fight.find(actor.instance_id)
+        if combatant is None:
+            raise RuleError(f"`{payload.actor}` is not in this fight")
+        combatant.states[payload.state] = fight.exchange + payload.exchanges
+        outcome.events.append(
+            CombatStateChanged(
+                combat=fight.id,
+                actor=actor.instance_id,
+                state=payload.state,
+                phase="begin",
+                exchanges=payload.exchanges,
             )
         )
         return
@@ -590,6 +634,32 @@ def _advance_quest(
     progress.status = QuestStatus.ACTIVE
     journal = next(entry.journal for entry in stages if entry.id == stage)
     outcome.events.append(QuestUpdated(quest_id, "active", stage, journal))
+
+
+def _live_fight(context: RuleContext, what: str) -> CombatState:
+    """The fight an effect needs to be running inside.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    what : str
+        The effect, for the error.
+
+    Returns
+    -------
+    CombatState
+        The fight in progress.
+
+    Raises
+    ------
+    RuleError
+        If no fight is running.
+    """
+    fight = context.state.combat
+    if fight is None or fight.outcome is not None:
+        raise RuleError(f"{what} only works during a fight")
+    return fight
 
 
 def _actor(reference: str, context: RuleContext) -> EntityState:

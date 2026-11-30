@@ -25,6 +25,7 @@ __all__ = [
     "CombatEnded",
     "CombatModeChanged",
     "CombatResolved",
+    "CombatStateChanged",
     "CombatTell",
     "EncounterFired",
     "Event",
@@ -1438,6 +1439,43 @@ class CombatResolved(Event):
             "distance": self.distance,
             "moveBy": self.move_by,
             "opening": self.opening,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class CombatStateChanged(Event):
+    """A fight-scoped state began, fired, or ended on a combatant.
+
+    Attributes
+    ----------
+    combat : str
+        The fight's session id.
+    actor : str
+        Instance id of whoever has the state.
+    state : str
+        `obscured`, `warded`, or `hastened`.
+    phase : str
+        `begin` when it lands (or is refreshed), `trigger` when it did
+        something this exchange (an obscured defender's attacker missed), and
+        `end` when it lapses or the fight does.
+    exchanges : int
+        On `begin`, how many exchanges it will last; otherwise 0.
+    """
+
+    kind: ClassVar[str] = "combat.state"
+    combat: str
+    actor: str
+    state: str
+    phase: str
+    exchanges: int = 0
+
+    def payload(self) -> dict[str, Any]:
+        return {
+            "combat": self.combat,
+            "actor": self.actor,
+            "state": self.state,
+            "phase": self.phase,
+            "exchanges": self.exchanges,
         }
 
 

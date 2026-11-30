@@ -443,11 +443,27 @@ effects:
   - {attachAlly: {entity: caravan-guard, until: {atLocation: {actor: player, location: hagans-castle}}}}
   - {dismissAlly: {entity: caravan-guard}}
   - {applyModifier: {actor: player, stat: speed, add: 10, ticks: 6, label: "Elixir of Haste"}}
+  - {applyModifier: {actor: opponent, stat: strength, mult: 0.8, exchanges: 3, label: "Sapped", stacks: false}}
+  - {clearModifier: {label: "Sapped"}}
+  - {combatState: {actor: player, state: warded, exchanges: 3}}
+  - {damage: {actor: opponent, amount: 12, reason: "fire-bolt"}}
   - {advanceTime: {ticks: 4}}
   - {playScene: fantasy.core:generic-shop}
   - {restart: {}}
   - {endGame: {}}
 ```
+
+Four of those only mean something inside a fight. `applyModifier` takes
+exactly one clock: `ticks` of world time, or `exchanges` of a fight (it
+counts down once per exchange and is removed when the fight ends). With
+`stacks: false` a second modifier with the same `label` on the same stat of the
+same actor replaces the first rather than adding to it, so a move's debuff
+refreshes instead of compounding. `clearModifier` removes every modifier with a
+label. `combatState` puts `obscured`, `warded`, or `hastened` on a fighter for
+some exchanges. And `actor: opponent` names the enemy an item or move is aimed
+at (whoever is winding up at the player, else the first enemy still standing),
+which is what makes a usable *fire-bolt* item possible. All of that is
+specified in [07-combat.md § Combat states](07-combat.md#combat-states-and-fight-scoped-modifiers).
 
 As with conditions, that is the whole vocabulary, enforced by
 `mace.model.effects.EFFECT_PAYLOADS`. Disposition is its own effect rather than
@@ -526,6 +542,7 @@ game:
     deathIsPermanent: false
     survival: [exposure, rest]    # the default; + hunger, thirst for a survival game, [] to disable
     economy: market               # market | simple
+    onDefeat: you-came-to         # played after any lost fight with no onLose of its own
   quests: [reach-the-castle]
   winConditions:
     - {questComplete: reach-the-castle}
@@ -534,6 +551,15 @@ game:
   onWin:  victory-scene
   onLose: defeat-scene
 ```
+
+`rules.onDefeat` is the road-death scene: it plays after any lost fight that
+has no `onLose` of its own (a scene's `startCombat` or an encounter table's
+`combat:` entry), before the win/lose conditions are judged. The game is still
+lost whenever a lose condition holds, and above that is the vital pool at zero,
+so the `onDefeat` scene has to put it back (`setStat`/`adjustStat` on the vital
+pool, or `rest`) for the player to carry on; `mace validate` warns when it
+doesn't. That is how a game makes a beaten player wake in a ditch, robbed,
+instead of ending.
 
 `onWin` / `onLose` point at ordinary scenes, so the v0 idea of a "retry with
 your magic sword" fallback works with no special machinery — it's just a scene

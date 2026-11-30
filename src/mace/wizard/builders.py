@@ -546,6 +546,32 @@ EFFECTS: tuple[Recipe, ...] = (
         ),
     ),
     Recipe(
+        label="Take a modifier off by its name",
+        tag="clearModifier",
+        group="Bodies and stats",
+        help="Removes every modifier applied under that label.",
+        asks=(
+            Ask("label", "Called what?", Text(placeholder="Elixir of Haste")),
+            Ask("actor", "Whose?", _ACTOR, default="player"),
+        ),
+    ),
+    Recipe(
+        label="Put a state on a fighter for a few exchanges",
+        tag="combatState",
+        group="Bodies and stats",
+        help="Only during a fight. Obscured: half the blows aimed at them miss. "
+        "Warded: they take half damage. Hastened: more time to react.",
+        asks=(
+            Ask(
+                "state",
+                "Which state?",
+                Select(options=Fixed.of("obscured", "warded", "hastened")),
+            ),
+            Ask("exchanges", "For how many exchanges?", Number(minimum=1)),
+            Ask("actor", "Whose?", _ACTOR, default="player"),
+        ),
+    ),
+    Recipe(
         label="Hurt somebody",
         tag="damage",
         group="Bodies and stats",

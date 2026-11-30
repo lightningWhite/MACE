@@ -682,6 +682,13 @@ def _after_combat(context: RuleContext, events: list[Event]) -> bool:
     if fight.outcome == "fled" and _fled(fight, context, events):
         return True
     scene = fight.after.get(fight.outcome)
+    if scene is None and fight.outcome == "lost":
+        # A fight with no `onLose` of its own falls back to the game's
+        # `rules.onDefeat`, so a road death can be a setback. It plays here,
+        # before the win/lose judgement the step runner makes next.
+        fallback = context.game.rules.on_defeat
+        if fallback is not None:
+            scene = context.qualify(fallback, "scenes")
     if scene is not None:
         return _run_scene(scene, context, events)
     return False

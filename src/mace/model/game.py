@@ -105,6 +105,13 @@ class GameRules(ContentModel):
     economy : {'simple', 'market'}
         `simple` prices from each item's `value`; `market` runs the full
         supply-and-demand model.
+    on_defeat : str or None
+        A scene played after any lost fight that has no `onLose` of its own,
+        including a road encounter's `combat:`. The game is still lost when a
+        lose condition holds — usually the vital pool at zero — so this scene
+        has to restore it (`setStat`/`adjustStat` on the vital pool, or
+        `rest`) for a beaten player to carry on; `mace validate` warns when it
+        does not. Without it a lost fight leaves the player at zero.
     currency : str or None
         The item trade is settled in. A `market` economy needs one, because a
         price the engine works out has to be paid in something the player can
@@ -119,6 +126,7 @@ class GameRules(ContentModel):
     survival: tuple[Id, ...] = ("exposure", "rest")
     economy: EconomyMode = "simple"
     currency: EntityRef | None = None
+    on_defeat: SceneRef | None = None
 
 
 class Game(ContentModel):

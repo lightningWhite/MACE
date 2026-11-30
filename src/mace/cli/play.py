@@ -248,6 +248,10 @@ class Renderer:
             self.exchange(payload)
             return
 
+        if event.kind == "combat.state":
+            self.line(f"  {self.state_line(payload)}")
+            return
+
         if event.kind == "combat.end":
             self.fighting = False
             self.finish(payload)
@@ -269,6 +273,29 @@ class Renderer:
         aside = ASIDES.get(event.kind)
         if aside is not None:
             self.line(f"{aside}{_describe(event.kind, payload)}")
+
+    def state_line(self, payload: dict[str, Any]) -> str:
+        """Say what a combat state did.
+
+        Parameters
+        ----------
+        payload : dict
+            The fields of a `combat.state` event.
+
+        Returns
+        -------
+        str
+            One line, naming the combatant the way the fight's own lines do.
+        """
+        who = self.names.get(str(payload["actor"]), "Someone")
+        state = payload["state"]
+        if payload["phase"] == "begin":
+            count = payload["exchanges"]
+            span = f"{count} exchange{'' if count == 1 else 's'}"
+            return f"{who} is {state} for {span}."
+        if payload["phase"] == "trigger":
+            return f"{who} is {state}: the blow goes wide."
+        return f"{who} is no longer {state}."
 
     def menu(self, options: list[dict[str, Any]]) -> None:
         """Print the options on offer.
