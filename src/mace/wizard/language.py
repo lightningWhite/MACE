@@ -34,7 +34,7 @@ from mace.wizard.query import Catalog
 __all__ = ["Names", "say_condition", "say_conditions", "say_effect", "say_effects"]
 
 #: How the reserved actor names read.
-RESERVED_LABELS = {"player": "the player"}
+RESERVED_LABELS = {"player": "the player", "opponent": "the opponent"}
 
 #: Collections a reference in each payload field points into, for the fields
 #: whose name does not say. Everything else is looked up by its field name.

@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Literal
 
 from mace.content.library import COLLECTION_MODELS, SINGULAR
-from mace.model.base import RESERVED_ACTORS
+from mace.model.base import OPPONENT, RESERVED_ACTORS
 from mace.wizard.story import STUB_PREFIX, stub_kinds_for
 
 if TYPE_CHECKING:  # pragma: no cover — import cycle, types only
@@ -41,6 +41,9 @@ Scope = Literal["project", "libraries", "project+libraries"]
 #: `player` is not an entity anybody defined; it is whichever entity the game
 #: names, and an author picking "the player" should not have to know that.
 RESERVED_OPTIONS: tuple[tuple[str, str], ...] = (("player", "the player"),)
+
+#: What an effect run during a fight may also name: the enemy it is aimed at.
+FIGHT_OPTIONS: tuple[tuple[str, str], ...] = ((OPPONENT, "the opponent in the fight"),)
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,12 +89,16 @@ class Query:
     reserved : bool
         Whether to offer the reserved names — `player` — ahead of the real
         definitions. Only meaningful for `entities`.
+    fight : bool
+        With `reserved`, also offer `opponent`, which an effect run during a
+        fight uses for the enemy.
     """
 
     collection: str
     scope: Scope = "project+libraries"
     where: Mapping[str, Any] = field(default_factory=dict)
     reserved: bool = False
+    fight: bool = False
 
     def options(self, catalog: Catalog) -> tuple[Option, ...]:
         """Everything this query offers, project first.
@@ -259,6 +266,11 @@ class Catalog:
                 for name, label in RESERVED_OPTIONS
                 if name in RESERVED_ACTORS
             )
+            if query.fight:
+                found.extend(
+                    Option(value=name, label=label, note="built in")
+                    for name, label in FIGHT_OPTIONS
+                )
         if query.scope in {"project", "project+libraries"}:
             found.extend(self._mine(query))
         if query.scope == "project+libraries":

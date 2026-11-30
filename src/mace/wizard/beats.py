@@ -305,7 +305,7 @@ def _qualified(effect: Effect, library: Library, within: str) -> Effect:
     body = dict(effect.authored()[effect.tag])
     for key, collection in _REFERENCES[effect.tag]:
         value = body.get(key)
-        if not isinstance(value, str) or value == "player":
+        if not isinstance(value, str) or value in ("player", "opponent"):
             continue
         try:
             body[key] = library.resolve(value, collection, within=within)

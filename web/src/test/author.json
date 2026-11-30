@@ -1636,6 +1636,261 @@
           ]
         },
         {
+          "id": "game.openingScene",
+          "title": "Is there a scene that opens the game?",
+          "help": "Plays once, after the introduction and the first look at the starting place, before the player's first menu. It is for a game with no character creation that still wants to open on a scene. If the background the player picks has an opening scene of its own, that one plays instead.",
+          "optional": true,
+          "binds": "game.openingScene",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "select",
+            "optional": true,
+            "interactive": false,
+            "hint": "",
+            "options": [
+              {
+                "value": "a-traveller-with-news",
+                "label": "a traveller with news",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "beaten-by-gorm",
+                "label": "beaten by gorm",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "buy-bread",
+                "label": "buy bread",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "buy-rope",
+                "label": "buy rope",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "cannot-afford",
+                "label": "cannot afford",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "castle-arrival",
+                "label": "castle arrival",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "defeat",
+                "label": "defeat",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "fenmoor-arrival",
+                "label": "fenmoor arrival",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "fight-gorm",
+                "label": "fight gorm",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "fled-from-gorm",
+                "label": "fled from gorm",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "gorm-beaten",
+                "label": "gorm beaten",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "gorm-has-been-paid",
+                "label": "gorm has been paid",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "gorm-on-the-road",
+                "label": "gorm on the road",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "gorm-refuses-to-haggle",
+                "label": "gorm refuses to haggle",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "haggle-with-gorm",
+                "label": "haggle with gorm",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "nothing-to-sell",
+                "label": "nothing to sell",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "pay-in-bread",
+                "label": "pay in bread",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "pay-the-toll",
+                "label": "pay the toll",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "report-to-orin",
+                "label": "report to orin",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "riders-going-north",
+                "label": "riders going north",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "say-goodbye-to-hallam",
+                "label": "say goodbye to hallam",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "sell-reaping-hook",
+                "label": "sell reaping hook",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "sell-rope",
+                "label": "sell rope",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "talk-to-gorm",
+                "label": "talk to gorm",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "talk-to-peddler",
+                "label": "talk to peddler",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "the-wolves-decide-otherwise",
+                "label": "the wolves decide otherwise",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "victory",
+                "label": "victory",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "wolves-on-the-road",
+                "label": "wolves on the road",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "mace.core:nothing-happens",
+                "label": "nothing happens",
+                "note": "mace.core",
+                "scope": ""
+              },
+              {
+                "value": "mace.core:rest-a-while",
+                "label": "rest a while",
+                "note": "mace.core",
+                "scope": ""
+              },
+              {
+                "value": "mace.core:sleep-until-morning",
+                "label": "sleep until morning",
+                "note": "mace.core",
+                "scope": ""
+              },
+              {
+                "value": "mace.core:wait-here",
+                "label": "wait here",
+                "note": "mace.core",
+                "scope": ""
+              },
+              {
+                "value": "mace.core:wait-until-dark",
+                "label": "wait until dark",
+                "note": "mace.core",
+                "scope": ""
+              },
+              {
+                "value": "mace.core:wait-until-morning",
+                "label": "wait until morning",
+                "note": "mace.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:a-caravan-on-the-road",
+                "label": "a caravan on the road",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:nothing-much-happens",
+                "label": "nothing much happens",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:someone-on-the-road",
+                "label": "someone on the road",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:something-in-the-grass",
+                "label": "something in the grass",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:the-road-notices-you",
+                "label": "the road notices you",
+                "note": "fantasy.core",
+                "scope": ""
+              }
+            ],
+            "allowCreate": "scenes"
+          },
+          "entries": null
+        },
+        {
           "id": "game.player.entity",
           "title": "Who does the player play?",
           "help": "An entity marked `playable`. One person, authored once \u2014 backgrounds are how they turn out differently.",
@@ -2039,6 +2294,261 @@
             "allowCreate": null,
             "minItems": 0,
             "freeText": false
+          },
+          "entries": null
+        },
+        {
+          "id": "game.rules.onDefeat",
+          "title": "Which scene plays after a lost fight?",
+          "help": "Plays after any lost fight that has no ending of its own, road encounters included. It must put the life pool back \u2014 set it or heal it, or let the player rest \u2014 or the game is still lost, because the pool is still empty. Blank leaves a beaten player at zero.",
+          "optional": true,
+          "binds": "game.rules.onDefeat",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "select",
+            "optional": true,
+            "interactive": false,
+            "hint": "",
+            "options": [
+              {
+                "value": "a-traveller-with-news",
+                "label": "a traveller with news",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "beaten-by-gorm",
+                "label": "beaten by gorm",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "buy-bread",
+                "label": "buy bread",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "buy-rope",
+                "label": "buy rope",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "cannot-afford",
+                "label": "cannot afford",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "castle-arrival",
+                "label": "castle arrival",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "defeat",
+                "label": "defeat",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "fenmoor-arrival",
+                "label": "fenmoor arrival",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "fight-gorm",
+                "label": "fight gorm",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "fled-from-gorm",
+                "label": "fled from gorm",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "gorm-beaten",
+                "label": "gorm beaten",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "gorm-has-been-paid",
+                "label": "gorm has been paid",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "gorm-on-the-road",
+                "label": "gorm on the road",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "gorm-refuses-to-haggle",
+                "label": "gorm refuses to haggle",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "haggle-with-gorm",
+                "label": "haggle with gorm",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "nothing-to-sell",
+                "label": "nothing to sell",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "pay-in-bread",
+                "label": "pay in bread",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "pay-the-toll",
+                "label": "pay the toll",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "report-to-orin",
+                "label": "report to orin",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "riders-going-north",
+                "label": "riders going north",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "say-goodbye-to-hallam",
+                "label": "say goodbye to hallam",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "sell-reaping-hook",
+                "label": "sell reaping hook",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "sell-rope",
+                "label": "sell rope",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "talk-to-gorm",
+                "label": "talk to gorm",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "talk-to-peddler",
+                "label": "talk to peddler",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "the-wolves-decide-otherwise",
+                "label": "the wolves decide otherwise",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "victory",
+                "label": "victory",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "wolves-on-the-road",
+                "label": "wolves on the road",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "mace.core:nothing-happens",
+                "label": "nothing happens",
+                "note": "mace.core",
+                "scope": ""
+              },
+              {
+                "value": "mace.core:rest-a-while",
+                "label": "rest a while",
+                "note": "mace.core",
+                "scope": ""
+              },
+              {
+                "value": "mace.core:sleep-until-morning",
+                "label": "sleep until morning",
+                "note": "mace.core",
+                "scope": ""
+              },
+              {
+                "value": "mace.core:wait-here",
+                "label": "wait here",
+                "note": "mace.core",
+                "scope": ""
+              },
+              {
+                "value": "mace.core:wait-until-dark",
+                "label": "wait until dark",
+                "note": "mace.core",
+                "scope": ""
+              },
+              {
+                "value": "mace.core:wait-until-morning",
+                "label": "wait until morning",
+                "note": "mace.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:a-caravan-on-the-road",
+                "label": "a caravan on the road",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:nothing-much-happens",
+                "label": "nothing much happens",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:someone-on-the-road",
+                "label": "someone on the road",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:something-in-the-grass",
+                "label": "something in the grass",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:the-road-notices-you",
+                "label": "the road notices you",
+                "note": "fantasy.core",
+                "scope": ""
+              }
+            ],
+            "allowCreate": "scenes"
           },
           "entries": null
         },
@@ -5893,20 +6403,71 @@
         {
           "id": "scene.visible",
           "title": "Is it offered in menus?",
-          "help": "No keeps the scene out of every menu, so it can only be reached by another scene's `goto`. Unanswered is yes. This is different from 'when does it play': a scene can be offered and still fall through to its `else`.",
+          "help": "Decides whether the scene appears in a menu: always, never (so only another scene's `goto` can reach it), or only when conditions hold. That is different from 'when does it play', which decides whether it plays or falls through to its `else` once reached. Leave it empty for always.",
           "optional": true,
           "binds": "scenes[{id}].visible",
           "value": null,
-          "described": "\u2014",
+          "described": "always",
           "answered": false,
           "visible": true,
           "field": {
-            "kind": "bool",
-            "optional": true,
-            "interactive": false,
-            "hint": "y / n"
+            "kind": "repeat",
+            "optional": false,
+            "interactive": true,
+            "hint": "always, never, or only when some conditions hold",
+            "of": "rule",
+            "steps": [
+              {
+                "id": "visibility.mode",
+                "title": "Is it offered in menus?",
+                "help": "",
+                "binds": "visibility.mode",
+                "optional": false,
+                "field": {
+                  "kind": "select",
+                  "optional": false,
+                  "interactive": false,
+                  "hint": "",
+                  "options": [
+                    {
+                      "value": "always",
+                      "label": "always",
+                      "note": "",
+                      "scope": ""
+                    },
+                    {
+                      "value": "never",
+                      "label": "never \u2014 only another scene can reach it",
+                      "note": "",
+                      "scope": ""
+                    },
+                    {
+                      "value": "when",
+                      "label": "only when the conditions below hold",
+                      "note": "",
+                      "scope": ""
+                    }
+                  ],
+                  "allowCreate": null
+                }
+              },
+              {
+                "id": "visibility.when",
+                "title": "Offered only when\u2026",
+                "help": "Used only when you chose 'only when'; otherwise ignored.",
+                "binds": "visibility.when",
+                "optional": true,
+                "field": {
+                  "kind": "conditions",
+                  "optional": false,
+                  "interactive": true,
+                  "hint": "built one question at a time",
+                  "single": false
+                }
+              }
+            ]
           },
-          "entries": null
+          "entries": []
         }
       ]
     }
@@ -6912,6 +7473,114 @@
             "interactive": false,
             "hint": "e.g. mainHand",
             "placeholder": "mainHand"
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.item.worn.modify",
+          "title": "What does it change in whoever wears it?",
+          "help": "Held for as long as it is worn: put it on and the change applies, take it off and it goes. Needs a slot above.",
+          "optional": true,
+          "binds": "entities[{id}].item.worn.modify",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": false,
+          "field": {
+            "kind": "repeat",
+            "optional": false,
+            "interactive": true,
+            "hint": "add changes one at a time",
+            "of": "change",
+            "steps": [
+              {
+                "id": "worn.stat",
+                "title": "Which stat?",
+                "help": "",
+                "binds": "modify.stat",
+                "optional": false,
+                "field": {
+                  "kind": "text",
+                  "optional": false,
+                  "interactive": false,
+                  "hint": "e.g. speed",
+                  "placeholder": "speed"
+                }
+              },
+              {
+                "id": "worn.add",
+                "title": "Add how much?",
+                "help": "A flat change; negative takes away.",
+                "binds": "modify.add",
+                "optional": true,
+                "field": {
+                  "kind": "number",
+                  "optional": true,
+                  "interactive": false,
+                  "hint": "",
+                  "minimum": null,
+                  "maximum": null,
+                  "integer": false
+                }
+              },
+              {
+                "id": "worn.mult",
+                "title": "Multiply by how much?",
+                "help": "Applied after the flat change. Give this, that, or both.",
+                "binds": "modify.mult",
+                "optional": true,
+                "field": {
+                  "kind": "number",
+                  "optional": true,
+                  "interactive": false,
+                  "hint": "",
+                  "minimum": null,
+                  "maximum": null,
+                  "integer": false
+                }
+              }
+            ]
+          },
+          "entries": []
+        },
+        {
+          "id": "entity.item.worn.states",
+          "title": "Does it put a fighting state on the wearer?",
+          "help": "While worn, the wearer has these for the whole of every fight \u2014 obscured (half the blows aimed at them miss), warded (half damage), hastened (more time to react). They never run out; taking the item off ends them.",
+          "optional": true,
+          "binds": "entities[{id}].item.worn.states",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": false,
+          "field": {
+            "kind": "multi-select",
+            "optional": false,
+            "interactive": false,
+            "hint": "numbers separated by commas, or blank for none",
+            "options": [
+              {
+                "value": "obscured",
+                "label": "obscured",
+                "note": "",
+                "scope": ""
+              },
+              {
+                "value": "warded",
+                "label": "warded",
+                "note": "",
+                "scope": ""
+              },
+              {
+                "value": "hastened",
+                "label": "hastened",
+                "note": "",
+                "scope": ""
+              }
+            ],
+            "allowCreate": null,
+            "minItems": 0,
+            "freeText": false
           },
           "entries": null
         },
