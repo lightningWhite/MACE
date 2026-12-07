@@ -442,9 +442,103 @@ def validate_library(library: Library) -> Report:
         problems.extend(_check_reachable_scenes(library, pack))
         problems.extend(_check_combat(library, pack))
         problems.extend(_check_economy(library, pack))
+        problems.extend(_check_recipes(library, pack))
         problems.extend(_check_notes(library, pack))
         problems.extend(_check_dependencies(library, pack))
     return Report(tuple(problems))
+
+
+def _check_recipes(library: Library, pack: LoadedPack) -> Iterator[Problem]:
+    """A recipe should ask only for things something in scope provides.
+
+    A recipe naming an unknown verb or output item is an error, and the
+    reference check already reports it. What this adds is the warning for a
+    part nothing can fill: a tag no item in scope carries, or an item that is
+    not a thing a player can hold. The recipe loads and the game runs, but the
+    recipe can never be made.
+
+    Parameters
+    ----------
+    library : Library
+        The loaded packs, for resolution.
+    pack : LoadedPack
+        The pack to check.
+
+    Yields
+    ------
+    Problem
+        One warning per part nothing in scope provides.
+    """
+    if not pack.recipes:
+        return
+    # Fixtures count: they are not selectable at the Workbench yet, but the
+    # world-facing phase makes them inputs and tools, and a tag only a fixture
+    # carries is not a mistake.
+    providers = [
+        entity
+        for scoped in library.reachable(pack.id).packs
+        for entity in scoped.entities.values()
+        if entity.kind in ("item", "fixture")
+    ]
+    tags = {tag for entity in providers for tag in entity.tags}
+
+    for local_id, recipe in pack.recipes.items():
+        try:
+            verb_ref = library.resolve(recipe.verb, "verbs", within=pack.id)
+        except ContentError:
+            verb_ref = None  # the reference check reports it
+        if verb_ref is not None:
+            owner, _, name = verb_ref.partition(":")
+            if library.pack(owner).verbs[name].for_ == "gather":
+                yield Problem(
+                    severity=Severity.WARNING,
+                    message=(
+                        f"uses the verb `{name}`, which is for gathering and "
+                        "never shows at the Workbench, so this recipe can "
+                        "never be made"
+                    ),
+                    pack=pack.id,
+                    collection="recipes",
+                    object_id=local_id,
+                    field="verb",
+                )
+        for where, parts in (("inputs", recipe.inputs), ("tools", recipe.tools)):
+            for position, part in enumerate(parts):
+                field = f"{where}[{position}]"
+                if part.tag is not None and part.tag not in tags:
+                    yield Problem(
+                        severity=Severity.WARNING,
+                        message=(
+                            f"asks for something tagged `{part.tag}`, and "
+                            "nothing in this pack or its dependencies carries "
+                            "that tag, so this recipe can never be made"
+                        ),
+                        pack=pack.id,
+                        collection="recipes",
+                        object_id=local_id,
+                        field=field,
+                    )
+                if part.item is None:
+                    continue
+                try:
+                    qualified = library.resolve(part.item, "entities", within=pack.id)
+                except ContentError:
+                    continue  # the reference check reports it
+                owner, _, name = qualified.partition(":")
+                found = library.pack(owner).entities[name]
+                if found.kind not in ("item", "fixture"):
+                    yield Problem(
+                        severity=Severity.WARNING,
+                        message=(
+                            f"asks for `{part.item}`, which is a `{found.kind}` "
+                            "and not something a player can hold, so this "
+                            "recipe can never be made"
+                        ),
+                        pack=pack.id,
+                        collection="recipes",
+                        object_id=local_id,
+                        field=field,
+                    )
 
 
 def _check_dependencies(library: Library, pack: LoadedPack) -> Iterator[Problem]:

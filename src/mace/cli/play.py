@@ -18,6 +18,7 @@ from mace.cli.create import ask
 from mace.cli.howto import how_to_play
 from mace.cli.map import draw
 from mace.cli.timing import Keypress, raw_terminal_available, read_key
+from mace.cli.workbench import workbench
 from mace.content import ContentError, load_best_effort
 from mace.engine.actions import Action, ChangeCombatMode, ChangeSpeed, Choose, Respond
 from mace.engine.creation import Character
@@ -68,6 +69,8 @@ ASIDES = {
     "location.revealed": "  ",
     "settings.speed-changed": "  ",
     "settings.combat-mode-changed": "  ",
+    "recipe.learned": "  ",
+    "craft.refused": "  ",
     "engine.unsupported": "  ! ",
     "engine.rule-failed": "  ! ",
 }
@@ -674,6 +677,10 @@ def _describe(kind: str, payload: dict[str, Any]) -> str:
     if kind == "settings.combat-mode-changed":
         mode = payload["combatMode"] or "as the game sets it"
         return f"Combat mode set to {mode}, from the next fight on."
+    if kind == "recipe.learned":
+        return f"You know how to make {payload['name']} now."
+    if kind == "craft.refused":
+        return str(payload["reason"])
     if kind == "engine.unsupported":
         return f"{payload['feature']} is not in the engine yet ({payload['arrives']})."
     return str(payload.get("message", payload))
@@ -1103,7 +1110,19 @@ def _combat_command(typed: str, renderer: Renderer, session: Session) -> Action 
     return ChangeCombatMode(mode)
 
 
-def choose(renderer: Renderer, session: Session) -> Action | None:
+class Redraw:
+    """Stands in for an action when the world moved without one.
+
+    The Workbench's time can start an encounter or a fight; `choose` hands
+    this back so the main loop looks at the session afresh rather than asking
+    about a menu that is no longer there.
+    """
+
+
+REDRAW = Redraw()
+
+
+def choose(renderer: Renderer, session: Session) -> Action | Redraw | None:
     """Ask the player what to do next.
 
     Parameters
@@ -1115,12 +1134,12 @@ def choose(renderer: Renderer, session: Session) -> Action | None:
 
     Returns
     -------
-    Action or None
-        The action, or None to stop playing.
+    Action or Redraw or None
+        The action, `REDRAW` when the Workbench changed what is pending, or
+        None to stop playing.
     """
-    count = len(session.offered)
-
     while True:
+        count = len(session.offered)
         try:
             typed = input("\n> ").strip().lower()
         except (EOFError, KeyboardInterrupt):
@@ -1136,6 +1155,13 @@ def choose(renderer: Renderer, session: Session) -> Action | None:
         if typed in {"?", "help"}:
             for line in how_to_play():
                 renderer.line(line)
+            continue
+        if typed in {"w", "workbench", "craft"}:
+            if session.view().workbench is None:
+                renderer.line("  There is nothing to make things with here.")
+            else:
+                if workbench(renderer, session):
+                    return REDRAW
             continue
         if typed == "speed" or typed.startswith("speed "):
             action = _speed_command(typed, renderer, session)
@@ -1256,6 +1282,8 @@ def play(
     renderer.line(
         "  (`m` for the map, `speed`/`combat` to change settings, `q` to stop)"
     )
+    if session.view().workbench is not None:
+        renderer.line("  (`w` for the Workbench, to make things from what you carry)")
     if resume is not None:
         # The replay already happened, in silence: re-reading a whole
         # playthrough is not resuming it. What the player needs is the world
@@ -1281,7 +1309,10 @@ def play(
                     renderer.wait()
             action = fight(renderer, session, reflex)
         else:
-            action = choose(renderer, session)
+            asked = choose(renderer, session)
+            if isinstance(asked, Redraw):
+                continue
+            action = asked
         if action is None:
             renderer.line("\nUntil next time.")
             break

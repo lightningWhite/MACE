@@ -1,0 +1,626 @@
+{
+  "name": "discover-and-make-a-spear",
+  "summary": "Crafting by discovery: two wrong guesses that cost a little time each, a stick bound to a stone with a vine that turns out to be a spear (using one of two obsidian blades), a Make that remembers the obsidian although there is more flint, a combine refused for want of a second stick, a Make that falls back to flint once the blades are spent, and a last Make refused for want of parts.",
+  "pack": "spear-test",
+  "seed": "discover-and-make-a-spear",
+  "actions": [
+    {
+      "kind": "craft",
+      "things": [
+        "stick",
+        "pebble"
+      ],
+      "verb": "lash"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "stick"
+      ],
+      "verb": "mace.core:combine"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "stick",
+        "obsidian-blade",
+        "vine"
+      ],
+      "verb": "lash"
+    },
+    {
+      "kind": "make",
+      "recipe": "crude-spear"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "stick",
+        "vine"
+      ],
+      "verb": "combine"
+    },
+    {
+      "kind": "make",
+      "recipe": "crude-spear"
+    },
+    {
+      "kind": "make",
+      "recipe": "crude-spear"
+    }
+  ],
+  "packs": {
+    "mace.core": "0.1.0",
+    "spear-test": "0.1.0"
+  },
+  "stream": [
+    {
+      "action": null,
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "You wash up on a beach with a few things in your hands.",
+          "pause": false,
+          "role": "introduction"
+        },
+        {
+          "kind": "moved",
+          "from": null,
+          "to": "spear-test:beach",
+          "route": null,
+          "ticks": 0
+        },
+        {
+          "kind": "narrate",
+          "text": "The Beach",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "Grey sand, grey water, and a line of drift at the tide mark.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": []
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "spear-test:beach",
+          "place": "The Beach",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "stick",
+          "pebble"
+        ],
+        "verb": "lash"
+      },
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "You bind them together. It falls apart in your hands.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "spear-test:lash",
+          "things": [
+            "spear-test:pebble",
+            "spear-test:stick"
+          ],
+          "lost": []
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": []
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "spear-test:beach",
+          "place": "The Beach",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "stick"
+        ],
+        "verb": "mace.core:combine"
+      },
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "Nothing comes of it.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "mace.core:combine",
+          "things": [
+            "spear-test:stick"
+          ],
+          "lost": []
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": []
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "spear-test:beach",
+          "place": "The Beach",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "stick",
+          "obsidian-blade",
+          "vine"
+        ],
+        "verb": "lash"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "spear-test:castaway",
+          "item": "spear-test:stick",
+          "delta": -1,
+          "quantity": 2
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "spear-test:castaway",
+          "item": "spear-test:obsidian-blade",
+          "delta": -1,
+          "quantity": 1
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "spear-test:castaway",
+          "item": "spear-test:vine",
+          "delta": -1,
+          "quantity": 2
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "spear-test:castaway",
+          "item": "spear-test:crude-spear",
+          "delta": 1,
+          "quantity": 1
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "spear-test:crude-spear",
+          "name": "Crude Spear",
+          "used": [
+            {
+              "item": "spear-test:stick",
+              "qty": 1
+            },
+            {
+              "item": "spear-test:obsidian-blade",
+              "qty": 1
+            },
+            {
+              "item": "spear-test:vine",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "item": "spear-test:crude-spear",
+              "qty": 1
+            }
+          ],
+          "firstTime": true
+        },
+        {
+          "kind": "narrate",
+          "text": "You split the end of the stick, seat the stone in it, and bind it tight with wet vine that will shrink as it dries. It is ugly. It is sharp.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "recipe.learned",
+          "recipe": "spear-test:crude-spear",
+          "name": "Crude Spear"
+        },
+        {
+          "kind": "world.time",
+          "tick": 2,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 2,
+          "minutes": 60
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Wield Crude Spear",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 2,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:00",
+          "location": "spear-test:beach",
+          "place": "The Beach",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "make",
+        "recipe": "crude-spear"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "spear-test:castaway",
+          "item": "spear-test:stick",
+          "delta": -1,
+          "quantity": 1
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "spear-test:castaway",
+          "item": "spear-test:obsidian-blade",
+          "delta": -1,
+          "quantity": 0
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "spear-test:castaway",
+          "item": "spear-test:vine",
+          "delta": -1,
+          "quantity": 1
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "spear-test:castaway",
+          "item": "spear-test:crude-spear",
+          "delta": 1,
+          "quantity": 2
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "spear-test:crude-spear",
+          "name": "Crude Spear",
+          "used": [
+            {
+              "item": "spear-test:stick",
+              "qty": 1
+            },
+            {
+              "item": "spear-test:obsidian-blade",
+              "qty": 1
+            },
+            {
+              "item": "spear-test:vine",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "item": "spear-test:crude-spear",
+              "qty": 1
+            }
+          ],
+          "firstTime": false
+        },
+        {
+          "kind": "narrate",
+          "text": "You split the end of the stick, seat the stone in it, and bind it tight with wet vine that will shrink as it dries. It is ugly. It is sharp.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "world.time",
+          "tick": 3,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Wield Crude Spear",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 3,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:30",
+          "location": "spear-test:beach",
+          "place": "The Beach",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "stick",
+          "vine"
+        ],
+        "verb": "combine"
+      },
+      "events": [
+        {
+          "kind": "craft.refused",
+          "reason": "You'll need more Stick than that (2).",
+          "verb": "mace.core:combine"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Wield Crude Spear",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 3,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:30",
+          "location": "spear-test:beach",
+          "place": "The Beach",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "make",
+        "recipe": "crude-spear"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "spear-test:castaway",
+          "item": "spear-test:stick",
+          "delta": -1,
+          "quantity": 0
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "spear-test:castaway",
+          "item": "spear-test:flint-shard",
+          "delta": -1,
+          "quantity": 2
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "spear-test:castaway",
+          "item": "spear-test:vine",
+          "delta": -1,
+          "quantity": 0
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "spear-test:castaway",
+          "item": "spear-test:crude-spear",
+          "delta": 1,
+          "quantity": 3
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "spear-test:crude-spear",
+          "name": "Crude Spear",
+          "used": [
+            {
+              "item": "spear-test:stick",
+              "qty": 1
+            },
+            {
+              "item": "spear-test:flint-shard",
+              "qty": 1
+            },
+            {
+              "item": "spear-test:vine",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "item": "spear-test:crude-spear",
+              "qty": 1
+            }
+          ],
+          "firstTime": false
+        },
+        {
+          "kind": "narrate",
+          "text": "You split the end of the stick, seat the stone in it, and bind it tight with wet vine that will shrink as it dries. It is ugly. It is sharp.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "world.time",
+          "tick": 5,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 2,
+          "minutes": 60
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Wield Crude Spear",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 5,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "02:30",
+          "location": "spear-test:beach",
+          "place": "The Beach",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "make",
+        "recipe": "crude-spear"
+      },
+      "events": [
+        {
+          "kind": "craft.refused",
+          "reason": "You're missing: a straight stick, something to bind with.",
+          "verb": "spear-test:lash",
+          "recipe": "spear-test:crude-spear"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Wield Crude Spear",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 5,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "02:30",
+          "location": "spear-test:beach",
+          "place": "The Beach",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    }
+  ]
+}

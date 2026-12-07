@@ -1014,6 +1014,21 @@ class GameState:
         presentation state — it decides which menu the engine offers — but it
         lives here because it has to survive a replay, and it is cleared the
         moment the player is anywhere else.
+    known_recipes : list of str
+        Qualified ids of the recipes the player knows, in the order they came
+        to know them: discovered at the Workbench, taught by an effect, or
+        known from the start. Session state, never written back to content.
+    make_with : dict
+        Qualified recipe id to the part choices the player has settled on,
+        each a position on the know-how card (counting from 1, inputs then
+        tools) mapped to a qualified item id. Seeded with what was used when
+        the recipe was discovered, changed by `Make(using=...)`, and dropped
+        for a part whose item has run out.
+    craft_minutes : int
+        The running remainder of crafting time, in minutes: less than one
+        tick. Crafting is written in minutes but the clock moves in ticks, so
+        what does not fill a tick waits here for the next attempt. Nothing
+        else spends or touches it.
     outcome : Outcome
         Whether the game is still running, and how it ended if not.
     ended_because : str or None
@@ -1054,6 +1069,9 @@ class GameState:
     background: str | None = None
     pending: PendingChoices | None = None
     trading: str | None = None
+    known_recipes: list[str] = field(default_factory=list)
+    make_with: dict[str, dict[int, str]] = field(default_factory=dict)
+    craft_minutes: int = 0
     outcome: Outcome = Outcome.PLAYING
     ended_because: str | None = None
 

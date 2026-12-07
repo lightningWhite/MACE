@@ -32,6 +32,8 @@ from typing import Any
 
 from mace.content import ContentError, Library
 from mace.content.ids import split
+from mace.engine import craft
+from mace.engine.conditions import all_hold
 from mace.engine.context import RuleContext
 from mace.engine.economy.trade import Stall, look
 from mace.engine.state import EntityState, GameState, QuestStatus
@@ -42,6 +44,10 @@ from mace.model import Entity, Location, MapFeature, Quest, Route
 
 __all__ = [
     "Atlas",
+    "BenchThing",
+    "BenchVerb",
+    "Card",
+    "CardPart",
     "Carried",
     "Entry",
     "Feature",
@@ -52,6 +58,7 @@ __all__ = [
     "Stall",
     "Underway",
     "View",
+    "Workbench",
     "view",
 ]
 
@@ -536,6 +543,10 @@ class View:
         projection rather than something only the event carries.
     combat_mode : str or None
         How combat is played right now, for the same reason.
+    workbench : Workbench or None
+        The Workbench, when the game has crafting on. None otherwise, and
+        then absent from the record altogether, so a game without crafting
+        sends exactly what it always did.
     """
 
     pack: str
@@ -550,6 +561,7 @@ class View:
     combat_mode: str | None
     submap: Atlas | None = None
     stall: Stall | None = None
+    workbench: Workbench | None = None
 
     def record(self) -> dict[str, Any]:
         """The whole view, JSON-safe.
@@ -557,9 +569,10 @@ class View:
         Returns
         -------
         dict
-            camelCase fields, ready for an HTTP response.
+            camelCase fields, ready for an HTTP response. `workbench` is only
+            present when the game has crafting on.
         """
-        return {
+        recorded = {
             "pack": self.pack,
             "tick": self.tick,
             "outcome": self.outcome,
@@ -573,6 +586,9 @@ class View:
             "timePressure": self.time_pressure,
             "combatMode": self.combat_mode,
         }
+        if self.workbench is not None:
+            recorded["workbench"] = self.workbench.record()
+        return recorded
 
 
 def view(library: Library, state: GameState) -> View:
@@ -604,6 +620,7 @@ def view(library: Library, state: GameState) -> View:
         stall=_stall(context),
         time_pressure=state.time_pressure,
         combat_mode=state.combat_mode,
+        workbench=_workbench(context),
     )
 
 
@@ -739,6 +756,309 @@ def _carried(context: RuleContext) -> tuple[Carried, ...]:
             )
         )
     return tuple(stacks)
+
+
+# ── The Workbench ─────────────────────────────────────────────────────────────
+
+
+@dataclass(frozen=True, slots=True)
+class BenchThing:
+    """One thing the player can put on the Workbench.
+
+    Attributes
+    ----------
+    item : str
+        Qualified content id. What a `craft` action names.
+    name : str
+        What to call it.
+    qty : int
+        How many the player has, pack and body together.
+    equipped : bool
+        Whether any of it is worn or wielded.
+    """
+
+    item: str
+    name: str
+    qty: int
+    equipped: bool
+
+    def record(self) -> dict[str, Any]:
+        """The thing, JSON-safe.
+
+        Returns
+        -------
+        dict
+            camelCase fields.
+        """
+        return {
+            "item": self.item,
+            "name": self.name,
+            "qty": self.qty,
+            "equipped": self.equipped,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class BenchVerb:
+    """A verb the player knows, and whether it can be tried right now.
+
+    Attributes
+    ----------
+    verb : str
+        Qualified content id. What a `craft` action names.
+    name : str
+        The button's label.
+    prompt : str or None
+        A longer phrasing for the confirm line.
+    enabled : bool
+        Whether its `needs` hold.
+    reason : str or None
+        Why not, when it is disabled.
+    """
+
+    verb: str
+    name: str
+    prompt: str | None
+    enabled: bool
+    reason: str | None
+
+    def record(self) -> dict[str, Any]:
+        """The verb, JSON-safe.
+
+        Returns
+        -------
+        dict
+            camelCase fields.
+        """
+        return {
+            "verb": self.verb,
+            "name": self.name,
+            "prompt": self.prompt,
+            "enabled": self.enabled,
+            "reason": self.reason,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class CardPart:
+    """One part of a recipe on a know-how card.
+
+    Attributes
+    ----------
+    index : int
+        Its position on the card, counting from 1. What `Make.using` names.
+    label : str
+        How the card names it: "a sharp stone".
+    qty : int
+        How many.
+    tool : bool
+        Whether it is only needed, not used up.
+    consumed : bool
+        Whether making the recipe uses it up.
+    using : str or None
+        The item Make would use, or None when nothing fills the part.
+    using_name : str or None
+        Its name.
+    alternatives : tuple of dict
+        Other held items that could fill it, `{item, name, qty}`, best first.
+        More than none means the part can be swapped.
+    """
+
+    index: int
+    label: str
+    qty: int
+    tool: bool
+    consumed: bool
+    using: str | None
+    using_name: str | None
+    alternatives: tuple[dict[str, Any], ...]
+
+    def record(self) -> dict[str, Any]:
+        """The part, JSON-safe.
+
+        Returns
+        -------
+        dict
+            camelCase fields.
+        """
+        return {
+            "index": self.index,
+            "label": self.label,
+            "qty": self.qty,
+            "tool": self.tool,
+            "consumed": self.consumed,
+            "using": self.using,
+            "usingName": self.using_name,
+            "alternatives": [dict(one) for one in self.alternatives],
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class Card:
+    """One recipe the player knows, as the know-how list shows it.
+
+    Attributes
+    ----------
+    recipe : str
+        Qualified content id. What a `make` action names.
+    name : str
+        The recipe's name.
+    tags : tuple of str
+        Its grouping tags.
+    parts : tuple of CardPart
+        What it takes and what Make would use for each.
+    ready : bool
+        Whether Make would work right now.
+    missing : tuple of str
+        Labels of the parts nothing fills, with a count where it is over one.
+    reason : str or None
+        Why Make cannot be tried, when the verb's `needs` do not hold.
+    minutes : int
+        How long it takes.
+    """
+
+    recipe: str
+    name: str
+    tags: tuple[str, ...]
+    parts: tuple[CardPart, ...]
+    ready: bool
+    missing: tuple[str, ...]
+    reason: str | None
+    minutes: int
+
+    def record(self) -> dict[str, Any]:
+        """The card, JSON-safe.
+
+        Returns
+        -------
+        dict
+            camelCase fields.
+        """
+        return {
+            "recipe": self.recipe,
+            "name": self.name,
+            "tags": list(self.tags),
+            "parts": [part.record() for part in self.parts],
+            "ready": self.ready,
+            "missing": list(self.missing),
+            "reason": self.reason,
+            "minutes": self.minutes,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class Workbench:
+    """What the player can try, and what they already know how to make.
+
+    Attributes
+    ----------
+    pack : tuple of BenchThing
+        Everything the player carries or wears, in item-id order.
+    around : tuple of BenchThing
+        Fixtures nearby that can take part. Empty until the world-facing
+        phase gives fixtures a part to play.
+    verbs : tuple of BenchVerb
+        Every verb the player knows, in content order, the disabled ones
+        marked.
+    know_how : tuple of Card
+        Every recipe the player knows, in content order. Matching and the
+        choice of parts are the engine's; this only reports them.
+    """
+
+    pack: tuple[BenchThing, ...]
+    around: tuple[BenchThing, ...]
+    verbs: tuple[BenchVerb, ...]
+    know_how: tuple[Card, ...]
+
+    def record(self) -> dict[str, Any]:
+        """The Workbench, JSON-safe.
+
+        Returns
+        -------
+        dict
+            camelCase fields.
+        """
+        return {
+            "pack": [one.record() for one in self.pack],
+            "around": [one.record() for one in self.around],
+            "verbs": [one.record() for one in self.verbs],
+            "knowHow": [one.record() for one in self.know_how],
+        }
+
+
+def _workbench(context: RuleContext) -> Workbench | None:
+    """Project the Workbench.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    Workbench or None
+        The projection, or None when the game has crafting off.
+    """
+    if craft.rules(context) is None:
+        return None
+
+    held = craft.holdings(context)
+    names = {kind: craft.definition_of(context, kind).name for kind in held.kinds()}
+    pack = tuple(
+        BenchThing(kind, names[kind], held.held(kind), held.worn.get(kind, 0) > 0)
+        for kind in held.kinds()
+    )
+
+    verbs = []
+    needs: dict[str, str | None] = {}
+    for verb_id, verb in craft.verbs_in_scope(context):
+        if not verb.known or verb.for_ == "gather":
+            continue
+        enabled = all_hold(verb.needs, context)
+        reason = None if enabled else verb.cannot or "You can't do that here."
+        needs[verb_id] = reason
+        verbs.append(BenchVerb(verb_id, verb.name, verb.prompt, enabled, reason))
+
+    cards = []
+    for scoped in craft.recipes_in_scope(context):
+        if not craft.knows(context.state, scoped.id):
+            continue
+        chosen = craft.plan(
+            context, scoped, held, context.state.make_with.get(scoped.id)
+        )
+        verb_id = context.library.resolve(
+            scoped.recipe.verb, "verbs", within=scoped.pack
+        )
+        parts = tuple(
+            CardPart(
+                index=one.part.index,
+                label=one.part.label,
+                qty=one.part.qty,
+                tool=one.part.tool,
+                consumed=one.part.consumed,
+                using=one.using,
+                using_name=None if one.using is None else names.get(one.using),
+                alternatives=tuple(
+                    {"item": item, "name": names[item], "qty": held.held(item)}
+                    for item in one.alternatives
+                ),
+            )
+            for one in chosen.parts
+        )
+        reason = needs.get(verb_id)
+        cards.append(
+            Card(
+                recipe=scoped.id,
+                name=scoped.recipe.name,
+                tags=scoped.recipe.tags,
+                parts=parts,
+                ready=chosen.ready and reason is None,
+                missing=tuple(one.called for one in chosen.missing),
+                reason=reason,
+                minutes=scoped.recipe.minutes,
+            )
+        )
+    return Workbench(pack, (), tuple(verbs), tuple(cards))
 
 
 # ── The journal ───────────────────────────────────────────────────────────────

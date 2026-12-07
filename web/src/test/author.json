@@ -2586,6 +2586,24 @@
           "entries": null
         },
         {
+          "id": "game.rules.crafting",
+          "title": "Does the game have a Workbench?",
+          "help": "Yes lets the player combine what they carry and discover recipes. Off by default, so a game that only borrows a library's recipes does not grow one. The help level and think time are set in `game.yml` for now.",
+          "optional": true,
+          "binds": "game.rules.crafting",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "bool",
+            "optional": true,
+            "interactive": false,
+            "hint": "y / n"
+          },
+          "entries": null
+        },
+        {
           "id": "game.rules.currency",
           "title": "What is trade paid in?",
           "help": "Only needed for a `market` economy, which has to settle a price the engine works out in something the player carries. Gold, ration chits, whatever your world spends.",

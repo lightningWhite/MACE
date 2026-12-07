@@ -27,9 +27,11 @@ __all__ = [
     "ChangeCombatMode",
     "ChangeSpeed",
     "Choose",
+    "Craft",
     "Haggle",
     "Interact",
     "Look",
+    "Make",
     "Respond",
     "Trade",
     "Travel",
@@ -294,13 +296,68 @@ class ChangeCombatMode(BaseAction):
         return {"combatMode": self.combat_mode}
 
 
+@dataclass(frozen=True, slots=True)
+class Craft(BaseAction):
+    """Try something at the Workbench: some things, and a verb.
+
+    The things are kinds, not stacks: naming `kindling` once means "the
+    kindling", and the recipe takes what it needs from what is carried.
+    Order does not matter and repeats are ignored.
+
+    Attributes
+    ----------
+    things : tuple of str
+        The item references the player selected, bare or qualified.
+    verb : str
+        The verb reference, bare or qualified.
+    """
+
+    kind: ClassVar[str] = "craft"
+    things: tuple[str, ...]
+    verb: str
+
+    def payload(self) -> dict[str, Any]:
+        return {"things": list(self.things), "verb": self.verb}
+
+
+@dataclass(frozen=True, slots=True)
+class Make(BaseAction):
+    """Make something the player already knows how to make.
+
+    The engine gathers the parts, exactly as if they had been selected on the
+    Workbench (docs/15-crafting.md § Which parts Make uses).
+
+    Attributes
+    ----------
+    recipe : str
+        The recipe reference, bare or qualified.
+    using : tuple of (int, str)
+        The player's picks: a part's position on the know-how card (inputs
+        first, then tools, counting from 1) and the item to use for it. Parts
+        not named are chosen by the engine. Recorded as a mapping of position
+        to item.
+    """
+
+    kind: ClassVar[str] = "make"
+    recipe: str
+    using: tuple[tuple[int, str], ...] = ()
+
+    def payload(self) -> dict[str, Any]:
+        found: dict[str, Any] = {"recipe": self.recipe}
+        if self.using:
+            found["using"] = {str(part): item for part, item in self.using}
+        return found
+
+
 Action = (
     ChangeCombatMode
     | ChangeSpeed
     | Choose
+    | Craft
     | Haggle
     | Interact
     | Look
+    | Make
     | Respond
     | Trade
     | Travel
@@ -315,9 +372,11 @@ ACTIONS: dict[str, type[BaseAction]] = {
         ChangeCombatMode,
         ChangeSpeed,
         Choose,
+        Craft,
         Haggle,
         Interact,
         Look,
+        Make,
         Respond,
         Trade,
         Travel,
@@ -373,6 +432,13 @@ def decode(record: dict[str, Any], *, offered: Sequence[str] | None = None) -> A
     if kind == "choose" and "prompt" in fields:
         fields = {"option": _index_of(str(fields.pop("prompt")), offered, fields)}
 
+    if kind == "craft" and isinstance(fields.get("things"), list | tuple):
+        fields["things"] = tuple(str(one) for one in fields["things"])
+    if kind == "make" and isinstance(fields.get("using"), dict):
+        fields["using"] = tuple(
+            (int(part), str(item)) for part, item in fields["using"].items()
+        )
+
     fields = {RECORD_FIELDS.get(name, name): value for name, value in fields.items()}
     built = ACTIONS[kind](**fields)
     assert isinstance(
@@ -380,9 +446,11 @@ def decode(record: dict[str, Any], *, offered: Sequence[str] | None = None) -> A
         ChangeCombatMode
         | ChangeSpeed
         | Choose
+        | Craft
         | Haggle
         | Interact
         | Look
+        | Make
         | Respond
         | Trade
         | Travel

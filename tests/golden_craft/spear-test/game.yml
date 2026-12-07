@@ -1,0 +1,9 @@
+game:
+  name: "Spear Test"
+  introduction:
+    - "You wash up on a beach with a few things in your hands."
+  player:
+    entity: castaway
+    startLocation: beach
+  rules:
+    crafting: true

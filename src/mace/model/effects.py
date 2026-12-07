@@ -32,6 +32,7 @@ from mace.model.base import (
     MarketRef,
     Name,
     QuestRef,
+    RecipeRef,
     Ref,
     RegionRef,
     RouteRef,
@@ -64,6 +65,7 @@ EffectTag = Literal[
     "equip",
     "fireEvent",
     "giveItem",
+    "learnRecipe",
     "marketShock",
     "move",
     "openRoute",
@@ -235,6 +237,24 @@ class ItemTransfer(EffectPayload):
     actor: EntityRef = "player"
     item: EntityRef
     qty: int = Field(default=1, ge=1)
+
+
+class LearnRecipe(EffectPayload):
+    """Teach the player a recipe, without their having discovered it.
+
+    From a castaway's journal, a fisherman, a salvaged manual. Quiet when the
+    player already knows it. Says nothing beyond a `recipe.learned` event; a
+    scene that wants to say more says it.
+
+    Attributes
+    ----------
+    recipe : str
+        The recipe to teach.
+    """
+
+    shorthand_field: ClassVar[str] = "recipe"
+
+    recipe: RecipeRef
 
 
 class Equip(EffectPayload):
@@ -785,6 +805,7 @@ EFFECT_PAYLOADS: dict[EffectTag, type[EffectPayload]] = {
     "equip": Equip,
     "fireEvent": FireEvent,
     "giveItem": ItemTransfer,
+    "learnRecipe": LearnRecipe,
     "marketShock": MarketShock,
     "move": MoveActor,
     "openRoute": OpenRoute,

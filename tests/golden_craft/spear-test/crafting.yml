@@ -1,0 +1,32 @@
+verbs:
+  - id: lash
+    name: "Lash"
+    prompt: "Bind them together"
+    minutes: 10
+    say: "You bind them together. It falls apart in your hands."
+
+recipes:
+  - id: crude-spear
+    name: "Crude Spear"
+    verb: lash
+    inputs:
+      - {tag: straight-stick, label: "a straight stick"}
+      - {tag: sharp-stone, label: "a sharp stone"}
+      - {tag: cordage, label: "something to bind with"}
+    minutes: 45
+    output:
+      - {item: crude-spear}
+    say: >-
+      You split the end of the stick, seat the stone in it, and bind it tight
+      with wet vine that will shrink as it dries. It is ugly. It is sharp.
+    tags: [weapons]
+
+  - id: kindling-bundle
+    name: "Kindling Bundle"
+    verb: combine
+    inputs:
+      - {tag: kindling, qty: 2, label: "kindling"}
+      - {tag: cordage, label: "something to tie it with"}
+    minutes: 5
+    output:
+      - {item: crude-spear}

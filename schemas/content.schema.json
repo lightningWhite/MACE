@@ -125,6 +125,18 @@
         "$ref": "#/$defs/Quest"
       }
     },
+    "recipes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Recipe"
+      }
+    },
+    "verbs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Verb"
+      }
+    },
     "game": {
       "$ref": "#/$defs/Game"
     }
@@ -1544,6 +1556,18 @@
         {
           "type": "object",
           "properties": {
+            "knowsRecipe": {
+              "$ref": "#/$defs/KnowsRecipe"
+            }
+          },
+          "required": [
+            "knowsRecipe"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "not": {
               "$ref": "#/$defs/ConditionNegation"
             }
@@ -1714,6 +1738,30 @@
         }
       },
       "title": "ContainerProps",
+      "type": "object"
+    },
+    "CraftingRules": {
+      "additionalProperties": false,
+      "description": "How crafting behaves in a game that has it (docs/15-crafting.md).\n\nAttributes\n----------\nhelp : {'strict', 'guided', 'open'}\n    How much the game helps a player who is stuck. The game sets the\n    default and the player may change it.\nthink_minutes : int\n    How long sitting and thinking takes, in minutes. 0 for a gentler game.",
+      "properties": {
+        "help": {
+          "default": "guided",
+          "enum": [
+            "strict",
+            "guided",
+            "open"
+          ],
+          "title": "Help",
+          "type": "string"
+        },
+        "thinkMinutes": {
+          "default": 10,
+          "minimum": 0,
+          "title": "Thinkminutes",
+          "type": "integer"
+        }
+      },
+      "title": "CraftingRules",
       "type": "object"
     },
     "Damage": {
@@ -2159,6 +2207,18 @@
           },
           "required": [
             "giveItem"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "learnRecipe": {
+              "$ref": "#/$defs/LearnRecipe"
+            }
+          },
+          "required": [
+            "learnRecipe"
           ],
           "additionalProperties": false
         },
@@ -3399,7 +3459,7 @@
     },
     "GameRules": {
       "additionalProperties": false,
-      "description": "The structural choices a game makes about its own simulation.\n\nAttributes\n----------\nvital_pool : str\n    The pool whose exhaustion means death.\neffort_pool : str\n    The pool combat actions are paid from.\ncombat_mode : {'reflex', 'tactical', 'auto'}\n    The default combat presentation. The player may override it.\ndeath_is_permanent : bool\n    Whether death ends the playthrough or returns to a scene.\nsurvival : tuple of str\n    Which survival systems are on: `exposure`, `rest`, `hunger`, `thirst`.\n    Exposure and rest are on by default because they are what give the\n    weather model teeth; hunger and thirst are not, because not every\n    world wants to be about rations. `[]` disables them all.\neconomy : {'simple', 'market'}\n    `simple` prices from each item's `value`; `market` runs the full\n    supply-and-demand model.\non_defeat : str or None\n    A scene played after any lost fight that has no `onLose` of its own,\n    including a road encounter's `combat:`. The game is still lost when a\n    lose condition holds \u2014 usually the vital pool at zero \u2014 so this scene\n    has to restore it (`setStat`/`adjustStat` on the vital pool, or\n    `rest`) for a beaten player to carry on; `mace validate` warns when it\n    does not. Without it a lost fight leaves the player at zero.\ncurrency : str or None\n    The item trade is settled in. A `market` economy needs one, because a\n    price the engine works out has to be paid in something the player can\n    carry; a `simple` economy prices in whatever its scenes say it does\n    and never asks. Genre-neutral: gold here, ration chits somewhere else.",
+      "description": "The structural choices a game makes about its own simulation.\n\nAttributes\n----------\nvital_pool : str\n    The pool whose exhaustion means death.\neffort_pool : str\n    The pool combat actions are paid from.\ncombat_mode : {'reflex', 'tactical', 'auto'}\n    The default combat presentation. The player may override it.\ndeath_is_permanent : bool\n    Whether death ends the playthrough or returns to a scene.\nsurvival : tuple of str\n    Which survival systems are on: `exposure`, `rest`, `hunger`, `thirst`.\n    Exposure and rest are on by default because they are what give the\n    weather model teeth; hunger and thirst are not, because not every\n    world wants to be about rations. `[]` disables them all.\neconomy : {'simple', 'market'}\n    `simple` prices from each item's `value`; `market` runs the full\n    supply-and-demand model.\non_defeat : str or None\n    A scene played after any lost fight that has no `onLose` of its own,\n    including a road encounter's `combat:`. The game is still lost when a\n    lose condition holds \u2014 usually the vital pool at zero \u2014 so this scene\n    has to restore it (`setStat`/`adjustStat` on the vital pool, or\n    `rest`) for a beaten player to carry on; `mace validate` warns when it\n    does not. Without it a lost fight leaves the player at zero.\ncurrency : str or None\n    The item trade is settled in. A `market` economy needs one, because a\n    price the engine works out has to be paid in something the player can\n    carry; a `simple` economy prices in whatever its scenes say it does\n    and never asks. Genre-neutral: gold here, ration chits somewhere else.\ncrafting : CraftingRules or None\n    Whether the game has a Workbench. Absent or `false` is off \u2014 so no\n    existing game grows one it does not need, even one that requires a\n    library shipping recipes. `true` is on with the defaults; a mapping\n    is on with those settings (docs/15-crafting.md \u00a7 Engine shape).",
       "properties": {
         "vitalPool": {
           "default": "hitpoints",
@@ -3474,6 +3534,18 @@
           ],
           "default": null,
           "title": "Ondefeat"
+        },
+        "crafting": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/CraftingRules"
+            }
+          ],
+          "default": null,
+          "description": "Turns crafting on. `true` is on with the defaults, a mapping is on with those settings, absent or `false` is off."
         }
       },
       "title": "GameRules",
@@ -3872,6 +3944,16 @@
       ],
       "title": "ItemUse",
       "type": "object"
+    },
+    "KnowsRecipe": {
+      "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string",
+      "description": "The player knows a recipe: they discovered it, or were taught it."
+    },
+    "LearnRecipe": {
+      "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string",
+      "description": "Teach the player a recipe, without their having discovered it.\n\nFrom a castaway's journal, a fisherman, a salvaged manual. Quiet when the\nplayer already knows it. Says nothing beyond a `recipe.learned` event; a\nscene that wants to say more says it.\n\nAttributes\n----------\nrecipe : str\n    The recipe to teach."
     },
     "Location": {
       "additionalProperties": false,
@@ -5664,6 +5746,202 @@
       "title": "Range",
       "type": "object"
     },
+    "Recipe": {
+      "additionalProperties": false,
+      "description": "A way of making something.\n\nAttributes\n----------\nid : str\n    The recipe's id, unique within its pack.\nname : str\n    What the player sees once they know the recipe.\nverb : str\n    The verb that makes it. Exactly one.\ninputs : tuple of RecipeInput\n    What goes in, and is used up by default. At least one.\ntools : tuple of RecipeInput\n    What must be selected but is not used up by default: the knife, the\n    anvil.\nminutes : int\n    How long it takes when it works.\nhint : str or None\n    What guided help says to do with a part it names. Defaults to the\n    verb's `prompt`.\noutput : tuple of RecipeOutput\n    What comes out. At least one.\neffects : tuple of Effect\n    Anything else that happens on success: a quest advances, a stat drops\n    from the effort.\nsay : str or None\n    Narrated on success. `{name}` is the recipe's name. \"You make {name}.\"\n    when absent.\nknown : bool\n    Whether the player starts knowing it.\nsecret : bool\n    Never counted by the hint. For easter eggs.\ntags : tuple of str\n    Free-form grouping for the know-how list: `fire`, `shelter`.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "verb": {
+          "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Verb",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/RecipeInput"
+          },
+          "minItems": 1,
+          "title": "Inputs",
+          "type": "array"
+        },
+        "tools": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RecipeInput"
+          },
+          "title": "Tools",
+          "type": "array"
+        },
+        "minutes": {
+          "default": 30,
+          "minimum": 0,
+          "title": "Minutes",
+          "type": "integer"
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hint"
+        },
+        "output": {
+          "items": {
+            "$ref": "#/$defs/RecipeOutput"
+          },
+          "minItems": 1,
+          "title": "Output",
+          "type": "array"
+        },
+        "effects": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Effect"
+          },
+          "title": "Effects",
+          "type": "array"
+        },
+        "say": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Say"
+        },
+        "known": {
+          "default": false,
+          "title": "Known",
+          "type": "boolean"
+        },
+        "secret": {
+          "default": false,
+          "title": "Secret",
+          "type": "boolean"
+        },
+        "tags": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "verb",
+        "inputs",
+        "output"
+      ],
+      "title": "Recipe",
+      "type": "object"
+    },
+    "RecipeInput": {
+      "additionalProperties": false,
+      "description": "One part a recipe asks for: an input, or a tool.\n\nAttributes\n----------\nitem : str or None\n    One particular item.\ntag : str or None\n    Anything carrying this tag. Exactly one of `item` and `tag`. Prefer\n    tags: an author who writes `{tag: sharp-stone}` once lets a flint\n    shard, a broken shell and an obsidian flake all serve.\nqty : int\n    How many. The player selects *kinds*; the recipe takes this many from\n    what they carry.\nlabel : str or None\n    How the know-how card names the part: \"a sharp stone\". Defaults to\n    the tag with hyphens as spaces, or the item's name.\nconsumed : bool or None\n    Whether the part is used up. Absent means the default: an input is,\n    a tool is not.",
+      "properties": {
+        "item": {
+          "anyOf": [
+            {
+              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Item"
+        },
+        "tag": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tag"
+        },
+        "qty": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Qty",
+          "type": "integer"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "consumed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Consumed"
+        }
+      },
+      "title": "RecipeInput",
+      "type": "object"
+    },
+    "RecipeOutput": {
+      "additionalProperties": false,
+      "description": "One thing a recipe makes.\n\nAttributes\n----------\nitem : str\n    The item that goes into the player's pack.\nqty : int\n    How many.",
+      "properties": {
+        "item": {
+          "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Item",
+          "type": "string"
+        },
+        "qty": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Qty",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "item"
+      ],
+      "title": "RecipeOutput",
+      "type": "object"
+    },
     "Region": {
       "additionalProperties": false,
       "description": "A stretch of the map that shares its weather.\n\nAttributes\n----------\nid, name : str\n    Identity.\ndescription : Description or None\n    How the region reads when it is named at distance \u2014 a front seen from\n    the next valley over.\nclimate : str or None\n    The climate governing it. Without one the region has no weather, which\n    is the right answer for an undercity or a station interior.\nneighbors : tuple of str\n    Adjacent regions, for front propagation. Adjacency is not made\n    symmetric automatically: a front that crosses a range one way and not\n    the other is a thing an author may want.\nelevation : float\n    Height above the map's baseline. Colder with altitude, which is what\n    turns the same rain into snow up the mountain.\nbiome : str or None\n    The region's default biome, which a location may override.\nencounters : str or None\n    A table rolled anywhere in the region, on top of the route's or the\n    location's. Region-wide flavor: you hear wolves.",
@@ -7191,6 +7469,99 @@
         }
       },
       "title": "Unequip",
+      "type": "object"
+    },
+    "Verb": {
+      "additionalProperties": false,
+      "description": "Something the player can do to what they have selected.\n\nAttributes\n----------\nid : str\n    The verb's id, unique within its pack.\nname : str\n    The button's label: \"Lash\".\nprompt : str or None\n    A longer phrasing for the confirm line: \"Bind them together\".\nneeds : tuple of Condition\n    When the verb can be tried at all. A verb whose needs are not met is\n    shown but disabled, with `cannot` as the reason.\ncannot : str or None\n    Why the verb is disabled, said to the player.\nminutes : int\n    How long a *failed* attempt with this verb costs. A successful attempt\n    costs its recipe's `minutes` instead.\nknown : bool\n    Whether the player starts with the verb. A verb with `known: false` is\n    hidden until an effect teaches it.\nfor_ : {'craft', 'gather', 'both'}\n    Whether the verb shows on the Workbench, as a way of gathering, or\n    both. Written `for` in content.\nsay : str or None\n    What is narrated when no recipe matches. \"Nothing comes of it.\" when\n    absent. Per verb, because \"You strike them together. Nothing.\" and\n    \"You bind them together. It falls apart.\" read better than one line.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "needs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/Condition"
+              },
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "title": "Needs"
+        },
+        "cannot": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cannot"
+        },
+        "minutes": {
+          "default": 10,
+          "minimum": 0,
+          "title": "Minutes",
+          "type": "integer"
+        },
+        "known": {
+          "default": true,
+          "title": "Known",
+          "type": "boolean"
+        },
+        "for": {
+          "default": "craft",
+          "enum": [
+            "craft",
+            "gather",
+            "both"
+          ],
+          "title": "For",
+          "type": "string"
+        },
+        "say": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Say"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "Verb",
       "type": "object"
     },
     "WaitUntil": {

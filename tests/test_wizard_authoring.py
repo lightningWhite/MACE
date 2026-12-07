@@ -323,3 +323,30 @@ def test_the_terminal_keeps_a_condition_it_was_not_asked_about(
     held = [{"text": "At night.", "when": [{"dayPart": ["night"]}]}]
     got = wizard._narration(Lines(), held)
     assert got == [held[0], "One more."]
+
+
+def test_a_recipe_with_a_tag_input_authors_and_validates(studio: Studio) -> None:
+    studio.create("verbs", "Lash")
+    studio.create("recipes", "Crude Spear")
+    studio.answer("recipes", "recipe.verb", "lash", "crude-spear")
+    studio.answer(
+        "recipes",
+        "recipe.inputs",
+        [{"tag": "sharp-stone", "qty": 1}, {"item": "hero"}],
+        "crude-spear",
+    )
+    studio.answer("recipes", "recipe.output", [{"item": "hero"}], "crude-spear")
+    saved = studio.project.get("recipes", "crude-spear")["inputs"]  # type: ignore[index]
+    assert saved[0]["tag"] == "sharp-stone"
+    studio.project.compile()  # a list in a `tag` would fail validation here
+
+
+@pytest.mark.parametrize("parts", ["recipe.inputs", "recipe.tools"])
+def test_a_typed_recipe_tag_is_one_tag_not_a_list(studio: Studio, parts: str) -> None:
+    """An author typing a tag gets the single string `RecipeInput.tag` takes."""
+    from mace.wizard.query import Catalog
+
+    step = next(s for s in FLOWS["recipes"].steps if s.id == parts)
+    assert isinstance(step.field, Repeat)
+    tag = next(s for s in step.field.steps if s.id == f"{parts}.tag")
+    assert tag.field.parse("sharp-stone", Catalog(studio.project)) == "sharp-stone"

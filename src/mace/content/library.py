@@ -31,10 +31,12 @@ from mace.model import (
     Pack,
     PressureEvent,
     Quest,
+    Recipe,
     Region,
     Route,
     Scene,
     Terrain,
+    Verb,
     WeatherCondition,
     WeatherFront,
 )
@@ -66,6 +68,8 @@ COLLECTION_MODELS: dict[str, type[ContentModel]] = {
     "weatherFronts": WeatherFront,
     "scenes": Scene,
     "quests": Quest,
+    "recipes": Recipe,
+    "verbs": Verb,
 }
 
 
@@ -93,6 +97,8 @@ SINGULAR: dict[str, str] = {
     "weatherFronts": "weather front",
     "scenes": "scene",
     "quests": "quest",
+    "recipes": "recipe",
+    "verbs": "verb",
 }
 
 
@@ -123,7 +129,8 @@ class LoadedPack:
     backgrounds, calendars, celestialEvents, climates, combatProfiles,
     encounterTables,
     entities, goods, locations, mapFeatures, markets, moves, pressureEvents, regions,
-    routes, scenes, quests, terrains, weatherConditions, weatherFronts : mapping
+    routes, scenes, quests, recipes, terrains, verbs, weatherConditions,
+    weatherFronts : mapping
         Local id to definition, for each modelled collection.
     game : Game or None
         The game manifest, for `kind: game` packs.
@@ -152,6 +159,8 @@ class LoadedPack:
     scenes: Mapping[str, Scene]
     terrains: Mapping[str, Terrain]
     quests: Mapping[str, Quest]
+    recipes: Mapping[str, Recipe]
+    verbs: Mapping[str, Verb]
     weather_conditions: Mapping[str, WeatherCondition]
     weather_fronts: Mapping[str, WeatherFront]
     game: Game | None

@@ -46,16 +46,18 @@ from mace.model.encounter import EncounterTable
 from mace.model.entity import Entity
 from mace.model.event import CelestialEvent, PressureEvent
 from mace.model.front import WeatherFront
-from mace.model.game import Game
+from mace.model.game import CraftingRules, Game
 from mace.model.location import Location
 from mace.model.mapfeature import MapFeature
 from mace.model.pack import Pack
 from mace.model.quest import Quest
+from mace.model.recipe import Recipe
 from mace.model.region import Region
 from mace.model.route import Route
 from mace.model.scene import Scene
 from mace.model.terrain import Terrain
 from mace.model.text import DescriptionLine, SayLine
+from mace.model.verb import Verb
 from mace.model.weather import WeatherCondition
 
 __all__ = [
@@ -95,6 +97,8 @@ CONTENT_COLLECTIONS: dict[str, type[ContentModel]] = {
     "weatherFronts": WeatherFront,
     "scenes": Scene,
     "quests": Quest,
+    "recipes": Recipe,
+    "verbs": Verb,
 }
 
 #: Collections the docs describe but no model covers yet. Listing one keeps a
@@ -141,6 +145,7 @@ def _models() -> list[type[ContentModel]]:
     models: list[type[ContentModel]] = [
         Pack,
         Game,
+        CraftingRules,
         Condition,
         Effect,
         DescriptionLine,

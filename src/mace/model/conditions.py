@@ -32,6 +32,7 @@ from mace.model.base import (
     MarketRef,
     Name,
     QuestRef,
+    RecipeRef,
     SceneRef,
     Tag,
     WeatherRef,
@@ -55,6 +56,7 @@ ConditionTag = Literal[
     "expr",
     "flag",
     "hasItem",
+    "knowsRecipe",
     "not",
     "priceOf",
     "questComplete",
@@ -109,6 +111,14 @@ class QuestAtStage(ConditionPayload):
 
     quest: QuestRef
     stage: Id
+
+
+class KnowsRecipe(ConditionPayload):
+    """The player knows a recipe: they discovered it, or were taught it."""
+
+    shorthand_field: ClassVar[str] = "recipe"
+
+    recipe: RecipeRef
 
 
 class ScenePlayed(ConditionPayload):
@@ -246,6 +256,7 @@ CONDITION_PAYLOADS: dict[ConditionTag, type[ConditionPayload]] = {
     "expr": ExprCondition,
     "flag": FlagIs,
     "hasItem": HasItem,
+    "knowsRecipe": KnowsRecipe,
     "not": ConditionNegation,
     "priceOf": PriceIs,
     "questComplete": QuestOutcome,

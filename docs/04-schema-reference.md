@@ -887,6 +887,67 @@ are the same sack. See [Economy](08-economy.md).
 | `perishable` | {ticksToSpoil}? | What spoils, and how fast. Perishability is what stops a player buying out a harvest and sitting on it. |
 | `producedBy` / `consumedBy` | [str]? | Market tags that produce or consume it. A market tagged `farmland` grows every good naming `farmland` here, without listing them one by one. |
 
+## Recipe and Verb
+
+Files under `recipes/` and `verbs/` (or the `recipes:` and `verbs:` keys of any
+content file). Detailed in [Crafting](15-crafting.md). Only a game with
+`rules: {crafting: true}` shows a Workbench.
+
+```yaml
+verbs:
+  - id: lash
+    name: "Lash"
+    prompt: "Bind them together"
+    minutes: 10
+    say: "You bind them together. It falls apart in your hands."
+
+recipes:
+  - id: crude-spear
+    name: "Crude Spear"
+    verb: lash
+    inputs:
+      - {tag: straight-stick, label: "a straight stick"}
+      - {tag: sharp-stone}
+      - {item: vine, qty: 1}
+    minutes: 45
+    output: [{item: crude-spear}]
+    say: "You split the end of the stick and bind the stone in it."
+```
+
+### Verb
+
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `name` | | |
+| `prompt` | str? | A longer phrasing for the confirm line. |
+| `needs` | [Condition] | When the verb can be tried at all. |
+| `cannot` | str? | Why it is disabled. |
+| `minutes` | int | Cost of a failed attempt. Default 10. |
+| `known` | bool | Whether the player starts with it. Default true. |
+| `for` | `craft` \| `gather` \| `both` | Where it shows. Default `craft`. |
+| `say` | str? | Narrated when nothing matches. |
+
+### Recipe
+
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `name` | | |
+| `verb` | Ref | The one verb that tries it. |
+| `inputs` | [RecipeInput] | At least one. Each has exactly one of `item` or `tag`, plus `qty` (default 1), `label`, and `consumed` (default true for inputs). |
+| `tools` | [RecipeInput] | Needed but not used up. |
+| `minutes` | int | Cost of a success. Default 30. |
+| `output` | [RecipeOutput] | At least one `{item, qty}`. |
+| `effects` | [Effect] | Run on success. |
+| `say` | str? | Narrated on success. |
+| `known` | bool | Known from the start. Default false. |
+| `secret` | bool | Never listed before it is made. |
+| `tags` | [str] | |
+| `hint` | str? | What Think can offer. |
+
+`game.rules.crafting` is `true`, `false`, or `{help: strict|guided|open,
+thinkMinutes: int}`. The condition `knowsRecipe` and the effect `learnRecipe`
+take a recipe id.
+
 ## Market
 
 A settlement's shelves and what it charges for what is on them.

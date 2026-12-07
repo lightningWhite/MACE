@@ -7,9 +7,9 @@ structural, and what winning and losing mean.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import Field
+from pydantic import BeforeValidator, Field, WithJsonSchema
 
 from mace.model.base import (
     BackgroundRef,
@@ -28,6 +28,8 @@ from mace.model.text import Say
 
 __all__ = [
     "CombatMode",
+    "CraftingHelp",
+    "CraftingRules",
     "Game",
     "GameRules",
     "PlayerSetup",
@@ -36,6 +38,61 @@ __all__ = [
 
 CombatMode = Literal["reflex", "tactical", "auto"]
 EconomyMode = Literal["simple", "market"]
+CraftingHelp = Literal["strict", "guided", "open"]
+
+
+class CraftingRules(ContentModel):
+    """How crafting behaves in a game that has it (docs/15-crafting.md).
+
+    Attributes
+    ----------
+    help : {'strict', 'guided', 'open'}
+        How much the game helps a player who is stuck. The game sets the
+        default and the player may change it.
+    think_minutes : int
+        How long sitting and thinking takes, in minutes. 0 for a gentler game.
+    """
+
+    help: CraftingHelp = "guided"
+    think_minutes: int = Field(default=10, ge=0)
+
+
+def _crafting_switch(value: Any) -> Any:
+    """Accept `true` and `false` where the crafting rules are expected.
+
+    Parameters
+    ----------
+    value : object
+        The raw YAML value.
+
+    Returns
+    -------
+    object
+        `CraftingRules()` for `true`, None for `false`, anything else as it
+        came, for the model to validate.
+    """
+    if value is True:
+        return CraftingRules()
+    if value is False:
+        return None
+    return value
+
+
+#: `game.rules.crafting`: absent or `false` is off, `true` is on with the
+#: defaults, and a mapping is on with those settings.
+CraftingSwitch = Annotated[
+    CraftingRules | None,
+    BeforeValidator(_crafting_switch),
+    WithJsonSchema(
+        {
+            "description": (
+                "Turns crafting on. `true` is on with the defaults, a mapping "
+                "is on with those settings, absent or `false` is off."
+            ),
+            "anyOf": [{"type": "boolean"}, {"$ref": "#/$defs/CraftingRules"}],
+        }
+    ),
+]
 
 
 class PlayerSetup(ContentModel):
@@ -117,6 +174,11 @@ class GameRules(ContentModel):
         price the engine works out has to be paid in something the player can
         carry; a `simple` economy prices in whatever its scenes say it does
         and never asks. Genre-neutral: gold here, ration chits somewhere else.
+    crafting : CraftingRules or None
+        Whether the game has a Workbench. Absent or `false` is off — so no
+        existing game grows one it does not need, even one that requires a
+        library shipping recipes. `true` is on with the defaults; a mapping
+        is on with those settings (docs/15-crafting.md § Engine shape).
     """
 
     vital_pool: Name = "hitpoints"
@@ -127,6 +189,7 @@ class GameRules(ContentModel):
     economy: EconomyMode = "simple"
     currency: EntityRef | None = None
     on_defeat: SceneRef | None = None
+    crafting: CraftingSwitch = None
 
 
 class Game(ContentModel):

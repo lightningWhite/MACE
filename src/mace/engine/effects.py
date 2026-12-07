@@ -65,6 +65,7 @@ from mace.model.effects import (
     Equip,
     FireEvent,
     ItemTransfer,
+    LearnRecipe,
     MarketShock,
     MoveActor,
     NoArguments,
@@ -218,6 +219,14 @@ def apply(
         actor.stat_caps[payload.stat] = actor.stat_caps.get(payload.stat, 0.0) + amount
         _low, high = pool_bounds(definition, actor, payload.stat)
         outcome.events.append(MaxRaised(actor.instance_id, payload.stat, amount, high))
+        return
+
+    if isinstance(payload, LearnRecipe):
+        from mace.engine.craft import know  # noqa: PLC0415 — it uses effects
+
+        know.learn(
+            context, _reference(payload.recipe, "recipes", context), outcome.events
+        )
         return
 
     if isinstance(payload, ApplyModifier):

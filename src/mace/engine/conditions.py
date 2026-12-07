@@ -32,6 +32,7 @@ from mace.model.conditions import (
     ExprCondition,
     FlagIs,
     HasItem,
+    KnowsRecipe,
     PriceIs,
     QuestAtStage,
     QuestOutcome,
@@ -146,6 +147,13 @@ def holds(condition: Condition, context: RuleContext) -> bool:
 
     if isinstance(payload, ScenePlayed):
         return context.qualify(payload.scene, "scenes") in context.state.played
+
+    if isinstance(payload, KnowsRecipe):
+        try:
+            recipe = context.qualify(payload.recipe, "recipes")
+        except ContentError as error:
+            raise RuleError(error.message) from error
+        return recipe in context.state.known_recipes
 
     if isinstance(payload, QuestOutcome):
         quest = context.state.quests.get(_quest(payload.quest, context))

@@ -439,6 +439,8 @@ def compile_pack(
         scenes=built["scenes"],  # type: ignore[arg-type]
         terrains=built["terrains"],  # type: ignore[arg-type]
         quests=built["quests"],  # type: ignore[arg-type]
+        recipes=built["recipes"],  # type: ignore[arg-type]
+        verbs=built["verbs"],  # type: ignore[arg-type]
         weather_conditions=built["weatherConditions"],  # type: ignore[arg-type]
         weather_fronts=built["weatherFronts"],  # type: ignore[arg-type]
         game=game,

@@ -46,6 +46,7 @@ __all__ = [
     "MarketRef",
     "MoveRef",
     "QuestRef",
+    "RecipeRef",
     "OPPONENT",
     "RESERVED_ACTORS",
     "RESERVED_RESPONSES",
@@ -64,6 +65,7 @@ __all__ = [
     "SlotName",
     "Tag",
     "TerrainRef",
+    "VerbRef",
     "VersionRange",
     "WeatherRef",
     "Version",
@@ -140,9 +142,11 @@ MoveRef = Annotated[Ref, Reference("moves")]
 RouteRef = Annotated[Ref, Reference("routes")]
 SceneRef = Annotated[Ref, Reference("scenes")]
 QuestRef = Annotated[Ref, Reference("quests")]
+RecipeRef = Annotated[Ref, Reference("recipes")]
 PressureRef = Annotated[Ref, Reference("pressureEvents")]
 RegionRef = Annotated[Ref, Reference("regions")]
 TerrainRef = Annotated[Ref, Reference("terrains")]
+VerbRef = Annotated[Ref, Reference("verbs")]
 WeatherRef = Annotated[Ref, Reference("weatherConditions")]
 
 #: Names that stand for something the game supplies rather than an id an author

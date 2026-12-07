@@ -104,21 +104,21 @@ docs/15 § Recipes, § Verbs, § Trying something (steps 1–3 and 6 of the
 answer order), § Matching is exact, § Tools (without `uses`), § Know-how,
 § Which parts Make uses, § Time in minutes.
 
-- [ ] Models and schemas: `Recipe` (inputs, tools, verb, minutes, output with
+- [x] Models and schemas: `Recipe` (inputs, tools, verb, minutes, output with
       `item` only, effects, say, known, secret, tags, hint), `Verb` (id, name,
       prompt, needs, cannot, minutes, known, for, say). Collections `recipes`
       and `verbs`. `game.rules.crafting` (on/off, `help`, `thinkMinutes`).
-- [ ] Default verbs in `packs/mace.core`: combine, strike, heat, cut.
-- [ ] Engine: exact matching (tags, items, quantities, tie-breaking by input
+- [x] Default verbs in `packs/mace.core`: combine, strike, heat, cut.
+- [x] Engine: exact matching (tags, items, quantities, tie-breaking by input
       order), `Craft`, `Make(recipe, using?)` with the part-picking order and
       remembered choices, known recipes, the minutes remainder.
-- [ ] Events: `craft.made`, `craft.failed`, `craft.refused`,
+- [x] Events: `craft.made`, `craft.failed`, `craft.refused`,
       `recipe.learned`. Effect `learnRecipe`, condition `knowsRecipe`.
-- [ ] CLI: a Workbench screen. Numbered list of things; the player types
+- [x] CLI: a Workbench screen. Numbered list of things; the player types
       `2 5 7`, then picks a verb from a numbered list. Know-how list with Make.
-- [ ] Validation: a warning (not an error) when a recipe input or tool is
+- [x] Validation: a warning (not an error) when a recipe input or tool is
       something no item in scope provides.
-- [ ] Tests: unit tests for matching (exact, extras, tags, quantities,
+- [x] Tests: unit tests for matching (exact, extras, tags, quantities,
       ambiguity), Make's part choice, the minutes remainder; a golden replay of
       a small test pack (in `tests/`, not `packs/`) that discovers a recipe and
       then Makes it.

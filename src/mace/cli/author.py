@@ -23,7 +23,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, TextIO
 
-from mace.cli.play import Renderer, choose, fight
+from mace.cli.play import Redraw, Renderer, choose, fight
 from mace.cli.timing import raw_terminal_available
 from mace.content import ContentError
 from mace.content.validation import Severity
@@ -1505,7 +1505,10 @@ class Wizard:
             if combat is not None and combat.tell is not None:
                 action = fight(renderer, session, timed)
             else:
-                action = choose(renderer, session)
+                asked = choose(renderer, session)
+                if isinstance(asked, Redraw):
+                    continue
+                action = asked
             if action is None:
                 break
             session.perform(action)

@@ -203,6 +203,8 @@ def say_condition(condition: Condition, names: Names) -> str:
         return f"{names.of(get('quest'), 'quests')} {state}"
     if tag == "scenePlayed":
         return f"{names.of(get('scene'), 'scenes')} has played"
+    if tag == "knowsRecipe":
+        return f"the player knows how to make {names.of(get('recipe'), 'recipes')}"
     if tag == "chance":
         return f"a {_percent(get('probability'))} chance"
     if tag == "expr":
@@ -480,6 +482,8 @@ def say_effect(effect: Effect, names: Names) -> str:
         return (
             f"you hear {'a piece of news' if count == 1 else f'{count} pieces of news'}"
         )
+    if tag == "learnRecipe":
+        return f"the player learns how to make {names.of(get('recipe'), 'recipes')}"
     if tag == "playScene":
         return f"the `{get('scene')}` scene plays"
     if tag == "endGame":

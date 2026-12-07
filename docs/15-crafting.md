@@ -1,6 +1,7 @@
 # 15. Crafting — Making Things by Discovery
 
-> **Status:** designed, not built. The decisions and the alternatives that were
+> **Status:** designed; step 1 (recipes and verbs, items only) is built. The
+> decisions and the alternatives that were
 > turned down are in [ADR-0017](decisions/0017-crafting-by-discovery.md)
 > (discovery and know-how) and [ADR-0018](decisions/0018-practice-and-gathering.md)
 > (practice and gathering) and [ADR-0019](decisions/0019-lots-grades-and-spoilage.md)
@@ -192,6 +193,38 @@ an alchemy game *distil* and *steep*.
 A disabled verb's reason is shown to the player. That tells them *heat* exists
 and needs a fire, which is fine: a verb is a thing you can do, not a recipe
 you've found.
+
+#### Decisions made building step 1
+
+- **Several recipes match the same selection:** the first in content order wins
+  (pack order, then file order). Authors who want a specific one to win list it
+  first. Quantities come from the recipe, so a selection with extras never
+  matches an exact recipe.
+- **Too few of something:** when no recipe fits but one would with more of an
+  item the player selected, the refusal reads "You'll need more X than that (N)."
+  with N the quantity the recipe wants. The refusal costs no time.
+- **Default verbs:** `combine`, `strike`, `heat` and `cut` live in
+  `packs/mace.core`. `heat` and `cut` have no `needs`, because no existing
+  condition says "a fire is here" or "you hold a blade". Step 2 adds `nearby` and
+  `holding` and puts them on both.
+- **Verbs with `known: false`** stay hidden for now. The player can't learn a
+  verb until step 2's `learnVerb`, so there is no state for them yet.
+- **Equipped copies:** `Craft` and `Make` follow the same rule. A part that is
+  used up comes from carried copies first, and a worn copy is spent only when
+  there are too few carried ones. A worn copy can always serve as a tool, which
+  is not used up.
+- **Verbs that cannot craft:** `Make` refuses a recipe whose verb is
+  `for: gather` or not known, as `Craft` refuses the verb. Validation warns
+  about a recipe on a `for: gather` verb, since it can never be made.
+- **Work can be interrupted:** crafting time passes through the shared time
+  path, so it can bring an encounter or a fight. The CLI Workbench then leaves
+  the bench and hands the screen back to the main menu.
+- **Minutes:** a make or failed attempt reports minutes, which go through the
+  shared time path as whole ticks; the leftover under one tick is kept in the
+  game state and carried to the next attempt.
+- **Workbench layout in the CLI:** one numbered list. Around-you things (empty
+  until step 2) come after the pack, so the numbers a player has typed don't
+  shift when a fixture appears. Verbs are a second numbered list.
 
 ---
 
@@ -402,7 +435,9 @@ run out, Make picks in this order:
 3. Then the lowest `baseValue`.
 4. Then the first in the pack.
 
-That choice is a rule, so it is made in the engine. `Make(recipe, using?)` takes
+That choice is a rule, so it is made in the engine. (Built in step 1: `Make`'s
+`using` is a list of `[part index, item id]` pairs, and the remembered choice is
+kept per recipe in the game state, dropped once the player no longer holds it.) `Make(recipe, using?)` takes
 the player's picks, and the know-how card in the view-model says what Make will
 use, so a front-end never works it out for itself.
 
@@ -1360,9 +1395,14 @@ Everything above fits the architecture rules in CLAUDE.md:
   `enabled` and `reason`), and `knowHow` (each card's parts, readiness, and
   what's missing). The front-end renders it and does no matching of its own.
   Matching is a rule, and rules live in the engine.
-- **Turned on per game:** `game.rules.crafting: true`. Off by default, so no
+- **Turned on per game:** `game.rules.crafting`. Absent or `false` is off, so no
   existing game grows a Workbench it doesn't need, even one that requires a
-  library shipping recipes. Gathering needs no switch: it appears wherever the
+  library shipping recipes. `true` is on with the defaults (`help: guided`,
+  `thinkMinutes: 10`). An object, `{help: strict|guided|open, thinkMinutes: 15}`,
+  is on with those settings, so the switch and the settings are one field.
+  When crafting is off, `Craft` and `Make` are refused with a `craft.refused`
+  event ("There's nothing to make things with here.") and the view has no
+  `workbench`, so the wire of a non-crafting game does not change. Gathering needs no switch: it appears wherever the
   game attaches a forage table, and attaching one is always the game's choice.
 
 ### Authoring

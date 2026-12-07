@@ -353,6 +353,19 @@ GAME = Flow(
             optional=True,
         ),
         Step(
+            id="game.rules.crafting",
+            title="Does the game have a Workbench?",
+            binds="game.rules.crafting",
+            field=Bool(optional=True),
+            help=(
+                "Yes lets the player combine what they carry and discover "
+                "recipes. Off by default, so a game that only borrows a "
+                "library's recipes does not grow one. The help level and "
+                "think time are set in `game.yml` for now."
+            ),
+            optional=True,
+        ),
+        Step(
             id="game.rules.currency",
             title="What is trade paid in?",
             binds="game.rules.currency",

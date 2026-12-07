@@ -27,6 +27,9 @@ __all__ = [
     "CombatResolved",
     "CombatStateChanged",
     "CombatTell",
+    "CraftFailed",
+    "CraftMade",
+    "CraftRefused",
     "EncounterFired",
     "Event",
     "FlagChanged",
@@ -39,6 +42,7 @@ __all__ = [
     "Moved",
     "Narrated",
     "QuestUpdated",
+    "RecipeLearned",
     "ResponseOffered",
     "RouteChanged",
     "RuleFailed",
@@ -726,6 +730,120 @@ class InventoryChanged(Event):
             "delta": self.delta,
             "quantity": self.quantity,
         }
+
+
+@dataclass(frozen=True, slots=True)
+class CraftMade(Event):
+    """Something was made, by trying it or by remaking it.
+
+    Attributes
+    ----------
+    recipe : str
+        The qualified recipe id.
+    name : str
+        The recipe's name, carried so a front-end need not look it up.
+    used : tuple of dict
+        What was consumed: `{item, qty}` rows, in the order the recipe lists
+        its parts. Tools that are kept are not here.
+    made : tuple of dict
+        What appeared in the pack: `{item, qty}` rows.
+    first_time : bool
+        Whether this is how the player came to know the recipe.
+    """
+
+    kind: ClassVar[str] = "craft.made"
+    recipe: str
+    name: str
+    used: tuple[Mapping[str, Any], ...]
+    made: tuple[Mapping[str, Any], ...]
+    first_time: bool
+
+    def payload(self) -> dict[str, Any]:
+        return {
+            "recipe": self.recipe,
+            "name": self.name,
+            "used": [dict(row) for row in self.used],
+            "made": [dict(row) for row in self.made],
+            "firstTime": self.first_time,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class CraftFailed(Event):
+    """An attempt matched nothing, and cost its time.
+
+    Attributes
+    ----------
+    verb : str
+        The qualified verb id.
+    things : tuple of str
+        The qualified ids of what was selected, sorted.
+    lost : tuple of dict
+        What the attempt used up: `{item, qty}` rows. Nothing yet.
+    """
+
+    kind: ClassVar[str] = "craft.failed"
+    verb: str
+    things: tuple[str, ...]
+    lost: tuple[Mapping[str, Any], ...] = ()
+
+    def payload(self) -> dict[str, Any]:
+        return {
+            "verb": self.verb,
+            "things": list(self.things),
+            "lost": [dict(row) for row in self.lost],
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class CraftRefused(Event):
+    """An attempt was turned down before anything happened: no time, no loss.
+
+    Attributes
+    ----------
+    verb : str
+        The verb that was tried, qualified where it could be. Empty, and left
+        out of the payload, when a `Make` was refused before its verb could be
+        looked up (crafting is off).
+    reason : str
+        Why, in the player's terms: the verb's `cannot` text, or what the
+        engine itself found wanting — too few of something, a missing part.
+    recipe : str or None
+        The recipe, when the refusal was a `Make`.
+    """
+
+    kind: ClassVar[str] = "craft.refused"
+    verb: str
+    reason: str
+    recipe: str | None = None
+
+    def payload(self) -> dict[str, Any]:
+        found: dict[str, Any] = {"reason": self.reason}
+        if self.verb:
+            found["verb"] = self.verb
+        if self.recipe is not None:
+            found["recipe"] = self.recipe
+        return found
+
+
+@dataclass(frozen=True, slots=True)
+class RecipeLearned(Event):
+    """The player came to know how to make something.
+
+    Attributes
+    ----------
+    recipe : str
+        The qualified recipe id.
+    name : str
+        The recipe's name.
+    """
+
+    kind: ClassVar[str] = "recipe.learned"
+    recipe: str
+    name: str
+
+    def payload(self) -> dict[str, Any]:
+        return {"recipe": self.recipe, "name": self.name}
 
 
 @dataclass(frozen=True, slots=True)

@@ -19,15 +19,18 @@ from dataclasses import dataclass
 from typing import Any, get_args
 
 from mace.content import ContentError, Library
+from mace.engine import craft as crafting
 from mace.engine import environment, gear
 from mace.engine.actions import (
     Action,
     ChangeCombatMode,
     ChangeSpeed,
     Choose,
+    Craft,
     Haggle,
     Interact,
     Look,
+    Make,
     Respond,
     Trade,
     Travel,
@@ -423,6 +426,10 @@ def _perform(action: Action, context: RuleContext, events: list[Event]) -> bool:
         state.pending = None
         return _use(context.qualify(action.item, "entities"), context, events)
 
+    if isinstance(action, Craft | Make):
+        state.pending = None
+        return _craft(action, context, events)
+
     if isinstance(action, Travel):
         state.pending = None
         return _travel(context.qualify(action.to, "locations"), context, events)
@@ -792,6 +799,46 @@ def _use(item_id: str, context: RuleContext, events: list[Event]) -> bool:
         If the player has none of it, or it is not a thing that can be used.
     """
     outcome = spend_item(item_id, context, events)
+    if _settle(outcome, context, events):
+        return outcome.restart
+    for queued in outcome.play:
+        if _run_scene(queued, context, events):
+            return True
+    return False
+
+
+def _craft(action: Craft | Make, context: RuleContext, events: list[Event]) -> bool:
+    """Try something at the Workbench, or make something already known.
+
+    The crafting rules decide what happens and how many minutes it takes; the
+    clock moves here, through the same settling every other action's time
+    goes through, so the world advances with it.
+
+    Parameters
+    ----------
+    action : Craft or Make
+        What the player did.
+    context : RuleContext
+        The playthrough.
+    events : list of Event
+        Accumulator.
+
+    Returns
+    -------
+    bool
+        Whether the game should restart.
+
+    Raises
+    ------
+    RuleError
+        If the verb, recipe or a thing names nothing.
+    """
+    if isinstance(action, Craft):
+        result = crafting.craft(context, action, events)
+    else:
+        result = crafting.make(context, action, events)
+    outcome = result.effects
+    outcome.elapsed += crafting.ticks_for(context, result.minutes)
     if _settle(outcome, context, events):
         return outcome.restart
     for queued in outcome.play:
@@ -3031,6 +3078,7 @@ def _initial_state(
             started_at_tick=state.tick,
             stage_entered_tick=state.tick,
         )
+    state.known_recipes = crafting.starting_recipes(library, pack_id)
     return state
 
 

@@ -827,6 +827,248 @@ PRESSURE_EVENT = Flow(
     ),
 )
 
+# ── Crafting ────────────────────────────────────────────────────────────────
+
+
+def _parts(flow_id: str, field_name: str, title: str, help_: str) -> Step:
+    """The rows of inputs or tools a recipe asks for.
+
+    Parameters
+    ----------
+    flow_id : str
+        The flow's id, for the row steps' ids.
+    field_name : str
+        `inputs` or `tools`.
+    title : str
+        The question.
+    help_ : str
+        The help line.
+
+    Returns
+    -------
+    Step
+        One step holding a row per part.
+    """
+    row = f"{flow_id}.{field_name}"
+    return Step(
+        id=row,
+        title=title,
+        binds=f"recipes[{{id}}].{field_name}",
+        field=Repeat(
+            of="part",
+            steps=(
+                _opt(
+                    f"{row}.tag",
+                    "Anything carrying which tag?",
+                    f"{field_name}.tag",
+                    Text(placeholder="sharp-stone", optional=True),
+                    "One tag, as an item carries it. Prefer a tag: "
+                    "`sharp-stone` lets a flint shard and an obsidian flake "
+                    "both serve. Leave blank to name one item.",
+                ),
+                _opt(
+                    f"{row}.item",
+                    "Or which one particular item?",
+                    f"{field_name}.item",
+                    Select(options=Query("entities"), optional=True),
+                    "For the one-of-a-kind part: the ship's compass, the idol.",
+                ),
+                _opt(
+                    f"{row}.qty",
+                    "How many?",
+                    f"{field_name}.qty",
+                    Number(minimum=1, optional=True),
+                    "The player selects kinds; the recipe takes this many.",
+                ),
+                _opt(
+                    f"{row}.label",
+                    "What does the know-how card call it?",
+                    f"{field_name}.label",
+                    Text(placeholder="a sharp stone", optional=True),
+                ),
+                _opt(
+                    f"{row}.consumed",
+                    "Is it used up?",
+                    f"{field_name}.consumed",
+                    Bool(optional=True),
+                    "Inputs are by default and tools are not.",
+                ),
+            ),
+        ),
+        help=help_,
+        optional=field_name == "tools",
+    )
+
+
+VERB = Flow(
+    id="verb",
+    noun="verb",
+    title="Something the player does to what they have selected",
+    collection="verbs",
+    identity=("verb.name",),
+    steps=(
+        Step(
+            id="verb.name",
+            title="What is the button called?",
+            binds="verbs[{id}].name",
+            field=Text(placeholder="Lash"),
+        ),
+        _opt(
+            "verb.prompt",
+            "How does it read on the confirm line?",
+            "verbs[{id}].prompt",
+            Text(placeholder="Bind them together", optional=True),
+        ),
+        _opt(
+            "verb.needs",
+            "When can it be tried at all?",
+            "verbs[{id}].needs",
+            ConditionBuilder(),
+            "A verb whose needs are not met is shown but disabled.",
+        ),
+        _opt(
+            "verb.cannot",
+            "Why can it not be tried, when it cannot?",
+            "verbs[{id}].cannot",
+            Text(placeholder="You would need a knife for that.", optional=True),
+        ),
+        _opt(
+            "verb.minutes",
+            "How long does a failed attempt take, in minutes?",
+            "verbs[{id}].minutes",
+            Number(minimum=0, optional=True),
+            "Ten if you leave it blank.",
+        ),
+        _opt(
+            "verb.known",
+            "Does the player start knowing it?",
+            "verbs[{id}].known",
+            Bool(optional=True),
+        ),
+        _opt(
+            "verb.for",
+            "Where does it show?",
+            "verbs[{id}].for",
+            Select(options=Fixed.of("craft", "gather", "both"), optional=True),
+            "Gathering arrives in a later phase; `craft` is the Workbench.",
+        ),
+        _opt(
+            "verb.say",
+            "What is said when nothing comes of it?",
+            "verbs[{id}].say",
+            Text(placeholder="Nothing comes of it.", optional=True),
+        ),
+    ),
+)
+
+RECIPE = Flow(
+    id="recipe",
+    noun="recipe",
+    title="A way of making something",
+    collection="recipes",
+    identity=("recipe.name",),
+    steps=(
+        Step(
+            id="recipe.name",
+            title="What is it called?",
+            binds="recipes[{id}].name",
+            field=Text(placeholder="Crude Spear"),
+            help="What the player sees once they know how to make it.",
+        ),
+        Step(
+            id="recipe.verb",
+            title="Which verb makes it?",
+            binds="recipes[{id}].verb",
+            field=Select(options=Query("verbs"), allow_create="verbs"),
+        ),
+        _parts(
+            "recipe",
+            "inputs",
+            "What goes in?",
+            "Used up by default. At least one.",
+        ),
+        _parts(
+            "recipe",
+            "tools",
+            "What has to be at hand but is not used up?",
+            "The knife, the anvil. Selected, but kept.",
+        ),
+        Step(
+            id="recipe.output",
+            title="What comes out?",
+            binds="recipes[{id}].output",
+            field=Repeat(
+                of="made",
+                steps=(
+                    Step(
+                        id="made.item",
+                        title="Which item?",
+                        binds="output.item",
+                        field=Select(
+                            options=Query("entities", where={"kind": "item"}),
+                            allow_create="entities",
+                        ),
+                    ),
+                    _opt(
+                        "made.qty",
+                        "How many?",
+                        "output.qty",
+                        Number(minimum=1, optional=True),
+                    ),
+                ),
+            ),
+        ),
+        _opt(
+            "recipe.minutes",
+            "How long does it take, in minutes?",
+            "recipes[{id}].minutes",
+            Number(minimum=0, optional=True),
+            "Thirty if you leave it blank.",
+        ),
+        _opt(
+            "recipe.hint",
+            "What should help say to do with a part?",
+            "recipes[{id}].hint",
+            Text(placeholder="You could bind something with it.", optional=True),
+            "Defaults to the verb's prompt.",
+        ),
+        _opt(
+            "recipe.effects",
+            "Does anything else happen when it works?",
+            "recipes[{id}].effects",
+            EffectBuilder(),
+        ),
+        _opt(
+            "recipe.say",
+            "What is said when it works?",
+            "recipes[{id}].say",
+            Text(placeholder="You make {name}.", optional=True),
+            "`{name}` stands for the recipe's name.",
+        ),
+        _opt(
+            "recipe.known",
+            "Does the player start knowing it?",
+            "recipes[{id}].known",
+            Bool(optional=True),
+            "For what a castaway would already know: tearing a shirt into bandages.",
+        ),
+        _opt(
+            "recipe.secret",
+            "Is it a secret?",
+            "recipes[{id}].secret",
+            Bool(optional=True),
+            "Never counted by help. For easter eggs.",
+        ),
+        _opt(
+            "recipe.tags",
+            "Which group is it in?",
+            "recipes[{id}].tags",
+            MultiSelect(options=Distinct("recipes", "tags"), free_text=True),
+            "`fire`, `shelter`, `weapons`: for grouping the know-how list.",
+        ),
+    ),
+)
+
 #: The flows this module adds, by the collection each authors.
 EXTRA_FLOWS: dict[str, Flow] = {
     "calendars": CALENDAR,
@@ -834,4 +1076,6 @@ EXTRA_FLOWS: dict[str, Flow] = {
     "goods": GOOD,
     "markets": MARKET,
     "pressureEvents": PRESSURE_EVENT,
+    "recipes": RECIPE,
+    "verbs": VERB,
 }

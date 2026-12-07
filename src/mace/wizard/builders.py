@@ -469,6 +469,12 @@ CONDITIONS: tuple[Recipe, ...] = (
         ),
         asks=(Ask("", "The expression", Text(placeholder="world.day > 7")),),
     ),
+    Recipe(
+        label="A crafting recipe the player knows",
+        tag="knowsRecipe",
+        group="The player",
+        asks=(Ask("", "Which recipe?", Select(options=Query("recipes"))),),
+    ),
 )
 
 
@@ -1027,6 +1033,13 @@ EFFECTS: tuple[Recipe, ...] = (
         label="Start over",
         tag="restart",
         group="The story",
+    ),
+    Recipe(
+        label="Teach a crafting recipe",
+        tag="learnRecipe",
+        group="The story",
+        help="From a journal, a stranger, a salvaged manual.",
+        asks=(Ask("", "Which recipe?", Select(options=Query("recipes"))),),
     ),
 )
 

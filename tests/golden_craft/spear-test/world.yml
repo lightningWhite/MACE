@@ -1,0 +1,63 @@
+entities:
+  - id: castaway
+    kind: actor
+    name: "Castaway"
+    playable: true
+    stats:
+      hitpoints: {base: 20, max: 20}
+      stamina: {base: 10, max: 10}
+    inventory:
+      - {item: stick, qty: 3}
+      - {item: flint-shard, qty: 3}
+      - {item: obsidian-blade, qty: 2}
+      - {item: vine, qty: 3}
+      - {item: pebble}
+
+  - id: stick
+    kind: item
+    name: "Stick"
+    description: "Straight enough, and dry enough to burn."
+    tags: [straight-stick, kindling]
+    item: {baseValue: 1}
+
+  - id: flint-shard
+    kind: item
+    name: "Flint Shard"
+    description: "Hard and glassy, with an edge you would not test with a thumb."
+    tags: [sharp-stone]
+    item: {baseValue: 2}
+
+  - id: obsidian-blade
+    kind: item
+    name: "Obsidian Blade"
+    description: "Black glass, chipped to a fine edge. Someone made this on purpose."
+    tags: [sharp-stone]
+    item: {baseValue: 40}
+
+  - id: vine
+    kind: item
+    name: "Vine"
+    description: "Tough and stringy. It would hold a knot."
+    tags: [cordage]
+    item: {baseValue: 1}
+
+  - id: pebble
+    kind: item
+    name: "Pebble"
+    description: "Smooth, grey, and of no particular use."
+    item: {baseValue: 0}
+
+  - id: crude-spear
+    kind: item
+    name: "Crude Spear"
+    description: "Ugly, and sharp."
+    tags: [weapon]
+    item:
+      baseValue: 5
+      equipSlot: mainHand
+      damage: {min: 6, max: 10, type: pierce}
+
+locations:
+  - id: beach
+    name: "The Beach"
+    description: "Grey sand, grey water, and a line of drift at the tide mark."
