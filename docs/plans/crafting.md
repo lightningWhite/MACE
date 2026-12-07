@@ -1,0 +1,287 @@
+# Plan: building crafting, gathering and survival
+
+The working plan for building [docs/15](../15-crafting.md) (crafting by
+discovery) and its decisions, [ADR-0017](../decisions/0017-crafting-by-discovery.md)
+to [ADR-0020](../decisions/0020-exposure-hazards-and-protection.md). It is
+written so that a fresh session with no memory of the design conversation can
+pick it up. Tick the boxes as steps land, in the same commit as the step.
+
+**Read first:** `CLAUDE.md`, then docs/15 end to end. docs/15 is the
+specification. Where this plan and docs/15 disagree, docs/15 wins; fix this
+plan.
+
+---
+
+## How the work is run
+
+The owner asked for Sonnet agents to do most of the implementing and Opus to
+review, to make tokens go further.
+
+- **The main session (Opus) orchestrates.** For each step it writes a brief for
+  the implementer, runs the gate, sends the review, decides on the findings,
+  commits and pushes. It does not write large amounts of code itself, and it
+  doesn't read whole diffs when a review summary will do.
+- **Implementers are Sonnet agents** (`Agent`, `subagent_type:
+  general-purpose`, `model: sonnet`), run one at a time in the main checkout,
+  because each step builds on the last. A brief names: the step, the docs/15
+  sections it implements, the files to touch or create, the tests to write,
+  the "done when" list below, and these rules: the CLAUDE.md architecture rules,
+  numpy-style docstrings, `snake_case` Python and `camelCase` YAML, no new
+  dependencies, and don't commit.
+- **Reviews are Opus** (`Agent`, `model: opus`): the step's diff against
+  docs/15 and CLAUDE.md, looking for correctness bugs, determinism leaks
+  (wall clock, bare `random`, dict-order dependence), content written into
+  state or state into content, rules leaking into a front-end, and missing
+  tests. Findings come back as a list; the orchestrator sends the ones worth
+  fixing to a Sonnet agent, then reviews the fixes once more if they were
+  substantial.
+- **Small fixes** (a failing test, a typo, a formatting complaint) the
+  orchestrator can make directly; spinning up an agent costs more.
+- **Pause for the owner** at the checkpoints marked ⏸ below, and whenever a
+  design question comes up that docs/15 doesn't answer. Write the answer into
+  docs/15 (or a new ADR) as part of the step, per CLAUDE.md.
+
+### The gate, before every commit
+
+```bash
+black --check src tests && ruff check src tests && mypy src
+pytest -q                                   # ~3.5 minutes, 2410 tests at the start
+mace validate packs/
+npm --prefix web run check && npm --prefix web test        # if web/ or the wire changed
+NODE_USE_ENV_PROXY=1 npm --prefix web run assets            # once per session, and after engine changes
+NODE_USE_ENV_PROXY=1 npm --prefix web run check:pyodide     # after touching the engine, the bundle, or mace.browser
+```
+
+`pre-commit` isn't installed in the cloud container; the commands above are
+what its hooks run. The `MACE` cloud environment's setup script installs the
+Python package (`.[api,dev]`) and the web client's npm packages. Node's
+`fetch` ignores the proxy unless `NODE_USE_ENV_PROXY=1` is set, and the Pyodide
+assets come from `cdn.jsdelivr.net`, which that environment allows.
+
+### Fixtures that change on purpose
+
+- **Golden replays** (`tests/golden/`): regenerate with
+  `MACE_UPDATE_GOLDEN=1 pytest tests/test_golden_replay.py` only when a step
+  says its behaviour change is intended, and say so in the commit message.
+  Every step below must leave existing golden files unchanged unless it says
+  otherwise. Each step that adds behaviour adds its own golden replay.
+- **The wire** (`web/src/test/frames.json`): regenerate with
+  `MACE_UPDATE_FIXTURES=1 pytest tests/test_web_wire.py` when a step changes
+  what front-ends receive, and say so in the commit message.
+- **JSON Schemas** (`schemas/`): regenerate with `python -m mace.model.jsonschema`
+  whenever a content model changes. `tests/test_schemas.py` fails if they
+  drift.
+
+### Where the code goes
+
+`src/mace/engine/step.py` is already about 3,800 lines. New rules go in a new
+subpackage, `src/mace/engine/craft/` (matching, making, thinking, gathering,
+spoilage), with `step.py` only dispatching to it. New content models go in new
+files under `src/mace/model/` (`recipe.py`, `verb.py`, `forage.py`,
+`status.py`), registered as collections in `src/mace/content/library.py`
+beside `encounterTables`. New actions go in `src/mace/engine/actions.py` and
+its `decode`, following `ChangeCombatMode` for the help setting. New events go
+in `src/mace/engine/events.py`. View-model additions go in
+`src/mace/session/view.py`, with their `record()` shared by every front-end.
+
+### Commits
+
+One step is one to three commits on the session's branch, each passing the
+gate, each pushed. Commit messages follow the repository's style (a summary
+line, then what and why), say when a golden file or the wire was regenerated,
+and end with the session's attribution lines.
+
+---
+
+## The steps
+
+Each step lists what docs/15 sections it builds and when it's done. Steps are
+in dependency order.
+
+### 1. Recipes and verbs, items only
+
+docs/15 § Recipes, § Verbs, § Trying something (steps 1–3 and 6 of the
+answer order), § Matching is exact, § Tools (without `uses`), § Know-how,
+§ Which parts Make uses, § Time in minutes.
+
+- [ ] Models and schemas: `Recipe` (inputs, tools, verb, minutes, output with
+      `item` only, effects, say, known, secret, tags, hint), `Verb` (id, name,
+      prompt, needs, cannot, minutes, known, for, say). Collections `recipes`
+      and `verbs`. `game.rules.crafting` (on/off, `help`, `thinkMinutes`).
+- [ ] Default verbs in `packs/mace.core`: combine, strike, heat, cut.
+- [ ] Engine: exact matching (tags, items, quantities, tie-breaking by input
+      order), `Craft`, `Make(recipe, using?)` with the part-picking order and
+      remembered choices, known recipes, the minutes remainder.
+- [ ] Events: `craft.made`, `craft.failed`, `craft.refused`,
+      `recipe.learned`. Effect `learnRecipe`, condition `knowsRecipe`.
+- [ ] CLI: a Workbench screen. Numbered list of things; the player types
+      `2 5 7`, then picks a verb from a numbered list. Know-how list with Make.
+- [ ] Validation: a warning (not an error) when a recipe input or tool is
+      something no item in scope provides.
+- [ ] Tests: unit tests for matching (exact, extras, tags, quantities,
+      ambiguity), Make's part choice, the minutes remainder; a golden replay of
+      a small test pack (in `tests/`, not `packs/`) that discovers a recipe and
+      then Makes it.
+
+**Done when** a test pack can discover and remake a spear in the CLI, and
+every existing golden file is unchanged.
+
+### 2. The world
+
+docs/15 § What gets made lives in the world (without shelter), § Tools.
+
+- [ ] Fixtures as inputs and tools (the Workbench's "around you"), `place`
+      outputs, `lifespan` with `becomes`.
+- [ ] Effects `place`, `removeEntity`, `replaceEntity`, `learnVerb`.
+      Conditions `nearby`, `holding`.
+- [ ] Tool `uses` (simple count, spent per make; `per` and `breaksInto` come
+      in step 11).
+- [ ] Tests and a golden replay: build a fire, let it burn to embers, rekindle
+      it; rain douses an unsheltered fire through an `env` response.
+
+### 3. Failure, hints and fallbacks
+
+docs/15 § Trying something (steps 3–5), § Near misses and waste, § Fallbacks,
+§ How much the game helps, § Think, step by step.
+
+- [ ] Recipe `when`, `failsWhen`, `chance` (on the `craft` RNG stream), near
+      misses with `lose`, verb fallbacks (`ifAll`, `ifAny`, `lose`), the tried
+      set.
+- [ ] `Think` with all three help levels; `ChangeCraftingHelp`; the
+      `craft.thought` event; the help level in settings in the CLI.
+- [ ] Tests for each answer path in order, and that a tried attempt costs no
+      time; golden replays for strict and guided Think.
+
+### 4. ⏸ First playtest
+
+docs/15 § Building it, step 4.
+
+- [ ] A tiny "first night" game in `wip/first-night/`: wash up with a few
+      things, find more lying about (hand-placed entities, no gathering yet),
+      and light a fire before dark and the first exposure bites. Five to eight
+      recipes, near misses and a fallback or two, descriptions that hint.
+      Written with the `draft-mace-story` skill if it helps.
+- [ ] **Stop and ask the owner to play it.** Pages only deploys `main` and
+      doesn't bundle `wip/`, so this is a CLI playtest: either on the owner's
+      desktop (`pip install -e . && mace play wip/first-night` on this branch),
+      or played through the chat, with the session running `mace play` and
+      relaying the screens. Ask which they prefer.
+- [ ] Write what was learned into docs/15 (time costs, help, wording) before
+      going on. This is the point to change course if discovery isn't fun.
+
+### 5. What's affecting you
+
+docs/15 § What's affecting you.
+
+- [ ] `sheet.influences` and `sheet.protection` in the view-model, and a
+      `breakdown` on each stat gauge, for what exists today: equipment (with
+      weapon damage, range, moves, armor, worn states), labelled modifiers with
+      time left, weather effects, weapon skills.
+- [ ] CLI character screen; web `Character` panel (`web/src/panels/Character.tsx`).
+- [ ] **Changes the wire:** regenerate `frames.json`, run `check:pyodide`.
+
+### 6. Protection and statuses
+
+docs/15 § Protection, § Statuses; ADR-0020.
+
+- [ ] `game.rules.exposure.hazards` (`say`, `when`, `weight`, `afflicts`),
+      defaulting to today's three; derived `hot` and `freezing` tags
+      (`climate.hotAbove`); `worn.protects`; fixture and location `shelter`;
+      the weighted exposure rule. **All existing golden files unchanged** with
+      the defaults.
+- [ ] `Status` model and collection; effects `afflict`, `cure`, `identify`;
+      condition `hasStatus`; `every` schedules; `unknownAs`; events
+      `status.began`, `status.ended`. Statuses and protection appear in the
+      sheet from step 5.
+- [ ] Update docs/05 § Exposure to match.
+- [ ] Golden replays: sun with a `when`, partial and combined protection, a
+      hazard that afflicts.
+
+### 7. Practice
+
+docs/15 § Practice.
+
+- [ ] Recipe `skill`, `needsSkill`, `teachesUpTo`; growth on the existing
+      `skill_gain` curve (full step on success, half on a right-but-failed
+      attempt, none on guesses); quicker and surer with mastery;
+      `skill.improved`; condition `skillAtLeast`; effect `adjustSkill`.
+      Backgrounds can grant craft skills; validation checks each granted skill
+      is trained by something.
+- [ ] Craft skills in the sheet.
+
+### 8. Hunger and thirst
+
+docs/05 § Exposure and rest, and docs/13 question 4. Designed, never built.
+
+- [ ] `hunger` and `thirst` pools, enabled by `game.rules.survival`, rising
+      with time, costing the vital pool past a threshold, relieved by `use`
+      effects. Write any detail docs/05 leaves open into docs/05 first.
+- [ ] Golden replay; existing games (which don't enable them) unchanged.
+
+### 9. Gathering
+
+docs/15 § Gathering.
+
+- [ ] `ForageTable` model and collection; `forage` on locations, regions (as a
+      fallback) and entities; gathering verbs (`for: gather`); `Gather(verb,
+      source?)`; draws, stock and lazy regrowth, scarcity; the `forage` RNG
+      stream; `gather.*` events; skill growth.
+- [ ] The place view offers the gathering verbs (CLI first).
+- [ ] Golden replays: a beach stripped and regrowing, a snare checked at dawn.
+
+### 10. Lots
+
+docs/15 § Engine shape (Lots); ADR-0019.
+
+- [ ] Inventory, containers and merchants as lots, with no grades or spoilage
+      yet. A pure refactor: **every golden file must come out unchanged.**
+- [ ] **Changes the wire:** regenerate `frames.json`, run `check:pyodide`.
+
+### 11. Quality and wear
+
+docs/15 § Quality, § Good materials, § Wearing out.
+
+- [ ] `item.graded`, `item.quality`, `item.grades` overrides, `game.grades`
+      words, the grade roll (on `craft`), materials, the multipliers in combat,
+      exposure and prices; general `uses` with `per` and `breaksInto`.
+- [ ] Grades and wear in the sheet and the know-how card ("with obsidian:
+      likely fine").
+
+### 12. Spoilage
+
+docs/15 § Things that don't keep, § Heat and cold.
+
+- [ ] `item.spoils`, batches and merging, warnings, spoil clocks with rates
+      from `hot`, `cold`, `freezing`, container and location `keeps`; events
+      `item.spoiling`, `item.spoiled`.
+
+### 13. The web client and the wizard
+
+- [ ] The web Workbench: pack and around-you lists with multi-select, verbs
+      with disabled reasons, Try, Think, the know-how cards with part swapping;
+      gathering verbs in the place view; the help level in settings.
+- [ ] Wizard forms for Recipe, Verb, Forage table and Status; recipes, forage
+      and statuses in the dependency chart; the Claude brief; a how-to in
+      docs/14 for "make something craftable" that asks for hinting
+      descriptions.
+
+### 14. ⏸ The castaway game
+
+- [ ] Grow the step 4 slice into the full game: wash up, fire, shelter, a
+      spear, the python, outlast the hurricane. Tune the first-guess numbers in
+      docs/15 (practice, grades, Think cost, spoilage rates) from play, and
+      record what changed. Move it to `packs/games/` once it validates. Ask the
+      owner to play it.
+
+---
+
+## Decisions to make along the way
+
+Small things docs/15 leaves to implementation. Decide, write the answer into
+docs/15, and mention it in the commit:
+
+- The exact CLI layout of the Workbench, and whether "around you" fixtures and
+  pack items share one numbered list.
+- Whether a recipe's `say` can use the chosen parts' names ("You lash the
+  obsidian flake to the stick...").
+- How `Make` reports a known recipe whose `when` stopped it, on the card.

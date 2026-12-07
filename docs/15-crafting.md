@@ -64,7 +64,7 @@ wizard brewing a potion. Verbs are content, so each genre brings its own.
     - {tag: straight-stick, label: "a straight stick"}
     - {tag: sharp-stone,    label: "a sharp stone"}
     - {tag: cordage,        label: "something to bind with"}
-  ticks: 4                                  # two hours, at 30 minutes a tick
+  minutes: 120
   output:
     - {item: crude-spear}
   say: >
@@ -83,7 +83,7 @@ wizard brewing a potion. Verbs are content, so each genre brings its own.
     - {item: flint-and-steel}               # selected, but not used up (see Tools)
   when:
     - {any: [{not: {weatherTag: [wet]}}, {nearby: {tag: roof}}]}
-  ticks: 1
+  minutes: 30
   output:
     - {place: campfire}                     # a fixture, set down where you stand
   failsWhen:                                # the recipe is right; the moment isn't
@@ -107,7 +107,8 @@ wizard brewing a potion. Verbs are content, so each genre brings its own.
 | `inputs` | [Input] | What goes in, and is used up by default. At least one. |
 | `tools` | [Input]? | What must be selected but is not used up: the flint-and-steel, the knife, the anvil. |
 | `when` | [Condition]? | What must be true of the moment: weather, place, time of day, a stat. Not something the player selects. |
-| `ticks` | int? | How long it takes when it works. Default 1. |
+| `minutes` | int? | How long it takes when it works. Default 30. See [Time](#time-in-minutes). |
+| `hint` | str? | What guided help says to do with the part it names: "You could bind something with it." Defaults to the verb's `prompt`. |
 | `output` | [Output] | What comes out. At least one. |
 | `effects` | [Effect]? | Anything else that happens on success: a quest advances, a stat drops from the effort. |
 | `say` | str? | Narrated on success. Defaults to "You make {name}." |
@@ -182,7 +183,8 @@ an alchemy game *distil* and *steep*.
 | `prompt` | str? | A longer phrasing for the confirm line: "Bind them together?" |
 | `needs` | [Condition]? | When the verb can be tried at all. A verb whose needs aren't met is shown but disabled, with `cannot` as the reason. |
 | `cannot` | str? | Why it is disabled. |
-| `ticks` | int? | How long a *failed* attempt with this verb costs. Default 1. A successful attempt costs its recipe's `ticks`. |
+| `minutes` | int? | How long a *failed* attempt with this verb costs. Default 10. A successful attempt costs its recipe's `minutes`. |
+| `fallbacks` | [Fallback]? | What happens when no recipe or near miss matches but something still should: heating food gives a charred mess. See [Fallbacks](#fallbacks-the-charred-mess). |
 | `known` | bool? | Default true. A verb with `known: false` is hidden until an effect teaches it (`learnVerb`): the old fisherman shows you how to *smoke* fish. |
 | `for` | `craft`\|`gather`\|`both`? | Whether the verb shows on the Workbench, as a way of gathering (see [Gathering](#gathering)), or both. Default `craft`. |
 | `say` | str? | Generic failure line when no recipe or near miss matches. Default: "Nothing comes of it." Per verb because "You strike them together. Nothing." and "You bind them together. It falls apart." read better than one line for everything. |
@@ -209,18 +211,20 @@ then answers in this order:
 1. **The verb can't be done here** (`needs` unmet): refused with `cannot`, no
    time passes. This should rarely happen, since the button was disabled.
 2. **Already tried:** this exact selection and verb matched no recipe before
-   (steps 4 and 5). "You've tried that already." No time passes and nothing is
+   (steps 4 to 6). "You've tried that already." No time passes and nothing is
    lost. Guessing is meant to cost something, but not twice for the same guess.
    Recipes are fixed content, so an attempt that matched none never will.
 3. **A recipe matches exactly** (below):
    - its `when` holds and its `chance` (if any) succeeds: it **works**. Inputs
-     are used up, outputs appear, `ticks` pass, and the recipe becomes known.
+     are used up, outputs appear, its `minutes` pass, and the recipe becomes known.
    - otherwise it **fails**: the first matching `failsWhen` decides what is lost
-     and said, the verb's `ticks` pass, and the recipe is *not* learned. Nothing
+     and said, the verb's `minutes` pass, and the recipe is *not* learned. Nothing
      is recorded as tried, because the same attempt may work when the rain
      stops.
-4. **A near miss matches:** its `say`, its `lose`, the verb's `ticks`.
-5. **Nothing matches:** the verb's `say`, the verb's `ticks`, nothing lost.
+4. **A near miss matches:** its `say`, its `lose`, the verb's `minutes`.
+5. **A verb fallback matches:** its `say`, its output, its `lose`, the verb's
+   `minutes`. See [Fallbacks](#fallbacks-the-charred-mess).
+6. **Nothing matches:** the verb's `say`, the verb's `minutes`, nothing lost.
 
 ### Matching is exact
 
@@ -289,6 +293,62 @@ same goes for `failsWhen`.
 
 A near miss only fires on an attempt that matches no recipe. If two near misses
 match, the one written first wins.
+
+### Fallbacks: the charred mess
+
+In Breath of the Wild, cooking the wrong things doesn't do nothing. It makes
+"Dubious Food". Finding out what your mistakes turn into is half the fun. A
+verb can have fallbacks for that: outcomes that catch whole families of wrong
+guesses, so the author doesn't have to anticipate each one.
+
+```yaml
+- id: heat
+  name: "Heat"
+  needs: [{nearby: {tag: heat}}]
+  fallbacks:
+    - ifAll: {tag: food}                    # everything selected is food
+      output: [{item: charred-mess}]
+      lose: all
+      say: "It smokes, blackens, and fuses into something you would rather not eat."
+    - ifAny: {tag: stone}
+      say: "The stone gets warm. You feel a bit foolish."
+- id: strike
+  name: "Strike"
+  fallbacks:
+    - ifAll: {tag: stone}
+      output: [{item: stone-chips}]
+      lose: one
+      say: "One of them cracks. A few sharp chips skitter into the sand."
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `ifAll` | {tag} or {item}? | Matches when every selected thing has the tag (or is the item). |
+| `ifAny` | {tag} or {item}? | Matches when at least one does. Exactly one of `ifAll` and `ifAny`. |
+| `output` | [Output]? | What it makes. Often nothing, sometimes junk, occasionally useful: stone chips are sharp. |
+| `lose` | `all`\|`one`\|`none`? | What it uses up. Default `none`. `one` is the first selected thing that matched. |
+| `say` | str | What happens. Default the verb's `say`. |
+| `effects` | [Effect]? | Anything else: a burned hand. |
+
+Fallbacks are tried in order after recipes and near misses, and the first that
+matches wins. They don't make a recipe known, because nothing was discovered.
+They're recorded in the tried set like any other non-recipe attempt, so the
+same mistake isn't charged twice. A game with no fallbacks loses nothing; it
+just answers "Nothing comes of it" more often.
+
+### Time in minutes
+
+A wrong guess should cost a little time, not half an hour. Ticks are 30
+minutes by default, too coarse for a quick try. So crafting times (verbs,
+recipes, Think) are written in **minutes**, and the engine keeps a running
+remainder. A ten-minute guess spends no tick on its own; the third one in a
+row spends one. The remainder is session state, so it replays exactly. Anything
+else that spends ticks leaves the remainder alone.
+
+The clock still only moves in whole ticks, so the world (weather, encounters,
+spoilage) is unchanged. Only crafting and gathering are written in minutes,
+because only they are short enough to need it. Lifespans, regrowth and
+spoilage stay in ticks.
 
 ---
 
@@ -369,8 +429,7 @@ to a skill something in the game actually trains.
 
 **What practice does.** With `mastery` meaning skill / 100:
 
-- **It's quicker.** A recipe takes `ticks × (1 − mastery / 2)`, rounded, never
-  less than 1. A master takes half the time.
+- **It's quicker.** A recipe takes `minutes × (1 − mastery / 2)`, rounded. A master takes half the time.
 - **It's surer.** A recipe with `chance` succeeds with
   `chance + (1 − chance) × mastery × 0.8`. A 40% fire-by-friction is about 88% at
   mastery, which is close to certain but never quite.
@@ -549,35 +608,88 @@ one in your hand is at 12 of 20. The character sheet and know-how cards show it.
 
 ---
 
-## The hint: "What could I make?"
+## How much the game helps: strict, guided, open
 
-The Workbench has a **Think** button. It answers one question: **how many
-things you haven't discovered yet could you make, right now, with what's in
-your pack and around you?**
+Discovery is only fun while it feels possible. Minecraft went eight years with
+no in-game recipe list, and most players learned recipes from a wiki, so in
+2017 it added a recipe book that shows recipes as soon as you pick up an
+ingredient. Little Alchemy and Zelda: Breath of the Wild's cooking show the
+other side: discovery can carry a whole game when guessing is cheap and the
+logic is common sense. A homemade MACE game has no wiki, so the game itself
+has to keep players from getting stuck, and different players want different
+amounts of help.
+
+So help comes in three levels:
+
+| Level | Think says | Undiscovered recipes |
+|---|---|---|
+| `strict` | Only how many things you could make right now. | Never shown. |
+| `guided` | The count, then, if you think again, a thing that's part of one, then what to do with it. | Never shown. |
+| `open` | The same as guided. | A recipe appears on the know-how list, marked *not yet made*, once you have held everything it needs. That's Minecraft's recipe book. |
+
+**The game sets the default, and the player can change it.**
+`game.rules.crafting.help` defaults to `guided`. The player changes it in
+settings, as they change combat mode (docs/07), and the change is an action
+(`ChangeCraftingHelp`) in the log, so a replay knows what help the player had.
+An author can make a game strict by default and a player can still choose more
+help. That's fine: it's their game to enjoy.
+
+### Think, step by step
+
+The Workbench has a **Think** button.
+
+**First think: the count.** **How many things you haven't discovered yet could
+you make, right now, with what's in your pack and around you?**
 
 > You turn over what you have. There are **two** things here you haven't
 > thought of yet.
 
-That is the whole hint. It doesn't name anything. It tells the player whether
-it's worth thinking harder about what they hold, or whether they should go and
-find more. "None" is a hint too: you need to go looking.
+It names nothing. It tells the player whether to think harder about what they
+hold, or go and find more. "None" is a hint too: you need to go looking.
 
 - Counted: recipes not yet known, not `secret`, whose verb is known and whose
   inputs and tools are all at hand. `when` and `chance` are ignored, so the
   count doesn't change with the weather.
-- **It costs time**, one tick by default (`game.rules.crafting.thinkTicks`),
-  because sitting and thinking is time not spent building. Set it to 0 for a
-  gentler game.
 - The answer is only a number, so it gives away nothing about which recipes a
   game has beyond those the player can already make.
 
+**Guided and open only: thinking again names a part.**
+
+> The vine keeps catching your eye.
+
+**And a third time, what to do with it.**
+
+> The vine keeps catching your eye. You could bind something with it.
+
+The phrasing comes from the verb's `prompt` ("Bind them together") unless the
+recipe has its own `hint`. The recipe chosen is the undiscovered, makeable one
+with the lowest `needsSkill`, then the first in content order, so the help
+points at the easiest thing first and is the same on every replay. The steps
+reset when the player makes something or what's at hand changes.
+
+**Each think costs a little time**, ten minutes by default
+(`game.rules.crafting.thinkMinutes`), because sitting and thinking is time not
+spent building. Set it to 0 for a gentler game.
+
 This replaces showing "???" placeholders for undiscovered recipes. Placeholders
 tell the player the size of the whole recipe book up front, which makes it a
-completion checklist. The count only ever talks about *now*.
+completion checklist. Think only ever talks about *now*.
 
 Deeper, authored hints can still come from content: a scene where the old
-journal describes fire-making, a `learnRecipe` from a stranger. Those belong to
-the story, not the Workbench.
+journal describes fire-making, a `learnRecipe` from a stranger.
+
+### Descriptions are the cheapest hint
+
+An item's description is where most players will look first, and it costs the
+author one sentence:
+
+> **Vine.** Tough and stringy. It would hold a knot.
+>
+> **Flint.** Hard and glassy. It sparks if you strike it against steel.
+
+The how-tos (docs/14) and the Claude brief ask for a description like this on
+every item a recipe uses. It works at every help level, and it's also what
+makes the world feel real.
 
 ---
 
@@ -1002,12 +1114,12 @@ Gathering uses the same verb objects as crafting, marked `for: gather` (or
 together:
 
 ```yaml
-- {id: search, name: "Search", for: gather, ticks: 2}
-- {id: dig,    name: "Dig",    for: gather, ticks: 2,
+- {id: search, name: "Search", for: gather, minutes: 60}
+- {id: dig,    name: "Dig",    for: gather, minutes: 60,
    needs: [{holding: {tag: digging-tool}}], cannot: "Bare hands won't get far in wet sand."}
-- {id: fish,   name: "Fish",   for: gather, ticks: 2,
+- {id: fish,   name: "Fish",   for: gather, minutes: 60,
    needs: [{holding: {tag: fishing-gear}}], cannot: "You'd need a spear, or a line."}
-- {id: chop,   name: "Chop",   for: gather, ticks: 3,
+- {id: chop,   name: "Chop",   for: gather, minutes: 90,
    needs: [{holding: {tag: axe}}],          cannot: "You'd need something heavy with an edge."}
 - {id: check,  name: "Check",  for: gather}                # snares, traps, a rain catcher
 ```
@@ -1024,7 +1136,7 @@ them how.
 
 1. The verb's `needs` are checked. If unmet, it's refused with `cannot` and no
    time passes.
-2. The verb's `ticks` pass. Time is spent first, so the weather moves and the
+2. The verb's `minutes` pass. Time is spent first, so the weather moves and the
    location's encounter table rolls as it does for any time spent there. Digging
    for clams at dusk is exactly when the python hunts. An encounter cuts the
    search short, and it finds nothing.
@@ -1139,7 +1251,7 @@ spoils:
   inputs: [{tag: raw-fish, qty: 3}]
   tools: [{tag: smoking-rack}]       # something you built
   when: [{nearby: {tag: heat}}]
-  ticks: 8
+  minutes: 240
   skill: firecraft
   output: [{item: smoked-fish, qty: 3}]   # smoked-fish: spoils {ticks: 240}
 ```
@@ -1199,7 +1311,7 @@ own location's rate. Nothing about it is random.
 Everything above fits the architecture rules in CLAUDE.md:
 
 - **Actions:** `Craft(things, verb)`, `Make(recipe, using?)`, `Think()`,
-  `Gather(verb, source?)`. All recorded in the action log, so a playthrough
+  `Gather(verb, source?)`, `ChangeCraftingHelp(level)`. All recorded in the action log, so a playthrough
   replays byte-for-byte.
 - **Events:**
 
@@ -1209,7 +1321,7 @@ Everything above fits the architecture rules in CLAUDE.md:
   | `craft.failed` | `verb`, `things`, `lost`, and `recipe` only if it was a known recipe whose moment was wrong |
   | `craft.refused` | `verb`, `reason` (the `cannot` text, or "already tried", or "need more X") |
   | `recipe.learned` | `recipe`, `name` |
-  | `craft.thought` | `count` |
+  | `craft.thought` | `count`, and for guided help `part` and `hint` when it names one |
   | `gather.found` | `verb`, `source`, `found` (items and quantities), `scarcity` |
   | `gather.empty` | `verb`, `source`, `scarcity` |
   | `gather.refused` | `verb`, `reason` |
@@ -1226,7 +1338,8 @@ Everything above fits the architecture rules in CLAUDE.md:
   because making something is a skill the player has, not a dice roll. And `forage`, for what a search turns up.
 - **State:** `known_recipes`, `known_verbs` (only those that started hidden),
   `tried` (a set of `(sorted ids of the things, verb)` that matched no recipe),
-  `makeWith` (the player's remembered part choices per recipe), placed fixtures
+  `makeWith` (the player's remembered part choices per recipe), the help level,
+  the Think step reached, the minutes remainder, placed fixtures
   with their remaining lifespans, forage stock per source and entry, the
   inventory's lots, wear on the copy in use (as `ammo` is kept today), and
   each actor's statuses with their expiry, next `every` tick and whether
@@ -1264,8 +1377,8 @@ Everything above fits the architecture rules in CLAUDE.md:
   fight needs a spear, but the spear needs a knife you can't get until after
   the python", before a player finds it out.
 - The Claude **brief** carries the recipe set, so "draft the fire-making
-  recipes for my castaway game" is a request Claude can fill in, near misses
-  included.
+  recipes for my castaway game" is a request Claude can fill in, near misses,
+  fallbacks and hinting item descriptions included.
 - A **playtest helper** in the author's preview: "show me every recipe makeable
   from this inventory", the answer the player has to work out, shown to the
   author so they can check their own puzzle.
@@ -1273,6 +1386,9 @@ Everything above fits the architecture rules in CLAUDE.md:
 ---
 
 ## Building it, in small steps
+
+The working plan, with how each step is run, checked and committed, is
+[docs/plans/crafting.md](plans/crafting.md).
 
 Each step is a commit or two, with its own tests, and leaves every pack
 validating and every existing golden file unchanged unless the step says

@@ -38,16 +38,25 @@ The full design is [docs/15](../15-crafting.md).
   around them, chooses a verb, and tries. **Matching is exact**: every selected
   thing must be used and every input and tool must be selected. Quantities are
   not part of the guess.
-- **Attempts cost time.** A failed guess costs its verb's ticks. Repeating a
-  guess that already failed costs nothing.
+- **Attempts cost a little time.** A failed guess costs its verb's minutes,
+  ten by default. The engine carries the remainder until it adds up to a tick,
+  so guessing is cheap but not free. Repeating a guess that already failed
+  costs nothing.
+- **Wrong guesses can still make something.** A verb's fallbacks catch whole
+  families of mistakes (heating food makes a charred mess), as Breath of the
+  Wild's cooking does.
 - **Waste is authored, case by case.** A failed attempt loses materials only
   when a near miss or a `failsWhen` says so, because that's what would really
   happen: tinder struck in the rain is ruined. The default is time only.
 - **Know-how.** A recipe that works is known for the rest of the playthrough,
   and from then on is one tap, with parts gathered automatically and missing
   parts named.
-- **The hint is a count.** A *Think* action says how many undiscovered recipes
-  could be made right now from what is at hand, and names none of them.
+- **Three levels of help, `guided` by default, the player's choice.**
+  *Think* first says how many undiscovered recipes could be made right now.
+  `strict` stops there. `guided` goes on, if asked again, to name a part, then
+  what to do with it. `open` also lists a recipe once the player has held
+  everything it needs, as Minecraft's recipe book does. The game sets the
+  default; the player can change it in settings.
 - **Off by default.** `game.rules.crafting: true` turns it on.
 
 ## Alternatives
@@ -65,6 +74,9 @@ The full design is [docs/15](../15-crafting.md).
 - **A typed text parser ("lash stick to stone").** Closest to classic text
   adventures, but guessing the parser's vocabulary is a worse puzzle than
   guessing the recipe, and it doesn't work on a phone.
+- **Strict discovery only.** Minecraft shipped without an in-game recipe list
+  for eight years, and most players went to a wiki. A homemade game has no
+  wiki, and players differ in how much help they want.
 - **"???" placeholders for undiscovered recipes.** Gives away the size of the
   whole recipe book and turns discovery into a checklist. The Think count only
   talks about what is possible now.
