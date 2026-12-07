@@ -24,6 +24,7 @@ months later — and that if it *is* revisited, the reasons are on the table.
 | [0015](0015-map-features.md) | Map features: rivers and forests as drawn lines and areas, presentation only | Accepted |
 | [0016](0016-enemy-footwork-into-the-sweet-band.md) | Enemies walk into their sweet band, not only into reach | Accepted |
 | [0017](0017-crafting-by-discovery.md) | Crafting by discovery: recipes in content, know-how in state | Accepted |
+| [0018](0018-practice-and-gathering.md) | Practice and gathering: craft skills, and supplies that run low | Accepted |
 
 **Format:** Context (what problem), Decision (what we're doing), Alternatives
 (what we rejected and why), Consequences (what this costs us).
