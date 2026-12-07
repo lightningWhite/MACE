@@ -102,6 +102,9 @@ GitHub panel cosmetics:
       the library inside `engine.begin()`, send the effort pool's real name on
       the wire and in the UIs, and validator warnings for a climate with no
       weights for the game's seasons.
+- [ ] Crafting by discovery (docs/15, ADR-0017): recipes, verbs, the
+      Workbench and know-how, built in the seven steps docs/15 lists, ending
+      with a small castaway game in `wip/`.
 - [ ] Phase 8, shared worlds. Far off. The direction is settled in
       open question 10.
 
