@@ -103,9 +103,9 @@ GitHub panel cosmetics:
       the wire and in the UIs, and validator warnings for a climate with no
       weights for the game's seasons.
 - [ ] Crafting by discovery (docs/15, ADR-0017 to 0020): recipes, verbs,
-      the Workbench, know-how, practice, gathering, quality, spoilage and
-      protection, built in the eleven steps docs/15 lists, ending with a
-      small castaway game in `wip/`.
+      the Workbench, know-how, practice, gathering, quality, spoilage,
+      protection, statuses and the "what's affecting you" sheet, built in the
+      fourteen steps docs/15 lists, ending with a small castaway game.
 - [ ] Phase 8, shared worlds. Far off. The direction is settled in
       open question 10.
 

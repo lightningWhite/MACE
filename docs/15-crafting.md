@@ -677,6 +677,7 @@ rules:
 | `say` | str? | The reason shown when this hazard costs hitpoints: "−3 hitpoints (the sun)". Defaults to the tag. |
 | `when` | [Condition]? | When this hazard counts. The sun only burns in daylight. |
 | `weight` | number? | How hard it bites compared with the others. Default 1. |
+| `afflicts` | Ref? | A status given when exposure crosses the threshold with this hazard as the main cause: `sunburned`. See [Statuses](#statuses-parasites-curses-sunburn). |
 
 A weather condition opts in by its tags: a tropical `clear` is tagged `sun`.
 The engine also adds two tags from the day's **temperature**, which every
@@ -759,6 +760,147 @@ exactly today's rule, so existing games and their golden files don't change.
 A chain of `breaksInto` is how clothes decay: shirt → torn shirt → rags →
 nothing, each protecting less. That's ordinary content, and it's what turns
 "my clothes are falling apart" into a reason to craft.
+
+---
+
+## What's affecting you
+
+Once a spear can be fine or poor, a shirt can be half worn through, and the sun
+can be burning you, the player needs one place that shows all of it and why.
+The character sheet gains a section, **What's affecting you**, listing
+everything currently changing the character:
+
+```
+What's affecting you
+
+  Wielded   Fine Crude Spear             damage 3–7 (×1.15), reach 2
+                                         worn: 12 of 30 uses left
+  Worn      Leaf Hat                     sun −60%
+                                         wilting: 2 days left
+  Worn      Torn Shirt                   sun −25%, cold −15%
+  Status    Hookworm                     strength −5, hungrier faster
+                                         until cured
+  Status    Sunburned                    endurance −10, sun +30%
+                                         about 2 days left
+  Weather   Blazing sun                  speed −5
+  Skills    firecraft: practised · knapping: handy · foraging: novice
+
+  Against the weather    sun: 70% kept off   cold: 15%   wet: 0%
+```
+
+And each stat on the sheet can be opened to show how it was reached:
+
+```
+  Strength 41
+    base 50
+    Hookworm            −5
+    Exhausted           −4
+```
+
+### Where it comes from
+
+Almost all of this already exists in the engine and isn't shown yet:
+
+- **Modifiers.** Every stat change is a `Modifier` with a `label` and a
+  `source`: `worn:<item>` for gear, `environment` for weather, a scene's
+  `applyModifier` with its own label ("Elixir of Haste") and expiry. The stat
+  breakdown is a list of them.
+- **Equipment.** What's in each slot, its damage, range, moves, armor and worn
+  states (docs/07 § Worn gear).
+- **Skills.** Weapon skills already grow; craft skills will join them.
+
+New in this design: grade, wear, protection and statuses (below).
+
+### The `influences` projection
+
+The view-model gains `sheet.influences`, one entry per source:
+
+| Field | Notes |
+|---|---|
+| `kind` | `wielded`, `worn`, `status`, `weather`, `modifier` (a timed effect from a scene or item use), `skill`. |
+| `name` | As the player should read it, grade included: "Fine Crude Spear". |
+| `effects` | `[{stat, add?, mult?}]`, from its modifiers. |
+| `protects` | `{hazard: share}`, negative for a vulnerability. |
+| `weapon` | For a wielded weapon: damage range after grade, range, moves. |
+| `states` | Combat states it grants. |
+| `wear` | `{left, of, per}`, for things that wear out. |
+| `lasts` | Ticks left, or absent for "until removed or cured". |
+
+Plus `sheet.protection`, the combined share kept off for each hazard in the
+game, and a `breakdown` on each stat's gauge. The front-end renders words from
+these ("about 2 days left", "practised"). It doesn't work out any numbers
+itself.
+
+This is useful before any crafting exists: a ring of shadows and an elixir of
+haste would show up today. That's why it is early in the build order.
+
+---
+
+## Statuses: parasites, curses, sunburn
+
+Some things that affect a character aren't items. A hookworm picked up wading
+barefoot, a curse from a shrine you shouldn't have touched, sunburn, a
+blessing, being well fed. Today an author can approximate these with a
+labelled `applyModifier`, but a modifier only changes stats. It can't do
+something every day, can't change what protects you, and can't be cured by
+kind.
+
+A **status** is a named, lasting thing on a character:
+
+```yaml
+# packs/games/castaway/statuses.yml
+- id: hookworm
+  name: "Hookworm"
+  kind: affliction                 # affliction | boon: shown red or green
+  tags: [parasite]
+  description: "Something you picked up wading barefoot."
+  unknownAs: "Something's wrong"   # shown until it's identified
+  modify: [{stat: strength, add: -5}]
+  every:
+    ticks: 48
+    effects: [{adjustStat: {stat: hunger, delta: 10, reason: "the worms"}}]
+
+- id: sunburned
+  name: "Sunburned"
+  kind: affliction
+  tags: [burn]
+  modify: [{stat: endurance, add: -10}]
+  protects: {sun: -0.3}            # burned skin burns faster
+  lasts: {ticks: 96}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `name` | | |
+| `kind` | `affliction`\|`boon`? | Presentation only. Default `affliction`. |
+| `tags` | [str]? | What a cure can target: a remedy that cures anything tagged `parasite`. |
+| `description` | str? | Shown on the sheet. |
+| `unknownAs` | str? | If set, the sheet shows this instead of the name until an `identify` effect reveals it: the healer tells you it's hookworm. Its effects show; its name doesn't. |
+| `modify` | [{stat, add?, mult?}]? | Held while it lasts, as ordinary modifiers sourced `status:<id>`. |
+| `protects` | {hazard: share}? | As on worn items, and may be negative. |
+| `every` | {ticks, effects}? | Effects that fire on a schedule while it lasts. |
+| `lasts` | {ticks}? | How long. Absent means until cured. |
+| `stacks` | bool? | Whether a second dose adds or just refreshes. Default false. |
+
+New effects and a condition:
+
+| | Body | Notes |
+|---|---|---|
+| effect `afflict` | `{status, actor?, ticks?}` | Gives a status (boons too). `ticks` overrides `lasts`. |
+| effect `cure` | `{status}` or `{tag}` | Removes it, or every status with the tag. |
+| effect `identify` | `{status}` | Reveals an `unknownAs` status's name. |
+| condition `hasStatus` | `{status}` or `{tag}` | Scenes, recipes and forage can react to it. |
+
+Hazards can give statuses too: `sun: {say: "the sun", afflicts: sunburned}`
+gives sunburn when exposure crosses the threshold with the sun as the main
+cause. So sunburn is more than lost hitpoints: it lingers, makes you weaker,
+and makes the next day's sun worse, which is exactly when the leaf hat starts
+to matter. An aloe poultice (a recipe) whose `use` cures `burn` closes the
+loop.
+
+Statuses are general-purpose, not part of crafting: a fantasy game's lycanthropy
+or a sci-fi game's radiation sickness is the same thing. They're designed here
+because this is where the need came up.
 
 ---
 
@@ -1075,6 +1217,8 @@ Everything above fits the architecture rules in CLAUDE.md:
   | `item.wornOut` | `item`, `grade`, `becomes` |
   | `item.spoiling` | `item`, `qty` |
   | `item.spoiled` | `item`, `qty`, `becomes` |
+  | `status.began` | `status`, `name` (or its `unknownAs`), `kind` |
+  | `status.ended` | `status`, `why` (`lapsed` or `cured`) |
   | `say` | The narration, as everywhere else. |
 
 - **Randomness:** two streams. `craft`, for recipes with `chance` and for the
@@ -1084,7 +1228,9 @@ Everything above fits the architecture rules in CLAUDE.md:
   `tried` (a set of `(sorted ids of the things, verb)` that matched no recipe),
   `makeWith` (the player's remembered part choices per recipe), placed fixtures
   with their remaining lifespans, forage stock per source and entry, the
-  inventory's lots, and wear on the copy in use (as `ammo` is kept today). Craft
+  inventory's lots, wear on the copy in use (as `ammo` is kept today), and
+  each actor's statuses with their expiry, next `every` tick and whether
+  they're identified. Craft
   skills go in the actor's existing `skills`. Content is untouched.
 - **Lots.** Grades and spoilage both mean that two copies of an item can
   differ, and the engine's inventory is a plain count per item id. Rather than
@@ -1128,6 +1274,10 @@ Everything above fits the architecture rules in CLAUDE.md:
 
 ## Building it, in small steps
 
+Each step is a commit or two, with its own tests, and leaves every pack
+validating and every existing golden file unchanged unless the step says
+otherwise.
+
 1. **Recipes and verbs, items only.** Models and schemas; `Craft` and `Make`;
    exact matching with tags and quantities; know-how; `craft.*` events; the
    default verbs in `mace.core`. A golden replay test. CLI only.
@@ -1135,24 +1285,33 @@ Everything above fits the architecture rules in CLAUDE.md:
    `removeEntity`, `replaceEntity`; `nearby` and `holding`; tool `uses`.
 3. **Failure.** `when`, `failsWhen`, `chance`, near misses, waste, the tried
    set, and Think.
-4. **Protection.** Exposure hazards as content, `hot` and `freezing` from
-   temperature, `worn.protects`, fixture and location `shelter`. With the
-   default hazards and no protection authored, every golden file must come out
-   unchanged.
-5. **Practice.** Craft skills, their effect on time and chance, `needsSkill`,
+4. **First playtest.** A tiny "first night" slice in `wip/`, played in the
+   CLI: wash up, find what's lying about (placed by hand), and get a fire lit
+   before dark. Discovery is the riskiest idea here. Either it's fun or it's
+   a pixel hunt, and that's worth knowing before building the rest on it.
+5. **What's affecting you.** The `influences` projection, stat breakdowns,
+   and the sheet in the CLI and web client, for the gear and modifiers that
+   exist today. Changes the wire.
+6. **Protection and statuses.** Exposure hazards as content, `hot` and
+   `freezing` from temperature, `worn.protects`, fixture and location
+   `shelter`; statuses with `afflict`, `cure`, `identify`, `hasStatus`, and
+   hazards that afflict.
+7. **Practice.** Craft skills, their effect on time and chance, `needsSkill`,
    `teachesUpTo`, `skill.improved`, `skillAtLeast`, `adjustSkill`.
-6. **Gathering.** Forage tables, `Gather`, stock and regrowth, gathering verbs,
+8. **Hunger and thirst.** Designed in docs/05 and never built. A castaway game
+   is pointless without them, and food is what gathering mostly finds.
+9. **Gathering.** Forage tables, `Gather`, stock and regrowth, gathering verbs,
    forage tables on fixtures (snares).
-7. **Lots.** Inventory as lots, with no grade or spoilage yet: a refactor
-   with the same behaviour, so every existing golden file must come out
-   unchanged.
-8. **Quality and wear.** Grades, `game.grades`, the grade roll, materials,
-   general `uses` with `per` and `breaksInto`.
-9. **Spoilage.** `spoils`, batches, warnings, spoil clocks and their rates.
-10. **The web Workbench**, gathering in the place view, and the wizard forms;
-    recipes and forage in the dependency chart and the brief.
-11. **A castaway game** in `wip/`, small: wash up, make fire, make shelter, make
-   a spear, outlast the storm. It is the test that the whole loop is fun.
+10. **Lots.** Inventory as lots, with no grade or spoilage yet: a refactor
+    with the same behaviour. Changes the wire.
+11. **Quality and wear.** Grades, `game.grades`, the grade roll, materials,
+    general `uses` with `per` and `breaksInto`.
+12. **Spoilage.** `spoils`, batches, warnings, spoil clocks and their rates.
+13. **The web Workbench**, gathering in the place view, and the wizard forms;
+    recipes, forage and statuses in the dependency chart and the brief.
+14. **The castaway game**, small: wash up, make fire, make shelter, make a
+    spear, outlast the storm. Grown from the step 4 slice, and moved into
+    `packs/games/` once it validates.
 
 ---
 
