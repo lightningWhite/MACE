@@ -3,7 +3,8 @@
 > **Status:** designed, not built. The decisions and the alternatives that were
 > turned down are in [ADR-0017](decisions/0017-crafting-by-discovery.md)
 > (discovery and know-how) and [ADR-0018](decisions/0018-practice-and-gathering.md)
-> (practice and gathering).
+> (practice and gathering) and [ADR-0019](decisions/0019-lots-grades-and-spoilage.md)
+> (quality and spoilage).
 
 A castaway washes up with a knife and a wet shirt. By the time the hurricane
 arrives they need a fire that will stay lit, a shelter that keeps the rain off,
@@ -23,7 +24,7 @@ That is the feeling this system exists to produce. Crafting in MACE is
    then on it is one tap: "Make a campfire", with its parts gathered
    automatically and anything missing named.
 3. **Practice.** Every fire you make, you get better at making fires: quicker,
-   surer, and able to try harder things.
+   surer, able to try harder things, and making better ones.
 
 And the materials come from **gathering**: searching, digging, fishing and
 chopping at places whose supplies run low and come back over time.
@@ -46,6 +47,8 @@ wizard brewing a potion. Verbs are content, so each genre brings its own.
 | **Craft skill** | session state | How practised the player is at `firecraft`, `foraging`, ...: makes things quicker and surer, and finds more. |
 | **Forage table** | content (`forage/`) | What can be gathered at a place or from a thing, by which verb, and how fast it comes back. |
 | **Stock** | session state | How much of each find is left at each place, regrowing over time. |
+| **Grade** | session state | How well a particular thing was made: `poor`, `standard`, `fine`, `superb`. |
+| **Batch** | session state | Perishables gathered together, which go off together. |
 
 ---
 
@@ -246,8 +249,8 @@ small search over a handful of items, and deterministic.
 A tool is selected like an input, because choosing the flint-and-steel is part
 of working out how to make fire. It is not used up. If the tool item has
 `item.uses`, one use is spent on each successful make, and the tool breaks
-when they run out: "The striker snaps." (`uses` is a new `ItemProps` field,
-the tool counterpart of a weapon's `ammo`.)
+when they run out: "The striker snaps." `uses` is a new `ItemProps` field that
+also covers weapons and worn gear; see [Wearing out](#wearing-out).
 
 ### Near misses and waste
 
@@ -396,6 +399,128 @@ lists craft skills beside weapon skills.
 Skills can come from outside practice too: a background ("You grew up on a
 fishing boat": `weaving: 30`), or the new `adjustSkill` effect when someone
 shows you how.
+
+---
+
+## Quality: better hands make better things
+
+A novice's spear and a master's spear are both spears, but they shouldn't be the
+same spear. Practice already makes things quicker and surer. It also makes
+them **better**: they hit harder, protect more, and last longer.
+
+### Grades
+
+An item that can vary in quality says so with `graded: true`. Spears, knives,
+bows, clothes, shelters and pots are graded. Sticks, vines and clams are not.
+Only graded items get a grade. Everything else stays exactly as it is today.
+
+There are four grades:
+
+| Grade | What it means |
+|---|---|
+| `poor` | Botched, but it works. Weaker, and wears out fast. |
+| `standard` | What the item's content describes. Anything not crafted (found, bought, starting gear) is standard unless the content says otherwise. |
+| `fine` | Better made than it needed to be. |
+| `superb` | A master's work. |
+
+The grade ids are fixed so that rules can rely on them. The *words* are the
+game's: `game.grades: {poor: "crude", fine: "well-made", superb: "masterwork"}`.
+A sci-fi game might use "jury-rigged" and "mil-spec". The player sees
+"Well-made Spear".
+
+### What a grade changes
+
+Each grade multiplies the item's numbers:
+
+| | `poor` | `standard` | `fine` | `superb` |
+|---|---|---|---|---|
+| `damage` (min and max) | ×0.8 | ×1 | ×1.15 | ×1.3 |
+| `armor` | ×0.8 | ×1 | ×1.15 | ×1.3 |
+| `uses` and `ammo` | ×0.5 | ×1 | ×1.5 | ×2.5 |
+| `baseValue` | ×0.5 | ×1 | ×1.75 | ×3 |
+| `shelter` | drops its last tag | as written | as written | as written |
+
+Damage moves least on purpose. Combat in MACE is meant to be about reading the
+fight (docs/07), and a masterwork spear mustn't let a player stop reading it.
+Lasting longer is where a better grade really shows. A poor shelter keeping off
+one tag fewer is the leaky roof: a poorly thatched lean-to keeps off the wind
+but not the rain.
+
+An item can override any of these for itself:
+
+```yaml
+- id: fishing-spear
+  kind: item
+  name: "Fishing Spear"
+  item:
+    graded: true
+    damage: {min: 3, max: 6, type: pierce}
+    uses: {count: 30, breaksInto: straight-stick}
+    grades:
+      fine:   {uses: 2}           # a well-made one lasts twice as long
+      superb: {uses: 4, damage: 1.2}
+```
+
+Grades can also change what an item *is* beyond its numbers. A `superb` bow
+can grant an extra move by adding `moves` under `grades.superb`. That's for an
+author who wants it; nothing does it by default.
+
+### How a grade is decided
+
+When a recipe whose output is graded works, its grade is rolled on the `craft`
+stream:
+
+```
+quality = mastery − needsSkill / 100 + a random nudge between −0.2 and +0.2
+
+below −0.15   poor
+below  0.3    standard
+below  0.7    fine
+otherwise     superb
+```
+
+In practice:
+
+- **A novice** making an easy recipe: standard seven times in eight, otherwise
+  poor.
+- **At skill 60** on the same recipe: fine three times in four, otherwise
+  superb.
+- **A master** makes superb easy things every time. A hard recipe
+  (`needsSkill: 60`) comes out fine three times in four for them, otherwise
+  standard.
+- **Working at the edge of your ability** (skill just at `needsSkill`) is like
+  being a novice at it: mostly standard, sometimes poor. Fine work comes from
+  being well past what a recipe asks.
+
+The grade made is in `craft.made` and in the narration: "It's the best spear
+you've made." The thresholds are first guesses to tune in the castaway game.
+
+A recipe can turn grading off for its output (`graded: false` on the output)
+when the result shouldn't vary: a signal fire is a signal fire.
+
+### Wearing out
+
+Lasting longer needs things that wear out. `uses` (introduced for tools above)
+becomes general:
+
+```yaml
+uses: {count: 20, breaksInto: straight-stick}
+```
+
+| Item | One use is |
+|---|---|
+| A tool | One make or one gather that needed it. |
+| A weapon | One fight in which it struck at least once. |
+| Worn gear (armour, clothes) | One fight in which it was hit. |
+
+`uses: 20` is shorthand for `{count: 20}`. When the count runs out, the item is
+gone ("The spear's binding finally gives."), replaced by `breaksInto` if set,
+so a broken spear gives you back the stick. A recipe can repair it: *lash* a
+worn spear with fresh vine to get a fresh spear.
+
+Wear is kept the way `ammo` is kept today: only the copy in use carries a count,
+and every other copy is fresh. Three spears in the pack are three spears; the
+one in your hand is at 12 of 20. The character sheet and know-how cards show it.
 
 ---
 
@@ -658,6 +783,90 @@ Then the player gathers from *that thing* rather than from the place:
 
 ---
 
+## Things that don't keep
+
+Clams go off in a day. Fish lasts a little longer smoked, and a lot longer
+salted. Sticks keep forever. Spoilage gives food a clock of its own, which adds
+pressure to a survival game and gives preserving recipes a reason to exist.
+
+### Spoils
+
+An item that goes off says how fast:
+
+```yaml
+- id: clam
+  kind: item
+  name: "Clam"
+  item:
+    stackable: true
+    spoils: {ticks: 24, becomes: rotten-clam, warn: 6}
+    use:
+      consumed: true
+      effects: [{adjustStat: {stat: hunger, delta: -4, reason: "a clam"}}]
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `ticks` | int | How long it keeps from the moment it's gathered, made, bought or given. |
+| `becomes` | Ref? | What it turns into. Absent means it's simply gone. |
+| `warn` | int? | Ticks before it turns when the player is told it's going off. Default a quarter of `ticks`. |
+
+Items without `spoils` never spoil, which is every item today.
+
+### What the player sees
+
+The pack shows perishables in batches by freshness:
+
+```
+Clam ×4          fresh
+Clam ×2          going off
+Smoked fish ×3
+```
+
+When a batch reaches its `warn` point, the engine says so once ("The clams
+you dug yesterday are starting to smell."). When it turns, it says so again,
+and the batch becomes its `becomes`. Eating, using, crafting and selling always
+take the batch closest to turning first, so the player doesn't have to manage
+it by hand.
+
+What it turns into can still be useful. A rotten clam is good **bait**: a snare
+baited with one, or fishing with it, finds more. That's a recipe or a forage
+`when` (`{holding: {item: rotten-clam}}`), not a new rule.
+
+### Preserving
+
+Preserving is just crafting. The output is an item that keeps longer, or never
+spoils:
+
+```yaml
+- id: smoked-fish
+  verb: smoke
+  inputs: [{tag: raw-fish, qty: 3}]
+  tools: [{tag: smoking-rack}]       # something you built
+  when: [{nearby: {tag: heat}}]
+  ticks: 8
+  skill: firecraft
+  output: [{item: smoked-fish, qty: 3}]   # smoked-fish: spoils {ticks: 240}
+```
+
+A fresh catch, a fire, a rack you had to build, and eight hours of tending it
+buys you ten days. Whether that is worth eight hours with the storm coming is
+the kind of decision this whole design is for.
+
+### Spoilage is per batch
+
+The time a perishable turns is part of its batch. Things gathered on the same
+tick stack together. Things gathered on different ticks are separate batches.
+To stop a pack filling with one-clam batches, batches that turn within the same
+`warn` window are merged, taking the earlier time. That rounds in the
+player's disfavour, which is the safe direction.
+
+Spoilage is worked out from the clock, like regrowth: nothing is touched tick by
+tick, and a batch is checked when the clock passes its time. It doesn't use any
+randomness.
+
+---
+
 ## Engine shape
 
 Everything above fits the architecture rules in CLAUDE.md:
@@ -678,16 +887,31 @@ Everything above fits the architecture rules in CLAUDE.md:
   | `gather.empty` | `verb`, `source`, `scarcity` |
   | `gather.refused` | `verb`, `reason` |
   | `skill.improved` | `skill`, `level` (the multiple of 10 just reached) |
+  | `item.wornOut` | `item`, `grade`, `becomes` |
+  | `item.spoiling` | `item`, `qty` |
+  | `item.spoiled` | `item`, `qty`, `becomes` |
   | `say` | The narration, as everywhere else. |
 
-- **Randomness:** two streams. `craft`, only for recipes with `chance`; most
-  don't use it, because making something is a skill the player has, not a dice
-  roll. And `forage`, for what a search turns up.
+- **Randomness:** two streams. `craft`, for recipes with `chance` and for the
+  grade of a graded output; a plain recipe for an ungraded thing rolls nothing,
+  because making something is a skill the player has, not a dice roll. And `forage`, for what a search turns up.
 - **State:** `known_recipes`, `known_verbs` (only those that started hidden),
   `tried` (a set of `(sorted ids of the things, verb)` that matched no recipe),
   `makeWith` (the player's remembered part choices per recipe), placed fixtures
-  with their remaining lifespans, and forage stock per source and entry. Craft
+  with their remaining lifespans, forage stock per source and entry, the
+  inventory's lots, and wear on the copy in use (as `ammo` is kept today). Craft
   skills go in the actor's existing `skills`. Content is untouched.
+- **Lots.** Grades and spoilage both mean that two copies of an item can
+  differ, and the engine's inventory is a plain count per item id. Rather than
+  give every item its own identity, inventory becomes a list of **lots**: an
+  item id, a quantity, and optionally a `grade` and a `spoilsAt` tick. Copies
+  that agree on all of these stack, so a pack of sticks is still one line and
+  three fine spears are one lot. Items that are neither graded nor perishable
+  behave exactly as now. Actions still name items by id, with an optional
+  grade, and the engine picks the lot (soonest to spoil first; for inputs, the
+  lowest grade first; for equipping, the highest). Containers, merchants and
+  the wire use lots too. This changes the wire, so `frames.json` is regenerated
+  when it lands.
 - **View-model:** a `workbench` projection with `pack`, `around`, `verbs` (with
   `enabled` and `reason`), and `knowHow` (each card's parts, readiness, and
   what's missing). The front-end renders it and does no matching of its own.
@@ -731,9 +955,15 @@ Everything above fits the architecture rules in CLAUDE.md:
    `teachesUpTo`, `skill.improved`, `skillAtLeast`, `adjustSkill`.
 6. **Gathering.** Forage tables, `Gather`, stock and regrowth, gathering verbs,
    forage tables on fixtures (snares).
-7. **The web Workbench**, gathering in the place view, and the wizard forms;
-   recipes and forage in the dependency chart and the brief.
-8. **A castaway game** in `wip/`, small: wash up, make fire, make shelter, make
+7. **Lots.** Inventory as lots, with no grade or spoilage yet: a refactor
+   with the same behaviour, so every existing golden file must come out
+   unchanged.
+8. **Quality and wear.** Grades, `game.grades`, the grade roll, general
+   `uses` and `breaksInto`.
+9. **Spoilage.** `spoils`, batches, warnings.
+10. **The web Workbench**, gathering in the place view, and the wizard forms;
+    recipes and forage in the dependency chart and the brief.
+11. **A castaway game** in `wip/`, small: wash up, make fire, make shelter, make
    a spear, outlast the storm. It is the test that the whole loop is fun.
 
 ---
@@ -744,16 +974,20 @@ Everything above fits the architecture rules in CLAUDE.md:
   easy; four inputs and an odd verb is a wall. A game probably wants mostly
   two- and three-input recipes. That is guidance for authors (and for the
   brief), not a rule, and needs a real game to tune.
-- **Quality.** Should a skilled maker make a *better* spear (more damage, more
-  uses), not just make it faster? It's the obvious next thing practice could
-  do, but it means items with per-instance properties, which the engine
-  doesn't have. Wait for a game that needs it.
+- **Do good materials make better things?** Fine obsidian should make a finer
+  spear than a chipped shell. Inputs could raise the grade roll, but only
+  graded inputs have a grade, and a flint shard isn't graded. Wait and see if
+  the castaway game wants it.
 - **The practice numbers.** Half the time at mastery, 80% of the chance gap
   closed, a level-up event every 10 points: these are first guesses to tune in
   the castaway game.
-- **Spoilage.** Gathered food that rots, wood that gets wet. A `lifespan` on
-  carried items would do it, but it's a lot of bookkeeping for the player. Try
-  the castaway game without it first.
+- **Does the weather speed spoilage?** Heat rotting fish faster, a cold cave
+  keeping it, a clay jar of brine. A multiplier from weather tags and from
+  `nearby` fixtures would do it, but every extra rate makes "how long will
+  this keep?" harder for the player to judge. Start with fixed times.
+- **Eating something going off.** Should it carry a risk (a chance of
+  sickness), or is going off only a warning? Content can already do this with
+  a separate item for the warn stage if an author wants it.
 - **Taking things apart.** *Cut* the spear back into a stick and a stone? It is
   just a recipe with one input and several outputs, so it needs nothing new,
   but it is worth an example in the how-tos.
