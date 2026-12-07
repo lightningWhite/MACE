@@ -18,9 +18,13 @@ other copy is assumed fresh.
 ## Decision
 
 - **Inventory becomes a list of lots.** A lot is an item id, a quantity, and
-  optionally a `grade` and a `spoilsAt` tick. Copies equal on all of these
-  stack. An item that is neither `graded` nor `spoils` is always a single lot,
+  optionally a `grade` and a `spoilsAt` time. That time is on its holder's
+  spoil clock, which runs faster in the heat and stops when frozen (docs/15 §
+  Heat and cold), so everything in one pack ages at the same rate. Copies
+  equal on all of these stack. An item that is neither `graded` nor `spoils` is always a single lot,
   so every existing game behaves exactly as before.
+- **Good materials count.** An input's `item.quality`, or its grade, moves the
+  grade roll by up to about one grade.
 - **Grades are four fixed ids** (`poor`, `standard`, `fine`, `superb`) with
   default multipliers on damage, armor, uses and value, which an item can
   override. The words shown to the player are the game's own

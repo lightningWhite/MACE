@@ -26,6 +26,7 @@ months later — and that if it *is* revisited, the reasons are on the table.
 | [0017](0017-crafting-by-discovery.md) | Crafting by discovery: recipes in content, know-how in state | Accepted |
 | [0018](0018-practice-and-gathering.md) | Practice and gathering: craft skills, and supplies that run low | Accepted |
 | [0019](0019-lots-grades-and-spoilage.md) | Lots: items that differ by grade and freshness | Accepted |
+| [0020](0020-exposure-hazards-and-protection.md) | Exposure hazards are content; clothing and shelter protect by degree | Accepted |
 
 **Format:** Context (what problem), Decision (what we're doing), Alternatives
 (what we rejected and why), Consequences (what this costs us).

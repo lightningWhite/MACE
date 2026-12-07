@@ -4,7 +4,8 @@
 > turned down are in [ADR-0017](decisions/0017-crafting-by-discovery.md)
 > (discovery and know-how) and [ADR-0018](decisions/0018-practice-and-gathering.md)
 > (practice and gathering) and [ADR-0019](decisions/0019-lots-grades-and-spoilage.md)
-> (quality and spoilage).
+> (quality and spoilage) and [ADR-0020](decisions/0020-exposure-hazards-and-protection.md)
+> (exposure hazards and protection).
 
 A castaway washes up with a knife and a wet shirt. By the time the hurricane
 arrives they need a fire that will stay lit, a shelter that keeps the rain off,
@@ -438,13 +439,12 @@ Each grade multiplies the item's numbers:
 | `armor` | ×0.8 | ×1 | ×1.15 | ×1.3 |
 | `uses` and `ammo` | ×0.5 | ×1 | ×1.5 | ×2.5 |
 | `baseValue` | ×0.5 | ×1 | ×1.75 | ×3 |
-| `shelter` | drops its last tag | as written | as written | as written |
+| `protects` and `shelter` | ×0.7 | ×1 | ×1.15 | ×1.3 (never over 1) |
 
 Damage moves least on purpose. Combat in MACE is meant to be about reading the
 fight (docs/07), and a masterwork spear mustn't let a player stop reading it.
-Lasting longer is where a better grade really shows. A poor shelter keeping off
-one tag fewer is the leaky roof: a poorly thatched lean-to keeps off the wind
-but not the rain.
+Lasting longer is where a better grade really shows. Protection scaling down is
+the leaky roof: a poorly thatched lean-to lets a third of the rain through.
 
 An item can override any of these for itself:
 
@@ -471,7 +471,7 @@ When a recipe whose output is graded works, its grade is rolled on the `craft`
 stream:
 
 ```
-quality = mastery − needsSkill / 100 + a random nudge between −0.2 and +0.2
+quality = mastery − needsSkill / 100 + materials + a random nudge between −0.2 and +0.2
 
 below −0.15   poor
 below  0.3    standard
@@ -491,6 +491,31 @@ In practice:
 - **Working at the edge of your ability** (skill just at `needsSkill`) is like
   being a novice at it: mostly standard, sometimes poor. Fine work comes from
   being well past what a recipe asks.
+
+### Good materials
+
+A spear tipped with obsidian should come out better than one tipped with a
+broken shell, even from the same hands. Each item can say how good it is to
+work with:
+
+```yaml
+- {id: obsidian-flake, kind: item, tags: [sharp-stone], item: {quality: 0.2}}
+- {id: flint-shard,    kind: item, tags: [sharp-stone]}                     # 0
+- {id: broken-shell,   kind: item, tags: [sharp-stone], item: {quality: -0.1}}
+```
+
+`item.quality` runs from −0.3 to +0.3. A graded item used as an input or a tool
+counts by its grade instead: poor −0.15, standard 0, fine +0.15, superb +0.3.
+A fine knife whittles a better bow.
+
+`materials` is the average over the inputs and tools that have a quality or a
+grade. Plain sticks and vines don't dilute the obsidian. The total is kept
+between −0.3 and +0.3, so good materials can lift a novice's work by about one
+grade but can't make them a master.
+
+This is why the know-how card's part picker (§ Which parts Make uses) matters:
+Make reaches for the flint you have a dozen of, and the card shows what a
+better choice would likely make: "with obsidian: likely fine".
 
 The grade made is in `craft.made` and in the narration: "It's the best spear
 you've made." The thresholds are first guesses to tune in the castaway game.
@@ -577,14 +602,12 @@ some wood and places a fresh campfire.
 `removeEntity` and `replaceEntity`, let a fixture react to weather: an
 unsheltered fire in `wet` weather becomes `doused-fire`.
 
-**Shelter by degree.** Today `location.indoors` is all or nothing. A fixture
-can carry `shelter: [windy, cold]`, a list of weather tags it keeps off. While
-it stands where the player is, those tags are suppressed for exposure, the way
-`indoors` suppresses all of them. A bare lean-to keeps off `windy`. The
-thatched lean-to, made by lashing large leaves to it, keeps off `windy` and
-`wet`. The fire beside it keeps off `cold`. Each improvement shows directly in
-how fast exposure climbs. (This changes the exposure rule in docs/05 and needs
-its own golden test.)
+**Shelter by degree.** A fixture can keep some of the weather off: a bare
+lean-to keeps off the wind and the sun, the thatched one (lashing large leaves
+to it) the rain as well, and the fire beside it the cold. Each improvement
+shows directly in how fast exposure climbs. This is part of a wider change to
+exposure, with clothing and the sun, in
+[Protection](#protection-shelter-clothing-and-the-weather) below.
 
 **Tags on fixtures.** A campfire is tagged `heat` and `light`, a stream `water`,
 a shelter `roof`. Those are what verbs' `needs` and recipes' `when` look for,
@@ -607,6 +630,135 @@ through two new conditions:
 | `removeEntity` | `{entity}` | Gone from wherever it is. |
 | `replaceEntity` | `{entity, with}` | Swapped in place, keeping its location. |
 | `adjustSkill` | `{skill, delta, actor?}` | Teaching, or a lesson learned the hard way. Clamped to 0–100. |
+
+---
+
+## Protection: shelter, clothing and the weather
+
+Your shipwreck clothes are all that stands between you and the sun. They wear
+thin, then tear, then go to rags. By the end of the first week you're burning
+by midday and losing hitpoints to it, so you weave a leaf hat and lash together
+a lean-to in the shade, and that keeps the sun off well enough to work. Being
+protected becomes something you make and keep up.
+
+### What exists today, and what's missing
+
+Worn and wielded gear already does a lot (docs/07 § Worn gear): weapon damage,
+range, moves and ammo; `armor` summed over everything worn; `worn.modify` stat
+modifiers held while an item is equipped; and combat states (`obscured`) while
+it's worn.
+
+Exposure is narrower. The engine counts exactly three weather tags as harmful
+(`cold`, `wet`, `severe`), a location is either `indoors` or not, and only
+endurance reduces the rate. docs/05 says clothing helps, but nothing in the
+engine does that yet. There's no sun, no heat, and no partial shelter. This
+section fills that gap.
+
+### Hazards are content
+
+The game lists the hazards its exposure rule counts. The default is today's
+three:
+
+```yaml
+# game.yml
+rules:
+  exposure:
+    hazards:
+      cold:   {say: "the cold"}
+      windy:  {say: "the wind", weight: 0.5}
+      wet:    {say: "the wet"}
+      severe: {say: "the storm"}
+      sun:    {say: "the sun", when: [{dayPart: [day]}]}
+      hot:    {say: "the heat"}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `say` | str? | The reason shown when this hazard costs hitpoints: "−3 hitpoints (the sun)". Defaults to the tag. |
+| `when` | [Condition]? | When this hazard counts. The sun only burns in daylight. |
+| `weight` | number? | How hard it bites compared with the others. Default 1. |
+
+A weather condition opts in by its tags: a tropical `clear` is tagged `sun`.
+The engine also adds two tags from the day's **temperature**, which every
+climate already draws:
+
+- `hot`, when it's at or above the climate's new `hotAbove` (default 30 °C or
+  86 °F, in the climate's own unit);
+- `freezing`, when it's at or below its `freezingPoint`, which already exists.
+
+So a heatwave is `hot` without anyone authoring a "heatwave" condition, and the
+same tags drive spoilage (below).
+
+### Protection
+
+Anything that keeps a hazard off says which, and how much:
+
+```yaml
+- id: leaf-hat
+  kind: item
+  name: "Leaf Hat"
+  item:
+    equipSlot: head
+    graded: true
+    worn: {protects: {sun: 0.6}}
+    uses: {count: 3, per: day, breaksInto: wilted-leaves}
+
+- id: ship-shirt
+  kind: item
+  name: "Your Shirt"
+  item:
+    equipSlot: body
+    worn: {protects: {sun: 0.5, cold: 0.3, wet: 0.1}}
+    uses: {count: 6, per: day, breaksInto: torn-shirt}   # torn-shirt protects less, then rags
+
+- id: lean-to
+  kind: fixture
+  name: "Lean-to"
+  tags: [roof]
+  shelter: {sun: 0.9, windy: 0.8}
+
+- id: palm-grove
+  name: "The Palm Grove"
+  shelter: {sun: 0.7}          # a location can give partial shelter too
+```
+
+| Where | Field | Means |
+|---|---|---|
+| Worn item | `worn.protects` | Protection while it's equipped. |
+| Fixture | `shelter` | Protection while it stands where the player is. |
+| Location | `shelter` | Protection anywhere in the place. `indoors: true` stays, and means full shelter from everything. |
+
+Each value is 0 to 1, the share of that hazard kept off. A bare list
+(`shelter: [sun, windy]`) means 1 for each. Protection from several sources
+combines without ever going over 1: a hat (0.6) and a shirt (0.5) keep off
+`1 − 0.4 × 0.5 = 0.8` of the sun. Grades scale protection the way they scale
+armor, so a poorly made hat keeps off less, and a poorly thatched roof leaks.
+
+### The exposure rule, generalised
+
+Each tick outdoors, every hazard that's present and whose `when` holds counts
+for `weight × (1 − protection)`. Today's rule counts biting tags; it now adds
+up these weighted counts instead, with endurance still easing the total. When
+nothing is left after protection, exposure recovers, as it does under a roof
+today. Past the threshold, exposure costs the vital pool, and the reason given
+is the hazard that contributed most: "the sun".
+
+With only `cold`, `wet` and `severe` listed and no protection authored, this is
+exactly today's rule, so existing games and their golden files don't change.
+
+### Clothes that wear out
+
+`uses` gains `per`: what spends one use.
+
+| `per` | One use is | Default for |
+|---|---|---|
+| `use` | One make or gather that needed it. | Tools |
+| `fight` | One fight it struck (weapons) or was hit in (worn gear). | Weapons, armour |
+| `day` | One day it was worn for any part of. | Nothing; clothes say so |
+
+A chain of `breaksInto` is how clothes decay: shirt → torn shirt → rags →
+nothing, each protecting less. That's ordinary content, and it's what turns
+"my clothes are falling apart" into a reason to craft.
 
 ---
 
@@ -807,7 +959,7 @@ An item that goes off says how fast:
 
 | Field | Type | Notes |
 |---|---|---|
-| `ticks` | int | How long it keeps from the moment it's gathered, made, bought or given. |
+| `ticks` | int | How long it keeps in mild weather, from the moment it's gathered, made, bought or given. Heat shortens it and cold lengthens it; see [Heat and cold](#heat-and-cold). |
 | `becomes` | Ref? | What it turns into. Absent means it's simply gone. |
 | `warn` | int? | Ticks before it turns when the player is told it's going off. Default a quarter of `ticks`. |
 
@@ -823,7 +975,8 @@ Clam ×2          going off
 Smoked fish ×3
 ```
 
-When a batch reaches its `warn` point, the engine says so once ("The clams
+When a batch reaches its `warn` point (counted on its spoil clock; see
+[Heat and cold](#heat-and-cold)), the engine says so once ("The clams
 you dug yesterday are starting to smell."). When it turns, it says so again,
 and the batch becomes its `becomes`. Eating, using, crafting and selling always
 take the batch closest to turning first, so the player doesn't have to manage
@@ -861,9 +1014,41 @@ To stop a pack filling with one-clam batches, batches that turn within the same
 `warn` window are merged, taking the earlier time. That rounds in the
 player's disfavour, which is the safe direction.
 
-Spoilage is worked out from the clock, like regrowth: nothing is touched tick by
-tick, and a batch is checked when the clock passes its time. It doesn't use any
-randomness.
+### Heat and cold
+
+Fish rots fast in the sun and keeps in a cold cave. Spoilage runs at a rate set
+by the same temperature tags that drive exposure:
+
+```yaml
+# game.yml — these are the defaults
+rules:
+  spoilage: {hot: 2, cold: 0.5, freezing: 0}
+```
+
+Where several tags apply, the strongest effect wins (`freezing` stops it even
+when it's also `cold`). On top of the weather:
+
+- a **container** can slow what's inside it: `container: {keeps: 0.25}` for a
+  jar of brine or a cool clay pot;
+- a **location** can too: `keeps: 0.5` for a cave or a spring house.
+
+A rate of 2 means a clam that keeps a day in mild weather keeps half a day in
+the heat. The player can read it: "Clam ×4, fresh (spoiling fast in this
+heat)".
+
+### How it's kept
+
+Every holder of perishables (the player, each container) has a **spoil clock**
+that runs at that holder's current rate, one per tick in mild weather, two in
+the heat, none when frozen. A batch's turning time is written on that clock,
+not the world clock. Everything in one pack ages at the same rate, so batches
+keep their order and still merge. Moving a batch into a jar converts its time
+left into the jar's clock.
+
+Rates only change with the weather, a move, or a tick, all of which the engine
+already handles, so spoil clocks advance with the rest of the world each tick.
+There are only a few of them. A container far from the player advances at its
+own location's rate. Nothing about it is random.
 
 ---
 
@@ -950,7 +1135,10 @@ Everything above fits the architecture rules in CLAUDE.md:
    `removeEntity`, `replaceEntity`; `nearby` and `holding`; tool `uses`.
 3. **Failure.** `when`, `failsWhen`, `chance`, near misses, waste, the tried
    set, and Think.
-4. **Shelter by degree.** Fixture `shelter` tags in the exposure rule.
+4. **Protection.** Exposure hazards as content, `hot` and `freezing` from
+   temperature, `worn.protects`, fixture and location `shelter`. With the
+   default hazards and no protection authored, every golden file must come out
+   unchanged.
 5. **Practice.** Craft skills, their effect on time and chance, `needsSkill`,
    `teachesUpTo`, `skill.improved`, `skillAtLeast`, `adjustSkill`.
 6. **Gathering.** Forage tables, `Gather`, stock and regrowth, gathering verbs,
@@ -958,9 +1146,9 @@ Everything above fits the architecture rules in CLAUDE.md:
 7. **Lots.** Inventory as lots, with no grade or spoilage yet: a refactor
    with the same behaviour, so every existing golden file must come out
    unchanged.
-8. **Quality and wear.** Grades, `game.grades`, the grade roll, general
-   `uses` and `breaksInto`.
-9. **Spoilage.** `spoils`, batches, warnings.
+8. **Quality and wear.** Grades, `game.grades`, the grade roll, materials,
+   general `uses` with `per` and `breaksInto`.
+9. **Spoilage.** `spoils`, batches, warnings, spoil clocks and their rates.
 10. **The web Workbench**, gathering in the place view, and the wizard forms;
     recipes and forage in the dependency chart and the brief.
 11. **A castaway game** in `wip/`, small: wash up, make fire, make shelter, make
@@ -974,17 +1162,13 @@ Everything above fits the architecture rules in CLAUDE.md:
   easy; four inputs and an odd verb is a wall. A game probably wants mostly
   two- and three-input recipes. That is guidance for authors (and for the
   brief), not a rule, and needs a real game to tune.
-- **Do good materials make better things?** Fine obsidian should make a finer
-  spear than a chipped shell. Inputs could raise the grade roll, but only
-  graded inputs have a grade, and a flint shard isn't graded. Wait and see if
-  the castaway game wants it.
 - **The practice numbers.** Half the time at mastery, 80% of the chance gap
   closed, a level-up event every 10 points: these are first guesses to tune in
   the castaway game.
-- **Does the weather speed spoilage?** Heat rotting fish faster, a cold cave
-  keeping it, a clay jar of brine. A multiplier from weather tags and from
-  `nearby` fixtures would do it, but every extra rate makes "how long will
-  this keep?" harder for the player to judge. Start with fixed times.
+- **One exposure pool, or one per hazard?** Sunburn and hypothermia are
+  different, and a real castaway can have both. One pool keeps the screen
+  simple and is what exposure is today. Separate pools would need their own
+  recovery rules. Try one pool in the castaway game first.
 - **Eating something going off.** Should it carry a risk (a chance of
   sickness), or is going off only a warning? Content can already do this with
   a separate item for the warn stage if an author wants it.
