@@ -19,6 +19,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from mace.content import ContentError
+from mace.content.ids import split
 from mace.engine.context import RuleContext
 from mace.engine.state import EntityState
 from mace.engine.stats import effective
@@ -32,7 +33,9 @@ from mace.model.conditions import (
     ExprCondition,
     FlagIs,
     HasItem,
+    Holding,
     KnowsRecipe,
+    Nearby,
     PriceIs,
     QuestAtStage,
     QuestOutcome,
@@ -147,6 +150,33 @@ def holds(condition: Condition, context: RuleContext) -> bool:
 
     if isinstance(payload, ScenePlayed):
         return context.qualify(payload.scene, "scenes") in context.state.played
+
+    if isinstance(payload, Nearby):
+        if payload.tag is not None:
+            return any(
+                payload.tag in context.definition(entity).tags
+                for entity in context.state.here()
+            )
+        try:
+            wanted = context.qualify(payload.entity or "", "entities")
+        except ContentError as error:
+            raise RuleError(error.message) from error
+        return any(
+            entity.definition == wanted or entity.instance_id == payload.entity
+            for entity in context.state.here()
+        )
+
+    if isinstance(payload, Holding):
+        player = context.state.protagonist
+        held = {kind: qty for kind, qty in player.inventory.items() if qty > 0} | {
+            kind: 1 for kind in player.equipment.values()
+        }
+        if payload.tag is not None:
+            return any(payload.tag in _tags_of(context, kind) for kind in sorted(held))
+        item = context.item_id(payload.item or "")
+        if item is None:
+            raise RuleError(f"`{payload.item}` is not an item that exists")
+        return item in held
 
     if isinstance(payload, KnowsRecipe):
         try:
@@ -377,3 +407,27 @@ def _quest(reference: str, context: RuleContext) -> str:
         return context.qualify(reference, "quests")
     except ContentError as error:
         raise RuleError(error.message) from error
+
+
+def _tags_of(context: RuleContext, kind: str) -> tuple[str, ...]:
+    """The tags an item definition carries, by qualified id.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    kind : str
+        Qualified item id.
+
+    Returns
+    -------
+    tuple of str
+        Its tags, or none if the content has gone.
+    """
+    pack_id, local_id = split(kind)
+    found = (
+        None
+        if pack_id is None
+        else context.library.pack(pack_id).entities.get(local_id)
+    )
+    return () if found is None else found.tags

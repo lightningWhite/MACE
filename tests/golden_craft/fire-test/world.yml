@@ -1,0 +1,121 @@
+entities:
+  - id: castaway
+    kind: actor
+    name: "Castaway"
+    playable: true
+    stats:
+      hitpoints: {base: 20, max: 20}
+      stamina: {base: 10, max: 10}
+    inventory:
+      - {item: tinder, qty: 3}
+      - {item: stick, qty: 9}
+      - {item: flint-and-steel}
+      - {item: raw-fish}
+
+  - id: tinder
+    kind: item
+    name: "Tinder"
+    description: "Dry as a bone."
+    tags: [tinder]
+    item: {baseValue: 1}
+
+  - id: stick
+    kind: item
+    name: "Stick"
+    description: "Dry enough to burn."
+    tags: [kindling]
+    item: {baseValue: 1}
+
+  - id: flint-and-steel
+    kind: item
+    name: "Flint and Steel"
+    description: "Good for two fires, if you are careful."
+    tags: [striker]
+    item: {baseValue: 4, uses: 2}
+
+  - id: raw-fish
+    kind: item
+    name: "Raw Fish"
+    description: "Silver, and slightly cold."
+    item: {baseValue: 2}
+
+  - id: cooked-fish
+    kind: item
+    name: "Cooked Fish"
+    description: "Blackened at the edges."
+    item: {baseValue: 3}
+
+  - id: campfire
+    kind: fixture
+    name: "Campfire"
+    description: "A small, bright fire."
+    tags: [heat, light]
+    lifespan:
+      ticks: 6
+      becomes: embers
+      say: "The fire sinks to a bed of embers."
+    env:
+      - when:
+          - {weatherTag: [wet]}
+          - {not: {nearby: {tag: roof}}}
+        effects:
+          - {replaceEntity: {with: doused-fire}}
+          - {say: "Rain hisses into the fire, and the flames are gone."}
+
+  - id: embers
+    kind: fixture
+    name: "Embers"
+    description: "A red glow under the ash."
+    tags: [embers]
+    lifespan: {ticks: 24}
+
+  - id: doused-fire
+    kind: fixture
+    name: "Doused Fire"
+    description: "Black, wet, and cold."
+    tags: [ash]
+
+  - id: lean-to
+    kind: fixture
+    name: "Lean-To"
+    description: "Branches and palm fronds, sloping out of the wind."
+    tags: [roof]
+
+locations:
+  - id: camp
+    name: "The Camp"
+    region: coast
+    description: "A dry hollow in the rocks, out of the wind."
+    exits:
+      - {to: cove}
+  - id: cove
+    name: "The Cove"
+    region: coast
+    entities: [lean-to]
+    description: "A shallow cove, with a lean-to against the cliff."
+    exits:
+      - {to: camp}
+
+regions:
+  - {id: coast, climate: showery}
+
+climates:
+  - id: showery
+    seasons:
+      - id: spring
+        weights: [{condition: clear, weight: 1}]
+    transitions:
+      - {source: clear, target: clear, weight: 1}
+    sequences:
+      - id: showers
+        weight: 1.0
+        steps:
+          - {condition: clear, ticks: 12}
+          - {condition: rain, ticks: 4}
+
+weatherConditions:
+  - {id: clear, name: "clear"}
+  - id: rain
+    name: "rain"
+    intensityRange: {min: 0.5, max: 0.5}
+    tags: [wet]

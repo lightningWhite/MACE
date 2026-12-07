@@ -34,6 +34,7 @@ from mace.model import (
     ClimateOverride,
     Condition,
     Entity,
+    EnvResponse,
     Game,
     Location,
     Move,
@@ -48,7 +49,16 @@ from mace.model.base import (
 )
 from mace.model.calendar import STANDARD_YEAR
 from mace.model.conditions import DayPartIs
-from mace.model.effects import AdvanceQuest, FireEvent, SetPressure
+from mace.model.effects import (
+    AdvanceQuest,
+    Effect,
+    FireEvent,
+    MoveActor,
+    Place,
+    RemoveEntity,
+    ReplaceEntity,
+    SetPressure,
+)
 
 __all__ = [
     "Problem",
@@ -443,6 +453,7 @@ def validate_library(library: Library) -> Report:
         problems.extend(_check_combat(library, pack))
         problems.extend(_check_economy(library, pack))
         problems.extend(_check_recipes(library, pack))
+        problems.extend(_check_world_effects(library, pack))
         problems.extend(_check_notes(library, pack))
         problems.extend(_check_dependencies(library, pack))
     return Report(tuple(problems))
@@ -539,6 +550,191 @@ def _check_recipes(library: Library, pack: LoadedPack) -> Iterator[Problem]:
                         object_id=local_id,
                         field=field,
                     )
+        for position, output in enumerate(recipe.output):
+            if output.place is None:
+                continue
+            try:
+                qualified = library.resolve(output.place, "entities", within=pack.id)
+            except ContentError:
+                continue  # the reference check reports it
+            owner, _, name = qualified.partition(":")
+            found = library.pack(owner).entities[name]
+            if found.kind != "fixture":
+                yield Problem(
+                    severity=Severity.ERROR,
+                    message=(
+                        f"places `{output.place}`, which is a `{found.kind}`; "
+                        "only a fixture can be set down in the world"
+                    ),
+                    pack=pack.id,
+                    collection="recipes",
+                    object_id=local_id,
+                    field=f"output[{position}]",
+                )
+
+
+#: Effects that ask the runner for something. An entity's `env` response has no
+#: runner to ask, so these are dropped there.
+_RUNNER_REQUESTS = frozenset(
+    {
+        "advanceTime",
+        "endGame",
+        "fireEvent",
+        "playScene",
+        "rest",
+        "restart",
+        "setPressure",
+        "startCombat",
+    }
+)
+
+
+def _effects_in(
+    value: Any, path: str, in_env: bool = False
+) -> Iterator[tuple[Effect, str, bool]]:
+    """Every effect inside a definition, with where it is and whether it is
+    in an entity's own `env` response.
+
+    Parameters
+    ----------
+    value : object
+        A model, or something inside one.
+    path : str
+        The dotted path walked so far.
+    in_env : bool
+        Whether the walk is inside an `EnvResponse`.
+
+    Yields
+    ------
+    tuple of (Effect, str, bool)
+        The effect, its path, and whether it is in an `env` response.
+    """
+    if isinstance(value, Effect):
+        yield value, path, in_env
+    elif isinstance(value, ContentModel):
+        for name, field in type(value).model_fields.items():
+            yield from _effects_in(
+                getattr(value, name),
+                f"{path}.{field.alias or name}" if path else (field.alias or name),
+                in_env or isinstance(value, EnvResponse),
+            )
+    elif isinstance(value, Mapping):
+        for key, one in value.items():
+            yield from _effects_in(one, f"{path}.{key}", in_env)
+    elif isinstance(value, tuple | list):
+        for position, one in enumerate(value):
+            yield from _effects_in(one, f"{path}[{position}]", in_env)
+
+
+def _check_world_effects(library: Library, pack: LoadedPack) -> Iterator[Problem]:
+    """The effects that change what exists must be able to do what they say.
+
+    `removeEntity` and `replaceEntity` can leave `entity` out only in an
+    entity's own `env` response, where it means that entity, and can never
+    take the player. `place` can only set down a fixture. And an `env` response
+    cannot ask the runner for a scene, time or a fight, so those are dropped.
+
+    Parameters
+    ----------
+    library : Library
+        The loaded packs, for resolution.
+    pack : LoadedPack
+        The pack to check.
+
+    Yields
+    ------
+    Problem
+        Errors for effects that cannot work, warnings for those dropped.
+    """
+
+    def at(
+        collection: str, local_id: str, field: str, severity: Severity, why: str
+    ) -> Problem:
+        return Problem(
+            severity=severity,
+            message=why,
+            pack=pack.id,
+            collection=collection,
+            object_id=local_id,
+            field=field,
+        )
+
+    def entity_of(reference: str) -> Entity | None:
+        try:
+            qualified = library.resolve(reference, "entities", within=pack.id)
+        except ContentError:
+            return None  # the reference check reports it
+        owner, _, name = qualified.partition(":")
+        return library.pack(owner).entities.get(name)
+
+    for collection, local_id, definition in _each_definition(pack):
+        playable = isinstance(definition, Entity) and definition.playable
+        for effect, path, in_env in _effects_in(definition, ""):
+            payload = effect.payload
+            if isinstance(payload, RemoveEntity | ReplaceEntity):
+                if payload.entity is None and not in_env:
+                    yield at(
+                        collection,
+                        local_id,
+                        path,
+                        Severity.ERROR,
+                        f"`{effect.tag}` leaves out `entity`, which only means "
+                        "something in an entity's own `env` response",
+                    )
+                    continue
+                if payload.entity is None and playable:
+                    yield at(
+                        collection,
+                        local_id,
+                        path,
+                        Severity.ERROR,
+                        f"`{effect.tag}` in the player's own `env` response "
+                        "would take the player out of the world",
+                    )
+                    continue
+                target = None if payload.entity is None else entity_of(payload.entity)
+                if payload.entity == "player" or (
+                    target is not None and target.playable
+                ):
+                    yield at(
+                        collection,
+                        local_id,
+                        path,
+                        Severity.ERROR,
+                        f"`{effect.tag}` names the player, who cannot be taken "
+                        "out of the world",
+                    )
+            elif isinstance(payload, Place):
+                found = entity_of(payload.entity)
+                if found is not None and found.kind != "fixture":
+                    yield at(
+                        collection,
+                        local_id,
+                        path,
+                        Severity.ERROR,
+                        f"`place` names `{payload.entity}`, which is a "
+                        f"`{found.kind}`; only a fixture can be set down",
+                    )
+            if in_env and isinstance(payload, MoveActor) and payload.actor == "player":
+                yield at(
+                    collection,
+                    local_id,
+                    path,
+                    Severity.WARNING,
+                    "`move` of the player in an `env` response only "
+                    "works while the player is there: off-screen, the move "
+                    "is undone when the response has run",
+                )
+            if in_env and effect.tag in _RUNNER_REQUESTS:
+                yield at(
+                    collection,
+                    local_id,
+                    path,
+                    Severity.WARNING,
+                    f"`{effect.tag}` in an `env` response is dropped: it asks "
+                    "the runner for a scene, time or a fight, and an `env` "
+                    "response has only events to give back",
+                )
 
 
 def _check_dependencies(library: Library, pack: LoadedPack) -> Iterator[Problem]:

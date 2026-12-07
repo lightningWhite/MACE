@@ -13,7 +13,7 @@ from mace.engine.context import RuleContext
 from mace.engine.events import Event, RecipeLearned
 from mace.engine.state import GameState
 
-__all__ = ["knows", "learn", "starting_recipes"]
+__all__ = ["knows", "learn", "learn_verb", "starting_recipes"]
 
 
 def starting_recipes(library: Library, pack_id: str) -> list[str]:
@@ -80,4 +80,29 @@ def learn(context: RuleContext, recipe_id: str, events: list[Event]) -> bool:
     recipe = context.library.pack(pack_id).recipes[local_id]
     context.state.known_recipes.append(recipe_id)
     events.append(RecipeLearned(recipe_id, recipe.name))
+    return True
+
+
+def learn_verb(context: RuleContext, verb_id: str) -> bool:
+    """Unhide a verb, once.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    verb_id : str
+        Qualified verb id.
+
+    Returns
+    -------
+    bool
+        True if the verb was not already available to the player: it had
+        `known: false` and nothing had taught it yet.
+    """
+    pack_id, _, local_id = verb_id.partition(":")
+    verb = context.library.pack(pack_id).verbs[local_id]
+    state = context.state
+    if verb.known or verb_id in state.known_verbs:
+        return False
+    state.known_verbs.append(verb_id)
     return True

@@ -1,0 +1,967 @@
+{
+  "name": "light-rekindle-and-douse",
+  "summary": "Crafting in the world: the heat verb is refused with no fire near; a campfire is struck up with a flint-and-steel and cooks a fish; left alone it burns down to embers and says so; embers and fresh kindling rekindle it with no flint; the player then walks to a cove with a lean-to, where the last use wears the striker out, and while they are there rain arrives over the camp and douses the fire left burning (unseen, so silently) but not the one under the lean-to's roof; back at camp the ash is not something any recipe can use.",
+  "pack": "fire-test",
+  "seed": "light-rekindle-and-douse",
+  "actions": [
+    {
+      "kind": "craft",
+      "things": [
+        "raw-fish"
+      ],
+      "verb": "heat"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "tinder",
+        "stick",
+        "flint-and-steel"
+      ],
+      "verb": "strike"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "raw-fish"
+      ],
+      "verb": "heat"
+    },
+    {
+      "kind": "wait",
+      "ticks": 8
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "embers",
+        "stick"
+      ],
+      "verb": "combine"
+    },
+    {
+      "kind": "choose",
+      "prompt": "Travel to The Cove"
+    },
+    {
+      "kind": "make",
+      "recipe": "campfire"
+    },
+    {
+      "kind": "wait",
+      "ticks": 4
+    },
+    {
+      "kind": "wait",
+      "ticks": 6
+    },
+    {
+      "kind": "choose",
+      "prompt": "Travel to The Camp"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "doused-fire",
+        "stick"
+      ],
+      "verb": "combine"
+    }
+  ],
+  "packs": {
+    "mace.core": "0.1.0",
+    "fire-test": "0.1.0"
+  },
+  "stream": [
+    {
+      "action": null,
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "You stand in a dry hollow above the shore, with the makings of a fire.",
+          "pause": false,
+          "role": "introduction"
+        },
+        {
+          "kind": "moved",
+          "from": null,
+          "to": "fire-test:camp",
+          "route": null,
+          "ticks": 0
+        },
+        {
+          "kind": "weather.changed",
+          "region": "fire-test:coast",
+          "condition": "fire-test:clear",
+          "name": "clear",
+          "intensity": 0.1678,
+          "tags": [],
+          "visibility": 1.0,
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "text": null
+        },
+        {
+          "kind": "narrate",
+          "text": "The Camp",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "A dry hollow in the rocks, out of the wind.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Cove",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "fire-test:camp",
+          "place": "The Camp",
+          "region": "fire-test:coast",
+          "weather": "fire-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "raw-fish"
+        ],
+        "verb": "heat"
+      },
+      "events": [
+        {
+          "kind": "craft.refused",
+          "reason": "You'd need a fire to hold them over.",
+          "verb": "mace.core:heat"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Cove",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "fire-test:camp",
+          "place": "The Camp",
+          "region": "fire-test:coast",
+          "weather": "fire-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "tinder",
+          "stick",
+          "flint-and-steel"
+        ],
+        "verb": "strike"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "fire-test:castaway",
+          "item": "fire-test:tinder",
+          "delta": -1,
+          "quantity": 2
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "fire-test:castaway",
+          "item": "fire-test:stick",
+          "delta": -3,
+          "quantity": 6
+        },
+        {
+          "kind": "entity.placed",
+          "entity": "fire-test:campfire",
+          "instance": "fire-test:campfire",
+          "at": "fire-test:camp"
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "fire-test:campfire",
+          "name": "Campfire",
+          "used": [
+            {
+              "item": "fire-test:tinder",
+              "qty": 1
+            },
+            {
+              "item": "fire-test:stick",
+              "qty": 3
+            }
+          ],
+          "made": [
+            {
+              "place": "fire-test:campfire",
+              "qty": 1
+            }
+          ],
+          "firstTime": true
+        },
+        {
+          "kind": "narrate",
+          "text": "The tinder takes, and then the kindling does.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "recipe.learned",
+          "recipe": "fire-test:campfire",
+          "name": "Campfire"
+        },
+        {
+          "kind": "world.time",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Cove",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:30",
+          "location": "fire-test:camp",
+          "place": "The Camp",
+          "region": "fire-test:coast",
+          "weather": "fire-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "raw-fish"
+        ],
+        "verb": "heat"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "fire-test:castaway",
+          "item": "fire-test:raw-fish",
+          "delta": -1,
+          "quantity": 0
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "fire-test:castaway",
+          "item": "fire-test:cooked-fish",
+          "delta": 1,
+          "quantity": 1
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "fire-test:cook-fish",
+          "name": "Cook the Fish",
+          "used": [
+            {
+              "item": "fire-test:raw-fish",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "item": "fire-test:cooked-fish",
+              "qty": 1
+            }
+          ],
+          "firstTime": true
+        },
+        {
+          "kind": "narrate",
+          "text": "It spits and browns.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "recipe.learned",
+          "recipe": "fire-test:cook-fish",
+          "name": "Cook the Fish"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Cove",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:30",
+          "location": "fire-test:camp",
+          "place": "The Camp",
+          "region": "fire-test:coast",
+          "weather": "fire-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 8
+      },
+      "events": [
+        {
+          "kind": "entity.expired",
+          "entity": "fire-test:campfire",
+          "definition": "fire-test:campfire",
+          "becomes": "fire-test:embers",
+          "at": "fire-test:camp"
+        },
+        {
+          "kind": "narrate",
+          "text": "The fire sinks to a bed of embers.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "world.time",
+          "tick": 9,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 8,
+          "minutes": 240
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Cove",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 9,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "04:30",
+          "location": "fire-test:camp",
+          "place": "The Camp",
+          "region": "fire-test:coast",
+          "weather": "fire-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "embers",
+          "stick"
+        ],
+        "verb": "combine"
+      },
+      "events": [
+        {
+          "kind": "entity.removed",
+          "entity": "fire-test:embers",
+          "instance": "fire-test:embers",
+          "at": "fire-test:camp",
+          "why": "consumed"
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "fire-test:castaway",
+          "item": "fire-test:stick",
+          "delta": -2,
+          "quantity": 4
+        },
+        {
+          "kind": "entity.placed",
+          "entity": "fire-test:campfire",
+          "instance": "fire-test:campfire",
+          "at": "fire-test:camp"
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "fire-test:rekindle",
+          "name": "Rekindle the Fire",
+          "used": [
+            {
+              "item": "fire-test:embers",
+              "qty": 1
+            },
+            {
+              "item": "fire-test:stick",
+              "qty": 2
+            }
+          ],
+          "made": [
+            {
+              "place": "fire-test:campfire",
+              "qty": 1
+            }
+          ],
+          "firstTime": true
+        },
+        {
+          "kind": "narrate",
+          "text": "You feed the embers kindling, and breathe them back to flame.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "recipe.learned",
+          "recipe": "fire-test:rekindle",
+          "name": "Rekindle the Fire"
+        },
+        {
+          "kind": "world.time",
+          "tick": 10,
+          "day": 1,
+          "dayPart": "dawn",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Cove",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 10,
+          "day": 1,
+          "dayPart": "dawn",
+          "season": "spring",
+          "time": "05:00",
+          "location": "fire-test:camp",
+          "place": "The Camp",
+          "region": "fire-test:coast",
+          "weather": "fire-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.5,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Travel to The Cove"
+      },
+      "events": [
+        {
+          "kind": "world.time",
+          "tick": 11,
+          "day": 1,
+          "dayPart": "dawn",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "moved",
+          "from": "fire-test:camp",
+          "to": "fire-test:cove",
+          "route": null,
+          "ticks": 1
+        },
+        {
+          "kind": "narrate",
+          "text": "The Cove",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "A shallow cove, with a lean-to against the cliff.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Camp",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 11,
+          "day": 1,
+          "dayPart": "dawn",
+          "season": "spring",
+          "time": "05:30",
+          "location": "fire-test:cove",
+          "place": "The Cove",
+          "region": "fire-test:coast",
+          "weather": "fire-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.5,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "make",
+        "recipe": "campfire"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "fire-test:castaway",
+          "item": "fire-test:tinder",
+          "delta": -1,
+          "quantity": 1
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "fire-test:castaway",
+          "item": "fire-test:stick",
+          "delta": -3,
+          "quantity": 1
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "fire-test:castaway",
+          "item": "fire-test:flint-and-steel",
+          "delta": -1,
+          "quantity": 0
+        },
+        {
+          "kind": "item.wornOut",
+          "item": "fire-test:flint-and-steel"
+        },
+        {
+          "kind": "entity.placed",
+          "entity": "fire-test:campfire",
+          "instance": "fire-test:campfire#2",
+          "at": "fire-test:cove"
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "fire-test:campfire",
+          "name": "Campfire",
+          "used": [
+            {
+              "item": "fire-test:tinder",
+              "qty": 1
+            },
+            {
+              "item": "fire-test:stick",
+              "qty": 3
+            }
+          ],
+          "made": [
+            {
+              "place": "fire-test:campfire",
+              "qty": 1
+            }
+          ],
+          "firstTime": false
+        },
+        {
+          "kind": "narrate",
+          "text": "The tinder takes, and then the kindling does.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "world.time",
+          "tick": 12,
+          "day": 1,
+          "dayPart": "dawn",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Camp",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 12,
+          "day": 1,
+          "dayPart": "dawn",
+          "season": "spring",
+          "time": "06:00",
+          "location": "fire-test:cove",
+          "place": "The Cove",
+          "region": "fire-test:coast",
+          "weather": "fire-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.5,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 4
+      },
+      "events": [
+        {
+          "kind": "entity.removed",
+          "entity": "fire-test:campfire",
+          "instance": "fire-test:campfire",
+          "at": "fire-test:camp",
+          "why": "replaced"
+        },
+        {
+          "kind": "entity.placed",
+          "entity": "fire-test:doused-fire",
+          "instance": "fire-test:doused-fire",
+          "at": "fire-test:camp"
+        },
+        {
+          "kind": "weather.changed",
+          "region": "fire-test:coast",
+          "condition": "fire-test:rain",
+          "name": "rain",
+          "intensity": 0.5,
+          "tags": [
+            "wet"
+          ],
+          "visibility": 1.0,
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "text": null
+        },
+        {
+          "kind": "world.time",
+          "tick": 16,
+          "day": 1,
+          "dayPart": "day",
+          "season": "spring",
+          "elapsed": 4,
+          "minutes": 120
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Camp",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 16,
+          "day": 1,
+          "dayPart": "day",
+          "season": "spring",
+          "time": "08:00",
+          "location": "fire-test:cove",
+          "place": "The Cove",
+          "region": "fire-test:coast",
+          "weather": "fire-test:rain",
+          "sky": "rain",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 1.0,
+          "indoors": false,
+          "exposure": 0.18
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 6
+      },
+      "events": [
+        {
+          "kind": "entity.expired",
+          "entity": "fire-test:campfire#2",
+          "definition": "fire-test:campfire",
+          "becomes": "fire-test:embers",
+          "at": "fire-test:cove"
+        },
+        {
+          "kind": "narrate",
+          "text": "The fire sinks to a bed of embers.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "weather.changed",
+          "region": "fire-test:coast",
+          "condition": "fire-test:clear",
+          "name": "clear",
+          "intensity": 0.8061,
+          "tags": [],
+          "visibility": 1.0,
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "text": null
+        },
+        {
+          "kind": "world.time",
+          "tick": 22,
+          "day": 1,
+          "dayPart": "day",
+          "season": "spring",
+          "elapsed": 6,
+          "minutes": 180
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Camp",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 22,
+          "day": 1,
+          "dayPart": "day",
+          "season": "spring",
+          "time": "11:00",
+          "location": "fire-test:cove",
+          "place": "The Cove",
+          "region": "fire-test:coast",
+          "weather": "fire-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 1.0,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Travel to The Camp"
+      },
+      "events": [
+        {
+          "kind": "world.time",
+          "tick": 23,
+          "day": 1,
+          "dayPart": "day",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "moved",
+          "from": "fire-test:cove",
+          "to": "fire-test:camp",
+          "route": null,
+          "ticks": 1
+        },
+        {
+          "kind": "narrate",
+          "text": "The Camp",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "A dry hollow in the rocks, out of the wind.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Cove",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 23,
+          "day": 1,
+          "dayPart": "day",
+          "season": "spring",
+          "time": "11:30",
+          "location": "fire-test:camp",
+          "place": "The Camp",
+          "region": "fire-test:coast",
+          "weather": "fire-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 1.0,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "doused-fire",
+          "stick"
+        ],
+        "verb": "combine"
+      },
+      "events": [
+        {
+          "kind": "craft.refused",
+          "reason": "You can't make anything with the Doused Fire.",
+          "verb": "mace.core:combine"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Cove",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 23,
+          "day": 1,
+          "dayPart": "day",
+          "season": "spring",
+          "time": "11:30",
+          "location": "fire-test:camp",
+          "place": "The Camp",
+          "region": "fire-test:coast",
+          "weather": "fire-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 1.0,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    }
+  ]
+}

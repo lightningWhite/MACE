@@ -3243,6 +3243,7 @@ def _instantiate(
             for item, level in (definition.skills or {}).items()
         },
         resolved_stats=resolved_stats,
+        lifespan=None if definition.lifespan is None else definition.lifespan.ticks,
     )
 
 
@@ -3603,7 +3604,9 @@ def _sync_weather(context: RuleContext, events: list[Event]) -> None:
     changes = advance(context.library, state, context.clock, state.pack)
     _world_events(context, events, changes.ticks)
     _expire_modifiers(context)
+    crafting.expire(context, changes.ticks, events)
     environment.apply(context, events, ticks=changes.ticks)
+    crafting.settle(context)
 
     region = region_of(
         context.library,

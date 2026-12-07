@@ -1556,12 +1556,36 @@
         {
           "type": "object",
           "properties": {
+            "holding": {
+              "$ref": "#/$defs/Holding"
+            }
+          },
+          "required": [
+            "holding"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "knowsRecipe": {
               "$ref": "#/$defs/KnowsRecipe"
             }
           },
           "required": [
             "knowsRecipe"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "nearby": {
+              "$ref": "#/$defs/Nearby"
+            }
+          },
+          "required": [
+            "nearby"
           ],
           "additionalProperties": false
         },
@@ -2225,6 +2249,18 @@
         {
           "type": "object",
           "properties": {
+            "learnVerb": {
+              "$ref": "#/$defs/LearnVerb"
+            }
+          },
+          "required": [
+            "learnVerb"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "marketShock": {
               "$ref": "#/$defs/MarketShock"
             }
@@ -2255,6 +2291,18 @@
           },
           "required": [
             "openRoute"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "place": {
+              "$ref": "#/$defs/Place"
+            }
+          },
+          "required": [
+            "place"
           ],
           "additionalProperties": false
         },
@@ -2303,6 +2351,30 @@
           },
           "required": [
             "restart"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "removeEntity": {
+              "$ref": "#/$defs/RemoveEntity"
+            }
+          },
+          "required": [
+            "removeEntity"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "replaceEntity": {
+              "$ref": "#/$defs/ReplaceEntity"
+            }
+          },
+          "required": [
+            "replaceEntity"
           ],
           "additionalProperties": false
         },
@@ -2891,6 +2963,17 @@
           },
           "title": "Env",
           "type": "array"
+        },
+        "lifespan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Lifespan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "scenes": {
           "default": [],
@@ -3694,6 +3777,40 @@
       "title": "HasItem",
       "type": "object"
     },
+    "Holding": {
+      "additionalProperties": false,
+      "description": "The player carries an item, by tag or by name.\n\nLike `hasItem`, but able to ask for \"a blade\" without naming which. Worn\nand wielded gear counts as held.\n\nAttributes\n----------\ntag : str or None\n    Anything carrying this tag.\nitem : str or None\n    One particular item. Exactly one of `tag` and `item`.",
+      "properties": {
+        "tag": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tag"
+        },
+        "item": {
+          "anyOf": [
+            {
+              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Item"
+        }
+      },
+      "title": "Holding",
+      "type": "object"
+    },
     "HopRange": {
       "additionalProperties": false,
       "description": "The smallest and largest number of regions a front's heading may cross.\n\nAttributes\n----------\nmin, max : int\n    At least one region either way.",
@@ -3760,7 +3877,7 @@
     },
     "ItemProps": {
       "additionalProperties": false,
-      "description": "The `kind: item` block.\n\nAttributes\n----------\nweight : float or None\n    Carried weight.\nstackable : bool or None\n    Whether copies collapse into one inventory entry.\nequip_slot : str or None\n    Which slot it occupies when equipped.\ndamage : Damage or None\n    For weapons.\nrange : Range or None\n    For weapons: how close or far it works. `strike` \u2014 the player's only\n    source of damage \u2014 reads this from whatever is equipped, falling\n    back to bare hands when nothing is (docs/07-combat.md \u00a7 Range).\n    `None` on a weapon means the melee default, the same way `None`\n    armor means no reduction.\nammo : int or None\n    For weapons: how many times it can be used before it's spent.\n    `None` is unlimited, a sword. A thrown rock is `1`.\narmor : float or None\n    Damage reduction when worn.\nmoves : tuple of str\n    Combat moves this item grants its wielder. A weapon is how a fighter\n    gets a `thrust` to answer with; a shield is how they get a `block`.\nuse : ItemUse or None\n    What using it from the inventory does.\nbase_value : float or None\n    The price anchor. `simple` economies use it as the price; `market`\n    economies price around it. Same name as a good's, because it is the\n    same idea.",
+      "description": "The `kind: item` block.\n\nAttributes\n----------\nweight : float or None\n    Carried weight.\nstackable : bool or None\n    Whether copies collapse into one inventory entry.\nequip_slot : str or None\n    Which slot it occupies when equipped.\ndamage : Damage or None\n    For weapons.\nrange : Range or None\n    For weapons: how close or far it works. `strike` \u2014 the player's only\n    source of damage \u2014 reads this from whatever is equipped, falling\n    back to bare hands when nothing is (docs/07-combat.md \u00a7 Range).\n    `None` on a weapon means the melee default, the same way `None`\n    armor means no reduction.\nammo : int or None\n    For weapons: how many times it can be used before it's spent.\n    `None` is unlimited, a sword. A thrown rock is `1`.\nuses : int or None\n    For a tool: how many successful makes it takes part in before it is\n    spent and gone. `None` is forever, a good knife. Counts per copy; the\n    remainder is session state (docs/15-crafting.md \u00a7 Tools).\narmor : float or None\n    Damage reduction when worn.\nmoves : tuple of str\n    Combat moves this item grants its wielder. A weapon is how a fighter\n    gets a `thrust` to answer with; a shield is how they get a `block`.\nuse : ItemUse or None\n    What using it from the inventory does.\nbase_value : float or None\n    The price anchor. `simple` economies use it as the price; `market`\n    economies price around it. Same name as a good's, because it is the\n    same idea.",
       "properties": {
         "weight": {
           "anyOf": [
@@ -3833,6 +3950,19 @@
           ],
           "default": null,
           "title": "Ammo"
+        },
+        "uses": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uses"
         },
         "armor": {
           "anyOf": [
@@ -3954,6 +4084,52 @@
       "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
       "type": "string",
       "description": "Teach the player a recipe, without their having discovered it.\n\nFrom a castaway's journal, a fisherman, a salvaged manual. Quiet when the\nplayer already knows it. Says nothing beyond a `recipe.learned` event; a\nscene that wants to say more says it.\n\nAttributes\n----------\nrecipe : str\n    The recipe to teach."
+    },
+    "LearnVerb": {
+      "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string",
+      "description": "Unhide a verb that started with `known: false`.\n\nQuiet when the player already has it. A scene that wants to say more says\nit.\n\nAttributes\n----------\nverb : str\n    The verb to teach."
+    },
+    "Lifespan": {
+      "additionalProperties": false,
+      "description": "How long an entity lasts, once it is in the world.\n\nA campfire is a day and a half of fire and then embers; a placed snare is\ngood for a week. The count runs in ticks, per instance, from the moment the\ninstance exists: a fixture an author placed at game start begins counting\nat game start. When it runs out the instance is removed, or replaced by\n`becomes` at the same place.\n\nAttributes\n----------\nticks : int\n    How many ticks the instance lasts.\nbecomes : str or None\n    What takes its place. None means it is simply gone. The replacement\n    has its own lifespan, if it has one, starting then.\nsay : str or None\n    Narrated when it runs out and the player is there to see it. Nothing\n    is said otherwise: flavour is content's to supply.",
+      "properties": {
+        "ticks": {
+          "minimum": 1,
+          "title": "Ticks",
+          "type": "integer"
+        },
+        "becomes": {
+          "anyOf": [
+            {
+              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Becomes"
+        },
+        "say": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Say"
+        }
+      },
+      "required": [
+        "ticks"
+      ],
+      "title": "Lifespan",
+      "type": "object"
     },
     "Location": {
       "additionalProperties": false,
@@ -4879,6 +5055,40 @@
       "title": "MoveActor",
       "type": "object"
     },
+    "Nearby": {
+      "additionalProperties": false,
+      "description": "Something is at the player's location, by tag or by name.\n\nWhat a verb's `needs` asks to know a fire is near, and what a recipe's\n`when` asks to know there is a roof overhead.\n\nAttributes\n----------\ntag : str or None\n    Anything here carrying this tag.\nentity : str or None\n    One particular entity. Exactly one of `tag` and `entity`.",
+      "properties": {
+        "tag": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tag"
+        },
+        "entity": {
+          "anyOf": [
+            {
+              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entity"
+        }
+      },
+      "title": "Nearby",
+      "type": "object"
+    },
     "NoArguments": {
       "additionalProperties": false,
       "description": "An effect that takes nothing: `{restart: {}}`, `{endGame: {}}`.",
@@ -5035,6 +5245,45 @@
       },
       "title": "Phase",
       "type": "object"
+    },
+    "Place": {
+      "description": "Set a fixture down: what a recipe's `place` output does, open to scenes.\n\nNot transient, unlike `spawnEntity`'s default: a fire set down stays\nwhere it was lit when the player walks away.\n\nAttributes\n----------\nentity : str\n    The fixture's definition.\nat : str or None\n    Where. None is the player's location.",
+      "oneOf": [
+        {
+          "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "type": "string",
+          "description": "Set a fixture down: what a recipe's `place` output does, open to scenes.\n\nNot transient, unlike `spawnEntity`'s default: a fire set down stays\nwhere it was lit when the player walks away.\n\nAttributes\n----------\nentity : str\n    The fixture's definition.\nat : str or None\n    Where. None is the player's location."
+        },
+        {
+          "additionalProperties": false,
+          "description": "May be written as the bare value shown, which is the same as the mapping form with every other field left out.",
+          "properties": {
+            "entity": {
+              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "title": "Entity",
+              "type": "string"
+            },
+            "at": {
+              "anyOf": [
+                {
+                  "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "At"
+            }
+          },
+          "required": [
+            "entity"
+          ],
+          "title": "Place",
+          "type": "object"
+        }
+      ]
     },
     "PlayScene": {
       "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -5922,12 +6171,33 @@
     },
     "RecipeOutput": {
       "additionalProperties": false,
-      "description": "One thing a recipe makes.\n\nAttributes\n----------\nitem : str\n    The item that goes into the player's pack.\nqty : int\n    How many.",
+      "description": "One thing a recipe makes.\n\nAttributes\n----------\nitem : str or None\n    The item that goes into the player's pack.\nplace : str or None\n    A fixture set down at the player's location: a fire, a shelter, a\n    snare. Exactly one of `item` and `place`.\nqty : int\n    How many.",
       "properties": {
         "item": {
-          "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
-          "title": "Item",
-          "type": "string"
+          "anyOf": [
+            {
+              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Item"
+        },
+        "place": {
+          "anyOf": [
+            {
+              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Place"
         },
         "qty": {
           "default": 1,
@@ -5936,9 +6206,6 @@
           "type": "integer"
         }
       },
-      "required": [
-        "item"
-      ],
       "title": "RecipeOutput",
       "type": "object"
     },
@@ -6066,6 +6333,48 @@
         "id"
       ],
       "title": "Region",
+      "type": "object"
+    },
+    "RemoveEntity": {
+      "anyOf": [
+        {
+          "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Take an entity out of the world.\n\nAttributes\n----------\nentity : str or None\n    An instance id, or a definition: the one at the player's location if\n    there is one, else the first anywhere. None means the entity this\n    effect belongs to, which only an entity's own `env` response has."
+    },
+    "ReplaceEntity": {
+      "additionalProperties": false,
+      "description": "Swap an entity for another, in the same place.\n\nAttributes\n----------\nentity : str or None\n    Which, as for `removeEntity`.\nwith_ : str\n    The definition that takes its place, with a fresh lifespan if it has\n    one. Written `with` in content.",
+      "properties": {
+        "entity": {
+          "anyOf": [
+            {
+              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entity"
+        },
+        "with": {
+          "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "With",
+          "type": "string"
+        }
+      },
+      "required": [
+        "with"
+      ],
+      "title": "ReplaceEntity",
       "type": "object"
     },
     "Rest": {

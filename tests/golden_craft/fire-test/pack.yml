@@ -1,0 +1,12 @@
+id: fire-test
+name: "Fire Test"
+version: 0.1.0
+kind: game
+maceVersion: "^0.1"
+license: CC-BY-4.0
+description: >
+  A dry camp, a rainy shore, and a fire to be lit, left to burn down,
+  rekindled, and doused. A fixture for the world-facing crafting golden replay
+  and its tests; it is not a game anyone is meant to play.
+requires:
+  - {id: mace.core, version: "^0.1"}

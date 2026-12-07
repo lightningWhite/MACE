@@ -475,6 +475,46 @@ CONDITIONS: tuple[Recipe, ...] = (
         group="The player",
         asks=(Ask("", "Which recipe?", Select(options=Query("recipes"))),),
     ),
+    Recipe(
+        label="Something is here, by tag or by name",
+        tag="nearby",
+        group="The world",
+        help="A fire to hold things over, a roof overhead.",
+        asks=(
+            Ask(
+                "tag",
+                "Anything here carrying which tag?",
+                Text(placeholder="heat", optional=True),
+                help="Fill this in, or the next question, not both.",
+            ),
+            Ask(
+                "entity",
+                "Or which one in particular?",
+                Select(options=Query("entities", reserved=True), optional=True),
+            ),
+        ),
+    ),
+    Recipe(
+        label="The player holds something, by tag or by name",
+        tag="holding",
+        group="The player",
+        help="Like having an item, but able to ask for 'a blade' without saying which.",
+        asks=(
+            Ask(
+                "tag",
+                "Anything carrying which tag?",
+                Text(placeholder="blade", optional=True),
+                help="Fill this in, or the next question, not both.",
+            ),
+            Ask(
+                "item",
+                "Or which item?",
+                Select(
+                    options=Query("entities", where={"kind": "item"}), optional=True
+                ),
+            ),
+        ),
+    ),
 )
 
 
@@ -1040,6 +1080,66 @@ EFFECTS: tuple[Recipe, ...] = (
         group="The story",
         help="From a journal, a stranger, a salvaged manual.",
         asks=(Ask("", "Which recipe?", Select(options=Query("recipes"))),),
+    ),
+    Recipe(
+        label="Set a fixture down",
+        tag="place",
+        group="Place and time",
+        help="A fire, a snare, a signpost. It stays where it is put.",
+        asks=(
+            Ask(
+                "entity",
+                "Which fixture?",
+                Select(options=Query("entities", where={"kind": "fixture"})),
+            ),
+            Ask(
+                "at",
+                "Where?",
+                Select(options=Query("locations"), optional=True),
+                help="Blank for wherever the player is.",
+            ),
+        ),
+    ),
+    Recipe(
+        label="Take something out of the world",
+        tag="removeEntity",
+        group="Place and time",
+        help=("Blank removes the thing whose own weather response this is."),
+        asks=(
+            Ask(
+                "entity",
+                "Which one?",
+                Select(options=Query("entities", reserved=True), optional=True),
+            ),
+        ),
+    ),
+    Recipe(
+        label="Swap something for something else",
+        tag="replaceEntity",
+        group="Place and time",
+        help=(
+            "A doused fire for a cold one. Blank swaps the thing whose own "
+            "weather response this is."
+        ),
+        asks=(
+            Ask(
+                "entity",
+                "Which one?",
+                Select(options=Query("entities", reserved=True), optional=True),
+            ),
+            Ask(
+                "with",
+                "Swapped for what?",
+                Select(options=Query("entities", reserved=True)),
+            ),
+        ),
+    ),
+    Recipe(
+        label="Teach a verb",
+        tag="learnVerb",
+        group="The story",
+        help="Unhides a verb the player did not start with.",
+        asks=(Ask("", "Which verb?", Select(options=Query("verbs"))),),
     ),
 )
 

@@ -9,6 +9,7 @@ from mace.engine.craft.know import knows, learn, starting_recipes
 from mace.engine.craft.make import PartPlan, Plan, plan
 from mace.engine.craft.matching import Matched, Short, match
 from mace.engine.craft.minutes import ticks_for
+from mace.engine.craft.place import expire, settle
 from mace.engine.craft.scope import (
     Holdings,
     Part,
@@ -20,6 +21,7 @@ from mace.engine.craft.scope import (
     parts_of,
     recipes_in_scope,
     rules,
+    usable,
     verbs_in_scope,
 )
 from mace.engine.craft.work import Result, craft, make
@@ -35,6 +37,7 @@ __all__ = [
     "Short",
     "craft",
     "definition_of",
+    "expire",
     "find_recipe",
     "find_verb",
     "holdings",
@@ -46,7 +49,9 @@ __all__ = [
     "plan",
     "recipes_in_scope",
     "rules",
+    "settle",
     "starting_recipes",
     "ticks_for",
+    "usable",
     "verbs_in_scope",
 ]

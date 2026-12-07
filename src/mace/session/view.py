@@ -955,8 +955,9 @@ class Workbench:
     pack : tuple of BenchThing
         Everything the player carries or wears, in item-id order.
     around : tuple of BenchThing
-        Fixtures nearby that can take part. Empty until the world-facing
-        phase gives fixtures a part to play.
+        Fixtures at the player's location that some recipe names, by id or by
+        tag, in id order. They are selected, matched and counted as the pack's
+        things are.
     verbs : tuple of BenchVerb
         Every verb the player knows, in content order, the disabled ones
         marked.
@@ -1005,14 +1006,23 @@ def _workbench(context: RuleContext) -> Workbench | None:
     held = craft.holdings(context)
     names = {kind: craft.definition_of(context, kind).name for kind in held.kinds()}
     pack = tuple(
-        BenchThing(kind, names[kind], held.held(kind), held.worn.get(kind, 0) > 0)
-        for kind in held.kinds()
+        BenchThing(
+            kind,
+            names[kind],
+            held.carried.get(kind, 0) + held.worn.get(kind, 0),
+            held.worn.get(kind, 0) > 0,
+        )
+        for kind in held.pack_kinds()
+    )
+    around = tuple(
+        BenchThing(kind, names[kind], qty, False)
+        for kind, qty in sorted(held.around.items())
     )
 
     verbs = []
     needs: dict[str, str | None] = {}
     for verb_id, verb in craft.verbs_in_scope(context):
-        if not verb.known or verb.for_ == "gather":
+        if not craft.usable(context, verb_id, verb):
             continue
         enabled = all_hold(verb.needs, context)
         reason = None if enabled else verb.cannot or "You can't do that here."
@@ -1058,7 +1068,7 @@ def _workbench(context: RuleContext) -> Workbench | None:
                 minutes=scoped.recipe.minutes,
             )
         )
-    return Workbench(pack, (), tuple(verbs), tuple(cards))
+    return Workbench(pack, around, tuple(verbs), tuple(cards))
 
 
 # ── The journal ───────────────────────────────────────────────────────────────

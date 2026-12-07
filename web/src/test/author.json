@@ -8677,6 +8677,211 @@
           "entries": []
         },
         {
+          "id": "entity.lifespan.ticks",
+          "title": "How many ticks does it last?",
+          "help": "For a campfire or a snare: how long it lasts once it is in the world. Blank is forever.",
+          "optional": true,
+          "binds": "entities[{id}].lifespan.ticks",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "1 or more",
+            "minimum": 1,
+            "maximum": null,
+            "integer": true
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.lifespan.becomes",
+          "title": "What is left when it runs out?",
+          "help": "Blank for nothing at all. A campfire becomes embers.",
+          "optional": true,
+          "binds": "entities[{id}].lifespan.becomes",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "select",
+            "optional": true,
+            "interactive": false,
+            "hint": "",
+            "options": [
+              {
+                "value": "captain-orin",
+                "label": "Captain Orin",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "gorm",
+                "label": "Gorm",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "kings-token",
+                "label": "The King's Token",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "letholin",
+                "label": "Letholin",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "mereth-the-reeve",
+                "label": "Mereth the Reeve",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "old-hallam",
+                "label": "Old Hallam",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "peddler",
+                "label": "The Peddler",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "quartermaster-bel",
+                "label": "Quartermaster Bel",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "reaping-hook",
+                "label": "Reaping Hook",
+                "note": "this pack",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:bread",
+                "label": "Bread",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:bridge-troll",
+                "label": "Bridge Troll",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:dagger",
+                "label": "Dagger",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:gold",
+                "label": "Gold",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:grain",
+                "label": "Grain",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:healing-draught",
+                "label": "Healing Draught",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:iron-ingot",
+                "label": "Iron Ingot",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:rope",
+                "label": "Rope",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:salt",
+                "label": "Salt",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:salt-carrier",
+                "label": "A Salt Carrier",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:soldier",
+                "label": "Soldier",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:travelling-merchant",
+                "label": "Travelling Merchant",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:villager",
+                "label": "Villager",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:wolf",
+                "label": "Wolf",
+                "note": "fantasy.core",
+                "scope": ""
+              },
+              {
+                "value": "fantasy.core:wool",
+                "label": "Wool",
+                "note": "fantasy.core",
+                "scope": ""
+              }
+            ],
+            "allowCreate": null
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.lifespan.say",
+          "title": "What does the player see when it runs out?",
+          "help": "Only said if they are there. Blank is silent.",
+          "optional": true,
+          "binds": "entities[{id}].lifespan.say",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "text",
+            "optional": true,
+            "interactive": false,
+            "hint": "e.g. The fire sinks to embers.",
+            "placeholder": "The fire sinks to embers."
+          },
+          "entries": null
+        },
+        {
           "id": "entity.env",
           "title": "How does it answer the weather, the dark, or the season?",
           "help": "Cold slows a lizard; dark frightens a horse.",
@@ -9458,6 +9663,27 @@
             "minimum": 0,
             "maximum": null,
             "integer": false
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.item.uses",
+          "title": "How many makes before it wears out?",
+          "help": "For a tool: one use is spent each time it takes part in a successful make. Blank is forever.",
+          "optional": true,
+          "binds": "entities[{id}].item.uses",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": false,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "1 or more",
+            "minimum": 1,
+            "maximum": null,
+            "integer": true
           },
           "entries": null
         },

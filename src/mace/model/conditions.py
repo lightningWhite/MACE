@@ -56,7 +56,9 @@ ConditionTag = Literal[
     "expr",
     "flag",
     "hasItem",
+    "holding",
     "knowsRecipe",
+    "nearby",
     "not",
     "priceOf",
     "questComplete",
@@ -81,6 +83,56 @@ class HasItem(ConditionPayload):
     actor: EntityRef = "player"
     item: EntityRef
     qty: int = Field(default=1, ge=1)
+
+
+class Holding(ConditionPayload):
+    """The player carries an item, by tag or by name.
+
+    Like `hasItem`, but able to ask for "a blade" without naming which. Worn
+    and wielded gear counts as held.
+
+    Attributes
+    ----------
+    tag : str or None
+        Anything carrying this tag.
+    item : str or None
+        One particular item. Exactly one of `tag` and `item`.
+    """
+
+    tag: Tag | None = None
+    item: EntityRef | None = None
+
+    @model_validator(mode="after")
+    def _one_of_tag_and_item(self) -> Holding:
+        """Ask for a tag or an item, not both and not neither."""
+        if (self.tag is None) == (self.item is None):
+            raise ValueError("`holding` needs exactly one of `tag` and `item`")
+        return self
+
+
+class Nearby(ConditionPayload):
+    """Something is at the player's location, by tag or by name.
+
+    What a verb's `needs` asks to know a fire is near, and what a recipe's
+    `when` asks to know there is a roof overhead.
+
+    Attributes
+    ----------
+    tag : str or None
+        Anything here carrying this tag.
+    entity : str or None
+        One particular entity. Exactly one of `tag` and `entity`.
+    """
+
+    tag: Tag | None = None
+    entity: EntityRef | None = None
+
+    @model_validator(mode="after")
+    def _one_of_tag_and_entity(self) -> Nearby:
+        """Ask for a tag or an entity, not both and not neither."""
+        if (self.tag is None) == (self.entity is None):
+            raise ValueError("`nearby` needs exactly one of `tag` and `entity`")
+        return self
 
 
 class AtLocation(ConditionPayload):
@@ -256,7 +308,9 @@ CONDITION_PAYLOADS: dict[ConditionTag, type[ConditionPayload]] = {
     "expr": ExprCondition,
     "flag": FlagIs,
     "hasItem": HasItem,
+    "holding": Holding,
     "knowsRecipe": KnowsRecipe,
+    "nearby": Nearby,
     "not": ConditionNegation,
     "priceOf": PriceIs,
     "questComplete": QuestOutcome,

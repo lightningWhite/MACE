@@ -2,9 +2,9 @@
 # names a place, a person, or a world. A game adds its own (lash, solder,
 # distil) beside them.
 #
-# `heat` and `cut` have no `needs` yet. They will ask for a heat source nearby
-# and an edge in hand once the `nearby` and `holding` conditions exist
-# (docs/plans/crafting.md step 2); until then they can always be tried.
+# `heat` wants something tagged `heat` at hand, and `cut` something tagged
+# `blade` in the pack. A game that names its fires and edges differently tags
+# them these, or adds its own verbs.
 verbs:
 
   - id: combine
@@ -18,7 +18,13 @@ verbs:
   - id: heat
     name: "Heat"
     prompt: "Hold them over the fire"
+    needs:
+      - {nearby: {tag: heat}}
+    cannot: "You'd need a fire to hold them over."
 
   - id: cut
     name: "Cut"
     prompt: "Cut"
+    needs:
+      - {holding: {tag: blade}}
+    cannot: "You'd need something with an edge for that."

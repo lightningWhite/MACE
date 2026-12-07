@@ -39,6 +39,7 @@ from mace.model.base import (
     SceneRef,
     SlotName,
     Tag,
+    VerbRef,
     unwrap_tagged,
 )
 from mace.model.conditions import Condition
@@ -66,13 +67,17 @@ EffectTag = Literal[
     "fireEvent",
     "giveItem",
     "learnRecipe",
+    "learnVerb",
     "marketShock",
     "move",
     "openRoute",
+    "place",
     "playScene",
     "raiseMax",
     "rest",
     "restart",
+    "removeEntity",
+    "replaceEntity",
     "reveal",
     "say",
     "setDisposition",
@@ -255,6 +260,75 @@ class LearnRecipe(EffectPayload):
     shorthand_field: ClassVar[str] = "recipe"
 
     recipe: RecipeRef
+
+
+class LearnVerb(EffectPayload):
+    """Unhide a verb that started with `known: false`.
+
+    Quiet when the player already has it. A scene that wants to say more says
+    it.
+
+    Attributes
+    ----------
+    verb : str
+        The verb to teach.
+    """
+
+    shorthand_field: ClassVar[str] = "verb"
+
+    verb: VerbRef
+
+
+class Place(EffectPayload):
+    """Set a fixture down: what a recipe's `place` output does, open to scenes.
+
+    Not transient, unlike `spawnEntity`'s default: a fire set down stays
+    where it was lit when the player walks away.
+
+    Attributes
+    ----------
+    entity : str
+        The fixture's definition.
+    at : str or None
+        Where. None is the player's location.
+    """
+
+    shorthand_field: ClassVar[str] = "entity"
+
+    entity: EntityRef
+    at: LocationRef | None = None
+
+
+class RemoveEntity(EffectPayload):
+    """Take an entity out of the world.
+
+    Attributes
+    ----------
+    entity : str or None
+        An instance id, or a definition: the one at the player's location if
+        there is one, else the first anywhere. None means the entity this
+        effect belongs to, which only an entity's own `env` response has.
+    """
+
+    shorthand_field: ClassVar[str] = "entity"
+
+    entity: EntityRef | None = None
+
+
+class ReplaceEntity(EffectPayload):
+    """Swap an entity for another, in the same place.
+
+    Attributes
+    ----------
+    entity : str or None
+        Which, as for `removeEntity`.
+    with_ : str
+        The definition that takes its place, with a fresh lifespan if it has
+        one. Written `with` in content.
+    """
+
+    entity: EntityRef | None = None
+    with_: EntityRef = Field(alias="with")
 
 
 class Equip(EffectPayload):
@@ -806,13 +880,17 @@ EFFECT_PAYLOADS: dict[EffectTag, type[EffectPayload]] = {
     "fireEvent": FireEvent,
     "giveItem": ItemTransfer,
     "learnRecipe": LearnRecipe,
+    "learnVerb": LearnVerb,
     "marketShock": MarketShock,
     "move": MoveActor,
     "openRoute": OpenRoute,
+    "place": Place,
     "playScene": PlayScene,
     "raiseMax": RaiseMax,
     "rest": Rest,
     "restart": NoArguments,
+    "removeEntity": RemoveEntity,
+    "replaceEntity": ReplaceEntity,
     "reveal": Reveal,
     "say": SayEffect,
     "setDisposition": SetDisposition,

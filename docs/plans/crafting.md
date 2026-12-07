@@ -130,13 +130,13 @@ every existing golden file is unchanged.
 
 docs/15 § What gets made lives in the world (without shelter), § Tools.
 
-- [ ] Fixtures as inputs and tools (the Workbench's "around you"), `place`
+- [x] Fixtures as inputs and tools (the Workbench's "around you"), `place`
       outputs, `lifespan` with `becomes`.
-- [ ] Effects `place`, `removeEntity`, `replaceEntity`, `learnVerb`.
+- [x] Effects `place`, `removeEntity`, `replaceEntity`, `learnVerb`.
       Conditions `nearby`, `holding`.
-- [ ] Tool `uses` (simple count, spent per make; `per` and `breaksInto` come
+- [x] Tool `uses` (simple count, spent per make; `per` and `breaksInto` come
       in step 11).
-- [ ] Tests and a golden replay: build a fire, let it burn to embers, rekindle
+- [x] Tests and a golden replay: build a fire, let it burn to embers, rekindle
       it; rain douses an unsheltered fire through an `env` response.
 
 ### 3. Failure, hints and fallbacks
@@ -194,6 +194,8 @@ docs/15 § Protection, § Statuses; ADR-0020.
       `status.began`, `status.ended`. Statuses and protection appear in the
       sheet from step 5.
 - [ ] Update docs/05 § Exposure to match.
+- [ ] Resolve per ADR-0020 whether `indoors`/`shelter` should stop `weatherTag`
+      from dousing a fire (step 2 leaves it as outdoors-only).
 - [ ] Golden replays: sun with a `when`, partial and combined protection, a
       hazard that afflicts.
 

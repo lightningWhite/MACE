@@ -31,6 +31,9 @@ __all__ = [
     "CraftMade",
     "CraftRefused",
     "EncounterFired",
+    "EntityExpired",
+    "EntityPlaced",
+    "EntityRemoved",
     "Event",
     "FlagChanged",
     "GameOver",
@@ -39,6 +42,7 @@ __all__ = [
     "PricesShocked",
     "LocationRevealed",
     "InventoryChanged",
+    "ItemWornOut",
     "Moved",
     "Narrated",
     "QuestUpdated",
@@ -844,6 +848,117 @@ class RecipeLearned(Event):
 
     def payload(self) -> dict[str, Any]:
         return {"recipe": self.recipe, "name": self.name}
+
+
+@dataclass(frozen=True, slots=True)
+class EntityExpired(Event):
+    """An entity's lifespan ran out.
+
+    Says what happened and nothing more: a content `lifespan.say` is a
+    separate `say` event, and only when the player is there to see it.
+
+    Attributes
+    ----------
+    entity : str
+        The instance that ran out.
+    definition : str
+        Its qualified definition id.
+    becomes : str or None
+        The qualified definition that took its place, if any.
+    at : str or None
+        The location it was at.
+    """
+
+    kind: ClassVar[str] = "entity.expired"
+    entity: str
+    definition: str
+    becomes: str | None = None
+    at: str | None = None
+
+    def payload(self) -> dict[str, Any]:
+        found: dict[str, Any] = {"entity": self.entity, "definition": self.definition}
+        if self.becomes is not None:
+            found["becomes"] = self.becomes
+        if self.at is not None:
+            found["at"] = self.at
+        return found
+
+
+@dataclass(frozen=True, slots=True)
+class EntityPlaced(Event):
+    """An entity instance was set down in the world.
+
+    By a recipe's `place` output, the `place` effect, or the replacement half
+    of `replaceEntity`.
+
+    Attributes
+    ----------
+    entity : str
+        The qualified definition.
+    instance : str
+        The new instance's id.
+    at : str or None
+        The location it stands at.
+    """
+
+    kind: ClassVar[str] = "entity.placed"
+    entity: str
+    instance: str
+    at: str | None = None
+
+    def payload(self) -> dict[str, Any]:
+        return {"entity": self.entity, "instance": self.instance, "at": self.at}
+
+
+@dataclass(frozen=True, slots=True)
+class EntityRemoved(Event):
+    """An entity instance left the world.
+
+    Not for a lifespan running out, which is `entity.expired`.
+
+    Attributes
+    ----------
+    entity : str
+        The qualified definition.
+    instance : str
+        The instance that went.
+    at : str or None
+        Where it stood.
+    why : str
+        `removed` by an effect, `replaced` by `replaceEntity`, or `consumed`
+        by a recipe that used it up.
+    """
+
+    kind: ClassVar[str] = "entity.removed"
+    entity: str
+    instance: str
+    at: str | None = None
+    why: str = "removed"
+
+    def payload(self) -> dict[str, Any]:
+        return {
+            "entity": self.entity,
+            "instance": self.instance,
+            "at": self.at,
+            "why": self.why,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class ItemWornOut(Event):
+    """A tool's last use was spent, and the copy is gone.
+
+    Attributes
+    ----------
+    item : str
+        The qualified item id.
+    """
+
+    kind: ClassVar[str] = "item.wornOut"
+    item: str
+
+    def payload(self) -> dict[str, Any]:
+        return {"item": self.item}
 
 
 @dataclass(frozen=True, slots=True)

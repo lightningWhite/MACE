@@ -43,6 +43,7 @@ __all__ = [
     "EnvResponse",
     "ItemProps",
     "ItemUse",
+    "Lifespan",
     "InventoryEntry",
     "Merchant",
     "PortalProps",
@@ -386,6 +387,10 @@ class ItemProps(ContentModel):
     ammo : int or None
         For weapons: how many times it can be used before it's spent.
         `None` is unlimited, a sword. A thrown rock is `1`.
+    uses : int or None
+        For a tool: how many successful makes it takes part in before it is
+        spent and gone. `None` is forever, a good knife. Counts per copy; the
+        remainder is session state (docs/15-crafting.md § Tools).
     armor : float or None
         Damage reduction when worn.
     moves : tuple of str
@@ -405,6 +410,7 @@ class ItemProps(ContentModel):
     damage: Damage | None = None
     range: Range | None = None
     ammo: int | None = Field(default=None, ge=1)
+    uses: int | None = Field(default=None, ge=1)
     armor: float | None = None
     moves: tuple[MoveRef, ...] = ()
     use: ItemUse | None = None
@@ -465,6 +471,32 @@ class CombatAssignment(ContentModel):
     moves: tuple[MoveRef, ...] = ()
 
 
+class Lifespan(ContentModel):
+    """How long an entity lasts, once it is in the world.
+
+    A campfire is a day and a half of fire and then embers; a placed snare is
+    good for a week. The count runs in ticks, per instance, from the moment the
+    instance exists: a fixture an author placed at game start begins counting
+    at game start. When it runs out the instance is removed, or replaced by
+    `becomes` at the same place.
+
+    Attributes
+    ----------
+    ticks : int
+        How many ticks the instance lasts.
+    becomes : str or None
+        What takes its place. None means it is simply gone. The replacement
+        has its own lifespan, if it has one, starting then.
+    say : str or None
+        Narrated when it runs out and the player is there to see it. Nothing
+        is said otherwise: flavour is content's to supply.
+    """
+
+    ticks: int = Field(ge=1)
+    becomes: EntityRef | None = None
+    say: str | None = None
+
+
 class Entity(ContentModel):
     """Anything the world contains that content can refer to by id."""
 
@@ -485,6 +517,7 @@ class Entity(ContentModel):
     disposition: Disposition | None = None
     combat: CombatAssignment | None = None
     env: tuple[EnvResponse, ...] = ()
+    lifespan: Lifespan | None = None
     scenes: tuple[SceneRef, ...] = ()
     flags: tuple[Flag, ...] = ()
 

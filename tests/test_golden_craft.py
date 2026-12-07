@@ -36,14 +36,16 @@ def recordings() -> list[Path]:
 
 
 def fixture_library() -> Library:
-    """The test pack and the core library it stands on.
+    """The test packs and the core library they stand on.
 
     Returns
     -------
     Library
         The loaded packs.
     """
-    return load_library(REPO_ROOT / "packs" / "mace.core", HERE / "spear-test")
+    return load_library(
+        REPO_ROOT / "packs" / "mace.core", HERE / "spear-test", HERE / "fire-test"
+    )
 
 
 @pytest.mark.parametrize("path", recordings(), ids=lambda p: p.stem)
@@ -88,3 +90,40 @@ def test_replaying_twice_gives_the_same_answer() -> None:
     recording = json.loads(recordings()[0].read_text())
     library = fixture_library()
     assert replay(library, recording) == replay(library, recording)
+
+
+def test_the_fire_recording_lights_burns_down_rekindles_and_douses() -> None:
+    recording = json.loads((HERE / "light-rekindle-and-douse.json").read_text())
+    events: list[dict[str, Any]] = [
+        event for step in recording["stream"] for event in step["events"]
+    ]
+    kinds = [event["kind"] for event in events]
+    refusals = [e["reason"] for e in events if e["kind"] == "craft.refused"]
+    assert refusals[0] == "You'd need a fire to hold them over."
+    made = [e for e in events if e["kind"] == "craft.made"]
+    assert [e["recipe"] for e in made] == [
+        "fire-test:campfire",
+        "fire-test:cook-fish",
+        "fire-test:rekindle",
+        "fire-test:campfire",
+    ]
+    assert made[2]["used"][0] == {"item": "fire-test:embers", "qty": 1}
+    assert [e["becomes"] for e in events if e["kind"] == "entity.expired"] == [
+        "fire-test:embers",
+        "fire-test:embers",
+    ]
+    assert kinds.count("item.wornOut") == 1
+    # Rain arrives at camp while the player is at the cove: the fire there is
+    # doused, out of sight and so unnarrated, and the roofed one is not.
+    doused = [
+        e
+        for e in events
+        if e["kind"] == "entity.placed" and e["entity"] == "fire-test:doused-fire"
+    ]
+    assert [e["at"] for e in doused] == ["fire-test:camp"]
+    assert not any("Rain hisses" in (e.get("text") or "") for e in events)
+    assert [e["why"] for e in events if e["kind"] == "entity.removed"] == [
+        "consumed",
+        "replaced",
+    ]
+    assert refusals[-1] == "You can't make anything with the Doused Fire."

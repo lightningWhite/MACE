@@ -1000,14 +1000,27 @@ RECIPE = Flow(
             field=Repeat(
                 of="made",
                 steps=(
-                    Step(
-                        id="made.item",
-                        title="Which item?",
-                        binds="output.item",
-                        field=Select(
+                    _opt(
+                        "made.item",
+                        "Which item goes in the pack?",
+                        "output.item",
+                        Select(
                             options=Query("entities", where={"kind": "item"}),
                             allow_create="entities",
+                            optional=True,
                         ),
+                        "Exactly one of this and the next question.",
+                    ),
+                    _opt(
+                        "made.place",
+                        "Or which fixture is set down where you stand?",
+                        "output.place",
+                        Select(
+                            options=Query("entities", where={"kind": "fixture"}),
+                            allow_create="entities",
+                            optional=True,
+                        ),
+                        "A fire, a shelter, a snare.",
                     ),
                     _opt(
                         "made.qty",

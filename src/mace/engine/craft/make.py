@@ -9,7 +9,8 @@ The order, for a part nobody has chosen:
 
 1. A pick the player made (`Make.using`) beats everything.
 2. Then the choice remembered for this recipe, if it can still be filled.
-3. Never something equipped, unless nothing else fills the part.
+3. What is in the pack, then a fixture around, and never something equipped
+   unless nothing else fills the part.
 4. What the player has the **most** of.
 5. The lowest `baseValue`.
 6. The first in the pack, by item id.
@@ -131,10 +132,10 @@ def plan(
     remembered = remembered or {}
     picks = picks or {}
 
-    def rank(kind: str) -> tuple[bool, int, float, str]:
+    def rank(kind: str) -> tuple[int, int, float, str]:
         props = definition_of(context, kind).item
         value = 0.0 if props is None or props.base_value is None else props.base_value
-        return (held.equipped_only(kind), -held.held(kind), value, kind)
+        return (held.tier(kind), -held.held(kind), value, kind)
 
     ranked: list[list[str]] = []
     for part in parts:

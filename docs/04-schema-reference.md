@@ -51,7 +51,8 @@ The universal noun. Files under `entities/`.
 | `skills` | {Ref: int}? | Proficiency 0–100 with a given item/technique. Grows with use. |
 | `disposition` | `friendly`\|`neutral`\|`hostile`? | Starting stance toward the player. |
 | `combat` | Combat? | See [Combat profile](#combat-profile). |
-| `env` | [EnvResponse]? | How environment conditions modify this entity. |
+| `env` | [EnvResponse]? | How environment conditions modify this entity: `{when, modify?, effects?}`. `modify` is held while `when` is. `effects` are one-shot, fired when `when` comes to hold, and again only after it has stopped holding and come back; in them `removeEntity` and `replaceEntity` may leave out `entity` to mean this one (a fire that rain douses). |
+| `lifespan` | {ticks, becomes?, say?}? | How long an instance lasts once it exists, in world ticks, wherever the player is. When it runs out it is removed, or replaced with `becomes` (which starts its own lifespan). `say` is narrated only if the player is there to see it. A fixture placed in `locations[].entities` starts counting at game start. See [Crafting](15-crafting.md). |
 | `scenes` | [Ref]? | Interactions offered when the player engages this entity. |
 | `flags` | [str]? | Initial boolean flags, e.g. `locked`, `lit`, `talked-to`. |
 | `item` | ItemProps? | `kind: item` only. |
@@ -104,6 +105,7 @@ see [`docs/09-authoring-and-wizard.md`](09-authoring-and-wizard.md).
 | `use` | {effects: [Effect], consumed?: bool}? | What happens when used from inventory. |
 | `worn` | WornEffects? | What the item does while equipped. Needs `equipSlot` (a validation error otherwise). See below. |
 | `baseValue` | number? | The price anchor. A `simple` economy uses it as the price; a `market` one prices around it. |
+| `uses` | int? | For a tool: successful makes it takes part in before it breaks and is gone (`item.wornOut`). Per copy. Forever when absent. |
 
 ### WornEffects
 
@@ -936,7 +938,7 @@ recipes:
 | `inputs` | [RecipeInput] | At least one. Each has exactly one of `item` or `tag`, plus `qty` (default 1), `label`, and `consumed` (default true for inputs). |
 | `tools` | [RecipeInput] | Needed but not used up. |
 | `minutes` | int | Cost of a success. Default 30. |
-| `output` | [RecipeOutput] | At least one `{item, qty}`. |
+| `output` | [RecipeOutput] | At least one `{item, qty}` or `{place, qty}`: exactly one of `item` (into the pack) and `place` (a fixture set down at the player's location). |
 | `effects` | [Effect] | Run on success. |
 | `say` | str? | Narrated on success. |
 | `known` | bool | Known from the start. Default false. |
@@ -947,6 +949,22 @@ recipes:
 `game.rules.crafting` is `true`, `false`, or `{help: strict|guided|open,
 thinkMinutes: int}`. The condition `knowsRecipe` and the effect `learnRecipe`
 take a recipe id.
+
+A recipe's inputs and tools may name fixtures at the player's location, by id
+or by tag; a consumed fixture input is removed from the location, a tool is
+not. The world-facing vocabulary:
+
+| Condition | Body | True when |
+|---|---|---|
+| `nearby` | `{tag}` or `{entity}` | Something with that tag (or that entity) is at the player's location. Exactly one. |
+| `holding` | `{tag}` or `{item}` | The player carries or wields one. Exactly one. |
+
+| Effect | Body | Notes |
+|---|---|---|
+| `place` | `{entity, at?}` | Sets a fixture down at `at`, default the player's location. It stays when the player leaves. |
+| `removeEntity` | `{entity?}` | Takes the entity at the player's location, else the first anywhere. Quiet if none. `entity` may be left out only inside the entity's own `env` response. |
+| `replaceEntity` | `{entity?, with}` | Swaps it in place, with a fresh lifespan if the new one has one. |
+| `learnVerb` | Ref | Unhides a verb with `known: false`. |
 
 ## Market
 

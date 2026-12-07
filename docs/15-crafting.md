@@ -1,6 +1,7 @@
 # 15. Crafting — Making Things by Discovery
 
-> **Status:** designed; step 1 (recipes and verbs, items only) is built. The
+> **Status:** designed; steps 1 (recipes and verbs, items only) and 2 (the
+> world: fixtures, placing, lifespans, tool uses) are built. The
 > decisions and the alternatives that were
 > turned down are in [ADR-0017](decisions/0017-crafting-by-discovery.md)
 > (discovery and know-how) and [ADR-0018](decisions/0018-practice-and-gathering.md)
@@ -204,11 +205,11 @@ you've found.
   item the player selected, the refusal reads "You'll need more X than that (N)."
   with N the quantity the recipe wants. The refusal costs no time.
 - **Default verbs:** `combine`, `strike`, `heat` and `cut` live in
-  `packs/mace.core`. `heat` and `cut` have no `needs`, because no existing
-  condition says "a fire is here" or "you hold a blade". Step 2 adds `nearby` and
-  `holding` and puts them on both.
-- **Verbs with `known: false`** stay hidden for now. The player can't learn a
-  verb until step 2's `learnVerb`, so there is no state for them yet.
+  `packs/mace.core`. `heat` needs `{nearby: {tag: heat}}` and `cut` needs
+  `{holding: {tag: blade}}`, each with a `cannot` line. A game's fires and
+  edges are tagged `heat` and `blade` to work with them.
+- **Verbs with `known: false`** stay hidden until a `learnVerb` effect teaches
+  them (step 2). Which have been taught is `known_verbs` in the state.
 - **Equipped copies:** `Craft` and `Make` follow the same rule. A part that is
   used up comes from carried copies first, and a worn copy is spent only when
   there are too few carried ones. A worn copy can always serve as a tool, which
@@ -222,9 +223,78 @@ you've found.
 - **Minutes:** a make or failed attempt reports minutes, which go through the
   shared time path as whole ticks; the leftover under one tick is kept in the
   game state and carried to the next attempt.
-- **Workbench layout in the CLI:** one numbered list. Around-you things (empty
-  until step 2) come after the pack, so the numbers a player has typed don't
-  shift when a fixture appears. Verbs are a second numbered list.
+- **Workbench layout in the CLI:** one numbered list. Around-you things come
+  after the pack, so the numbers a player has typed don't shift when a fixture
+  appears. Verbs are a second numbered list.
+
+#### Decisions made building step 2
+
+- **Fixtures as parts.** The Workbench's `around` is the fixtures at the
+  player's location that some recipe names, by id or by tag, in id order. They
+  are selected, matched, counted and planned exactly as the pack's things are,
+  so a recipe can ask for "embers" or "a roof". A consumed fixture input is
+  removed from the location (the lowest instance id first); a tool is not.
+  Asking to use a fixture that is not here is refused with "There is no X here."
+- **Which copy fills a part nobody has chosen** now has three tiers before the
+  rest of Make's rule (most held, lowest value, first by id): **the pack, then
+  a fixture around, then something worn.** Using a fixture up is the bigger
+  loss, so what is carried goes first; worn gear still goes last of all.
+  `Craft` and `Make` use one rule.
+- **Placing.** A recipe's `place` output, and the `place` effect, set a
+  non-transient fixture instance down in session state. It is offered at the
+  location like any entity there: its `scenes` appear in the menu. Only a
+  fixture can be placed (a validation error otherwise). `craft.made.made` lists
+  a placed one as `{place, qty}` beside the `{item, qty}` rows.
+- **Lifespans** count in world ticks, per instance, for every instance
+  wherever the player is, from the moment it exists: a fixture an author put in
+  `locations[].entities` begins counting at game start. Items in the pack are
+  not instances and do not expire (spoilage is step 12). At zero the instance is
+  removed or replaced by `becomes`, and a replacement starts its own lifespan
+  fresh, uncounted by the tick that made it. The engine emits `entity.expired`
+  and says nothing else; the content's `lifespan.say` is narrated only when the
+  player is at that location, so flavour stays in content.
+- **`removeEntity` / `replaceEntity`** take an instance id or a definition. A
+  definition means the instance at the player's location, or else the first
+  anywhere by instance id. Nothing there is not an error. `entity` may be
+  omitted only inside the entity's own `env` response, where it means "me".
+- **`env` response effects** (`effects` on an `EnvResponse`, until now
+  unimplemented) are one-shot: they fire when the response's `when` comes to
+  hold and not again until it has stopped holding. Responses are checked for
+  the player and what stands with them, whenever the world is synced (each
+  tick and the end of each action) and at game start. The pass works from a
+  snapshot, so an entity that replaces itself is safe, and what replaces it is
+  first visited by the next pass. Only events come back from them: time,
+  scenes and fights asked for by an `env` effect are ignored.
+- **Off-screen `env` effects.** An entity whose `env` has effectful responses
+  is also evaluated at its own location while the player is elsewhere, in
+  instance-id order, as if the player stood there; its narration is dropped.
+  So rain that arrives while you are away douses the unroofed fire silently,
+  and the roofed one survives. Instances made during the same pass wait for
+  the next. Evaluation is by `weatherTag` at that location; an `indoors: true`
+  location does not yet shelter a fire from rain (left for step 6).
+- **A recipe-placed fixture does not count its placing tick.** It is marked
+  fresh until the end of that sync, so a lifespan of N lasts N full ticks.
+- **The player cannot be removed or replaced.** `find` returns direct matches
+  only for ids containing `#`; a bare definition id never matches the player.
+  The runtime refuses it, and validation reports errors for an omitted
+  `entity` outside `env`, for removing or replacing the player, and for
+  `place` of a non-fixture, and a warning for runner-request effects (time,
+  scenes, fights) inside `env`, which are dropped.
+- **Events:** the engine emits `entity.placed` and `entity.removed` (`why`:
+  `removed`, `consumed`, `replaced`) as well as `entity.expired`.
+- **Refusal wording** is "There is no X here." (not at the location),
+  "You can't make anything with the X." (no recipe), and "You aren't carrying
+  X." (not in the pack).
+- **`uses_left`** is dropped for an item once the player no longer holds it in
+  the pack or equipped, so a dropped tool starts fresh.
+- **Tool `uses`** (`ItemProps.uses`, an int) is spent once per successful make
+  by a non-consumed tool part. The remaining count belongs to the copy in use
+  (`uses_left` on the carrier, as `ammo` is kept); when it runs out that copy is
+  gone, `item.wornOut {item}` is emitted, and the next copy starts fresh. A
+  failed attempt spends none. `per` and `breaksInto` are step 11, and weapons
+  and worn gear do not wear yet.
+- **`nearby`** looks at the entities at the player's location (any kind, by tag
+  or by definition); **`holding`** at the pack and what is equipped.
 
 ---
 
@@ -1356,12 +1426,15 @@ Everything above fits the architecture rules in CLAUDE.md:
   | `craft.failed` | `verb`, `things`, `lost`, and `recipe` only if it was a known recipe whose moment was wrong |
   | `craft.refused` | `verb`, `reason` (the `cannot` text, or "already tried", or "need more X") |
   | `recipe.learned` | `recipe`, `name` |
+  | `entity.expired` | `entity`, `definition`, `at`, and `becomes` if it was replaced |
+  | `entity.placed` | `entity`, `definition`, `at` |
+  | `entity.removed` | `entity`, `definition`, `at`, `why` (`removed`, `consumed` or `replaced`) |
   | `craft.thought` | `count`, and for guided help `part` and `hint` when it names one |
   | `gather.found` | `verb`, `source`, `found` (items and quantities), `scarcity` |
   | `gather.empty` | `verb`, `source`, `scarcity` |
   | `gather.refused` | `verb`, `reason` |
   | `skill.improved` | `skill`, `level` (the multiple of 10 just reached) |
-  | `item.wornOut` | `item`, `grade`, `becomes` |
+  | `item.wornOut` | `item`; `grade` and `becomes` arrive with step 11 |
   | `item.spoiling` | `item`, `qty` |
   | `item.spoiled` | `item`, `qty`, `becomes` |
   | `status.began` | `status`, `name` (or its `unknownAs`), `kind` |

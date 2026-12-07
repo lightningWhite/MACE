@@ -1222,6 +1222,33 @@ ENTITY = Flow(
             visible_when=("entity.kind", "actor"),
         ),
         Step(
+            id="entity.lifespan.ticks",
+            title="How many ticks does it last?",
+            binds="entities[{id}].lifespan.ticks",
+            field=Number(minimum=1, optional=True),
+            help=(
+                "For a campfire or a snare: how long it lasts once it is in "
+                "the world. Blank is forever."
+            ),
+            optional=True,
+        ),
+        Step(
+            id="entity.lifespan.becomes",
+            title="What is left when it runs out?",
+            binds="entities[{id}].lifespan.becomes",
+            field=Select(options=Query("entities"), optional=True),
+            help="Blank for nothing at all. A campfire becomes embers.",
+            optional=True,
+        ),
+        Step(
+            id="entity.lifespan.say",
+            title="What does the player see when it runs out?",
+            binds="entities[{id}].lifespan.say",
+            field=Text(placeholder="The fire sinks to embers.", optional=True),
+            help="Only said if they are there. Blank is silent.",
+            optional=True,
+        ),
+        Step(
             id="entity.env",
             title="How does it answer the weather, the dark, or the season?",
             binds="entities[{id}].env",
@@ -1427,6 +1454,18 @@ ENTITY = Flow(
         ),
         *_range_steps(
             "entities[{id}].item.range", "entity.item", ("entity.kind", "item")
+        ),
+        Step(
+            id="entity.item.uses",
+            title="How many makes before it wears out?",
+            binds="entities[{id}].item.uses",
+            field=Number(minimum=1, optional=True),
+            help=(
+                "For a tool: one use is spent each time it takes part in a "
+                "successful make. Blank is forever."
+            ),
+            optional=True,
+            visible_when=("entity.kind", "item"),
         ),
         Step(
             id="entity.item.ammo",

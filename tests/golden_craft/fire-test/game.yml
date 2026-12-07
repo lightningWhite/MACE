@@ -1,0 +1,11 @@
+game:
+  name: "Fire Test"
+  introduction:
+    - "You stand in a dry hollow above the shore, with the makings of a fire."
+  player:
+    entity: castaway
+    startLocation: camp
+  world:
+    startRegion: coast
+  rules:
+    crafting: true

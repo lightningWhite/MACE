@@ -176,3 +176,25 @@ scenes:
     # Back on the main screen after the interruption, not on the bench prompt.
     assert out.rindex("(verb) >") < out.index("1. Shoo it")
     assert out.rindex("(bench) >") < out.index("1. Shoo it")
+
+
+def test_a_fixture_here_that_a_recipe_names_is_listed_after_the_pack(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    pack = tmp_path / "fire-test"
+    shutil.copytree(REPO_ROOT / "tests" / "golden_craft" / "fire-test", pack)
+    world = pack / "world.yml"
+    world.write_text(
+        world.read_text().replace(
+            '    region: coast\n    description: "A dry hollow',
+            '    region: coast\n    entities: [embers]\n    description: "A dry hollow',
+        )
+    )
+    # The pack is 1 flint, 2 fish, 3 stick, 4 tinder; the embers around are 5.
+    scripted(monkeypatch, ["w", "5 3", "1", "b", "q"])
+    assert main(["play", CORE, str(pack), "--pack", "fire-test"]) == 0
+    out = capsys.readouterr().out
+    assert "In your pack:" in out and "Around you:" in out
+    assert out.index("In your pack:") < out.index("Around you:")
+    assert "5. Embers" in out
+    assert "Do what with Embers, Stick?" in out

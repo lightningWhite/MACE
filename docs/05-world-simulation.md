@@ -173,6 +173,11 @@ env:
     modify: [{stat: speed, add: -5}]
 ```
 
+An `env` response with `effects` fires once, when its `when` comes to hold. It
+is checked for the entities with the player and also, silently, for effectful
+ones elsewhere at their own location, so the world changes whether or not you
+are there to see it.
+
 Encounter tables also read weather, so the ogre that hunts the road in fog stays
 home in the sun. See [Travel & Encounters](06-travel-and-encounters.md).
 

@@ -10,7 +10,7 @@ Nothing in here mutates the playthrough.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from mace.content.ids import qualify, split
 from mace.engine.conditions import RuleError
@@ -101,7 +101,8 @@ class Holdings:
 
     Equipped gear is not in the pack, but it is not out of reach either: it
     can be selected as a tool, and it is used for a part when nothing else
-    fills it.
+    fills it. Fixtures at the player's location are in reach too: a campfire to
+    strike a spark into, a lean-to to lash vines onto.
 
     Attributes
     ----------
@@ -109,28 +110,46 @@ class Holdings:
         Qualified item id to how many are in the pack.
     worn : dict
         Qualified item id to how many are equipped.
+    around : dict
+        Qualified entity id to how many such fixtures are at the player's
+        location. Only those some recipe could use.
     """
 
     carried: dict[str, int]
     worn: dict[str, int]
+    around: dict[str, int] = field(default_factory=dict)
 
     def held(self, item: str) -> int:
-        """How many of an item the player has, pack and body together.
+        """How many of a thing the player can use: pack, body and surroundings.
 
         Parameters
         ----------
         item : str
-            Qualified item id.
+            Qualified entity id.
 
         Returns
         -------
         int
             The count.
         """
-        return self.carried.get(item, 0) + self.worn.get(item, 0)
+        return (
+            self.carried.get(item, 0)
+            + self.worn.get(item, 0)
+            + self.around.get(item, 0)
+        )
 
     def kinds(self) -> list[str]:
-        """Every kind of thing held, in id order.
+        """Every kind of thing within reach, in id order.
+
+        Returns
+        -------
+        list of str
+            Qualified entity ids.
+        """
+        return sorted({*self.carried, *self.worn, *self.around})
+
+    def pack_kinds(self) -> list[str]:
+        """Every kind of thing in the pack or worn, in id order.
 
         Returns
         -------
@@ -139,20 +158,25 @@ class Holdings:
         """
         return sorted({*self.carried, *self.worn})
 
-    def equipped_only(self, item: str) -> bool:
-        """Whether every copy of an item is one the player is wearing.
+    def tier(self, item: str) -> int:
+        """How readily a thing is used for a part nobody has chosen.
 
         Parameters
         ----------
         item : str
-            Qualified item id.
+            Qualified entity id.
 
         Returns
         -------
-        bool
-            True when none is in the pack.
+        int
+            0 for what is in the pack, 1 for a fixture around, 2 for what is
+            only worn. Lower is used first.
         """
-        return self.carried.get(item, 0) == 0 and self.worn.get(item, 0) > 0
+        if self.carried.get(item, 0) > 0:
+            return 0
+        if self.around.get(item, 0) > 0:
+            return 1
+        return 2
 
 
 def rules(context: RuleContext) -> CraftingRules | None:
@@ -306,7 +330,7 @@ def definition_of(context: RuleContext, item: str) -> Entity:
 
 
 def holdings(context: RuleContext) -> Holdings:
-    """What the protagonist is carrying and wearing.
+    """What the protagonist is carrying, wearing and standing among.
 
     Parameters
     ----------
@@ -316,7 +340,7 @@ def holdings(context: RuleContext) -> Holdings:
     Returns
     -------
     Holdings
-        Counts by qualified item id.
+        Counts by qualified id.
     """
     player = context.state.protagonist
     worn: dict[str, int] = {}
@@ -325,7 +349,42 @@ def holdings(context: RuleContext) -> Holdings:
     return Holdings(
         carried={item: qty for item, qty in player.inventory.items() if qty > 0},
         worn=worn,
+        around=_around(context),
     )
+
+
+def _around(context: RuleContext) -> dict[str, int]:
+    """The fixtures here that some recipe names, by id or by tag.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    dict
+        Qualified fixture id to how many are at the player's location. Empty
+        when crafting is off.
+    """
+    if rules(context) is None:
+        return {}
+    here: dict[str, int] = {}
+    for entity in context.state.here():
+        if context.definition(entity).kind == "fixture":
+            here[entity.definition] = here.get(entity.definition, 0) + 1
+    if not here:
+        return {}
+    wanted = [
+        part
+        for scoped in recipes_in_scope(context)
+        for part in parts_of(context, scoped)
+    ]
+    return {
+        kind: qty
+        for kind, qty in here.items()
+        if any(provides(context, part, kind) for part in wanted)
+    }
 
 
 def parts_of(context: RuleContext, scoped: Scoped) -> tuple[Part, ...]:
@@ -402,3 +461,26 @@ def provides(context: RuleContext, part: Part, item: str) -> bool:
         return part.tag in definition_of(context, item).tags
     except RuleError:
         return False
+
+
+def usable(context: RuleContext, verb_id: str, verb: Verb) -> bool:
+    """Whether the player can use a verb at the Workbench at all.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    verb_id : str
+        Qualified verb id.
+    verb : Verb
+        Its definition.
+
+    Returns
+    -------
+    bool
+        False for a gathering-only verb, and for one with `known: false` that
+        no `learnVerb` has unhidden.
+    """
+    if verb.for_ == "gather":
+        return False
+    return verb.known or verb_id in context.state.known_verbs

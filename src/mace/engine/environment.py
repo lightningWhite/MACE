@@ -89,13 +89,67 @@ def apply(context: RuleContext, events: list[Event], *, ticks: int = 0) -> None:
         what a caller wants when it is only making sure things are current.
     """
     observed = context.weather()
-    for entity in [context.state.protagonist, *context.state.here()]:
+    state = context.state
+    # A snapshot: a response's effects can remove or replace the very entity
+    # that fired them, and what replaces it answers the weather next pass.
+    here = [state.protagonist, *state.here()]
+    before = set(state.entities)
+    for entity in here:
+        if state.entities.get(entity.instance_id) is not entity:
+            continue
         _reset(entity)
         _blanket(entity, observed)
-        _responses(entity, context)
+        _responses(entity, context, events)
+    _elsewhere(context, events, {entity.instance_id for entity in here}, before)
 
     if ticks and "exposure" in context.game.rules.survival:
         _exposure(context, observed, events, ticks)
+
+
+def _elsewhere(
+    context: RuleContext, events: list[Event], seen: set[str], before: set[str]
+) -> None:
+    """Let what is out of sight answer the weather where it stands.
+
+    A fire left burning at camp is doused by the rain that falls at camp, not
+    the rain that happens to fall on the player. Only an entity whose `env`
+    responses carry `effects` is evaluated this way, since a stat modifier on
+    something the player cannot see is not an observable difference. Each is
+    evaluated as if the player stood at its location, in instance-id order, and
+    narration is dropped: nobody is there to hear it.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    events : list of Event
+        Accumulator.
+    seen : set of str
+        Instance ids already answered, because they are with the player.
+    before : set of str
+        The instances that existed when the pass began: what this pass made
+        is first visited by the next.
+    """
+    state = context.state
+    player = state.protagonist
+    home = player.location
+    for _key, entity in sorted(state.entities.items()):
+        if entity.instance_id in seen or entity.instance_id not in before:
+            continue
+        if entity.location is None:
+            continue
+        if state.entities.get(entity.instance_id) is not entity:
+            continue
+        if not any(one.effects for one in context.definition(entity).env):
+            continue
+        player.location = entity.location
+        try:
+            made: list[Event] = []
+            _reset(entity)
+            _responses(entity, context, made)
+        finally:
+            player.location = home
+        events.extend(event for event in made if event.kind != "narrate")
 
 
 def _reset(entity: EntityState) -> None:
@@ -136,8 +190,14 @@ def _blanket(entity: EntityState, observed: Observation) -> None:
         )
 
 
-def _responses(entity: EntityState, context: RuleContext) -> None:
+def _responses(entity: EntityState, context: RuleContext, events: list[Event]) -> None:
     """Apply an entity's own answers to the conditions it finds itself in.
+
+    A response's `modify` is held for as long as its `when` is. Its `effects`
+    are one-shot: they fire on the tick the condition comes to hold, and not
+    again until it has stopped holding and come back. That is what lets an
+    unsheltered fire douse itself once, and a fire that is rekindled in the dry
+    wait for the next rain.
 
     Parameters
     ----------
@@ -145,11 +205,17 @@ def _responses(entity: EntityState, context: RuleContext) -> None:
         The instance.
     context : RuleContext
         The playthrough, for evaluating each response's conditions.
+    events : list of Event
+        Accumulator for what the effects say and do.
     """
+    from mace.engine.effects import apply_all  # noqa: PLC0415 — effects use this
+
     definition = context.definition(entity)
-    for response in definition.env:
+    holding: set[int] = set()
+    for position, response in enumerate(definition.env):
         if not all_hold(response.when, context):
             continue
+        holding.add(position)
         for change in response.modify:
             entity.modifiers.append(
                 Modifier(
@@ -160,6 +226,18 @@ def _responses(entity: EntityState, context: RuleContext) -> None:
                     source=ENVIRONMENT,
                 )
             )
+
+    entering = sorted(holding - entity.responding)
+    entity.responding = holding
+    for position in entering:
+        outcome = apply_all(
+            definition.env[position].effects,
+            context,
+            source=f"env:{entity.instance_id}",
+        )
+        events.extend(outcome.events)
+        if context.state.entities.get(entity.instance_id) is not entity:
+            return
 
 
 def _exposure(

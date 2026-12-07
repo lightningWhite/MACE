@@ -66,12 +66,16 @@ from mace.model.effects import (
     FireEvent,
     ItemTransfer,
     LearnRecipe,
+    LearnVerb,
     MarketShock,
     MoveActor,
     NoArguments,
     OpenRoute,
+    Place,
     PlayScene,
     RaiseMax,
+    RemoveEntity,
+    ReplaceEntity,
     Rest,
     Reveal,
     SayEffect,
@@ -227,6 +231,16 @@ def apply(
         know.learn(
             context, _reference(payload.recipe, "recipes", context), outcome.events
         )
+        return
+
+    if isinstance(payload, LearnVerb):
+        from mace.engine.craft import know  # noqa: PLC0415 — it uses effects
+
+        know.learn_verb(context, _reference(payload.verb, "verbs", context))
+        return
+
+    if isinstance(payload, Place | RemoveEntity | ReplaceEntity):
+        _change_world(payload, context, source, outcome.events)
         return
 
     if isinstance(payload, ApplyModifier):
@@ -1107,4 +1121,66 @@ def _tell_news(payload: TellNews, context: RuleContext, outcome: EffectOutcome) 
         outcome.events.append(Narrated(item.text))
         outcome.events.append(
             NewsHeard(event=item.event, days_old=age, region=item.region)
+        )
+
+
+def _change_world(
+    payload: Place | RemoveEntity | ReplaceEntity,
+    context: RuleContext,
+    source: str,
+    events: list[Event],
+) -> None:
+    """Set a fixture down, take an entity away, or swap one for another.
+
+    Parameters
+    ----------
+    payload : Place or RemoveEntity or ReplaceEntity
+        The effect's body.
+    context : RuleContext
+        The playthrough.
+    source : str
+        What is applying it. `env:<instance>` when an entity's own `env`
+        response is, which is what an omitted `entity` means.
+    events : list of Event
+        Accumulator for `entity.placed` and `entity.removed`.
+
+    Raises
+    ------
+    RuleError
+        If a reference names nothing, `entity` is omitted outside an `env`
+        response, or the effect would take the player out of the world.
+    """
+    from mace.engine.craft import place as world  # noqa: PLC0415 — it uses effects
+
+    if isinstance(payload, Place):
+        where = (
+            None if payload.at is None else _reference(payload.at, "locations", context)
+        )
+        world.place(
+            context, _reference(payload.entity, "entities", context), where, events
+        )
+        return
+
+    state = context.state
+    if payload.entity is None:
+        if not source.startswith("env:"):
+            raise RuleError(
+                "`entity` can only be left out in an entity's own `env` response"
+            )
+        target = state.entities.get(source[len("env:") :])
+    else:
+        try:
+            target = world.find(context, payload.entity)
+        except ContentError as error:
+            raise RuleError(error.message) from error
+    if target is None:
+        return  # already gone: removing what burnt out is not a mistake
+    if target.instance_id == state.player:
+        raise RuleError("`removeEntity` and `replaceEntity` cannot take the player")
+
+    if isinstance(payload, RemoveEntity):
+        world.remove(context, target, events)
+    else:
+        world.replace(
+            context, target, _reference(payload.with_, "entities", context), events
         )

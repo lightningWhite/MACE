@@ -59,14 +59,25 @@ class RecipeOutput(ContentModel):
 
     Attributes
     ----------
-    item : str
+    item : str or None
         The item that goes into the player's pack.
+    place : str or None
+        A fixture set down at the player's location: a fire, a shelter, a
+        snare. Exactly one of `item` and `place`.
     qty : int
         How many.
     """
 
-    item: EntityRef
+    item: EntityRef | None = None
+    place: EntityRef | None = None
     qty: int = Field(default=1, ge=1)
+
+    @model_validator(mode="after")
+    def _one_of_item_and_place(self) -> RecipeOutput:
+        """An output goes in the pack, or is set down where the player stands."""
+        if (self.item is None) == (self.place is None):
+            raise ValueError("an output needs exactly one of `item` and `place`")
+        return self
 
 
 class Recipe(ContentModel):

@@ -1,0 +1,34 @@
+recipes:
+  - id: campfire
+    name: "Campfire"
+    verb: strike
+    inputs:
+      - {tag: tinder, label: "dry tinder"}
+      - {tag: kindling, qty: 3, label: "kindling"}
+    tools:
+      - {tag: striker, label: "something to strike a spark"}
+    minutes: 30
+    output:
+      - {place: campfire}
+    say: "The tinder takes, and then the kindling does."
+
+  - id: rekindle
+    name: "Rekindle the Fire"
+    verb: combine
+    inputs:
+      - {item: embers, label: "the embers"}
+      - {tag: kindling, qty: 2, label: "kindling"}
+    minutes: 10
+    output:
+      - {place: campfire}
+    say: "You feed the embers kindling, and breathe them back to flame."
+
+  - id: cook-fish
+    name: "Cook the Fish"
+    verb: heat
+    inputs:
+      - {item: raw-fish}
+    minutes: 20
+    output:
+      - {item: cooked-fish}
+    say: "It spits and browns."

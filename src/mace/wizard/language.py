@@ -205,6 +205,14 @@ def say_condition(condition: Condition, names: Names) -> str:
         return f"{names.of(get('scene'), 'scenes')} has played"
     if tag == "knowsRecipe":
         return f"the player knows how to make {names.of(get('recipe'), 'recipes')}"
+    if tag == "nearby":
+        if get("tag") is not None:
+            return f"something tagged `{get('tag')}` is here"
+        return f"{names.of(get('entity'), 'entities')} is here"
+    if tag == "holding":
+        if get("tag") is not None:
+            return f"the player holds something tagged `{get('tag')}`"
+        return f"the player holds {names.of(get('item'), 'entities')}"
     if tag == "chance":
         return f"a {_percent(get('probability'))} chance"
     if tag == "expr":
@@ -482,6 +490,17 @@ def say_effect(effect: Effect, names: Names) -> str:
         return (
             f"you hear {'a piece of news' if count == 1 else f'{count} pieces of news'}"
         )
+    if tag == "learnVerb":
+        return f"the player learns to {names.of(get('verb'), 'verbs')}"
+    if tag == "place":
+        return f"{names.of(get('entity'), 'entities')} is set down here"
+    if tag == "removeEntity":
+        if get("entity") is None:
+            return "it is removed from the world"
+        return f"{names.of(get('entity'), 'entities')} is removed from the world"
+    if tag == "replaceEntity":
+        what = "it" if get("entity") is None else names.of(get("entity"), "entities")
+        return f"{what} is replaced by {names.of(get('with_'), 'entities')}"
     if tag == "learnRecipe":
         return f"the player learns how to make {names.of(get('recipe'), 'recipes')}"
     if tag == "playScene":

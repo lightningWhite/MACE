@@ -217,6 +217,21 @@ class EntityState:
         wood twenty times`. Session state, never content: the same troll
         definition stays `max: 40` for every other playthrough: this one's
         troll just happens to have outgrown it.
+    lifespan : int or None
+        Ticks this instance has left, when its definition has a `lifespan`.
+        Counts down once per world tick, wherever the player is. Session
+        state: the definition's `ticks` is only where it starts.
+    fresh : bool
+        Set when the instance was put into the world and cleared when the world
+        is next synced, so that a lifespan does not count the tick that made
+        it.
+    responding : set of int
+        Which of the definition's `env` responses held at the last tick, by
+        position, so that a response's one-shot `effects` fire when it comes
+        to hold and not again every tick it goes on holding.
+    uses_left : dict
+        Qualified item id to uses left on the copy in use, for a tool whose
+        content sets `uses`. Absent means a fresh copy, as for `ammo`.
     resolved_stats : dict
         A stat's `max`, resolved to an absolute number once at instantiation
         time, for any stat whose content authored `max` as a `RelativeStat`
@@ -244,6 +259,10 @@ class EntityState:
     display_name: str | None = None
     stat_caps: dict[str, float] = field(default_factory=dict)
     resolved_stats: dict[str, float] = field(default_factory=dict)
+    lifespan: int | None = None
+    fresh: bool = False
+    responding: set[int] = field(default_factory=set)
+    uses_left: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -1018,6 +1037,10 @@ class GameState:
         Qualified ids of the recipes the player knows, in the order they came
         to know them: discovered at the Workbench, taught by an effect, or
         known from the start. Session state, never written back to content.
+    known_verbs : list of str
+        Qualified ids of the verbs a `learnVerb` effect has unhidden: only
+        those that started with `known: false`. A verb that starts known is
+        never listed here.
     make_with : dict
         Qualified recipe id to the part choices the player has settled on,
         each a position on the know-how card (counting from 1, inputs then
@@ -1070,6 +1093,7 @@ class GameState:
     pending: PendingChoices | None = None
     trading: str | None = None
     known_recipes: list[str] = field(default_factory=list)
+    known_verbs: list[str] = field(default_factory=list)
     make_with: dict[str, dict[int, str]] = field(default_factory=dict)
     craft_minutes: int = 0
     outcome: Outcome = Outcome.PLAYING

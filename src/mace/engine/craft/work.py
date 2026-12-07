@@ -20,6 +20,7 @@ from mace.engine.actions import Craft, Make
 from mace.engine.conditions import RuleError, all_hold
 from mace.engine.context import RuleContext
 from mace.engine.craft import know, scope
+from mace.engine.craft import place as world
 from mace.engine.craft.make import plan
 from mace.engine.craft.matching import Matched, Short, match
 from mace.engine.effects import EffectOutcome, apply_all
@@ -29,6 +30,7 @@ from mace.engine.events import (
     CraftRefused,
     Event,
     InventoryChanged,
+    ItemWornOut,
     Narrated,
 )
 from mace.engine.state import EntityState
@@ -92,7 +94,7 @@ def craft(context: RuleContext, action: Craft, events: list[Event]) -> Result:
         return _refuse(events, action.verb, NOTHING_TO_MAKE_WITH)
 
     verb_id, verb = scope.find_verb(context, action.verb)
-    if not verb.known or verb.for_ == "gather":
+    if not scope.usable(context, verb_id, verb):
         return _refuse(events, verb_id, "That is not something you can do here.")
     if not all_hold(verb.needs, context):
         return _refuse(events, verb_id, verb.cannot or "You can't do that here.")
@@ -104,8 +106,14 @@ def craft(context: RuleContext, action: Craft, events: list[Event]) -> Result:
         if item is None:
             raise RuleError(f"`{reference}` is not an item that exists")
         if held.held(item) < 1:
-            name = scope.definition_of(context, item).name
-            return _refuse(events, verb_id, f"You aren't carrying {name}.")
+            definition = scope.definition_of(context, item)
+            if definition.kind != "fixture":
+                reason = f"You aren't carrying {definition.name}."
+            elif _stands_here(context, item):
+                reason = f"You can't make anything with the {definition.name}."
+            else:
+                reason = f"There is no {definition.name} here."
+            return _refuse(events, verb_id, reason)
         selection.append(item)
     if not selection:
         return _refuse(events, verb_id, "Pick something to work with first.")
@@ -149,7 +157,7 @@ def make(context: RuleContext, action: Make, events: list[Event]) -> Result:
     scoped = scope.find_recipe(context, action.recipe)
     verb_id = context.library.resolve(scoped.recipe.verb, "verbs", within=scoped.pack)
     _, verb = scope.find_verb(context, verb_id)
-    if not verb.known or verb.for_ == "gather":
+    if not scope.usable(context, verb_id, verb):
         return _refuse(
             events, verb_id, "That is not something you can do here.", recipe=scoped.id
         )
@@ -210,6 +218,24 @@ def make(context: RuleContext, action: Make, events: list[Event]) -> Result:
     ]:
         del remembered[position]
     return result
+
+
+def _stands_here(context: RuleContext, kind: str) -> bool:
+    """Whether an instance of a definition is at the player's location.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    kind : str
+        Qualified entity id.
+
+    Returns
+    -------
+    bool
+        True if one is here, whether or not any recipe could use it.
+    """
+    return any(entity.definition == kind for entity in context.state.here())
 
 
 def _refuse(
@@ -275,19 +301,31 @@ def _work(
             used[kind] = used.get(kind, 0) + part.qty
     for kind, qty in used.items():
         _take(context, player, kind, qty, events)
+    for part, kind in zip(parts, kinds, strict=True):
+        if part.tool and not part.consumed:
+            _wear(context, player, kind, events)
 
-    made: dict[str, int] = {}
+    made: list[dict[str, str | int]] = []
     for output in recipe.output:
+        if output.place is not None:
+            fixture = context.library.resolve(
+                output.place, "entities", within=scoped.pack
+            )
+            for _ in range(output.qty):
+                world.place(context, fixture, None, events)
+            made.append({"place": fixture, "qty": output.qty})
+            continue
+        assert output.item is not None
         item = context.library.resolve(output.item, "entities", within=scoped.pack)
         _change(player, item, output.qty, events)
-        made[item] = made.get(item, 0) + output.qty
+        made.append({"item": item, "qty": output.qty})
 
     events.append(
         CraftMade(
             recipe=scoped.id,
             name=recipe.name,
             used=tuple({"item": item, "qty": qty} for item, qty in used.items()),
-            made=tuple({"item": item, "qty": qty} for item, qty in made.items()),
+            made=tuple(made),
             first_time=first_time,
         )
     )
@@ -334,7 +372,11 @@ def _take(
     qty: int,
     events: list[Event],
 ) -> None:
-    """Use some of an item up, from the pack first and then from the body.
+    """Use some of a thing up: from the pack, the ground, or the body.
+
+    A fixture is taken from where the player stands; an item from the pack
+    first and then from the body. The rule for which copy goes first is the
+    same for `Craft` and `Make`.
 
     Parameters
     ----------
@@ -343,15 +385,58 @@ def _take(
     player : EntityState
         Whose things.
     item : str
-        Qualified item id.
+        Qualified entity id.
     qty : int
         How many.
     events : list of Event
         Accumulator.
     """
+    state = context.state
+    around = [
+        entity
+        for _key, entity in sorted(state.entities.items())
+        if entity.definition == item
+        and entity.location == state.location
+        and entity.instance_id != state.player
+    ]
+    if around and scope.definition_of(context, item).kind == "fixture":
+        for entity in around[:qty]:
+            world.remove(context, entity, events, "consumed")
+        return
     from_pack = min(player.inventory.get(item, 0), qty)
     if from_pack:
         _change(player, item, -from_pack, events)
     for _ in range(qty - from_pack):
         gear.unequip_item(player, item, context.library, events)
         _change(player, item, -1, events)
+
+
+def _wear(
+    context: RuleContext, player: EntityState, item: str, events: list[Event]
+) -> None:
+    """Spend one use of a tool, and break it when the last one goes.
+
+    Only an item whose content sets `uses` wears. The count belongs to the copy
+    in use: when it runs out that copy is gone, and the next starts fresh.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    player : EntityState
+        Whose tool.
+    item : str
+        Qualified entity id of the tool.
+    events : list of Event
+        Accumulator.
+    """
+    props = scope.definition_of(context, item).item
+    if props is None or props.uses is None:
+        return
+    left = player.uses_left.get(item, props.uses) - 1
+    if left > 0:
+        player.uses_left[item] = left
+        return
+    player.uses_left.pop(item, None)
+    _take(context, player, item, 1, events)
+    events.append(ItemWornOut(item))
