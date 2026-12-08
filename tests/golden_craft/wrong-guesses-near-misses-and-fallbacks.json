@@ -6,132 +6,140 @@
   "actions": [
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "stick",
         "pebble"
-      ],
-      "verb": "lash"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "pebble",
         "stick"
-      ],
-      "verb": "lash"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "flint-shard",
         "vine"
-      ],
-      "verb": "lash"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "flint-shard",
         "vine"
-      ],
-      "verb": "lash"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "stick",
         "flint-shard",
         "vine",
         "raw-fish"
-      ],
-      "verb": "lash"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [
+        "flint-shard"
+      ],
+      "targets": [
         "flint-shard",
         "pebble"
-      ],
-      "verb": "knap"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [
+        "campfire"
+      ],
+      "targets": [
         "raw-fish"
-      ],
-      "verb": "roast"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [
+        "campfire"
+      ],
+      "targets": [
         "raw-fish"
-      ],
-      "verb": "roast"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
-        "raw-fish",
+      "using": [
+        "campfire",
         "stick"
       ],
-      "verb": "roast"
+      "targets": [
+        "raw-fish"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "vine",
         "stick"
-      ],
-      "verb": "lash"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "vine",
         "stick"
-      ],
-      "verb": "lash"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "vine",
         "stick"
-      ],
-      "verb": "lash"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "vine",
         "stick"
-      ],
-      "verb": "lash"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "reeds",
         "vine"
-      ],
-      "verb": "lash"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "reeds",
         "vine"
-      ],
-      "verb": "lash"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "stick",
         "flint-shard",
         "vine"
-      ],
-      "verb": "lash"
+      ]
     }
   ],
   "packs": {
@@ -201,23 +209,23 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "stick",
           "pebble"
-        ],
-        "verb": "lash"
+        ]
       },
       "events": [
         {
           "kind": "narrate",
-          "text": "You bind them together. It falls apart in your hands.",
+          "text": "Nothing comes of it.",
           "pause": false,
           "role": "say"
         },
         {
           "kind": "craft.failed",
-          "verb": "trying-test:lash",
-          "things": [
+          "using": [],
+          "targets": [
             "trying-test:pebble",
             "trying-test:stick"
           ],
@@ -257,17 +265,16 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "pebble",
           "stick"
-        ],
-        "verb": "lash"
+        ]
       },
       "events": [
         {
           "kind": "craft.refused",
-          "reason": "You've tried that already.",
-          "verb": "trying-test:lash"
+          "reason": "You've tried that already."
         },
         {
           "kind": "choices",
@@ -303,11 +310,11 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "flint-shard",
           "vine"
-        ],
-        "verb": "lash"
+        ]
       },
       "events": [
         {
@@ -325,8 +332,8 @@
         },
         {
           "kind": "craft.failed",
-          "verb": "trying-test:lash",
-          "things": [
+          "using": [],
+          "targets": [
             "trying-test:flint-shard",
             "trying-test:vine"
           ],
@@ -371,17 +378,16 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "flint-shard",
           "vine"
-        ],
-        "verb": "lash"
+        ]
       },
       "events": [
         {
           "kind": "craft.refused",
-          "reason": "You've tried that already.",
-          "verb": "trying-test:lash"
+          "reason": "You've tried that already."
         },
         {
           "kind": "choices",
@@ -417,13 +423,13 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "stick",
           "flint-shard",
           "vine",
           "raw-fish"
-        ],
-        "verb": "lash"
+        ]
       },
       "events": [
         {
@@ -441,8 +447,8 @@
         },
         {
           "kind": "craft.failed",
-          "verb": "trying-test:lash",
-          "things": [
+          "using": [],
+          "targets": [
             "trying-test:flint-shard",
             "trying-test:raw-fish",
             "trying-test:stick",
@@ -498,11 +504,13 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [
+          "flint-shard"
+        ],
+        "targets": [
           "flint-shard",
           "pebble"
-        ],
-        "verb": "knap"
+        ]
       },
       "events": [
         {
@@ -527,8 +535,10 @@
         },
         {
           "kind": "craft.failed",
-          "verb": "trying-test:knap",
-          "things": [
+          "using": [
+            "trying-test:flint-shard"
+          ],
+          "targets": [
             "trying-test:flint-shard",
             "trying-test:pebble"
           ],
@@ -579,10 +589,12 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
-          "raw-fish"
+        "using": [
+          "campfire"
         ],
-        "verb": "roast"
+        "targets": [
+          "raw-fish"
+        ]
       },
       "events": [
         {
@@ -607,8 +619,10 @@
         },
         {
           "kind": "craft.failed",
-          "verb": "trying-test:roast",
-          "things": [
+          "using": [
+            "trying-test:campfire"
+          ],
+          "targets": [
             "trying-test:raw-fish"
           ],
           "lost": [
@@ -658,16 +672,17 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
-          "raw-fish"
+        "using": [
+          "campfire"
         ],
-        "verb": "roast"
+        "targets": [
+          "raw-fish"
+        ]
       },
       "events": [
         {
           "kind": "craft.refused",
-          "reason": "You've tried that already.",
-          "verb": "trying-test:roast"
+          "reason": "You've tried that already."
         },
         {
           "kind": "choices",
@@ -703,11 +718,13 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
-          "raw-fish",
+        "using": [
+          "campfire",
           "stick"
         ],
-        "verb": "roast"
+        "targets": [
+          "raw-fish"
+        ]
       },
       "events": [
         {
@@ -716,13 +733,6 @@
           "item": "trying-test:raw-fish",
           "delta": -1,
           "quantity": 0
-        },
-        {
-          "kind": "inventory.changed",
-          "actor": "trying-test:castaway",
-          "item": "trying-test:stick",
-          "delta": -1,
-          "quantity": 7
         },
         {
           "kind": "inventory.changed",
@@ -738,10 +748,6 @@
           "used": [
             {
               "item": "trying-test:raw-fish",
-              "qty": 1
-            },
-            {
-              "item": "trying-test:stick",
               "qty": 1
             }
           ],
@@ -807,11 +813,11 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "vine",
           "stick"
-        ],
-        "verb": "lash"
+        ]
       },
       "events": [
         {
@@ -826,7 +832,7 @@
           "actor": "trying-test:castaway",
           "item": "trying-test:stick",
           "delta": -1,
-          "quantity": 6
+          "quantity": 7
         },
         {
           "kind": "inventory.changed",
@@ -911,11 +917,11 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "vine",
           "stick"
-        ],
-        "verb": "lash"
+        ]
       },
       "events": [
         {
@@ -933,8 +939,8 @@
         },
         {
           "kind": "craft.failed",
-          "verb": "trying-test:lash",
-          "things": [
+          "using": [],
+          "targets": [
             "trying-test:stick",
             "trying-test:vine"
           ],
@@ -980,11 +986,11 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "vine",
           "stick"
-        ],
-        "verb": "lash"
+        ]
       },
       "events": [
         {
@@ -999,7 +1005,7 @@
           "actor": "trying-test:castaway",
           "item": "trying-test:stick",
           "delta": -1,
-          "quantity": 5
+          "quantity": 6
         },
         {
           "kind": "inventory.changed",
@@ -1079,11 +1085,11 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "vine",
           "stick"
-        ],
-        "verb": "lash"
+        ]
       },
       "events": [
         {
@@ -1098,7 +1104,7 @@
           "actor": "trying-test:castaway",
           "item": "trying-test:stick",
           "delta": -1,
-          "quantity": 4
+          "quantity": 5
         },
         {
           "kind": "inventory.changed",
@@ -1169,11 +1175,11 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "reeds",
           "vine"
-        ],
-        "verb": "lash"
+        ]
       },
       "events": [
         {
@@ -1191,8 +1197,8 @@
         },
         {
           "kind": "craft.failed",
-          "verb": "trying-test:lash",
-          "things": [
+          "using": [],
+          "targets": [
             "trying-test:reeds",
             "trying-test:vine"
           ],
@@ -1247,17 +1253,16 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "reeds",
           "vine"
-        ],
-        "verb": "lash"
+        ]
       },
       "events": [
         {
           "kind": "craft.refused",
-          "reason": "You'll need more Reeds than that (2).",
-          "verb": "trying-test:lash"
+          "reason": "You'll need more Reeds than that (2)."
         },
         {
           "kind": "choices",
@@ -1293,12 +1298,12 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "stick",
           "flint-shard",
           "vine"
-        ],
-        "verb": "lash"
+        ]
       },
       "events": [
         {
@@ -1306,7 +1311,7 @@
           "actor": "trying-test:castaway",
           "item": "trying-test:stick",
           "delta": -1,
-          "quantity": 3
+          "quantity": 4
         },
         {
           "kind": "inventory.changed",

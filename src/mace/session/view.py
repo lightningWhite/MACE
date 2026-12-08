@@ -45,7 +45,6 @@ from mace.model import Entity, Location, MapFeature, Quest, Route
 __all__ = [
     "Atlas",
     "BenchThing",
-    "BenchVerb",
     "Card",
     "CardPart",
     "Carried",
@@ -775,23 +774,23 @@ class BenchThing:
         How many the player has, pack and body together.
     equipped : bool
         Whether any of it is worn or wielded.
-    junk : bool
-        Whether no recipe and no verb fallback could ever use it, so a
-        front-end can grey it. Only ever true under `guided` and `open` help;
-        still selectable.
-    goes_with : tuple of int or None
-        Under `open` help, the opaque indices of the recipes it could be a
-        part of. A front-end highlights what shares an index with everything
-        selected; the indices are not recipe ids and mean nothing else. None
-        at other help levels, and left out of the record.
+    as_using : tuple of int or None
+        Under `guided` and `open` help, the opaque indices of the groups (a
+        recipe, or a craft fallback that makes something) it could be *used*
+        in. A front-end lights up what shares an index with what has been
+        picked (`mace.session.highlight` is the rule); the indices are not
+        recipe ids and mean nothing else. None at `strict`, and left out of
+        the record.
+    as_target : tuple of int or None
+        The same for the groups it could be worked *on* in.
     """
 
     item: str
     name: str
     qty: int
     equipped: bool
-    junk: bool = False
-    goes_with: tuple[int, ...] | None = None
+    as_using: tuple[int, ...] | None = None
+    as_target: tuple[int, ...] | None = None
 
     def record(self) -> dict[str, Any]:
         """The thing, JSON-safe.
@@ -806,52 +805,12 @@ class BenchThing:
             "name": self.name,
             "qty": self.qty,
             "equipped": self.equipped,
-            "junk": self.junk,
         }
-        if self.goes_with is not None:
-            found["goesWith"] = list(self.goes_with)
+        if self.as_using is not None:
+            found["asUsing"] = list(self.as_using)
+        if self.as_target is not None:
+            found["asTarget"] = list(self.as_target)
         return found
-
-
-@dataclass(frozen=True, slots=True)
-class BenchVerb:
-    """A verb the player knows, and whether it can be tried right now.
-
-    Attributes
-    ----------
-    verb : str
-        Qualified content id. What a `craft` action names.
-    name : str
-        The button's label.
-    prompt : str or None
-        A longer phrasing for the confirm line.
-    enabled : bool
-        Whether its `needs` hold.
-    reason : str or None
-        Why not, when it is disabled.
-    """
-
-    verb: str
-    name: str
-    prompt: str | None
-    enabled: bool
-    reason: str | None
-
-    def record(self) -> dict[str, Any]:
-        """The verb, JSON-safe.
-
-        Returns
-        -------
-        dict
-            camelCase fields.
-        """
-        return {
-            "verb": self.verb,
-            "name": self.name,
-            "prompt": self.prompt,
-            "enabled": self.enabled,
-            "reason": self.reason,
-        }
 
 
 @dataclass(frozen=True, slots=True)
@@ -861,13 +820,14 @@ class CardPart:
     Attributes
     ----------
     index : int
-        Its position on the card, counting from 1. What `Make.using` names.
+        Its position on the card, counting from 1: what is used first, then
+        what is worked on. What `Make.using` names.
+    role : {'using', 'target'}
+        Whether it is used, or worked on.
     label : str
         How the card names it: "a sharp stone".
     qty : int
         How many.
-    tool : bool
-        Whether it is only needed, not used up.
     consumed : bool
         Whether making the recipe uses it up.
     using : str or None
@@ -880,9 +840,9 @@ class CardPart:
     """
 
     index: int
+    role: str
     label: str
     qty: int
-    tool: bool
     consumed: bool
     using: str | None
     using_name: str | None
@@ -898,9 +858,9 @@ class CardPart:
         """
         return {
             "index": self.index,
+            "role": self.role,
             "label": self.label,
             "qty": self.qty,
-            "tool": self.tool,
             "consumed": self.consumed,
             "using": self.using,
             "usingName": self.using_name,
@@ -927,9 +887,9 @@ class Card:
     missing : tuple of str
         Labels of the parts nothing fills, with a count where it is over one.
     reason : str or None
-        Why Make cannot be tried: the verb's `needs` do not hold, or the
-        recipe's own `when` does not and has stopped the player before (the
-        card says nothing about a `when` that has not yet).
+        Why Make cannot be tried: the recipe's own `when` does not hold and has
+        stopped the player before (the card says nothing about a `when` that
+        has not yet).
     minutes : int
         How long it takes.
     made : bool
@@ -977,12 +937,9 @@ class Workbench:
     pack : tuple of BenchThing
         Everything the player carries or wears, in item-id order.
     around : tuple of BenchThing
-        Fixtures at the player's location that some recipe names, by id or by
-        tag, in id order. They are selected, matched and counted as the pack's
-        things are.
-    verbs : tuple of BenchVerb
-        Every verb the player knows, in content order, the disabled ones
-        marked.
+        Fixtures at the player's location that some recipe or craft fallback
+        names, by id or by tag, in id order. They are selected, matched and
+        counted as the pack's things are.
     know_how : tuple of Card
         Every recipe the player knows, in content order, and under `open` help
         those they have had everything for but not yet made, marked. Matching
@@ -1000,7 +957,6 @@ class Workbench:
 
     pack: tuple[BenchThing, ...]
     around: tuple[BenchThing, ...]
-    verbs: tuple[BenchVerb, ...]
     know_how: tuple[Card, ...]
     help: str = "guided"
     think_minutes: int = 10
@@ -1017,7 +973,6 @@ class Workbench:
         return {
             "pack": [one.record() for one in self.pack],
             "around": [one.record() for one in self.around],
-            "verbs": [one.record() for one in self.verbs],
             "knowHow": [one.record() for one in self.know_how],
             "help": self.help,
             "thinkMinutes": self.think_minutes,
@@ -1050,60 +1005,39 @@ def _workbench(context: RuleContext) -> Workbench | None:
     held = craft.holdings(context)
     names = {kind: craft.definition_of(context, kind).name for kind in held.kinds()}
     level = craft.help_level(context)
-    junk: set[str] = set()
-    together: dict[str, tuple[int, ...]] = {}
-    if level != "strict":
-        useful = craft.of_use(context, held.kinds())
-        junk = {kind for kind in held.kinds() if kind not in useful}
-    if level == "open":
-        together = craft.groups(context, held.kinds())
+    lights = craft.groups(context, held.kinds()) if level != "strict" else {}
+
+    def thing(kind: str, qty: int, equipped: bool) -> BenchThing:
+        using, targets = lights.get(kind, (None, None))
+        return BenchThing(kind, names[kind], qty, equipped, using, targets)
+
     pack = tuple(
-        BenchThing(
+        thing(
             kind,
-            names[kind],
             held.carried.get(kind, 0) + held.worn.get(kind, 0),
             held.worn.get(kind, 0) > 0,
-            kind in junk,
-            together.get(kind),
         )
         for kind in held.pack_kinds()
     )
-    around = tuple(
-        BenchThing(kind, names[kind], qty, False, kind in junk, together.get(kind))
-        for kind, qty in sorted(held.around.items())
-    )
-
-    verbs = []
-    needs: dict[str, str | None] = {}
-    for verb_id, verb in craft.verbs_in_scope(context):
-        if not craft.usable(context, verb_id, verb):
-            continue
-        enabled = all_hold(verb.needs, context)
-        reason = None if enabled else verb.cannot or "You can't do that here."
-        needs[verb_id] = reason
-        verbs.append(BenchVerb(verb_id, verb.name, verb.prompt, enabled, reason))
+    around = tuple(thing(kind, qty, False) for kind, qty in sorted(held.around.items()))
 
     state = context.state
     cards = []
     for scoped in craft.recipes_in_scope(context):
         made = craft.knows(state, scoped.id)
         if not made and not (
-            level == "open"
-            and scoped.id in state.glimpsed
-            and not scoped.recipe.secret
-            and craft.recipe_verb(context, scoped) in needs
+            level == "open" and scoped.id in state.glimpsed and not scoped.recipe.secret
         ):
             continue
         chosen = craft.plan(
             context, scoped, held, context.state.make_with.get(scoped.id)
         )
-        verb_id = craft.recipe_verb(context, scoped)
         parts = tuple(
             CardPart(
                 index=one.part.index,
+                role=one.part.role,
                 label=one.part.label,
                 qty=one.part.qty,
-                tool=one.part.tool,
                 consumed=one.part.consumed,
                 using=one.using,
                 using_name=None if one.using is None else names.get(one.using),
@@ -1114,12 +1048,8 @@ def _workbench(context: RuleContext) -> Workbench | None:
             )
             for one in chosen.parts
         )
-        reason = needs.get(verb_id)
-        if (
-            reason is None
-            and scoped.id in state.stopped
-            and not all_hold(scoped.recipe.when, context)
-        ):
+        reason = None
+        if scoped.id in state.stopped and not all_hold(scoped.recipe.when, context):
             reason = scoped.recipe.cannot or NOT_THE_MOMENT
         cards.append(
             Card(
@@ -1137,7 +1067,6 @@ def _workbench(context: RuleContext) -> Workbench | None:
     return Workbench(
         pack,
         around,
-        tuple(verbs),
         tuple(cards),
         help=level,
         think_minutes=rules.think_minutes,

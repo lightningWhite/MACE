@@ -45,6 +45,7 @@ from mace.model.effects import EFFECT_PAYLOADS, Effect
 from mace.model.encounter import EncounterTable
 from mace.model.entity import Entity
 from mace.model.event import CelestialEvent, PressureEvent
+from mace.model.fallback import CraftFallback
 from mace.model.front import WeatherFront
 from mace.model.game import CraftingRules, Game
 from mace.model.location import Location
@@ -82,6 +83,7 @@ CONTENT_COLLECTIONS: dict[str, type[ContentModel]] = {
     "celestialEvents": CelestialEvent,
     "climates": Climate,
     "combatProfiles": CombatProfile,
+    "craftFallbacks": CraftFallback,
     "encounterTables": EncounterTable,
     "entities": Entity,
     "goods": Good,

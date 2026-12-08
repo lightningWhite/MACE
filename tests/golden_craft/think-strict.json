@@ -15,12 +15,12 @@
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "stick",
         "flint-shard",
         "vine"
-      ],
-      "verb": "lash"
+      ]
     },
     {
       "kind": "think"
@@ -222,12 +222,12 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "stick",
           "flint-shard",
           "vine"
-        ],
-        "verb": "lash"
+        ]
       },
       "events": [
         {

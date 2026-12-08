@@ -271,8 +271,9 @@ export interface CraftMade {
 /** An attempt that did not work and cost its time. A `narrate` says what happened. */
 export interface CraftFailed {
   kind: "craft.failed";
-  verb: string;
-  things: string[];
+  /** The sorted ids of what was used and what it was used on. */
+  using: string[];
+  targets: string[];
   lost: Quantity[];
   recipe?: string;
   made?: Quantity[];
@@ -282,7 +283,7 @@ export interface CraftFailed {
 
 /** The engine's warmer-or-colder answer to a guess nothing was written for. */
 export interface Warmth {
-  kind: "closer" | "wrong-verb" | "extra";
+  kind: "closer" | "swapped" | "extra";
   /** For `closer`: what the first missing part is, in the recipe's own words. */
   part?: string;
 }
@@ -296,19 +297,40 @@ export interface CraftThought {
   count: number;
   part?: string;
   name?: string;
+  /** Which side of the recipe `part` is on: used, or worked on. */
+  role?: "using" | "target";
   hint?: string;
-  hintFrom?: "recipe" | "verb";
+  /** `generic`: the recipe and its verb said nothing, so `thought()` words it from `role`. */
+  hintFrom?: "recipe" | "verb" | "generic";
   /** The name of the recipe a quest stage aims at, when `part` leads toward it. */
   toward?: string;
   /** Nothing toward a quest's aim can be made yet: the label of the first part not at hand. */
   lacking?: string;
 }
 
+/** One way to read an attempt that fits more than one recipe. Never an id or a name. */
+export interface ChooseOption {
+  index: number;
+  /** The recipe's verb: a word, and what it is for. */
+  verb?: string;
+  prompt?: string;
+  /** 1-based, only on options that share a verb and prompt (or have neither). */
+  n?: number;
+}
+
+/**
+ * More than one recipe fits what was used on what. Nothing happened and no
+ * time passed: the same `craft` sent again with the `choice` is the answer.
+ */
+export interface CraftChoose {
+  kind: "craft.choose";
+  options: ChooseOption[];
+}
+
 /** An attempt turned down before anything happened: no time, no loss. */
 export interface CraftRefused {
   kind: "craft.refused";
   reason: string;
-  verb?: string;
   recipe?: string;
 }
 
@@ -589,6 +611,7 @@ export type GameEvent =
   | CombatModeChanged
   | CraftingHelpChanged
   | CraftMade
+  | CraftChoose
   | CraftFailed
   | CraftThought
   | CraftRefused
@@ -778,22 +801,15 @@ export interface BenchThing {
   name: string;
   qty: number;
   equipped: boolean;
-  /** Nothing could use it (guided and open help): grey it, but it stays selectable. */
-  junk: boolean;
   /**
-   * Open help only: opaque indices of the recipes it could be a part of. Not
-   * recipe ids; a front-end only intersects them across a selection.
+   * Opaque indices of the groups (a recipe, or a craft fallback that makes
+   * something) it could be *used* in. Guided and open help only; left out at
+   * strict, when nothing lights. Not recipe ids: a front-end only intersects
+   * them (`litForUsing` in `crafting.ts`).
    */
-  goesWith?: number[];
-}
-
-/** A verb the player knows; disabled ones say why. */
-export interface BenchVerb {
-  verb: string;
-  name: string;
-  prompt: string | null;
-  enabled: boolean;
-  reason: string | null;
+  asUsing?: number[];
+  /** The same for the groups it could be worked *on* in. */
+  asTarget?: number[];
 }
 
 /** Another held item that could fill a card's part. */
@@ -806,9 +822,10 @@ export interface Alternative {
 /** One part of a know-how card. `index` is what `make`'s `using` names. */
 export interface CardPart {
   index: number;
+  /** Whether it is used, or worked on. */
+  role: "using" | "target";
   label: string;
   qty: number;
-  tool: boolean;
   consumed: boolean;
   using: string | null;
   usingName: string | null;
@@ -833,7 +850,6 @@ export interface Card {
 export interface Workbench {
   pack: BenchThing[];
   around: BenchThing[];
-  verbs: BenchVerb[];
   knowHow: Card[];
   /** The level in effect, whoever chose it. */
   help: "strict" | "guided" | "open";
@@ -911,7 +927,7 @@ export type Action =
   | { kind: "settings.combat-mode"; combatMode: string | null }
   | { kind: "settings.crafting-help"; level: string | null }
   | { kind: "think" }
-  | { kind: "craft"; things: string[]; verb: string }
+  | { kind: "craft"; using: string[]; targets: string[]; choice?: number }
   | { kind: "make"; recipe: string; using?: Record<string, string> };
 
 /** A save file: packs, seed, character, and everything the player did. */

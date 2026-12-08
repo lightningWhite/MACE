@@ -6,7 +6,7 @@ docs/15-crafting.md § Know-how, § Which parts Make uses.
 from pathlib import Path
 from typing import Any
 
-from craft_support import ITEMS, RECIPES, VERBS, act, held, kinds, opened, payload
+from craft_support import ITEMS, RECIPES, act, held, kinds, opened, payload
 from mace.engine.actions import Craft, Make, decode
 from mace.engine.step import context_for, equip_item
 
@@ -212,7 +212,7 @@ def test_the_first_choice_is_what_was_used_at_discovery(tmp_path: Path) -> None:
         tmp_path,
         carrying={"branch": 3, "flint": 5, "obsidian": 2, "vine": 3},
     )
-    act(state, lib, Craft(("branch", "obsidian", "vine"), "lash"))
+    act(state, lib, Craft(targets=("branch", "obsidian", "vine")))
     assert state.make_with["tiny:spear"] == {
         1: "tiny:branch",
         2: "tiny:obsidian",
@@ -232,8 +232,8 @@ def test_remaking_by_trying_again_does_not_change_the_remembered_choice(
         tmp_path,
         carrying={"branch": 3, "flint": 5, "obsidian": 2, "vine": 3},
     )
-    act(state, lib, Craft(("branch", "obsidian", "vine"), "lash"))
-    act(state, lib, Craft(("branch", "flint", "vine"), "lash"))
+    act(state, lib, Craft(targets=("branch", "obsidian", "vine")))
+    act(state, lib, Craft(targets=("branch", "flint", "vine")))
     assert state.make_with["tiny:spear"][2] == "tiny:obsidian"
 
 
@@ -244,7 +244,7 @@ def test_a_remembered_choice_that_no_longer_fits_is_dropped_and_the_rest_kept(
         tmp_path,
         carrying={"branch": 3, "flint": 2, "obsidian": 1, "vine": 3},
     )
-    act(state, lib, Craft(("branch", "obsidian", "vine"), "lash"))
+    act(state, lib, Craft(targets=("branch", "obsidian", "vine")))
     act(state, lib, Make("spear"))
     assert state.make_with["tiny:spear"] == {1: "tiny:branch", 3: "tiny:vine"}
 
@@ -257,7 +257,7 @@ def test_part_choices_do_not_starve_a_later_part(tmp_path: Path) -> None:
             "name": "Frame",
             "verb": "lash",
             "known": True,
-            "inputs": [{"tag": "kindling"}, {"tag": "straight-stick"}],
+            "targets": [{"tag": "kindling"}, {"tag": "straight-stick"}],
             "output": [{"item": "frame"}],
         }
     ]
@@ -268,26 +268,17 @@ def test_part_choices_do_not_starve_a_later_part(tmp_path: Path) -> None:
     assert used(result) == ["twig", "branch"]
 
 
-def test_make_refuses_when_the_verb_needs_are_unmet(tmp_path: Path) -> None:
-    recipes = [
-        {
-            "id": "point",
-            "name": "Point",
-            "verb": "whittle",
-            "known": True,
-            "inputs": [{"item": "branch"}],
-            "output": [{"item": "frame"}],
-        }
-    ]
-    lib, state = opened(tmp_path, carrying={"branch": 1}, recipes=recipes)
-    result = act(state, lib, Make("point"))
-    assert payload(result, "craft.refused")["reason"] == "You'd need a knife for that."
-    assert held(state) == {"branch": 1}
-
-
 def test_make_and_craft_records_round_trip_through_decode() -> None:
-    craft = Craft(("branch", "tiny:flint"), "lash")
+    craft = Craft(using=("tiny:flint",), targets=("branch",))
     assert decode(craft.record()) == craft
+    assert craft.record() == {
+        "kind": "craft",
+        "using": ["tiny:flint"],
+        "targets": ["branch"],
+    }
+    chosen = Craft(targets=("branch",), choice=1)
+    assert chosen.record()["choice"] == 1
+    assert decode(chosen.record()) == chosen
 
     make = Make("spear", using=((2, "tiny:obsidian"), (3, "vine")))
     assert make.record() == {
@@ -304,7 +295,7 @@ def test_craft_and_make_both_spend_the_carried_copy_before_the_worn_one(
 ) -> None:
     """One rule for both actions: carried copies first, worn only if short."""
     for name, action in (
-        ("craft", Craft(("branch", "obsidian", "vine"), "lash")),
+        ("craft", Craft(targets=("branch", "obsidian", "vine"))),
         ("make", Make("spear")),
     ):
         lib, state = opened(
@@ -320,16 +311,3 @@ def test_craft_and_make_both_spend_the_carried_copy_before_the_worn_one(
         assert used(result) == ["branch", "obsidian", "vine"]
         assert state.protagonist.equipment == {"mainHand": "tiny:obsidian"}
         assert "tiny:obsidian" not in state.protagonist.inventory
-
-
-def test_make_refuses_a_recipe_whose_verb_is_not_for_crafting(tmp_path: Path) -> None:
-    lib, state = opened(
-        tmp_path,
-        carrying={"branch": 1, "flint": 1, "vine": 1},
-        recipes=KNOWN_SPEAR,
-        verbs=[{"id": "lash", "name": "Lash", "for": "gather"}, VERBS[1]],
-    )
-    before = dict(state.protagonist.inventory)
-    result = act(state, lib, Make("spear"))
-    assert payload(result, "craft.refused")["recipe"] == "tiny:spear"
-    assert state.protagonist.inventory == before

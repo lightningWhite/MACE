@@ -4440,7 +4440,10 @@ button:disabled {
 /* Everything on the bench is a button a thumb can hit. */
 .bench-tab,
 .bench-thing,
-.bench-verb,
+.bench-go,
+.bench-skip,
+.bench-back,
+.bench-option,
 .bench-think,
 .bench-make,
 .bench-clear,
@@ -4462,7 +4465,6 @@ button:disabled {
 }
 
 .bench-tab[aria-pressed="true"],
-.bench-thing[aria-pressed="true"],
 .card-option[aria-pressed="true"] {
   border-color: var(--warm);
   box-shadow: inset 0.2rem 0 0 var(--warm);
@@ -4475,8 +4477,9 @@ button:disabled {
 }
 
 .bench-things,
-.bench-verbs,
+.bench-options,
 .bench-cards,
+.card-roles,
 .card-parts,
 .card-options {
   list-style: none;
@@ -4490,32 +4493,87 @@ button:disabled {
   gap: 0.4rem;
 }
 
-/* Stays in view while the verbs are scrolled to, so what is selected is
-   never off the screen when a verb is tapped. */
+/* What has been picked in this step, in words. */
 .bench-selection {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
-  padding-block: 0.25rem;
-  background: var(--ground);
+  margin: 0;
+  min-block-size: 1.5rem;
+}
+
+/* The controls for the step in hand: one row, wrapping on a phone. */
+.bench-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+
+.bench-actions button {
+  padding-inline: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.bench-go {
+  grid-column: 1 / -1;
+  text-align: center;
+  background: var(--warm);
+  color: var(--ground);
+  border-color: var(--warm);
+  font-weight: 600;
+}
+
+.bench-skip,
+.bench-back,
+.bench-clear,
+.bench-think {
+  text-align: center;
+}
+
+.bench-step {
+  margin-block-end: 0;
+}
+
+.bench-chips {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  min-block-size: 2.75rem;
+  gap: 0.4rem;
+  margin: 0;
 }
 
-.bench-clear {
-  flex: none;
+.bench-chip {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999rem;
+  border: 2px solid var(--pick-edge);
+  background: var(--pick);
+  color: var(--pick-ink);
+  font-size: 0.9rem;
 }
 
-.bench-verbs {
+.bench-chip-none {
+  background: none;
+  color: var(--ink-dim);
+  border-style: dashed;
+  border-color: var(--edge);
+}
+
+/* The question when two recipes fit: each option is a verb's words. */
+.bench-which {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--warm);
+  border-radius: 0.5rem;
+  background: var(--ground-raised);
+}
+
+.bench-which-ask {
+  margin: 0 0 0.5rem;
+}
+
+.bench-options {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
   gap: 0.5rem;
 }
 
-.bench-verb {
+.bench-option {
   inline-size: 100%;
   display: flex;
   flex-direction: column;
@@ -4541,6 +4599,11 @@ button:disabled {
 .bench-make {
   inline-size: 100%;
   text-align: center;
+}
+
+.bench-actions .bench-think {
+  inline-size: auto;
+  line-height: 1.15;
 }
 
 .bench-make {
@@ -4659,15 +4722,65 @@ button:disabled {
   }
 }
 
-/* Junk: nothing could use it. Still selectable, only quieter. */
-.bench-thing-junk {
-  opacity: 0.5;
+/*
+ * Yellow is picked, green goes with what is picked (guided and open help).
+ * Both keep dark text on a light fill in either theme, and neither is colour
+ * alone: a picked thing has a solid border and a dot, a lit one a dashed
+ * border and a tick.
+ */
+.bench {
+  --pick: #f6d860;
+  --pick-edge: #8a6a00;
+  --pick-ink: #231b00;
+  --lit: #b7ecc4;
+  --lit-edge: #1d6b34;
+  --lit-ink: #07290f;
 }
 
-/* Open help: goes with everything picked so far. */
-.bench-thing-with {
-  border-color: var(--life);
-  box-shadow: inset 0.2rem 0 0 var(--life);
+.bench-thing-picked {
+  background: var(--pick);
+  color: var(--pick-ink);
+  border: 2px solid var(--pick-edge);
+  font-weight: 600;
+}
+
+.bench-thing-lit {
+  background: var(--lit);
+  color: var(--lit-ink);
+  border: 2px dashed var(--lit-edge);
+}
+
+.bench-thing-picked .dim,
+.bench-thing-lit .dim {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.bench-mark {
+  margin-inline-end: 0.35rem;
+  font-weight: 700;
+}
+
+.card-roles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.card-role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.card-role-name {
+  min-inline-size: 2.2rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
 }
 
 .bench-new {
@@ -4679,7 +4792,6 @@ button:disabled {
 }
 
 /* A result drawn where the player tapped sits just under the control. */
-.bench-verbs + .bench-think + .bench-latest,
 .card .bench-latest {
   margin-block-start: 0.5rem;
 }

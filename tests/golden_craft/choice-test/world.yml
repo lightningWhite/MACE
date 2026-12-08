@@ -1,0 +1,117 @@
+entities:
+  - id: castaway
+    kind: actor
+    name: "Castaway"
+    playable: true
+    stats:
+      hitpoints: {base: 20, max: 20}
+      stamina: {base: 10, max: 10}
+    inventory:
+      - {item: pebble, qty: 2}
+      - {item: vine, qty: 3}
+      - {item: flint-shard}
+      - {item: birch-bark}
+      - {item: dry-grass}
+
+  - id: pebble
+    kind: item
+    name: "Pebble"
+    description: "Smooth, grey, and of no particular use."
+    item: {baseValue: 0}
+
+  - id: vine
+    kind: item
+    name: "Vine"
+    description: "Tough and stringy. It would hold a knot."
+    tags: [cordage]
+    item: {baseValue: 1}
+
+  - id: flint-shard
+    kind: item
+    name: "Flint Shard"
+    description: "Hard and glassy, with an edge you would not test with a thumb."
+    item: {baseValue: 2}
+
+  - id: birch-bark
+    kind: item
+    name: "Birch Bark"
+    description: "Papery curls that would catch from a look."
+    tags: [tinder]
+    item: {baseValue: 1}
+
+  - id: dry-grass
+    kind: item
+    name: "Dry Grass"
+    description: "A pale handful, light as breath."
+    tags: [dry-fibre]
+    item: {baseValue: 0}
+
+  - id: sling
+    kind: item
+    name: "Sling"
+    description: "A loop of vine around a stone."
+    item: {baseValue: 3}
+
+  - id: bolas
+    kind: item
+    name: "Bolas"
+    description: "A stone knotted into a vine."
+    item: {baseValue: 3}
+
+  - id: smoulder
+    kind: item
+    name: "Smouldering Bundle"
+    description: "A glowing heart in a nest of fibre."
+    item: {baseValue: 0}
+
+verbs:
+  - id: lash
+    name: "Lash"
+    prompt: "Bind them together"
+  - id: combine
+    name: "Combine"
+
+recipes:
+  # The same two things, two ways: the engine asks. The sling wants two
+  # pebbles, which is more than the player has once the bolas are made.
+  - id: sling
+    name: "Sling"
+    verb: lash
+    targets:
+      - {item: pebble, qty: 2, label: "pebbles"}
+      - {tag: cordage, label: "something to bind with"}
+    minutes: 15
+    output:
+      - {item: sling}
+    say: "You cradle the stones in a loop of vine."
+
+  - id: bolas
+    name: "Bolas"
+    verb: combine
+    targets:
+      - {item: pebble, label: "a pebble"}
+      - {tag: cordage, label: "something to bind with"}
+    minutes: 15
+    output:
+      - {item: bolas}
+    say: "You knot the vine round the pebble, to be swung and let go."
+
+  # Either kind of tinder will do, and both together are not a stray thing.
+  - id: smoulder
+    name: "Smouldering Bundle"
+    using:
+      - {item: flint-shard, label: "something to strike with"}
+    targets:
+      - label: "tinder"
+        anyOf: [{tag: tinder}, {tag: dry-fibre}]
+    minutes: 10
+    output:
+      - {item: smoulder}
+    say: "A spark lands, and the fibre blooms red."
+    nearMisses:
+      - swapped: true
+        say: "You rub the flint with the grass, which does neither of them any good."
+locations:
+  - id: clearing
+    name: "The Clearing"
+    description: "A ring of trees, and a log to sit on."

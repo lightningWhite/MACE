@@ -1,0 +1,203 @@
+{
+ "note": "The owner's scenario of tests/test_craft_roles.py: its bench as the engine projects it, and what mace.session.highlight lights for each pick. tests/test_craft_roles.py checks the Python side and web/src/crafting.test.ts the TypeScript side, so the two copies of the rule cannot drift. Regenerate by hand only if the rule changes.",
+ "bench": [
+  {
+   "item": "tiny:axe",
+   "name": "Axe",
+   "qty": 1,
+   "equipped": false,
+   "asUsing": [
+    1
+   ],
+   "asTarget": []
+  },
+  {
+   "item": "tiny:branch",
+   "name": "Branch",
+   "qty": 2,
+   "equipped": false,
+   "asUsing": [],
+   "asTarget": [
+    1
+   ]
+  },
+  {
+   "item": "tiny:flint",
+   "name": "Flint",
+   "qty": 1,
+   "equipped": false,
+   "asUsing": [
+    0
+   ],
+   "asTarget": []
+  },
+  {
+   "item": "tiny:husk",
+   "name": "Husk",
+   "qty": 1,
+   "equipped": false,
+   "asUsing": [],
+   "asTarget": [
+    0
+   ]
+  },
+  {
+   "item": "tiny:knife",
+   "name": "Knife",
+   "qty": 1,
+   "equipped": false,
+   "asUsing": [
+    0
+   ],
+   "asTarget": []
+  },
+  {
+   "item": "tiny:striker",
+   "name": "Striker",
+   "qty": 1,
+   "equipped": false,
+   "asUsing": [
+    2
+   ],
+   "asTarget": []
+  }
+ ],
+ "cases": [
+  {
+   "step": "using",
+   "using": [],
+   "lit": []
+  },
+  {
+   "step": "using",
+   "using": [
+    "tiny:knife"
+   ],
+   "lit": [
+    "tiny:flint",
+    "tiny:husk"
+   ]
+  },
+  {
+   "step": "using",
+   "using": [
+    "tiny:knife",
+    "tiny:flint"
+   ],
+   "lit": [
+    "tiny:husk"
+   ]
+  },
+  {
+   "step": "using",
+   "using": [
+    "tiny:axe"
+   ],
+   "lit": [
+    "tiny:branch"
+   ]
+  },
+  {
+   "step": "using",
+   "using": [
+    "tiny:axe",
+    "tiny:flint"
+   ],
+   "lit": []
+  },
+  {
+   "step": "using",
+   "using": [
+    "tiny:axe",
+    "tiny:knife"
+   ],
+   "lit": []
+  },
+  {
+   "step": "using",
+   "using": [
+    "tiny:striker"
+   ],
+   "lit": []
+  },
+  {
+   "step": "targets",
+   "using": [],
+   "lit": [
+    "tiny:branch",
+    "tiny:husk"
+   ],
+   "targets": []
+  },
+  {
+   "step": "targets",
+   "using": [
+    "tiny:knife"
+   ],
+   "lit": [
+    "tiny:husk"
+   ],
+   "targets": []
+  },
+  {
+   "step": "targets",
+   "using": [
+    "tiny:knife",
+    "tiny:flint"
+   ],
+   "lit": [
+    "tiny:husk"
+   ],
+   "targets": []
+  },
+  {
+   "step": "targets",
+   "using": [
+    "tiny:knife",
+    "tiny:flint"
+   ],
+   "lit": [],
+   "targets": [
+    "tiny:husk"
+   ]
+  },
+  {
+   "step": "targets",
+   "using": [
+    "tiny:axe"
+   ],
+   "lit": [
+    "tiny:branch"
+   ],
+   "targets": []
+  },
+  {
+   "step": "targets",
+   "using": [
+    "tiny:axe"
+   ],
+   "lit": [],
+   "targets": [
+    "tiny:branch"
+   ]
+  },
+  {
+   "step": "targets",
+   "using": [],
+   "lit": [],
+   "targets": [
+    "tiny:husk"
+   ]
+  },
+  {
+   "step": "targets",
+   "using": [
+    "tiny:flint"
+   ],
+   "lit": [
+    "tiny:husk"
+   ],
+   "targets": []
+  }
+ ]
+}

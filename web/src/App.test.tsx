@@ -935,9 +935,13 @@ describe("the workbench", () => {
     expect(screen.queryByText("Crafting help")).toBeNull();
   });
 
-  it("is a tab in a crafting game, and sends what is done at it", async () => {
+  it("is a tab in a crafting game, asks which was meant, and sends what is done at it", async () => {
     const user = userEvent.setup();
-    const service = fakeService({ opening: craftOpening, script: craftSteps });
+    // The recording's own question and its answer, then a think.
+    const service = fakeService({
+      opening: craftOpening,
+      script: [craftSteps[8], craftSteps[9], craftSteps[0]].filter((one) => one !== undefined),
+    });
     stub(service);
     render(<App />);
     await user.click(await screen.findByRole("button", { name: /Farmhand/ }));
@@ -945,20 +949,31 @@ describe("the workbench", () => {
     await screen.findByText(/You wash up on a beach/);
 
     await user.click(screen.getByRole("tab", { name: "Bench" }));
-    await user.click(screen.getByRole("button", { name: /^Stick/ }));
+    await user.click(screen.getByRole("button", { name: "Skip: use nothing" }));
     await user.click(screen.getByRole("button", { name: /^Pebble/ }));
-    await user.click(screen.getByRole("button", { name: /^Lash/ }));
+    await user.click(screen.getByRole("button", { name: /^Vine/ }));
+    await user.click(screen.getByRole("button", { name: "Try it" }));
     await waitFor(() => expect(service.taken()).toBe(1));
-    await user.click(await screen.findByRole("button", { name: /^Think/ }));
+    // Two recipes fit: the engine asks, in the verbs' words.
+    await user.click(await screen.findByRole("button", { name: /^Combine/ }));
     await waitFor(() => expect(service.taken()).toBe(2));
+    expect(screen.queryByRole("group", { name: "Which did you mean?" })).toBeNull();
+    await user.click(await screen.findByRole("button", { name: /^Think/ }));
+    await waitFor(() => expect(service.taken()).toBe(3));
 
     const acted = service.calls.filter((call) => call.path.endsWith("/actions"));
     expect(acted[0]?.body).toEqual({
       kind: "craft",
-      things: ["spear-test:pebble", "spear-test:stick"],
-      verb: "spear-test:lash",
+      using: [],
+      targets: ["spear-test:pebble", "spear-test:vine"],
     });
-    expect(acted[1]?.body).toEqual({ kind: "think" });
+    expect(acted[1]?.body).toEqual({
+      kind: "craft",
+      using: [],
+      targets: ["spear-test:pebble", "spear-test:vine"],
+      choice: 1,
+    });
+    expect(acted[2]?.body).toEqual({ kind: "think" });
   });
 
   it("comes down for what the world asks of the player", async () => {

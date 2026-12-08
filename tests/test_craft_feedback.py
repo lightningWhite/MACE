@@ -23,8 +23,6 @@ from mace.session.view import view as project_view
 
 HERE = Path(__file__).resolve().parent / "golden_craft" / "feedback-test"
 P = "feedback-test:"
-COMBINE = "mace.core:combine"
-STRIKE = P + "strike"
 
 
 def fresh() -> tuple[Library, GameState]:
@@ -32,8 +30,21 @@ def fresh() -> tuple[Library, GameState]:
     return lib, begin(lib, "feedback-test", "feedback").state
 
 
-def failed(lib: Library, state: GameState, *things: str, verb: str) -> dict[str, Any]:
-    result = act(state, lib, Craft(tuple(P + one for one in things), verb))
+def failed(
+    lib: Library,
+    state: GameState,
+    *,
+    using: tuple[str, ...] = (),
+    targets: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    result = act(
+        state,
+        lib,
+        Craft(
+            using=tuple(P + one for one in using),
+            targets=tuple(P + one for one in targets),
+        ),
+    )
     return payload(result, "craft.failed")
 
 
@@ -65,7 +76,7 @@ def standing(state: GameState, definition: str) -> list[str]:
 
 def test_a_minute_lifespan_starts_after_the_action_that_made_it() -> None:
     lib, state = fresh()
-    act(state, lib, Craft((P + "dry-grass", P + "flint"), STRIKE))
+    act(state, lib, Craft(using=(P + "flint",), targets=(P + "dry-grass",)))
     (glow,) = standing(state, "smouldering-tinder")
     now = state.tick * 30 + state.craft_minutes
     # The ten minutes of making it did not count against its twenty-five.
@@ -74,13 +85,13 @@ def test_a_minute_lifespan_starts_after_the_action_that_made_it() -> None:
 
 def test_ten_minutes_with_no_tick_age_a_minute_lifespan() -> None:
     lib, state = fresh()
-    act(state, lib, Craft((P + "dry-grass", P + "flint"), STRIKE))
+    act(state, lib, Craft(using=(P + "flint",), targets=(P + "dry-grass",)))
     ticks = state.tick
     # Two wrong guesses of ten minutes each: twenty, not yet twenty-five.
-    act(state, lib, Craft((P + "shell",), COMBINE))
-    act(state, lib, Craft((P + "shell",), STRIKE))
+    act(state, lib, Craft(targets=(P + "shell",)))
+    act(state, lib, Craft(targets=(P + "twig",)))
     assert standing(state, "smouldering-tinder")
-    result = act(state, lib, Craft((P + "shell", P + "twig"), COMBINE))
+    result = act(state, lib, Craft(targets=(P + "shell", P + "twig")))
     # Thirty by now. No whole tick went past in the last two attempts at
     # least, and the glow is out all the same.
     assert not standing(state, "smouldering-tinder")
@@ -94,7 +105,7 @@ def test_ten_minutes_with_no_tick_age_a_minute_lifespan() -> None:
 
 def test_a_tick_ages_a_minute_lifespan_by_the_ticks_length_once() -> None:
     lib, state = fresh()
-    act(state, lib, Craft((P + "dry-grass", P + "flint"), STRIKE))
+    act(state, lib, Craft(using=(P + "flint",), targets=(P + "dry-grass",)))
     (glow,) = standing(state, "smouldering-tinder")
     before = state.entities[glow].expires_at
     # Twenty-five minutes of life: one thirty-minute tick ends it, and a
@@ -107,8 +118,12 @@ def test_a_tick_ages_a_minute_lifespan_by_the_ticks_length_once() -> None:
 
 def test_a_minute_lifespan_becomes_something_that_starts_its_own_clock() -> None:
     lib, state = fresh()
-    act(state, lib, Craft((P + "dry-grass", P + "flint"), STRIKE))
-    act(state, lib, Craft((P + "smouldering-tinder", P + "twig"), COMBINE))
+    act(state, lib, Craft(using=(P + "flint",), targets=(P + "dry-grass",)))
+    act(
+        state,
+        lib,
+        Craft(using=(P + "twig",), targets=(P + "smouldering-tinder",)),
+    )
     (flame,) = standing(state, "small-flame")
     assert state.entities[flame].expires_at is not None
     act(state, lib, Wait(2))
@@ -121,61 +136,65 @@ def test_a_minute_lifespan_becomes_something_that_starts_its_own_clock() -> None
 
 def test_a_part_of_a_recipe_is_closer_and_names_what_is_missing_by_its_label() -> None:
     lib, state = fresh()
-    found = failed(lib, state, "twig", verb=COMBINE)
+    found = failed(lib, state, using=("twig",))
     assert found["warmth"] == {"kind": "closer", "part": "the glowing tinder"}
 
 
-def test_the_right_things_with_the_wrong_verb_belong_together() -> None:
+def test_the_right_things_in_the_wrong_roles_belong_together_the_other_way_round() -> (
+    None
+):
     lib, state = fresh()
-    found = failed(lib, state, "dry-grass", "flint", verb=COMBINE)
-    assert found["warmth"] == {"kind": "wrong-verb"}
+    found = failed(lib, state, using=("dry-grass",), targets=("flint",))
+    assert found["warmth"] == {"kind": "swapped"}
 
 
 def test_everything_the_recipe_wants_and_more_is_extra() -> None:
     lib, state = fresh()
-    found = failed(lib, state, "dry-grass", "flint", "twig", verb=STRIKE)
+    found = failed(lib, state, using=("flint",), targets=("dry-grass", "twig"))
     assert found["warmth"] == {"kind": "extra"}
 
 
 def test_nothing_near_gets_no_warmth() -> None:
     lib, state = fresh()
-    assert "warmth" not in failed(lib, state, "shell", verb=COMBINE)
+    assert "warmth" not in failed(lib, state, targets=("shell",))
 
 
 def test_a_near_miss_and_a_fallback_still_win_over_warmth() -> None:
     lib, state = fresh()
-    near = act(state, lib, Craft((P + "wet-tinder", P + "knife", P + "twig"), COMBINE))
+    near = act(
+        state, lib, Craft(using=(P + "knife",), targets=(P + "wet-tinder", P + "twig"))
+    )
     assert "warmth" not in payload(near, "craft.failed")
     said = [e.payload().get("text") for e in near.events if e.kind == "narrate"]
     assert said == ["The damp stuff only smokes and sulks."]
-    fell = failed(lib, state, "cobble", verb=STRIKE)
+    fell = failed(lib, state, using=("cobble",), targets=("cobble",))
     assert "warmth" not in fell
 
 
 def test_strict_help_gets_none_of_it() -> None:
     lib, state = fresh()
     state.craft_help = "strict"
-    assert "warmth" not in failed(lib, state, "twig", verb=COMBINE)
-    assert "warmth" not in failed(lib, state, "dry-grass", "flint", verb=COMBINE)
+    assert "warmth" not in failed(lib, state, using=("twig",))
+    assert "warmth" not in failed(lib, state, using=("dry-grass",), targets=("flint",))
 
 
-def test_warmth_costs_the_verbs_minutes_loses_nothing_and_is_tried() -> None:
+def test_warmth_costs_the_try_minutes_loses_nothing_and_is_tried() -> None:
     lib, state = fresh()
     before = dict(state.protagonist.inventory)
     minutes = state.tick * 30 + state.craft_minutes
-    result = act(state, lib, Craft((P + "twig",), COMBINE))
+    result = act(state, lib, Craft(using=(P + "twig",)))
     assert payload(result, "craft.failed")["lost"] == []
     assert state.protagonist.inventory == before
     assert state.tick * 30 + state.craft_minutes == minutes + 10
-    again = act(state, lib, Craft((P + "twig",), COMBINE))
+    again = act(state, lib, Craft(using=(P + "twig",)))
     assert payload(again, "craft.refused")["reason"] == "You've tried that already."
 
 
 def test_a_recipe_already_known_is_not_warm() -> None:
     lib, state = fresh()
-    act(state, lib, Craft((P + "dry-grass", P + "flint"), STRIKE))
+    act(state, lib, Craft(using=(P + "flint",), targets=(P + "dry-grass",)))
     state.known_recipes.extend([P + "small-flame", P + "campfire"])
-    assert "warmth" not in failed(lib, state, "twig", verb=COMBINE)
+    assert "warmth" not in failed(lib, state, using=("twig",))
 
 
 def test_an_unlabelled_item_part_is_not_named_by_its_item(tmp_path: Path) -> None:
@@ -184,7 +203,7 @@ def test_an_unlabelled_item_part_is_not_named_by_its_item(tmp_path: Path) -> Non
             "id": "spear",
             "name": "Spear",
             "verb": "lash",
-            "inputs": [{"item": "branch"}, {"item": "vine"}],
+            "targets": [{"item": "branch"}, {"item": "vine"}],
             "output": [{"item": "spear"}],
         }
     ]
@@ -195,45 +214,43 @@ def test_an_unlabelled_item_part_is_not_named_by_its_item(tmp_path: Path) -> Non
         recipes=recipes,
     )
     state = begin(lib, "tiny").state
-    found = act(state, lib, Craft(("branch",), "lash"))
+    found = act(state, lib, Craft(targets=("branch",)))
     assert payload(found, "craft.failed")["warmth"] == {"kind": "closer"}
 
 
-# ── Junk and what goes with what ─────────────────────────────────────────────
+# ── What goes with what ─────────────────────────────────────────────────────
 
 
-def test_guided_greys_what_nothing_could_use_and_keeps_the_fallbacks_stone() -> None:
+def test_guided_sends_the_groups_each_thing_could_be_used_and_worked_on_in() -> None:
     lib, state = fresh()
     things = {one["item"]: one for one in bench(lib, state)["pack"]}
-    assert things[P + "shell"]["junk"] is True
-    assert things[P + "cobble"]["junk"] is False  # the strike fallback uses it
-    assert things[P + "twig"]["junk"] is False
-    assert things[P + "knife"]["junk"] is False
-    assert all("goesWith" not in one for one in things.values())
+    assert (
+        things[P + "shell"]["asUsing"] == [] and things[P + "shell"]["asTarget"] == []
+    )
+    # The flint is only ever used (the glow), the grass only worked on.
+    assert things[P + "flint"]["asUsing"] and not things[P + "flint"]["asTarget"]
+    assert (
+        things[P + "dry-grass"]["asTarget"] and not things[P + "dry-grass"]["asUsing"]
+    )
+    # The cobble is a group of its own through the fallback that makes chips.
+    assert things[P + "cobble"]["asUsing"] and things[P + "cobble"]["asTarget"]
+    assert all(isinstance(group, int) for group in things[P + "flint"]["asUsing"])
+    # Opaque: nothing in the projection names a recipe by its id.
+    assert "glow" not in str(things)
 
 
-def test_strict_marks_no_junk_and_sends_no_groups() -> None:
+def test_strict_sends_no_groups_at_all() -> None:
     lib, state = fresh()
     state.craft_help = "strict"
     for thing in bench(lib, state)["pack"]:
-        assert thing["junk"] is False
-        assert "goesWith" not in thing
+        assert "asUsing" not in thing and "asTarget" not in thing
 
 
-def test_open_sends_opaque_groups_things_in_a_recipe_share() -> None:
+def test_open_sends_the_same_groups_as_guided() -> None:
     lib, state = fresh()
+    guided = bench(lib, state)["pack"]
     state.craft_help = "open"
-    things = {one["item"]: one for one in bench(lib, state)["pack"]}
-    grass, flint, shell = (
-        things[P + "dry-grass"],
-        things[P + "flint"],
-        things[P + "shell"],
-    )
-    assert shell["junk"] is True and shell["goesWith"] == []
-    assert set(grass["goesWith"]) & set(flint["goesWith"])
-    assert all(isinstance(group, int) for group in grass["goesWith"])
-    # Opaque: nothing in the projection names a recipe by its id.
-    assert "glow" not in str(things)
+    assert bench(lib, state)["pack"] == guided
 
 
 # ── Think that aims ──────────────────────────────────────────────────────────
@@ -261,7 +278,7 @@ def test_think_leans_toward_the_aimed_recipe_over_content_order() -> None:
     lib, state = fresh()
     thought = think(lib, state, 2)
     # The shirt's rag is first in content order; the story wants the fire.
-    assert thought["part"] == P + "dry-grass"
+    assert thought["part"] == P + "flint" and thought["role"] == "using"
     assert thought["toward"] == "Campfire"
 
 
@@ -270,7 +287,7 @@ def test_think_without_aims_is_as_it_was() -> None:
     for progress in state.quests.values():
         progress.status = QuestStatus.FAILED
     thought = think(lib, state, 2)
-    assert thought["part"] == P + "shirt"
+    assert thought["part"] == P + "knife"
     assert "toward" not in thought
 
 
@@ -306,7 +323,7 @@ def deadly(root: Path, minutes: int) -> tuple[Library, GameState]:
                 "id": "gash",
                 "name": "Gash",
                 "verb": "lash",
-                "inputs": [{"item": "branch"}],
+                "targets": [{"item": "branch"}],
                 "output": [{"item": "spear"}],
                 "minutes": minutes,
                 "effects": [
@@ -338,7 +355,7 @@ def test_dying_at_the_bench_ends_the_game_whether_or_not_a_tick_passed(
     tmp_path: Path, minutes: int
 ) -> None:
     lib, state = deadly(tmp_path, minutes)
-    result = act(state, lib, Craft(("branch",), "lash"))
+    result = act(state, lib, Craft(targets=("branch",)))
     assert state.protagonist.pools["hitpoints"] <= 0
     assert state.outcome is Outcome.LOST
     assert "game.over" in [event.kind for event in result.events]
@@ -357,7 +374,7 @@ def test_a_little_hitpoints_is_not_death() -> None:
 
 def test_make_is_exported_with_the_bench_verbs() -> None:
     # Guards the package surface the new modules were added to.
-    assert callable(craft.warmth) and callable(craft.of_use) and callable(craft.groups)
+    assert callable(craft.warmth) and callable(craft.groups)
     assert Make("glow").recipe == "glow"
 
 
@@ -387,7 +404,7 @@ def spans(root: Path, minutes: int) -> tuple[Library, GameState]:
             "id": "make-glow",
             "name": "Glow",
             "verb": "lash",
-            "inputs": [{"item": "branch"}],
+            "targets": [{"item": "branch"}],
             "output": [{"place": "glow"}],
             "minutes": minutes,
         },
@@ -395,7 +412,7 @@ def spans(root: Path, minutes: int) -> tuple[Library, GameState]:
             "id": "make-torch",
             "name": "Torch",
             "verb": "strike",
-            "inputs": [{"item": "twig"}],
+            "targets": [{"item": "twig"}],
             "output": [{"place": "torch"}],
             "minutes": minutes,
         },
@@ -416,11 +433,11 @@ def of(state: GameState, definition: str) -> list[Any]:
 
 def test_a_craft_of_several_ticks_does_not_age_what_it_made(tmp_path: Path) -> None:
     lib, state = spans(tmp_path, 70)
-    act(state, lib, Craft(("branch",), "lash"))
+    act(state, lib, Craft(targets=("branch",)))
     (glow,) = of(state, "glow")
     assert state.tick >= 2
     assert glow.expires_at == state.tick * 30 + state.craft_minutes + 25
-    act(state, lib, Craft(("twig",), "strike"))
+    act(state, lib, Craft(targets=("twig",)))
     (torch,) = of(state, "torch")
     assert torch.lifespan == 3
 
@@ -429,7 +446,7 @@ def test_a_replacement_continues_from_the_exact_minute_the_old_one_ended(
     tmp_path: Path,
 ) -> None:
     lib, state = spans(tmp_path, 10)
-    act(state, lib, Craft(("branch",), "lash"))
+    act(state, lib, Craft(targets=("branch",)))
     (glow,) = of(state, "glow")
     ends = glow.expires_at
     assert ends is not None
@@ -443,19 +460,10 @@ def test_a_guess_made_under_strict_stays_tried_when_help_is_raised() -> None:
 
     lib, state = fresh()
     state.craft_help = "strict"
-    assert "warmth" not in failed(lib, state, "twig", verb=COMBINE)
+    assert "warmth" not in failed(lib, state, using=("twig",))
     act(state, lib, ChangeCraftingHelp("guided"))
-    again = act(state, lib, Craft((P + "twig",), COMBINE))
+    again = act(state, lib, Craft(using=(P + "twig",)))
     assert payload(again, "craft.refused")["reason"] == "You've tried that already."
-
-
-def test_what_a_near_miss_expects_is_not_junk() -> None:
-    lib, state = fresh()
-    # The spoil-tinder near miss lists the twig as an `extra`; take it out of
-    # every other use to be sure it is the near miss that keeps it.
-    context = context_for(lib, state)
-    assert P + "twig" in craft.of_use(context, [P + "twig", P + "shell"])
-    assert P + "shell" not in craft.of_use(context, [P + "twig", P + "shell"])
 
 
 def test_think_does_not_say_toward_for_the_aimed_recipe_itself() -> None:
@@ -467,7 +475,7 @@ def test_think_does_not_say_toward_for_the_aimed_recipe_itself() -> None:
     place(context_for(lib, state), P + "small-flame", None)
     state.known_recipes.extend([P + "glow", P + "small-flame"])
     thought = think(lib, state, 2)
-    assert thought["part"] == P + "small-flame"
+    assert thought["part"] == P + "twig"
     assert "toward" not in thought
 
 
@@ -484,10 +492,11 @@ def test_think_names_what_is_lacking_rather_than_pointing_at_the_unrelated() -> 
     assert thought["toward"] == "Campfire"
     again = think(lib, state, 1)
     assert "hint" not in again and again["lacking"] == "dry tinder"
-    # With nothing at all of the chain at hand it is the same raw material.
+    # With no kindling either, the campfire's first part is the one not at hand,
+    # and nothing makes kindling.
     state.protagonist.inventory.pop(P + "twig")
     far = think(lib, state, 2)
-    assert far["lacking"] == "dry tinder" and far["toward"] == "Campfire"
+    assert far["lacking"] == "kindling" and "toward" not in far
 
 
 def test_lacking_is_not_sent_at_strict_or_without_aims() -> None:
@@ -500,4 +509,4 @@ def test_lacking_is_not_sent_at_strict_or_without_aims() -> None:
     for progress in state.quests.values():
         progress.status = QuestStatus.FAILED
     thought = think(lib, state, 2)
-    assert thought["part"] == P + "shirt" and "lacking" not in thought
+    assert thought["part"] == P + "knife" and "lacking" not in thought

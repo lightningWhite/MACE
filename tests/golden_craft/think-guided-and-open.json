@@ -22,12 +22,12 @@
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "stick",
         "flint-shard",
         "vine"
-      ],
-      "verb": "lash"
+      ]
     },
     {
       "kind": "think"
@@ -193,7 +193,8 @@
           "kind": "craft.thought",
           "count": 4,
           "part": "trying-test:stick",
-          "name": "Stick"
+          "name": "Stick",
+          "role": "target"
         },
         {
           "kind": "choices",
@@ -236,6 +237,7 @@
           "count": 4,
           "part": "trying-test:stick",
           "name": "Stick",
+          "role": "target",
           "hint": "You could bind something with it.",
           "hintFrom": "recipe"
         },
@@ -289,6 +291,7 @@
           "count": 4,
           "part": "trying-test:stick",
           "name": "Stick",
+          "role": "target",
           "hint": "You could bind something with it.",
           "hintFrom": "recipe"
         },
@@ -326,12 +329,12 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "stick",
           "flint-shard",
           "vine"
-        ],
-        "verb": "lash"
+        ]
       },
       "events": [
         {
@@ -497,7 +500,8 @@
           "kind": "craft.thought",
           "count": 3,
           "part": "trying-test:vine",
-          "name": "Vine"
+          "name": "Vine",
+          "role": "target"
         },
         {
           "kind": "choices",
@@ -540,6 +544,7 @@
           "count": 3,
           "part": "trying-test:vine",
           "name": "Vine",
+          "role": "target",
           "hint": "Bind them together",
           "hintFrom": "verb"
         },
@@ -614,6 +619,7 @@
           "count": 3,
           "part": "trying-test:vine",
           "name": "Vine",
+          "role": "target",
           "hint": "Bind them together",
           "hintFrom": "verb"
         },
@@ -673,13 +679,6 @@
         {
           "kind": "inventory.changed",
           "actor": "trying-test:castaway",
-          "item": "trying-test:stick",
-          "delta": -1,
-          "quantity": 6
-        },
-        {
-          "kind": "inventory.changed",
-          "actor": "trying-test:castaway",
           "item": "trying-test:roast-fish",
           "delta": 1,
           "quantity": 1
@@ -691,10 +690,6 @@
           "used": [
             {
               "item": "trying-test:raw-fish",
-              "qty": 1
-            },
-            {
-              "item": "trying-test:stick",
               "qty": 1
             }
           ],

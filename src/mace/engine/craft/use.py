@@ -1,16 +1,19 @@
-"""Which things at the Workbench are of any use, and which go together.
+"""Which things at the Workbench go with which, as opaque groups.
 
-Under `guided` help the Workbench greys out what no recipe and no verb
-fallback could ever use, so a player is not offered a pocketful of
-beach-litter to guess at. Under `open` help it also says which things share a
-recipe, so picking one can light up what goes with it.
+Under `guided` and `open` help the Workbench lights up what goes with what the
+player has picked, so a pocketful of things is not a pocketful of equally
+likely suspects. The grouping is decided here, from the content, and sent as
+data. It is opaque by design: a thing carries the indices of the groups it
+could be used in (`asUsing`) and worked on in (`asTarget`), and a front-end only
+intersects them (`mace.session.highlight` is the reference). It never learns a
+recipe's id or name. It does reveal which things the player holds share some
+recipe, which is the whole point of the highlight and is why `strict` help
+sends nothing (docs/15-crafting.md § Which things go together).
 
-Both are decided here, from the content, and sent as data. The grouping is
-opaque by design: a thing carries the indices of the recipes it belongs to,
-and a front-end only intersects them. It never learns a recipe's id or name.
-It does reveal which things the player holds share some recipe, which is the
-whole point of the highlight and is why it is sent under `open` help only
-(docs/15-crafting.md § Which things are of use).
+A group is a recipe that is not `secret`, known ones included, numbered by its
+position among those in content order; then each craft fallback that makes
+something, numbered on from there. A fallback that only says something is not a
+group: it is a reaction to a mistake, not a thing to steer the player toward.
 
 Nothing here changes the playthrough.
 """
@@ -20,26 +23,21 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from mace.engine.context import RuleContext
-from mace.engine.craft import miss
+from mace.engine.craft.miss import fallback_matches
 from mace.engine.craft.scope import (
+    fallbacks_in_scope,
     parts_of,
     provides,
     recipes_in_scope,
-    usable,
-    usable_verb,
-    verbs_in_scope,
 )
 
-__all__ = ["groups", "of_use"]
+__all__ = ["groups"]
 
 
-def groups(context: RuleContext, kinds: Sequence[str]) -> dict[str, tuple[int, ...]]:
-    """The recipes each thing could be a part of, as opaque indices.
-
-    Considered are the recipes that are not `secret` and whose verb the player
-    can use at the Workbench, known ones too. The index is the recipe's
-    position among those, in content order, so it is the same on every replay
-    and says nothing about which recipe it is.
+def groups(
+    context: RuleContext, kinds: Sequence[str]
+) -> dict[str, tuple[tuple[int, ...], tuple[int, ...]]]:
+    """The groups each thing could be used in, and worked on in, as opaque indices.
 
     Parameters
     ----------
@@ -51,62 +49,31 @@ def groups(context: RuleContext, kinds: Sequence[str]) -> dict[str, tuple[int, .
     Returns
     -------
     dict
-        Each kind to the indices, ascending, of the recipes it fills a part of.
+        Each kind to `(as_using, as_target)`: the ascending indices of the groups
+        in which it could fill a part used, and a part worked on. The indices
+        are the same on every replay and say nothing about which recipe.
     """
-    found: dict[str, list[int]] = {kind: [] for kind in kinds}
+    using: dict[str, list[int]] = {kind: [] for kind in kinds}
+    targets: dict[str, list[int]] = {kind: [] for kind in kinds}
     at = 0
     for scoped in recipes_in_scope(context):
         if scoped.recipe.secret:
             continue
-        if usable_verb(context, scoped) is None:
-            continue
         parts = parts_of(context, scoped)
         for kind in kinds:
-            if any(provides(context, part, kind) for part in parts):
-                found[kind].append(at)
+            for part in parts:
+                if provides(context, part, kind):
+                    found = using if part.role == "using" else targets
+                    if not found[kind] or found[kind][-1] != at:
+                        found[kind].append(at)
         at += 1
-    return {kind: tuple(indices) for kind, indices in found.items()}
-
-
-def of_use(context: RuleContext, kinds: Sequence[str]) -> set[str]:
-    """The things some recipe or fallback could use.
-
-    A thing is of use when a recipe (not `secret`, verb usable at the
-    Workbench) names it as an input or tool by item or tag, or when the
-    fallback of a verb the player can use, that makes something or says
-    something, could be answering a guess that has it in it.
-
-    Parameters
-    ----------
-    context : RuleContext
-        The playthrough.
-    kinds : sequence of str
-        The qualified ids of the things to look at.
-
-    Returns
-    -------
-    set of str
-        The kinds that are of use.
-    """
-    useful = {kind for kind, indices in groups(context, kinds).items() if indices}
-    # What a near miss expects in a wrong guess is there to teach: not junk.
-    for scoped in recipes_in_scope(context):
-        if scoped.recipe.secret or usable_verb(context, scoped) is None:
+    for scoped_fallback in fallbacks_in_scope(context):
+        if not scoped_fallback.fallback.output:
             continue
-        useful.update(
-            kind
-            for part in miss.extras(context, scoped)
-            for kind in kinds
-            if provides(context, part, kind)
-        )
-    for verb_id, verb in verbs_in_scope(context):
-        if not usable(context, verb_id, verb):
-            continue
-        pack = verb_id.partition(":")[0]
-        for fallback in verb.fallbacks:
-            if not fallback.output and not fallback.say:
-                continue
-            useful.update(
-                kind for kind in kinds if miss.covers(context, pack, fallback, kind)
-            )
-    return useful
+        for kind in kinds:
+            if fallback_matches(context, scoped_fallback, "using", kind):
+                using[kind].append(at)
+            if fallback_matches(context, scoped_fallback, "target", kind):
+                targets[kind].append(at)
+        at += 1
+    return {kind: (tuple(using[kind]), tuple(targets[kind])) for kind in kinds}

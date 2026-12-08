@@ -890,10 +890,11 @@ are the same sack. See [Economy](08-economy.md).
 | `perishable` | {ticksToSpoil}? | What spoils, and how fast. Perishability is what stops a player buying out a harvest and sitting on it. |
 | `producedBy` / `consumedBy` | [str]? | Market tags that produce or consume it. A market tagged `farmland` grows every good naming `farmland` here, without listing them one by one. |
 
-## Recipe and Verb
+## Recipe, Verb and Craft fallback
 
-Files under `recipes/` and `verbs/` (or the `recipes:` and `verbs:` keys of any
-content file). Detailed in [Crafting](15-crafting.md). Only a game with
+Files under `recipes/`, `verbs/` and `craftFallbacks/` (or the same keys of any
+content file). Detailed in [Crafting](15-crafting.md) and
+[ADR-0022](decisions/0022-use-this-on-that.md). Only a game with
 `rules: {crafting: true}` shows a Workbench.
 
 ```yaml
@@ -901,50 +902,55 @@ verbs:
   - id: lash
     name: "Lash"
     prompt: "Bind them together"
-    minutes: 10
-    say: "You bind them together. It falls apart in your hands."
 
 recipes:
   - id: crude-spear
     name: "Crude Spear"
     verb: lash
-    inputs:
+    using:
+      - {tag: sharp-stone, consumed: true}
+    targets:
       - {tag: straight-stick, label: "a straight stick"}
-      - {tag: sharp-stone}
       - {item: vine, qty: 1}
     minutes: 45
     output: [{item: crude-spear}]
     say: "You split the end of the stick and bind the stone in it."
+
+craftFallbacks:
+  - id: charred-mess
+    using: {ifAny: heat}
+    targets: {ifAll: food}
+    output: [charred-mess]
+    lose: {targets: all}
+    say: "It smokes, blackens, and fuses into something you would rather not eat."
 ```
+
+The role key is `targets`, not `on`: YAML 1.1 reads an unquoted `on:` as the
+boolean `true`.
 
 ### Verb
 
+A word for a recipe. It gates nothing in crafting.
+
 | Field | Type | Notes |
 |---|---|---|
-| `id`, `name` | | |
-| `prompt` | str? | A longer phrasing for the confirm line. |
-| `needs` | [Condition] | When the verb can be tried at all. |
-| `cannot` | str? | Why it is disabled. |
-| `minutes` | int | Cost of a failed attempt. Default 10. |
-| `known` | bool | Whether the player starts with it. Default true. |
-| `for` | `craft` \| `gather` \| `both` | Where it shows. Default `craft`. |
-| `say` | str? | Narrated when nothing matches. |
-| `fallbacks` | [Fallback] | What a wrong guess that matches no recipe or near miss still turns into. Tried in order, first match wins. |
+| `id`, `name` | | `name` labels a choice between two recipes. |
+| `prompt` | str? | A longer phrasing, shown under the name, and Think's hint. |
+| `known` | bool | Whether the player starts with it. Default true. `learnVerb` unhides one. |
+| `for` | `craft` \| `gather` \| `both` | Only gathering reads it. Default `craft`. |
+| `needs`, `cannot`, `minutes` | | For a gathering verb. Crafting ignores them. |
 
-A **Fallback** has exactly one of `ifAll` (every selected thing fits) and
-`ifAny` (at least one does), each `{tag}` or `{item}` (a bare name is a tag:
-`ifAll: food`), plus `output` ([RecipeOutput]; a bare name is an item), `lose`
-(`all`, `one` or `none`, default `none`), `say` (the verb's `say` when absent)
-and `effects`.
+`say` and `fallbacks` are gone from the verb (see `game.rules.crafting.nothing`
+and `craftFallbacks`).
 
 ### Recipe
 
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `name` | | |
-| `verb` | Ref | The one verb that tries it. |
-| `inputs` | [RecipeInput] | At least one. Each has exactly one of `item` or `tag`, plus `qty` (default 1), `label`, and `consumed` (default true for inputs). |
-| `tools` | [RecipeInput] | Needed but not used up. |
+| `verb` | Ref? | Optional: a word for the question when two recipes fit one attempt, and for Think's hint. |
+| `using` | [RecipePart] | What is worked with. Not used up unless `consumed: true`. |
+| `targets` | [RecipePart] | What is worked on. Used up unless `consumed: false`. At least one part in `using` and `targets` together. |
 | `when` | [Condition] | What must be true of the moment. When it does not hold the attempt fails instead of working. |
 | `cannot` | str? | Why `when` does not hold, said on the know-how card once it has stopped the player. |
 | `chance` | number? | 0 to 1. Rolled on the `craft` stream only when present. |
@@ -957,22 +963,39 @@ and `effects`.
 | `known` | bool | Known from the start. Default false. |
 | `secret` | bool | Never listed before it is made. |
 | `tags` | [str] | |
-| `hint` | str? | What Think can offer. |
+| `hint` | str? | What Think can offer. Defaults to the verb's `prompt`, then a generic line. |
+
+A **RecipePart** has exactly one of `item`, `tag` and `anyOf` (a list of
+`{item}` or `{tag}`; a bare name is a tag), plus `qty` (default 1), `label`, and
+`consumed` (default false in `using`, true in `targets`).
 
 A **Failure** is `{when?, lose?, say, effects?}`: `lose` names parts of the
 recipe by `tag` or `item` as the recipe wrote them, and loses the quantity the
 recipe asks for, as far as the player has it. A **NearMiss** is `{missing?,
-extra?, verb?, say, lose?, effects?}`: it matches the recipe's inputs and tools
-without those in `missing` and with those in `extra` (a bare name is a tag:
-`extra: [green-wood]`), under `verb` if given; `lose` may also name an `extra`.
+extraUsing?, extraTargets?, swapped?, say, lose?, effects?}`: it matches the
+recipe's parts without those in `missing`, with the extras added in their role
+(a bare name is a tag: `extraTargets: [green-wood]`), and with every role turned
+round when `swapped`; `lose` may also name an extra.
+
+### Craft fallback
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | str | Unique within the pack. |
+| `name` | str? | A note to the author. |
+| `using`, `targets` | RoleMatch | What the things picked in a role must be like; at least one is written. A RoleMatch is exactly one of `ifAll` and `ifAny`, each `{tag}` or `{item}`; a bare name is `ifAll` of that tag. |
+| `output` | [RecipeOutput] | What it makes. A bare name is an item. |
+| `lose` | `all` \| `one` \| `none` \| `{using, targets}` | What it uses up, for both roles or each. Default `none`. |
+| `say` | str? | `game.rules.crafting.nothing` when absent. |
+| `effects` | [Effect] | |
 
 `game.rules.crafting` is `true`, `false`, or `{help: strict|guided|open,
-thinkMinutes: int}`. The condition `knowsRecipe` and the effect `learnRecipe`
-take a recipe id.
+thinkMinutes: int, tryMinutes: int, nothing: str}`. The condition
+`knowsRecipe` and the effect `learnRecipe` take a recipe id.
 
-A recipe's inputs and tools may name fixtures at the player's location, by id
-or by tag; a consumed fixture input is removed from the location, a tool is
-not. The world-facing vocabulary:
+A recipe's parts may name fixtures at the player's location, by id
+or by tag; a consumed fixture part is removed from the location, one that is
+not consumed stays. The world-facing vocabulary:
 
 | Condition | Body | True when |
 |---|---|---|

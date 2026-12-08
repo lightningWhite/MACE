@@ -51,10 +51,19 @@ class CraftingRules(ContentModel):
         default and the player may change it.
     think_minutes : int
         How long sitting and thinking takes, in minutes. 0 for a gentler game.
+    try_minutes : int
+        How long a failed attempt takes, in minutes: a guess that works out to
+        a near miss, a fallback, warmth or nothing, or a recipe that did not
+        come off. A success costs its recipe's `minutes`.
+    nothing : str
+        What is said when an attempt matches nothing and nothing was written
+        for it. The one place the generic "nothing comes of it" is authored.
     """
 
     help: CraftingHelp = "guided"
     think_minutes: int = Field(default=10, ge=0)
+    try_minutes: int = Field(default=10, ge=0)
+    nothing: str = "Nothing comes of it."
 
 
 def _crafting_switch(value: Any) -> Any:

@@ -16,51 +16,47 @@ Nothing here changes the playthrough.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from itertools import combinations
 from typing import Any
 
 from mace.engine.context import RuleContext
 from mace.engine.craft import know
-from mace.engine.craft.matching import assignments, fit
+from mace.engine.craft.matching import candidates, fit, fits_roles
 from mace.engine.craft.scope import (
     Part,
     Scoped,
     help_level,
     parts_of,
-    provides,
     recipes_in_scope,
-    usable_verb,
 )
 
 __all__ = ["label", "warmth"]
 
 
 def warmth(
-    context: RuleContext, verb_id: str, selection: Sequence[str]
+    context: RuleContext, using: Sequence[str], targets: Sequence[str]
 ) -> Mapping[str, Any] | None:
     """How near a guess is to something that can be made.
 
-    Considered are the recipes the player has not discovered, that are not
-    `secret`, and whose verb they can use at the Workbench, in content order.
-    The first for which one of these holds answers, tried in this order within
-    a recipe:
+    Considered are the recipes the player has not discovered and that are not
+    `secret`, in content order. The first for which one of these holds
+    answers, tried in this order within a recipe:
 
-    1. the same verb, and the selection fills some of the recipe's parts and
-       nothing else (a proper subset, by fit): `closer`, naming the first part
-       it leaves unfilled;
-    2. a different verb, and the selection fills every part exactly:
-       `wrong-verb`;
-    3. the same verb, and the selection holds everything the recipe asks for
-       and more: `extra`.
+    1. the selection fills some of the recipe's parts, each in its own role,
+       and nothing else (a proper subset, by fit): `closer`, naming the first
+       part it leaves unfilled;
+    2. every thing selected fits the recipe and every part is filled, but some
+       are in the wrong role: `swapped`;
+    3. every part is filled in its own role, with something selected that
+       fills no part besides: `extra`.
 
     Parameters
     ----------
     context : RuleContext
         The playthrough.
-    verb_id : str
-        The qualified verb id the attempt used.
-    selection : sequence of str
-        The qualified ids of the things selected.
+    using, targets : sequence of str
+        The qualified ids selected in each role.
 
     Returns
     -------
@@ -72,33 +68,30 @@ def warmth(
     """
     if help_level(context) == "strict":
         return None
-    kinds = sorted(set(selection))
     for scoped in recipes_in_scope(context):
         recipe = scoped.recipe
         if recipe.secret or know.knows(context.state, scoped.id):
             continue
-        its_verb = usable_verb(context, scoped)
-        if its_verb is None:
-            continue
         parts = parts_of(context, scoped)
-        same = its_verb == verb_id
-        if same:
-            missing = _first_missing(context, parts, kinds)
-            if missing is not None:
-                found: dict[str, Any] = {"kind": "closer"}
-                named = label(scoped, missing)
-                if named is not None:
-                    found["part"] = named
-                return found
-        elif fit(context, parts, kinds) is not None:
-            return {"kind": "wrong-verb"}
-        if same and _holds_all(context, parts, kinds):
+        missing = _first_missing(context, parts, using, targets)
+        if missing is not None:
+            found: dict[str, Any] = {"kind": "closer"}
+            named = label(scoped, missing)
+            if named is not None:
+                found["part"] = named
+            return found
+        if _swapped(context, parts, using, targets):
+            return {"kind": "swapped"}
+        if _holds_all(context, parts, using, targets):
             return {"kind": "extra"}
     return None
 
 
 def _first_missing(
-    context: RuleContext, parts: Sequence[Part], kinds: Sequence[str]
+    context: RuleContext,
+    parts: Sequence[Part],
+    using: Sequence[str],
+    targets: Sequence[str],
 ) -> Part | None:
     """The first part a selection leaves unfilled, if it fills only some.
 
@@ -108,7 +101,7 @@ def _first_missing(
         The playthrough.
     parts : sequence of Part
         The recipe's parts, in card order.
-    kinds : sequence of str
+    using, targets : sequence of str
         The selection.
 
     Returns
@@ -118,18 +111,23 @@ def _first_missing(
         selection, the first part outside the largest such subset. None when
         no subset fits.
     """
+    if not using and not targets:
+        return None
     for size in range(len(parts) - 1, 0, -1):
         for chosen in combinations(range(len(parts)), size):
             subset = [parts[at] for at in chosen]
-            if fit(context, subset, kinds) is not None:
+            if fit(context, subset, using, targets) is not None:
                 return next(part for at, part in enumerate(parts) if at not in chosen)
     return None
 
 
-def _holds_all(
-    context: RuleContext, parts: Sequence[Part], kinds: Sequence[str]
+def _swapped(
+    context: RuleContext,
+    parts: Sequence[Part],
+    using: Sequence[str],
+    targets: Sequence[str],
 ) -> bool:
-    """Whether the selection could fill every part, with something to spare.
+    """Whether the right things were selected, with some in the wrong role.
 
     Parameters
     ----------
@@ -137,20 +135,48 @@ def _holds_all(
         The playthrough.
     parts : sequence of Part
         The recipe's parts.
-    kinds : sequence of str
+    using, targets : sequence of str
         The selection.
 
     Returns
     -------
     bool
-        True when every part has something selected to fill it. A selection
-        that fills them with nothing over is an exact match, and answered
-        before it got here.
+        True when, with the roles ignored, every selected thing fits a part
+        and every part is filled; the caller has already ruled out the guess
+        being right as it stands.
     """
-    candidates = [
-        [kind for kind in kinds if provides(context, part, kind)] for part in parts
-    ]
-    return all(candidates) and next(assignments(parts, candidates), None) is not None
+    chosen = [*using, *targets]
+    loose = [replace(part, role="using") for part in parts]
+    return fits_roles(context, loose, chosen, ()) and not fits_roles(
+        context, parts, using, targets
+    )
+
+
+def _holds_all(
+    context: RuleContext,
+    parts: Sequence[Part],
+    using: Sequence[str],
+    targets: Sequence[str],
+) -> bool:
+    """Whether the selection fills every part in its role, with something to spare.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    parts : sequence of Part
+        The recipe's parts.
+    using, targets : sequence of str
+        The selection.
+
+    Returns
+    -------
+    bool
+        True when every part has something selected in its role to fill it.
+        A selection that fills them with nothing over is an exact match, and
+        answered before it got here.
+    """
+    return all(candidates(context, parts, using, targets))
 
 
 def label(scoped: Scoped, part: Part) -> str | None:
@@ -166,11 +192,11 @@ def label(scoped: Scoped, part: Part) -> str | None:
     Returns
     -------
     str or None
-        The author's `label`; the tag's own words for a part that names a tag;
-        None for an item part the author left unlabelled, whose label would be
-        the item's name.
+        The author's `label`; the tag's own words for a part that names only
+        tags; None for a part with an item the author left unlabelled, whose
+        label would be the item's name.
     """
-    rows = [*scoped.recipe.inputs, *scoped.recipe.tools]
-    if rows[part.index - 1].label is not None or part.item is None:
+    del scoped
+    if part.authored or all(option.item is None for option in part.options):
         return part.label
     return None

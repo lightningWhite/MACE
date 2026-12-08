@@ -1050,14 +1050,15 @@ class GameState:
         never listed here.
     make_with : dict
         Qualified recipe id to the part choices the player has settled on,
-        each a position on the know-how card (counting from 1, inputs then
-        tools) mapped to a qualified item id. Seeded with what was used when
-        the recipe was discovered, changed by `Make(using=...)`, and dropped
-        for a part whose item has run out.
+        each a position on the know-how card (counting from 1, what is used
+        and then what is worked on) mapped to a qualified item id. Seeded with
+        what was used when the recipe was discovered, changed by
+        `Make(using=...)`, and dropped for a part whose item has run out.
     tried : set of tuple
         Attempts at the Workbench that matched no recipe, each `(sorted ids of
-        the things selected, verb)`. Recipes are fixed content, so an attempt
-        that matched none never will: trying it again is refused for free.
+        the things used, sorted ids of the things worked on)`. Recipes are fixed
+        content, so an attempt that matched none never will: trying it again is
+        refused for free.
         An attempt that failed for its moment is not here.
     stopped : set of str
         Qualified ids of the recipes whose `when` has stopped the player at
@@ -1125,7 +1126,7 @@ class GameState:
     known_recipes: list[str] = field(default_factory=list)
     known_verbs: list[str] = field(default_factory=list)
     make_with: dict[str, dict[int, str]] = field(default_factory=dict)
-    tried: set[tuple[tuple[str, ...], str]] = field(default_factory=set)
+    tried: set[tuple[tuple[str, ...], tuple[str, ...]]] = field(default_factory=set)
     stopped: set[str] = field(default_factory=set)
     glimpsed: set[str] = field(default_factory=set)
     craft_help: str | None = None

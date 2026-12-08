@@ -1,19 +1,20 @@
-"""The Workbench screen: try things, and make what you know how to make.
+"""The Workbench screen: use these on those, and make what you know how to make.
 
 Everything on this screen is drawn from the view-model's `workbench`
 projection and answered with `Craft` and `Make` actions. Nothing here matches
-a recipe, picks a part, or decides whether a verb can be done: the engine does
+a recipe, picks a part, or decides whether an attempt works: the engine does
 that, and says so in its events.
-
-Things the engine marks as junk (nothing could use them) carry a "(no use)"
-suffix. `goesWith`, which lets the web client highlight what shares a recipe
-with the selection, is not used here: the terminal takes the whole selection
-in one line, so there is no half-made selection to highlight against.
 
 One numbered list holds everything that can be put on the bench: the pack
 first, then whatever is around the player (docs/15-crafting.md § The CLI
-Workbench). The player types the numbers they want, `2 5 7`, and then picks a
-verb from a second numbered list.
+Workbench). The player works in two steps. `use:` takes the numbers of what to
+work with (`2 5`, or nothing to skip), and `on:` the numbers of what to work
+on (`7 8`). Between the steps the list is drawn again, with `*` beside what is
+picked and `+` beside what goes with it, from the same `asUsing` and `asTarget`
+groups the engine sent and the same rule the web client uses
+(`mace.session.highlight`). Under `strict` help the engine sends none, so
+nothing is marked. When two recipes fit what was picked the engine asks which
+was meant (`craft.choose`), and the options are a numbered list.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from typing import Any
 
 from mace.engine.actions import Craft, Make, Think
 from mace.session import Session
+from mace.session.highlight import lit_for_targets, lit_for_using
 
 __all__ = ["workbench"]
 
@@ -85,13 +87,13 @@ def _run(renderer: Any, session: Session) -> None:
             return
 
         things = [*bench["pack"], *bench["around"]]
-        _draw(renderer, bench, things)
+        _draw(renderer, bench, things, [], None)
         while True:
             try:
-                typed = input("\n(bench) > ").strip().lower()
+                typed = input("\n(use) > ").strip().lower()
             except (EOFError, KeyboardInterrupt):
                 return
-            if typed in {"", "b", "back", "q", "quit"}:
+            if typed in {"b", "back", "q", "quit"}:
                 return
             if typed in {"k", "know", "know-how"}:
                 _know_how(renderer, session)
@@ -102,11 +104,14 @@ def _run(renderer: Any, session: Session) -> None:
             if typed in {"?", "help"}:
                 _help(renderer)
                 continue
-            picked = _numbers(typed, len(things))
-            if picked is None:
-                renderer.line(f"  Type some numbers from 1 to {len(things)}.")
+            using = [] if not typed else _numbers(typed, len(things))
+            if using is None:
+                renderer.line(
+                    f"  Type some numbers from 1 to {len(things)}, or nothing to "
+                    "use nothing."
+                )
                 continue
-            if _try(renderer, session, bench, [things[n - 1] for n in picked]):
+            if _try(renderer, session, bench, things, [things[n - 1] for n in using]):
                 break
 
 
@@ -127,7 +132,13 @@ def _bench(session: Session) -> dict[str, Any] | None:
     return None if bench is None else bench.record()
 
 
-def _draw(renderer: Any, bench: dict[str, Any], things: list[dict[str, Any]]) -> None:
+def _draw(
+    renderer: Any,
+    bench: dict[str, Any],
+    things: list[dict[str, Any]],
+    using: list[dict[str, Any]],
+    targets: list[dict[str, Any]] | None,
+) -> None:
     """Print the numbered list of things on the bench.
 
     Parameters
@@ -138,7 +149,19 @@ def _draw(renderer: Any, bench: dict[str, Any], things: list[dict[str, Any]]) ->
         The `workbench` projection's record.
     things : list of dict
         The pack's things and then those around the player, in list order.
+    using : list of dict
+        The things picked to use so far.
+    targets : list of dict or None
+        The things picked to work on so far, or None while still choosing what
+        to use.
     """
+    picked = {one["item"] for one in [*using, *(targets or [])]}
+    used = [one["item"] for one in using]
+    lit = (
+        lit_for_using(things, used)
+        if targets is None
+        else lit_for_targets(things, used, [one["item"] for one in targets])
+    )
     renderer.line("")
     renderer.line("  The Workbench")
     if not things:
@@ -151,13 +174,15 @@ def _draw(renderer: Any, bench: dict[str, Any], things: list[dict[str, Any]]) ->
             renderer.line("  Around you:")
         count = f" ×{thing['qty']}" if thing["qty"] > 1 else ""
         worn = " (worn)" if thing["equipped"] else ""
-        junk = "  (no use)" if thing["junk"] else ""
-        renderer.line(f"    {number}. {thing['name']}{count}{worn}{junk}")
+        mark = "*" if thing["item"] in picked else "+" if thing["item"] in lit else " "
+        renderer.line(f"   {mark}{number:>2}. {thing['name']}{count}{worn}")
     renderer.line("")
-    renderer.line(
-        "  Type the numbers of what to work with (`2 5 7`), `t` to think, `k` "
-        "for what you know how to make, `b` to go back."
-    )
+    if targets is None:
+        renderer.line(
+            "  Type the numbers of what to use (`2 5`) and then what to use "
+            "them on. `t` to think, `k` for what you know how to make, `b` to "
+            "go back. `*` is picked; `+` goes with what you picked."
+        )
 
 
 def _help(renderer: Any) -> None:
@@ -169,10 +194,11 @@ def _help(renderer: Any) -> None:
         For printing.
     """
     renderer.line(
-        "  Pick some of what you have, then say what to do with it. Everything "
-        "you pick has to matter: nothing extra, nothing missing. A failed try "
-        "costs a little time, and so does thinking, but a guess you have "
-        "already made is not charged twice."
+        "  Use some of what you have on something else: the knife on the "
+        "husk, not the husk on the knife. Everything you pick has to matter: "
+        "nothing extra, nothing missing. A failed try costs a little time, "
+        "and so does thinking, but a guess you have already made is not "
+        "charged twice."
     )
 
 
@@ -202,9 +228,13 @@ def _numbers(typed: str, limit: int) -> list[int] | None:
 
 
 def _try(
-    renderer: Any, session: Session, bench: dict[str, Any], chosen: list[dict[str, Any]]
+    renderer: Any,
+    session: Session,
+    bench: dict[str, Any],
+    things: list[dict[str, Any]],
+    using: list[dict[str, Any]],
 ) -> bool:
-    """Ask for a verb and try the selection with it.
+    """Ask what to work on, and try it.
 
     Parameters
     ----------
@@ -214,41 +244,88 @@ def _try(
         The playthrough.
     bench : dict
         The `workbench` projection's record.
-    chosen : list of dict
-        The things selected.
+    things : list of dict
+        Everything on the list, in order.
+    using : list of dict
+        The things picked to use. Empty when the player skipped the step.
 
     Returns
     -------
     bool
         Whether an attempt was made, so the bench should be drawn afresh.
     """
-    verbs = bench["verbs"]
-    names = ", ".join(one["name"] for one in chosen)
-    renderer.line("")
-    renderer.line(f"  Do what with {names}?")
-    for number, verb in enumerate(verbs, start=1):
-        prompt = f" — {verb['prompt']}" if verb["prompt"] else ""
-        if verb["enabled"]:
-            renderer.line(f"    {number}. {verb['name']}{prompt}")
-        else:
-            renderer.line(f"    {number}. {verb['name']}  ({verb['reason']})")
+    _draw(renderer, bench, things, using, [])
     while True:
         try:
-            typed = input("\n(verb) > ").strip().lower()
+            typed = input("\n(on) > ").strip().lower()
         except (EOFError, KeyboardInterrupt):
             return False
-        if typed in {"", "b", "back"}:
+        if typed in {"b", "back"}:
             return False
-        if typed.isdigit() and 1 <= int(typed) <= len(verbs):
-            break
-        renderer.line(f"  Pick a number between 1 and {len(verbs)}, or `b`.")
+        picked = [] if not typed else _numbers(typed, len(things))
+        if picked is None:
+            renderer.line(
+                f"  Type some numbers from 1 to {len(things)}, or `b` to start again."
+            )
+            continue
+        targets = [things[n - 1] for n in picked]
+        if not using and not targets:
+            renderer.line("  Pick something to work with first.")
+            continue
+        break
 
-    verb = verbs[int(typed) - 1]
-    _perform(renderer, session, Craft(tuple(t["item"] for t in chosen), verb["verb"]))
-    return True
+    action = Craft(tuple(t["item"] for t in using), tuple(t["item"] for t in targets))
+    while True:
+        asked = _perform(renderer, session, action)
+        if asked is None:
+            return True
+        options = asked["options"]
+        renderer.line("")
+        renderer.line("  That could be done more than one way.")
+        for number, option in enumerate(options, start=1):
+            prompt = f" — {option['prompt']}" if option.get("prompt") else ""
+            renderer.line(f"    {number}. {_way(option)}{prompt}")
+        while True:
+            try:
+                typed = input("\n(which) > ").strip().lower()
+            except (EOFError, KeyboardInterrupt):
+                return False
+            if typed in {"", "b", "back"}:
+                return False
+            if typed.isdigit() and 1 <= int(typed) <= len(options):
+                break
+            renderer.line(f"  Pick a number between 1 and {len(options)}, or `b`.")
+        action = Craft(action.using, action.targets, options[int(typed) - 1]["index"])
 
 
-def _perform(renderer: Any, session: Session, action: Craft | Make | Think) -> None:
+def _way(option: dict[str, Any]) -> str:
+    """Name one side of a `craft.choose`, telling like options apart.
+
+    Parameters
+    ----------
+    option : dict
+        The option: `verb?` and `n?`.
+
+    Returns
+    -------
+    str
+        "Lash", "Lash (one way)", "Another way" or "One way" with no verb.
+    """
+    ways = ("one way", "another way", "a third way", "a fourth way")
+    number = option.get("n")
+    said = (
+        None
+        if number is None
+        else ways[number - 1] if number <= len(ways) else f"way {number}"
+    )
+    if "verb" not in option:
+        return "Another way" if said is None else said.capitalize()
+    return str(option["verb"]) if said is None else f"{option['verb']} ({said})"
+
+
+def _perform(
+    renderer: Any, session: Session, action: Craft | Make | Think
+) -> dict[str, Any] | None:
     """Take an action and show what it did, without the main menu.
 
     Parameters
@@ -260,6 +337,13 @@ def _perform(renderer: Any, session: Session, action: Craft | Make | Think) -> N
     action : Craft, Make or Think
         What to do.
 
+    Returns
+    -------
+    dict or None
+        The `craft.choose` payload when the engine asked which of several
+        recipes was meant (nothing is shown; the caller asks the player and
+        sends the action again with a `choice`); None otherwise.
+
     Raises
     ------
     _Interrupted
@@ -267,12 +351,16 @@ def _perform(renderer: Any, session: Session, action: Craft | Make | Think) -> N
         game.
     """
     session.perform(action)
+    for event in session.events:
+        if event.kind == "craft.choose":
+            return event.payload()
     if _interrupted(session):
         # An encounter, a fight or the end: the main screen's, so show all of
         # it, the menu included, and leave.
         renderer.show(session.events)
         raise _Interrupted
     renderer.show(event for event in session.events if event.kind not in QUIET)
+    return None
 
 
 def _interrupted(session: Session) -> bool:
@@ -360,13 +448,19 @@ def _card(renderer: Any, number: int, card: dict[str, Any]) -> None:
     """
     note = "" if card["made"] else "  (not yet made)"
     renderer.line(f"    {number}. {card['name']}{note}")
-    parts = []
-    for part in card["parts"]:
-        called = part["usingName"] or part["label"]
-        count = f" ×{part['qty']}" if part["qty"] > 1 else ""
-        mark = " ⇄" if part["alternatives"] else ""
-        parts.append(f"{part['index']}) {called}{count}{mark}")
-    renderer.line(f"       {' · '.join(parts)}")
+    sides = []
+    for role, said in (("using", "using"), ("target", "on")):
+        parts = []
+        for part in card["parts"]:
+            if part["role"] != role:
+                continue
+            called = part["usingName"] or part["label"]
+            count = f" ×{part['qty']}" if part["qty"] > 1 else ""
+            mark = " ⇄" if part["alternatives"] else ""
+            parts.append(f"{part['index']}) {called}{count}{mark}")
+        if parts:
+            sides.append(f"{said}: {' · '.join(parts)}")
+    renderer.line(f"       {'  ·  '.join(sides)}")
     if card["ready"]:
         renderer.line(f"       ✓ all here — takes {_minutes(card['minutes'])}")
     elif card["reason"]:

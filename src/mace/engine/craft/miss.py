@@ -1,10 +1,12 @@
-"""Attempts that match no recipe: near misses and verb fallbacks.
+"""Attempts that match no recipe: near misses and craft fallbacks.
 
 A near miss is an attempt the author anticipated, matched as exactly as a
-recipe is: against the recipe's inputs and tools, without those it lists as
-`missing` and with those it lists as `extra` (docs/15-crafting.md § Near
-misses and waste). A fallback catches whole families of wrong guesses on a
-verb, so the author need not anticipate each one (§ Fallbacks).
+recipe is: against the recipe's parts, without those it lists as `missing`,
+with those it lists as `extraUsing` and `extraTargets` added to their roles, and with
+the roles turned round when it is `swapped` (docs/15-crafting.md § Near misses
+and waste). A fallback catches
+whole families of wrong guesses by what they are made of and which role each
+plays, so the author need not anticipate each one (§ Fallbacks).
 
 Both only answer an attempt that matched no recipe. Nothing here changes the
 playthrough: each returns what applies and what it costs, and `work` carries
@@ -14,7 +16,7 @@ it out.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from mace.content import ContentError
 from mace.engine.context import RuleContext
@@ -22,18 +24,19 @@ from mace.engine.craft.matching import fit
 from mace.engine.craft.scope import (
     Part,
     Scoped,
+    ScopedFallback,
     definition_of,
+    fallbacks_in_scope,
+    parts_in,
     parts_of,
     recipes_in_scope,
-    resolve_verb,
 )
-from mace.model import Fallback, FallbackMatch, NearMiss, RecipeInput
+from mace.model import CraftFallback, FallbackMatch, NearMiss, RoleMatch
 
 __all__ = [
     "Fell",
+    "fallback_matches",
     "Near",
-    "covers",
-    "extras",
     "fall_back",
     "lost_by_names",
     "names",
@@ -64,17 +67,17 @@ class Near:
 
 @dataclass(frozen=True, slots=True)
 class Fell:
-    """A verb fallback that fits the attempt.
+    """A craft fallback that fits the attempt.
 
     Attributes
     ----------
-    fallback : Fallback
-        The fallback.
+    scoped : ScopedFallback
+        The fallback, with where it lives.
     lost : dict
         Qualified item id to how many it uses up.
     """
 
-    fallback: Fallback
+    scoped: ScopedFallback
     lost: dict[str, int]
 
 
@@ -95,21 +98,27 @@ def names(context: RuleContext, scoped: Scoped, part: Part, name: str) -> bool:
     Returns
     -------
     bool
-        True when it is the part's tag, or the item the part names.
+        True when it is a tag or item one of the part's options names.
     """
-    if part.tag is not None and part.tag == name:
-        return True
-    if part.item is None:
-        return False
-    try:
-        return (
-            context.library.resolve(name, "entities", within=scoped.pack) == part.item
-        )
-    except ContentError:
-        return False
+    for option in part.options:
+        if option.tag is not None and option.tag == name:
+            return True
+        if option.item is None:
+            continue
+        try:
+            if (
+                context.library.resolve(name, "entities", within=scoped.pack)
+                == option.item
+            ):
+                return True
+        except ContentError:
+            continue
+    return False
 
 
-def near_miss(context: RuleContext, verb: str, selection: Sequence[str]) -> Near | None:
+def near_miss(
+    context: RuleContext, using: Sequence[str], targets: Sequence[str]
+) -> Near | None:
     """Find the first near miss the attempt fits.
 
     Recipes are tried in content order, and a recipe's near misses in the
@@ -119,10 +128,8 @@ def near_miss(context: RuleContext, verb: str, selection: Sequence[str]) -> Near
     ----------
     context : RuleContext
         The playthrough.
-    verb : str
-        The qualified verb id the attempt used.
-    selection : sequence of str
-        The qualified ids of the things selected.
+    using, targets : sequence of str
+        The qualified ids selected in each role.
 
     Returns
     -------
@@ -133,60 +140,34 @@ def near_miss(context: RuleContext, verb: str, selection: Sequence[str]) -> Near
         recipe = scoped.recipe
         whole = parts_of(context, scoped)
         for miss in recipe.near_misses:
-            wanted = resolve_verb(context, miss.verb or recipe.verb, scoped.pack)
-            if wanted != verb:
-                continue
             kept = [
                 part
                 for part in whole
                 if not any(names(context, scoped, part, name) for name in miss.missing)
             ]
-            extra = [
-                _extra(context, scoped, row, index)
-                for index, row in enumerate(miss.extra, start=len(whole) + 1)
-            ]
-            parts = [*kept, *extra]
-            assigned = fit(context, parts, selection)
+            if miss.swapped:
+                kept = [
+                    replace(part, role="target" if part.role == "using" else "using")
+                    for part in kept
+                ]
+            parts = [*kept]
+            for role, rows in (
+                ("using", miss.extra_using),
+                ("target", miss.extra_targets),
+            ):
+                for part, row in zip(
+                    parts_in(context, scoped, rows, role, len(parts) + 1),
+                    rows,
+                    strict=True,
+                ):
+                    parts.append(replace(part, consumed=bool(row.consumed)))
+            assigned = fit(context, parts, using, targets)
             if assigned is None:
                 continue
             return Near(
                 scoped, miss, lost_by_names(context, scoped, miss.lose, parts, assigned)
             )
     return None
-
-
-def _extra(context: RuleContext, scoped: Scoped, row: RecipeInput, index: int) -> Part:
-    """Turn a near miss's `extra` row into a part.
-
-    Parameters
-    ----------
-    context : RuleContext
-        The playthrough.
-    scoped : Scoped
-        The recipe.
-    row : RecipeInput
-        What was written.
-    index : int
-        A position after the recipe's own parts.
-
-    Returns
-    -------
-    Part
-        A part that is selected and not used up, unless `consumed` says so.
-    """
-    item = (
-        None
-        if row.item is None
-        else context.library.resolve(row.item, "entities", within=scoped.pack)
-    )
-    if row.label is not None:
-        label = row.label
-    elif item is not None:
-        label = definition_of(context, item).name
-    else:
-        assert row.tag is not None
-        label = row.tag.replace("-", " ")
-    return Part(index, item, row.tag, row.qty, label, bool(row.consumed), False)
 
 
 def lost_by_names(
@@ -228,69 +209,92 @@ def lost_by_names(
 
 
 def fall_back(
-    context: RuleContext,
-    verb_pack: str,
-    fallbacks: Sequence[Fallback],
-    selection: Sequence[str],
+    context: RuleContext, using: Sequence[str], targets: Sequence[str]
 ) -> Fell | None:
-    """Find the first verb fallback the attempt fits.
+    """Find the first craft fallback the attempt fits.
 
     Parameters
     ----------
     context : RuleContext
         The playthrough.
-    verb_pack : str
-        The pack that defines the verb, which its bare references resolve in.
-    fallbacks : sequence of Fallback
-        The verb's, in order.
-    selection : sequence of str
-        The qualified ids of the things selected.
+    using, targets : sequence of str
+        The qualified ids selected in each role.
 
     Returns
     -------
     Fell or None
         The fallback and what it uses up, or None when none fits.
     """
-    kinds = sorted(set(selection))
-    for fallback in fallbacks:
-        if fallback.if_all is not None:
-            match = fallback.if_all
-            found = [kind for kind in kinds if _is(context, verb_pack, match, kind)]
-            fits = len(found) == len(kinds)
-        else:
-            assert fallback.if_any is not None
-            match = fallback.if_any
-            found = [kind for kind in kinds if _is(context, verb_pack, match, kind)]
-            fits = bool(found)
+    pools = {"using": sorted(set(using)), "target": sorted(set(targets))}
+    for scoped in fallbacks_in_scope(context):
+        fallback = scoped.fallback
+        found: dict[str, list[str]] = {}
+        fits = True
+        for role, match in (("using", fallback.using), ("target", fallback.targets)):
+            kinds = pools[role]
+            if match is None:
+                found[role] = kinds
+                continue
+            matched = [kind for kind in kinds if _is(context, scoped.pack, match, kind)]
+            found[role] = matched
+            if match.if_all is not None:
+                fits = fits and bool(kinds) and len(matched) == len(kinds)
+            else:
+                fits = fits and bool(matched)
         if not fits:
             continue
         # What can be used up is what the player carries or wears: a fixture
         # around is part of the world, not of the guess's cost.
-        usable = [
-            kind for kind in kinds if definition_of(context, kind).kind != "fixture"
-        ]
-        if fallback.lose == "all":
-            lost = {kind: 1 for kind in usable}
-        elif fallback.lose == "one":
-            first = next((kind for kind in found if kind in usable), None)
-            lost = {} if first is None else {first: 1}
-        else:
-            lost = {}
-        return Fell(fallback, lost)
+        lost: dict[str, int] = {}
+        for role in ("using", "target"):
+            rule = _loss(fallback, role)
+            usable = [
+                kind
+                for kind in pools[role]
+                if definition_of(context, kind).kind != "fixture"
+            ]
+            if rule == "all":
+                lost.update({kind: 1 for kind in usable})
+            elif rule == "one":
+                first = next((kind for kind in found[role] if kind in usable), None)
+                if first is not None:
+                    lost[first] = 1
+        return Fell(scoped, lost)
     return None
 
 
-def _is(context: RuleContext, pack: str, match: FallbackMatch, kind: str) -> bool:
-    """Whether a thing is what a fallback asks about.
+def _loss(fallback: CraftFallback, role: str) -> str:
+    """What a fallback uses up in one role.
+
+    Parameters
+    ----------
+    fallback : CraftFallback
+        The fallback.
+    role : str
+        `using` or `target`.
+
+    Returns
+    -------
+    str
+        `all`, `one` or `none`.
+    """
+    loss = fallback.lose
+    if isinstance(loss, str):
+        return loss
+    return loss.using if role == "using" else loss.targets
+
+
+def _is(context: RuleContext, pack: str, role: RoleMatch, kind: str) -> bool:
+    """Whether a thing is what a fallback asks about in a role.
 
     Parameters
     ----------
     context : RuleContext
         The playthrough.
     pack : str
-        The pack the verb was written in.
-    match : FallbackMatch
-        The tag or item.
+        The pack the fallback was written in.
+    role : RoleMatch
+        The role's question.
     kind : str
         Qualified entity id.
 
@@ -299,55 +303,36 @@ def _is(context: RuleContext, pack: str, match: FallbackMatch, kind: str) -> boo
     bool
         True when it carries the tag, or is the item.
     """
+    match: FallbackMatch | None = (
+        role.if_all if role.if_all is not None else role.if_any
+    )
+    assert match is not None
     if match.tag is not None:
         return match.tag in definition_of(context, kind).tags
     assert match.item is not None
     return context.library.resolve(match.item, "entities", within=pack) == kind
 
 
-def covers(context: RuleContext, verb_pack: str, fallback: Fallback, kind: str) -> bool:
-    """Whether a fallback could answer an attempt that includes a thing.
+def fallback_matches(
+    context: RuleContext, scoped: ScopedFallback, role: str, kind: str
+) -> bool:
+    """Whether a thing is what a fallback asks about in a role.
 
     Parameters
     ----------
     context : RuleContext
         The playthrough.
-    verb_pack : str
-        The pack that defines the verb, which its bare references resolve in.
-    fallback : Fallback
+    scoped : ScopedFallback
         The fallback.
+    role : str
+        `using` or `target`.
     kind : str
         Qualified entity id.
 
     Returns
     -------
     bool
-        True when the thing is what the fallback asks about: it could be
-        part of a selection that fallback catches.
+        False when the fallback does not ask about that role.
     """
-    match = fallback.if_all if fallback.if_all is not None else fallback.if_any
-    assert match is not None
-    return _is(context, verb_pack, match, kind)
-
-
-def extras(context: RuleContext, scoped: Scoped) -> list[Part]:
-    """The things a recipe's near misses expect to find in a wrong guess.
-
-    Parameters
-    ----------
-    context : RuleContext
-        The playthrough.
-    scoped : Scoped
-        The recipe.
-
-    Returns
-    -------
-    list of Part
-        One per `extra` row of each near miss, in the order written.
-    """
-    start = len(parts_of(context, scoped)) + 1
-    return [
-        _extra(context, scoped, row, start)
-        for miss in scoped.recipe.near_misses
-        for row in miss.extra
-    ]
+    match = scoped.fallback.using if role == "using" else scoped.fallback.targets
+    return match is not None and _is(context, scoped.pack, match, kind)

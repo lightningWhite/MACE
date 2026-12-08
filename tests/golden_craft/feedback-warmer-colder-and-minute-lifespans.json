@@ -12,73 +12,81 @@
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [
         "twig"
       ],
-      "verb": "combine"
+      "targets": []
     },
     {
       "kind": "craft",
-      "things": [
-        "dry-grass",
+      "using": [
+        "dry-grass"
+      ],
+      "targets": [
+        "flint"
+      ]
+    },
+    {
+      "kind": "craft",
+      "using": [
         "flint"
       ],
-      "verb": "combine"
-    },
-    {
-      "kind": "craft",
-      "things": [
+      "targets": [
         "dry-grass",
-        "flint",
         "twig"
-      ],
-      "verb": "strike"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [
+        "knife"
+      ],
+      "targets": [
         "wet-tinder",
-        "knife",
         "twig"
-      ],
-      "verb": "combine"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [
         "cobble"
       ],
-      "verb": "strike"
+      "targets": [
+        "cobble"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
-        "dry-grass",
+      "using": [
         "flint"
       ],
-      "verb": "strike"
+      "targets": [
+        "dry-grass"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
+        "shell"
+      ]
+    },
+    {
+      "kind": "craft",
+      "using": [
         "shell"
       ],
-      "verb": "combine"
-    },
-    {
-      "kind": "craft",
-      "things": [
+      "targets": [
         "shell"
-      ],
-      "verb": "strike"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "shell",
         "twig"
-      ],
-      "verb": "combine"
+      ]
     },
     {
       "kind": "make",
@@ -86,11 +94,12 @@
     },
     {
       "kind": "craft",
-      "things": [
-        "smouldering-tinder",
+      "using": [
         "twig"
       ],
-      "verb": "combine"
+      "targets": [
+        "smouldering-tinder"
+      ]
     },
     {
       "kind": "wait",
@@ -224,8 +233,9 @@
         {
           "kind": "craft.thought",
           "count": 3,
-          "part": "feedback-test:dry-grass",
-          "name": "Dry Grass",
+          "part": "feedback-test:flint",
+          "name": "Flint",
+          "role": "using",
           "toward": "Campfire"
         },
         {
@@ -262,10 +272,10 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [
           "twig"
         ],
-        "verb": "combine"
+        "targets": []
       },
       "events": [
         {
@@ -276,10 +286,10 @@
         },
         {
           "kind": "craft.failed",
-          "verb": "mace.core:combine",
-          "things": [
+          "using": [
             "feedback-test:twig"
           ],
+          "targets": [],
           "lost": [],
           "warmth": {
             "kind": "closer",
@@ -329,11 +339,12 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
-          "dry-grass",
-          "flint"
+        "using": [
+          "dry-grass"
         ],
-        "verb": "combine"
+        "targets": [
+          "flint"
+        ]
       },
       "events": [
         {
@@ -344,14 +355,15 @@
         },
         {
           "kind": "craft.failed",
-          "verb": "mace.core:combine",
-          "things": [
-            "feedback-test:dry-grass",
+          "using": [
+            "feedback-test:dry-grass"
+          ],
+          "targets": [
             "feedback-test:flint"
           ],
           "lost": [],
           "warmth": {
-            "kind": "wrong-verb"
+            "kind": "swapped"
           }
         },
         {
@@ -388,12 +400,13 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
-          "dry-grass",
-          "flint",
-          "twig"
+        "using": [
+          "flint"
         ],
-        "verb": "strike"
+        "targets": [
+          "dry-grass",
+          "twig"
+        ]
       },
       "events": [
         {
@@ -404,10 +417,11 @@
         },
         {
           "kind": "craft.failed",
-          "verb": "feedback-test:strike",
-          "things": [
+          "using": [
+            "feedback-test:flint"
+          ],
+          "targets": [
             "feedback-test:dry-grass",
-            "feedback-test:flint",
             "feedback-test:twig"
           ],
           "lost": [],
@@ -449,12 +463,13 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
-          "wet-tinder",
-          "knife",
-          "twig"
+        "using": [
+          "knife"
         ],
-        "verb": "combine"
+        "targets": [
+          "wet-tinder",
+          "twig"
+        ]
       },
       "events": [
         {
@@ -465,9 +480,10 @@
         },
         {
           "kind": "craft.failed",
-          "verb": "mace.core:combine",
-          "things": [
-            "feedback-test:knife",
+          "using": [
+            "feedback-test:knife"
+          ],
+          "targets": [
             "feedback-test:twig",
             "feedback-test:wet-tinder"
           ],
@@ -516,12 +532,21 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [
           "cobble"
         ],
-        "verb": "strike"
+        "targets": [
+          "cobble"
+        ]
       },
       "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "feedback-test:castaway",
+          "item": "feedback-test:stone-chips",
+          "delta": 1,
+          "quantity": 1
+        },
         {
           "kind": "narrate",
           "text": "Sparks, but they die before they land on anything.",
@@ -530,11 +555,19 @@
         },
         {
           "kind": "craft.failed",
-          "verb": "feedback-test:strike",
-          "things": [
+          "using": [
             "feedback-test:cobble"
           ],
-          "lost": []
+          "targets": [
+            "feedback-test:cobble"
+          ],
+          "lost": [],
+          "made": [
+            {
+              "item": "feedback-test:stone-chips",
+              "qty": 1
+            }
+          ]
         },
         {
           "kind": "choices",
@@ -570,11 +603,12 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
-          "dry-grass",
+        "using": [
           "flint"
         ],
-        "verb": "strike"
+        "targets": [
+          "dry-grass"
+        ]
       },
       "events": [
         {
@@ -653,10 +687,10 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "shell"
-        ],
-        "verb": "combine"
+        ]
       },
       "events": [
         {
@@ -667,8 +701,8 @@
         },
         {
           "kind": "craft.failed",
-          "verb": "mace.core:combine",
-          "things": [
+          "using": [],
+          "targets": [
             "feedback-test:shell"
           ],
           "lost": []
@@ -716,10 +750,12 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [
           "shell"
         ],
-        "verb": "strike"
+        "targets": [
+          "shell"
+        ]
       },
       "events": [
         {
@@ -730,8 +766,10 @@
         },
         {
           "kind": "craft.failed",
-          "verb": "feedback-test:strike",
-          "things": [
+          "using": [
+            "feedback-test:shell"
+          ],
+          "targets": [
             "feedback-test:shell"
           ],
           "lost": []
@@ -770,11 +808,11 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "shell",
           "twig"
-        ],
-        "verb": "combine"
+        ]
       },
       "events": [
         {
@@ -785,8 +823,8 @@
         },
         {
           "kind": "craft.failed",
-          "verb": "mace.core:combine",
-          "things": [
+          "using": [],
+          "targets": [
             "feedback-test:shell",
             "feedback-test:twig"
           ],
@@ -922,26 +960,27 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
-          "smouldering-tinder",
+        "using": [
           "twig"
         ],
-        "verb": "combine"
+        "targets": [
+          "smouldering-tinder"
+        ]
       },
       "events": [
-        {
-          "kind": "entity.removed",
-          "entity": "feedback-test:smouldering-tinder",
-          "instance": "feedback-test:smouldering-tinder",
-          "at": "feedback-test:hollow",
-          "why": "consumed"
-        },
         {
           "kind": "inventory.changed",
           "actor": "feedback-test:castaway",
           "item": "feedback-test:twig",
           "delta": -2,
           "quantity": 6
+        },
+        {
+          "kind": "entity.removed",
+          "entity": "feedback-test:smouldering-tinder",
+          "instance": "feedback-test:smouldering-tinder",
+          "at": "feedback-test:hollow",
+          "why": "consumed"
         },
         {
           "kind": "entity.placed",
@@ -955,12 +994,12 @@
           "name": "Small Flame",
           "used": [
             {
-              "item": "feedback-test:smouldering-tinder",
-              "qty": 1
-            },
-            {
               "item": "feedback-test:twig",
               "qty": 2
+            },
+            {
+              "item": "feedback-test:smouldering-tinder",
+              "qty": 1
             }
           ],
           "made": [

@@ -24,7 +24,9 @@ game:
     vitalPool: hitpoints
     effortPool: stamina
     survival: [exposure]
-    crafting: {help: guided}
+    crafting:
+      help: guided
+      nothing: "You try it, and nothing comes of it. The light slips a little further."
 
   quests: [through-the-first-night]
 

@@ -6,26 +6,29 @@
   "actions": [
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "raw-fish"
-      ],
-      "verb": "heat"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
-        "tinder",
-        "stick",
+      "using": [
         "flint-and-steel"
       ],
-      "verb": "strike"
+      "targets": [
+        "tinder",
+        "stick"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
-        "raw-fish"
+      "using": [
+        "campfire"
       ],
-      "verb": "heat"
+      "targets": [
+        "raw-fish"
+      ]
     },
     {
       "kind": "wait",
@@ -33,11 +36,12 @@
     },
     {
       "kind": "craft",
-      "things": [
-        "embers",
+      "using": [
         "stick"
       ],
-      "verb": "combine"
+      "targets": [
+        "embers"
+      ]
     },
     {
       "kind": "choose",
@@ -61,11 +65,12 @@
     },
     {
       "kind": "craft",
-      "things": [
-        "doused-fire",
+      "using": [
         "stick"
       ],
-      "verb": "combine"
+      "targets": [
+        "doused-fire"
+      ]
     }
   ],
   "packs": {
@@ -147,16 +152,29 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "raw-fish"
-        ],
-        "verb": "heat"
+        ]
       },
       "events": [
         {
-          "kind": "craft.refused",
-          "reason": "You'd need a fire to hold them over.",
-          "verb": "mace.core:heat"
+          "kind": "narrate",
+          "text": "Nothing comes of it.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "using": [],
+          "targets": [
+            "fire-test:raw-fish"
+          ],
+          "lost": [],
+          "warmth": {
+            "kind": "closer",
+            "part": "a fire"
+          }
         },
         {
           "kind": "choices",
@@ -192,12 +210,13 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
-          "tinder",
-          "stick",
+        "using": [
           "flint-and-steel"
         ],
-        "verb": "strike"
+        "targets": [
+          "tinder",
+          "stick"
+        ]
       },
       "events": [
         {
@@ -296,10 +315,12 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
-          "raw-fish"
+        "using": [
+          "campfire"
         ],
-        "verb": "heat"
+        "targets": [
+          "raw-fish"
+        ]
       },
       "events": [
         {
@@ -346,6 +367,15 @@
           "name": "Cook the Fish"
         },
         {
+          "kind": "world.time",
+          "tick": 2,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
           "kind": "choices",
           "scene": "",
           "options": [
@@ -358,11 +388,11 @@
         },
         {
           "kind": "world.status",
-          "tick": 1,
+          "tick": 2,
           "day": 1,
           "dayPart": "night",
           "season": "spring",
-          "time": "00:30",
+          "time": "01:00",
           "location": "fire-test:camp",
           "place": "The Camp",
           "region": "fire-test:coast",
@@ -397,9 +427,9 @@
         },
         {
           "kind": "world.time",
-          "tick": 9,
+          "tick": 10,
           "day": 1,
-          "dayPart": "night",
+          "dayPart": "dawn",
           "season": "spring",
           "elapsed": 8,
           "minutes": 240
@@ -417,11 +447,11 @@
         },
         {
           "kind": "world.status",
-          "tick": 9,
+          "tick": 10,
           "day": 1,
-          "dayPart": "night",
+          "dayPart": "dawn",
           "season": "spring",
-          "time": "04:30",
+          "time": "05:00",
           "location": "fire-test:camp",
           "place": "The Camp",
           "region": "fire-test:coast",
@@ -429,7 +459,7 @@
           "sky": "clear",
           "temperature": 0.0,
           "temperatureUnit": "celsius",
-          "light": 0.15,
+          "light": 0.5,
           "indoors": false,
           "exposure": 0.0
         }
@@ -438,26 +468,27 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
-          "embers",
+        "using": [
           "stick"
         ],
-        "verb": "combine"
+        "targets": [
+          "embers"
+        ]
       },
       "events": [
-        {
-          "kind": "entity.removed",
-          "entity": "fire-test:embers",
-          "instance": "fire-test:embers",
-          "at": "fire-test:camp",
-          "why": "consumed"
-        },
         {
           "kind": "inventory.changed",
           "actor": "fire-test:castaway",
           "item": "fire-test:stick",
           "delta": -2,
           "quantity": 4
+        },
+        {
+          "kind": "entity.removed",
+          "entity": "fire-test:embers",
+          "instance": "fire-test:embers",
+          "at": "fire-test:camp",
+          "why": "consumed"
         },
         {
           "kind": "entity.placed",
@@ -471,12 +502,12 @@
           "name": "Rekindle the Fire",
           "used": [
             {
-              "item": "fire-test:embers",
-              "qty": 1
-            },
-            {
               "item": "fire-test:stick",
               "qty": 2
+            },
+            {
+              "item": "fire-test:embers",
+              "qty": 1
             }
           ],
           "made": [
@@ -497,15 +528,6 @@
           "kind": "recipe.learned",
           "recipe": "fire-test:rekindle",
           "name": "Rekindle the Fire"
-        },
-        {
-          "kind": "world.time",
-          "tick": 10,
-          "day": 1,
-          "dayPart": "dawn",
-          "season": "spring",
-          "elapsed": 1,
-          "minutes": 30
         },
         {
           "kind": "choices",
@@ -920,17 +942,17 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
-          "doused-fire",
+        "using": [
           "stick"
         ],
-        "verb": "combine"
+        "targets": [
+          "doused-fire"
+        ]
       },
       "events": [
         {
           "kind": "craft.refused",
-          "reason": "You can't make anything with the Doused Fire.",
-          "verb": "mace.core:combine"
+          "reason": "You can't make anything with the Doused Fire."
         },
         {
           "kind": "choices",

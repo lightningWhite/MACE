@@ -27,6 +27,7 @@ __all__ = [
     "CombatResolved",
     "CombatStateChanged",
     "CombatTell",
+    "CraftChoose",
     "CraftFailed",
     "CraftThought",
     "CraftingHelpChanged",
@@ -775,20 +776,47 @@ class CraftMade(Event):
 
 
 @dataclass(frozen=True, slots=True)
+class CraftChoose(Event):
+    """More than one recipe fits what was selected: the player must say which.
+
+    Nothing has happened and no time has passed. The front-end shows the
+    options and sends the `Craft` again with the `choice` the player made.
+
+    Attributes
+    ----------
+    options : tuple of dict
+        One per recipe whose roles the selection fills, in content order and
+        whether or not the player carries enough: `{index, verb?, prompt?, n?}`.
+        `verb` is the name of the recipe's verb and `prompt` the verb's longer
+        phrasing, each left out when there is none. `n`, counting from 1, is
+        present only on options with the same verb and prompt (or none), so a
+        front-end can tell them apart ("Lash (one way)", "Lash (another way)").
+        Never the recipe's id or name, which would give away something
+        undiscovered.
+    """
+
+    kind: ClassVar[str] = "craft.choose"
+    options: tuple[Mapping[str, Any], ...]
+
+    def payload(self) -> dict[str, Any]:
+        return {"options": [dict(one) for one in self.options]}
+
+
+@dataclass(frozen=True, slots=True)
 class CraftFailed(Event):
     """An attempt did not work, and cost its time.
 
     Either nothing matched, or a recipe matched and the moment or the dice
-    were against it, or a near miss or a verb fallback answered. What was
+    were against it, or a near miss or a craft fallback answered. What was
     said is a separate `say` event.
 
     Attributes
     ----------
-    verb : str
-        The qualified verb id.
-    things : tuple of str
+    using : tuple of str
         The qualified ids of what was used, sorted: what was selected for a
         Craft, what Make chose for a Make.
+    targets : tuple of str
+        The qualified ids of what was worked on, likewise.
     lost : tuple of dict
         What the attempt used up: `{item, qty}` rows. Left as an empty list
         when nothing was.
@@ -796,19 +824,19 @@ class CraftFailed(Event):
         The recipe, when the attempt was at a recipe that matched or was being
         made. Left out of the payload when None.
     made : tuple of dict
-        What a verb fallback made: `{item, qty}` or `{place, qty}` rows. Left
+        What a craft fallback made: `{item, qty}` or `{place, qty}` rows. Left
         out of the payload when empty.
     warmth : mapping or None
         The engine's "warmer or colder" answer to a guess that matched nothing
         the author wrote for, under `guided` and `open` help only:
         `{kind, part?}` where `kind` is `closer` (with `part`, the label of
-        the first thing still missing), `wrong-verb` or `extra`. Data only;
-        the front-end phrases it. Left out of the payload when None.
+        the first thing still missing), `swapped` or `extra`. Data only; the
+        front-end phrases it. Left out of the payload when None.
     """
 
     kind: ClassVar[str] = "craft.failed"
-    verb: str
-    things: tuple[str, ...]
+    using: tuple[str, ...]
+    targets: tuple[str, ...]
     lost: tuple[Mapping[str, Any], ...] = ()
     recipe: str | None = None
     made: tuple[Mapping[str, Any], ...] = ()
@@ -816,8 +844,8 @@ class CraftFailed(Event):
 
     def payload(self) -> dict[str, Any]:
         found: dict[str, Any] = {
-            "verb": self.verb,
-            "things": list(self.things),
+            "using": list(self.using),
+            "targets": list(self.targets),
             "lost": [dict(row) for row in self.lost],
         }
         if self.recipe is not None:
@@ -845,11 +873,16 @@ class CraftThought(Event):
         the second think on and only at `guided` or `open` help.
     name : str or None
         Its name.
+    role : str or None
+        `using` or `target`: which side of the recipe the thing named by `part` is
+        on, so a front-end can say "use the X on something" or "use something
+        on the X".
     hint : str or None
         What to do with it: the recipe's `hint` or the verb's `prompt`, from
         the third think on.
     hint_from : str or None
-        `recipe` or `verb`: which of them the hint is written by.
+        `recipe`, `verb`, or `generic` when the recipe offers neither and the
+        front-end phrases the hint from `role` and `name`.
     lacking : str or None
         When a quest stage aims somewhere and nothing leading toward it can be
         made yet: the label (never the item's name) of the first part not at
@@ -865,6 +898,7 @@ class CraftThought(Event):
     count: int
     part: str | None = None
     name: str | None = None
+    role: str | None = None
     hint: str | None = None
     hint_from: str | None = None
     toward: str | None = None
@@ -875,8 +909,10 @@ class CraftThought(Event):
         if self.part is not None:
             found["part"] = self.part
             found["name"] = self.name
-        if self.hint is not None:
-            found["hint"] = self.hint
+            found["role"] = self.role
+        if self.hint_from is not None:
+            if self.hint is not None:
+                found["hint"] = self.hint
             found["hintFrom"] = self.hint_from
         if self.toward is not None:
             found["toward"] = self.toward
@@ -909,26 +945,19 @@ class CraftRefused(Event):
 
     Attributes
     ----------
-    verb : str
-        The verb that was tried, qualified where it could be. Empty, and left
-        out of the payload, when a `Make` was refused before its verb could be
-        looked up (crafting is off).
     reason : str
-        Why, in the player's terms: the verb's `cannot` text, or what the
-        engine itself found wanting — too few of something, a missing part.
+        Why, in the player's terms: what the engine itself found wanting, such
+        as too few of something, a missing part, or a guess already made.
     recipe : str or None
         The recipe, when the refusal was a `Make`.
     """
 
     kind: ClassVar[str] = "craft.refused"
-    verb: str
     reason: str
     recipe: str | None = None
 
     def payload(self) -> dict[str, Any]:
         found: dict[str, Any] = {"reason": self.reason}
-        if self.verb:
-            found["verb"] = self.verb
         if self.recipe is not None:
             found["recipe"] = self.recipe
         return found

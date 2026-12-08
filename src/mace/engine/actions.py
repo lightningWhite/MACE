@@ -335,26 +335,39 @@ class Think(BaseAction):
 
 @dataclass(frozen=True, slots=True)
 class Craft(BaseAction):
-    """Try something at the Workbench: some things, and a verb.
+    """Try something at the Workbench: use these things on those.
 
     The things are kinds, not stacks: naming `kindling` once means "the
     kindling", and the recipe takes what it needs from what is carried.
-    Order does not matter and repeats are ignored.
+    Order does not matter and repeats are ignored. Either list may be empty
+    but not both. When more than one recipe fits, the engine answers with a
+    `craft.choose` event and nothing else happens; the same action sent again
+    with a `choice` is the player's answer.
 
     Attributes
     ----------
-    things : tuple of str
-        The item references the player selected, bare or qualified.
-    verb : str
-        The verb reference, bare or qualified.
+    using : tuple of str
+        The references of what the player works with, bare or qualified: the
+        knife, the flint.
+    targets : tuple of str
+        The references of what they work on: the husk, the fire.
+    choice : int or None
+        Which of the recipes a `craft.choose` offered, by its `index`.
     """
 
     kind: ClassVar[str] = "craft"
-    things: tuple[str, ...]
-    verb: str
+    using: tuple[str, ...] = ()
+    targets: tuple[str, ...] = ()
+    choice: int | None = None
 
     def payload(self) -> dict[str, Any]:
-        return {"things": list(self.things), "verb": self.verb}
+        found: dict[str, Any] = {
+            "using": list(self.using),
+            "targets": list(self.targets),
+        }
+        if self.choice is not None:
+            found["choice"] = self.choice
+        return found
 
 
 @dataclass(frozen=True, slots=True)
@@ -369,8 +382,9 @@ class Make(BaseAction):
     recipe : str
         The recipe reference, bare or qualified.
     using : tuple of (int, str)
-        The player's picks: a part's position on the know-how card (inputs
-        first, then tools, counting from 1) and the item to use for it. Parts
+        The player's picks: a part's position on the know-how card (what is
+        used first, then what is worked on, counting from 1) and the item to
+        use for it. Parts
         not named are chosen by the engine. Recorded as a mapping of position
         to item.
     """
@@ -473,8 +487,10 @@ def decode(record: dict[str, Any], *, offered: Sequence[str] | None = None) -> A
     if kind == "choose" and "prompt" in fields:
         fields = {"option": _index_of(str(fields.pop("prompt")), offered, fields)}
 
-    if kind == "craft" and isinstance(fields.get("things"), list | tuple):
-        fields["things"] = tuple(str(one) for one in fields["things"])
+    if kind == "craft":
+        for role in ("using", "targets"):
+            if isinstance(fields.get(role), list | tuple):
+                fields[role] = tuple(str(one) for one in fields[role])
     if kind == "make" and isinstance(fields.get("using"), dict):
         fields["using"] = tuple(
             (int(part), str(item)) for part, item in fields["using"].items()

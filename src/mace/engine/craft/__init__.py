@@ -12,40 +12,41 @@ from mace.engine.craft.minutes import ticks_for
 from mace.engine.craft.place import expire, settle
 from mace.engine.craft.scope import (
     Holdings,
+    Option,
     Part,
     Scoped,
+    ScopedFallback,
     definition_of,
+    fallbacks_in_scope,
     find_recipe,
-    find_verb,
     help_level,
     holdings,
     parts_of,
     recipe_verb,
     recipes_in_scope,
     rules,
-    shadowing,
-    usable,
-    verbs_in_scope,
 )
 from mace.engine.craft.think import glimpse, makeable, think
-from mace.engine.craft.use import groups, of_use
+from mace.engine.craft.use import groups
 from mace.engine.craft.warmth import warmth
 from mace.engine.craft.work import Result, craft, make
 
 __all__ = [
     "Holdings",
     "Matched",
+    "Option",
     "Part",
     "PartPlan",
     "Plan",
     "Result",
     "Scoped",
+    "ScopedFallback",
     "Short",
     "craft",
     "definition_of",
     "expire",
+    "fallbacks_in_scope",
     "find_recipe",
-    "find_verb",
     "glimpse",
     "groups",
     "help_level",
@@ -55,18 +56,14 @@ __all__ = [
     "make",
     "makeable",
     "match",
-    "of_use",
     "parts_of",
     "plan",
     "recipes_in_scope",
     "recipe_verb",
     "rules",
-    "shadowing",
     "settle",
     "starting_recipes",
     "think",
     "ticks_for",
-    "usable",
-    "verbs_in_scope",
     "warmth",
 ]

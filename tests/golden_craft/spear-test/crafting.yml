@@ -2,16 +2,15 @@ verbs:
   - id: lash
     name: "Lash"
     prompt: "Bind them together"
-    minutes: 10
-    say: "You bind them together. It falls apart in your hands."
 
 recipes:
   - id: crude-spear
     name: "Crude Spear"
     verb: lash
-    inputs:
+    using:
+      - {tag: sharp-stone, label: "a sharp stone", consumed: true}
+    targets:
       - {tag: straight-stick, label: "a straight stick"}
-      - {tag: sharp-stone, label: "a sharp stone"}
       - {tag: cordage, label: "something to bind with"}
     minutes: 45
     output:
@@ -24,9 +23,32 @@ recipes:
   - id: kindling-bundle
     name: "Kindling Bundle"
     verb: combine
-    inputs:
+    targets:
       - {tag: kindling, qty: 2, label: "kindling"}
       - {tag: cordage, label: "something to tie it with"}
     minutes: 5
     output:
       - {item: crude-spear}
+
+  # Two ways to use the same two things: the engine asks which was meant.
+  - id: sling
+    name: "Sling"
+    verb: lash
+    targets:
+      - {item: pebble, label: "a pebble"}
+      - {tag: cordage, label: "something to bind with"}
+    minutes: 15
+    output:
+      - {item: crude-spear}
+    say: "You cradle the pebble in a loop of vine. It will do for throwing."
+
+  - id: bolas
+    name: "Bolas"
+    verb: combine
+    targets:
+      - {item: pebble, label: "a pebble"}
+      - {tag: cordage, label: "something to bind with"}
+    minutes: 15
+    output:
+      - {item: crude-spear}
+    say: "You knot the vine round the pebble, to be swung and let go."

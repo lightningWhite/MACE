@@ -31,20 +31,24 @@ FIXTURE = REPO_ROOT / "web" / "src" / "test" / "crafting.json"
 GOLDEN = REPO_ROOT / "tests" / "golden_craft"
 
 #: The playthrough: think (three times, so every phrasing is on record), two
-#: wrong guesses, a discovery, a Make that picks its own parts, a Make that is
-#: told what to use, a refusal, and the player's own choice of help.
+#: wrong guesses, a discovery with something used on two others, a Make that
+#: picks its own parts, a refusal, two recipes that both take a pebble and a
+#: vine (so the engine asks which was meant, and is told), the player's own
+#: choice of help, and a Make that is told what to use.
 SCRIPT: tuple[dict[str, Any], ...] = (
     {"kind": "think"},
     {"kind": "think"},
     {"kind": "think"},
-    {"kind": "craft", "things": ["stick", "pebble"], "verb": "lash"},
-    {"kind": "craft", "things": ["stick"], "verb": "mace.core:combine"},
-    {"kind": "craft", "things": ["stick", "obsidian-blade", "vine"], "verb": "lash"},
+    {"kind": "craft", "using": [], "targets": ["stick", "pebble"]},
+    {"kind": "craft", "using": [], "targets": ["stick"]},
+    {"kind": "craft", "using": ["obsidian-blade"], "targets": ["stick", "vine"]},
     {"kind": "make", "recipe": "crude-spear"},
-    {"kind": "craft", "things": ["stick", "vine"], "verb": "combine"},
+    {"kind": "craft", "using": [], "targets": ["stick", "vine"]},
+    {"kind": "craft", "using": [], "targets": ["pebble", "vine"]},
+    {"kind": "craft", "using": [], "targets": ["pebble", "vine"], "choice": 1},
     {"kind": "settings.crafting-help", "level": "open"},
     {"kind": "settings.crafting-help", "level": None},
-    {"kind": "make", "recipe": "crude-spear", "using": {"2": "flint-shard"}},
+    {"kind": "make", "recipe": "crude-spear", "using": {"1": "flint-shard"}},
     {"kind": "make", "recipe": "crude-spear"},
 )
 
@@ -98,13 +102,14 @@ def test_the_recorded_crafting_wire_is_the_wire_the_engine_speaks() -> None:
 
 
 def test_the_recording_has_what_the_workbench_draws() -> None:
-    """Every event the panel renders, a part to swap, and a refusal."""
+    """Every event the panel renders, a part to swap, a question and a refusal."""
     now = recorded()
     kinds = {
         event["kind"] for step in now["steps"] for event in step["frame"]["events"]
     }
     assert {
         "craft.thought",
+        "craft.choose",
         "craft.failed",
         "craft.made",
         "craft.refused",

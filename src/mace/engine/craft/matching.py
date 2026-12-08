@@ -1,26 +1,36 @@
-"""Matching a selection to a recipe: exact, and deterministic.
+"""Matching a selection to a recipe: exact about roles, open to alternatives.
 
-A selection matches when every selected thing is used by the recipe and every
-input and tool of the recipe is filled by something selected. Extras mean no
-match (docs/15-crafting.md § Matching is exact). Quantities are not part of
-the guess: the player selects kinds, and the recipe takes what it needs from
-what they carry.
+The player selects things to *use* and things to use them *on*. A selection
+matches a recipe when
 
-Several selected things may be able to fill a part, and one thing may be able
-to fill two. The search tries assignments in a fixed order and takes the first
-that works:
+- every thing selected as used fills some `using` part, and every thing
+  selected as worked on fills some `targets` part (by item, tag or `anyOf`), and
+- every part of the recipe is filled by something selected in its role.
 
-- the selection is sorted by qualified item id, so the order the player ticked
-  things in changes nothing;
-- parts are filled in the order the recipe lists them, inputs and then tools;
+A thing that fills no part means no match (docs/15-crafting.md § Matching), so
+selecting everything reveals nothing. Several selected things may fill the same
+part as alternatives (a tinder bundle and dry grass for "tinder"): the part
+takes what it needs from the best of them, and the others are left alone.
+Quantities are not part of the guess: the player selects kinds, and the recipe
+takes what it needs from what they carry.
+
+When one thing could fill two parts, or two things the same, the search tries
+assignments in a fixed order and takes the first that is held in enough number:
+
+- parts are filled in card order, what is used first and then what is worked on;
+- each part tries its candidates best first, by the order Make uses
+  (`preference`): in the pack before around before worn, the most held, the
+  lowest `baseValue`, then item id;
 - the first part's choice varies slowest.
 
-Recipes are tried in content order, and the first that fits wins.
+Recipes are tried in content order. Every recipe whose roles the selection
+fills is returned, short of materials or not, so the caller can ask the player
+to choose between them and the question does not depend on what is carried.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 
 from mace.engine.context import RuleContext
@@ -31,16 +41,25 @@ from mace.engine.craft.scope import (
     definition_of,
     parts_of,
     provides,
-    recipe_verb,
     recipes_in_scope,
 )
 
-__all__ = ["Matched", "Short", "assignments", "fit", "match", "needed"]
+__all__ = [
+    "Matched",
+    "Short",
+    "assignments",
+    "candidates",
+    "fit",
+    "fits_roles",
+    "match",
+    "needed",
+    "preference",
+]
 
 
 @dataclass(frozen=True, slots=True)
 class Matched:
-    """A recipe the selection fills exactly, with what fills each part.
+    """A recipe the selection fills, with what fills each part.
 
     Attributes
     ----------
@@ -48,13 +67,17 @@ class Matched:
         The recipe.
     parts : tuple of Part
         Its parts, in card order.
-    kinds : tuple of str
-        The qualified item id filling each part, in the same order.
+    kinds : tuple of str or None
+        The qualified item id filling each part, in the same order; None when
+        the roles fit but the player does not carry enough.
+    short : Short or None
+        What is short, when `kinds` is None.
     """
 
     scoped: Scoped
     parts: tuple[Part, ...]
-    kinds: tuple[str, ...]
+    kinds: tuple[str, ...] | None
+    short: Short | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,9 +114,107 @@ def needed(parts: Sequence[Part], kinds: Sequence[str]) -> dict[str, int]:
     return total
 
 
+def preference(
+    context: RuleContext, held: Holdings
+) -> Callable[[str], tuple[int, int, float, str]]:
+    """The order a part's alternatives are tried in, best first.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    held : Holdings
+        What the player has.
+
+    Returns
+    -------
+    Callable
+        A sort key: what is in the pack before a fixture around before what is
+        worn; then what the player has the most of; then the lowest
+        `baseValue`; then the item id.
+    """
+
+    def rank(kind: str) -> tuple[int, int, float, str]:
+        props = definition_of(context, kind).item
+        value = 0.0 if props is None or props.base_value is None else props.base_value
+        return (held.tier(kind), -held.held(kind), value, kind)
+
+    return rank
+
+
+def candidates(
+    context: RuleContext,
+    parts: Sequence[Part],
+    using: Sequence[str],
+    targets: Sequence[str],
+    key: Callable[[str], object] | None = None,
+) -> list[list[str]]:
+    """For each part, the selected things that could fill it.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    parts : sequence of Part
+        The parts.
+    using, targets : sequence of str
+        The qualified ids selected in each role.
+    key : callable or None
+        How to order each part's candidates; by item id when absent.
+
+    Returns
+    -------
+    list of list of str
+        Per part, in the part's role only, best first.
+    """
+    found = []
+    for part in parts:
+        pool = using if part.role == "using" else targets
+        options = [kind for kind in sorted(set(pool)) if provides(context, part, kind)]
+        if key is not None:
+            options.sort(key=key)  # type: ignore[arg-type]
+        found.append(options)
+    return found
+
+
+def fits_roles(
+    context: RuleContext,
+    parts: Sequence[Part],
+    using: Sequence[str],
+    targets: Sequence[str],
+) -> bool:
+    """Whether a selection is something the parts could be filled from.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    parts : sequence of Part
+        The parts.
+    using, targets : sequence of str
+        The qualified ids selected in each role.
+
+    Returns
+    -------
+    bool
+        True when every part has something selected in its role to fill it and
+        every selected thing fills some part in its own role. Quantities are
+        not asked.
+    """
+    if not all(candidates(context, parts, using, targets)):
+        return False
+    for role, pool in (("using", using), ("target", targets)):
+        for kind in set(pool):
+            if not any(
+                part.role == role and provides(context, part, kind) for part in parts
+            ):
+                return False
+    return True
+
+
 def assignments(
     parts: Sequence[Part],
-    candidates: Sequence[Sequence[str]],
+    options: Sequence[Sequence[str]],
     held: Holdings | None = None,
 ) -> Iterator[tuple[str, ...]]:
     """Every way of filling the parts, in a fixed order.
@@ -102,7 +223,7 @@ def assignments(
     ----------
     parts : sequence of Part
         The parts.
-    candidates : sequence of sequence of str
+    options : sequence of sequence of str
         For each part, the kinds that may fill it, best first.
     held : Holdings or None
         When given, an assignment is only offered if what it asks of each kind
@@ -122,7 +243,7 @@ def assignments(
             yield tuple(chosen)
             return
         qty = parts[at].qty
-        for kind in candidates[at]:
+        for kind in options[at]:
             if held is not None and spent.get(kind, 0) + qty > held.held(kind):
                 continue
             spent[kind] = spent.get(kind, 0) + qty
@@ -135,13 +256,16 @@ def assignments(
 
 
 def fit(
-    context: RuleContext, parts: Sequence[Part], kinds: Sequence[str]
+    context: RuleContext,
+    parts: Sequence[Part],
+    using: Sequence[str],
+    targets: Sequence[str],
 ) -> tuple[str, ...] | None:
-    """Fill a list of parts exactly, without counting what is held.
+    """Fill a list of parts from a selection, without counting what is held.
 
-    The same exact rule as a recipe's: every selected kind is used and every
-    part is filled by something selected. Quantities are not part of the guess,
-    so nothing here asks whether enough is carried.
+    The same rule as a recipe's: every selected thing fills a part in its role
+    and every part is filled by something selected. Nothing here asks whether
+    enough is carried.
 
     Parameters
     ----------
@@ -149,77 +273,62 @@ def fit(
         The playthrough.
     parts : sequence of Part
         The parts to fill.
-    kinds : sequence of str
-        The qualified ids of the things selected.
+    using, targets : sequence of str
+        The qualified ids selected in each role.
 
     Returns
     -------
     tuple of str or None
         The kind filling each part, by the first assignment in the fixed order;
-        None when no assignment uses exactly the selection.
+        None when the selection does not fit.
     """
-    chosen = sorted(set(kinds))
-    candidates = [
-        [kind for kind in chosen if provides(context, part, kind)] for part in parts
-    ]
-    if not all(candidates):
+    if not fits_roles(context, parts, using, targets):
         return None
-    for assigned in assignments(parts, candidates):
-        if set(assigned) == set(chosen):
-            return assigned
-    return None
+    return next(assignments(parts, candidates(context, parts, using, targets)), None)
 
 
 def match(
-    context: RuleContext, verb: str, selection: Sequence[str], held: Holdings
-) -> Matched | Short | None:
-    """Find the recipe a selection and a verb make.
+    context: RuleContext,
+    using: Sequence[str],
+    targets: Sequence[str],
+    held: Holdings,
+) -> list[Matched]:
+    """Find the recipes a selection fills the roles of.
 
     Parameters
     ----------
     context : RuleContext
         The playthrough.
-    verb : str
-        The qualified verb id.
-    selection : sequence of str
-        The qualified ids of the things selected.
+    using, targets : sequence of str
+        The qualified ids of the things selected in each role.
     held : Holdings
         What the player has.
 
     Returns
     -------
-    Matched or Short or None
-        The first recipe in content order that the selection fills and the
-        player carries enough for; failing that, the first that it fills but
-        for a shortage, which says what is short; failing that, None.
+    list of Matched
+        Every recipe, in content order, whose parts the selection fills in
+        their roles, whether or not the player carries enough: one they do not
+        has `kinds` None and says what is `short`. The list does not change
+        with what is held, so a `choice` indexes it stably.
     """
-    kinds = sorted(set(selection))
-    shortage: Short | None = None
+    rank = preference(context, held)
+    found: list[Matched] = []
 
     for scoped in recipes_in_scope(context):
-        if recipe_verb(context, scoped) != verb:
-            continue
         parts = parts_of(context, scoped)
-        candidates = [
-            [kind for kind in kinds if provides(context, part, kind)] for part in parts
-        ]
-        if not all(candidates):
+        if not fits_roles(context, parts, using, targets):
             continue
-
-        first: tuple[str, ...] | None = None
-        for assigned in assignments(parts, candidates):
-            if set(assigned) != set(kinds):
-                continue
-            if first is None:
-                first = assigned
-            total = needed(parts, assigned)
-            if all(held.held(kind) >= qty for kind, qty in total.items()):
-                return Matched(scoped, parts, assigned)
-
-        if first is not None and shortage is None:
-            shortage = _short(context, parts, first, held)
-
-    return shortage
+        options = candidates(context, parts, using, targets, rank)
+        assigned = next(assignments(parts, options, held), None)
+        if assigned is not None:
+            found.append(Matched(scoped, parts, assigned))
+        else:
+            first = next(assignments(parts, options))
+            found.append(
+                Matched(scoped, parts, None, _short(context, parts, first, held))
+            )
+    return found
 
 
 def _short(

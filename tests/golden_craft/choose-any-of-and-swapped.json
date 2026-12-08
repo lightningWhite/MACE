@@ -1,0 +1,489 @@
+{
+  "name": "choose-any-of-and-swapped",
+  "summary": "The game asks which of two recipes for the same things was meant and the answer is made; asked again, the choice of the recipe that wants more pebbles than are left is refused for want of them; flint held the wrong way round is a near miss with its own answer; and a fire-starter is made with both kinds of tinder selected for its one anyOf part, which uses up only the one it needed.",
+  "pack": "choice-test",
+  "seed": "choose-any-of-and-swapped",
+  "actions": [
+    {
+      "kind": "craft",
+      "using": [],
+      "targets": [
+        "pebble",
+        "vine"
+      ]
+    },
+    {
+      "kind": "craft",
+      "using": [],
+      "targets": [
+        "pebble",
+        "vine"
+      ],
+      "choice": 1
+    },
+    {
+      "kind": "craft",
+      "using": [],
+      "targets": [
+        "pebble",
+        "vine"
+      ]
+    },
+    {
+      "kind": "craft",
+      "using": [],
+      "targets": [
+        "pebble",
+        "vine"
+      ],
+      "choice": 0
+    },
+    {
+      "kind": "craft",
+      "using": [
+        "dry-grass"
+      ],
+      "targets": [
+        "flint-shard"
+      ]
+    },
+    {
+      "kind": "craft",
+      "using": [
+        "flint-shard"
+      ],
+      "targets": [
+        "birch-bark",
+        "dry-grass"
+      ]
+    }
+  ],
+  "packs": {
+    "mace.core": "0.1.0",
+    "choice-test": "0.1.0"
+  },
+  "stream": [
+    {
+      "action": null,
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "You sit on a log with a pocketful of odds and ends.",
+          "pause": false,
+          "role": "introduction"
+        },
+        {
+          "kind": "moved",
+          "from": null,
+          "to": "choice-test:clearing",
+          "route": null,
+          "ticks": 0
+        },
+        {
+          "kind": "narrate",
+          "text": "The Clearing",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "A ring of trees, and a log to sit on.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": []
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "choice-test:clearing",
+          "place": "The Clearing",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "using": [],
+        "targets": [
+          "pebble",
+          "vine"
+        ]
+      },
+      "events": [
+        {
+          "kind": "craft.choose",
+          "options": [
+            {
+              "index": 0,
+              "verb": "Lash",
+              "prompt": "Bind them together"
+            },
+            {
+              "index": 1,
+              "verb": "Combine"
+            }
+          ]
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": []
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "choice-test:clearing",
+          "place": "The Clearing",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "using": [],
+        "targets": [
+          "pebble",
+          "vine"
+        ],
+        "choice": 1
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "choice-test:castaway",
+          "item": "choice-test:pebble",
+          "delta": -1,
+          "quantity": 1
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "choice-test:castaway",
+          "item": "choice-test:vine",
+          "delta": -1,
+          "quantity": 2
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "choice-test:castaway",
+          "item": "choice-test:bolas",
+          "delta": 1,
+          "quantity": 1
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "choice-test:bolas",
+          "name": "Bolas",
+          "used": [
+            {
+              "item": "choice-test:pebble",
+              "qty": 1
+            },
+            {
+              "item": "choice-test:vine",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "item": "choice-test:bolas",
+              "qty": 1
+            }
+          ],
+          "firstTime": true
+        },
+        {
+          "kind": "narrate",
+          "text": "You knot the vine round the pebble, to be swung and let go.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "recipe.learned",
+          "recipe": "choice-test:bolas",
+          "name": "Bolas"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": []
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "choice-test:clearing",
+          "place": "The Clearing",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "using": [],
+        "targets": [
+          "pebble",
+          "vine"
+        ]
+      },
+      "events": [
+        {
+          "kind": "craft.choose",
+          "options": [
+            {
+              "index": 0,
+              "verb": "Lash",
+              "prompt": "Bind them together"
+            },
+            {
+              "index": 1,
+              "verb": "Combine"
+            }
+          ]
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": []
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "choice-test:clearing",
+          "place": "The Clearing",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "using": [],
+        "targets": [
+          "pebble",
+          "vine"
+        ],
+        "choice": 0
+      },
+      "events": [
+        {
+          "kind": "craft.refused",
+          "reason": "You'll need more Pebble than that (2)."
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": []
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "choice-test:clearing",
+          "place": "The Clearing",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "using": [
+          "dry-grass"
+        ],
+        "targets": [
+          "flint-shard"
+        ]
+      },
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "You rub the flint with the grass, which does neither of them any good.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "using": [
+            "choice-test:dry-grass"
+          ],
+          "targets": [
+            "choice-test:flint-shard"
+          ],
+          "lost": []
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": []
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "choice-test:clearing",
+          "place": "The Clearing",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "using": [
+          "flint-shard"
+        ],
+        "targets": [
+          "birch-bark",
+          "dry-grass"
+        ]
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "choice-test:castaway",
+          "item": "choice-test:dry-grass",
+          "delta": -1,
+          "quantity": 0
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "choice-test:castaway",
+          "item": "choice-test:smoulder",
+          "delta": 1,
+          "quantity": 1
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "choice-test:smoulder",
+          "name": "Smouldering Bundle",
+          "used": [
+            {
+              "item": "choice-test:dry-grass",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "item": "choice-test:smoulder",
+              "qty": 1
+            }
+          ],
+          "firstTime": true
+        },
+        {
+          "kind": "narrate",
+          "text": "A spark lands, and the fibre blooms red.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "recipe.learned",
+          "recipe": "choice-test:smoulder",
+          "name": "Smouldering Bundle"
+        },
+        {
+          "kind": "world.time",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": []
+        },
+        {
+          "kind": "world.status",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:30",
+          "location": "choice-test:clearing",
+          "place": "The Clearing",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    }
+  ]
+}

@@ -35,6 +35,12 @@
         "$ref": "#/$defs/CombatProfile"
       }
     },
+    "craftFallbacks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CraftFallback"
+      }
+    },
     "encounterTables": {
       "type": "array",
       "items": {
@@ -1764,9 +1770,111 @@
       "title": "ContainerProps",
       "type": "object"
     },
+    "CraftFallback": {
+      "additionalProperties": false,
+      "description": "What a guess that matched nothing else still does.\n\nAt least one of `using` and `targets` must be asked about; a role left out is\nnot asked, so anything (or nothing) may be selected there.\n\nAttributes\n----------\nid : str\n    The fallback's id, unique within its pack.\nname : str or None\n    A note to the author: what it catches. The player never sees it.\nusing : RoleMatch or None\n    What the things used must be like.\ntargets : RoleMatch or None\n    What the things worked on must be like.\noutput : tuple of RecipeOutput\n    What it makes: often nothing, sometimes junk. A bare name is an item.\nlose : {'all', 'one', 'none'} or RoleLoss\n    What it uses up from the pack: one of each kind selected, one of the\n    first that matched, or nothing; for both roles, or per role. A fixture\n    around is never used up.\nsay : str or None\n    What happens. `game.rules.crafting.nothing` when absent.\neffects : tuple of Effect\n    Anything else: a burned hand.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "using": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RoleMatch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "targets": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RoleMatch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "output": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/RecipeOutput"
+              }
+            ]
+          },
+          "title": "Output",
+          "type": "array"
+        },
+        "lose": {
+          "anyOf": [
+            {
+              "enum": [
+                "all",
+                "one",
+                "none"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/RoleLoss"
+            }
+          ],
+          "default": "none",
+          "title": "Lose"
+        },
+        "say": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Say"
+        },
+        "effects": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Effect"
+          },
+          "title": "Effects",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "CraftFallback",
+      "type": "object"
+    },
     "CraftingRules": {
       "additionalProperties": false,
-      "description": "How crafting behaves in a game that has it (docs/15-crafting.md).\n\nAttributes\n----------\nhelp : {'strict', 'guided', 'open'}\n    How much the game helps a player who is stuck. The game sets the\n    default and the player may change it.\nthink_minutes : int\n    How long sitting and thinking takes, in minutes. 0 for a gentler game.",
+      "description": "How crafting behaves in a game that has it (docs/15-crafting.md).\n\nAttributes\n----------\nhelp : {'strict', 'guided', 'open'}\n    How much the game helps a player who is stuck. The game sets the\n    default and the player may change it.\nthink_minutes : int\n    How long sitting and thinking takes, in minutes. 0 for a gentler game.\ntry_minutes : int\n    How long a failed attempt takes, in minutes: a guess that works out to\n    a near miss, a fallback, warmth or nothing, or a recipe that did not\n    come off. A success costs its recipe's `minutes`.\nnothing : str\n    What is said when an attempt matches nothing and nothing was written\n    for it. The one place the generic \"nothing comes of it\" is authored.",
       "properties": {
         "help": {
           "default": "guided",
@@ -1783,6 +1891,17 @@
           "minimum": 0,
           "title": "Thinkminutes",
           "type": "integer"
+        },
+        "tryMinutes": {
+          "default": 10,
+          "minimum": 0,
+          "title": "Tryminutes",
+          "type": "integer"
+        },
+        "nothing": {
+          "default": "Nothing comes of it.",
+          "title": "Nothing",
+          "type": "string"
         }
       },
       "title": "CraftingRules",
@@ -3366,98 +3485,9 @@
       "title": "Failure",
       "type": "object"
     },
-    "Fallback": {
-      "additionalProperties": false,
-      "description": "What a verb does with a wrong guess that still should do something.\n\nAttributes\n----------\nif_all : FallbackMatch or None\n    Matches when every selected thing fits. Written `ifAll`. A bare name\n    is a tag.\nif_any : FallbackMatch or None\n    Matches when at least one does. Exactly one of `ifAll` and `ifAny`.\noutput : tuple of RecipeOutput\n    What it makes: often nothing, sometimes junk. A bare name is an item.\nlose : {'all', 'one', 'none'}\n    What it uses up from the pack: one of each kind selected, one of the\n    first that matched, or nothing. A fixture around is never used up.\nsay : str or None\n    What happens. The verb's `say` when absent.\neffects : tuple of Effect\n    Anything else: a burned hand.",
-      "properties": {
-        "ifAll": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/FallbackMatch"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            }
-          ]
-        },
-        "ifAny": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/FallbackMatch"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            }
-          ]
-        },
-        "output": {
-          "default": [],
-          "items": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "$ref": "#/$defs/RecipeOutput"
-              }
-            ]
-          },
-          "title": "Output",
-          "type": "array"
-        },
-        "lose": {
-          "default": "none",
-          "enum": [
-            "all",
-            "one",
-            "none"
-          ],
-          "title": "Lose",
-          "type": "string"
-        },
-        "say": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Say"
-        },
-        "effects": {
-          "default": [],
-          "items": {
-            "$ref": "#/$defs/Effect"
-          },
-          "title": "Effects",
-          "type": "array"
-        }
-      },
-      "title": "Fallback",
-      "type": "object"
-    },
     "FallbackMatch": {
       "additionalProperties": false,
-      "description": "A kind of thing a fallback looks for in the selection.\n\nAttributes\n----------\ntag : str or None\n    Anything carrying this tag.\nitem : str or None\n    One particular item. Exactly one of `tag` and `item`.",
+      "description": "A kind of thing a fallback looks for.\n\nAttributes\n----------\ntag : str or None\n    Anything carrying this tag.\nitem : str or None\n    One particular item. Exactly one of `tag` and `item`.",
       "properties": {
         "tag": {
           "anyOf": [
@@ -5244,7 +5274,7 @@
     },
     "NearMiss": {
       "additionalProperties": false,
-      "description": "An attempt the author anticipated: close to a recipe, with a reaction.\n\nIt is matched exactly, against the recipe's inputs and tools without\nthose listed in `missing`, plus those listed in `extra`, and only on an\nattempt that matches no recipe.\n\nAttributes\n----------\nmissing : tuple of str\n    Parts of the recipe left out, named by `tag` or `item` as written.\nextra : tuple of RecipeInput\n    Things selected that the recipe does not use. A bare name is a tag:\n    `extra: [green-wood]`.\nverb : str or None\n    A different verb from the recipe's. Default the recipe's own.\nsay : str\n    The reaction. This is the hint.\nlose : tuple of str\n    Which selected things are used up, named as in `missing` (or as one\n    of `extra`). Default none.\neffects : tuple of Effect\n    Anything else: a burned hand, a stat drop.",
+      "description": "An attempt the author anticipated: close to a recipe, with a reaction.\n\nIt is matched exactly, against the recipe's parts without those listed in\n`missing`, plus those listed in `extra`, and only on an attempt that\nmatches no recipe.\n\nAttributes\n----------\nmissing : tuple of str\n    Parts of the recipe left out, named by `tag` or `item` as written (in\n    either list).\nextra_using : tuple of RecipePart\n    Written `extraUsing`. Things used that the recipe does not use. A bare\n    name is a tag: `extraUsing: [green-wood]`.\nextra_targets : tuple of RecipePart\n    Written `extraTargets`. Things worked on that the recipe does not use.\nswapped : bool\n    The right things in the wrong roles: every part's role is turned round\n    (what the recipe uses is selected as the thing worked on, and the other\n    way about) before the guess is matched. Combines with `missing`.\nsay : str\n    The reaction. This is the hint.\nlose : tuple of str\n    Which selected things are used up, named as in `missing` (or as one\n    of `extra`). Default none.\neffects : tuple of Effect\n    Anything else: a burned hand, a stat drop.",
       "properties": {
         "missing": {
           "default": [],
@@ -5254,7 +5284,7 @@
           "title": "Missing",
           "type": "array"
         },
-        "extra": {
+        "extraUsing": {
           "default": [],
           "items": {
             "anyOf": [
@@ -5262,25 +5292,32 @@
                 "type": "string"
               },
               {
-                "$ref": "#/$defs/RecipeInput"
+                "$ref": "#/$defs/RecipePart"
               }
             ]
           },
-          "title": "Extra",
+          "title": "Extrausing",
           "type": "array"
         },
-        "verb": {
-          "anyOf": [
-            {
-              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Verb"
+        "extraTargets": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/RecipePart"
+              }
+            ]
+          },
+          "title": "Extratargets",
+          "type": "array"
+        },
+        "swapped": {
+          "default": false,
+          "title": "Swapped",
+          "type": "boolean"
         },
         "say": {
           "title": "Say",
@@ -5409,6 +5446,40 @@
       "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
       "type": "string",
       "description": "Reopen a road something closed."
+    },
+    "PartOption": {
+      "additionalProperties": false,
+      "description": "One of the alternatives for a part: an item, or anything with a tag.\n\nAttributes\n----------\nitem : str or None\n    One particular item.\ntag : str or None\n    Anything carrying this tag. Exactly one of `item` and `tag`.",
+      "properties": {
+        "item": {
+          "anyOf": [
+            {
+              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Item"
+        },
+        "tag": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tag"
+        }
+      },
+      "title": "PartOption",
+      "type": "object"
     },
     "Pattern": {
       "additionalProperties": false,
@@ -6260,7 +6331,7 @@
     },
     "Recipe": {
       "additionalProperties": false,
-      "description": "A way of making something.\n\nAttributes\n----------\nid : str\n    The recipe's id, unique within its pack.\nname : str\n    What the player sees once they know the recipe.\nverb : str\n    The verb that makes it. Exactly one.\ninputs : tuple of RecipeInput\n    What goes in, and is used up by default. At least one.\ntools : tuple of RecipeInput\n    What must be selected but is not used up by default: the knife, the\n    anvil.\nminutes : int\n    How long it takes when it works.\nwhen : tuple of Condition\n    What must be true of the moment: weather, place, time of day, a stat.\n    Not something the player selects.\ncannot : str or None\n    Why `when` does not hold, said on the know-how card once it has\n    stopped the player.\nchance : float or None\n    0 to 1. Absent means it always works when everything else is right.\n    Rolled on the `craft` stream, and only when present.\nfails_when : tuple of Failure\n    What is lost and said when the moment is wrong, or the roll is lost.\nnear_misses : tuple of NearMiss\n    Reactions to attempts that are almost this recipe.\nhint : str or None\n    What guided help says to do with a part it names. Defaults to the\n    verb's `prompt`.\noutput : tuple of RecipeOutput\n    What comes out. At least one.\neffects : tuple of Effect\n    Anything else that happens on success: a quest advances, a stat drops\n    from the effort.\nsay : str or None\n    Narrated on success. `{name}` is the recipe's name. \"You make {name}.\"\n    when absent.\nknown : bool\n    Whether the player starts knowing it.\nsecret : bool\n    Never counted by the hint. For easter eggs.\ntags : tuple of str\n    Free-form grouping for the know-how list: `fire`, `shelter`.",
+      "description": "A way of making something.\n\nAttributes\n----------\nid : str\n    The recipe's id, unique within its pack.\nname : str\n    What the player sees once they know the recipe.\nverb : str or None\n    Optional. The action in a word, for the button that tells two recipes\n    with the same parts apart, and for Think's hint. It gates nothing.\nusing : tuple of RecipePart\n    What the player works with: the knife, the flint. Not used up by\n    default.\ntargets : tuple of RecipePart\n    What they work on: the husk, the tinder. Used up by default. At least\n    one part in `using` and `targets` together.\nminutes : int\n    How long it takes when it works.\nwhen : tuple of Condition\n    What must be true of the moment: weather, place, time of day, a stat.\n    Not something the player selects.\ncannot : str or None\n    Why `when` does not hold, said on the know-how card once it has\n    stopped the player.\nchance : float or None\n    0 to 1. Absent means it always works when everything else is right.\n    Rolled on the `craft` stream, and only when present.\nfails_when : tuple of Failure\n    What is lost and said when the moment is wrong, or the roll is lost.\nnear_misses : tuple of NearMiss\n    Reactions to attempts that are almost this recipe.\nhint : str or None\n    What guided help says to do with a part it names. Defaults to the\n    verb's `prompt`, and without a verb to \"You could use the X on\n    something.\"\noutput : tuple of RecipeOutput\n    What comes out. At least one.\neffects : tuple of Effect\n    Anything else that happens on success: a quest advances, a stat drops\n    from the effort.\nsay : str or None\n    Narrated on success. `{name}` is the recipe's name. \"You make {name}.\"\n    when absent.\nknown : bool\n    Whether the player starts knowing it.\nsecret : bool\n    Never counted by the hint. For easter eggs.\ntags : tuple of str\n    Free-form grouping for the know-how list: `fire`, `shelter`.",
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -6272,24 +6343,32 @@
           "type": "string"
         },
         "verb": {
-          "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
-          "title": "Verb",
-          "type": "string"
+          "anyOf": [
+            {
+              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verb"
         },
-        "inputs": {
-          "items": {
-            "$ref": "#/$defs/RecipeInput"
-          },
-          "minItems": 1,
-          "title": "Inputs",
-          "type": "array"
-        },
-        "tools": {
+        "using": {
           "default": [],
           "items": {
-            "$ref": "#/$defs/RecipeInput"
+            "$ref": "#/$defs/RecipePart"
           },
-          "title": "Tools",
+          "title": "Using",
+          "type": "array"
+        },
+        "targets": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RecipePart"
+          },
+          "title": "Targets",
           "type": "array"
         },
         "when": {
@@ -6418,75 +6497,9 @@
       "required": [
         "id",
         "name",
-        "verb",
-        "inputs",
         "output"
       ],
       "title": "Recipe",
-      "type": "object"
-    },
-    "RecipeInput": {
-      "additionalProperties": false,
-      "description": "One part a recipe asks for: an input, or a tool.\n\nAttributes\n----------\nitem : str or None\n    One particular item.\ntag : str or None\n    Anything carrying this tag. Exactly one of `item` and `tag`. Prefer\n    tags: an author who writes `{tag: sharp-stone}` once lets a flint\n    shard, a broken shell and an obsidian flake all serve.\nqty : int\n    How many. The player selects *kinds*; the recipe takes this many from\n    what they carry.\nlabel : str or None\n    How the know-how card names the part: \"a sharp stone\". Defaults to\n    the tag with hyphens as spaces, or the item's name.\nconsumed : bool or None\n    Whether the part is used up. Absent means the default: an input is,\n    a tool is not.",
-      "properties": {
-        "item": {
-          "anyOf": [
-            {
-              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Item"
-        },
-        "tag": {
-          "anyOf": [
-            {
-              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Tag"
-        },
-        "qty": {
-          "default": 1,
-          "minimum": 1,
-          "title": "Qty",
-          "type": "integer"
-        },
-        "label": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Label"
-        },
-        "consumed": {
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Consumed"
-        }
-      },
-      "title": "RecipeInput",
       "type": "object"
     },
     "RecipeOutput": {
@@ -6527,6 +6540,85 @@
         }
       },
       "title": "RecipeOutput",
+      "type": "object"
+    },
+    "RecipePart": {
+      "additionalProperties": false,
+      "description": "One part a recipe asks for, in the `using` or the `targets` list.\n\nAttributes\n----------\nitem : str or None\n    One particular item.\ntag : str or None\n    Anything carrying this tag. Prefer tags: an author who writes\n    `{tag: sharp-stone}` once lets a flint shard, a broken shell and an\n    obsidian flake all serve.\nany_of : tuple of PartOption\n    Alternatives: any one of these will do. Written `anyOf`. A bare name is\n    a tag, `anyOf: [tinder, dry-grass]`. Exactly one of `item`, `tag` and\n    `anyOf`.\nqty : int\n    How many. The player selects *kinds*; the recipe takes this many from\n    what they carry.\nlabel : str or None\n    How the know-how card names the part: \"a sharp stone\". Defaults to\n    the tag with hyphens as spaces, or the item's name, or for `anyOf` its\n    options' names joined with \"or\".\nconsumed : bool or None\n    Whether the part is used up. Absent means the default: what is used\n    on something is, what is used is not. A twig used on a fire is\n    `consumed: true`.",
+      "properties": {
+        "item": {
+          "anyOf": [
+            {
+              "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Item"
+        },
+        "tag": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tag"
+        },
+        "anyOf": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/PartOption"
+              }
+            ]
+          },
+          "title": "Anyof",
+          "type": "array"
+        },
+        "qty": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Qty",
+          "type": "integer"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "consumed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Consumed"
+        }
+      },
+      "title": "RecipePart",
       "type": "object"
     },
     "Region": {
@@ -6741,6 +6833,78 @@
         "location"
       ],
       "title": "Reveal",
+      "type": "object"
+    },
+    "RoleLoss": {
+      "additionalProperties": false,
+      "description": "What a fallback uses up, said separately for each role.\n\nAttributes\n----------\nusing : {'all', 'one', 'none'}\n    What it uses up of the things used.\ntargets : {'all', 'one', 'none'}\n    What it uses up of the things worked on.",
+      "properties": {
+        "using": {
+          "default": "none",
+          "enum": [
+            "all",
+            "one",
+            "none"
+          ],
+          "title": "Using",
+          "type": "string"
+        },
+        "targets": {
+          "default": "none",
+          "enum": [
+            "all",
+            "one",
+            "none"
+          ],
+          "title": "Targets",
+          "type": "string"
+        }
+      },
+      "title": "RoleLoss",
+      "type": "object"
+    },
+    "RoleMatch": {
+      "additionalProperties": false,
+      "description": "What a fallback asks about the things selected in one role.\n\nAttributes\n----------\nif_all : FallbackMatch or None\n    Written `ifAll`. Matches when something was selected in the role and\n    every thing selected there fits. A bare name is a tag.\nif_any : FallbackMatch or None\n    Written `ifAny`. Matches when at least one thing selected in the role\n    fits. Exactly one of `ifAll` and `ifAny`.",
+      "properties": {
+        "ifAll": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/FallbackMatch"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          ]
+        },
+        "ifAny": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/FallbackMatch"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          ]
+        }
+      },
+      "title": "RoleMatch",
       "type": "object"
     },
     "Route": {
@@ -8102,7 +8266,7 @@
     },
     "Verb": {
       "additionalProperties": false,
-      "description": "Something the player can do to what they have selected.\n\nAttributes\n----------\nid : str\n    The verb's id, unique within its pack.\nname : str\n    The button's label: \"Lash\".\nprompt : str or None\n    A longer phrasing for the confirm line: \"Bind them together\".\nneeds : tuple of Condition\n    When the verb can be tried at all. A verb whose needs are not met is\n    shown but disabled, with `cannot` as the reason.\ncannot : str or None\n    Why the verb is disabled, said to the player.\nminutes : int\n    How long a *failed* attempt with this verb costs. A successful attempt\n    costs its recipe's `minutes` instead.\nknown : bool\n    Whether the player starts with the verb. A verb with `known: false` is\n    hidden until an effect teaches it.\nfor_ : {'craft', 'gather', 'both'}\n    Whether the verb shows on the Workbench, as a way of gathering, or\n    both. Written `for` in content.\nfallbacks : tuple of Fallback\n    What happens when no recipe or near miss matches but something still\n    should, tried in order.\nsay : str or None\n    What is narrated when no recipe matches. \"Nothing comes of it.\" when\n    absent. Per verb, because \"You strike them together. Nothing.\" and\n    \"You bind them together. It falls apart.\" read better than one line.",
+      "description": "A named action.\n\nAttributes\n----------\nid : str\n    The verb's id, unique within its pack.\nname : str\n    The word: \"Lash\". What a choice between two recipes is labelled with.\nprompt : str or None\n    A longer phrasing: \"Bind them together\". Think's hint when a recipe\n    names this verb and has no `hint` of its own.\nneeds : tuple of Condition\n    When a gathering verb can be tried at all. Crafting ignores it: a\n    recipe's own `when` gates a recipe.\ncannot : str or None\n    Why a gathering verb is disabled, said to the player.\nminutes : int\n    How long a gathering attempt with this verb costs.\nknown : bool\n    Whether the player starts with the verb. A verb with `known: false` is\n    hidden until an effect teaches it.\nfor_ : {'craft', 'gather', 'both'}\n    Written `for` in content. Only gathering reads it.",
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -8172,26 +8336,6 @@
           ],
           "title": "For",
           "type": "string"
-        },
-        "fallbacks": {
-          "default": [],
-          "items": {
-            "$ref": "#/$defs/Fallback"
-          },
-          "title": "Fallbacks",
-          "type": "array"
-        },
-        "say": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Say"
         }
       },
       "required": [

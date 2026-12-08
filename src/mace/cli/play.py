@@ -743,10 +743,17 @@ def thought(payload: dict[str, Any]) -> str:
         )
     if "part" in payload:
         line += f" The {str(payload['name']).lower()} keeps catching your eye."
-    if "hint" in payload:
-        hint = str(payload["hint"])
+    if "hintFrom" in payload:
+        hint = str(payload.get("hint", ""))
         if payload["hintFrom"] == "verb":
             hint = f"You could {hint[:1].lower()}{hint[1:]}."
+        elif payload["hintFrom"] == "generic":
+            name = str(payload["name"]).lower()
+            hint = (
+                f"You could use the {name} on something."
+                if payload.get("role") == "using"
+                else f"You could use something on the {name}."
+            )
         line += f" {hint}"
     if "lacking" in payload:
         line += f" You'd need {payload['lacking']}."
@@ -775,8 +782,8 @@ def warmth(payload: dict[str, Any]) -> str:
         part = payload.get("part")
         wants = f"It still wants {part}." if part else "It wants something more."
         return f"You're onto something. {wants}"
-    if payload["kind"] == "wrong-verb":
-        return "These belong together, but not like that."
+    if payload["kind"] == "swapped":
+        return "These belong together, but the other way round."
     return "Something here is getting in the way."
 
 

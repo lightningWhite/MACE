@@ -1,0 +1,146 @@
+"""Which things on the Workbench light up, given what has been picked so far.
+
+The engine sends every thing on the bench with `asUsing` and `asTarget`: opaque
+group indices (`mace.engine.craft.use.groups`). What lights up is set
+arithmetic on those, and it is the same in every front-end. This module is the
+reference: the CLI uses it, the tests pin it, and the web client's TypeScript
+mirrors it line for line (docs/15-crafting.md § Which things go together).
+
+It decides nothing about recipes and names none. It reads only the records a
+front-end already has, so it works on the wire's dictionaries.
+
+Under `strict` help the engine sends neither list, every thing's groups are
+empty, and nothing ever lights.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any
+
+__all__ = ["lit_for_targets", "lit_for_using"]
+
+Thing = Mapping[str, Any]
+
+
+def _groups(thing: Thing, key: str) -> frozenset[int]:
+    """A thing's groups in one role.
+
+    Parameters
+    ----------
+    thing : mapping
+        A bench thing's record.
+    key : str
+        `asUsing` or `asTarget`.
+
+    Returns
+    -------
+    frozenset of int
+        The indices, empty when the record has none.
+    """
+    return frozenset(thing.get(key) or ())
+
+
+def _common(
+    things: Mapping[str, Thing], picked: Iterable[str], key: str
+) -> frozenset[int] | None:
+    """The groups every picked thing shares.
+
+    Parameters
+    ----------
+    things : mapping
+        Item id to record.
+    picked : iterable of str
+        The item ids picked.
+    key : str
+        `asUsing` or `asTarget`.
+
+    Returns
+    -------
+    frozenset of int or None
+        The intersection of their groups; None when nothing was picked, which
+        stands for every group.
+    """
+    common: frozenset[int] | None = None
+    for item in picked:
+        held = _groups(things[item], key) if item in things else frozenset()
+        common = held if common is None else common & held
+    return common
+
+
+def lit_for_using(bench: Sequence[Thing], using: Iterable[str]) -> set[str]:
+    """What lights up while the player is choosing what to *use*.
+
+    Nothing is lit until the first pick. Then a thing that is not picked is lit
+    when it goes with everything picked so far, in whichever role it would
+    play: its `asUsing` or its `asTarget` shares a group with what the picked things
+    all share in `asUsing`. So picking the knife lights the flint (another thing
+    to use in the same recipe) and the husk (what the knife would be used on).
+
+    Parameters
+    ----------
+    bench : sequence of mapping
+        Every bench thing's record: the pack, then the things around.
+    using : iterable of str
+        The item ids picked to use so far.
+
+    Returns
+    -------
+    set of str
+        The item ids to light.
+    """
+    picked = list(dict.fromkeys(using))
+    things = {one["item"]: one for one in bench}
+    shared = _common(things, picked, "asUsing")
+    if shared is None:
+        return set()
+    return {
+        item
+        for item, one in things.items()
+        if item not in picked
+        and (_groups(one, "asUsing") | _groups(one, "asTarget")) & shared
+    }
+
+
+def lit_for_targets(
+    bench: Sequence[Thing], using: Iterable[str], targets: Iterable[str]
+) -> set[str]:
+    """What lights up while the player is choosing what to work *on*.
+
+    A thing that is not picked as worked on is lit when its `asTarget` shares a
+    group with what the things picked to use all share in `asUsing`, and with
+    what the things already picked to work on all share in `asTarget`. With nothing
+    yet picked to use (the first step was skipped) the first condition is
+    dropped, so anything that could be worked on at all is lit.
+
+    Parameters
+    ----------
+    bench : sequence of mapping
+        Every bench thing's record.
+    using : iterable of str
+        The item ids picked to use.
+    targets : iterable of str
+        The item ids picked to work on so far.
+
+    Returns
+    -------
+    set of str
+        The item ids to light.
+    """
+    used = list(dict.fromkeys(using))
+    worked = list(dict.fromkeys(targets))
+    things = {one["item"]: one for one in bench}
+    from_using = _common(things, used, "asUsing")
+    from_on = _common(things, worked, "asTarget")
+    lit = set()
+    for item, one in things.items():
+        if item in worked:
+            continue
+        groups = _groups(one, "asTarget")
+        if from_using is not None:
+            groups &= from_using
+        if from_on is not None:
+            groups &= from_on
+        if groups:
+            lit.add(item)
+    return lit

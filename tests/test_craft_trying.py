@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from craft_support import ITEMS, VERBS, act, held, item, kinds, library, payload
+from craft_support import ITEMS, act, held, item, kinds, library, payload
 from mace.content import ContentError, validate_paths
 from mace.engine.actions import (
     ChangeCraftingHelp,
@@ -24,7 +24,7 @@ from mace.engine.actions import (
 )
 from mace.engine.state import GameState
 from mace.engine.step import begin
-from mace.model import Fallback, Recipe, Verb
+from mace.model import CraftFallback, Recipe
 from mace.model.jsonschema import content_schema
 from mace.session import Session, load, write
 from mace.session.view import view as project_view
@@ -40,7 +40,7 @@ def knot(**overrides: Any) -> dict[str, Any]:
         "id": "knot",
         "name": "Knot",
         "verb": "lash",
-        "inputs": [
+        "targets": [
             {"tag": "cordage", "label": "something to bind with"},
             {"tag": "tinder", "label": "dry tinder"},
         ],
@@ -59,6 +59,7 @@ def bench(
     crafting: Any = True,
     fire: bool = False,
     items: list[dict[str, Any]] | None = None,
+    fallbacks: list[dict[str, Any]] | None = None,
 ) -> tuple[Any, GameState]:
     """A small game with a Workbench, and a fire if asked.
 
@@ -78,6 +79,8 @@ def bench(
         Whether a campfire stands at the start.
     items : list or None
         Extra definitions.
+    fallbacks : list or None
+        The pack's `craftFallbacks`.
 
     Returns
     -------
@@ -96,7 +99,8 @@ def bench(
                 home(*(("campfire",) if fire else ())),
                 {"id": "meadow", "name": "Meadow"},
                 {"id": "castle", "name": "Castle"},
-            ]
+            ],
+            **({"craftFallbacks": fallbacks} if fallbacks else {}),
         },
     )
     return lib, begin(lib, "tiny").state
@@ -122,63 +126,62 @@ def spent(state: GameState) -> tuple[int, int]:
 # ── The answer order ─────────────────────────────────────────────────────────
 
 
-def test_a_verb_whose_needs_are_unmet_is_refused_for_free(tmp_path: Path) -> None:
-    lib, state = bench(tmp_path, carrying={"flint": 1})
-    result = act(state, lib, Craft(("flint",), "whittle"))
-    assert refusal(result) == "You'd need a knife for that."
-    assert spent(state) == (0, 0)
-    assert state.tried == set()
-
-
 def test_the_same_wrong_guess_is_never_charged_twice(tmp_path: Path) -> None:
     lib, state = bench(tmp_path, carrying={"rock": 2})
-    first = act(state, lib, Craft(("rock",), "strike"))
+    first = act(state, lib, Craft(targets=("rock",)))
     assert "craft.failed" in kinds(first)
     assert spent(state) == (0, 10)
 
-    again = act(state, lib, Craft(("rock",), "strike"))
+    again = act(state, lib, Craft(targets=("rock",)))
     assert refusal(again) == "You've tried that already."
     assert kinds(again).count("craft.failed") == 0
     assert spent(state) == (0, 10)
     assert held(state) == {"rock": 2}
 
 
-def test_a_tried_guess_is_the_selection_and_the_verb(tmp_path: Path) -> None:
+def test_a_tried_guess_is_the_selection_and_its_roles(tmp_path: Path) -> None:
     lib, state = bench(tmp_path, carrying={"rock": 1, "flint": 1})
-    act(state, lib, Craft(("rock", "flint"), "strike"))
-    # The order it was picked in changes nothing; a different verb is a new guess.
-    assert "craft.refused" in kinds(act(state, lib, Craft(("flint", "rock"), "strike")))
-    assert "craft.failed" in kinds(act(state, lib, Craft(("rock", "flint"), "lash")))
-    assert "craft.failed" in kinds(act(state, lib, Craft(("rock",), "strike")))
-    assert len(state.tried) == 3
+    act(state, lib, Craft(targets=("rock", "flint")))
+    # The order it was picked in changes nothing; the roles do.
+    assert "craft.refused" in kinds(act(state, lib, Craft(targets=("flint", "rock"))))
+    assert "craft.failed" in kinds(
+        act(state, lib, Craft(using=("rock",), targets=("flint",)))
+    )
+    assert "craft.failed" in kinds(
+        act(state, lib, Craft(using=("flint",), targets=("rock",)))
+    )
+    assert "craft.failed" in kinds(act(state, lib, Craft(targets=("rock",))))
+    assert len(state.tried) == 4
+    assert (("tiny:flint",), ("tiny:rock",)) in state.tried
+    assert (("tiny:rock",), ("tiny:flint",)) in state.tried
 
 
 def test_a_recipe_that_matches_works(tmp_path: Path) -> None:
     lib, state = bench(tmp_path, carrying={"vine": 1, "moss": 1})
-    result = act(state, lib, Craft(("vine", "moss"), "lash"))
+    result = act(state, lib, Craft(targets=("vine", "moss")))
     assert "craft.made" in kinds(result)
     assert held(state) == {"frame": 1}
     assert state.tried == set()
 
 
-def test_nothing_matching_says_the_verbs_line_and_costs_its_minutes(
+def test_nothing_matching_says_the_games_line_and_costs_its_minutes(
     tmp_path: Path,
 ) -> None:
-    verbs = [{"id": "lash", "name": "Lash", "say": "It falls apart.", "minutes": 25}]
-    lib, state = bench(tmp_path, carrying={"rock": 1}, verbs=verbs)
-    result = act(state, lib, Craft(("rock",), "lash"))
+    rules = {"tryMinutes": 25, "nothing": "It falls apart."}
+    lib, state = bench(tmp_path, carrying={"rock": 1}, crafting=rules)
+    result = act(state, lib, Craft(targets=("rock",)))
     assert says(result) == ["It falls apart."]
     assert spent(state) == (0, 25)
     assert held(state) == {"rock": 1}
-    assert state.tried == {((("tiny:rock",)), "tiny:lash")}
+    assert state.tried == {((), ("tiny:rock",))}
 
 
 def test_the_too_few_refusal_costs_nothing_and_is_not_tried(tmp_path: Path) -> None:
-    recipe = knot(inputs=[{"tag": "kindling", "qty": 3}, {"tag": "tinder"}])
+    recipe = knot(targets=[{"tag": "kindling", "qty": 3}, {"tag": "tinder"}])
     lib, state = bench(
         tmp_path, [recipe], carrying={"twig": 1, "moss": 1}, items=[item("x")]
     )
-    result = act(state, lib, Craft(("twig", "moss"), "lash"))
+    result = act(state, lib, Craft(targets=("twig", "moss")))
     assert "more Twig" in refusal(result)
     assert spent(state) == (0, 0)
     assert state.tried == set()
@@ -207,7 +210,7 @@ def test_the_wrong_moment_fails_with_the_authors_loss_and_line(tmp_path: Path) -
         {"when": [COLD], "lose": ["tinder"], "say": "The tinder goes limp."}
     )
     lib, state = bench(tmp_path, [recipe], carrying={"vine": 1, "moss": 2})
-    result = act(state, lib, Craft(("vine", "moss"), "lash"))
+    result = act(state, lib, Craft(targets=("vine", "moss")))
     assert says(result) == ["The tinder goes limp."]
     failed = payload(result, "craft.failed")
     assert failed["recipe"] == "tiny:knot"
@@ -225,12 +228,12 @@ def test_a_failure_that_is_not_tried_may_work_when_the_moment_changes(
 ) -> None:
     recipe = with_failures({"when": [COLD], "say": "No."})
     lib, state = bench(tmp_path, [recipe], carrying={"vine": 1, "moss": 1})
-    assert "craft.failed" in kinds(act(state, lib, Craft(("vine", "moss"), "lash")))
-    assert "craft.failed" in kinds(act(state, lib, Craft(("vine", "moss"), "lash")))
+    assert "craft.failed" in kinds(act(state, lib, Craft(targets=("vine", "moss"))))
+    assert "craft.failed" in kinds(act(state, lib, Craft(targets=("vine", "moss"))))
     lib, state = bench(
         tmp_path / "b", [recipe], carrying={"vine": 1, "moss": 1}, fire=True
     )
-    assert "craft.made" in kinds(act(state, lib, Craft(("vine", "moss"), "lash")))
+    assert "craft.made" in kinds(act(state, lib, Craft(targets=("vine", "moss"))))
 
 
 def test_the_first_failure_whose_when_holds_decides(tmp_path: Path) -> None:
@@ -240,20 +243,19 @@ def test_the_first_failure_whose_when_holds_decides(tmp_path: Path) -> None:
         {"when": [COLD], "say": "Not that one either."},
     )
     lib, state = bench(tmp_path, [recipe], carrying={"vine": 1, "moss": 1})
-    assert says(act(state, lib, Craft(("vine", "moss"), "lash"))) == ["This one."]
+    assert says(act(state, lib, Craft(targets=("vine", "moss")))) == ["This one."]
 
 
-def test_a_failure_nobody_wrote_loses_nothing_and_says_the_verbs_line(
+def test_a_failure_nobody_wrote_loses_nothing_and_says_the_games_line(
     tmp_path: Path,
 ) -> None:
-    verbs = [{"id": "lash", "name": "Lash", "say": "It falls apart."}]
     lib, state = bench(
         tmp_path,
         [knot(when=[HEAT])],
         carrying={"vine": 1, "moss": 1},
-        verbs=verbs,
+        crafting={"nothing": "It falls apart."},
     )
-    result = act(state, lib, Craft(("vine", "moss"), "lash"))
+    result = act(state, lib, Craft(targets=("vine", "moss")))
     assert says(result) == ["It falls apart."]
     assert held(state) == {"vine": 1, "moss": 1}
     assert payload(result, "craft.failed")["lost"] == []
@@ -265,29 +267,29 @@ def test_losing_a_tag_part_loses_what_the_recipe_asks_as_far_as_held(
     # A near miss ignores quantities, so it can name a part the player has
     # fewer of than the recipe asks.
     recipe = knot(
-        inputs=[{"tag": "kindling", "qty": 3}, {"tag": "tinder"}],
+        targets=[{"tag": "kindling", "qty": 3}, {"tag": "tinder"}],
         nearMisses=[near(missing=["tinder"], lose=["kindling"], say="It scatters.")],
     )
     lib, state = bench(tmp_path, [recipe], carrying={"branch": 2})
-    result = act(state, lib, Craft(("branch",), "lash"))
+    result = act(state, lib, Craft(targets=("branch",)))
     assert payload(result, "craft.failed")["lost"] == [
         {"item": "tiny:branch", "qty": 2}
     ]
     assert held(state) == {}
     lib, state = bench(tmp_path / "b", [recipe], carrying={"branch": 5})
-    act(state, lib, Craft(("branch",), "lash"))
+    act(state, lib, Craft(targets=("branch",)))
     assert held(state) == {"branch": 2}
 
 
 def test_a_lost_tool_can_be_named_by_its_item(tmp_path: Path) -> None:
     recipe = with_failures(
         {"when": [COLD], "lose": ["striker"], "say": "The striker snaps."},
-        tools=[{"item": "striker"}],
+        using=[{"item": "striker"}],
     )
     lib, state = bench(
         tmp_path, [recipe], carrying={"vine": 1, "moss": 1, "striker": 1}
     )
-    act(state, lib, Craft(("vine", "moss", "striker"), "lash"))
+    act(state, lib, Craft(using=("striker",), targets=("vine", "moss")))
     assert held(state) == {"vine": 1, "moss": 1}
 
 
@@ -303,7 +305,7 @@ def test_a_failure_applies_its_effects(tmp_path: Path) -> None:
     )
     lib, state = bench(tmp_path, [recipe], carrying={"vine": 1, "moss": 1})
     before = state.protagonist.pools["hitpoints"]
-    act(state, lib, Craft(("vine", "moss"), "lash"))
+    act(state, lib, Craft(targets=("vine", "moss")))
     assert state.protagonist.pools["hitpoints"] == before - 3
 
 
@@ -316,8 +318,8 @@ def position(state: GameState) -> int:
 
 def test_a_recipe_without_chance_rolls_nothing(tmp_path: Path) -> None:
     lib, state = bench(tmp_path, carrying={"vine": 2, "moss": 2, "rock": 1})
-    act(state, lib, Craft(("vine", "moss"), "lash"))
-    act(state, lib, Craft(("rock",), "lash"))
+    act(state, lib, Craft(targets=("vine", "moss")))
+    act(state, lib, Craft(targets=("rock",)))
     assert position(state) == 0
     assert "craft" not in state.rng.names or position(state) == 0
 
@@ -325,17 +327,17 @@ def test_a_recipe_without_chance_rolls_nothing(tmp_path: Path) -> None:
 def test_chance_is_rolled_on_the_craft_stream(tmp_path: Path) -> None:
     lib, state = bench(tmp_path, [knot(chance=0.5)], carrying={"vine": 4, "moss": 4})
     for tries in (1, 2, 3):
-        act(state, lib, Craft(("vine", "moss"), "lash"))
+        act(state, lib, Craft(targets=("vine", "moss")))
         assert position(state) == tries
 
 
 def test_chance_zero_and_one_are_certain(tmp_path: Path) -> None:
     lib, state = bench(tmp_path, [knot(chance=1.0)], carrying={"vine": 1, "moss": 1})
-    assert "craft.made" in kinds(act(state, lib, Craft(("vine", "moss"), "lash")))
+    assert "craft.made" in kinds(act(state, lib, Craft(targets=("vine", "moss"))))
     lib, state = bench(
         tmp_path / "b", [knot(chance=0.0)], carrying={"vine": 1, "moss": 1}
     )
-    assert "craft.failed" in kinds(act(state, lib, Craft(("vine", "moss"), "lash")))
+    assert "craft.failed" in kinds(act(state, lib, Craft(targets=("vine", "moss"))))
 
 
 def test_a_lost_roll_uses_the_failure_with_no_when(tmp_path: Path) -> None:
@@ -347,7 +349,7 @@ def test_a_lost_roll_uses_the_failure_with_no_when(tmp_path: Path) -> None:
         ],
     )
     lib, state = bench(tmp_path, [recipe], carrying={"vine": 1, "moss": 1})
-    result = act(state, lib, Craft(("vine", "moss"), "lash"))
+    result = act(state, lib, Craft(targets=("vine", "moss")))
     assert says(result) == ["It just won't take."]
     assert held(state) == {"vine": 1}
     # A bad roll is not the moment's fault, so the card has nothing to say.
@@ -356,12 +358,12 @@ def test_a_lost_roll_uses_the_failure_with_no_when(tmp_path: Path) -> None:
     assert state.tried == set()
 
 
-def test_a_lost_roll_with_no_failure_written_says_the_verbs_line(
+def test_a_lost_roll_with_no_failure_written_says_the_games_line(
     tmp_path: Path,
 ) -> None:
     recipe = knot(chance=0.0, failsWhen=[{"when": [COLD], "say": "Not me."}])
     lib, state = bench(tmp_path, [recipe], carrying={"vine": 1, "moss": 1})
-    result = act(state, lib, Craft(("vine", "moss"), "lash"))
+    result = act(state, lib, Craft(targets=("vine", "moss")))
     assert says(result) == ["Nothing comes of it."]
     assert held(state) == {"vine": 1, "moss": 1}
 
@@ -370,7 +372,7 @@ def test_a_roll_is_only_made_when_the_moment_is_right(tmp_path: Path) -> None:
     lib, state = bench(
         tmp_path, [knot(chance=0.5, when=[HEAT])], carrying={"vine": 1, "moss": 1}
     )
-    act(state, lib, Craft(("vine", "moss"), "lash"))
+    act(state, lib, Craft(targets=("vine", "moss")))
     assert position(state) == 0
 
 
@@ -383,7 +385,7 @@ def outcomes(root: Path, seed: str, tries: int = 24) -> list[bool]:
     state = begin(lib, "tiny", seed).state
     made = []
     for _ in range(tries):
-        result = act(state, lib, Craft(("vine", "moss"), "lash"))
+        result = act(state, lib, Craft(targets=("vine", "moss")))
         made.append("craft.made" in kinds(result))
     return made
 
@@ -406,7 +408,7 @@ def test_a_near_miss_with_something_missing(tmp_path: Path) -> None:
         nearMisses=[near(missing=["tinder"], say="It needs something finer.")]
     )
     lib, state = bench(tmp_path, [recipe], carrying={"vine": 1})
-    result = act(state, lib, Craft(("vine",), "lash"))
+    result = act(state, lib, Craft(targets=("vine",)))
     assert says(result) == ["It needs something finer."]
     assert held(state) == {"vine": 1}
     assert spent(state) == (0, 10)
@@ -421,46 +423,69 @@ def test_a_near_miss_loses_what_it_names_and_is_not_charged_twice(
         nearMisses=[near(missing=["tinder"], lose=["cordage"], say="The vine frays.")]
     )
     lib, state = bench(tmp_path, [recipe], carrying={"vine": 3})
-    first = act(state, lib, Craft(("vine",), "lash"))
+    first = act(state, lib, Craft(targets=("vine",)))
     assert payload(first, "craft.failed")["lost"] == [{"item": "tiny:vine", "qty": 1}]
     assert held(state) == {"vine": 2}
-    again = act(state, lib, Craft(("vine",), "lash"))
+    again = act(state, lib, Craft(targets=("vine",)))
     assert refusal(again) == "You've tried that already."
     assert held(state) == {"vine": 2}
 
 
-def test_a_near_miss_with_an_extra_thing(tmp_path: Path) -> None:
+def test_a_near_miss_with_an_extra_thing_used(tmp_path: Path) -> None:
     recipe = knot(
         nearMisses=[
-            near(extra=[{"tag": "blade"}], lose=["tinder"], say="The knife shreds it.")
+            near(
+                extraUsing=[{"tag": "blade"}],
+                lose=["tinder"],
+                say="The knife shreds it.",
+            )
         ]
     )
     lib, state = bench(tmp_path, [recipe], carrying={"vine": 1, "moss": 1, "knife": 1})
-    result = act(state, lib, Craft(("vine", "moss", "knife"), "lash"))
+    result = act(state, lib, Craft(using=("knife",), targets=("vine", "moss")))
     assert says(result) == ["The knife shreds it."]
     assert held(state) == {"vine": 1, "knife": 1}
 
 
 def test_an_extra_can_be_lost_too(tmp_path: Path) -> None:
-    recipe = knot(nearMisses=[near(extra=[{"item": "knife"}], lose=["knife"])])
+    recipe = knot(nearMisses=[near(extraUsing=[{"item": "knife"}], lose=["knife"])])
     lib, state = bench(tmp_path, [recipe], carrying={"vine": 1, "moss": 1, "knife": 1})
-    act(state, lib, Craft(("vine", "moss", "knife"), "lash"))
+    act(state, lib, Craft(using=("knife",), targets=("vine", "moss")))
     assert held(state) == {"vine": 1, "moss": 1}
 
 
-def test_a_near_miss_with_the_wrong_verb(tmp_path: Path) -> None:
-    recipe = knot(nearMisses=[near(verb="strike", say="Fire is not what you want.")])
+def test_a_near_miss_with_an_extra_thing_worked_on(tmp_path: Path) -> None:
+    recipe = knot(
+        using=[{"tag": "cordage"}],
+        targets=[{"tag": "tinder"}],
+        nearMisses=[
+            near(extraTargets=[{"tag": "blade"}], say="The blade is in the way.")
+        ],
+    )
+    lib, state = bench(tmp_path, [recipe], carrying={"vine": 1, "moss": 1, "knife": 1})
+    result = act(state, lib, Craft(using=("vine",), targets=("moss", "knife")))
+    assert says(result) == ["The blade is in the way."]
+
+
+def test_a_near_miss_with_the_roles_swapped(tmp_path: Path) -> None:
+    recipe = knot(
+        using=[{"tag": "cordage"}],
+        targets=[{"tag": "tinder"}],
+        nearMisses=[near(swapped=True, say="Not that way round.")],
+    )
     lib, state = bench(tmp_path, [recipe], carrying={"vine": 1, "moss": 1})
-    result = act(state, lib, Craft(("vine", "moss"), "strike"))
-    assert says(result) == ["Fire is not what you want."]
-    # The right parts with the right verb still make it.
-    assert "craft.made" in kinds(act(state, lib, Craft(("vine", "moss"), "lash")))
+    result = act(state, lib, Craft(using=("moss",), targets=("vine",)))
+    assert says(result) == ["Not that way round."]
+    # The right roles still make it.
+    assert "craft.made" in kinds(
+        act(state, lib, Craft(using=("vine",), targets=("moss",)))
+    )
 
 
 def test_a_near_miss_is_matched_exactly(tmp_path: Path) -> None:
     recipe = knot(nearMisses=[near(missing=["tinder"])])
     lib, state = bench(tmp_path, [recipe], carrying={"vine": 1, "moss": 1, "rock": 1})
-    result = act(state, lib, Craft(("vine", "rock"), "lash"))
+    result = act(state, lib, Craft(targets=("vine", "rock")))
     assert says(result) == ["Nothing comes of it."]
 
 
@@ -473,27 +498,29 @@ def test_the_first_near_miss_written_wins(tmp_path: Path) -> None:
     )
     other = knot(id="other", nearMisses=[near(missing=["tinder"], say="Other recipe.")])
     lib, state = bench(tmp_path, [recipe, other], carrying={"vine": 1})
-    assert says(act(state, lib, Craft(("vine",), "lash"))) == ["First."]
+    assert says(act(state, lib, Craft(targets=("vine",)))) == ["First."]
 
 
 def test_a_near_miss_only_answers_an_attempt_that_matches_no_recipe(
     tmp_path: Path,
 ) -> None:
     recipe = knot(nearMisses=[near(missing=["tinder"], say="Close.")])
-    twin = knot(id="vine-only", inputs=[{"tag": "cordage"}], output=[{"item": "spear"}])
+    twin = knot(
+        id="vine-only", targets=[{"tag": "cordage"}], output=[{"item": "spear"}]
+    )
     lib, state = bench(tmp_path, [recipe, twin], carrying={"vine": 1})
-    result = act(state, lib, Craft(("vine",), "lash"))
+    result = act(state, lib, Craft(targets=("vine",)))
     assert "craft.made" in kinds(result)
     assert "Close." not in says(result)
 
 
 def test_a_near_miss_by_item_name_matches_the_item_part(tmp_path: Path) -> None:
     recipe = knot(
-        inputs=[{"item": "vine"}, {"tag": "tinder"}],
+        targets=[{"item": "vine"}, {"tag": "tinder"}],
         nearMisses=[near(missing=["vine"], say="No vine.")],
     )
     lib, state = bench(tmp_path, [recipe], carrying={"moss": 1})
-    assert says(act(state, lib, Craft(("moss",), "lash"))) == ["No vine."]
+    assert says(act(state, lib, Craft(targets=("moss",)))) == ["No vine."]
 
 
 # ── Fallbacks ────────────────────────────────────────────────────────────────
@@ -501,11 +528,14 @@ def test_a_near_miss_by_item_name_matches_the_item_part(tmp_path: Path) -> None:
 MESS = item("mess", "junk", name="Charred Mess")
 
 
-def verbs_with(*fallbacks: dict[str, Any], **fields: Any) -> list[dict[str, Any]]:
-    return [
-        {"id": "lash", "name": "Lash", **fields, "fallbacks": list(fallbacks)},
-        *VERBS[1:],
-    ]
+def verbs_with(*fallbacks: dict[str, Any]) -> list[dict[str, Any]]:
+    """Craft fallbacks asking about what is worked on: `ifAll`/`ifAny` shorthand."""
+    out = []
+    for number, one in enumerate(fallbacks):
+        rest = dict(one)
+        match = {k: rest.pop(k) for k in ("ifAll", "ifAny") if k in rest}
+        out.append({"id": f"fb{number}", "targets": match, **rest})
+    return out
 
 
 def test_ifall_with_lose_all_uses_up_one_of_each_and_makes_the_output(
@@ -519,8 +549,10 @@ def test_ifall_with_lose_all_uses_up_one_of_each_and_makes_the_output(
             "say": "It chars.",
         }
     )
-    lib, state = bench(tmp_path, [], carrying={"moss": 3}, verbs=verbs, items=[MESS])
-    result = act(state, lib, Craft(("moss",), "lash"))
+    lib, state = bench(
+        tmp_path, [], carrying={"moss": 3}, fallbacks=verbs, items=[MESS]
+    )
+    result = act(state, lib, Craft(targets=("moss",)))
     assert says(result) == ["It chars."]
     assert held(state) == {"moss": 2, "mess": 1}
     failed = payload(result, "craft.failed")
@@ -528,16 +560,16 @@ def test_ifall_with_lose_all_uses_up_one_of_each_and_makes_the_output(
     assert failed["made"] == [{"item": "tiny:mess", "qty": 1}]
     assert state.known_recipes == []
     assert len(state.tried) == 1
-    assert "craft.refused" in kinds(act(state, lib, Craft(("moss",), "lash")))
+    assert "craft.refused" in kinds(act(state, lib, Craft(targets=("moss",))))
 
 
 def test_ifall_needs_every_selected_thing_to_fit(tmp_path: Path) -> None:
     verbs = verbs_with({"ifAll": {"tag": "tinder"}, "say": "Matched."})
-    lib, state = bench(tmp_path, [], carrying={"moss": 1, "rock": 1}, verbs=verbs)
-    assert says(act(state, lib, Craft(("moss", "rock"), "lash"))) == [
+    lib, state = bench(tmp_path, [], carrying={"moss": 1, "rock": 1}, fallbacks=verbs)
+    assert says(act(state, lib, Craft(targets=("moss", "rock")))) == [
         "Nothing comes of it."
     ]
-    assert says(act(state, lib, Craft(("moss",), "lash"))) == ["Matched."]
+    assert says(act(state, lib, Craft(targets=("moss",)))) == ["Matched."]
 
 
 def test_ifany_needs_only_one_to_fit_and_lose_one_takes_the_one_that_did(
@@ -546,16 +578,24 @@ def test_ifany_needs_only_one_to_fit_and_lose_one_takes_the_one_that_did(
     verbs = verbs_with(
         {"ifAny": {"tag": "sharp-stone"}, "lose": "one", "say": "A stone cracks."}
     )
-    lib, state = bench(tmp_path, [], carrying={"rock": 1, "flint": 2}, verbs=verbs)
-    result = act(state, lib, Craft(("rock", "flint"), "lash"))
+    lib, state = bench(tmp_path, [], carrying={"rock": 1, "flint": 2}, fallbacks=verbs)
+    result = act(state, lib, Craft(targets=("rock", "flint")))
     assert says(result) == ["A stone cracks."]
     assert held(state) == {"rock": 1, "flint": 1}
 
 
-def test_lose_none_loses_nothing_and_say_defaults_to_the_verbs(tmp_path: Path) -> None:
-    verbs = verbs_with({"ifAny": {"item": "flint"}}, say="It falls apart.")
-    lib, state = bench(tmp_path, [], carrying={"flint": 1}, verbs=verbs)
-    result = act(state, lib, Craft(("flint",), "lash"))
+def test_lose_none_loses_nothing_and_say_defaults_to_the_games_line(
+    tmp_path: Path,
+) -> None:
+    verbs = verbs_with({"ifAny": {"item": "flint"}})
+    lib, state = bench(
+        tmp_path,
+        [],
+        carrying={"flint": 1},
+        fallbacks=verbs,
+        crafting={"nothing": "It falls apart."},
+    )
+    result = act(state, lib, Craft(targets=("flint",)))
     assert says(result) == ["It falls apart."]
     assert held(state) == {"flint": 1}
 
@@ -566,23 +606,34 @@ def test_fallbacks_are_tried_in_order_and_after_near_misses(tmp_path: Path) -> N
         {"ifAny": {"tag": "cordage"}, "say": "Second."},
     )
     recipe = knot(nearMisses=[near(missing=["tinder"], say="Near.")])
-    lib, state = bench(tmp_path, [recipe], carrying={"vine": 2, "rock": 1}, verbs=verbs)
-    assert says(act(state, lib, Craft(("vine",), "lash"))) == ["Near."]
-    assert says(act(state, lib, Craft(("vine", "rock"), "lash"))) == ["First."]
+    lib, state = bench(
+        tmp_path, [recipe], carrying={"vine": 2, "rock": 1}, fallbacks=verbs
+    )
+    assert says(act(state, lib, Craft(targets=("vine",)))) == ["Near."]
+    assert says(act(state, lib, Craft(targets=("vine", "rock")))) == ["First."]
+
+
+def test_a_thing_picked_in_both_roles_is_not_charged_twice(tmp_path: Path) -> None:
+    fallback = {
+        "id": "fb0",
+        "using": {"ifAny": {"tag": "cordage"}},
+        "targets": {"ifAny": {"tag": "cordage"}},
+        "lose": "all",
+        "say": "It tangles.",
+    }
+    lib, state = bench(tmp_path, [], carrying={"vine": 3}, fallbacks=[fallback])
+    result = act(state, lib, Craft(using=("vine",), targets=("vine",)))
+    assert says(result) == ["It tangles."]
+    assert payload(result, "craft.failed")["lost"] == [{"item": "tiny:vine", "qty": 1}]
 
 
 def test_a_fallback_never_uses_up_a_fixture_around(tmp_path: Path) -> None:
-    verbs = [
-        {
-            "id": "lash",
-            "name": "Lash",
-            "fallbacks": [{"ifAny": {"tag": "heat"}, "lose": "all"}],
-        },
-        *VERBS[1:],
-    ]
-    recipe = knot(inputs=[{"tag": "heat"}, {"tag": "tinder"}])
-    lib, state = bench(tmp_path, [recipe], carrying={"moss": 1}, verbs=verbs, fire=True)
-    act(state, lib, Craft(("campfire",), "lash"))
+    verbs = verbs_with({"ifAny": {"tag": "heat"}, "lose": "all"})
+    recipe = knot(targets=[{"tag": "heat"}, {"tag": "tinder"}])
+    lib, state = bench(
+        tmp_path, [recipe], carrying={"moss": 1}, fallbacks=verbs, fire=True
+    )
+    act(state, lib, Craft(targets=("campfire",)))
     assert [e.definition for e in state.here()] == ["tiny:campfire"]
 
 
@@ -590,8 +641,8 @@ def test_a_fallback_can_place_a_fixture(tmp_path: Path) -> None:
     verbs = verbs_with(
         {"ifAny": {"tag": "tinder"}, "output": [{"place": "boulder"}], "lose": "one"}
     )
-    lib, state = bench(tmp_path, [], carrying={"moss": 1}, verbs=verbs)
-    result = act(state, lib, Craft(("moss",), "lash"))
+    lib, state = bench(tmp_path, [], carrying={"moss": 1}, fallbacks=verbs)
+    result = act(state, lib, Craft(targets=("moss",)))
     assert payload(result, "craft.failed")["made"] == [
         {"place": "tiny:boulder", "qty": 1}
     ]
@@ -607,9 +658,9 @@ def test_a_fallback_applies_its_effects(tmp_path: Path) -> None:
             ],
         }
     )
-    lib, state = bench(tmp_path, [], carrying={"moss": 1}, verbs=verbs)
+    lib, state = bench(tmp_path, [], carrying={"moss": 1}, fallbacks=verbs)
     before = state.protagonist.pools["hitpoints"]
-    act(state, lib, Craft(("moss",), "lash"))
+    act(state, lib, Craft(targets=("moss",)))
     assert state.protagonist.pools["hitpoints"] == before - 2
 
 
@@ -691,7 +742,7 @@ def hinted(**overrides: Any) -> list[dict[str, Any]]:
         knot(
             id="spear-lash",
             name="Spear",
-            inputs=[{"tag": "straight-stick"}, {"tag": "sharp-stone"}],
+            targets=[{"tag": "straight-stick"}, {"tag": "sharp-stone"}],
             output=[{"item": "spear"}],
         ),
     ]
@@ -721,7 +772,7 @@ def test_guided_think_counts_then_names_a_part_then_hints(tmp_path: Path) -> Non
     )
     assert thoughts(act(state, lib, Think())) == {"count": 2}
     second = thoughts(act(state, lib, Think()))
-    assert second == {"count": 2, "part": "tiny:vine", "name": "Vine"}
+    assert second == {"count": 2, "part": "tiny:vine", "name": "Vine", "role": "target"}
     third = thoughts(act(state, lib, Think()))
     assert third["hint"] == "You could bind something with it."
     assert third["hintFrom"] == "recipe"
@@ -771,12 +822,12 @@ def test_the_steps_start_again_when_the_player_makes_something(tmp_path: Path) -
     )
     act(state, lib, Think())
     act(state, lib, Think())
-    act(state, lib, Craft(("vine", "moss"), "lash"))
+    act(state, lib, Craft(targets=("vine", "moss")))
     assert thoughts(act(state, lib, Think())) == {"count": 1}
 
 
 def test_a_fixture_around_changes_what_is_at_hand(tmp_path: Path) -> None:
-    recipe = knot(inputs=[{"tag": "heat"}, {"tag": "tinder"}])
+    recipe = knot(targets=[{"tag": "heat"}, {"tag": "tinder"}])
     lib, state = bench(tmp_path, [recipe], carrying={"moss": 1}, fire=True)
     assert thoughts(act(state, lib, Think()))["count"] == 1
     second = thoughts(act(state, lib, Think()))
@@ -796,17 +847,10 @@ def test_the_count_ignores_what_is_known_secret_or_unusable(tmp_path: Path) -> N
     assert thoughts(act(state, lib, Think()))["count"] == 2
 
 
-def test_the_count_leaves_out_a_verb_nobody_has_taught(tmp_path: Path) -> None:
-    verbs = [*VERBS, {"id": "smoke", "name": "Smoke", "known": False}]
-    recipes = [knot(id="s", verb="smoke")]
-    lib, state = bench(tmp_path, recipes, carrying={"vine": 1, "moss": 1}, verbs=verbs)
-    assert thoughts(act(state, lib, Think()))["count"] == 0
-
-
 def test_the_help_points_at_the_first_recipe_in_content_order(tmp_path: Path) -> None:
     recipes = [
-        knot(id="first", inputs=[{"tag": "tinder"}, {"tag": "cordage"}]),
-        knot(id="second", inputs=[{"tag": "cordage"}]),
+        knot(id="first", targets=[{"tag": "tinder"}, {"tag": "cordage"}]),
+        knot(id="second", targets=[{"tag": "cordage"}]),
     ]
     lib, state = bench(tmp_path, recipes, carrying={"vine": 1, "moss": 1})
     act(state, lib, Think())
@@ -964,20 +1008,6 @@ def test_make_is_refused_for_an_unmade_recipe_unless_help_is_open(
     assert refusal(act(state, lib, Make("knot"))) == "You don't know how to make that."
 
 
-def test_an_unmade_card_on_a_verb_nobody_has_taught_is_not_shown(
-    tmp_path: Path,
-) -> None:
-    verbs = [*VERBS, {"id": "smoke", "name": "Smoke", "known": False}]
-    lib, state = bench(
-        tmp_path,
-        [knot(verb="smoke")],
-        carrying={"vine": 1, "moss": 1},
-        verbs=verbs,
-        crafting={"help": "open"},
-    )
-    assert book(state, lib) == []
-
-
 # ── Saves ────────────────────────────────────────────────────────────────────
 
 
@@ -994,10 +1024,10 @@ def test_a_save_replays_tries_thoughts_and_the_help_level(tmp_path: Path) -> Non
     )
     session = Session.begin(lib, "tiny", seed="saved")
     for action in (
-        Craft(("rock",), "strike"),
-        Craft(("rock",), "strike"),
-        Craft(("vine",), "lash"),
-        Craft(("vine", "moss"), "lash"),
+        Craft(targets=("rock",)),
+        Craft(targets=("rock",)),
+        Craft(targets=("vine",)),
+        Craft(targets=("vine", "moss")),
         Think(),
         ChangeCraftingHelp("open"),
         Think(),
@@ -1039,7 +1069,7 @@ def test_chance_must_be_between_zero_and_one() -> None:
         "id": "a",
         "name": "A",
         "verb": "lash",
-        "inputs": [{"tag": "x"}],
+        "targets": [{"tag": "x"}],
         "output": [{"item": "y"}],
     }
     Recipe.model_validate({**base, "chance": 0})
@@ -1053,28 +1083,40 @@ def test_chance_must_be_between_zero_and_one() -> None:
     assert not list(validator.iter_errors({"recipes": [{**base, "chance": 0.5}]}))
 
 
-def test_a_fallback_has_exactly_one_of_ifall_and_ifany() -> None:
-    Fallback.model_validate({"ifAll": {"tag": "food"}})
-    Fallback.model_validate({"ifAny": {"item": "stone"}})
+def test_a_fallback_asks_each_role_for_exactly_one_of_ifall_and_ifany() -> None:
+    CraftFallback.model_validate({"id": "a", "targets": {"ifAll": {"tag": "food"}}})
+    CraftFallback.model_validate({"id": "a", "using": {"ifAny": {"item": "stone"}}})
+    CraftFallback.model_validate({"id": "a", "using": "heat", "targets": "food"})
     with pytest.raises(ValueError, match="exactly one"):
-        Fallback.model_validate({"ifAll": {"tag": "a"}, "ifAny": {"tag": "b"}})
-    with pytest.raises(ValueError, match="exactly one"):
-        Fallback.model_validate({"say": "Nothing to match."})
-    with pytest.raises(ValueError, match="exactly one"):
-        Verb.model_validate(
-            {
-                "id": "x",
-                "name": "X",
-                "fallbacks": [{"ifAll": {"tag": "a", "item": "b"}}],
-            }
+        CraftFallback.model_validate(
+            {"id": "a", "targets": {"ifAll": {"tag": "a"}, "ifAny": {"tag": "b"}}}
         )
+    with pytest.raises(ValueError, match="exactly one"):
+        CraftFallback.model_validate({"id": "a", "targets": {}})
+    with pytest.raises(ValueError, match="using"):
+        CraftFallback.model_validate({"id": "a", "say": "Nothing to match."})
+    with pytest.raises(ValueError, match="exactly one"):
+        CraftFallback.model_validate(
+            {"id": "a", "targets": {"ifAll": {"tag": "a", "item": "b"}}}
+        )
+
+
+def test_a_fallback_loses_per_role_and_reads_the_on_key_as_a_string() -> None:
+    one = CraftFallback.model_validate(
+        {"id": "a", "targets": "food", "lose": {"using": "none", "targets": "all"}}
+    )
+    assert one.targets is not None and one.targets.if_all is not None
+    assert one.targets.if_all.tag == "food"
+    assert not isinstance(one.lose, str) and one.lose.targets == "all"
+    with pytest.raises(ValueError):
+        CraftFallback.model_validate({"id": "a", "targets": "food", "lose": "some"})
 
 
 def kit(
     root: Path,
     *,
     recipes: list[dict[str, Any]],
-    verbs: list[dict[str, Any]] | None = None,
+    fallbacks: list[dict[str, Any]] | None = None,
 ) -> Path:
     from conftest import write_pack
 
@@ -1096,8 +1138,9 @@ def kit(
                     {"id": "fire", "kind": "fixture", "name": "Fire", "tags": ["heat"]},
                     {"id": "knife", "kind": "item", "name": "Knife", "tags": ["blade"]},
                 ],
-                "verbs": verbs or [{"id": "lash", "name": "Lash"}],
+                "verbs": [{"id": "lash", "name": "Lash"}],
                 "recipes": recipes,
+                **({"craftFallbacks": fallbacks} if fallbacks else {}),
             }
         },
     )
@@ -1109,7 +1152,7 @@ def lash(**overrides: Any) -> dict[str, Any]:
         "id": "spear",
         "name": "Spear",
         "verb": "lash",
-        "inputs": [{"tag": "straight-stick"}, {"item": "vine"}],
+        "targets": [{"tag": "straight-stick"}, {"item": "vine"}],
         "output": [{"item": "spear"}],
         **overrides,
     }
@@ -1135,7 +1178,7 @@ def test_a_clean_trying_recipe_validates(tmp_path: Path) -> None:
         nearMisses=[
             {"missing": ["vine"], "say": "a"},
             {
-                "extra": [{"tag": "blade"}],
+                "extraUsing": [{"tag": "blade"}],
                 "lose": ["blade", "straight-stick"],
                 "say": "b",
             },
@@ -1181,11 +1224,11 @@ def test_a_failure_that_can_never_apply_is_a_warning(tmp_path: Path) -> None:
 
 
 def test_loading_a_pack_with_a_bad_fallback_is_a_content_error(tmp_path: Path) -> None:
-    verbs = [{"id": "lash", "name": "Lash", "fallbacks": [{"say": "x"}]}]
+    fallbacks = [{"id": "bad", "say": "x"}]
     with pytest.raises(ContentError):
         from mace.content import load_library
 
-        load_library(kit(tmp_path, recipes=[lash()], verbs=verbs))
+        load_library(kit(tmp_path, recipes=[lash()], fallbacks=fallbacks))
 
 
 def test_the_schema_accepts_the_bare_name_shorthands() -> None:
@@ -1194,22 +1237,29 @@ def test_the_schema_accepts_the_bare_name_shorthands() -> None:
         "id": "a",
         "name": "A",
         "verb": "lash",
-        "inputs": [{"tag": "x"}],
+        "targets": [{"tag": "x"}],
         "output": [{"item": "y"}],
-        "nearMisses": [{"extra": ["green-wood", {"item": "knife"}], "say": "s"}],
-    }
-    verb = {
-        "id": "v",
-        "name": "V",
-        "fallbacks": [
-            {"ifAll": "food", "output": ["mess", {"place": "p"}]},
-            {"ifAny": {"item": "stone"}},
+        "nearMisses": [
+            {
+                "extraUsing": ["green-wood", {"item": "knife"}],
+                "swapped": True,
+                "say": "s",
+            }
         ],
     }
-    assert not list(validator.iter_errors({"recipes": [recipe], "verbs": [verb]}))
+    fallback = {
+        "id": "v",
+        "using": {"ifAny": "heat"},
+        "targets": {"ifAll": "food"},
+        "output": ["mess", {"place": "p"}],
+        "lose": {"using": "none", "targets": "all"},
+    }
+    other = {"id": "w", "targets": {"ifAny": {"item": "stone"}}}
+    document = {"recipes": [recipe], "craftFallbacks": [fallback, other]}
+    assert not list(validator.iter_errors(document))
     assert list(
         validator.iter_errors(
-            {"verbs": [{"id": "v", "name": "V", "fallbacks": [{"ifAll": 3}]}]}
+            {"craftFallbacks": [{"id": "v", "targets": {"ifAll": 3}}]}
         )
     )
 
@@ -1218,7 +1268,7 @@ def test_the_schema_accepts_the_bare_name_shorthands() -> None:
 
 
 HEATED = knot(
-    id="heated", inputs=[{"tag": "heat"}, {"tag": "tinder"}, {"tag": "cordage"}]
+    id="heated", targets=[{"tag": "heat"}, {"tag": "tinder"}, {"tag": "cordage"}]
 )
 
 
@@ -1227,20 +1277,20 @@ def test_a_failure_or_near_miss_can_lose_a_fixture_but_a_fallback_never_does(
 ) -> None:
     heated = [{"tag": "heat"}, {"tag": "tinder"}]
     near_recipe = knot(
-        inputs=heated, nearMisses=[near(missing=["tinder"], lose=["heat"])]
+        targets=heated, nearMisses=[near(missing=["tinder"], lose=["heat"])]
     )
     lib, state = bench(tmp_path / "a", [near_recipe], fire=True)
-    act(state, lib, Craft(("campfire",), "lash"))
+    act(state, lib, Craft(targets=("campfire",)))
     assert state.here() == []
 
     fail_recipe = with_failures(
-        {"when": [COLD], "lose": ["heat"], "say": "The fire dies."}, inputs=heated
+        {"when": [COLD], "lose": ["heat"], "say": "The fire dies."}, targets=heated
     )
     # `when` needs heat, and the fire is the heat: take it away first.
     fail_recipe["when"] = [{"nearby": {"tag": "roof"}}]
     fail_recipe["failsWhen"][0]["when"] = [{"not": {"nearby": {"tag": "roof"}}}]
     lib, state = bench(tmp_path / "b", [fail_recipe], carrying={"moss": 1}, fire=True)
-    act(state, lib, Craft(("campfire", "moss"), "lash"))
+    act(state, lib, Craft(targets=("campfire", "moss")))
     assert state.here() == [] and held(state) == {"moss": 1}
 
     verbs = verbs_with({"ifAny": "heat", "lose": "all"})
@@ -1248,29 +1298,31 @@ def test_a_failure_or_near_miss_can_lose_a_fixture_but_a_fallback_never_does(
         tmp_path / "c",
         [HEATED],
         carrying={"moss": 1},
-        verbs=verbs,
+        fallbacks=verbs,
         fire=True,
     )
-    act(state, lib, Craft(("campfire", "moss"), "lash"))
+    act(state, lib, Craft(targets=("campfire", "moss")))
     assert [e.definition for e in state.here()] == ["tiny:campfire"]
     assert held(state) == {}
 
 
 def test_ifall_counts_a_selected_fixture_as_one_of_the_things(tmp_path: Path) -> None:
     verbs = verbs_with({"ifAll": "tinder", "say": "Matched."})
-    lib, state = bench(tmp_path, [HEATED], carrying={"moss": 1}, verbs=verbs, fire=True)
+    lib, state = bench(
+        tmp_path, [HEATED], carrying={"moss": 1}, fallbacks=verbs, fire=True
+    )
     # The fire is selected too, and is not tinder, so not everything is.
-    assert says(act(state, lib, Craft(("campfire", "moss"), "lash"))) == [
+    assert says(act(state, lib, Craft(targets=("campfire", "moss")))) == [
         "Nothing comes of it."
     ]
-    assert says(act(state, lib, Craft(("moss",), "lash"))) == ["Matched."]
+    assert says(act(state, lib, Craft(targets=("moss",)))) == ["Matched."]
 
 
 def test_a_tried_guess_can_include_a_fixture(tmp_path: Path) -> None:
     lib, state = bench(tmp_path, [HEATED], carrying={"moss": 1}, fire=True)
-    act(state, lib, Craft(("campfire", "moss"), "lash"))
-    assert state.tried == {(("tiny:campfire", "tiny:moss"), "tiny:lash")}
-    assert refusal(act(state, lib, Craft(("moss", "campfire"), "lash"))) == (
+    act(state, lib, Craft(targets=("campfire", "moss")))
+    assert state.tried == {((), ("tiny:campfire", "tiny:moss"))}
+    assert refusal(act(state, lib, Craft(targets=("moss", "campfire")))) == (
         "You've tried that already."
     )
 
@@ -1307,5 +1359,5 @@ def test_think_refused_without_crafting_carries_no_verb(tmp_path: Path) -> None:
 def test_a_near_miss_that_is_just_the_recipe_never_fires(tmp_path: Path) -> None:
     plain = lash(nearMisses=[{"say": "x"}])
     assert any("never fires" in m for m in problems(tmp_path / "a", plain))
-    same_verb = lash(nearMisses=[{"verb": "lash", "say": "x"}])
-    assert any("never fires" in m for m in problems(tmp_path / "b", same_verb))
+    swapped = lash(nearMisses=[{"swapped": True, "say": "x"}])
+    assert not any("never fires" in m for m in problems(tmp_path / "b", swapped))

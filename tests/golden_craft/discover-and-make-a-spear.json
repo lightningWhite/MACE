@@ -6,27 +6,28 @@
   "actions": [
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "stick",
         "pebble"
-      ],
-      "verb": "lash"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "stick"
-      ],
-      "verb": "mace.core:combine"
+      ]
     },
     {
       "kind": "craft",
-      "things": [
-        "stick",
-        "obsidian-blade",
-        "vine"
+      "using": [
+        "obsidian-blade"
       ],
-      "verb": "lash"
+      "targets": [
+        "stick",
+        "vine"
+      ]
     },
     {
       "kind": "make",
@@ -34,11 +35,11 @@
     },
     {
       "kind": "craft",
-      "things": [
+      "using": [],
+      "targets": [
         "stick",
         "vine"
-      ],
-      "verb": "combine"
+      ]
     },
     {
       "kind": "make",
@@ -110,23 +111,23 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "stick",
           "pebble"
-        ],
-        "verb": "lash"
+        ]
       },
       "events": [
         {
           "kind": "narrate",
-          "text": "You bind them together. It falls apart in your hands.",
+          "text": "Nothing comes of it.",
           "pause": false,
           "role": "say"
         },
         {
           "kind": "craft.failed",
-          "verb": "spear-test:lash",
-          "things": [
+          "using": [],
+          "targets": [
             "spear-test:pebble",
             "spear-test:stick"
           ],
@@ -160,10 +161,10 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "stick"
-        ],
-        "verb": "mace.core:combine"
+        ]
       },
       "events": [
         {
@@ -174,14 +175,14 @@
         },
         {
           "kind": "craft.failed",
-          "verb": "mace.core:combine",
-          "things": [
+          "using": [],
+          "targets": [
             "spear-test:stick"
           ],
           "lost": [],
           "warmth": {
             "kind": "closer",
-            "part": "something to tie it with"
+            "part": "a sharp stone"
           }
         },
         {
@@ -212,27 +213,28 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
-          "stick",
-          "obsidian-blade",
-          "vine"
+        "using": [
+          "obsidian-blade"
         ],
-        "verb": "lash"
+        "targets": [
+          "stick",
+          "vine"
+        ]
       },
       "events": [
-        {
-          "kind": "inventory.changed",
-          "actor": "spear-test:castaway",
-          "item": "spear-test:stick",
-          "delta": -1,
-          "quantity": 2
-        },
         {
           "kind": "inventory.changed",
           "actor": "spear-test:castaway",
           "item": "spear-test:obsidian-blade",
           "delta": -1,
           "quantity": 1
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "spear-test:castaway",
+          "item": "spear-test:stick",
+          "delta": -1,
+          "quantity": 2
         },
         {
           "kind": "inventory.changed",
@@ -254,11 +256,11 @@
           "name": "Crude Spear",
           "used": [
             {
-              "item": "spear-test:stick",
+              "item": "spear-test:obsidian-blade",
               "qty": 1
             },
             {
-              "item": "spear-test:obsidian-blade",
+              "item": "spear-test:stick",
               "qty": 1
             },
             {
@@ -334,16 +336,16 @@
         {
           "kind": "inventory.changed",
           "actor": "spear-test:castaway",
-          "item": "spear-test:stick",
+          "item": "spear-test:obsidian-blade",
           "delta": -1,
-          "quantity": 1
+          "quantity": 0
         },
         {
           "kind": "inventory.changed",
           "actor": "spear-test:castaway",
-          "item": "spear-test:obsidian-blade",
+          "item": "spear-test:stick",
           "delta": -1,
-          "quantity": 0
+          "quantity": 1
         },
         {
           "kind": "inventory.changed",
@@ -365,11 +367,11 @@
           "name": "Crude Spear",
           "used": [
             {
-              "item": "spear-test:stick",
+              "item": "spear-test:obsidian-blade",
               "qty": 1
             },
             {
-              "item": "spear-test:obsidian-blade",
+              "item": "spear-test:stick",
               "qty": 1
             },
             {
@@ -434,17 +436,16 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "stick",
           "vine"
-        ],
-        "verb": "combine"
+        ]
       },
       "events": [
         {
           "kind": "craft.refused",
-          "reason": "You'll need more Stick than that (2).",
-          "verb": "mace.core:combine"
+          "reason": "You'll need more Stick than that (2)."
         },
         {
           "kind": "choices",
@@ -486,16 +487,16 @@
         {
           "kind": "inventory.changed",
           "actor": "spear-test:castaway",
-          "item": "spear-test:stick",
+          "item": "spear-test:flint-shard",
           "delta": -1,
-          "quantity": 0
+          "quantity": 2
         },
         {
           "kind": "inventory.changed",
           "actor": "spear-test:castaway",
-          "item": "spear-test:flint-shard",
+          "item": "spear-test:stick",
           "delta": -1,
-          "quantity": 2
+          "quantity": 0
         },
         {
           "kind": "inventory.changed",
@@ -517,11 +518,11 @@
           "name": "Crude Spear",
           "used": [
             {
-              "item": "spear-test:stick",
+              "item": "spear-test:flint-shard",
               "qty": 1
             },
             {
-              "item": "spear-test:flint-shard",
+              "item": "spear-test:stick",
               "qty": 1
             },
             {
@@ -592,7 +593,6 @@
         {
           "kind": "craft.refused",
           "reason": "You're missing: a straight stick, something to bind with.",
-          "verb": "spear-test:lash",
           "recipe": "spear-test:crude-spear"
         },
         {

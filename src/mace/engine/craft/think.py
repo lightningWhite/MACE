@@ -32,10 +32,9 @@ def makeable(context: RuleContext) -> list[Plan]:
     """The recipes the player has not discovered and could make from what is at hand.
 
     What is at hand is the pack, what is worn, and the fixtures around. A
-    recipe counts when it is not known, not `secret`, its verb is known and
-    can be used at the Workbench, and every input and tool is held in enough
-    number. `when` and `chance` are ignored, so the answer does not change with
-    the weather.
+    recipe counts when it is not known, not `secret` and every part
+    is held in enough number. `when` and `chance` are ignored, so the answer
+    does not change with the weather.
 
     Parameters
     ----------
@@ -53,10 +52,6 @@ def makeable(context: RuleContext) -> list[Plan]:
     found = []
     for scoped in scope.recipes_in_scope(context):
         if know.knows(context.state, scoped.id) or scoped.recipe.secret:
-            continue
-        verb_id = scope.recipe_verb(context, scoped)
-        _, verb = scope.find_verb(context, verb_id)
-        if not scope.usable(context, verb_id, verb):
             continue
         planned = plan(context, scoped, held)
         if planned.ready:
@@ -130,7 +125,7 @@ def think(context: RuleContext, _action: Think, events: list[Event]) -> Result:
                 0
             ]
         )
-    part = name = hint = hint_from = lacking = None
+    part = name = role = hint = hint_from = lacking = None
     pointing = scope.help_level(context) != "strict" and state.think_step >= 2
     if pointing and leaning and not any(one.scoped.id in leaning for one in options):
         # The story is aiming somewhere and nothing toward it can be made yet:
@@ -138,23 +133,25 @@ def think(context: RuleContext, _action: Think, events: list[Event]) -> Result:
         lacking, toward = _lacking(context, leaning, held)
     elif pointing and options:
         chosen = options[0]
-        part = chosen.parts[0].using
+        first = next(one for one in chosen.parts if one.using is not None)
+        part = first.using
         assert part is not None
+        role = first.part.role
         name = scope.definition_of(context, part).name
         if leaning.get(chosen.scoped.id, (0, ""))[0] >= 1:
             aimed = scope.find_recipe(context, leaning[chosen.scoped.id][1])
             toward = aimed.recipe.name
         if state.think_step >= LAST_STEP:
             recipe = chosen.scoped.recipe
+            named = scope.recipe_verb(context, chosen.scoped)
             if recipe.hint is not None:
                 hint, hint_from = recipe.hint, "recipe"
+            elif named is not None and named[1].prompt is not None:
+                hint, hint_from = named[1].prompt, "verb"
             else:
-                verb_id = scope.recipe_verb(context, chosen.scoped)
-                prompt = scope.find_verb(context, verb_id)[1].prompt
-                if prompt is not None:
-                    hint, hint_from = prompt, "verb"
+                hint_from = "generic"
     events.append(
-        CraftThought(len(options), part, name, hint, hint_from, toward, lacking)
+        CraftThought(len(options), part, name, role, hint, hint_from, toward, lacking)
     )
     return Result(minutes=found.think_minutes)
 
@@ -211,7 +208,6 @@ def _lacking(
                 for one in recipes.values()
                 if one.id in leaning
                 and one.id not in visited
-                and scope.usable_verb(context, one) is not None
                 and any(
                     scope.provides(context, missing, kind)
                     for kind in aim.outputs(context, one)

@@ -1,0 +1,9 @@
+game:
+  name: "Choice Test"
+  introduction:
+    - "You sit on a log with a pocketful of odds and ends."
+  player:
+    entity: castaway
+    startLocation: clearing
+  rules:
+    crafting: true

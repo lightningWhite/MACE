@@ -426,6 +426,7 @@ def compile_pack(
         celestial_events=built["celestialEvents"],  # type: ignore[arg-type]
         climates=built["climates"],  # type: ignore[arg-type]
         combat_profiles=built["combatProfiles"],  # type: ignore[arg-type]
+        craft_fallbacks=built["craftFallbacks"],  # type: ignore[arg-type]
         encounter_tables=built["encounterTables"],  # type: ignore[arg-type]
         entities=built["entities"],  # type: ignore[arg-type]
         goods=built["goods"],  # type: ignore[arg-type]

@@ -31,7 +31,7 @@ import { Opening } from "./panels/Opening";
 import { Pack } from "./panels/Pack";
 import { Settings } from "./panels/Settings";
 import { Workbench } from "./panels/Workbench";
-import { interrupts } from "./crafting";
+import { asked, interrupts } from "./crafting";
 import { StatusLine } from "./panels/StatusLine";
 import type {
   Action,
@@ -806,7 +806,15 @@ export function App({
             bench={bench}
             busy={busy}
             latest={atBench ? thread.latest : []}
-            onCraft={(things, verb) => work({ kind: "craft", things, verb })}
+            choose={atBench ? asked(frame.events) : null}
+            onCraft={(using, targets, choice) =>
+              work({
+                kind: "craft",
+                using,
+                targets,
+                ...(choice === undefined ? {} : { choice }),
+              })
+            }
             onMake={(recipe, using) =>
               work({
                 kind: "make",

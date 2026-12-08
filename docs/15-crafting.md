@@ -1,16 +1,19 @@
 # 15. Crafting — Making Things by Discovery
 
-> **Status:** designed; steps 1 (recipes and verbs, items only), 2 (the
+> **Status:** designed; steps 1 (recipes, items only), 2 (the
 > world: fixtures, placing, lifespans, tool uses), 3 (failure, hints and
-> fallbacks), the web Workbench and step 4b (feedback from the first playtest)
-> are built. The
+> fallbacks), the web Workbench, step 4b (feedback from the first playtest)
+> and step 4c (use these on those: engine, model, CLI and docs) are built. The
+> web Workbench has yet to move to 4c. The
 > decisions and the alternatives that were
 > turned down are in [ADR-0017](decisions/0017-crafting-by-discovery.md)
 > (discovery and know-how) and [ADR-0018](decisions/0018-practice-and-gathering.md)
 > (practice and gathering) and [ADR-0019](decisions/0019-lots-grades-and-spoilage.md)
 > (quality and spoilage) and [ADR-0020](decisions/0020-exposure-hazards-and-protection.md)
 > (exposure hazards and protection) and [ADR-0021](decisions/0021-discovery-by-feedback.md)
-> (discovery by feedback, from the first playtest).
+> (discovery by feedback, from the first playtest) and
+> [ADR-0022](decisions/0022-use-this-on-that.md) (use these on those, which
+> replaces the verb parts of ADR-0017).
 
 A castaway washes up with a knife and a wet shirt. By the time the hurricane
 arrives they need a fire that will stay lit, a shelter that keeps the rain off,
@@ -22,10 +25,10 @@ That is the feeling this system exists to produce. Crafting in MACE is
 **discovery first, convenience second**:
 
 1. **The Workbench.** The player picks some of what they have, and what is
-   around them, chooses a verb (*lash*, *strike*, *heat*, ...), and tries it.
-   If the game has a recipe for that, something new comes out. If it doesn't,
-   time passes and they may get a hint, or lose something they shouldn't have
-   wasted.
+   around them, to **use**, and some to use them **on**: the knife on the
+   husk, the flint on the tinder, the fire on the fish. If the game has a
+   recipe for that, something new comes out. If it doesn't, time passes and
+   they may get a hint, or lose something they shouldn't have wasted.
 2. **Know-how.** The first time a recipe works, the player *knows* it. From
    then on it is one tap: "Make a campfire", with its parts gathered
    automatically and anything missing named.
@@ -37,7 +40,8 @@ chopping at places whose supplies run low and come back over time.
 
 Nothing here is survival-specific. The same machinery covers a smith working a
 blade, a chemist mixing a reagent, a hacker splicing a circuit board, or a
-wizard brewing a potion. Verbs are content, so each genre brings its own.
+wizard brewing a potion. Recipes, parts and the words that tell two recipes
+apart are content, so each genre brings its own.
 
 ---
 
@@ -45,11 +49,12 @@ wizard brewing a potion. Verbs are content, so each genre brings its own.
 
 | Thing | Lives in | What it is |
 |---|---|---|
-| **Recipe** | content (`recipes/`) | What goes in, what verb is done to it, what comes out, and what can go wrong. |
-| **Verb** | content (`verbs/`) | Something the player can do to a selection: `lash`, `strike`, `heat`, `soak`, `whittle`, `solder`. |
+| **Recipe** | content (`recipes/`) | What is used, what it is used on, what comes out, and what can go wrong. |
+| **Verb** | content (`verbs/`) | A word for a recipe: `lash`, `strike`, `heat`, `whittle`, `solder`. It labels a choice between two recipes, and hints. It gates nothing. |
 | **Near miss** | content (on a recipe) | An authored reaction to an attempt that is *almost* right. Where the hints live, and where materials get wasted. |
+| **Craft fallback** | content (`craftFallbacks/`) | What a whole family of wrong guesses turns into, by what they are made of and which role each plays: a fire on food, food in a fire. |
 | **Know-how** | session state | The set of recipes this player has discovered. Never written back to content. |
-| **Tried** | session state | The attempts this player has already made, so the same failure isn't charged for twice. |
+| **Tried** | session state | The attempts this player has already made (what was used, and what it was used on), so the same failure isn't charged for twice. |
 | **Craft skill** | session state | How practised the player is at `firecraft`, `foraging`, ...: makes things quicker and surer, and finds more. |
 | **Forage table** | content (`forage/`) | What can be gathered at a place or from a thing, by which verb, and how fast it comes back. |
 | **Stock** | session state | How much of each find is left at each place, regrowing over time. |
@@ -60,14 +65,22 @@ wizard brewing a potion. Verbs are content, so each genre brings its own.
 
 ## Recipes
 
+A recipe has two sides, and the player's attempt does too: **use these on
+those**. `using` is what the player works with (the knife, the flint, the
+fire), and is not used up unless a part says so. `targets` is what they work on (the
+husk, the tinder, the fish), and is used up unless a part says not. The
+distinction is part of the guess: a fish used on a fire is not a fire used on a
+fish ([ADR-0022](decisions/0022-use-this-on-that.md)).
+
 ```yaml
 # packs/games/castaway/recipes.yml
 - id: crude-spear
   name: "Crude Spear"
-  verb: lash
-  inputs:
+  verb: lash                                 # optional: a word, not a gate
+  using:
+    - {tag: sharp-stone, label: "a sharp stone", consumed: true}
+  targets:
     - {tag: straight-stick, label: "a straight stick"}
-    - {tag: sharp-stone,    label: "a sharp stone"}
     - {tag: cordage,        label: "something to bind with"}
   minutes: 120
   output:
@@ -77,30 +90,68 @@ wizard brewing a potion. Verbs are content, so each genre brings its own.
     with wet vine that will shrink as it dries. It is ugly. It is sharp.
 ```
 
+The staged fire, the model for a first recipe chain (each stage is a fixture
+whose description says what it wants next; see [What the first playtest
+taught](#what-the-first-playtest-taught)):
+
 ```yaml
-- id: campfire
+- id: glow                                   # strike tinder with the flint
+  name: "Smouldering Tinder"
+  using:
+    - {tag: striker, label: "something to strike a spark"}
+  targets:
+    - anyOf: [tinder, dry-fibre]             # either will do for one part
+      label: "something dry and fine"
+  minutes: 10
+  output:
+    - {place: smouldering-tinder}            # lifespan: 25 minutes
+  say: "A spark lands, and the tinder takes it: a red eye in the grass."
+
+- id: small-flame                            # feed the glow
+  name: "Small Flame"
+  using:                                     # dry twigs, put ON the glow
+    - {tag: kindling, qty: 2, label: "a little kindling", consumed: true}
+  targets:
+    - {item: smouldering-tinder, label: "the glowing tinder"}
+  minutes: 10
+  output:
+    - {place: small-flame}
+
+- id: campfire                               # feed the flame
   name: "Campfire"
-  verb: strike
-  inputs:
-    - {tag: tinder,   label: "dry tinder"}
-    - {tag: kindling, label: "kindling", qty: 3}
-  tools:
-    - {item: flint-and-steel}               # selected, but not used up (see Tools)
+  using:                                     # bigger sticks, put ON the flame
+    - {tag: kindling, qty: 3, label: "kindling", consumed: true}
+  targets:
+    - {item: small-flame, label: "the small flame"}
   when:
     - {any: [{not: {weatherTag: [wet]}}, {nearby: {tag: roof}}]}
-  minutes: 30
+  minutes: 20
   output:
-    - {place: campfire}                     # a fixture, set down where you stand
-  failsWhen:                                # the recipe is right; the moment isn't
-    - when: {weatherTag: [wet]}
-      lose: [tinder]
-      say: "Every spark drowns. The tinder is a sodden clump now."
+    - {place: campfire}
+  failsWhen:                                 # the recipe is right; the moment isn't
+    - when: [{weatherTag: [wet]}]
+      lose: [kindling]
+      say: "Every spark drowns, and the sticks are a sodden clump now."
   nearMisses:
-    - missing: [tinder]
-      say: "Sparks skitter across the sticks and die. They need something finer to catch."
     - missing: [kindling]
-      say: "The tinder flares, curls, and is gone. Nothing bigger was there to take the flame."
-      lose: [tinder]
+      say: "The flame leans toward nothing, and gutters."
+    - swapped: true
+      say: "You hold the sticks to the flame. It is not the way to feed it."
+```
+
+A fire as the thing used, and food as the thing worked on:
+
+```yaml
+- id: cook-fish
+  name: "Cook the Fish"
+  verb: heat
+  using:
+    - {tag: heat, label: "a fire"}
+  targets:
+    - {item: raw-fish, label: "something to eat"}
+  minutes: 20
+  output:
+    - {item: cooked-fish}
 ```
 
 ### Recipe fields
@@ -108,40 +159,47 @@ wizard brewing a potion. Verbs are content, so each genre brings its own.
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `name` | | `name` is what the player sees once they know the recipe. |
-| `verb` | Ref | The verb that makes it. Exactly one. |
-| `inputs` | [Input] | What goes in, and is used up by default. At least one. |
-| `tools` | [Input]? | What must be selected but is not used up: the flint-and-steel, the knife, the anvil. |
-| `when` | [Condition]? | What must be true of the moment: weather, place, time of day, a stat. Not something the player selects. |
+| `verb` | Ref? | Optional. A word for the question the engine asks when two recipes fit the same attempt, and a phrase for Think's hint. It gates nothing and costs nothing. See [Verbs](#verbs). |
+| `using` | [Part]? | What the player works with. Not used up unless a part says `consumed: true`. |
+| `targets` | [Part]? | What they work on. Used up unless a part says `consumed: false`. At least one part in `using` and `targets` together. |
+| `when` | [Condition]? | What must be true of the moment: weather, place, time of day, a stat, a fire `nearby`. Not something the player selects. |
 | `minutes` | int? | How long it takes when it works. Default 30. See [Time](#time-in-minutes). |
-| `hint` | str? | What guided help says to do with the part it names: "You could bind something with it." Defaults to the verb's `prompt`. |
+| `hint` | str? | What guided help says to do with the part it names: "You could bind something with it." Defaults to the verb's `prompt`, and without a verb to a generic "You could use the {part} on something." |
 | `output` | [Output] | What comes out. At least one. |
 | `effects` | [Effect]? | Anything else that happens on success: a quest advances, a stat drops from the effort. |
 | `say` | str? | Narrated on success. Defaults to "You make {name}." |
-| `chance` | number? | 0–1. Absent means it always works when everything else is right. Rolls on the `craft` stream, and only when present. |
+| `chance` | number? | 0 to 1. Absent means it always works when everything else is right. Rolls on the `craft` stream, and only when present. |
 | `cannot` | str? | Why `when` does not hold, shown on the know-how card once it has stopped the player. |
 | `failsWhen` | [Failure]? | The right attempt at the wrong moment, or an unlucky `chance` roll: what is lost and what is said. A Failure is `{when?, lose?, say, effects?}`; with a `when` it answers the moment, without one it answers a lost roll. |
 | `nearMisses` | [NearMiss]? | Reactions to attempts that are almost this recipe. |
 | `skill` | str? | The craft skill practising this recipe trains, and that makes it quicker and surer: `firecraft`, `woodcraft`, `knapping`. See [Practice](#practice-getting-better-at-it). |
-| `needsSkill` | int? | 0–100. Below this, the recipe can be discovered but not yet made. Default 0. |
-| `teachesUpTo` | int? | 0–100. Making it trains `skill` no further than this. Default 100. Keeps a trivial recipe from being ground to mastery. |
-| `known` | bool? | The player starts knowing it. Default false. For recipes a castaway would already know (tearing a shirt into bandages). |
-| `secret` | bool? | Never counted by the hint (below). For easter eggs. Default false. |
+| `needsSkill` | int? | 0 to 100. Below this, the recipe can be discovered but not yet made. Default 0. |
+| `teachesUpTo` | int? | 0 to 100. Making it trains `skill` no further than this. Default 100. |
+| `known` | bool? | The player starts knowing it. Default false. |
+| `secret` | bool? | Never counted by the hint, and never a group on the bench. For easter eggs. Default false. |
 | `tags` | [str]? | Free-form, for grouping in the know-how list (`fire`, `shelter`, `weapons`). |
 
-### Input
+`inputs` and `tools`, the old fields, are gone. A recipe that still has them
+fails validation with "extra inputs are not permitted".
+
+### Part
 
 | Field | Type | Notes |
 |---|---|---|
 | `item` | Ref? | One particular item or fixture. |
-| `tag` | str? | Anything carrying this tag. Exactly one of `item` and `tag`. |
+| `tag` | str? | Anything carrying this tag. |
+| `anyOf` | [{item} or {tag}]? | Alternatives: any one of these will do. A bare name is a tag: `anyOf: [tinder, dry-fibre]`. Exactly one of `item`, `tag` and `anyOf`. |
 | `qty` | int? | How many. Default 1. |
-| `label` | str? | How the know-how card names a tag input: "a sharp stone". Defaults to the tag with hyphens as spaces. |
-| `consumed` | bool? | Inputs default to `true`, tools to `false`. A recipe can say otherwise either way: lashing vines to a lean-to uses up the vines *and* the lean-to, which becomes a thatched one. |
+| `label` | str? | How the know-how card and the warmer-or-colder answer name the part: "a sharp stone". Defaults to the tag with hyphens as spaces, or the item's name, or for `anyOf` its options' names joined with "or". |
+| `consumed` | bool? | `using` parts default to `false`, `targets` parts to `true`. A recipe can say otherwise either way: the sharp stone set into a spear is `consumed: true`, a twig laid on a fire is not worth keeping and so is `consumed: true`. |
 
 **Prefer tags.** An author who writes `{tag: sharp-stone}` once lets a flint
-shard, a broken shell, and a chipped obsidian flake all serve, and a library pack
-can add more later. `{item: ...}` is for the one-of-a-kind part: *the* ship's
-compass, *the* idol.
+shard, a broken shell, and a chipped obsidian flake all serve, and a library
+pack can add more later. `{item: ...}` is for the one-of-a-kind part: *the*
+ship's compass, *the* idol. `anyOf` is for two different kinds that each do for
+one part (tinder or dry fibre), where inventing a shared tag would be wrong.
+`anyOf` takes a list of one kind of option per part: it does not nest, and a
+part with `anyOf` has no `item` or `tag` of its own.
 
 ### Output
 
@@ -157,47 +215,45 @@ Exactly one of `item` and `place`.
 
 ## Verbs
 
-A verb is a small content object, not a hard-coded word. That is what lets a
-survival game have *lash* and *whittle*, a sci-fi game *solder* and *splice*, and
-an alchemy game *distil* and *steep*.
+A verb is now only **words**. It gates nothing, costs nothing and says
+nothing: the player never picks one, they use some things on others. A verb is
+still a small content object, which is what lets a survival game have *lash*
+and *whittle* and an alchemy game *distil* and *steep*, for two jobs:
+
+1. When two recipes fit what the player tried, the engine asks which was meant
+   (`craft.choose`) and labels each option with its recipe's verb: its `name`,
+   and its `prompt` underneath. Never the recipe's own name, which would give
+   away something undiscovered. A recipe with no verb is offered with neither
+   (the front-end says something like "Another way").
+2. Think's third step says something about the part it named. A recipe's
+   `hint` wins, then its verb's `prompt`, then a generic line.
 
 ```yaml
 # packs/mace.core/verbs.yml — the common ones, available to every game
 - {id: combine, name: "Combine", prompt: "Put them together"}
 - {id: strike,  name: "Strike",  prompt: "Strike them against each other"}
-- id: heat
-  name: "Heat"
-  prompt: "Hold them over the fire"
-  needs: [{nearby: {tag: heat}}]
-  cannot: "There's nothing here hot enough."
-- {id: cut,     name: "Cut",     prompt: "Cut them with a blade", needs: [{holding: {tag: blade}}],
-   cannot: "You need something with an edge."}
-```
-
-```yaml
-# packs/games/castaway/verbs.yml — the game's own
-- {id: lash,    name: "Lash",    prompt: "Bind them together"}
-- {id: soak,    name: "Soak",    prompt: "Soak them", needs: [{nearby: {tag: water}}],
-   cannot: "There's no water here to soak anything in."}
-- {id: whittle, name: "Whittle", prompt: "Whittle", needs: [{holding: {tag: blade}}],
-   cannot: "You'd need a knife for that."}
+- {id: heat,    name: "Heat",    prompt: "Hold them over the fire"}
+- {id: cut,     name: "Cut",     prompt: "Cut them with a blade"}
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| `id`, `name` | | `name` is the button. |
-| `prompt` | str? | A longer phrasing for the confirm line: "Bind them together?" |
-| `needs` | [Condition]? | When the verb can be tried at all. A verb whose needs aren't met is shown but disabled, with `cannot` as the reason. |
-| `cannot` | str? | Why it is disabled. |
-| `minutes` | int? | How long a *failed* attempt with this verb costs. Default 10. A successful attempt costs its recipe's `minutes`. |
-| `fallbacks` | [Fallback]? | What happens when no recipe or near miss matches but something still should: heating food gives a charred mess. See [Fallbacks](#fallbacks-the-charred-mess). |
-| `known` | bool? | Default true. A verb with `known: false` is hidden until an effect teaches it (`learnVerb`): the old fisherman shows you how to *smoke* fish. |
-| `for` | `craft`\|`gather`\|`both`? | Whether the verb shows on the Workbench, as a way of gathering (see [Gathering](#gathering)), or both. Default `craft`. |
-| `say` | str? | Generic failure line when no recipe or near miss matches. Default: "Nothing comes of it." Per verb because "You strike them together. Nothing." and "You bind them together. It falls apart." read better than one line for everything. |
+| `id`, `name` | | `name` labels one side of a `craft.choose`. |
+| `prompt` | str? | A longer phrasing: "Bind them together". Under the name in a `craft.choose`, and Think's hint. |
+| `known` | bool? | Default true. A verb with `known: false` is unhidden by an effect (`learnVerb`). Crafting no longer reads it; a gathering verb does (see [Gathering](#gathering)). |
+| `for` | `craft`\|`gather`\|`both`? | Default `craft`. Only gathering reads it. |
+| `needs`, `cannot`, `minutes` | | For a *gathering* verb: when it can be tried, why not, and what an attempt costs. Crafting ignores them: a recipe's `when` gates a recipe, and `game.rules.crafting.tryMinutes` is what a failed try costs. |
 
-A disabled verb's reason is shown to the player. That tells them *heat* exists
-and needs a fire, which is fine: a verb is a thing you can do, not a recipe
-you've found.
+What was on a verb and is not any more: `say` (the line for a guess that
+matched nothing: now `game.rules.crafting.nothing`), `fallbacks` (now the
+pack's `craftFallbacks`, with roles), and the shadowing of a verb by a nearer
+pack's verb of the same id (crafting no longer asks which verb a name means, so
+there is nothing to disagree about; `learnVerb` still unhides the verb it names).
+
+> **Superseded in part.** The step 1 to 3 decisions below were written when an
+> attempt was a selection plus a verb. Where they speak of verbs gating,
+> shadowing or failing an attempt, [step 4c](#decisions-made-building-step-4c)
+> and [ADR-0022](decisions/0022-use-this-on-that.md) replace them.
 
 #### Decisions made building step 1
 
@@ -321,15 +377,17 @@ you've found.
   part, capped by what the player has. A near miss ignores quantities when it
   matches, so the cap can bite there: three kindling asked, two held, two
   lost. A tool can be lost too (the striker snaps). A near miss's `lose` may
-  also name one of its `extra`. A name that is not a part (or an extra) is a
+  also name one of its extras (`extraUsing`, `extraTargets`). A name that is not a part (or an extra) is a
   validation error, and so is losing what the same near miss lists `missing`.
   A `lose` in a `failsWhen` or near miss that names a fixture part removes the
   fixture (the lowest instance id first); a fallback never takes one.
 - **Near misses** are matched with the same exact rule against the recipe's
   parts minus `missing` plus `extra`, ignoring how many are carried. They are
   tried over recipes in content order, and each recipe's in the order written,
-  so the first written wins. A near miss with a `verb` only answers that verb.
-  A bare name in `extra` is a tag (`extra: [green-wood]`).
+  so the first written wins. (The old near-miss `verb` and `extra` fields are
+  gone: see [Changes while building](#decisions-made-building-step-4c); a near
+  miss now says `extraUsing`/`extraTargets`/`swapped`, and a bare name in
+  either is a tag: `extraTargets: [green-wood]`.)
 - **Fallbacks.** `lose: one` takes one of the first selected thing (in id
   order) that matched; `lose: all` takes one of every kind selected, because
   how many is not part of the guess. A fixture around is never lost to a
@@ -390,32 +448,78 @@ The Workbench lists:
 
 - **In your pack:** everything the player carries.
 - **Around you:** fixtures at the current location that can take part in
-  crafting (anything any recipe names, by id or tag, as an input or tool): the
-  lean-to you built, the campfire, the fallen palm, the tide pool.
-- **Verbs:** every known verb, the disabled ones greyed with their reason.
+  crafting (anything any recipe or craft fallback names, by id or tag, as a
+  part): the lean-to you built, the campfire, the fallen palm, the tide pool.
 
-The player selects one or more things, chooses a verb, and tries. The engine
-then answers in this order:
+There is no list of verbs. The player works in **two steps**:
 
-1. **The verb can't be done here** (`needs` unmet): refused with `cannot`, no
-   time passes. This should rarely happen, since the button was disabled.
-2. **Already tried:** this exact selection and verb matched no recipe before
-   (steps 4 to 6). "You've tried that already." No time passes and nothing is
-   lost. Guessing is meant to cost something, but not twice for the same guess.
-   Recipes are fixed content, so an attempt that matched none never will.
-3. **A recipe matches exactly** (below):
-   - its `when` holds and its `chance` (if any) succeeds: it **works**. Inputs
-     are used up, outputs appear, its `minutes` pass, and the recipe becomes known.
+1. **Use** some of it: none, one, or several things. The knife, the flint, the
+   fire.
+2. **On** some of it: none, one, or several things. The husk, the tinder, the
+   fish.
+
+Either step may be empty but not both. The same thing may be picked in both
+steps when there is enough of it (flint struck on flint). Between the steps
+the bench lights up what goes with the pick ([below](#which-things-go-together)).
+Two tap steps rather than a drag: dragging fights scrolling on a phone and has
+no equivalent in a terminal.
+
+The engine then answers in this order:
+
+1. **Refused for free:** crafting is off, nothing is picked, something is not
+   at hand, or a recipe fits but the player has too few ("You'll need more
+   kindling than that (3)."). No time passes and nothing is tried.
+2. **Already tried:** this exact guess matched no recipe before. "You've tried
+   that already." No time passes and nothing is lost. A guess is the sorted
+   things used and the sorted things worked on, so fire on fish and fish on
+   fire are two guesses, and the order within a side changes nothing.
+3. **A recipe fits** ([Matching](#matching)). If one does, it is the answer. If
+   several do, the engine asks which was meant and nothing else happens
+   (`craft.choose`, [below](#when-two-recipes-fit)). Then:
+   - its `when` holds and its `chance` (if any) succeeds: it **works**. The
+     parts marked consumed are used up, outputs appear, its `minutes` pass, and
+     the recipe becomes known.
    - otherwise it **fails**: the first matching `failsWhen` decides what is lost
-     and said, the verb's `minutes` pass, and the recipe is *not* learned. Nothing
-     is recorded as tried, because the same attempt may work when the rain
-     stops.
-4. **A near miss matches:** its `say`, its `lose`, the verb's `minutes`.
-5. **A verb fallback matches:** its `say`, its output, its `lose`, the verb's
-   `minutes`. See [Fallbacks](#fallbacks-the-charred-mess).
-6. **Nothing matches:** the verb's `say`, the verb's `minutes`, nothing lost.
-   Under `guided` and `open` help the answer also carries a
+     and said, `tryMinutes` pass, and the recipe is *not* learned. Nothing is
+     recorded as tried, because the same attempt may work when the rain stops.
+4. **A near miss matches:** its `say`, its `lose`, `tryMinutes`.
+5. **A craft fallback matches:** its `say`, its output, its `lose`,
+   `tryMinutes`. See [Fallbacks](#fallbacks-the-charred-mess).
+6. **Nothing matches:** `game.rules.crafting.nothing`, `tryMinutes`, nothing
+   lost. Under `guided` and `open` help the answer also carries a
    [warmer or colder](#warmer-and-colder) hint.
+
+Steps 4 to 6 record the guess as tried.
+
+### When two recipes fit
+
+Two recipes may want the same things (cutting the husk to make shavings, or
+to make a tinder bundle). The engine does not choose, and does not guess:
+
+```json
+{"kind": "craft.choose", "options": [
+  {"index": 0, "verb": "Cut", "prompt": "Cut them with a blade"},
+  {"index": 1, "verb": "Combine"}]}
+```
+
+Nothing has happened and no time has passed. The options are **every recipe
+whose roles fit the selection, in content order, whether or not the player has
+enough of the materials**. The list depends only on what was picked and the
+content, never on what is carried, so asking does not leak how much of
+something the player has. `choice` indexes that full list. Choosing a recipe
+the player is short for gets the usual refusal ("You'll need more kindling
+than that (3)."), for free and untried.
+Each option carries its recipe's verb `name` and `prompt`, when it has them,
+and **never the recipe's id or name**: the player has not discovered what they
+are. Options whose verb and prompt are the same (or that have neither) also
+carry `n`, 1, 2, ... in content order, so a front-end can say "Lash (one way)"
+and "Lash (another way)"; validation warns that players cannot tell such
+recipes apart and suggests different verbs.
+The front-end asks, and sends the same `Craft` again with `choice: 1`. A
+`choice` that is not one of the options is refused ("That isn't one of the
+choices."), for free, and one that is not a whole number is a rule error. The `choice` is part of the recorded action, so a replay
+makes the same choice. The validator does not forbid two recipes with the same
+parts; it is how an author lets a verb mean something.
 
 ### Warmer and colder
 
@@ -424,15 +528,15 @@ teaches nothing. Under `guided` and `open` help, step 6 above is answered with
 how near the guess was. The engine sends data, a `warmth` on `craft.failed`;
 the front-end phrases it.
 
-Only recipes the player has not discovered count, that are not `secret` and
-whose verb is known and usable at the Workbench, in content order. The first
-recipe for which one of these holds answers, tried in this order:
+Only recipes the player has not discovered count, that are not `secret`, in
+content order. The first recipe for which one of these holds answers, tried in
+this order:
 
 | `warmth.kind` | When | Phrased as |
 |---|---|---|
-| `closer`, with `part` | Same verb, and the selection fills some of the recipe's parts (inputs and tools, by fit) and nothing else: a proper subset. `part` is the **label** of the first part still missing, in card order. | "You're onto something. It still wants something to strike it with." |
-| `wrong-verb` | A different verb, and the selection fills every part exactly. | "These belong together, but not like that." |
-| `extra` | Same verb, and the selection holds everything the recipe wants and more. | "Something here is getting in the way." |
+| `closer`, with `part` | The things picked fill some of the recipe's parts, each in its own role, and nothing else: a proper subset. `part` is the **label** of the first part still missing, in card order (what is used first, then what is worked on). | "You're onto something. It still wants something to strike it with." |
+| `swapped` | Every thing picked fits a part and every part is filled, but some are in the wrong role: the right things, the wrong way round. | "These belong together, but the other way round." |
+| `extra` | Every part is filled in its own role, and something picked fills none besides. | "Something here is getting in the way." |
 
 - It **replaces only step 6**. A recipe that matches, a near miss and a
   fallback all still win, so an author's own answer is never talked over.
@@ -443,92 +547,149 @@ recipe for which one of these holds answers, tried in this order:
   own words and is sent.
 - **A recipe the player already knows is skipped**: being "onto" something you
   can already make is no help.
-- It costs the verb's minutes, loses nothing, and the attempt is recorded as
-  tried like any other non-recipe answer. `strict` is unchanged.
+- It costs `tryMinutes`, loses nothing, and the guess is recorded as tried like
+  any other non-recipe answer. `strict` is unchanged.
+- There is no `wrong-verb` any more: nobody picks a verb.
 
-### Which things are of use
+### Which things go together
 
-The workbench projection tells the front-end which things are not worth
-guessing with. A thing is **of use** when a recipe (not `secret`, verb known
-and usable) names it as an input or tool, by item or by tag, or as the `extra` of one of its near misses (those exist to teach), or when a known
-verb's fallback that makes something or says something could be answering a
-guess with it in (so the beach cobble a *strike* fallback sparks off is not
-junk).
+Under `guided` and `open` help the bench lights up what goes with what has been
+picked, so a pocketful of things is not a pocketful of equally likely suspects.
+This is the one rule in this chapter that a front-end implements itself, so it
+is written down exactly, and `mace.session.highlight` is the reference code
+the CLI uses and the tests pin. The web client's TypeScript is to mirror it
+line for line.
 
-- `guided` and `open`: a thing not of use has `junk: true`. Front-ends grey
-  it. It stays selectable: the player may know better.
-- `open` also sends `goesWith` on every thing: the indices of the recipes it
-  could be a part of. The indices are **opaque**, positions among the
-  non-secret, usable-verb recipes in content order, never ids or names. The
-  selection lives in the front-end, so the front-end first intersects the
-  groups of **all** the selected things, then highlights a thing that is in
-  one of the groups left: some one recipe could take it and everything picked.
-  That is set intersection on data the engine chose; it decides nothing and
-  names no recipe, so nothing undiscovered leaks by id. It does reveal that
-  the things held share a recipe, which is the point of the highlight, and why
-  it is `open` only.
-- `strict`: no `junk`, no `goesWith`.
-- The CLI marks junk with a `(no use)` suffix. It does not use `goesWith`: the
-  terminal takes the whole selection in one line, so there is no half-made
-  selection to highlight against.
+**What the engine sends.** Every thing on the bench (pack and around) carries
+two lists of opaque integers, its **groups**:
 
-### Matching is exact
+- `asUsing`: the groups in which it could fill a part that is *used*.
+- `asTarget`: the groups in which it could fill a part that is *worked on*.
 
-The selection matches a recipe when **every selected thing is used by the
-recipe and every input and tool of the recipe is selected.** Extra things in
-the selection mean no match.
+A group is a recipe that is not `secret` (known ones included, so a thing does
+not go dark the moment its recipe is learned), numbered by its position among
+those in content order; then each craft fallback that makes something,
+numbered on from there. A fallback that only says something is not a group: it
+is a reaction to a mistake, not a place to steer. A thing "could fill" a part
+when the part's item, tag or any of its `anyOf` options names it. The numbers
+mean nothing else and are the same on every replay. The engine never sends a
+recipe's id or name, so nothing undiscovered leaks by name. It does reveal
+that the things held share a recipe, which is the point of the highlight, so
+`strict` sends no groups at all and nothing ever lights.
 
-This is the rule that keeps discovery honest. If extras were ignored, a player
-could select everything they own and try each verb in turn, and every recipe
-would fall out in a handful of taps. Exact matching makes the guess a real
-guess: twelve kinds of thing and eight verbs is thousands of combinations, each
-one costing time while the storm comes in.
+**Choosing what to use.** Let `U` be the things picked to use so far, and `S`
+the intersection of their `asUsing` lists.
 
-Quantities are **not** part of the guess. The player selects *kinds* of thing
+- With nothing picked, nothing lights.
+- Otherwise a thing that is not in `U` lights when its `asUsing` **or** its
+  `asTarget` shares a group with `S`: something to use with the picks in the same
+  recipe, or something the picks would be used on.
+
+**Choosing what to work on.** Let `U` be what was picked to use and `O` the
+things picked to work on so far. A thing that is not in `O` lights when its
+`asTarget` list, narrowed by
+
+- the intersection of the `asUsing` lists of `U`, when `U` is not empty, and
+- the intersection of the `asTarget` lists of `O`, when `O` is not empty,
+
+still has a group in it. With nothing picked to use (the first step was
+skipped) the first narrowing is dropped, so anything that could be worked on in
+some recipe lights.
+
+**Marks.** A picked thing is marked picked, which beats lit. The CLI draws `*`
+beside what is picked and `+` beside what is lit; the web uses colour and a
+word, since colour alone is not enough.
+
+The owner's scenario, with a recipe that uses the knife and the flint on the
+husk, and another that uses the axe on a branch: picking the **knife** lights
+the **flint** (used with it) and the **husk** (what they are used on), and not
+the axe or the branches. Picking the flint as well and moving to the second step
+lights the husk alone. Skipping the first step lights both the husk and the
+branches, and not the knife.
+
+This is an aid, not a promise: lit means that some recipe takes these things
+together, not that the guess is right (quantities, the moment, and which roles
+are still unfilled are not considered).
+
+### Matching
+
+The things picked match a recipe when:
+
+1. **every thing picked to use fills a `using` part, and every thing picked to
+   work on fills a `targets` part** (by item, by tag, or by an `anyOf` option), and
+2. **every part of the recipe has something picked in its role to fill it.**
+
+A thing that fills no part of the right role means no match. This is the rule
+that keeps discovery honest, and it is what stops "pick everything you own and
+try them all": a stray thing costs the guess. Roles are part of it: the right
+things in the wrong roles are not a match (they are `swapped` warmth).
+
+Two relaxations over the old exact matching, both to stop the game punishing a
+correct idea:
+
+- **Several things may stand for one part.** The campfire wants *tinder*, and
+  dry grass is tinder too: picking both is not a stray thing, because both fill
+  the one part. The same for two sharp stones, and for the options of an
+  `anyOf`. The part takes what it needs from the best-ranked of them and
+  leaves the others alone.
+- **Every recipe that fits is returned**, in content order, and the engine
+  asks when there is more than one ([above](#when-two-recipes-fit)).
+
+Quantities are **not** part of the guess. The player picks *kinds* of thing
 ("kindling"), and the recipe takes the `qty` it needs from what they carry.
-Having too few is a near miss the engine writes itself, without the author
-saying so: "You'll need more kindling than that (3)." Nothing is lost. Counting
-sticks is not a puzzle.
+Having too few is a refusal the engine writes itself: "You'll need more
+kindling than that (3)." Nothing is lost. Counting sticks is not a puzzle.
 
-When one selected thing could fill two inputs (a stick tagged both
-`straight-stick` and `kindling`), the matcher tries the assignments and takes
-the first that fills every slot, in the order the inputs are written. It is a
-small search over a handful of items, and deterministic.
+When one thing could fill two parts (a stick tagged both `straight-stick` and
+`kindling`), or two things the same part, the matcher tries the assignments in
+a fixed order and takes the first that is held in enough number: parts are
+filled in card order (what is used, then what is worked on), each part tries its
+candidates best first (the order Make uses, below), and the first part's choice
+varies slowest. It is a small search over a handful of items, and
+deterministic.
 
-### Tools
+### Using and being used up
 
-A tool is selected like an input, because choosing the flint-and-steel is part
-of working out how to make fire. It is not used up. If the tool item has
-`item.uses`, one use is spent on each successful make, and the tool breaks
-when they run out: "The striker snaps." `uses` is a new `ItemProps` field that
-also covers weapons and worn gear; see [Wearing out](#wearing-out).
+A thing used is picked like any other, because choosing the flint is part of
+working out how to make fire. It is not used up unless its part says
+`consumed: true`. If the item has `item.uses`, one use is spent on each
+successful make, and the tool breaks when they run out: "The striker snaps."
+`uses` is an `ItemProps` field that also covers weapons and worn gear; see
+[Wearing out](#wearing-out). A thing worked on is used up unless its part says
+`consumed: false`.
 
 ### Near misses and waste
 
 A near miss is an attempt the author anticipated: close to a recipe, with a
-specific reaction. It is matched the same exact way, against the recipe's
-inputs and tools *minus* what the near miss lists as `missing`, plus anything it
-lists as `extra`:
+specific reaction. It is matched the same way, against the recipe's parts
+*minus* what the near miss lists as `missing`, plus anything it lists as
+`extraUsing` or `extraTargets` in that role, and with every part's role turned round
+first if it is `swapped`:
 
 ```yaml
 nearMisses:
-  - missing: [tinder]                       # input or tool tags/ids, as written
+  - missing: [tinder]                       # parts, by tag or item as written
     say: "Sparks skitter across the sticks and die."
-  - extra: [{tag: green-wood}]
+  - extraTargets: [{tag: green-wood}]            # a stray thing worked on
     say: "The green wood hisses and smokes and will not burn."
     lose: [tinder]
-  - verb: heat                              # the right parts, the wrong verb
-    say: "You hold the tinder to... what, exactly? Fire is what you're trying to make."
+  - swapped: true                           # the right things, the wrong way round
+    say: "You hold the tinder to... what, exactly? The flint is what strikes."
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| `missing` | [str]? | Inputs or tools of the recipe left out, named by their `tag` or `item`. |
-| `extra` | [Input]? | Things selected that the recipe doesn't use. |
-| `verb` | Ref? | A different verb than the recipe's. Default the recipe's own. |
+| `missing` | [str]? | Parts of the recipe left out, named by their `tag` or `item`, in either list. |
+| `extraUsing` | [Part]? | Things used that the recipe doesn't use. A bare name is a tag. |
+| `extraTargets` | [Part]? | Things worked on that the recipe doesn't use. |
+| `swapped` | bool? | The roles turned round: what the recipe uses was picked to work on, and the other way about. Combines with `missing`. |
 | `say` | str | The reaction. This is the hint. Write it so the player learns something. |
-| `lose` | [str]? | Which selected inputs are used up, named as in `missing`. Default none. |
+| `lose` | [str]? | Which picked things are used up, named as in `missing`. Default none. |
 | `effects` | [Effect]? | Anything else: a burned hand, a stat drop. |
+
+`verb` and `extra` are gone: there is no verb to get wrong, and an extra is
+said by role. A near miss that lists none of `missing`, the extras and
+`swapped` is the recipe itself and never fires; `mace validate` warns.
 
 **Waste is the author's choice, case by case.** The default is that a failed
 try costs only time. An author makes it cost materials when that's what would
@@ -544,52 +705,74 @@ match, the one written first wins.
 
 In Breath of the Wild, cooking the wrong things doesn't do nothing. It makes
 "Dubious Food". Finding out what your mistakes turn into is half the fun. A
-verb can have fallbacks for that: outcomes that catch whole families of wrong
-guesses, so the author doesn't have to anticipate each one.
+**craft fallback** catches whole families of wrong guesses by what they are made
+of and which role each plays, so the author doesn't have to anticipate each
+one. Fallbacks are pack-level, in `craftFallbacks`, beside recipes, because a
+mistake no longer belongs to a verb.
+
+Roles are the point. A fire used on a fish chars the fish; a fish used on a
+fire is dropped in the coals. Different mistakes, different answers:
 
 ```yaml
-- id: heat
-  name: "Heat"
-  needs: [{nearby: {tag: heat}}]
-  fallbacks:
-    - ifAll: {tag: food}                    # everything selected is food
-      output: [{item: charred-mess}]
-      lose: all
-      say: "It smokes, blackens, and fuses into something you would rather not eat."
-    - ifAny: {tag: stone}
-      say: "The stone gets warm. You feel a bit foolish."
-- id: strike
-  name: "Strike"
-  fallbacks:
-    - ifAll: {tag: stone}
-      output: [{item: stone-chips}]
-      lose: one
-      say: "One of them cracks. A few sharp chips skitter into the sand."
+# craftFallbacks
+- id: charred-mess                          # fire on food: the food is spoiled
+  name: "Food held in a fire too long"      # a note to the author
+  using: {ifAny: heat}                      # a fire among the things used
+  targets: {ifAll: food}                         # and everything worked on is food
+  output: [charred-mess]
+  lose: {targets: all}                           # one of each food is lost
+  say: "It smokes, blackens, and fuses into something you would rather not eat."
+
+- id: dropped-in                            # food on fire: the food is gone
+  using: {ifAll: food}
+  targets: {ifAny: heat}
+  lose: {using: all}
+  say: "You drop it in the fire. It is gone before you can take it back."
+
+- id: knapped-stone                         # stone on stone
+  using: {ifAny: sharp-stone}
+  targets: {ifAny: sharp-stone}
+  output: [stone-chips]
+  lose: {using: one}
+  say: "One of them cracks. A few sharp chips skitter into the sand."
 ```
 
 | Field | Type | Notes |
 |---|---|---|
-| `ifAll` | {tag} or {item}? | Matches when every selected thing has the tag (or is the item). |
-| `ifAny` | {tag} or {item}? | Matches when at least one does. Exactly one of `ifAll` and `ifAny`. |
-| `output` | [Output]? | What it makes. Often nothing, sometimes junk, occasionally useful: stone chips are sharp. |
-| `lose` | `all`\|`one`\|`none`? | What it uses up. Default `none`. `one` is the first selected thing that matched. |
-| `say` | str | What happens. Default the verb's `say`. |
+| `id` | str | Unique within the pack. |
+| `name` | str? | A note to the author. The player never sees it. |
+| `using`, `targets` | RoleMatch? | What the things picked in that role must be like. A role left out is not asked, so anything (or nothing) may be picked there. At least one of the two is written. A bare name is `ifAll` of that tag: `targets: food`. |
+| `output` | [Output]? | What it makes. Often nothing, sometimes junk, occasionally useful: stone chips are sharp. A bare name is an item. |
+| `lose` | `all`\|`one`\|`none`, or `{using, targets}` | What it uses up from the pack: one of each kind picked, one of the first that matched, or nothing; for both roles, or for each separately. Default `none`. A fixture around is never used up. |
+| `say` | str? | What happens. `game.rules.crafting.nothing` when absent. |
 | `effects` | [Effect]? | Anything else: a burned hand. |
+
+A RoleMatch is `ifAll: {tag}` or `ifAll: {item}` (something was picked in the
+role and every thing picked there fits), or `ifAny` (at least one does).
+Exactly one of the two. The role key is `targets` and not `on` because YAML 1.1
+(PyYAML, and many editors) reads an unquoted `on:` as the boolean `true`.
 
 Fallbacks are tried in order after recipes and near misses, and the first that
 matches wins. They don't make a recipe known, because nothing was discovered.
 They're recorded in the tried set like any other non-recipe attempt, so the
 same mistake isn't charged twice. A game with no fallbacks loses nothing; it
-just answers "Nothing comes of it" more often.
+just answers `nothing` more often. A fallback that makes something is a group
+on the bench ([above](#which-things-go-together)), so a stone you can spark
+lights up with the stones it sparks against; one that only says something is
+not, and never steers the player.
 
 ### Time in minutes
 
 A wrong guess should cost a little time, not half an hour. Ticks are 30
-minutes by default, too coarse for a quick try. So crafting times (verbs,
-recipes, Think) are written in **minutes**, and the engine keeps a running
+minutes by default, too coarse for a quick try. So crafting times (recipes,
+failed tries, Think) are written in **minutes**, and the engine keeps a running
 remainder. A ten-minute guess spends no tick on its own; the third one in a
 row spends one. The remainder is session state, so it replays exactly. Anything
 else that spends ticks leaves the remainder alone.
+
+What a failed try costs is `game.rules.crafting.tryMinutes` (default 10),
+whatever answered it: a near miss, a fallback, warmth, nothing, or a recipe whose
+moment or dice were against it. A success costs its recipe's `minutes`.
 
 The clock still only moves in whole ticks, so the world (weather, encounters,
 spoilage) is unchanged. Only crafting and gathering are written in minutes,
@@ -608,18 +791,20 @@ The know-how list shows each known recipe as a card:
 
 ```
 Campfire                                       [Make]
-  dry tinder · kindling ×3 · flint-and-steel
+  using: something to strike a spark
+  on:    dry tinder · kindling ×3
   ✓ all here — takes 30 minutes
 ```
 
 ```
 Crude Spear                                    [Make]  (disabled)
-  a straight stick · a sharp stone · something to bind with
+  using: a sharp stone
+  on:    a straight stick · something to bind with
   ✗ missing: something to bind with
 ```
 
-**Make** gathers the parts and makes it, exactly as if the player had selected
-them on the Workbench, with the same `when`, `chance` and `failsWhen`.
+**Make** gathers the parts and makes it, exactly as if the player had picked
+them on the Workbench, each in its own role, with the same `when`, `chance` and `failsWhen`.
 
 ### Which parts Make uses
 
@@ -632,7 +817,8 @@ The card shows what it will use, and the player can change it:
 
 ```
 Crude Spear                                    [Make]
-  straight stick · flint shard ⇄ · vine
+  using: flint shard ⇄
+  on:    straight stick · vine
   ✓ all here — takes 2 hours
 ```
 
@@ -649,8 +835,10 @@ run out, Make picks in this order:
 4. Then the first in the pack.
 
 That choice is a rule, so it is made in the engine. (Built in step 1: `Make`'s
-`using` is a list of `[part index, item id]` pairs, and the remembered choice is
-kept per recipe in the game state, dropped once the player no longer holds it.) `Make(recipe, using?)` takes
+`using` is a list of `[part index, item id]` pairs, the index counting the
+card's parts from 1, what is used first and then what is worked on; the
+remembered choice is kept per recipe in the game state, dropped once the player
+no longer holds it.) `Make(recipe, using?)` takes
 the player's picks, and the know-how card in the view-model says what Make will
 use, so a front-end never works it out for itself.
 
@@ -815,7 +1003,7 @@ work with:
 counts by its grade instead: poor −0.15, standard 0, fine +0.15, superb +0.3.
 A fine knife whittles a better bow.
 
-`materials` is the average over the inputs and tools that have a quality or a
+`materials` is the average over the parts, used and worked on, that have a quality or a
 grade. Plain sticks and vines don't dilute the obsidian. The total is kept
 between −0.3 and +0.3, so good materials can lift a novice's work by about one
 grade but can't make them a master.
@@ -895,8 +1083,8 @@ you make, right now, with what's in your pack and around you?**
 It names nothing. It tells the player whether to think harder about what they
 hold, or go and find more. "None" is a hint too: you need to go looking.
 
-- Counted: recipes not yet known, not `secret`, whose verb is known and whose
-  inputs and tools are all at hand. `when` and `chance` are ignored, so the
+- Counted: recipes not yet known, not `secret`, whose parts (used and worked
+  on) are all at hand. `when` and `chance` are ignored, so the
   count doesn't change with the weather.
 - The answer is only a number, so it gives away nothing about which recipes a
   game has beyond those the player can already make.
@@ -909,8 +1097,12 @@ hold, or go and find more. "None" is a hint too: you need to go looking.
 
 > The vine keeps catching your eye. You could bind something with it.
 
-The phrasing comes from the verb's `prompt` ("Bind them together") unless the
-recipe has its own `hint`. The recipe chosen is the undiscovered, makeable one
+`craft.thought` carries the part's `role` (`using` or `target`), so the front-end
+can say "The knife keeps catching your eye" or "The husk...". The part named is
+the first of the chosen recipe's parts, in card order (what is used first),
+that the player holds. The hint is the recipe's own `hint`, else its verb's
+`prompt` ("Bind them together"), else a generic "You could use the {part} on
+something." (`hintFrom` is `recipe`, `verb` or `generic`). The recipe chosen is the undiscovered, makeable one
 with the lowest `needsSkill`, then the first in content order, so the help
 points at the easiest thing first and is the same on every replay, unless a
 quest stage is aiming somewhere (below). The steps
@@ -1015,7 +1207,7 @@ exposure, with clothing and the sun, in
 [Protection](#protection-shelter-clothing-and-the-weather) below.
 
 **Tags on fixtures.** A campfire is tagged `heat` and `light`, a stream `water`,
-a shelter `roof`. Those are what verbs' `needs` and recipes' `when` look for,
+a shelter `roof`. Those are what recipes' `when`, a part's tag and (for gathering) verbs' `needs` look for,
 through two new conditions:
 
 | Condition | Body | True when |
@@ -1541,8 +1733,8 @@ spoils:
 ```yaml
 - id: smoked-fish
   verb: smoke
-  inputs: [{tag: raw-fish, qty: 3}]
-  tools: [{tag: smoking-rack}]       # something you built
+  using: [{tag: smoking-rack}]        # something you built, and keep
+  targets: [{tag: raw-fish, qty: 3}]
   when: [{nearby: {tag: heat}}]
   minutes: 240
   skill: firecraft
@@ -1603,21 +1795,25 @@ own location's rate. Nothing about it is random.
 
 Everything above fits the architecture rules in CLAUDE.md:
 
-- **Actions:** `Craft(things, verb)`, `Make(recipe, using?)`, `Think()`,
-  `Gather(verb, source?)`, `ChangeCraftingHelp(level)`. All recorded in the action log, so a playthrough
-  replays byte-for-byte.
+- **Actions:** `Craft(using, targets, choice?)` (the two lists of references, and the
+  player's answer to a `craft.choose` when there was one), `Make(recipe,
+  using?)`, `Think()`, `Gather(verb, source?)`, `ChangeCraftingHelp(level)`.
+  All recorded in the action log, so a playthrough replays byte-for-byte. On
+  the wire `Craft` is `{"kind": "craft", "using": [...], "targets": [...],
+  "choice": 1}`, with `choice` left out when there is none.
 - **Events:**
 
   | Event | Payload |
   |---|---|
   | `craft.made` | `recipe`, `name`, `used` (what was consumed), `made` (what appeared), `firstTime` |
-  | `craft.failed` | `verb`, `things`, `lost`, and `recipe` only if it was a recipe that matched (its moment or its dice failed it), and `made` only if a verb fallback made something, and `warmth` (`{kind: closer\|wrong-verb\|extra, part?}`) only for a guess that matched nothing at guided or open help |
-  | `craft.refused` | `verb`, `reason` (the `cannot` text, or "already tried", or "need more X") |
+  | `craft.choose` | `options`: `[{index, verb?, prompt?, n?}]`, one per recipe whose roles fit (short of materials or not), in content order; `n` (1-based) only when options share a verb and prompt; never an id or a name. Nothing else happened. |
+  | `craft.failed` | `using`, `targets` (the sorted ids), `lost`, and `recipe` only if it was a recipe that matched (its moment or its dice failed it), and `made` only if a craft fallback made something, and `warmth` (`{kind: closer\|swapped\|extra, part?}`) only for a guess that matched nothing at guided or open help |
+  | `craft.refused` | `reason` ("already tried", "need more X", "That isn't one of the choices.", ...), and `recipe` when it was a Make that was refused |
   | `recipe.learned` | `recipe`, `name` |
   | `entity.expired` | `entity`, `definition`, `at`, and `becomes` if it was replaced |
   | `entity.placed` | `entity`, `definition`, `at` |
   | `entity.removed` | `entity`, `definition`, `at`, `why` (`removed`, `consumed` or `replaced`) |
-  | `craft.thought` | `count`, and from the second think at guided or open help `part` and `name`, from the third `hint` and `hintFrom` (`recipe` or `verb`); `toward` (a recipe name) when a quest stage aims at what `part` leads toward, and `lacking` (the label of the raw material found by descending from the aim) when aims exist and nothing toward them is makeable yet |
+  | `craft.thought` | `count`, and from the second think at guided or open help `part` and `name`, the part's `role`, from the third `hint` and `hintFrom` (`recipe`, `verb` or `generic`); `toward` (a recipe name) when a quest stage aims at what `part` leads toward, and `lacking` (the label of the raw material found by descending from the aim) when aims exist and nothing toward them is makeable yet |
   | `settings.crafting-help-changed` | `level`, or null for the game's own |
   | `gather.found` | `verb`, `source`, `found` (items and quantities), `scarcity` |
   | `gather.empty` | `verb`, `source`, `scarcity` |
@@ -1634,7 +1830,7 @@ Everything above fits the architecture rules in CLAUDE.md:
   grade of a graded output; a plain recipe for an ungraded thing rolls nothing,
   because making something is a skill the player has, not a dice roll. And `forage`, for what a search turns up.
 - **State:** `known_recipes`, `known_verbs` (only those that started hidden),
-  `tried` (a set of `(sorted ids of the things, verb)` that matched no recipe),
+  `tried` (a set of `(sorted ids used, sorted ids worked on)` that matched no recipe),
   `makeWith` (the player's remembered part choices per recipe), the help level,
   the Think step reached, the minutes remainder, placed fixtures
   with their remaining lifespans (ticks left, or the absolute world minute they
@@ -1654,20 +1850,23 @@ Everything above fits the architecture rules in CLAUDE.md:
   lowest grade first; for equipping, the highest). Containers, merchants and
   the wire use lots too. This changes the wire, so `frames.json` is regenerated
   when it lands.
-- **View-model:** a `workbench` projection with `pack`, `around`, `verbs` (with
-  `enabled` and `reason`), and `knowHow` (each card's parts, readiness, and
-  what's missing). The front-end renders it and does no matching of its own.
+- **View-model:** a `workbench` projection with `pack`, `around`, and `knowHow`
+  (each card's parts, each with its `role`, readiness, and what's missing). It
+  has no `verbs`: there is nothing to pick. The front-end renders it and does no matching of its own.
   Matching is a rule, and rules live in the engine.
   `help` is the level in effect and `helpChosen` the player's own choice (null
   when the game's applies), so a settings screen can mark "as the game sets
-  it" without working it out. Each pack and around thing carries `junk` (always
-  false at `strict`) and, at `open`, `goesWith`; see
-  [Which things are of use](#which-things-are-of-use).
+  it" without working it out. Each pack and around thing carries `asUsing` and
+  `asTarget` (opaque group indices, left out at `strict`); the front-end lights up
+  what goes with the pick by the rule in
+  [Which things go together](#which-things-go-together), and
+  `mace.session.highlight` is the reference for it.
 - **Turned on per game:** `game.rules.crafting`. Absent or `false` is off, so no
   existing game grows a Workbench it doesn't need, even one that requires a
   library shipping recipes. `true` is on with the defaults (`help: guided`,
-  `thinkMinutes: 10`). An object, `{help: strict|guided|open, thinkMinutes: 15}`,
-  is on with those settings, so the switch and the settings are one field.
+  `thinkMinutes: 10`, `tryMinutes: 10`, `nothing: "Nothing comes of it."`). An
+  object, `{help: strict|guided|open, thinkMinutes: 15, tryMinutes: 5, nothing:
+  "..."}`, is on with those settings, so the switch and the settings are one field.
   When crafting is off, `Craft` and `Make` are refused with a `craft.refused`
   event ("There's nothing to make things with here.") and the view has no
   `workbench`, so the wire of a non-crafting game does not change. Gathering needs no switch: it appears wherever the
@@ -1675,11 +1874,11 @@ Everything above fits the architecture rules in CLAUDE.md:
 
 ### Authoring
 
-- The wizard gets **Recipe**, **Verb** and **Forage table** forms. Inputs,
-  outputs and finds are pickers over items and tags, so an author never has to
-  type an id.
+- The wizard gets **Recipe**, **Verb**, **Craft fallback** and **Forage table**
+  forms. What is used, what it is used on, outputs and finds are pickers over
+  items and tags, so an author never has to type an id.
 - Recipes and forage tables join the **dependency chart** (docs/09): a recipe
-  *requires* its inputs and tools and *provides* its outputs, and a forage entry
+  *requires* its parts (used and worked on) and *provides* its outputs, and a forage entry
   *provides* its item at its place (requiring its verb's tool). That lets the chart warn
   "nothing in this game provides anything tagged `cordage`", or "the python
   fight needs a spear, but the spear needs a knife you can't get until after
@@ -1717,6 +1916,12 @@ otherwise.
    **4b. Feedback from the first playtest:** lifespans in minutes, warmer and
    colder answers, junk and goes-with on the bench, Think that aims at a quest
    stage's recipes, results shown where the player is looking.
+   **4c. Use these on those:** the second playtest found verbs forcing the
+   player's intent into the author's vocabulary, and exact matching punishing
+   two valid alternatives for one part. A craft attempt is `using` and `targets`,
+   recipes have roles and `anyOf`, verbs shrink to words, fallbacks are
+   pack-level and role-aware, the bench highlights what goes with the pick
+   ([ADR-0022](decisions/0022-use-this-on-that.md)).
 5. **What's affecting you.** The `influences` projection, stat breakdowns,
    and the sheet in the CLI and web client, for the gear and modifiers that
    exist today. Changes the wire.
@@ -1735,7 +1940,9 @@ otherwise.
 11. **Quality and wear.** Grades, `game.grades`, the grade roll, materials,
     general `uses` with `per` and `breaksInto`.
 12. **Spoilage.** `spoils`, batches, warnings, spoil clocks and their rates.
-13. **The web Workbench**, gathering in the place view, and the wizard forms;
+13. **The web Workbench** (to be moved to step 4c: two tap steps, the
+    highlight rule, `craft.choose`), gathering in the place view, and the
+    wizard forms;
     recipes, forage and statuses in the dependency chart and the brief.
 14. **The castaway game**, small: wash up, make fire, make shelter, make a
     spear, outlast the storm. Grown from the step 4 slice, and moved into
@@ -1812,10 +2019,12 @@ to do about it as an author:
   not as a name.
 - **Aim the story.** Put `aims: [campfire]` on the quest stage that is about
   the fire, so Think points at what leads toward it and not at the shirt.
-- **Greyed junk and "goes with"** (guided and open) stop the pack from being a
-  pile of equally likely suspects. Make sure a thing that only a verb fallback
-  uses (a beach stone you can spark) has the tag the fallback names, or it will
-  be greyed.
+- **Lighting up what goes together** (guided and open) stops the pack from
+  being a pile of equally likely suspects. This began as greyed junk and a
+  `goesWith` list; step 4c turned it into the groups of [Which things go
+  together](#which-things-go-together). Make sure a thing that only a craft
+  fallback uses (a beach stone you can spark) has the tag the fallback names,
+  and that the fallback makes something, or it will never light.
 - **Show the result where the player is looking.** The web bench draws the
   result of a Craft, Make or Think directly under the verbs or the card that
   was tapped, and scrolls it into view, because on a phone the top of the
@@ -1859,12 +2068,81 @@ to do about it as an author:
   client's recording of that pack, was regenerated for `junk` and `goesWith`.
   `tests/golden/` and `frames.json` are untouched.
 
+#### Decisions made building step 4c
+
+[ADR-0022](decisions/0022-use-this-on-that.md) replaced "select things, pick a
+verb" with "use these on those". Engine, model, CLI and these docs are built;
+the web Workbench and the First Night content are the next steps.
+
+- **The highlight rule is the one written above, and differs from a plain
+  intersection in two ways.** A group is any recipe that is not `secret`,
+  *known ones included*, so a thing does not go dark once its recipe is
+  learned; and a craft fallback that makes something is a group too, so the
+  stone you can spark lights up with the stones it sparks against. A fallback
+  that only says something is not one. Both are in `mace.session.highlight`'s
+  tests, with the owner's scenario (knife lights the flint and the husk).
+- **`anyOf` takes one kind per part.** A part is an `item`, a `tag`, *or* an
+  `anyOf` list of items and tags; it does not nest, and it has no `item` or
+  `tag` beside it. The card labels it with the part's `label` or, failing that,
+  its options' names joined with "or".
+- **Verbs are words only.** A recipe's `verb` is optional, gates nothing and
+  costs nothing; it labels one side of a `craft.choose` and gives Think a
+  phrase. The verb fields that stay (`needs`, `cannot`, `minutes`, `known`,
+  `for`) are for gathering and `learnVerb`; crafting ignores them. The core
+  verbs lost their `needs` and `cannot`.
+- **`tryMinutes` and `nothing` live in `game.rules.crafting`.** They replace
+  the verb's `minutes` and `say`, which could only be the same for every
+  recipe anyway.
+- **Fallbacks are pack-level and role-aware, and a fallback with an output is a
+  group.** `craftFallbacks` is a new collection (with its own wizard form);
+  `lose` is `all`, `one`, `none`, or `{using, targets}`. The old `ifAll`/`ifAny`
+  moved inside `using` and `targets`.
+- **A near miss says its extras by role** (`extraUsing`, `extraTargets`) and gains
+  `swapped`. `verb` and `extra` are gone. `swapped` flips every part's role
+  before the extras are added.
+- **A selection that fits two recipes asks, and says nothing about the
+  recipes.** `craft.choose` lists every role-fitting recipe (short of
+  materials or not), with opaque indices in content order, the verb's `name` and
+  `prompt`, and an ordinal `n` where those collide; the second `Craft` carries `choice`. Nothing is tried,
+  charged or learned until it is answered.
+- **The tried key is `(sorted using, sorted targets)`.** The same two things in
+  opposite roles are two guesses. A save from before this change does not
+  replay (see the golden note below).
+- **The role is called `targets` in content, wire and state, never `on`.**
+  An unquoted `on:` is the boolean `true` in YAML 1.1, which PyYAML and many
+  editors follow (the GitHub Actions gotcha), and changing how every pack reads
+  `yes`/`no`/`on`/`off` to dodge it would break community packs. So recipe
+  parts are `using` and `targets`, a near miss has `extraUsing` and
+  `extraTargets`, `lose` is `{using, targets}`, `Craft` carries `using` and
+  `targets`, the bench things carry `asUsing` and `asTarget`, and a card part's
+  `role` is `using` or `target`. The player-facing words stay "Use ... on ...":
+  that is front-end text only, as is the CLI's `(on) >` prompt.
+- **Verb shadowing is gone for crafting.** There is no verb to disagree about,
+  so a nearer pack's verb hiding a farther one's id no longer matters on the
+  bench. `learnVerb` still unhides the verb it names.
+- **Think no longer checks a verb is known or usable**, and a thought carries
+  the part's `role` (`using` or `target`). The hint is the recipe's `hint`, else its
+  verb's `prompt`, else a generic line (`hintFrom: generic`).
+- **Card parts are numbered using first, then on.** `Make.using` names a part by
+  that position. The spear's sharp stone, a `using` part, is part 1.
+- **`wrong-verb` warmth became `swapped`.** `closer` and `extra` stay.
+- **Every `tests/golden_craft/*.json` changed on purpose**: the action shape
+  moved from `things`/`verb` to `using`/`targets`, so each recording was rewritten
+  by hand and its stream regenerated. The `spear-test` pack gained two recipes
+  (sling and bolas, both a pebble and a vine) for the Workbench tests, and a new
+  pack, `tests/golden_craft/choice-test`, has its own recording,
+  `choose-any-of-and-swapped.json`: a `craft.choose` and its answer, a choice of
+  a recipe the player is short for (refused), an `anyOf` part with both
+  alternatives selected, and a `swapped: true` near miss. `tests/golden/` and `web/src/test/frames.json` are
+  untouched; `web/src/test/crafting.json` is regenerated (it is a change to
+  the contract every front-end is written against).
+
 ---
 
 ## Still open
 
-- **How hard should a recipe be to guess?** Two inputs and an obvious verb is
-  easy; four inputs and an odd verb is a wall. A game probably wants mostly
+- **How hard should a recipe be to guess?** Two parts and an obvious pairing is
+  easy; four parts and an odd one is a wall. A game probably wants mostly
   two- and three-input recipes. That is guidance for authors (and for the
   brief), not a rule, and needs a real game to tune.
 - **The practice numbers.** Half the time at mastery, 80% of the chance gap

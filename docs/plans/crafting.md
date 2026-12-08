@@ -2,7 +2,9 @@
 
 The working plan for building [docs/15](../15-crafting.md) (crafting by
 discovery) and its decisions, [ADR-0017](../decisions/0017-crafting-by-discovery.md)
-to [ADR-0020](../decisions/0020-exposure-hazards-and-protection.md). It is
+to [ADR-0020](../decisions/0020-exposure-hazards-and-protection.md), with
+[ADR-0022](../decisions/0022-use-this-on-that.md) replacing the verb parts of
+ADR-0017. It is
 written so that a fresh session with no memory of the design conversation can
 pick it up. Tick the boxes as steps land, in the same commit as the step.
 
@@ -65,6 +67,11 @@ assets come from `cdn.jsdelivr.net`, which that environment allows.
   says its behaviour change is intended, and say so in the commit message.
   Every step below must leave existing golden files unchanged unless it says
   otherwise. Each step that adds behaviour adds its own golden replay.
+- **Crafting goldens** (`tests/golden_craft/*.json`): step 4c changed all of
+  them on purpose (the action shape moved from `things`/`verb` to
+  `using`/`targets`). Regenerate with `MACE_UPDATE_GOLDEN=1 pytest
+  tests/test_golden_craft.py`, and `web/src/test/crafting.json` with
+  `MACE_UPDATE_FIXTURES=1 pytest tests/test_web_craft_wire.py`.
 - **The wire** (`web/src/test/frames.json`): regenerate with
   `MACE_UPDATE_FIXTURES=1 pytest tests/test_web_wire.py` when a step changes
   what front-ends receive, and say so in the commit message.
@@ -190,6 +197,50 @@ docs/15 § What the first playtest taught; ADR-0021.
       staged recipes, `aims`, labelled parts and no wasteful near misses, then
       ask the owner to play it again.
 
+### 4c. Use this on that
+
+docs/15 § Recipes, § Trying something, § Decisions made building step 4c;
+ADR-0022. The second playtest found verbs forcing the player's intent into the
+author's vocabulary, and exact matching punishing two valid alternatives for
+one part. An attempt is now "use these on those".
+
+- [x] ADR-0022 and the supersession note on ADR-0017.
+- [x] Model: recipes have `using` and `targets` (role-tagged parts with `anyOf`),
+      an optional `verb`; near misses have `extraUsing`, `extraTargets`, `swapped`;
+      the pack-level `craftFallbacks` collection with role-aware `ifAll` /
+      `ifAny` and per-role `lose`; verbs are words (the gather fields stay);
+      `game.rules.crafting.tryMinutes` and `nothing`. Schemas regenerated.
+- [x] The role key is `targets`, not `on`, which YAML 1.1 reads as `true`.
+- [x] Validation: parts, `anyOf` and fallbacks checked; verb shadowing dropped
+      for crafting; near-miss and failure `lose` names checked by role.
+- [x] Engine: `Craft(using, targets, choice)`; relaxed-exact matching (several
+      things for one part, every fitting recipe returned); `craft.choose` and
+      its answer; role-aware near misses and fallbacks; `swapped` warmth; the
+      tried key `(using, targets)`; Think without verb gating, with a `role`.
+- [x] View-model: no `verbs`; `asUsing` / `asTarget` groups on every thing (none at
+      `strict`); card parts with a `role`; `mace.session.highlight`, the
+      reference for the highlight rule.
+- [x] CLI Workbench: `(use) >` then `(on) >`, `*` picked and `+` lit, the
+      `(which) >` question; the wizard's flows for the new shapes.
+- [x] Tests, including roles, `anyOf`, alternatives, strays, `craft.choose`,
+      the highlight helper with the owner's scenario, and the tried key.
+- [x] Fixtures changed on purpose: every `tests/golden_craft/*.json` and
+      `web/src/test/crafting.json` (and the `spear-test` pack gained a sling
+      and bolas). `tests/golden/` and `frames.json` are unchanged.
+- [x] A recording for `craft.choose` (asked, answered, a short recipe refused),
+      an `anyOf` part with both alternatives picked, and a `swapped: true` near
+      miss: `tests/golden_craft/choose-any-of-and-swapped.json`, in the
+      `choice-test` pack.
+- [ ] **Web Workbench**: two tap steps, the highlight rule from docs/15 in
+      TypeScript, `craft.choose`, the new action and event shapes (no `verbs`,
+      no `junk` or `goesWith`; `warmth` `swapped`; thought `role`).
+- [ ] **First Night content** moved to the new shapes (`inputs`/`tools` to
+      `using`/`targets`, verbs to words, verb fallbacks to `craftFallbacks`,
+      near-miss `extra` to `extraUsing`/`extraTargets`, `verb:` near misses to
+      `swapped`, `anyOf` for the tinder alternatives). It does not validate
+      until then.
+- [ ] **A third playtest** on the owner's phone.
+
 ### 5. What's affecting you
 
 docs/15 § What's affecting you.
@@ -284,10 +335,12 @@ docs/15 § Things that don't keep, § Heat and cold.
 
 ### 13. The web client and the wizard
 
-- [ ] The web Workbench: pack and around-you lists with multi-select, verbs
-      with disabled reasons, Try, Think, the know-how cards with part swapping;
-      gathering verbs in the place view; the help level in settings.
-- [ ] Wizard forms for Recipe, Verb, Forage table and Status; recipes, forage
+- [ ] The web Workbench, moved to step 4c's two steps (see 4c): pack and
+      around-you lists, use then on with the highlight rule, the `craft.choose`
+      question, Think, the know-how cards with part swapping; gathering verbs
+      in the place view (gathering keeps its verbs, with `needs` and disabled
+      reasons); the help level in settings.
+- [ ] Wizard forms for Recipe, Verb, Craft fallback, Forage table and Status; recipes, forage
       and statuses in the dependency chart; the Claude brief; a how-to in
       docs/14 for "make something craftable" that asks for hinting
       descriptions.

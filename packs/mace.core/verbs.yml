@@ -1,10 +1,11 @@
-# The verbs any game with a Workbench can use. Genre-neutral: none of these
-# names a place, a person, or a world. A game adds its own (lash, solder,
-# distil) beside them.
+# The words any game's recipes can name. Genre-neutral: none of these names a
+# place, a person, or a world. A game adds its own (lash, solder, distil)
+# beside them.
 #
-# `heat` wants something tagged `heat` at hand, and `cut` something tagged
-# `blade` in the pack. A game that names its fires and edges differently tags
-# them these, or adds its own verbs.
+# A verb gates nothing and answers nothing. The player never picks one: they use
+# some things on others. A recipe may name a verb so that, when two recipes want
+# the same parts, the choice between them has words ("Shred" or "Cut"), and so
+# that Think has a phrase to hint with.
 verbs:
 
   - id: combine
@@ -18,13 +19,7 @@ verbs:
   - id: heat
     name: "Heat"
     prompt: "Hold them over the fire"
-    needs:
-      - {nearby: {tag: heat}}
-    cannot: "You'd need a fire to hold them over."
 
   - id: cut
     name: "Cut"
     prompt: "Cut them with a blade"
-    needs:
-      - {holding: {tag: blade}}
-    cannot: "You'd need something with an edge for that."

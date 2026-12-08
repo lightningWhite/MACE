@@ -92,6 +92,13 @@ from mace.model.event import (
     PressureModifier,
     PressureStart,
 )
+from mace.model.fallback import (
+    CraftFallback,
+    FallbackMatch,
+    Loss,
+    RoleLoss,
+    RoleMatch,
+)
 from mace.model.front import HopRange, WeatherFront
 from mace.model.game import (
     CombatMode,
@@ -106,13 +113,21 @@ from mace.model.location import ClimateOverride, Exit, Location, MapPosition
 from mace.model.mapfeature import MapFeature
 from mace.model.pack import Pack, PackKind, PackRequirement
 from mace.model.quest import Quest, QuestStage
-from mace.model.recipe import Failure, NearMiss, Recipe, RecipeInput, RecipeOutput
+from mace.model.recipe import (
+    Failure,
+    NearMiss,
+    PartOption,
+    Recipe,
+    RecipeOutput,
+    RecipePart,
+    Role,
+)
 from mace.model.region import Region
 from mace.model.route import Route, Waypoint
 from mace.model.scene import Choice, Scene
 from mace.model.terrain import TagWeight, Terrain
 from mace.model.text import Description, DescriptionLine, Say, SayLine
-from mace.model.verb import Fallback, FallbackMatch, Verb, VerbUse
+from mace.model.verb import Verb, VerbUse
 from mace.model.weather import IntensityRange, WeatherCondition, WeatherWeight
 
 __all__ = [
@@ -197,12 +212,17 @@ __all__ = [
     "QuestStage",
     "Range",
     "Failure",
-    "Fallback",
+    "CraftFallback",
     "FallbackMatch",
+    "Loss",
     "NearMiss",
+    "PartOption",
     "Recipe",
-    "RecipeInput",
     "RecipeOutput",
+    "RecipePart",
+    "Role",
+    "RoleLoss",
+    "RoleMatch",
     "Ref",
     "Region",
     "RelativeStat",

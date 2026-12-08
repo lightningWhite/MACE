@@ -4,10 +4,10 @@ recipes:
   - id: tear-rag
     name: "Rag"
     verb: cut
-    inputs:
-      - {item: shirt, label: "your shirt"}
-    tools:
+    using:
       - {tag: blade, label: "something with an edge"}
+    targets:
+      - {item: shirt, label: "your shirt"}
     minutes: 5
     output:
       - {item: rag}
@@ -15,10 +15,10 @@ recipes:
   - id: glow
     name: "Smouldering Tinder"
     verb: strike
-    inputs:
-      - {tag: tinder, label: "dry tinder"}
-    tools:
+    using:
       - {tag: striker, label: "something to strike it with"}
+    targets:
+      - {tag: tinder, label: "dry tinder"}
     minutes: 10
     output:
       - {place: smouldering-tinder}
@@ -27,9 +27,10 @@ recipes:
   - id: small-flame
     name: "Small Flame"
     verb: combine
-    inputs:
+    using:
+      - {tag: kindling, qty: 2, label: "a little kindling", consumed: true}
+    targets:
       - {item: smouldering-tinder, label: "the glowing tinder"}
-      - {tag: kindling, qty: 2, label: "a little kindling"}
     minutes: 10
     output:
       - {place: small-flame}
@@ -38,9 +39,10 @@ recipes:
   - id: campfire
     name: "Campfire"
     verb: combine
-    inputs:
+    using:
+      - {tag: kindling, qty: 3, label: "kindling", consumed: true}
+    targets:
       - {item: small-flame, label: "the small flame"}
-      - {tag: kindling, qty: 3, label: "kindling"}
     minutes: 20
     output:
       - {place: campfire}
@@ -50,13 +52,13 @@ recipes:
   - id: spoil-tinder
     name: "Wet Tinder"
     verb: combine
-    inputs:
-      - {item: wet-tinder, label: "damp tinder"}
-    tools:
+    using:
       - {tag: blade, label: "something to scrape it with"}
+    targets:
+      - {item: wet-tinder, label: "damp tinder"}
     output:
       - {item: rag}
     nearMisses:
-      - extra:
+      - extraTargets:
           - {item: twig}
         say: "The damp stuff only smokes and sulks."

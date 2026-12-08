@@ -38,7 +38,7 @@ from mace.model import (
     Game,
     Location,
     Move,
-    RecipeInput,
+    RecipePart,
     Scene,
 )
 from mace.model.base import (
@@ -455,7 +455,7 @@ def validate_library(library: Library) -> Report:
         problems.extend(_check_economy(library, pack))
         problems.extend(_check_recipes(library, pack))
         problems.extend(_check_trying(library, pack))
-        problems.extend(_check_shadowing(library, pack))
+        problems.extend(_check_alike(library, pack))
         problems.extend(_check_world_effects(library, pack))
         problems.extend(_check_notes(library, pack))
         problems.extend(_check_dependencies(library, pack))
@@ -483,11 +483,9 @@ def _check_recipes(library: Library, pack: LoadedPack) -> Iterator[Problem]:
     Problem
         One warning per part nothing in scope provides.
     """
-    if not pack.recipes:
+    if not pack.recipes and not pack.craft_fallbacks:
         return
-    # Fixtures count: they are not selectable at the Workbench yet, but the
-    # world-facing phase makes them inputs and tools, and a tag only a fixture
-    # carries is not a mistake.
+    # Fixtures count: a tag only a fixture carries is not a mistake.
     providers = [
         entity
         for scoped in library.reachable(pack.id).packs
@@ -496,62 +494,94 @@ def _check_recipes(library: Library, pack: LoadedPack) -> Iterator[Problem]:
     ]
     tags = {tag for entity in providers for tag in entity.tags}
 
-    for local_id, recipe in pack.recipes.items():
+    def check_option(
+        local_id: str, collection: str, field: str, tag: str | None, item: str | None
+    ) -> Iterator[Problem]:
+        if tag is not None and tag not in tags:
+            yield Problem(
+                severity=Severity.WARNING,
+                message=(
+                    f"asks for something tagged `{tag}`, and nothing in this "
+                    "pack or its dependencies carries that tag, so this can "
+                    "never be matched"
+                ),
+                pack=pack.id,
+                collection=collection,
+                object_id=local_id,
+                field=field,
+            )
+        if item is None:
+            return
         try:
-            verb_ref = library.resolve(recipe.verb, "verbs", within=pack.id)
+            qualified = library.resolve(item, "entities", within=pack.id)
         except ContentError:
-            verb_ref = None  # the reference check reports it
-        if verb_ref is not None:
-            owner, _, name = verb_ref.partition(":")
-            if library.pack(owner).verbs[name].for_ == "gather":
+            return  # the reference check reports it
+        owner, _, name = qualified.partition(":")
+        found = library.pack(owner).entities[name]
+        if found.kind not in ("item", "fixture"):
+            yield Problem(
+                severity=Severity.WARNING,
+                message=(
+                    f"asks for `{item}`, which is a `{found.kind}` and not "
+                    "something a player can hold, so this can never be matched"
+                ),
+                pack=pack.id,
+                collection=collection,
+                object_id=local_id,
+                field=field,
+            )
+
+    for local_id, fallback in pack.craft_fallbacks.items():
+        for where in ("using", "targets"):
+            role = getattr(fallback, where)
+            if role is None:
+                continue
+            match = role.if_all or role.if_any
+            assert match is not None
+            yield from check_option(
+                local_id, "craftFallbacks", where, match.tag, match.item
+            )
+        for position, output in enumerate(fallback.output):
+            if output.place is None:
+                continue
+            try:
+                qualified = library.resolve(output.place, "entities", within=pack.id)
+            except ContentError:
+                continue
+            owner, _, name = qualified.partition(":")
+            found = library.pack(owner).entities[name]
+            if found.kind != "fixture":
                 yield Problem(
-                    severity=Severity.WARNING,
+                    severity=Severity.ERROR,
                     message=(
-                        f"uses the verb `{name}`, which is for gathering and "
-                        "never shows at the Workbench, so this recipe can "
-                        "never be made"
+                        f"places `{output.place}`, which is a `{found.kind}`; "
+                        "only a fixture can be set down in the world"
                     ),
                     pack=pack.id,
-                    collection="recipes",
+                    collection="craftFallbacks",
                     object_id=local_id,
-                    field="verb",
+                    field=f"output[{position}]",
                 )
-        for where, parts in (("inputs", recipe.inputs), ("tools", recipe.tools)):
+
+    for local_id, recipe in pack.recipes.items():
+        for where, parts in (("using", recipe.using), ("targets", recipe.targets)):
             for position, part in enumerate(parts):
-                field = f"{where}[{position}]"
-                if part.tag is not None and part.tag not in tags:
-                    yield Problem(
-                        severity=Severity.WARNING,
-                        message=(
-                            f"asks for something tagged `{part.tag}`, and "
-                            "nothing in this pack or its dependencies carries "
-                            "that tag, so this recipe can never be made"
-                        ),
-                        pack=pack.id,
-                        collection="recipes",
-                        object_id=local_id,
-                        field=field,
-                    )
-                if part.item is None:
-                    continue
-                try:
-                    qualified = library.resolve(part.item, "entities", within=pack.id)
-                except ContentError:
-                    continue  # the reference check reports it
-                owner, _, name = qualified.partition(":")
-                found = library.pack(owner).entities[name]
-                if found.kind not in ("item", "fixture"):
-                    yield Problem(
-                        severity=Severity.WARNING,
-                        message=(
-                            f"asks for `{part.item}`, which is a `{found.kind}` "
-                            "and not something a player can hold, so this "
-                            "recipe can never be made"
-                        ),
-                        pack=pack.id,
-                        collection="recipes",
-                        object_id=local_id,
-                        field=field,
+                if part.any_of:
+                    for at, option in enumerate(part.any_of):
+                        yield from check_option(
+                            local_id,
+                            "recipes",
+                            f"{where}[{position}].anyOf[{at}]",
+                            option.tag,
+                            option.item,
+                        )
+                else:
+                    yield from check_option(
+                        local_id,
+                        "recipes",
+                        f"{where}[{position}]",
+                        part.tag,
+                        part.item,
                     )
         for position, output in enumerate(recipe.output):
             if output.place is None:
@@ -577,7 +607,7 @@ def _check_recipes(library: Library, pack: LoadedPack) -> Iterator[Problem]:
 
 
 def _names_part(
-    library: Library, pack: str, parts: Sequence[RecipeInput], name: str
+    library: Library, pack: str, parts: Sequence[RecipePart], name: str
 ) -> bool:
     """Whether a name written in a recipe refers to one of some parts.
 
@@ -587,111 +617,134 @@ def _names_part(
         The loaded packs, for resolution.
     pack : str
         The pack the recipe is written in.
-    parts : sequence of RecipeInput
-        The inputs, tools or extras it may name.
+    parts : sequence of RecipePart
+        The parts, or a near miss's extras, it may name.
     name : str
         A `tag`, or an `item` reference.
 
     Returns
     -------
     bool
-        True when it is the tag of one, or the item one names.
+        True when it is the tag of one, or the item one names, or one of an
+        `anyOf`'s.
     """
     for part in parts:
-        if part.tag is not None and part.tag == name:
-            return True
-        if part.item is None:
-            continue
-        try:
-            if library.resolve(name, "entities", within=pack) == library.resolve(
-                part.item, "entities", within=pack
-            ):
+        for option in part.options():
+            if option.tag is not None and option.tag == name:
                 return True
-        except ContentError:
-            continue
+            if option.item is None:
+                continue
+            try:
+                if library.resolve(name, "entities", within=pack) == library.resolve(
+                    option.item, "entities", within=pack
+                ):
+                    return True
+            except ContentError:
+                continue
     return False
 
 
-def _check_shadowing(library: Library, pack: LoadedPack) -> Iterator[Problem]:
-    """Warn where a verb hides another in a way that can strand a recipe.
-
-    A verb shadows a verb of the same local id in the packs its pack requires
-    (`Library.verb_shadowing`), and recipes naming the hidden one are tried
-    with the shadowing one instead. That is harmless unless the shadowing verb
-    is for gathering or is not known to the player, when those recipes can no
-    longer be tried. And two unrelated packs that each define the same verb,
-    which neither hides, are listed twice and probably a mistake.
+def _overlap(library: Library, pack: str, one: RecipePart, other: RecipePart) -> bool:
+    """Whether some one thing could fill both of two parts.
 
     Parameters
     ----------
     library : Library
-        The loaded packs.
+        The loaded packs, for resolution.
+    pack : str
+        The pack the recipes are written in.
+    one, other : RecipePart
+        Two parts.
+
+    Returns
+    -------
+    bool
+        True when they share a tag or an item, or an item of the one carries
+        the tag of the other.
+    """
+
+    def entity(reference: str) -> Any:
+        try:
+            qualified = library.resolve(reference, "entities", within=pack)
+        except ContentError:
+            return None
+        owner, _, name = qualified.partition(":")
+        return qualified, library.pack(owner).entities[name]
+
+    for first in one.options():
+        for second in other.options():
+            if first.tag is not None and first.tag == second.tag:
+                return True
+            if first.item is not None and second.item is not None:
+                a, b = entity(first.item), entity(second.item)
+                if a is not None and b is not None and a[0] == b[0]:
+                    return True
+            for tagged, named in ((first, second), (second, first)):
+                if tagged.tag is not None and named.item is not None:
+                    found = entity(named.item)
+                    if found is not None and tagged.tag in found[1].tags:
+                        return True
+    return False
+
+
+def _check_alike(library: Library, pack: LoadedPack) -> Iterator[Problem]:
+    """Two recipes a player could not tell apart when asked which was meant.
+
+    When one selection fits two recipes the engine asks the player, naming
+    each by its verb. Two with the same verb (or both with none) read the same,
+    so this warns, once per pair.
+
+    Parameters
+    ----------
+    library : Library
+        The loaded packs, for resolution.
     pack : LoadedPack
         The pack to check.
 
     Yields
     ------
     Problem
-        One warning per hazard.
+        A warning on the later recipe of each pair.
     """
-    if not pack.verbs:
-        return
-    reachable = library.reachable(pack.id)
-    for hidden, shadowing in reachable.verb_shadowing(pack.id).items():
-        owner, _, local_id = shadowing.partition(":")
-        if owner != pack.id:
-            continue
-        verb = pack.verbs[local_id]
-        if verb.for_ != "gather" and verb.known:
-            continue
-        hit = []
-        for other in reachable.packs:
-            if other.id == pack.id:
-                continue
-            for recipe_id, recipe in other.recipes.items():
-                try:
-                    wanted = library.resolve(recipe.verb, "verbs", within=other.id)
-                except ContentError:
-                    continue
-                if wanted == hidden:
-                    hit.append(f"{other.id}:{recipe_id}")
-        if hit:
-            why = (
-                "is for gathering" if verb.for_ == "gather" else "is not known to start"
-            )
-            yield Problem(
-                severity=Severity.WARNING,
-                message=(
-                    f"`{local_id}` shadows `{hidden}`, so {', '.join(hit)} are "
-                    f"tried with it, and it {why}: they cannot be tried at the "
-                    "Workbench"
-                ),
-                pack=pack.id,
-                collection="verbs",
-                object_id=local_id,
-            )
+    ids = list(pack.recipes)
 
-    # Unrelated packs that both define a verb: neither shadows the other.
-    owners: dict[str, list[str]] = {}
-    for other in reachable.packs:
-        for local_id in other.verbs:
-            owners.setdefault(local_id, []).append(other.id)
-    hidden_ids = reachable.verb_shadowing(pack.id)
-    for local_id, packs in sorted(owners.items()):
-        standing = [one for one in packs if f"{one}:{local_id}" not in hidden_ids]
-        if len(standing) > 1 and pack.manifest.is_game:
-            yield Problem(
-                severity=Severity.WARNING,
-                message=(
-                    f"`{local_id}` is defined by {', '.join(standing)}, and none "
-                    "of them requires another, so all are listed at the "
-                    "Workbench; the later pack wins where both shadow the "
-                    "same verb"
-                ),
-                pack=pack.id,
-                collection="verbs",
-                object_id=local_id,
-            )
+    def verb(recipe_id: str) -> str | None:
+        named = pack.recipes[recipe_id].verb
+        if named is None:
+            return None
+        try:
+            return library.resolve(named, "verbs", within=pack.id)
+        except ContentError:
+            return named
+
+    def covers(one: Sequence[RecipePart], other: Sequence[RecipePart]) -> bool:
+        return all(any(_overlap(library, pack.id, a, b) for b in other) for a in one)
+
+    for later, second_id in enumerate(ids):
+        for first_id in ids[:later]:
+            first, second = pack.recipes[first_id], pack.recipes[second_id]
+            if verb(first_id) != verb(second_id):
+                continue
+            if all(
+                covers(a, b) and covers(b, a)
+                for a, b in (
+                    (first.using, second.using),
+                    (first.targets, second.targets),
+                )
+            ):
+                yield Problem(
+                    severity=Severity.WARNING,
+                    message=(
+                        f"can be claimed by the same things as `{first_id}` "
+                        "with the same verb (or none), so when the player is "
+                        "asked which was meant they cannot tell these apart; "
+                        "give them different verbs"
+                    ),
+                    pack=pack.id,
+                    collection="recipes",
+                    object_id=second_id,
+                    field="verb",
+                )
 
 
 def _check_trying(library: Library, pack: LoadedPack) -> Iterator[Problem]:
@@ -725,24 +778,29 @@ def _check_trying(library: Library, pack: LoadedPack) -> Iterator[Problem]:
         )
 
     for local_id, recipe in pack.recipes.items():
-        whole = (*recipe.inputs, *recipe.tools)
+        whole = (*recipe.using, *recipe.targets)
         for place, miss in enumerate(recipe.near_misses):
             where = f"nearMisses[{place}]"
             for position, name in enumerate(miss.missing):
                 if not _names_part(library, pack.id, whole, name):
                     yield problem(
                         Severity.ERROR,
-                        f"`missing` names `{name}`, which is not an input or "
-                        "tool of this recipe",
+                        f"`missing` names `{name}`, which is not a part of "
+                        "this recipe",
                         local_id,
                         f"{where}.missing[{position}]",
                     )
             for position, name in enumerate(miss.lose):
-                if not _names_part(library, pack.id, (*whole, *miss.extra), name):
+                if not _names_part(
+                    library,
+                    pack.id,
+                    (*whole, *miss.extra_using, *miss.extra_targets),
+                    name,
+                ):
                     yield problem(
                         Severity.ERROR,
-                        f"`lose` names `{name}`, which is not an input or tool "
-                        "of this recipe, or one of its `extra`",
+                        f"`lose` names `{name}`, which is not a part of this "
+                        "recipe, or one of its extras",
                         local_id,
                         f"{where}.lose[{position}]",
                     )
@@ -757,10 +815,15 @@ def _check_trying(library: Library, pack: LoadedPack) -> Iterator[Problem]:
                         local_id,
                         f"{where}.lose[{position}]",
                     )
-            if not miss.missing and not miss.extra and miss.verb in (None, recipe.verb):
+            if (
+                not miss.missing
+                and not miss.extra_using
+                and not miss.extra_targets
+                and not miss.swapped
+            ):
                 yield problem(
                     Severity.WARNING,
-                    "lists no `missing`, no `extra` and no other `verb`, so it "
+                    "lists no `missing`, no extras and is not `swapped`, so it "
                     "is the recipe itself and never fires",
                     local_id,
                     where,
@@ -771,8 +834,7 @@ def _check_trying(library: Library, pack: LoadedPack) -> Iterator[Problem]:
                 if not _names_part(library, pack.id, whole, name):
                     yield problem(
                         Severity.ERROR,
-                        f"`lose` names `{name}`, which is not an input or tool "
-                        "of this recipe",
+                        f"`lose` names `{name}`, which is not a part of this recipe",
                         local_id,
                         f"{where}.lose[{position}]",
                     )
@@ -795,7 +857,7 @@ def _check_trying(library: Library, pack: LoadedPack) -> Iterator[Problem]:
 
 
 def _same_part(
-    library: Library, pack: str, parts: Sequence[RecipeInput], one: str, other: str
+    library: Library, pack: str, parts: Sequence[RecipePart], one: str, other: str
 ) -> bool:
     """Whether two names refer to the same part of a recipe.
 
@@ -805,8 +867,8 @@ def _same_part(
         The loaded packs, for resolution.
     pack : str
         The pack the recipe is written in.
-    parts : sequence of RecipeInput
-        The recipe's inputs and tools.
+    parts : sequence of RecipePart
+        The recipe's parts.
     one, other : str
         Two names.
 

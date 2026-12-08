@@ -100,13 +100,7 @@ ITEMS: list[dict[str, Any]] = [
 
 VERBS: list[dict[str, Any]] = [
     {"id": "lash", "name": "Lash", "prompt": "Bind them together"},
-    {"id": "strike", "name": "Strike", "minutes": 10},
-    {
-        "id": "whittle",
-        "name": "Whittle",
-        "needs": [{"hasItem": {"item": "knife"}}],
-        "cannot": "You'd need a knife for that.",
-    },
+    {"id": "strike", "name": "Strike", "prompt": "Strike them together"},
 ]
 
 RECIPES: list[dict[str, Any]] = [
@@ -114,7 +108,7 @@ RECIPES: list[dict[str, Any]] = [
         "id": "spear",
         "name": "Spear",
         "verb": "lash",
-        "inputs": [
+        "targets": [
             {"tag": "straight-stick", "label": "a straight stick"},
             {"tag": "sharp-stone", "label": "a sharp stone"},
             {"tag": "cordage", "label": "something to bind with"},
@@ -127,11 +121,11 @@ RECIPES: list[dict[str, Any]] = [
         "id": "fire",
         "name": "Fire",
         "verb": "strike",
-        "inputs": [
+        "using": [{"item": "striker"}],
+        "targets": [
             {"tag": "tinder", "label": "dry tinder"},
             {"tag": "kindling", "label": "kindling", "qty": 3},
         ],
-        "tools": [{"item": "striker"}],
         "output": [{"item": "ember"}],
         "minutes": 30,
     },

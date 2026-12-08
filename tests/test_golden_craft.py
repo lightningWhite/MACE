@@ -49,6 +49,7 @@ def fixture_library() -> Library:
         HERE / "fire-test",
         HERE / "trying-test",
         HERE / "feedback-test",
+        HERE / "choice-test",
     )
 
 
@@ -73,7 +74,7 @@ def test_replay_matches_the_recording(path: Path) -> None:
 
 
 def test_the_recording_discovers_a_recipe_and_then_makes_it() -> None:
-    recording = json.loads(recordings()[0].read_text())
+    recording = json.loads((HERE / "discover-and-make-a-spear.json").read_text())
     events: list[dict[str, Any]] = [
         event for step in recording["stream"] for event in step["events"]
     ]
@@ -85,13 +86,14 @@ def test_the_recording_discovers_a_recipe_and_then_makes_it() -> None:
     # Three flint shards and two obsidian blades: the first make remembers the
     # obsidian it was worked out with although there is more flint, and the
     # next one falls back to flint once the obsidian has run out.
-    assert made[0]["used"][1]["item"] == "spear-test:obsidian-blade"
-    assert made[1]["used"][1]["item"] == "spear-test:obsidian-blade"
-    assert made[2]["used"][1]["item"] == "spear-test:flint-shard"
+    # The stone is the part that is used, so it is listed first.
+    assert made[0]["used"][0]["item"] == "spear-test:obsidian-blade"
+    assert made[1]["used"][0]["item"] == "spear-test:obsidian-blade"
+    assert made[2]["used"][0]["item"] == "spear-test:flint-shard"
 
 
 def test_replaying_twice_gives_the_same_answer() -> None:
-    recording = json.loads(recordings()[0].read_text())
+    recording = json.loads((HERE / "discover-and-make-a-spear.json").read_text())
     library = fixture_library()
     assert replay(library, recording) == replay(library, recording)
 
@@ -103,7 +105,13 @@ def test_the_fire_recording_lights_burns_down_rekindles_and_douses() -> None:
     ]
     kinds = [event["kind"] for event in events]
     refusals = [e["reason"] for e in events if e["kind"] == "craft.refused"]
-    assert refusals[0] == "You'd need a fire to hold them over."
+    # The fish with nothing to use on it: no verb to refuse, a nudge toward the fire.
+    first = next(e for e in events if e["kind"] == "craft.failed")
+    assert first["using"] == [] and first["warmth"] == {
+        "kind": "closer",
+        "part": "a fire",
+    }
+    assert len(refusals) == 1
     made = [e for e in events if e["kind"] == "craft.made"]
     assert [e["recipe"] for e in made] == [
         "fire-test:campfire",
@@ -111,7 +119,7 @@ def test_the_fire_recording_lights_burns_down_rekindles_and_douses() -> None:
         "fire-test:rekindle",
         "fire-test:campfire",
     ]
-    assert made[2]["used"][0] == {"item": "fire-test:embers", "qty": 1}
+    assert made[2]["used"][1] == {"item": "fire-test:embers", "qty": 1}
     assert [e["becomes"] for e in events if e["kind"] == "entity.expired"] == [
         "fire-test:embers",
         "fire-test:embers",
@@ -206,3 +214,23 @@ def test_the_trying_recording_walks_the_answer_order() -> None:
         "trying-test:crude-spear",
     ]
     assert sum(1 for e in events if e["kind"] == "recipe.learned") == 3
+
+
+def test_the_choice_recording_asks_refuses_a_short_one_and_reads_anyof() -> None:
+    recording = json.loads((HERE / "choose-any-of-and-swapped.json").read_text())
+    events: list[dict[str, Any]] = [
+        event for step in recording["stream"] for event in step["events"]
+    ]
+    chooses = [e for e in events if e["kind"] == "craft.choose"]
+    # Both ways are offered each time, whether the player can afford them or not.
+    assert len(chooses) == 2
+    assert [o["index"] for o in chooses[1]["options"]] == [0, 1]
+    refused = [e["reason"] for e in events if e["kind"] == "craft.refused"]
+    assert refused == ["You'll need more Pebble than that (2)."]
+    # The near miss for the wrong way round answers in its own words.
+    assert any("rub the flint with the grass" in (e.get("text") or "") for e in events)
+    # Both kinds of tinder were picked for one part: neither is a stray thing,
+    # and only the one that was needed is used up.
+    made = [e for e in events if e["kind"] == "craft.made"][-1]
+    assert made["recipe"] == "choice-test:smoulder"
+    assert len(made["used"]) == 1

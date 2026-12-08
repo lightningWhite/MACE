@@ -831,14 +831,14 @@ PRESSURE_EVENT = Flow(
 
 
 def _parts(flow_id: str, field_name: str, title: str, help_: str) -> Step:
-    """The rows of inputs or tools a recipe asks for.
+    """The rows of parts a recipe uses, or works on.
 
     Parameters
     ----------
     flow_id : str
         The flow's id, for the row steps' ids.
     field_name : str
-        `inputs` or `tools`.
+        `using` or `targets`.
     title : str
         The question.
     help_ : str
@@ -864,7 +864,8 @@ def _parts(flow_id: str, field_name: str, title: str, help_: str) -> Step:
                     Text(placeholder="sharp-stone", optional=True),
                     "One tag, as an item carries it. Prefer a tag: "
                     "`sharp-stone` lets a flint shard and an obsidian flake "
-                    "both serve. Leave blank to name one item.",
+                    "both serve. Leave blank to name one item, or a list of "
+                    "alternatives.",
                 ),
                 _opt(
                     f"{row}.item",
@@ -872,6 +873,15 @@ def _parts(flow_id: str, field_name: str, title: str, help_: str) -> Step:
                     f"{field_name}.item",
                     Select(options=Query("entities"), optional=True),
                     "For the one-of-a-kind part: the ship's compass, the idol.",
+                ),
+                _opt(
+                    f"{row}.anyOf",
+                    "Or any one of several tags?",
+                    f"{field_name}.anyOf",
+                    MultiSelect(options=Distinct("entities", "tags"), free_text=True),
+                    "Tinder, or dry grass: either will do for this part. To "
+                    "list a particular item among them, write `{item: id}` "
+                    "in the file.",
                 ),
                 _opt(
                     f"{row}.qty",
@@ -891,40 +901,44 @@ def _parts(flow_id: str, field_name: str, title: str, help_: str) -> Step:
                     "Is it used up?",
                     f"{field_name}.consumed",
                     Bool(optional=True),
-                    "Inputs are by default and tools are not.",
+                    "What is worked on is by default; what is used is not. "
+                    "Twigs used on a fire are.",
                 ),
             ),
         ),
         help=help_,
-        optional=field_name == "tools",
+        optional=True,
     )
 
 
 VERB = Flow(
     id="verb",
     noun="verb",
-    title="Something the player does to what they have selected",
+    title="An action, in a word",
     collection="verbs",
     identity=("verb.name",),
     steps=(
         Step(
             id="verb.name",
-            title="What is the button called?",
+            title="What is the word?",
             binds="verbs[{id}].name",
             field=Text(placeholder="Lash"),
+            help="What a choice between two recipes with the same parts is "
+            "labelled with.",
         ),
         _opt(
             "verb.prompt",
-            "How does it read on the confirm line?",
+            "How does it read as a longer phrase?",
             "verbs[{id}].prompt",
             Text(placeholder="Bind them together", optional=True),
+            "Also what Think hints when a recipe has no hint of its own.",
         ),
         _opt(
             "verb.needs",
             "When can it be tried at all?",
             "verbs[{id}].needs",
             ConditionBuilder(),
-            "A verb whose needs are not met is shown but disabled.",
+            "For a way of gathering. A recipe's own `when` gates a recipe.",
         ),
         _opt(
             "verb.cannot",
@@ -934,10 +948,10 @@ VERB = Flow(
         ),
         _opt(
             "verb.minutes",
-            "How long does a failed attempt take, in minutes?",
+            "How long does an attempt take, in minutes?",
             "verbs[{id}].minutes",
             Number(minimum=0, optional=True),
-            "Ten if you leave it blank.",
+            "Ten if you leave it blank. For a way of gathering.",
         ),
         _opt(
             "verb.known",
@@ -950,73 +964,84 @@ VERB = Flow(
             "Where does it show?",
             "verbs[{id}].for",
             Select(options=Fixed.of("craft", "gather", "both"), optional=True),
-            "Gathering arrives in a later phase; `craft` is the Workbench.",
+            "Gathering arrives in a later phase; crafting no longer reads this.",
+        ),
+    ),
+)
+
+CRAFT_FALLBACK = Flow(
+    id="craftFallbacks",
+    noun="craft fallback",
+    title="What a wrong guess still turns into",
+    collection="craftFallbacks",
+    identity=("fallback.name",),
+    steps=(
+        Step(
+            id="fallback.name",
+            title="What do you call it?",
+            binds="craftFallbacks[{id}].name",
+            field=Text(placeholder="Charred mess"),
+            help="Only for you: the player never sees it.",
         ),
         _opt(
-            "verb.say",
-            "What is said when nothing comes of it?",
-            "verbs[{id}].say",
-            Text(placeholder="Nothing comes of it.", optional=True),
+            "fallback.usingAll",
+            "Everything used carries which tag?",
+            "craftFallbacks[{id}].using.ifAll",
+            Text(placeholder="heat", optional=True),
+            "One tag. Leave the using side blank to not ask about it. "
+            "To match one particular item, write `{item: id}` in the file.",
         ),
-        Step(
-            id="verb.fallbacks",
-            title="What does a wrong guess still turn into?",
-            binds="verbs[{id}].fallbacks",
-            field=Repeat(
-                of="fallback",
-                steps=(
-                    _opt(
-                        "fallback.ifAll",
-                        "Matches when everything selected carries which tag?",
-                        "fallbacks.ifAll",
-                        Text(placeholder="food", optional=True),
-                        "One tag. Exactly one of this and the next question; "
-                        "to match one particular item, write `{item: id}` "
-                        "in the file.",
-                    ),
-                    _opt(
-                        "fallback.ifAny",
-                        "Or when any one thing selected carries which tag?",
-                        "fallbacks.ifAny",
-                        Text(placeholder="stone", optional=True),
-                    ),
-                    _opt(
-                        "fallback.output",
-                        "What does it make?",
-                        "fallbacks.output",
-                        MultiSelect(
-                            options=Query("entities", where={"kind": "item"}),
-                            allow_create="entities",
-                        ),
-                        "Often nothing, sometimes junk: a charred mess.",
-                    ),
-                    _opt(
-                        "fallback.lose",
-                        "What does it use up?",
-                        "fallbacks.lose",
-                        Select(options=Fixed.of("none", "one", "all"), optional=True),
-                        "`one` is the first thing that matched; `all` is one "
-                        "of each thing selected. Nothing by default.",
-                    ),
-                    _opt(
-                        "fallback.say",
-                        "What is said?",
-                        "fallbacks.say",
-                        Text(placeholder="It smokes and blackens.", optional=True),
-                        "The verb's own line if you leave it blank.",
-                    ),
-                    _opt(
-                        "fallback.effects",
-                        "Does anything else happen?",
-                        "fallbacks.effects",
-                        EffectBuilder(),
-                        "A burned hand.",
-                    ),
-                ),
+        _opt(
+            "fallback.usingAny",
+            "Or any one thing used carries which tag?",
+            "craftFallbacks[{id}].using.ifAny",
+            Text(placeholder="stone", optional=True),
+        ),
+        _opt(
+            "fallback.targetsAll",
+            "Everything worked on carries which tag?",
+            "craftFallbacks[{id}].targets.ifAll",
+            Text(placeholder="food", optional=True),
+            "Roles matter: a fire used on a fish is not a fish used in a fire.",
+        ),
+        _opt(
+            "fallback.targetsAny",
+            "Or any one thing worked on carries which tag?",
+            "craftFallbacks[{id}].targets.ifAny",
+            Text(placeholder="food", optional=True),
+        ),
+        _opt(
+            "fallback.output",
+            "What does it make?",
+            "craftFallbacks[{id}].output",
+            MultiSelect(
+                options=Query("entities", where={"kind": "item"}),
+                allow_create="entities",
             ),
-            help="Tried in order after recipes and near misses; the first "
-            "that matches wins. They teach nothing.",
-            optional=True,
+            "Often nothing, sometimes junk: a charred mess.",
+        ),
+        _opt(
+            "fallback.lose",
+            "What does it use up?",
+            "craftFallbacks[{id}].lose",
+            Select(options=Fixed.of("none", "one", "all"), optional=True),
+            "`one` is the first thing that matched; `all` is one of each "
+            "thing selected. Nothing by default. To say it role by role, "
+            "write `{using: none, targets: all}` in the file.",
+        ),
+        _opt(
+            "fallback.say",
+            "What is said?",
+            "craftFallbacks[{id}].say",
+            Text(placeholder="It smokes and blackens.", optional=True),
+            "The game's `nothing` line if you leave it blank.",
+        ),
+        _opt(
+            "fallback.effects",
+            "Does anything else happen?",
+            "craftFallbacks[{id}].effects",
+            EffectBuilder(),
+            "A burned hand.",
         ),
     ),
 )
@@ -1035,23 +1060,26 @@ RECIPE = Flow(
             field=Text(placeholder="Crude Spear"),
             help="What the player sees once they know how to make it.",
         ),
-        Step(
-            id="recipe.verb",
-            title="Which verb makes it?",
-            binds="recipes[{id}].verb",
-            field=Select(options=Query("verbs"), allow_create="verbs"),
+        _opt(
+            "recipe.verb",
+            "Is there a word for it?",
+            "recipes[{id}].verb",
+            Select(options=Query("verbs"), allow_create="verbs", optional=True),
+            "Optional. It names the action when two recipes want the same "
+            "parts, and in a hint. It gates nothing.",
         ),
         _parts(
             "recipe",
-            "inputs",
-            "What goes in?",
-            "Used up by default. At least one.",
+            "using",
+            "What does the player work with?",
+            "The knife, the flint. Not used up unless you say so.",
         ),
         _parts(
             "recipe",
-            "tools",
-            "What has to be at hand but is not used up?",
-            "The knife, the anvil. Selected, but kept.",
+            "targets",
+            "What do they work on?",
+            "The husk, the tinder. Used up unless you say so. At least one "
+            "part in this and the last question together.",
         ),
         Step(
             id="recipe.output",
@@ -1124,7 +1152,7 @@ RECIPE = Flow(
             "What should help say to do with a part?",
             "recipes[{id}].hint",
             Text(placeholder="You could bind something with it.", optional=True),
-            "Defaults to the verb's prompt.",
+            "Defaults to the verb's prompt, if the recipe has a verb.",
         ),
         _opt(
             "recipe.effects",
@@ -1160,7 +1188,7 @@ RECIPE = Flow(
                         MultiSelect(
                             options=Distinct("entities", "tags"), free_text=True
                         ),
-                        "Inputs or tools, by tag or item as the recipe names them.",
+                        "Parts of the recipe, by tag or item as it names them.",
                     ),
                     Step(
                         id="failure.say",
@@ -1193,23 +1221,33 @@ RECIPE = Flow(
                         MultiSelect(
                             options=Distinct("entities", "tags"), free_text=True
                         ),
-                        "Inputs or tools of this recipe, by tag or item.",
+                        "Parts of this recipe, by tag or item.",
                     ),
                     _opt(
-                        "near.extra",
-                        "What extra thing is selected?",
-                        "nearMisses.extra",
+                        "near.extraUsing",
+                        "What extra thing is used?",
+                        "nearMisses.extraUsing",
                         MultiSelect(
                             options=Distinct("entities", "tags"), free_text=True
                         ),
                         "Tags of things the recipe does not use.",
                     ),
                     _opt(
-                        "near.verb",
-                        "With a different verb?",
-                        "nearMisses.verb",
-                        Select(options=Query("verbs"), optional=True),
-                        "The right parts and the wrong verb.",
+                        "near.extraTargets",
+                        "What extra thing is worked on?",
+                        "nearMisses.extraTargets",
+                        MultiSelect(
+                            options=Distinct("entities", "tags"), free_text=True
+                        ),
+                        "Tags of things the recipe does not work on.",
+                    ),
+                    _opt(
+                        "near.swapped",
+                        "Are the right things in the wrong roles?",
+                        "nearMisses.swapped",
+                        Bool(optional=True),
+                        "A fish used on the fire, when the recipe uses the "
+                        "fire on the fish.",
                     ),
                     Step(
                         id="near.say",
@@ -1267,6 +1305,7 @@ RECIPE = Flow(
 EXTRA_FLOWS: dict[str, Flow] = {
     "calendars": CALENDAR,
     "celestialEvents": CELESTIAL_EVENT,
+    "craftFallbacks": CRAFT_FALLBACK,
     "goods": GOOD,
     "markets": MARKET,
     "pressureEvents": PRESSURE_EVENT,

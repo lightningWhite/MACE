@@ -2,8 +2,9 @@
 
 import { describe, expect, it } from "vitest";
 
-import { interrupts, thought, warmth } from "./crafting";
-import type { CraftThought } from "./protocol";
+import { asked, way, interrupts, litForTargets, litForUsing, thought, warmth } from "./crafting";
+import type { BenchThing, CraftThought } from "./protocol";
+import highlight from "./test/highlight.json";
 import { transcribe } from "./transcript";
 import { afterCraft } from "./test/wire";
 
@@ -35,6 +36,16 @@ describe("thought", () => {
     expect(thought(think({ part: "g:vine", name: "Hanging Vine" }))).toBe(
       "You turn over what you have. There is one thing here you haven't thought of yet. " +
         "The hanging vine keeps catching your eye.",
+    );
+  });
+
+  it("names which side a part is on when neither recipe nor verb said anything", () => {
+    const base = { part: "g:knife", name: "Pocket Knife", hintFrom: "generic" as const };
+    expect(thought(think({ ...base, role: "using" }))).toMatch(
+      /catching your eye\. You could use the pocket knife on something\.$/,
+    );
+    expect(thought(think({ ...base, role: "target" }))).toMatch(
+      /catching your eye\. You could use something on the pocket knife\.$/,
     );
   });
 
@@ -73,12 +84,28 @@ describe("the transcript of a Workbench attempt", () => {
 
   it("phrases a think with the shared helper", () => {
     expect(said(0)).toEqual([
-      "You turn over what you have. There are two things here you haven't thought of yet.",
+      "You turn over what you have. There are four things here you haven't thought of yet.",
     ]);
   });
 
   it("says a failure once: the narration, and not the craft.failed beside it", () => {
-    expect(said(3)).toEqual(["You bind them together. It falls apart in your hands."]);
+    expect(said(3)).toEqual(["Nothing comes of it."]);
+  });
+
+  it("adds the warmth of a guess that was onto something", () => {
+    expect(said(4)).toEqual([
+      "Nothing comes of it.",
+      "You're onto something. It still wants a sharp stone.",
+    ]);
+  });
+
+  it("says nothing about a question: the Workbench asks it", () => {
+    expect(said(8)).toEqual([]);
+    expect(asked(afterCraft(8).events)).toEqual([
+      { index: 0, verb: "Lash", prompt: "Bind them together" },
+      { index: 1, verb: "Combine", prompt: "Put them together" },
+    ]);
+    expect(asked(afterCraft(9).events)).toBeNull();
   });
 
   it("says a discovery as its narration, the recipe learned, and what the pack lost and gained", () => {
@@ -118,8 +145,8 @@ describe("the transcript of a Workbench attempt", () => {
   });
 
   it("says a change of help level", () => {
-    expect(said(8)).toEqual(["Crafting help set to open."]);
-    expect(said(9)).toEqual(["Crafting help set to as the game sets it."]);
+    expect(said(10)).toEqual(["Crafting help set to open."]);
+    expect(said(11)).toEqual(["Crafting help set to as the game sets it."]);
   });
 });
 
@@ -132,8 +159,8 @@ describe("warmth", () => {
     expect(warmth({ kind: "closer" })).toBe("You're onto something. It wants something more.");
   });
 
-  it("says when the things belong together but the verb is wrong, or something is in the way", () => {
-    expect(warmth({ kind: "wrong-verb" })).toBe("These belong together, but not like that.");
+  it("says when the things belong together the other way round, or something is in the way", () => {
+    expect(warmth({ kind: "swapped" })).toBe("These belong together, but the other way round.");
     expect(warmth({ kind: "extra" })).toBe("Something here is getting in the way.");
   });
 
@@ -146,7 +173,7 @@ describe("warmth", () => {
           pause: false,
           role: "say",
         },
-        { kind: "craft.failed", verb: "v", things: [], lost: [], ...extra },
+        { kind: "craft.failed", using: [], targets: [], lost: [], ...extra },
       ]).map((one) => one.text);
     expect(said({ warmth: { kind: "extra" } })).toEqual([
       "Nothing comes of it.",
@@ -178,4 +205,56 @@ describe("thought, aimed", () => {
 
 it("leaves the bench when the game ends there", () => {
   expect(interrupts([{ kind: "stat.changed" }, { kind: "game.over" }])).toBe(true);
+});
+
+describe("what goes with the pick", () => {
+  // The owner's scenario of tests/test_craft_roles.py, shared with it through
+  // test/highlight.json: the knife lights the flint and the husk, not the axe.
+  // Python checks its own copy of the rule against the same cases.
+  const bench = highlight.bench as BenchThing[];
+  const sorted = (lit: Set<string>) => [...lit].sort();
+
+  for (const [at, one] of highlight.cases.entries()) {
+    const picks = `${one.using.join("+") || "nothing"}${
+      one.step === "targets" ? ` on ${(one.targets ?? []).join("+") || "nothing"}` : ""
+    }`;
+    it(`step ${one.step}, case ${at}: ${picks}`, () => {
+      const lit =
+        one.step === "using"
+          ? litForUsing(bench, one.using)
+          : litForTargets(bench, one.using, one.targets ?? []);
+      expect(sorted(lit)).toEqual(one.lit);
+    });
+  }
+
+  it("sends nothing to light at strict help", () => {
+    const strict = bench.map(({ asUsing: _u, asTarget: _t, ...rest }) => rest);
+    expect(litForUsing(strict, ["tiny:knife"]).size).toBe(0);
+    expect(litForTargets(strict, ["tiny:knife"], []).size).toBe(0);
+  });
+
+  it("works on plain records, as the Python helper does", () => {
+    const things = [
+      { item: "a", asUsing: [0], asTarget: [] },
+      { item: "b", asUsing: [0], asTarget: [] },
+      { item: "c", asUsing: [], asTarget: [0, 1] },
+      { item: "d", asUsing: [], asTarget: [1] },
+      { item: "e" },
+    ].map((one) => ({ name: one.item, qty: 1, equipped: false, ...one }));
+    expect(sorted(litForUsing(things, ["a"]))).toEqual(["b", "c"]);
+    expect(sorted(litForTargets(things, ["a", "b"], []))).toEqual(["c"]);
+    expect(sorted(litForTargets(things, [], ["c"]))).toEqual(["d"]);
+  });
+});
+
+describe("way", () => {
+  it("names options as the terminal does", () => {
+    expect(way({ index: 0, verb: "Lash" })).toBe("Lash");
+    expect(way({ index: 0, verb: "Lash", n: 1 })).toBe("Lash (one way)");
+    expect(way({ index: 1, verb: "Lash", n: 2 })).toBe("Lash (another way)");
+    expect(way({ index: 1, verb: "Lash", n: 5 })).toBe("Lash (way 5)");
+    expect(way({ index: 0, n: 1 })).toBe("One way");
+    expect(way({ index: 0, n: 3 })).toBe("A third way");
+    expect(way({ index: 0 })).toBe("Another way");
+  });
 });

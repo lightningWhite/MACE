@@ -97,34 +97,38 @@ verbs:
   - id: lash
     name: "Lash"
     prompt: "Bind them together"
-    minutes: 10
-    say: "You bind them together. It falls apart in your hands."
   - id: knap
     name: "Knap"
     prompt: "Knock them together"
-    minutes: 10
-    fallbacks:
-      - ifAny: sharp-stone
-        output: [stone-chips]
-        lose: one
-        say: "One of them cracks. A few sharp chips skitter into the dirt."
   - id: roast
     name: "Roast"
     prompt: "Hold them over the fire"
-    minutes: 15
-    needs: [{nearby: {tag: heat}}]
-    cannot: "There's no fire to hold anything over."
-    fallbacks:
-      - ifAll: food
-        output: [charred-mess]
-        lose: all
-        say: "It smokes, blackens, and fuses into something you would rather not eat."
+
+craftFallbacks:
+  - id: knapped-stone
+    using: {ifAny: sharp-stone}
+    targets: {ifAny: sharp-stone}
+    output: [stone-chips]
+    lose: {using: one}
+    say: "One of them cracks. A few sharp chips skitter into the dirt."
+  # A fire used on food, and food used in a fire: not the same mistake.
+  - id: charred-mess
+    using: {ifAny: heat}
+    targets: {ifAll: food}
+    output: [charred-mess]
+    lose: {targets: all}
+    say: "It smokes, blackens, and fuses into something you would rather not eat."
+  - id: dropped-in
+    using: {ifAll: food}
+    targets: {ifAny: heat}
+    say: "You drop it in the fire. It is gone before you can take it back."
+    lose: {using: all}
 
 recipes:
   - id: crude-spear
     name: "Crude Spear"
     verb: lash
-    inputs:
+    targets:
       - {tag: straight-stick, label: "a straight stick"}
       - {tag: sharp-stone, label: "a sharp stone"}
       - {tag: cordage, label: "something to bind with"}
@@ -137,14 +141,14 @@ recipes:
       - missing: [straight-stick]
         say: "The stone will not stay on the vine by itself. It wants something to be tied to."
         lose: [cordage]
-      - extra: [food]
+      - extraTargets: [food]
         say: "The fish slithers out of the knot and you lose the vine in the sand."
         lose: [cordage]
 
   - id: snare
     name: "Snare"
     verb: lash
-    inputs:
+    targets:
       - {tag: cordage, qty: 2, label: "cord"}
       - {tag: straight-stick, label: "a stick to bend"}
     minutes: 20
@@ -159,7 +163,7 @@ recipes:
   - id: thatch
     name: "Thatch"
     verb: lash
-    inputs:
+    targets:
       - {tag: straw, qty: 2, label: "straw"}
       - {tag: cordage, label: "something to bind it"}
     when: [{nearby: {tag: roof}}]
@@ -175,9 +179,11 @@ recipes:
   - id: roast-fish
     name: "Roast Fish"
     verb: roast
-    inputs:
-      - {tag: food, label: "something to eat"}
+    using:
+      - {tag: heat, label: "a fire"}
       - {tag: straight-stick, label: "a stick to hold it on"}
+    targets:
+      - {tag: food, label: "something to eat"}
     minutes: 20
     output:
       - {item: roast-fish}

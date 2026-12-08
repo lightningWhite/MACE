@@ -22,6 +22,7 @@ from mace.model import (
     CelestialEvent,
     Climate,
     CombatProfile,
+    CraftFallback,
     EncounterTable,
     Entity,
     Game,
@@ -55,6 +56,7 @@ COLLECTION_MODELS: dict[str, type[ContentModel]] = {
     "celestialEvents": CelestialEvent,
     "climates": Climate,
     "combatProfiles": CombatProfile,
+    "craftFallbacks": CraftFallback,
     "encounterTables": EncounterTable,
     "entities": Entity,
     "goods": Good,
@@ -84,6 +86,7 @@ SINGULAR: dict[str, str] = {
     "celestialEvents": "celestial event",
     "climates": "climate",
     "combatProfiles": "combat profile",
+    "craftFallbacks": "craft fallback",
     "encounterTables": "encounter table",
     "entities": "entity",
     "goods": "good",
@@ -110,6 +113,7 @@ SINGULAR: dict[str, str] = {
 _FIELDS: dict[str, str] = {
     "celestialEvents": "celestial_events",
     "combatProfiles": "combat_profiles",
+    "craftFallbacks": "craft_fallbacks",
     "encounterTables": "encounter_tables",
     "mapFeatures": "map_features",
     "pressureEvents": "pressure_events",
@@ -129,6 +133,7 @@ class LoadedPack:
     root : Path
         The directory it was read from.
     backgrounds, calendars, celestialEvents, climates, combatProfiles,
+    craftFallbacks,
     encounterTables,
     entities, goods, locations, mapFeatures, markets, moves, pressureEvents, regions,
     routes, scenes, quests, recipes, terrains, verbs, weatherConditions,
@@ -148,6 +153,7 @@ class LoadedPack:
     celestial_events: Mapping[str, CelestialEvent]
     climates: Mapping[str, Climate]
     combat_profiles: Mapping[str, CombatProfile]
+    craft_fallbacks: Mapping[str, CraftFallback]
     encounter_tables: Mapping[str, EncounterTable]
     entities: Mapping[str, Entity]
     goods: Mapping[str, Good]

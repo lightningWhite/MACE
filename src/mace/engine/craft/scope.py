@@ -1,41 +1,47 @@
-"""What crafting can see: the recipes and verbs in scope, and what is held.
+"""What crafting can see: the recipes and fallbacks in scope, and what is held.
 
-A game sees the recipes and verbs of its own pack and of everything it
-requires, in dependency order and then in the order the files list them. That
-is *content order*, and everything here that has to break a tie breaks it by
-that order, so a replay picks the same recipe every time.
+A game sees the recipes and craft fallbacks of its own pack and of everything
+it requires, in dependency order and then in the order the files list them.
+That is *content order*, and everything here that has to break a tie breaks it
+by that order, so a replay picks the same recipe every time.
 
 Nothing in here mutates the playthrough.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from mace.content.ids import qualify, split
 from mace.engine.conditions import RuleError
 from mace.engine.context import RuleContext
-from mace.model import CraftingRules, Entity, Recipe, Verb
+from mace.model import (
+    CraftFallback,
+    CraftingRules,
+    Entity,
+    Recipe,
+    RecipePart,
+    Verb,
+)
 
 __all__ = [
     "Holdings",
+    "Option",
     "Part",
+    "ScopedFallback",
     "Scoped",
     "definition_of",
+    "fallbacks_in_scope",
     "find_recipe",
-    "find_verb",
     "help_level",
     "holdings",
+    "parts_in",
     "parts_of",
     "provides",
-    "recipes_in_scope",
     "recipe_verb",
-    "usable_verb",
-    "resolve_verb",
+    "recipes_in_scope",
     "rules",
-    "shadowing",
-    "verbs_in_scope",
 ]
 
 
@@ -59,35 +65,104 @@ class Scoped:
 
 
 @dataclass(frozen=True, slots=True)
+class ScopedFallback:
+    """A craft fallback, with where it lives.
+
+    Attributes
+    ----------
+    id : str
+        The qualified fallback id.
+    pack : str
+        The pack that defines it, which its bare references resolve against.
+    fallback : CraftFallback
+        The definition.
+    """
+
+    id: str
+    pack: str
+    fallback: CraftFallback
+
+
+@dataclass(frozen=True, slots=True)
+class Option:
+    """One thing that would fill a part, resolved against its own pack.
+
+    Attributes
+    ----------
+    item : str or None
+        The qualified item id.
+    tag : str or None
+        The tag. Exactly one of the two.
+    """
+
+    item: str | None
+    tag: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class Part:
     """One thing a recipe asks for, resolved against its own pack.
 
     Attributes
     ----------
     index : int
-        Its position on the know-how card, counting from 1: inputs first,
-        then tools.
-    item : str or None
-        The qualified item id, for a part that names one item.
-    tag : str or None
-        The tag, for a part that accepts anything carrying it.
+        Its position on the know-how card, counting from 1: what is used
+        first, then what is worked on.
+    role : {'using', 'target'}
+        Which list it came from.
+    options : tuple of Option
+        What would fill it: one option, or the alternatives of an `anyOf`.
     qty : int
         How many.
     label : str
         How the card names it.
     consumed : bool
         Whether making the recipe uses it up.
-    tool : bool
-        Whether it came from the recipe's `tools`.
+    authored : bool
+        Whether the author wrote the label (rather than it being worked out
+        from the item or tag), so it is safe to say without naming an item.
     """
 
     index: int
-    item: str | None
-    tag: str | None
+    role: str
+    options: tuple[Option, ...]
     qty: int
     label: str
     consumed: bool
-    tool: bool
+    authored: bool = False
+
+    @property
+    def item(self) -> str | None:
+        """The item a single-option part names.
+
+        Returns
+        -------
+        str or None
+            None for a tag part, and for alternatives.
+        """
+        return self.options[0].item if len(self.options) == 1 else None
+
+    @property
+    def tag(self) -> str | None:
+        """The tag a single-option part names.
+
+        Returns
+        -------
+        str or None
+            None for an item part, and for alternatives.
+        """
+        return self.options[0].tag if len(self.options) == 1 else None
+
+    @property
+    def tool(self) -> bool:
+        """Whether the part is a thing used rather than worked on.
+
+        Returns
+        -------
+        bool
+            True for the `using` role.
+        """
+        return self.role == "using"
 
     @property
     def called(self) -> str:
@@ -243,8 +318,8 @@ def recipes_in_scope(context: RuleContext) -> list[Scoped]:
     return found
 
 
-def shadowing(context: RuleContext) -> Mapping[str, str]:
-    """Which verbs are hidden behind a nearer one with the same local id.
+def fallbacks_in_scope(context: RuleContext) -> list[ScopedFallback]:
+    """Every craft fallback the game can see, in content order.
 
     Parameters
     ----------
@@ -253,39 +328,19 @@ def shadowing(context: RuleContext) -> Mapping[str, str]:
 
     Returns
     -------
-    mapping
-        Each hidden qualified verb id to the verb that hides it
-        (`Library.verb_shadowing`).
+    list of ScopedFallback
+        Dependencies first, then the game's own pack; within a pack, in the
+        order its files list them.
     """
-    return context.library.verb_shadowing(context.state.pack)
+    return [
+        ScopedFallback(qualify(pack.id, local_id), pack.id, fallback)
+        for pack in context.library.reachable(context.state.pack).packs
+        for local_id, fallback in pack.craft_fallbacks.items()
+    ]
 
 
-def resolve_verb(context: RuleContext, reference: str, within: str) -> str:
-    """Resolve a verb reference, then to the verb that shadows it.
-
-    The one way anything in crafting turns a verb written in content (a
-    recipe's `verb`, a near miss's) into the verb that is meant.
-
-    Parameters
-    ----------
-    context : RuleContext
-        The playthrough.
-    reference : str
-        Bare or qualified.
-    within : str
-        The pack the reference was written in.
-
-    Returns
-    -------
-    str
-        The qualified id.
-    """
-    resolved = context.library.resolve(reference, "verbs", within=within)
-    return shadowing(context).get(resolved, resolved)
-
-
-def recipe_verb(context: RuleContext, scoped: Scoped) -> str:
-    """The qualified verb a recipe is tried with, after shadowing.
+def recipe_verb(context: RuleContext, scoped: Scoped) -> tuple[str, Verb] | None:
+    """The verb a recipe is named for, if it names one.
 
     Parameters
     ----------
@@ -296,34 +351,26 @@ def recipe_verb(context: RuleContext, scoped: Scoped) -> str:
 
     Returns
     -------
-    str
-        The verb it resolves to, or the verb that shadows that one.
+    tuple of (str, Verb) or None
+        The qualified id and definition. None when the recipe has no verb, and
+        also when it names nothing (validation reports that; a hint that
+        tripped over it would hide the real message).
     """
-    return resolve_verb(context, scoped.recipe.verb, scoped.pack)
+    from mace.content import ContentError
 
-
-def verbs_in_scope(context: RuleContext) -> list[tuple[str, Verb]]:
-    """Every verb the game can see, in content order, nearest only.
-
-    Parameters
-    ----------
-    context : RuleContext
-        The playthrough.
-
-    Returns
-    -------
-    list of tuple of (str, Verb)
-        Qualified id and definition. A verb shadowed by a nearer one with the
-        same local id (see `shadowing`) is not listed.
-    """
-    hidden = shadowing(context)
-    found: list[tuple[str, Verb]] = []
-    for pack in context.library.reachable(context.state.pack).packs:
-        for local_id, verb in pack.verbs.items():
-            verb_id = qualify(pack.id, local_id)
-            if verb_id not in hidden:
-                found.append((verb_id, verb))
-    return found
+    if scoped.recipe.verb is None:
+        return None
+    try:
+        verb_id = context.library.resolve(
+            scoped.recipe.verb, "verbs", within=scoped.pack
+        )
+    except ContentError:
+        return None
+    pack_id, local_id = split(verb_id)
+    if pack_id is None:
+        return None
+    found = context.library.pack(pack_id).verbs.get(local_id)
+    return None if found is None else (verb_id, found)
 
 
 def find_recipe(context: RuleContext, reference: str) -> Scoped:
@@ -356,40 +403,6 @@ def find_recipe(context: RuleContext, reference: str) -> Scoped:
         if one.id == wanted:
             return one
     raise RuleError(f"`{reference}` is not a recipe in this game")
-
-
-def find_verb(context: RuleContext, reference: str) -> tuple[str, Verb]:
-    """Look a verb up by the reference a player or a front-end sent.
-
-    Parameters
-    ----------
-    context : RuleContext
-        The playthrough.
-    reference : str
-        Bare or qualified.
-
-    Returns
-    -------
-    tuple of (str, Verb)
-        Qualified id and definition.
-
-    Raises
-    ------
-    RuleError
-        If it names nothing.
-    """
-    from mace.content import ContentError
-
-    try:
-        wanted = context.qualify(reference, "verbs")
-    except ContentError as error:
-        raise RuleError(error.message) from error
-    # Naming a shadowed verb means the verb that shadows it.
-    wanted = shadowing(context).get(wanted, wanted)
-    for verb_id, verb in verbs_in_scope(context):
-        if verb_id == wanted:
-            return verb_id, verb
-    raise RuleError(f"`{reference}` is not a verb in this game")
 
 
 def definition_of(context: RuleContext, item: str) -> Entity:
@@ -476,11 +489,48 @@ def _around(context: RuleContext) -> dict[str, int]:
         kind: qty
         for kind, qty in here.items()
         if any(provides(context, part, kind) for part in wanted)
+        or any(
+            _fallback_names(context, kind, one) for one in fallbacks_in_scope(context)
+        )
     }
 
 
+def _fallback_names(context: RuleContext, kind: str, scoped: ScopedFallback) -> bool:
+    """Whether a craft fallback asks about a kind of thing, in either role.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    kind : str
+        Qualified entity id.
+    scoped : ScopedFallback
+        The fallback.
+
+    Returns
+    -------
+    bool
+        True when one of its role matches is this item or a tag it carries.
+    """
+    for role in (scoped.fallback.using, scoped.fallback.targets):
+        if role is None:
+            continue
+        match = role.if_all or role.if_any
+        assert match is not None
+        if match.tag is not None:
+            if match.tag in definition_of(context, kind).tags:
+                return True
+        elif match.item is not None:
+            if (
+                context.library.resolve(match.item, "entities", within=scoped.pack)
+                == kind
+            ):
+                return True
+    return False
+
+
 def parts_of(context: RuleContext, scoped: Scoped) -> tuple[Part, ...]:
-    """Resolve a recipe's inputs and tools into parts.
+    """Resolve a recipe's `using` and `targets` into parts.
 
     References resolve against the recipe's own pack, not the game's: a
     library's recipe names the library's items bare.
@@ -495,39 +545,107 @@ def parts_of(context: RuleContext, scoped: Scoped) -> tuple[Part, ...]:
     Returns
     -------
     tuple of Part
-        Inputs in the order written, then tools.
+        What is used in the order written, then what is worked on.
     """
     recipe = scoped.recipe
-    library = context.library
-    parts: list[Part] = []
-    rows = [(one, False) for one in recipe.inputs] + [
-        (one, True) for one in recipe.tools
+    rows = [(one, "using") for one in recipe.using] + [
+        (one, "target") for one in recipe.targets
     ]
-    for index, (row, tool) in enumerate(rows, start=1):
-        item = (
-            None
-            if row.item is None
-            else library.resolve(row.item, "entities", within=scoped.pack)
+    return tuple(
+        part_of(context, scoped.pack, row, role, index)
+        for index, (row, role) in enumerate(rows, start=1)
+    )
+
+
+def parts_in(
+    context: RuleContext,
+    scoped: Scoped,
+    rows: Sequence[RecipePart],
+    role: str,
+    start: int,
+) -> list[Part]:
+    """Resolve some loose rows of a recipe's pack into parts.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    scoped : Scoped
+        The recipe whose pack the rows resolve in.
+    rows : sequence of RecipePart
+        The rows.
+    role : str
+        The role they are in.
+    start : int
+        The index of the first.
+
+    Returns
+    -------
+    list of Part
+        One per row.
+    """
+    return [
+        part_of(context, scoped.pack, row, role, index)
+        for index, row in enumerate(rows, start=start)
+    ]
+
+
+def part_of(
+    context: RuleContext, pack: str, row: RecipePart, role: str, index: int
+) -> Part:
+    """Resolve one row into a part.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    pack : str
+        The pack the row was written in.
+    row : RecipePart
+        What was written.
+    role : str
+        `using` or `target`.
+    index : int
+        Its position on the card.
+
+    Returns
+    -------
+    Part
+        The part. A part is used up by default when it is worked on, and kept
+        when it is used.
+    """
+    library = context.library
+    options = tuple(
+        Option(
+            (
+                None
+                if one.item is None
+                else library.resolve(one.item, "entities", within=pack)
+            ),
+            one.tag,
         )
-        if row.label is not None:
-            label = row.label
-        elif item is not None:
-            label = definition_of(context, item).name
-        else:
-            assert row.tag is not None
-            label = row.tag.replace("-", " ")
-        parts.append(
-            Part(
-                index=index,
-                item=item,
-                tag=row.tag,
-                qty=row.qty,
-                label=label,
-                consumed=(not tool) if row.consumed is None else row.consumed,
-                tool=tool,
+        for one in row.options()
+    )
+    if row.label is not None:
+        label = row.label
+    else:
+        label = " or ".join(
+            (
+                definition_of(context, one.item).name
+                if one.item is not None
+                else str(one.tag).replace("-", " ")
             )
+            for one in options
         )
-    return tuple(parts)
+    return Part(
+        index=index,
+        role=role,
+        options=options,
+        qty=row.qty,
+        label=label,
+        consumed=(role == "target") if row.consumed is None else row.consumed,
+        authored=row.label is not None,
+    )
 
 
 def provides(context: RuleContext, part: Part, item: str) -> bool:
@@ -545,61 +663,17 @@ def provides(context: RuleContext, part: Part, item: str) -> bool:
     Returns
     -------
     bool
-        True for the very item a part names, or for anything carrying its tag.
+        True for the very item an option names, or for anything carrying the
+        tag of an option.
     """
-    if part.item is not None:
-        return item == part.item
-    try:
-        return part.tag in definition_of(context, item).tags
-    except RuleError:
-        return False
-
-
-def usable(context: RuleContext, verb_id: str, verb: Verb) -> bool:
-    """Whether the player can use a verb at the Workbench at all.
-
-    Parameters
-    ----------
-    context : RuleContext
-        The playthrough.
-    verb_id : str
-        Qualified verb id.
-    verb : Verb
-        Its definition.
-
-    Returns
-    -------
-    bool
-        False for a gathering-only verb, and for one with `known: false` that
-        no `learnVerb` has unhidden.
-    """
-    if verb.for_ == "gather":
-        return False
-    return verb.known or verb_id in context.state.known_verbs
-
-
-def usable_verb(context: RuleContext, scoped: Scoped) -> str | None:
-    """The verb a recipe is tried with, if the player can use it at the Workbench.
-
-    Parameters
-    ----------
-    context : RuleContext
-        The playthrough.
-    scoped : Scoped
-        The recipe.
-
-    Returns
-    -------
-    str or None
-        The qualified verb id; None when the verb is gathering-only or not
-        yet known, and also when it names nothing (validation reports that;
-        a hint that tripped over it would hide the real message).
-    """
-    from mace.content import ContentError
-
-    try:
-        verb_id = recipe_verb(context, scoped)
-        _, verb = find_verb(context, verb_id)
-    except (ContentError, RuleError):
-        return None
-    return verb_id if usable(context, verb_id, verb) else None
+    for option in part.options:
+        if option.item is not None:
+            if item == option.item:
+                return True
+            continue
+        try:
+            if option.tag in definition_of(context, item).tags:
+                return True
+        except RuleError:
+            continue
+    return False

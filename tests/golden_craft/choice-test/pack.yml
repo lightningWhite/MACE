@@ -1,0 +1,14 @@
+id: choice-test
+name: "Choice Test"
+version: 0.1.0
+kind: game
+maceVersion: "^0.1"
+license: CC-BY-4.0
+description: >
+  Two recipes for the same things (so the game asks which was meant, and one
+  of them is more than the player carries), a fire-starter whose tinder can be
+  either of two kinds, and a near miss for holding it the wrong way round. A
+  fixture for the craft.choose golden replay; it is not a game anyone is meant
+  to play.
+requires:
+  - {id: mace.core, version: "^0.1"}

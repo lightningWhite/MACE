@@ -1,6 +1,7 @@
 # ADR-0017 — Crafting by discovery: recipes in content, know-how in state
 
-**Status:** Accepted (designed; not yet built)
+**Status:** Accepted (built). The verb-selection parts are superseded by
+[ADR-0022](0022-use-this-on-that.md): an attempt is now "use these on those".
 
 ## Context
 

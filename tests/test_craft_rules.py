@@ -30,7 +30,7 @@ def test_short_attempts_add_up_to_a_tick(tmp_path: Path) -> None:
     seen = []
     # Four different guesses: the same one twice is refused for free.
     for thing in ("rock", "branch", "flint", "vine"):
-        result = act(state, lib, Craft((thing,), "strike"))
+        result = act(state, lib, Craft(targets=(thing,)))
         seen.append((state.tick, state.craft_minutes, "world.time" in kinds(result)))
     # Ten minutes a try, thirty a tick: the third spends one, the fourth none.
     assert seen == [(0, 10, False), (0, 20, False), (1, 0, True), (1, 10, False)]
@@ -38,14 +38,14 @@ def test_short_attempts_add_up_to_a_tick(tmp_path: Path) -> None:
 
 def test_a_long_job_spends_whole_ticks_and_keeps_the_rest(tmp_path: Path) -> None:
     lib, state = opened(tmp_path, carrying={"branch": 1, "flint": 1, "vine": 1})
-    result = act(state, lib, Craft(("branch", "flint", "vine"), "lash"))
+    result = act(state, lib, Craft(targets=("branch", "flint", "vine")))
     assert (state.tick, state.craft_minutes) == (1, 15)
     assert payload(result, "world.time")["elapsed"] == 1
 
 
 def test_the_remainder_is_left_alone_by_everything_else(tmp_path: Path) -> None:
     lib, state = opened(tmp_path, carrying={"rock": 1})
-    act(state, lib, Craft(("rock",), "strike"))
+    act(state, lib, Craft(targets=("rock",)))
     act(state, lib, Wait(3))
     assert (state.tick, state.craft_minutes) == (3, 10)
 
@@ -67,19 +67,19 @@ def test_minutes_follow_the_games_tick_length(tmp_path: Path) -> None:
     lib = load_library(tmp_path / "tiny")
     state = begin(lib, "tiny").state
     for thing in ("rock", "branch", "vine"):
-        act(state, lib, Craft((thing,), "strike"))
+        act(state, lib, Craft(targets=(thing,)))
     assert (state.tick, state.craft_minutes) == (3, 0)
 
 
 def test_the_world_moves_with_the_clock(tmp_path: Path) -> None:
     lib, state = opened(tmp_path, carrying={"branch": 1, "flint": 1, "vine": 1})
-    act(state, lib, Craft(("branch", "flint", "vine"), "lash"))
+    act(state, lib, Craft(targets=("branch", "flint", "vine")))
     assert state.world_tick == state.tick == 1
 
 
 def test_a_refusal_costs_no_time(tmp_path: Path) -> None:
     lib, state = opened(tmp_path, carrying={"moss": 1, "twig": 1, "striker": 1})
-    act(state, lib, Craft(("moss", "twig", "striker"), "strike"))
+    act(state, lib, Craft(using=("striker",), targets=("moss", "twig")))
     assert (state.tick, state.craft_minutes) == (0, 0)
 
 
@@ -154,7 +154,7 @@ def test_a_recipe_can_apply_effects_when_it_works(tmp_path: Path) -> None:
     lib, state = opened(
         tmp_path, carrying={"branch": 1, "flint": 1, "vine": 1}, recipes=recipes
     )
-    result = act(state, lib, Craft(("branch", "flint", "vine"), "lash"))
+    result = act(state, lib, Craft(targets=("branch", "flint", "vine")))
     assert payload(result, "stat.changed")["delta"] == -4
 
 
@@ -163,7 +163,7 @@ def test_a_recipes_effects_can_ask_the_runner_for_time(tmp_path: Path) -> None:
     lib, state = opened(
         tmp_path, carrying={"branch": 1, "flint": 1, "vine": 1}, recipes=recipes
     )
-    act(state, lib, Craft(("branch", "flint", "vine"), "lash"))
+    act(state, lib, Craft(targets=("branch", "flint", "vine")))
     assert state.tick == 3  # a tick for the recipe's 45 minutes, two for the effect
 
 
@@ -175,7 +175,7 @@ def test_crafting_off_refuses_a_try(tmp_path: Path, crafting: Any) -> None:
     lib, state = opened(tmp_path, carrying=SPEAR, crafting=crafting)
     before = dict(state.protagonist.inventory)
 
-    result = act(state, lib, Craft(("branch", "flint", "vine"), "lash"))
+    result = act(state, lib, Craft(targets=("branch", "flint", "vine")))
 
     refused = payload(result, "craft.refused")
     assert refused["reason"] == "There's nothing to make things with here."
@@ -214,7 +214,7 @@ def test_crafting_can_carry_its_settings(tmp_path: Path) -> None:
     game = lib.pack("tiny").game
     assert game is not None
     assert game.rules.crafting == CraftingRules(help="strict", think_minutes=0)
-    result = act(state, lib, Craft(("branch", "flint", "vine"), "lash"))
+    result = act(state, lib, Craft(targets=("branch", "flint", "vine")))
     assert "craft.made" in kinds(result)
 
 
@@ -258,8 +258,8 @@ def test_the_schema_accepts_every_way_of_turning_crafting_on() -> None:
 def test_a_save_replays_discovery_and_the_remembered_choice(tmp_path: Path) -> None:
     lib = library(tmp_path / "pack", carrying=SPEAR | {"obsidian": 2})
     session = Session.begin(lib, "tiny")
-    session.perform(Craft(("branch", "obsidian", "vine"), "lash"))
-    session.perform(Craft(("branch",), "strike"))
+    session.perform(Craft(targets=("branch", "obsidian", "vine")))
+    session.perform(Craft(targets=("branch",)))
     session.perform(Make("spear", using=((2, "tiny:flint"),)))
     saved = tmp_path / "save.json"
     write(session, saved)
@@ -297,16 +297,16 @@ def test_a_save_without_any_crafting_still_loads(tmp_path: Path) -> None:
 def test_the_workbench_is_only_in_the_view_when_crafting_is_on(
     tmp_path: Path,
 ) -> None:
-    on = Session.begin(library(tmp_path / "on", carrying=SPEAR), "tiny")
+    targets = Session.begin(library(tmp_path / "targets", carrying=SPEAR), "tiny")
     off = Session.begin(library(tmp_path / "off", crafting=None), "tiny")
 
-    assert on.view().workbench is not None
-    assert "workbench" in on.view().record()
+    assert targets.view().workbench is not None
+    assert "workbench" in targets.view().record()
     assert off.view().workbench is None
     assert "workbench" not in off.view().record()
 
 
-def test_the_workbench_lists_the_pack_and_the_verbs(tmp_path: Path) -> None:
+def test_the_workbench_lists_the_pack_and_no_verbs(tmp_path: Path) -> None:
     session = Session.begin(
         library(tmp_path, carrying={"branch": 2, "rock": 1}), "tiny"
     )
@@ -317,15 +317,8 @@ def test_the_workbench_lists_the_pack_and_the_verbs(tmp_path: Path) -> None:
         ("tiny:rock", 1),
     ]
     assert bench["around"] == []
-    enabled = {v["name"]: (v["enabled"], v["reason"]) for v in bench["verbs"]}
-    assert enabled["Lash"] == (True, None)
-    assert enabled["Whittle"] == (False, "You'd need a knife for that.")
-
-
-def test_a_verb_that_is_not_known_is_left_off_the_list(tmp_path: Path) -> None:
-    verbs = [{"id": "secret", "name": "Secret", "known": False}]
-    session = Session.begin(library(tmp_path, verbs=verbs), "tiny")
-    assert session.view().record()["workbench"]["verbs"] == []
+    # Nobody picks a verb any more: use these on those (ADR-0022).
+    assert "verbs" not in bench
 
 
 def test_know_how_cards_say_what_make_will_use_and_what_is_missing(
@@ -374,14 +367,17 @@ def test_only_known_recipes_appear(tmp_path: Path) -> None:
     assert session.view().record()["workbench"]["knowHow"] == []
 
 
-def test_a_card_whose_verb_cannot_be_done_says_why(tmp_path: Path) -> None:
+def test_a_card_says_why_only_once_the_moment_has_stopped_the_player(
+    tmp_path: Path,
+) -> None:
     recipes = [
         {
             "id": "point",
             "name": "Point",
-            "verb": "whittle",
             "known": True,
-            "inputs": [{"item": "branch"}],
+            "targets": [{"item": "branch"}],
+            "when": [{"hasItem": {"item": "knife"}}],
+            "cannot": "You'd need a knife for that.",
             "output": [{"item": "frame"}],
         }
     ]
@@ -389,8 +385,13 @@ def test_a_card_whose_verb_cannot_be_done_says_why(tmp_path: Path) -> None:
         library(tmp_path, carrying={"branch": 1}, recipes=recipes), "tiny"
     )
     card = session.view().record()["workbench"]["knowHow"][0]
+    assert card["ready"] is True and card["reason"] is None
+
+    session.perform(Make("point"))
+    card = session.view().record()["workbench"]["knowHow"][0]
     assert card["ready"] is False
     assert card["reason"] == "You'd need a knife for that."
+    assert [part["role"] for part in card["parts"]] == ["target"]
 
 
 # ── Validation ────────────────────────────────────────────────────────────────
@@ -429,7 +430,7 @@ def spear(**overrides: Any) -> dict[str, Any]:
         "id": "spear",
         "name": "Spear",
         "verb": "lash",
-        "inputs": [{"tag": "straight-stick"}],
+        "targets": [{"tag": "straight-stick"}],
         "output": [{"item": "spear"}],
         **overrides,
     }
@@ -442,34 +443,46 @@ def test_a_clean_recipe_pack_validates(tmp_path: Path) -> None:
 
 def test_a_tag_nothing_provides_is_a_warning_not_an_error(tmp_path: Path) -> None:
     pack = pack_with(
-        tmp_path, [spear(inputs=[{"tag": "straight-stick"}, {"tag": "cordage"}])]
+        tmp_path, [spear(targets=[{"tag": "straight-stick"}, {"tag": "cordage"}])]
     )
     report = validate_paths(pack)
     assert not report.errors
     [problem] = report.warnings
     assert "cordage" in problem.message
     assert (problem.collection, problem.object_id) == ("recipes", "spear")
-    assert problem.field == "inputs[1]"
+    assert problem.field == "targets[1]"
 
 
 def test_a_tool_tag_nothing_provides_is_a_warning(tmp_path: Path) -> None:
-    pack = pack_with(tmp_path, [spear(tools=[{"tag": "anvil"}])])
+    pack = pack_with(tmp_path, [spear(using=[{"tag": "anvil"}])])
     [problem] = validate_paths(pack).warnings
-    assert problem.field == "tools[0]"
+    assert problem.field == "using[0]"
 
 
 def test_a_part_that_cannot_be_held_is_a_warning(tmp_path: Path) -> None:
-    pack = pack_with(tmp_path, [spear(inputs=[{"item": "troll"}])])
+    pack = pack_with(tmp_path, [spear(targets=[{"item": "troll"}])])
     report = validate_paths(pack)
     assert not report.errors
     assert "troll" in report.warnings[0].message
 
 
-def test_a_recipe_on_a_gathering_verb_is_a_warning(tmp_path: Path) -> None:
-    report = validate_paths(pack_with(tmp_path, [spear(verb="dig")]))
-    assert not report.errors
-    [problem] = report.warnings
-    assert problem.field == "verb" and "dig" in problem.message
+def test_two_recipes_a_player_could_not_tell_apart_are_a_warning(
+    tmp_path: Path,
+) -> None:
+    other = spear(id="other", name="Other", output=[{"item": "spear"}])
+    [problem] = validate_paths(pack_with(tmp_path / "a", [spear(), other])).warnings
+    assert "different verbs" in problem.message
+    assert (problem.collection, problem.object_id) == ("recipes", "other")
+    # A different verb tells them apart; so does a part that only one asks for.
+    clear = spear(id="other", name="Other", verb="combine")
+    assert not validate_paths(pack_with(tmp_path / "b", [spear(), clear])).warnings
+    wider = spear(
+        id="other", name="Other", targets=[{"tag": "straight-stick"}, {"tag": "cord"}]
+    )
+    assert not any(
+        "different verbs" in w.message
+        for w in validate_paths(pack_with(tmp_path / "c", [spear(), wider])).warnings
+    )
 
 
 def test_an_unknown_verb_is_an_error(tmp_path: Path) -> None:
@@ -483,7 +496,7 @@ def test_an_unknown_output_item_is_an_error(tmp_path: Path) -> None:
 
 
 def test_an_unknown_input_item_is_an_error(tmp_path: Path) -> None:
-    report = validate_paths(pack_with(tmp_path, [spear(inputs=[{"item": "rope"}])]))
+    report = validate_paths(pack_with(tmp_path, [spear(targets=[{"item": "rope"}])]))
     assert any("rope" in problem.message for problem in report.errors)
 
 
@@ -495,14 +508,14 @@ def test_learning_an_unknown_recipe_is_an_error(tmp_path: Path) -> None:
 
 def test_a_part_needs_exactly_one_of_item_and_tag(tmp_path: Path) -> None:
     for part in ({"qty": 2}, {"item": "stick", "tag": "straight-stick"}):
-        with pytest.raises(Exception, match="exactly one of `item` and `tag`"):
-            load_library(pack_with(tmp_path / str(len(part)), [spear(inputs=[part])]))
+        with pytest.raises(Exception, match="exactly one of `item`, `tag` and `anyOf`"):
+            load_library(pack_with(tmp_path / str(len(part)), [spear(targets=[part])]))
 
 
-def test_a_recipe_needs_inputs_and_output(tmp_path: Path) -> None:
-    bads: list[dict[str, Any]] = [{"inputs": []}, {"output": []}]
+def test_a_recipe_needs_a_part_and_an_output(tmp_path: Path) -> None:
+    bads: list[dict[str, Any]] = [{"targets": []}, {"output": []}]
     for bad in bads:
-        with pytest.raises(Exception, match="at least 1"):
+        with pytest.raises(Exception, match="at least (1|one)"):
             load_library(pack_with(tmp_path / next(iter(bad)), [spear(**bad)]))
 
 

@@ -26,12 +26,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from mace.engine.context import RuleContext
-from mace.engine.craft.matching import assignments
+from mace.engine.craft.matching import assignments, preference
 from mace.engine.craft.scope import (
     Holdings,
     Part,
     Scoped,
-    definition_of,
     parts_of,
     provides,
 )
@@ -132,10 +131,7 @@ def plan(
     remembered = remembered or {}
     picks = picks or {}
 
-    def rank(kind: str) -> tuple[int, int, float, str]:
-        props = definition_of(context, kind).item
-        value = 0.0 if props is None or props.base_value is None else props.base_value
-        return (held.tier(kind), -held.held(kind), value, kind)
+    rank = preference(context, held)
 
     ranked: list[list[str]] = []
     for part in parts:

@@ -145,75 +145,58 @@
             "name": "Flint Shard",
             "qty": 3,
             "equipped": false,
-            "junk": false
+            "asUsing": [
+              0
+            ],
+            "asTarget": []
           },
           {
             "item": "spear-test:obsidian-blade",
             "name": "Obsidian Blade",
             "qty": 2,
             "equipped": false,
-            "junk": false
+            "asUsing": [
+              0
+            ],
+            "asTarget": []
           },
           {
             "item": "spear-test:pebble",
             "name": "Pebble",
             "qty": 1,
             "equipped": false,
-            "junk": true
+            "asUsing": [],
+            "asTarget": [
+              2,
+              3
+            ]
           },
           {
             "item": "spear-test:stick",
             "name": "Stick",
             "qty": 3,
             "equipped": false,
-            "junk": false
+            "asUsing": [],
+            "asTarget": [
+              0,
+              1
+            ]
           },
           {
             "item": "spear-test:vine",
             "name": "Vine",
             "qty": 3,
             "equipped": false,
-            "junk": false
+            "asUsing": [],
+            "asTarget": [
+              0,
+              1,
+              2,
+              3
+            ]
           }
         ],
         "around": [],
-        "verbs": [
-          {
-            "verb": "mace.core:combine",
-            "name": "Combine",
-            "prompt": "Put them together",
-            "enabled": true,
-            "reason": null
-          },
-          {
-            "verb": "mace.core:strike",
-            "name": "Strike",
-            "prompt": "Strike them against each other",
-            "enabled": true,
-            "reason": null
-          },
-          {
-            "verb": "mace.core:heat",
-            "name": "Heat",
-            "prompt": "Hold them over the fire",
-            "enabled": false,
-            "reason": "You'd need a fire to hold them over."
-          },
-          {
-            "verb": "mace.core:cut",
-            "name": "Cut",
-            "prompt": "Cut them with a blade",
-            "enabled": false,
-            "reason": "You'd need something with an edge for that."
-          },
-          {
-            "verb": "spear-test:lash",
-            "name": "Lash",
-            "prompt": "Bind them together",
-            "enabled": true,
-            "reason": null
-          }
-        ],
         "knowHow": [],
         "help": "guided",
         "thinkMinutes": 10,
@@ -232,7 +215,7 @@
         "events": [
           {
             "kind": "craft.thought",
-            "count": 2
+            "count": 4
           },
           {
             "kind": "choices",
@@ -350,75 +333,58 @@
                 "name": "Flint Shard",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:obsidian-blade",
                 "name": "Obsidian Blade",
                 "qty": 2,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": [
+                  2,
+                  3
+                ]
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1
+                ]
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
               }
             ],
             "around": [],
-            "verbs": [
-              {
-                "verb": "mace.core:combine",
-                "name": "Combine",
-                "prompt": "Put them together",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:strike",
-                "name": "Strike",
-                "prompt": "Strike them against each other",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:heat",
-                "name": "Heat",
-                "prompt": "Hold them over the fire",
-                "enabled": false,
-                "reason": "You'd need a fire to hold them over."
-              },
-              {
-                "verb": "mace.core:cut",
-                "name": "Cut",
-                "prompt": "Cut them with a blade",
-                "enabled": false,
-                "reason": "You'd need something with an edge for that."
-              },
-              {
-                "verb": "spear-test:lash",
-                "name": "Lash",
-                "prompt": "Bind them together",
-                "enabled": true,
-                "reason": null
-              }
-            ],
             "knowHow": [],
             "help": "guided",
             "thinkMinutes": 10,
@@ -437,9 +403,10 @@
         "events": [
           {
             "kind": "craft.thought",
-            "count": 2,
-            "part": "spear-test:stick",
-            "name": "Stick"
+            "count": 4,
+            "part": "spear-test:flint-shard",
+            "name": "Flint Shard",
+            "role": "using"
           },
           {
             "kind": "choices",
@@ -557,75 +524,58 @@
                 "name": "Flint Shard",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:obsidian-blade",
                 "name": "Obsidian Blade",
                 "qty": 2,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": [
+                  2,
+                  3
+                ]
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1
+                ]
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
               }
             ],
             "around": [],
-            "verbs": [
-              {
-                "verb": "mace.core:combine",
-                "name": "Combine",
-                "prompt": "Put them together",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:strike",
-                "name": "Strike",
-                "prompt": "Strike them against each other",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:heat",
-                "name": "Heat",
-                "prompt": "Hold them over the fire",
-                "enabled": false,
-                "reason": "You'd need a fire to hold them over."
-              },
-              {
-                "verb": "mace.core:cut",
-                "name": "Cut",
-                "prompt": "Cut them with a blade",
-                "enabled": false,
-                "reason": "You'd need something with an edge for that."
-              },
-              {
-                "verb": "spear-test:lash",
-                "name": "Lash",
-                "prompt": "Bind them together",
-                "enabled": true,
-                "reason": null
-              }
-            ],
             "knowHow": [],
             "help": "guided",
             "thinkMinutes": 10,
@@ -644,9 +594,10 @@
         "events": [
           {
             "kind": "craft.thought",
-            "count": 2,
-            "part": "spear-test:stick",
-            "name": "Stick",
+            "count": 4,
+            "part": "spear-test:flint-shard",
+            "name": "Flint Shard",
+            "role": "using",
             "hint": "Bind them together",
             "hintFrom": "verb"
           },
@@ -775,75 +726,58 @@
                 "name": "Flint Shard",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:obsidian-blade",
                 "name": "Obsidian Blade",
                 "qty": 2,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": [
+                  2,
+                  3
+                ]
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1
+                ]
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
               }
             ],
             "around": [],
-            "verbs": [
-              {
-                "verb": "mace.core:combine",
-                "name": "Combine",
-                "prompt": "Put them together",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:strike",
-                "name": "Strike",
-                "prompt": "Strike them against each other",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:heat",
-                "name": "Heat",
-                "prompt": "Hold them over the fire",
-                "enabled": false,
-                "reason": "You'd need a fire to hold them over."
-              },
-              {
-                "verb": "mace.core:cut",
-                "name": "Cut",
-                "prompt": "Cut them with a blade",
-                "enabled": false,
-                "reason": "You'd need something with an edge for that."
-              },
-              {
-                "verb": "spear-test:lash",
-                "name": "Lash",
-                "prompt": "Bind them together",
-                "enabled": true,
-                "reason": null
-              }
-            ],
             "knowHow": [],
             "help": "guided",
             "thinkMinutes": 10,
@@ -855,11 +789,11 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "stick",
           "pebble"
-        ],
-        "verb": "lash"
+        ]
       },
       "frame": {
         "session": "fixture",
@@ -867,14 +801,14 @@
         "events": [
           {
             "kind": "narrate",
-            "text": "You bind them together. It falls apart in your hands.",
+            "text": "Nothing comes of it.",
             "pause": false,
             "role": "say"
           },
           {
             "kind": "craft.failed",
-            "verb": "spear-test:lash",
-            "things": [
+            "using": [],
+            "targets": [
               "spear-test:pebble",
               "spear-test:stick"
             ],
@@ -996,75 +930,58 @@
                 "name": "Flint Shard",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:obsidian-blade",
                 "name": "Obsidian Blade",
                 "qty": 2,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": [
+                  2,
+                  3
+                ]
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1
+                ]
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
               }
             ],
             "around": [],
-            "verbs": [
-              {
-                "verb": "mace.core:combine",
-                "name": "Combine",
-                "prompt": "Put them together",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:strike",
-                "name": "Strike",
-                "prompt": "Strike them against each other",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:heat",
-                "name": "Heat",
-                "prompt": "Hold them over the fire",
-                "enabled": false,
-                "reason": "You'd need a fire to hold them over."
-              },
-              {
-                "verb": "mace.core:cut",
-                "name": "Cut",
-                "prompt": "Cut them with a blade",
-                "enabled": false,
-                "reason": "You'd need something with an edge for that."
-              },
-              {
-                "verb": "spear-test:lash",
-                "name": "Lash",
-                "prompt": "Bind them together",
-                "enabled": true,
-                "reason": null
-              }
-            ],
             "knowHow": [],
             "help": "guided",
             "thinkMinutes": 10,
@@ -1076,10 +993,10 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "stick"
-        ],
-        "verb": "mace.core:combine"
+        ]
       },
       "frame": {
         "session": "fixture",
@@ -1093,14 +1010,14 @@
           },
           {
             "kind": "craft.failed",
-            "verb": "mace.core:combine",
-            "things": [
+            "using": [],
+            "targets": [
               "spear-test:stick"
             ],
             "lost": [],
             "warmth": {
               "kind": "closer",
-              "part": "something to tie it with"
+              "part": "a sharp stone"
             }
           },
           {
@@ -1219,75 +1136,58 @@
                 "name": "Flint Shard",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:obsidian-blade",
                 "name": "Obsidian Blade",
                 "qty": 2,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": [
+                  2,
+                  3
+                ]
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1
+                ]
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
               }
             ],
             "around": [],
-            "verbs": [
-              {
-                "verb": "mace.core:combine",
-                "name": "Combine",
-                "prompt": "Put them together",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:strike",
-                "name": "Strike",
-                "prompt": "Strike them against each other",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:heat",
-                "name": "Heat",
-                "prompt": "Hold them over the fire",
-                "enabled": false,
-                "reason": "You'd need a fire to hold them over."
-              },
-              {
-                "verb": "mace.core:cut",
-                "name": "Cut",
-                "prompt": "Cut them with a blade",
-                "enabled": false,
-                "reason": "You'd need something with an edge for that."
-              },
-              {
-                "verb": "spear-test:lash",
-                "name": "Lash",
-                "prompt": "Bind them together",
-                "enabled": true,
-                "reason": null
-              }
-            ],
             "knowHow": [],
             "help": "guided",
             "thinkMinutes": 10,
@@ -1299,12 +1199,13 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
-          "stick",
-          "obsidian-blade",
-          "vine"
+        "using": [
+          "obsidian-blade"
         ],
-        "verb": "lash"
+        "targets": [
+          "stick",
+          "vine"
+        ]
       },
       "frame": {
         "session": "fixture",
@@ -1313,16 +1214,16 @@
           {
             "kind": "inventory.changed",
             "actor": "spear-test:castaway",
-            "item": "spear-test:stick",
+            "item": "spear-test:obsidian-blade",
             "delta": -1,
-            "quantity": 2
+            "quantity": 1
           },
           {
             "kind": "inventory.changed",
             "actor": "spear-test:castaway",
-            "item": "spear-test:obsidian-blade",
+            "item": "spear-test:stick",
             "delta": -1,
-            "quantity": 1
+            "quantity": 2
           },
           {
             "kind": "inventory.changed",
@@ -1344,11 +1245,11 @@
             "name": "Crude Spear",
             "used": [
               {
-                "item": "spear-test:stick",
+                "item": "spear-test:obsidian-blade",
                 "qty": 1
               },
               {
-                "item": "spear-test:obsidian-blade",
+                "item": "spear-test:stick",
                 "qty": 1
               },
               {
@@ -1514,82 +1415,66 @@
                 "name": "Crude Spear",
                 "qty": 1,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": []
               },
               {
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:obsidian-blade",
                 "name": "Obsidian Blade",
                 "qty": 1,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": [
+                  2,
+                  3
+                ]
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 2,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1
+                ]
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 2,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
               }
             ],
             "around": [],
-            "verbs": [
-              {
-                "verb": "mace.core:combine",
-                "name": "Combine",
-                "prompt": "Put them together",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:strike",
-                "name": "Strike",
-                "prompt": "Strike them against each other",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:heat",
-                "name": "Heat",
-                "prompt": "Hold them over the fire",
-                "enabled": false,
-                "reason": "You'd need a fire to hold them over."
-              },
-              {
-                "verb": "mace.core:cut",
-                "name": "Cut",
-                "prompt": "Cut them with a blade",
-                "enabled": false,
-                "reason": "You'd need something with an edge for that."
-              },
-              {
-                "verb": "spear-test:lash",
-                "name": "Lash",
-                "prompt": "Bind them together",
-                "enabled": true,
-                "reason": null
-              }
-            ],
             "knowHow": [
               {
                 "recipe": "spear-test:crude-spear",
@@ -1600,19 +1485,9 @@
                 "parts": [
                   {
                     "index": 1,
-                    "label": "a straight stick",
-                    "qty": 1,
-                    "tool": false,
-                    "consumed": true,
-                    "using": "spear-test:stick",
-                    "usingName": "Stick",
-                    "alternatives": []
-                  },
-                  {
-                    "index": 2,
+                    "role": "using",
                     "label": "a sharp stone",
                     "qty": 1,
-                    "tool": false,
                     "consumed": true,
                     "using": "spear-test:obsidian-blade",
                     "usingName": "Obsidian Blade",
@@ -1625,10 +1500,20 @@
                     ]
                   },
                   {
+                    "index": 2,
+                    "role": "target",
+                    "label": "a straight stick",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": "spear-test:stick",
+                    "usingName": "Stick",
+                    "alternatives": []
+                  },
+                  {
                     "index": 3,
+                    "role": "target",
                     "label": "something to bind with",
                     "qty": 1,
-                    "tool": false,
                     "consumed": true,
                     "using": "spear-test:vine",
                     "usingName": "Vine",
@@ -1661,16 +1546,16 @@
           {
             "kind": "inventory.changed",
             "actor": "spear-test:castaway",
-            "item": "spear-test:stick",
+            "item": "spear-test:obsidian-blade",
             "delta": -1,
-            "quantity": 1
+            "quantity": 0
           },
           {
             "kind": "inventory.changed",
             "actor": "spear-test:castaway",
-            "item": "spear-test:obsidian-blade",
+            "item": "spear-test:stick",
             "delta": -1,
-            "quantity": 0
+            "quantity": 1
           },
           {
             "kind": "inventory.changed",
@@ -1692,11 +1577,11 @@
             "name": "Crude Spear",
             "used": [
               {
-                "item": "spear-test:stick",
+                "item": "spear-test:obsidian-blade",
                 "qty": 1
               },
               {
-                "item": "spear-test:obsidian-blade",
+                "item": "spear-test:stick",
                 "qty": 1
               },
               {
@@ -1851,75 +1736,56 @@
                 "name": "Crude Spear",
                 "qty": 2,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": []
               },
               {
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": [
+                  2,
+                  3
+                ]
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 1,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1
+                ]
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 1,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
               }
             ],
             "around": [],
-            "verbs": [
-              {
-                "verb": "mace.core:combine",
-                "name": "Combine",
-                "prompt": "Put them together",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:strike",
-                "name": "Strike",
-                "prompt": "Strike them against each other",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:heat",
-                "name": "Heat",
-                "prompt": "Hold them over the fire",
-                "enabled": false,
-                "reason": "You'd need a fire to hold them over."
-              },
-              {
-                "verb": "mace.core:cut",
-                "name": "Cut",
-                "prompt": "Cut them with a blade",
-                "enabled": false,
-                "reason": "You'd need something with an edge for that."
-              },
-              {
-                "verb": "spear-test:lash",
-                "name": "Lash",
-                "prompt": "Bind them together",
-                "enabled": true,
-                "reason": null
-              }
-            ],
             "knowHow": [
               {
                 "recipe": "spear-test:crude-spear",
@@ -1930,29 +1796,29 @@
                 "parts": [
                   {
                     "index": 1,
-                    "label": "a straight stick",
-                    "qty": 1,
-                    "tool": false,
-                    "consumed": true,
-                    "using": "spear-test:stick",
-                    "usingName": "Stick",
-                    "alternatives": []
-                  },
-                  {
-                    "index": 2,
+                    "role": "using",
                     "label": "a sharp stone",
                     "qty": 1,
-                    "tool": false,
                     "consumed": true,
                     "using": "spear-test:flint-shard",
                     "usingName": "Flint Shard",
                     "alternatives": []
                   },
                   {
+                    "index": 2,
+                    "role": "target",
+                    "label": "a straight stick",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": "spear-test:stick",
+                    "usingName": "Stick",
+                    "alternatives": []
+                  },
+                  {
                     "index": 3,
+                    "role": "target",
                     "label": "something to bind with",
                     "qty": 1,
-                    "tool": false,
                     "consumed": true,
                     "using": "spear-test:vine",
                     "usingName": "Vine",
@@ -1976,11 +1842,11 @@
     {
       "action": {
         "kind": "craft",
-        "things": [
+        "using": [],
+        "targets": [
           "stick",
           "vine"
-        ],
-        "verb": "combine"
+        ]
       },
       "frame": {
         "session": "fixture",
@@ -1988,8 +1854,7 @@
         "events": [
           {
             "kind": "craft.refused",
-            "reason": "You'll need more Stick than that (2).",
-            "verb": "mace.core:combine"
+            "reason": "You'll need more Stick than that (2)."
           },
           {
             "kind": "choices",
@@ -2115,75 +1980,56 @@
                 "name": "Crude Spear",
                 "qty": 2,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": []
               },
               {
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": [
+                  2,
+                  3
+                ]
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 1,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1
+                ]
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 1,
                 "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
               }
             ],
             "around": [],
-            "verbs": [
-              {
-                "verb": "mace.core:combine",
-                "name": "Combine",
-                "prompt": "Put them together",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:strike",
-                "name": "Strike",
-                "prompt": "Strike them against each other",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:heat",
-                "name": "Heat",
-                "prompt": "Hold them over the fire",
-                "enabled": false,
-                "reason": "You'd need a fire to hold them over."
-              },
-              {
-                "verb": "mace.core:cut",
-                "name": "Cut",
-                "prompt": "Cut them with a blade",
-                "enabled": false,
-                "reason": "You'd need something with an edge for that."
-              },
-              {
-                "verb": "spear-test:lash",
-                "name": "Lash",
-                "prompt": "Bind them together",
-                "enabled": true,
-                "reason": null
-              }
-            ],
             "knowHow": [
               {
                 "recipe": "spear-test:crude-spear",
@@ -2194,29 +2040,29 @@
                 "parts": [
                   {
                     "index": 1,
-                    "label": "a straight stick",
-                    "qty": 1,
-                    "tool": false,
-                    "consumed": true,
-                    "using": "spear-test:stick",
-                    "usingName": "Stick",
-                    "alternatives": []
-                  },
-                  {
-                    "index": 2,
+                    "role": "using",
                     "label": "a sharp stone",
                     "qty": 1,
-                    "tool": false,
                     "consumed": true,
                     "using": "spear-test:flint-shard",
                     "usingName": "Flint Shard",
                     "alternatives": []
                   },
                   {
+                    "index": 2,
+                    "role": "target",
+                    "label": "a straight stick",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": "spear-test:stick",
+                    "usingName": "Stick",
+                    "alternatives": []
+                  },
+                  {
                     "index": 3,
+                    "role": "target",
                     "label": "something to bind with",
                     "qty": 1,
-                    "tool": false,
                     "consumed": true,
                     "using": "spear-test:vine",
                     "usingName": "Vine",
@@ -2227,6 +2073,566 @@
                 "missing": [],
                 "reason": null,
                 "minutes": 45,
+                "made": true
+              }
+            ],
+            "help": "guided",
+            "thinkMinutes": 10,
+            "helpChosen": null
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "using": [],
+        "targets": [
+          "pebble",
+          "vine"
+        ]
+      },
+      "frame": {
+        "session": "fixture",
+        "playing": true,
+        "events": [
+          {
+            "kind": "craft.choose",
+            "options": [
+              {
+                "index": 0,
+                "verb": "Lash",
+                "prompt": "Bind them together"
+              },
+              {
+                "index": 1,
+                "verb": "Combine",
+                "prompt": "Put them together"
+              }
+            ]
+          },
+          {
+            "kind": "choices",
+            "scene": "",
+            "options": [
+              {
+                "prompt": "Wield Crude Spear",
+                "available": true,
+                "hint": null
+              }
+            ]
+          },
+          {
+            "kind": "world.status",
+            "tick": 4,
+            "day": 1,
+            "dayPart": "night",
+            "season": "spring",
+            "time": "02:00",
+            "location": "spear-test:beach",
+            "place": "The Beach",
+            "region": null,
+            "weather": null,
+            "sky": "",
+            "temperature": null,
+            "temperatureUnit": "celsius",
+            "light": 0.15,
+            "indoors": false,
+            "exposure": 0.0
+          }
+        ],
+        "choices": [
+          "Wield Crude Spear"
+        ],
+        "view": {
+          "pack": "spear-test",
+          "tick": 4,
+          "outcome": "playing",
+          "endedBecause": null,
+          "sheet": {
+            "entity": "spear-test:castaway",
+            "name": "Castaway",
+            "background": null,
+            "stats": [
+              {
+                "stat": "hitpoints",
+                "value": 20.0,
+                "maximum": 20.0,
+                "role": "vital"
+              },
+              {
+                "stat": "stamina",
+                "value": 10.0,
+                "maximum": 10.0,
+                "role": "effort"
+              }
+            ],
+            "exposure": 0.0
+          },
+          "carried": [
+            {
+              "item": "spear-test:crude-spear",
+              "name": "Crude Spear",
+              "qty": 2,
+              "value": 5.0
+            },
+            {
+              "item": "spear-test:flint-shard",
+              "name": "Flint Shard",
+              "qty": 3,
+              "value": 2.0
+            },
+            {
+              "item": "spear-test:pebble",
+              "name": "Pebble",
+              "qty": 1,
+              "value": 0.0
+            },
+            {
+              "item": "spear-test:stick",
+              "name": "Stick",
+              "qty": 1,
+              "value": 1.0
+            },
+            {
+              "item": "spear-test:vine",
+              "name": "Vine",
+              "qty": 1,
+              "value": 1.0
+            }
+          ],
+          "journal": [],
+          "atlas": {
+            "here": "spear-test:beach",
+            "places": [
+              {
+                "location": "spear-test:beach",
+                "name": "The Beach",
+                "standing": "here",
+                "region": null,
+                "weather": null,
+                "sky": null,
+                "indoors": false,
+                "choice": null,
+                "prices": {},
+                "x": null,
+                "y": null,
+                "elevation": null
+              }
+            ],
+            "roads": [],
+            "journey": null,
+            "features": []
+          },
+          "submap": null,
+          "stall": null,
+          "timePressure": 1.0,
+          "combatMode": null,
+          "workbench": {
+            "pack": [
+              {
+                "item": "spear-test:crude-spear",
+                "name": "Crude Spear",
+                "qty": 2,
+                "equipped": false,
+                "asUsing": [],
+                "asTarget": []
+              },
+              {
+                "item": "spear-test:flint-shard",
+                "name": "Flint Shard",
+                "qty": 3,
+                "equipped": false,
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
+              },
+              {
+                "item": "spear-test:pebble",
+                "name": "Pebble",
+                "qty": 1,
+                "equipped": false,
+                "asUsing": [],
+                "asTarget": [
+                  2,
+                  3
+                ]
+              },
+              {
+                "item": "spear-test:stick",
+                "name": "Stick",
+                "qty": 1,
+                "equipped": false,
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "item": "spear-test:vine",
+                "name": "Vine",
+                "qty": 1,
+                "equipped": false,
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            "around": [],
+            "knowHow": [
+              {
+                "recipe": "spear-test:crude-spear",
+                "name": "Crude Spear",
+                "tags": [
+                  "weapons"
+                ],
+                "parts": [
+                  {
+                    "index": 1,
+                    "role": "using",
+                    "label": "a sharp stone",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": "spear-test:flint-shard",
+                    "usingName": "Flint Shard",
+                    "alternatives": []
+                  },
+                  {
+                    "index": 2,
+                    "role": "target",
+                    "label": "a straight stick",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": "spear-test:stick",
+                    "usingName": "Stick",
+                    "alternatives": []
+                  },
+                  {
+                    "index": 3,
+                    "role": "target",
+                    "label": "something to bind with",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": "spear-test:vine",
+                    "usingName": "Vine",
+                    "alternatives": []
+                  }
+                ],
+                "ready": true,
+                "missing": [],
+                "reason": null,
+                "minutes": 45,
+                "made": true
+              }
+            ],
+            "help": "guided",
+            "thinkMinutes": 10,
+            "helpChosen": null
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "using": [],
+        "targets": [
+          "pebble",
+          "vine"
+        ],
+        "choice": 1
+      },
+      "frame": {
+        "session": "fixture",
+        "playing": true,
+        "events": [
+          {
+            "kind": "inventory.changed",
+            "actor": "spear-test:castaway",
+            "item": "spear-test:pebble",
+            "delta": -1,
+            "quantity": 0
+          },
+          {
+            "kind": "inventory.changed",
+            "actor": "spear-test:castaway",
+            "item": "spear-test:vine",
+            "delta": -1,
+            "quantity": 0
+          },
+          {
+            "kind": "inventory.changed",
+            "actor": "spear-test:castaway",
+            "item": "spear-test:crude-spear",
+            "delta": 1,
+            "quantity": 3
+          },
+          {
+            "kind": "craft.made",
+            "recipe": "spear-test:bolas",
+            "name": "Bolas",
+            "used": [
+              {
+                "item": "spear-test:pebble",
+                "qty": 1
+              },
+              {
+                "item": "spear-test:vine",
+                "qty": 1
+              }
+            ],
+            "made": [
+              {
+                "item": "spear-test:crude-spear",
+                "qty": 1
+              }
+            ],
+            "firstTime": true
+          },
+          {
+            "kind": "narrate",
+            "text": "You knot the vine round the pebble, to be swung and let go.",
+            "pause": false,
+            "role": "say"
+          },
+          {
+            "kind": "recipe.learned",
+            "recipe": "spear-test:bolas",
+            "name": "Bolas"
+          },
+          {
+            "kind": "world.time",
+            "tick": 5,
+            "day": 1,
+            "dayPart": "night",
+            "season": "spring",
+            "elapsed": 1,
+            "minutes": 30
+          },
+          {
+            "kind": "choices",
+            "scene": "",
+            "options": [
+              {
+                "prompt": "Wield Crude Spear",
+                "available": true,
+                "hint": null
+              }
+            ]
+          },
+          {
+            "kind": "world.status",
+            "tick": 5,
+            "day": 1,
+            "dayPart": "night",
+            "season": "spring",
+            "time": "02:30",
+            "location": "spear-test:beach",
+            "place": "The Beach",
+            "region": null,
+            "weather": null,
+            "sky": "",
+            "temperature": null,
+            "temperatureUnit": "celsius",
+            "light": 0.15,
+            "indoors": false,
+            "exposure": 0.0
+          }
+        ],
+        "choices": [
+          "Wield Crude Spear"
+        ],
+        "view": {
+          "pack": "spear-test",
+          "tick": 5,
+          "outcome": "playing",
+          "endedBecause": null,
+          "sheet": {
+            "entity": "spear-test:castaway",
+            "name": "Castaway",
+            "background": null,
+            "stats": [
+              {
+                "stat": "hitpoints",
+                "value": 20.0,
+                "maximum": 20.0,
+                "role": "vital"
+              },
+              {
+                "stat": "stamina",
+                "value": 10.0,
+                "maximum": 10.0,
+                "role": "effort"
+              }
+            ],
+            "exposure": 0.0
+          },
+          "carried": [
+            {
+              "item": "spear-test:crude-spear",
+              "name": "Crude Spear",
+              "qty": 3,
+              "value": 5.0
+            },
+            {
+              "item": "spear-test:flint-shard",
+              "name": "Flint Shard",
+              "qty": 3,
+              "value": 2.0
+            },
+            {
+              "item": "spear-test:stick",
+              "name": "Stick",
+              "qty": 1,
+              "value": 1.0
+            }
+          ],
+          "journal": [],
+          "atlas": {
+            "here": "spear-test:beach",
+            "places": [
+              {
+                "location": "spear-test:beach",
+                "name": "The Beach",
+                "standing": "here",
+                "region": null,
+                "weather": null,
+                "sky": null,
+                "indoors": false,
+                "choice": null,
+                "prices": {},
+                "x": null,
+                "y": null,
+                "elevation": null
+              }
+            ],
+            "roads": [],
+            "journey": null,
+            "features": []
+          },
+          "submap": null,
+          "stall": null,
+          "timePressure": 1.0,
+          "combatMode": null,
+          "workbench": {
+            "pack": [
+              {
+                "item": "spear-test:crude-spear",
+                "name": "Crude Spear",
+                "qty": 3,
+                "equipped": false,
+                "asUsing": [],
+                "asTarget": []
+              },
+              {
+                "item": "spear-test:flint-shard",
+                "name": "Flint Shard",
+                "qty": 3,
+                "equipped": false,
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
+              },
+              {
+                "item": "spear-test:stick",
+                "name": "Stick",
+                "qty": 1,
+                "equipped": false,
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "around": [],
+            "knowHow": [
+              {
+                "recipe": "spear-test:crude-spear",
+                "name": "Crude Spear",
+                "tags": [
+                  "weapons"
+                ],
+                "parts": [
+                  {
+                    "index": 1,
+                    "role": "using",
+                    "label": "a sharp stone",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": "spear-test:flint-shard",
+                    "usingName": "Flint Shard",
+                    "alternatives": []
+                  },
+                  {
+                    "index": 2,
+                    "role": "target",
+                    "label": "a straight stick",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": "spear-test:stick",
+                    "usingName": "Stick",
+                    "alternatives": []
+                  },
+                  {
+                    "index": 3,
+                    "role": "target",
+                    "label": "something to bind with",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": null,
+                    "usingName": null,
+                    "alternatives": []
+                  }
+                ],
+                "ready": false,
+                "missing": [
+                  "something to bind with"
+                ],
+                "reason": null,
+                "minutes": 45,
+                "made": true
+              },
+              {
+                "recipe": "spear-test:bolas",
+                "name": "Bolas",
+                "tags": [],
+                "parts": [
+                  {
+                    "index": 1,
+                    "role": "target",
+                    "label": "a pebble",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": null,
+                    "usingName": null,
+                    "alternatives": []
+                  },
+                  {
+                    "index": 2,
+                    "role": "target",
+                    "label": "something to bind with",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": null,
+                    "usingName": null,
+                    "alternatives": []
+                  }
+                ],
+                "ready": false,
+                "missing": [
+                  "a pebble",
+                  "something to bind with"
+                ],
+                "reason": null,
+                "minutes": 15,
                 "made": true
               }
             ],
@@ -2252,11 +2658,11 @@
           },
           {
             "kind": "world.status",
-            "tick": 4,
+            "tick": 5,
             "day": 1,
             "dayPart": "night",
             "season": "spring",
-            "time": "02:00",
+            "time": "02:30",
             "location": "spear-test:beach",
             "place": "The Beach",
             "region": null,
@@ -2274,7 +2680,7 @@
         ],
         "view": {
           "pack": "spear-test",
-          "tick": 4,
+          "tick": 5,
           "outcome": "playing",
           "endedBecause": null,
           "sheet": {
@@ -2301,7 +2707,7 @@
             {
               "item": "spear-test:crude-spear",
               "name": "Crude Spear",
-              "qty": 2,
+              "qty": 3,
               "value": 5.0
             },
             {
@@ -2311,20 +2717,8 @@
               "value": 2.0
             },
             {
-              "item": "spear-test:pebble",
-              "name": "Pebble",
-              "qty": 1,
-              "value": 0.0
-            },
-            {
               "item": "spear-test:stick",
               "name": "Stick",
-              "qty": 1,
-              "value": 1.0
-            },
-            {
-              "item": "spear-test:vine",
-              "name": "Vine",
               "qty": 1,
               "value": 1.0
             }
@@ -2361,90 +2755,34 @@
               {
                 "item": "spear-test:crude-spear",
                 "name": "Crude Spear",
-                "qty": 2,
+                "qty": 3,
                 "equipped": false,
-                "junk": true,
-                "goesWith": []
+                "asUsing": [],
+                "asTarget": []
               },
               {
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 3,
                 "equipped": false,
-                "junk": false,
-                "goesWith": [
+                "asUsing": [
                   0
-                ]
-              },
-              {
-                "item": "spear-test:pebble",
-                "name": "Pebble",
-                "qty": 1,
-                "equipped": false,
-                "junk": true,
-                "goesWith": []
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 1,
                 "equipped": false,
-                "junk": false,
-                "goesWith": [
-                  0,
-                  1
-                ]
-              },
-              {
-                "item": "spear-test:vine",
-                "name": "Vine",
-                "qty": 1,
-                "equipped": false,
-                "junk": false,
-                "goesWith": [
+                "asUsing": [],
+                "asTarget": [
                   0,
                   1
                 ]
               }
             ],
             "around": [],
-            "verbs": [
-              {
-                "verb": "mace.core:combine",
-                "name": "Combine",
-                "prompt": "Put them together",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:strike",
-                "name": "Strike",
-                "prompt": "Strike them against each other",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:heat",
-                "name": "Heat",
-                "prompt": "Hold them over the fire",
-                "enabled": false,
-                "reason": "You'd need a fire to hold them over."
-              },
-              {
-                "verb": "mace.core:cut",
-                "name": "Cut",
-                "prompt": "Cut them with a blade",
-                "enabled": false,
-                "reason": "You'd need something with an edge for that."
-              },
-              {
-                "verb": "spear-test:lash",
-                "name": "Lash",
-                "prompt": "Bind them together",
-                "enabled": true,
-                "reason": null
-              }
-            ],
             "knowHow": [
               {
                 "recipe": "spear-test:crude-spear",
@@ -2455,37 +2793,39 @@
                 "parts": [
                   {
                     "index": 1,
-                    "label": "a straight stick",
-                    "qty": 1,
-                    "tool": false,
-                    "consumed": true,
-                    "using": "spear-test:stick",
-                    "usingName": "Stick",
-                    "alternatives": []
-                  },
-                  {
-                    "index": 2,
+                    "role": "using",
                     "label": "a sharp stone",
                     "qty": 1,
-                    "tool": false,
                     "consumed": true,
                     "using": "spear-test:flint-shard",
                     "usingName": "Flint Shard",
                     "alternatives": []
                   },
                   {
+                    "index": 2,
+                    "role": "target",
+                    "label": "a straight stick",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": "spear-test:stick",
+                    "usingName": "Stick",
+                    "alternatives": []
+                  },
+                  {
                     "index": 3,
+                    "role": "target",
                     "label": "something to bind with",
                     "qty": 1,
-                    "tool": false,
                     "consumed": true,
-                    "using": "spear-test:vine",
-                    "usingName": "Vine",
+                    "using": null,
+                    "usingName": null,
                     "alternatives": []
                   }
                 ],
-                "ready": true,
-                "missing": [],
+                "ready": false,
+                "missing": [
+                  "something to bind with"
+                ],
                 "reason": null,
                 "minutes": 45,
                 "made": true
@@ -2497,9 +2837,9 @@
                 "parts": [
                   {
                     "index": 1,
+                    "role": "target",
                     "label": "kindling",
                     "qty": 2,
-                    "tool": false,
                     "consumed": true,
                     "using": null,
                     "usingName": null,
@@ -2507,22 +2847,93 @@
                   },
                   {
                     "index": 2,
+                    "role": "target",
                     "label": "something to tie it with",
                     "qty": 1,
-                    "tool": false,
                     "consumed": true,
-                    "using": "spear-test:vine",
-                    "usingName": "Vine",
+                    "using": null,
+                    "usingName": null,
                     "alternatives": []
                   }
                 ],
                 "ready": false,
                 "missing": [
-                  "kindling \u00d72"
+                  "kindling \u00d72",
+                  "something to tie it with"
                 ],
                 "reason": null,
                 "minutes": 5,
                 "made": false
+              },
+              {
+                "recipe": "spear-test:sling",
+                "name": "Sling",
+                "tags": [],
+                "parts": [
+                  {
+                    "index": 1,
+                    "role": "target",
+                    "label": "a pebble",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": null,
+                    "usingName": null,
+                    "alternatives": []
+                  },
+                  {
+                    "index": 2,
+                    "role": "target",
+                    "label": "something to bind with",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": null,
+                    "usingName": null,
+                    "alternatives": []
+                  }
+                ],
+                "ready": false,
+                "missing": [
+                  "a pebble",
+                  "something to bind with"
+                ],
+                "reason": null,
+                "minutes": 15,
+                "made": false
+              },
+              {
+                "recipe": "spear-test:bolas",
+                "name": "Bolas",
+                "tags": [],
+                "parts": [
+                  {
+                    "index": 1,
+                    "role": "target",
+                    "label": "a pebble",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": null,
+                    "usingName": null,
+                    "alternatives": []
+                  },
+                  {
+                    "index": 2,
+                    "role": "target",
+                    "label": "something to bind with",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": null,
+                    "usingName": null,
+                    "alternatives": []
+                  }
+                ],
+                "ready": false,
+                "missing": [
+                  "a pebble",
+                  "something to bind with"
+                ],
+                "reason": null,
+                "minutes": 15,
+                "made": true
               }
             ],
             "help": "open",
@@ -2547,11 +2958,11 @@
           },
           {
             "kind": "world.status",
-            "tick": 4,
+            "tick": 5,
             "day": 1,
             "dayPart": "night",
             "season": "spring",
-            "time": "02:00",
+            "time": "02:30",
             "location": "spear-test:beach",
             "place": "The Beach",
             "region": null,
@@ -2569,7 +2980,7 @@
         ],
         "view": {
           "pack": "spear-test",
-          "tick": 4,
+          "tick": 5,
           "outcome": "playing",
           "endedBecause": null,
           "sheet": {
@@ -2596,7 +3007,7 @@
             {
               "item": "spear-test:crude-spear",
               "name": "Crude Spear",
-              "qty": 2,
+              "qty": 3,
               "value": 5.0
             },
             {
@@ -2606,20 +3017,8 @@
               "value": 2.0
             },
             {
-              "item": "spear-test:pebble",
-              "name": "Pebble",
-              "qty": 1,
-              "value": 0.0
-            },
-            {
               "item": "spear-test:stick",
               "name": "Stick",
-              "qty": 1,
-              "value": 1.0
-            },
-            {
-              "item": "spear-test:vine",
-              "name": "Vine",
               "qty": 1,
               "value": 1.0
             }
@@ -2656,77 +3055,34 @@
               {
                 "item": "spear-test:crude-spear",
                 "name": "Crude Spear",
-                "qty": 2,
+                "qty": 3,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": []
               },
               {
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 3,
                 "equipped": false,
-                "junk": false
-              },
-              {
-                "item": "spear-test:pebble",
-                "name": "Pebble",
-                "qty": 1,
-                "equipped": false,
-                "junk": true
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 1,
                 "equipped": false,
-                "junk": false
-              },
-              {
-                "item": "spear-test:vine",
-                "name": "Vine",
-                "qty": 1,
-                "equipped": false,
-                "junk": false
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1
+                ]
               }
             ],
             "around": [],
-            "verbs": [
-              {
-                "verb": "mace.core:combine",
-                "name": "Combine",
-                "prompt": "Put them together",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:strike",
-                "name": "Strike",
-                "prompt": "Strike them against each other",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:heat",
-                "name": "Heat",
-                "prompt": "Hold them over the fire",
-                "enabled": false,
-                "reason": "You'd need a fire to hold them over."
-              },
-              {
-                "verb": "mace.core:cut",
-                "name": "Cut",
-                "prompt": "Cut them with a blade",
-                "enabled": false,
-                "reason": "You'd need something with an edge for that."
-              },
-              {
-                "verb": "spear-test:lash",
-                "name": "Lash",
-                "prompt": "Bind them together",
-                "enabled": true,
-                "reason": null
-              }
-            ],
             "knowHow": [
               {
                 "recipe": "spear-test:crude-spear",
@@ -2737,39 +3093,76 @@
                 "parts": [
                   {
                     "index": 1,
-                    "label": "a straight stick",
-                    "qty": 1,
-                    "tool": false,
-                    "consumed": true,
-                    "using": "spear-test:stick",
-                    "usingName": "Stick",
-                    "alternatives": []
-                  },
-                  {
-                    "index": 2,
+                    "role": "using",
                     "label": "a sharp stone",
                     "qty": 1,
-                    "tool": false,
                     "consumed": true,
                     "using": "spear-test:flint-shard",
                     "usingName": "Flint Shard",
                     "alternatives": []
                   },
                   {
+                    "index": 2,
+                    "role": "target",
+                    "label": "a straight stick",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": "spear-test:stick",
+                    "usingName": "Stick",
+                    "alternatives": []
+                  },
+                  {
                     "index": 3,
+                    "role": "target",
                     "label": "something to bind with",
                     "qty": 1,
-                    "tool": false,
                     "consumed": true,
-                    "using": "spear-test:vine",
-                    "usingName": "Vine",
+                    "using": null,
+                    "usingName": null,
                     "alternatives": []
                   }
                 ],
-                "ready": true,
-                "missing": [],
+                "ready": false,
+                "missing": [
+                  "something to bind with"
+                ],
                 "reason": null,
                 "minutes": 45,
+                "made": true
+              },
+              {
+                "recipe": "spear-test:bolas",
+                "name": "Bolas",
+                "tags": [],
+                "parts": [
+                  {
+                    "index": 1,
+                    "role": "target",
+                    "label": "a pebble",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": null,
+                    "usingName": null,
+                    "alternatives": []
+                  },
+                  {
+                    "index": 2,
+                    "role": "target",
+                    "label": "something to bind with",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": null,
+                    "usingName": null,
+                    "alternatives": []
+                  }
+                ],
+                "ready": false,
+                "missing": [
+                  "a pebble",
+                  "something to bind with"
+                ],
+                "reason": null,
+                "minutes": 15,
                 "made": true
               }
             ],
@@ -2785,7 +3178,7 @@
         "kind": "make",
         "recipe": "crude-spear",
         "using": {
-          "2": "flint-shard"
+          "1": "flint-shard"
         }
       },
       "frame": {
@@ -2793,73 +3186,9 @@
         "playing": true,
         "events": [
           {
-            "kind": "inventory.changed",
-            "actor": "spear-test:castaway",
-            "item": "spear-test:stick",
-            "delta": -1,
-            "quantity": 0
-          },
-          {
-            "kind": "inventory.changed",
-            "actor": "spear-test:castaway",
-            "item": "spear-test:flint-shard",
-            "delta": -1,
-            "quantity": 2
-          },
-          {
-            "kind": "inventory.changed",
-            "actor": "spear-test:castaway",
-            "item": "spear-test:vine",
-            "delta": -1,
-            "quantity": 0
-          },
-          {
-            "kind": "inventory.changed",
-            "actor": "spear-test:castaway",
-            "item": "spear-test:crude-spear",
-            "delta": 1,
-            "quantity": 3
-          },
-          {
-            "kind": "craft.made",
-            "recipe": "spear-test:crude-spear",
-            "name": "Crude Spear",
-            "used": [
-              {
-                "item": "spear-test:stick",
-                "qty": 1
-              },
-              {
-                "item": "spear-test:flint-shard",
-                "qty": 1
-              },
-              {
-                "item": "spear-test:vine",
-                "qty": 1
-              }
-            ],
-            "made": [
-              {
-                "item": "spear-test:crude-spear",
-                "qty": 1
-              }
-            ],
-            "firstTime": false
-          },
-          {
-            "kind": "narrate",
-            "text": "You split the end of the stick, seat the stone in it, and bind it tight with wet vine that will shrink as it dries. It is ugly. It is sharp.",
-            "pause": false,
-            "role": "say"
-          },
-          {
-            "kind": "world.time",
-            "tick": 6,
-            "day": 1,
-            "dayPart": "night",
-            "season": "spring",
-            "elapsed": 2,
-            "minutes": 60
+            "kind": "craft.refused",
+            "reason": "You're missing: something to bind with.",
+            "recipe": "spear-test:crude-spear"
           },
           {
             "kind": "choices",
@@ -2874,11 +3203,11 @@
           },
           {
             "kind": "world.status",
-            "tick": 6,
+            "tick": 5,
             "day": 1,
             "dayPart": "night",
             "season": "spring",
-            "time": "03:00",
+            "time": "02:30",
             "location": "spear-test:beach",
             "place": "The Beach",
             "region": null,
@@ -2896,7 +3225,7 @@
         ],
         "view": {
           "pack": "spear-test",
-          "tick": 6,
+          "tick": 5,
           "outcome": "playing",
           "endedBecause": null,
           "sheet": {
@@ -2929,14 +3258,14 @@
             {
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
-              "qty": 2,
+              "qty": 3,
               "value": 2.0
             },
             {
-              "item": "spear-test:pebble",
-              "name": "Pebble",
+              "item": "spear-test:stick",
+              "name": "Stick",
               "qty": 1,
-              "value": 0.0
+              "value": 1.0
             }
           ],
           "journal": [],
@@ -2973,61 +3302,32 @@
                 "name": "Crude Spear",
                 "qty": 3,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": []
               },
               {
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
-                "qty": 2,
+                "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
-                "item": "spear-test:pebble",
-                "name": "Pebble",
+                "item": "spear-test:stick",
+                "name": "Stick",
                 "qty": 1,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1
+                ]
               }
             ],
             "around": [],
-            "verbs": [
-              {
-                "verb": "mace.core:combine",
-                "name": "Combine",
-                "prompt": "Put them together",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:strike",
-                "name": "Strike",
-                "prompt": "Strike them against each other",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:heat",
-                "name": "Heat",
-                "prompt": "Hold them over the fire",
-                "enabled": false,
-                "reason": "You'd need a fire to hold them over."
-              },
-              {
-                "verb": "mace.core:cut",
-                "name": "Cut",
-                "prompt": "Cut them with a blade",
-                "enabled": false,
-                "reason": "You'd need something with an edge for that."
-              },
-              {
-                "verb": "spear-test:lash",
-                "name": "Lash",
-                "prompt": "Bind them together",
-                "enabled": true,
-                "reason": null
-              }
-            ],
             "knowHow": [
               {
                 "recipe": "spear-test:crude-spear",
@@ -3038,29 +3338,29 @@
                 "parts": [
                   {
                     "index": 1,
-                    "label": "a straight stick",
-                    "qty": 1,
-                    "tool": false,
-                    "consumed": true,
-                    "using": null,
-                    "usingName": null,
-                    "alternatives": []
-                  },
-                  {
-                    "index": 2,
+                    "role": "using",
                     "label": "a sharp stone",
                     "qty": 1,
-                    "tool": false,
                     "consumed": true,
                     "using": "spear-test:flint-shard",
                     "usingName": "Flint Shard",
                     "alternatives": []
                   },
                   {
+                    "index": 2,
+                    "role": "target",
+                    "label": "a straight stick",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": "spear-test:stick",
+                    "usingName": "Stick",
+                    "alternatives": []
+                  },
+                  {
                     "index": 3,
+                    "role": "target",
                     "label": "something to bind with",
                     "qty": 1,
-                    "tool": false,
                     "consumed": true,
                     "using": null,
                     "usingName": null,
@@ -3069,11 +3369,45 @@
                 ],
                 "ready": false,
                 "missing": [
-                  "a straight stick",
                   "something to bind with"
                 ],
                 "reason": null,
                 "minutes": 45,
+                "made": true
+              },
+              {
+                "recipe": "spear-test:bolas",
+                "name": "Bolas",
+                "tags": [],
+                "parts": [
+                  {
+                    "index": 1,
+                    "role": "target",
+                    "label": "a pebble",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": null,
+                    "usingName": null,
+                    "alternatives": []
+                  },
+                  {
+                    "index": 2,
+                    "role": "target",
+                    "label": "something to bind with",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": null,
+                    "usingName": null,
+                    "alternatives": []
+                  }
+                ],
+                "ready": false,
+                "missing": [
+                  "a pebble",
+                  "something to bind with"
+                ],
+                "reason": null,
+                "minutes": 15,
                 "made": true
               }
             ],
@@ -3095,8 +3429,7 @@
         "events": [
           {
             "kind": "craft.refused",
-            "reason": "You're missing: a straight stick, something to bind with.",
-            "verb": "spear-test:lash",
+            "reason": "You're missing: something to bind with.",
             "recipe": "spear-test:crude-spear"
           },
           {
@@ -3112,11 +3445,11 @@
           },
           {
             "kind": "world.status",
-            "tick": 6,
+            "tick": 5,
             "day": 1,
             "dayPart": "night",
             "season": "spring",
-            "time": "03:00",
+            "time": "02:30",
             "location": "spear-test:beach",
             "place": "The Beach",
             "region": null,
@@ -3134,7 +3467,7 @@
         ],
         "view": {
           "pack": "spear-test",
-          "tick": 6,
+          "tick": 5,
           "outcome": "playing",
           "endedBecause": null,
           "sheet": {
@@ -3167,14 +3500,14 @@
             {
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
-              "qty": 2,
+              "qty": 3,
               "value": 2.0
             },
             {
-              "item": "spear-test:pebble",
-              "name": "Pebble",
+              "item": "spear-test:stick",
+              "name": "Stick",
               "qty": 1,
-              "value": 0.0
+              "value": 1.0
             }
           ],
           "journal": [],
@@ -3211,61 +3544,32 @@
                 "name": "Crude Spear",
                 "qty": 3,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": []
               },
               {
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
-                "qty": 2,
+                "qty": 3,
                 "equipped": false,
-                "junk": false
+                "asUsing": [
+                  0
+                ],
+                "asTarget": []
               },
               {
-                "item": "spear-test:pebble",
-                "name": "Pebble",
+                "item": "spear-test:stick",
+                "name": "Stick",
                 "qty": 1,
                 "equipped": false,
-                "junk": true
+                "asUsing": [],
+                "asTarget": [
+                  0,
+                  1
+                ]
               }
             ],
             "around": [],
-            "verbs": [
-              {
-                "verb": "mace.core:combine",
-                "name": "Combine",
-                "prompt": "Put them together",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:strike",
-                "name": "Strike",
-                "prompt": "Strike them against each other",
-                "enabled": true,
-                "reason": null
-              },
-              {
-                "verb": "mace.core:heat",
-                "name": "Heat",
-                "prompt": "Hold them over the fire",
-                "enabled": false,
-                "reason": "You'd need a fire to hold them over."
-              },
-              {
-                "verb": "mace.core:cut",
-                "name": "Cut",
-                "prompt": "Cut them with a blade",
-                "enabled": false,
-                "reason": "You'd need something with an edge for that."
-              },
-              {
-                "verb": "spear-test:lash",
-                "name": "Lash",
-                "prompt": "Bind them together",
-                "enabled": true,
-                "reason": null
-              }
-            ],
             "knowHow": [
               {
                 "recipe": "spear-test:crude-spear",
@@ -3276,29 +3580,29 @@
                 "parts": [
                   {
                     "index": 1,
-                    "label": "a straight stick",
-                    "qty": 1,
-                    "tool": false,
-                    "consumed": true,
-                    "using": null,
-                    "usingName": null,
-                    "alternatives": []
-                  },
-                  {
-                    "index": 2,
+                    "role": "using",
                     "label": "a sharp stone",
                     "qty": 1,
-                    "tool": false,
                     "consumed": true,
                     "using": "spear-test:flint-shard",
                     "usingName": "Flint Shard",
                     "alternatives": []
                   },
                   {
+                    "index": 2,
+                    "role": "target",
+                    "label": "a straight stick",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": "spear-test:stick",
+                    "usingName": "Stick",
+                    "alternatives": []
+                  },
+                  {
                     "index": 3,
+                    "role": "target",
                     "label": "something to bind with",
                     "qty": 1,
-                    "tool": false,
                     "consumed": true,
                     "using": null,
                     "usingName": null,
@@ -3307,11 +3611,45 @@
                 ],
                 "ready": false,
                 "missing": [
-                  "a straight stick",
                   "something to bind with"
                 ],
                 "reason": null,
                 "minutes": 45,
+                "made": true
+              },
+              {
+                "recipe": "spear-test:bolas",
+                "name": "Bolas",
+                "tags": [],
+                "parts": [
+                  {
+                    "index": 1,
+                    "role": "target",
+                    "label": "a pebble",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": null,
+                    "usingName": null,
+                    "alternatives": []
+                  },
+                  {
+                    "index": 2,
+                    "role": "target",
+                    "label": "something to bind with",
+                    "qty": 1,
+                    "consumed": true,
+                    "using": null,
+                    "usingName": null,
+                    "alternatives": []
+                  }
+                ],
+                "ready": false,
+                "missing": [
+                  "a pebble",
+                  "something to bind with"
+                ],
+                "reason": null,
+                "minutes": 15,
                 "made": true
               }
             ],

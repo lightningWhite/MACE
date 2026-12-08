@@ -53,15 +53,14 @@ def test_a_player_can_discover_a_spear_and_remake_it(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:
     # Pack order is by id: 1 flint, 2 obsidian, 3 pebble, 4 stick, 5 vine.
-    # Verbs: 1 combine, 2 strike, 3 heat, 4 cut, 5 lash.
     scripted(
         monkeypatch,
         [
             "w",
-            "3 4",  # a pebble and a stick
-            "5",  # lashed: nothing
-            "1 4 5",  # flint, stick, vine
-            "5",  # lashed: a spear
+            "",  # use nothing
+            "3 4",  # on a pebble and a stick: nothing
+            "1",  # use the flint
+            "4 5",  # on the stick and the vine: a spear
             "k",  # what is known now
             "1",  # make it again
             "b",
@@ -72,12 +71,14 @@ def test_a_player_can_discover_a_spear_and_remake_it(
     save = tmp_path / "save.json"
     out = play(capsys, "--save", str(save))
 
-    assert "Do what with Pebble, Stick?" in out
-    assert "You bind them together. It falls apart in your hands." in out
+    assert "(use) >" in out and "(on) >" in out
+    assert "(verb)" not in out
+    assert "Nothing comes of it." in out
     assert "You split the end of the stick" in out
     assert "You know how to make Crude Spear now." in out
     assert "What you know how to make" in out
-    assert "1) Stick" in out and "✓ all here — takes 45 minutes" in out
+    assert "using: 1) Flint Shard" in out and "on: 2) Stick" in out
+    assert "✓ all here — takes 45 minutes" in out
     # The second make is the known recipe, with its parts gathered for it.
     assert out.count("You split the end of the stick") == 2
     assert "-1 stick" in out and "+1 crude-spear" in out
@@ -88,12 +89,10 @@ def test_a_player_can_discover_a_spear_and_remake_it(
 def test_the_screen_shows_what_the_engine_refused_and_why(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    # The spear takes a stick; the kindling bundle takes two. Two spears
-    # later one is left. The pack is then: 1 spear, 2 flint, 3 obsidian,
-    # 4 pebble, 5 stick, 6 vine.
-    scripted(monkeypatch, ["w", "1 4 5", "5", "2 5 6", "5", "5 6", "1", "b", "q"])
+    # The kindling bundle takes two sticks. One bundle later one is left. The
+    # pack is then: 1 spear, 2 flint, 3 obsidian, 4 pebble, 5 stick, 6 vine.
+    scripted(monkeypatch, ["w", "", "4 5", "", "5 6", "b", "q"])
     out = play(capsys)
-    assert "Do what with Stick, Vine?" in out
     assert "You'll need more Stick than that (2)." in out
 
 
@@ -102,7 +101,7 @@ def test_the_screen_complains_about_what_is_not_on_the_list(
 ) -> None:
     scripted(monkeypatch, ["w", "9", "stick", "b", "q"])
     out = play(capsys)
-    assert out.count("Type some numbers from 1 to 5.") == 2
+    assert out.count("Type some numbers from 1 to 5") == 2
 
 
 def test_a_swap_picks_what_make_will_use(
@@ -112,10 +111,10 @@ def test_a_swap_picks_what_make_will_use(
         monkeypatch,
         [
             "w",
-            "1 4 5",
-            "5",  # discovered with the flint
+            "1",
+            "4 5",  # discovered with the flint
             "k",
-            "1 2",  # swap part 2: flint or obsidian
+            "1 1",  # swap part 1: flint or obsidian
             "2",  # the obsidian blade
             "b",
             "b",
@@ -167,15 +166,14 @@ scenes:
     )
     # Work, get the gull, then answer it from the main menu with its second
     # line: the number must pick what the redrawn menu shows.
-    scripted(monkeypatch, ["w", "1 4 5", "5", "2", "q"])
+    scripted(monkeypatch, ["w", "1", "4 5", "2", "q"])
     assert main(["play", CORE, str(pack), "--pack", "spear-test"]) == 0
     out = capsys.readouterr().out
     assert "A gull lands beside you" in out
     assert "1. Shoo it" in out
     assert "It stays." in out
     # Back on the main screen after the interruption, not on the bench prompt.
-    assert out.rindex("(verb) >") < out.index("1. Shoo it")
-    assert out.rindex("(bench) >") < out.index("1. Shoo it")
+    assert out.rindex("(on) >") < out.index("1. Shoo it")
 
 
 def test_a_fixture_here_that_a_recipe_names_is_listed_after_the_pack(
@@ -191,13 +189,13 @@ def test_a_fixture_here_that_a_recipe_names_is_listed_after_the_pack(
         )
     )
     # The pack is 1 flint, 2 fish, 3 stick, 4 tinder; the embers around are 5.
-    scripted(monkeypatch, ["w", "5 3", "1", "b", "q"])
+    scripted(monkeypatch, ["w", "5", "3", "b", "q"])
     assert main(["play", CORE, str(pack), "--pack", "fire-test"]) == 0
     out = capsys.readouterr().out
     assert "In your pack:" in out and "Around you:" in out
     assert out.index("In your pack:") < out.index("Around you:")
     assert "5. Embers" in out
-    assert "Do what with Embers, Stick?" in out
+    assert "*" in out
 
 
 TRYING = str(REPO_ROOT / "tests" / "golden_craft" / "trying-test")
@@ -229,17 +227,16 @@ def test_a_guess_already_made_is_refused_without_a_second_charge(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     # Pack order is by id: 1 flint, 2 pebble, 3 fish, 4 reeds, 5 stick, 6 vine.
-    # Verbs: 1 combine, 2 strike, 3 heat, 4 cut, 5 lash, 6 knap, 7 roast.
-    scripted(monkeypatch, ["w", "2 5", "5", "2 5", "5", "b", "q"])
+    scripted(monkeypatch, ["w", "", "2 5", "", "2 5", "b", "q"])
     out = trying(capsys)
-    assert out.count("It falls apart in your hands.") == 1
+    assert out.count("Nothing comes of it.") == 1
     assert "You've tried that already." in out
 
 
 def test_a_near_miss_and_a_fallback_read_from_events(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    scripted(monkeypatch, ["w", "1 6", "5", "1 2", "6", "b", "q"])
+    scripted(monkeypatch, ["w", "", "1 6", "1", "1", "b", "q"])
     out = trying(capsys)
     assert "It wants something to be tied to." in out
     assert "One of them cracks." in out
@@ -264,18 +261,20 @@ def test_a_bad_help_level_is_complained_about(
 FEEDBACK = str(REPO_ROOT / "tests" / "golden_craft" / "feedback-test")
 
 
-def test_junk_is_marked_and_a_wrong_guess_is_answered_warmer_or_colder(
+def test_what_goes_with_the_pick_is_marked_and_a_wrong_guess_is_answered(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     # Pack order by id: 1 cobble, 2 dry grass, 3 flint, 4 knife, 5 shell,
-    # 6 wet shirt, 7 twig, 8 wet tinder. Verb 1 is combine.
-    scripted(monkeypatch, ["w", "7", "1", "2 3", "1", "b", "q"])
+    # 6 wet shirt, 7 twig, 8 wet tinder; the glowing tinder around is 9.
+    scripted(monkeypatch, ["w", "2", "3", "3", "2", "7", "", "b", "q"])
     assert main(["play", CORE, FEEDBACK, "--pack", "feedback-test"]) == 0
     out = capsys.readouterr().out
-    assert "5. Shell  (no use)" in out
-    assert "Cobble  (no use)" not in out
+    # The flint picked to use: the dry grass goes with it, the picked one is starred.
+    assert "+ 2. Dry Grass" in out and "* 3. Flint" in out
+    assert "(no use)" not in out
     assert "You're onto something. It still wants the glowing tinder." in out
-    assert "These belong together, but not like that." in out
+    # Dry grass used on flint: the right things, the wrong way round.
+    assert "These belong together, but the other way round." in out
 
 
 def test_the_cli_phrases_what_is_lacking() -> None:

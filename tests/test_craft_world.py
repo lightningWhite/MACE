@@ -178,7 +178,7 @@ def recipe(**fields: Any) -> dict[str, Any]:
         "id": "thing",
         "name": "Thing",
         "verb": "lash",
-        "inputs": [{"tag": "cordage"}],
+        "targets": [{"tag": "cordage"}],
         "output": [{"item": "frame"}],
         **fields,
     }
@@ -306,30 +306,13 @@ def test_holding_by_item_is_hasitem_without_a_quantity(tmp_path: Path) -> None:
     )
 
 
-def test_the_default_heat_and_cut_verbs_ask_for_a_fire_and_an_edge() -> None:
+def test_the_default_verbs_are_only_words() -> None:
     from mace.content import load_library
-    from test_golden_craft import fixture_library
 
     core = load_library(PACKS / "mace.core").pack("mace.core")
-    assert [c.tag for c in core.verbs["heat"].needs] == ["nearby"]
-    assert [c.tag for c in core.verbs["cut"].needs] == ["holding"]
-
-    lib = fixture_library()
-    state = begin(lib, "fire-test").state
-    benched = project_view(lib.reachable("fire-test"), state).workbench
-    assert benched is not None
-    heat = next(one for one in benched.verbs if one.verb == "mace.core:heat")
-    assert not heat.enabled and heat.reason == "You'd need a fire to hold them over."
-    cut = next(one for one in benched.verbs if one.verb == "mace.core:cut")
-    assert not cut.enabled
-
-    context = context_for(lib.reachable("fire-test"), state)
-    from mace.engine.craft import place
-
-    place.place(context, "campfire", None)
-    again = project_view(lib.reachable("fire-test"), state).workbench
-    assert again is not None
-    assert next(one for one in again.verbs if one.verb == "mace.core:heat").enabled
+    assert sorted(core.verbs) == ["combine", "cut", "heat", "strike"]
+    assert all(not verb.needs for verb in core.verbs.values())
+    assert core.verbs["heat"].prompt == "Hold them over the fire"
 
 
 # ── Effects ──────────────────────────────────────────────────────────────────
@@ -411,19 +394,16 @@ def test_learn_verb_unhides_a_verb(tmp_path: Path) -> None:
     )
     state = begin(lib, "tiny").state
     assert state.known_verbs == []
-    refused = act(state, lib, Craft(("branch",), "forge"))
-    assert payload(refused, "craft.refused")["reason"].startswith("That is not")
 
     act(state, lib, Interact("s0"))
     assert state.known_verbs == ["tiny:forge"]
-    # Quiet and idempotent, and a verb that started known is never listed.
+    # Quiet and idempotent. Crafting no longer reads it: the verb is for
+    # gathering, and a recipe's verb is only a word.
     act(state, lib, Interact("s0"))
     assert state.known_verbs == ["tiny:forge"]
-    tried = act(state, lib, Craft(("branch",), "forge"))
-    assert "craft.failed" in kinds(tried)
     benched = project_view(lib, state).workbench
     assert benched is not None
-    assert "tiny:forge" in [one.verb for one in benched.verbs]
+    assert "verbs" not in benched.record()
 
 
 # ── Fixtures as parts ────────────────────────────────────────────────────────
@@ -434,8 +414,8 @@ def smith() -> list[dict[str, Any]]:
         recipe(
             id="shaped",
             verb="strike",
-            inputs=[{"tag": "cordage"}],
-            tools=[{"tag": "anvil"}],
+            targets=[{"tag": "cordage"}],
+            using=[{"tag": "anvil"}],
             output=[{"item": "frame"}],
         )
     ]
@@ -463,7 +443,7 @@ def test_a_fixture_somewhere_else_is_not_around(tmp_path: Path) -> None:
 
 def test_a_fixture_can_be_a_tool_and_is_not_used_up(tmp_path: Path) -> None:
     lib, state = world(tmp_path, here=("anvil",), carrying={"vine": 1}, recipes=smith())
-    result = act(state, lib, Craft(("vine", "anvil"), "strike"))
+    result = act(state, lib, Craft(using=("anvil",), targets=("vine",)))
     assert payload(result, "craft.made")["used"] == [{"item": "tiny:vine", "qty": 1}]
     assert instances(state, "anvil") == ["tiny:anvil"]
     assert held(state) == {"frame": 1}
@@ -471,7 +451,7 @@ def test_a_fixture_can_be_a_tool_and_is_not_used_up(tmp_path: Path) -> None:
 
 def test_without_the_fixture_the_tool_part_is_missing(tmp_path: Path) -> None:
     lib, state = world(tmp_path, carrying={"vine": 1}, recipes=smith())
-    result = act(state, lib, Craft(("vine", "anvil"), "strike"))
+    result = act(state, lib, Craft(using=("anvil",), targets=("vine",)))
     assert payload(result, "craft.refused")["reason"] == "There is no Anvil here."
     assert held(state) == {"vine": 1}
 
@@ -483,14 +463,14 @@ def test_a_consumed_fixture_input_is_removed_from_the_location(
         recipe(
             id="stoke",
             verb="lash",
-            inputs=[{"item": "embers"}, {"tag": "kindling"}],
+            targets=[{"item": "embers"}, {"tag": "kindling"}],
             output=[{"place": "campfire"}],
         )
     ]
     lib, state = world(
         tmp_path, here=("embers",), carrying={"twig": 2}, recipes=recipes
     )
-    result = act(state, lib, Craft(("embers", "twig"), "lash"))
+    result = act(state, lib, Craft(targets=("embers", "twig")))
     assert instances(state, "embers") == []
     [fire] = instances(state, "campfire")
     assert state.entities[fire].location == "tiny:home"
@@ -501,7 +481,7 @@ def test_a_consumed_fixture_input_is_removed_from_the_location(
 
 
 def test_a_known_recipe_makes_with_a_fixture_around(tmp_path: Path) -> None:
-    recipes = [recipe(id="shaped", verb="strike", tools=[{"tag": "anvil"}], known=True)]
+    recipes = [recipe(id="shaped", verb="strike", using=[{"tag": "anvil"}], known=True)]
     lib, state = world(tmp_path, here=("anvil",), carrying={"vine": 1}, recipes=recipes)
     benched = project_view(lib, state).workbench
     assert benched is not None and benched.know_how[0].ready
@@ -512,7 +492,7 @@ def test_a_known_recipe_makes_with_a_fixture_around(tmp_path: Path) -> None:
 def test_a_fixture_is_not_listed_as_ready_when_it_is_somewhere_else(
     tmp_path: Path,
 ) -> None:
-    recipes = [recipe(id="shaped", verb="strike", tools=[{"tag": "anvil"}], known=True)]
+    recipes = [recipe(id="shaped", verb="strike", using=[{"tag": "anvil"}], known=True)]
     lib, state = world(tmp_path, carrying={"vine": 1}, recipes=recipes)
     benched = project_view(lib, state).workbench
     assert benched is not None
@@ -526,7 +506,7 @@ def test_the_pack_is_used_before_a_fixture_and_a_fixture_before_the_body(
     """Carried first, then around you, then worn: pack, then the surroundings."""
     pack_anvil = item("tinder-box", "anvil", value=1)
     worn_anvil = item("iron-ring", "anvil", value=1, slot="finger")
-    recipes = [recipe(id="shaped", verb="strike", tools=[{"tag": "anvil"}], known=True)]
+    recipes = [recipe(id="shaped", verb="strike", using=[{"tag": "anvil"}], known=True)]
     lib, state = world(
         tmp_path,
         here=("anvil",),
@@ -541,7 +521,7 @@ def test_the_pack_is_used_before_a_fixture_and_a_fixture_before_the_body(
     def tool_card() -> Any:
         benched = project_view(lib, state).workbench
         assert benched is not None
-        return benched.know_how[0].parts[1]
+        return benched.know_how[0].parts[0]
 
     tool = tool_card()
     assert tool.using == "tiny:tinder-box"
@@ -579,7 +559,7 @@ def test_a_placed_fixture_offers_its_scene_like_any_fixture(tmp_path: Path) -> N
     )
     state = begin(lib, "tiny").state
     assert "Warm your hands" not in _menu(state)
-    act(state, lib, Craft(("vine",), "lash"))
+    act(state, lib, Craft(targets=("vine",)))
     assert "Warm your hands" in _menu(state)
 
 
@@ -595,7 +575,7 @@ def test_an_output_is_an_item_or_a_place_never_both_nor_neither() -> None:
         "id": "x",
         "name": "X",
         "verb": "lash",
-        "inputs": [{"tag": "cordage"}],
+        "targets": [{"tag": "cordage"}],
     }
     for bad in ([{"item": "a", "place": "b"}], [{"qty": 2}]):
         with pytest.raises(Exception, match="exactly one of `item` and `place`"):
@@ -709,7 +689,7 @@ def test_a_placed_fixture_gets_its_own_lifespan(tmp_path: Path) -> None:
         tmp_path, carrying={"vine": 2}, recipes=recipes, entities=burning()
     )
     act(state, lib, Wait(2))
-    act(state, lib, Craft(("vine",), "lash"))
+    act(state, lib, Craft(targets=("vine",)))
     [torch] = instances(state, "torch")
     # The tick that made it is not counted against it.
     assert state.entities[torch].lifespan == 3
@@ -726,8 +706,8 @@ def uses_world(tmp_path: Path, copies: int = 1) -> tuple[Any, GameState]:
         recipe(
             id="spark",
             verb="strike",
-            inputs=[{"tag": "tinder"}],
-            tools=[{"tag": "spark-maker"}],
+            targets=[{"tag": "tinder"}],
+            using=[{"tag": "spark-maker"}],
             output=[{"item": "ember"}],
             known=True,
         )
@@ -771,7 +751,7 @@ def test_the_next_copy_starts_fresh(tmp_path: Path) -> None:
 
 def test_a_failed_attempt_spends_no_use(tmp_path: Path) -> None:
     lib, state = uses_world(tmp_path)
-    act(state, lib, Craft(("moss", "flint-striker", "rock"), "strike"))
+    act(state, lib, Craft(using=("flint-striker",), targets=("moss", "rock")))
     assert state.protagonist.uses_left == {}
 
 
@@ -782,14 +762,14 @@ def test_an_input_is_used_up_whole_not_worn(tmp_path: Path) -> None:
         recipe(
             id="spark",
             verb="strike",
-            inputs=[{"tag": "spark-maker"}],
+            targets=[{"tag": "spark-maker"}],
             output=[{"item": "ember"}],
         )
     ]
     lib, state = world(
         tmp_path, carrying={"flint_striker": 1}, recipes=recipes, entities=[striker]
     )
-    act(state, lib, Craft(("flint-striker",), "strike"))
+    act(state, lib, Craft(targets=("flint-striker",)))
     assert "flint-striker" not in held(state)
     assert state.protagonist.uses_left == {}
 
@@ -801,8 +781,8 @@ def test_a_worn_tool_breaks_off_the_body(tmp_path: Path) -> None:
         recipe(
             id="spark",
             verb="strike",
-            inputs=[{"tag": "tinder"}],
-            tools=[{"tag": "spark-maker"}],
+            targets=[{"tag": "tinder"}],
+            using=[{"tag": "spark-maker"}],
             output=[{"item": "ember"}],
             known=True,
         )
@@ -892,7 +872,7 @@ def test_a_fire_lit_in_the_rain_is_doused_by_the_same_tick(tmp_path: Path) -> No
         entities=dousing(),
         climate={"condition": "rain"},
     )
-    result = act(state, lib, Craft(("vine",), "lash"))
+    result = act(state, lib, Craft(targets=("vine",)))
     assert "craft.made" in kinds(result)
     # 30 minutes is a tick; the clock moved, and the rain came with it.
     assert instances(state, "blaze") == []
@@ -1124,7 +1104,7 @@ def test_a_fixture_here_that_no_recipe_can_use_is_refused_kindly(
     lib, state = world(
         tmp_path, here=("boulder",), carrying={"vine": 1}, recipes=smith()
     )
-    result = act(state, lib, Craft(("vine", "boulder"), "strike"))
+    result = act(state, lib, Craft(targets=("vine", "boulder")))
     assert (
         payload(result, "craft.refused")["reason"]
         == "You can't make anything with the Boulder."
@@ -1213,14 +1193,14 @@ def test_a_consumed_fixture_part_says_it_was_consumed(tmp_path: Path) -> None:
         recipe(
             id="stoke",
             verb="lash",
-            inputs=[{"item": "embers"}, {"tag": "kindling"}],
+            targets=[{"item": "embers"}, {"tag": "kindling"}],
             output=[{"place": "campfire"}],
         )
     ]
     lib, state = world(
         tmp_path, here=("embers",), carrying={"twig": 2}, recipes=recipes
     )
-    result = act(state, lib, Craft(("embers", "twig"), "lash"))
+    result = act(state, lib, Craft(targets=("embers", "twig")))
     assert payload(result, "entity.removed")["why"] == "consumed"
     assert kinds(result).index("entity.removed") < kinds(result).index("entity.placed")
 
@@ -1232,8 +1212,8 @@ def test_a_tools_uses_are_forgotten_once_none_is_left(tmp_path: Path) -> None:
         recipe(
             id="spark",
             verb="strike",
-            inputs=[{"tag": "tinder"}],
-            tools=[{"tag": "spark-maker"}],
+            targets=[{"tag": "tinder"}],
+            using=[{"tag": "spark-maker"}],
             output=[{"item": "ember"}],
             known=True,
         )

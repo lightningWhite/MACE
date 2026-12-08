@@ -331,19 +331,20 @@ def test_a_recipe_with_a_tag_input_authors_and_validates(studio: Studio) -> None
     studio.answer("recipes", "recipe.verb", "lash", "crude-spear")
     studio.answer(
         "recipes",
-        "recipe.inputs",
-        [{"tag": "sharp-stone", "qty": 1}, {"item": "hero"}],
+        "recipe.using",
+        [{"tag": "sharp-stone", "qty": 1}],
         "crude-spear",
     )
+    studio.answer("recipes", "recipe.targets", [{"item": "hero"}], "crude-spear")
     studio.answer("recipes", "recipe.output", [{"item": "hero"}], "crude-spear")
-    saved = studio.project.get("recipes", "crude-spear")["inputs"]  # type: ignore[index]
+    saved = studio.project.get("recipes", "crude-spear")["using"]  # type: ignore[index]
     assert saved[0]["tag"] == "sharp-stone"
     studio.project.compile()  # a list in a `tag` would fail validation here
 
 
-@pytest.mark.parametrize("parts", ["recipe.inputs", "recipe.tools"])
+@pytest.mark.parametrize("parts", ["recipe.using", "recipe.targets"])
 def test_a_typed_recipe_tag_is_one_tag_not_a_list(studio: Studio, parts: str) -> None:
-    """An author typing a tag gets the single string `RecipeInput.tag` takes."""
+    """An author typing a tag gets the single string `RecipePart.tag` takes."""
     from mace.wizard.query import Catalog
 
     step = next(s for s in FLOWS["recipes"].steps if s.id == parts)
