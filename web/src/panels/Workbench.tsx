@@ -13,7 +13,7 @@
  * halves (what to try, what is known) are tabs rather than side by side.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { BenchThing, Card, CardPart, Workbench as Bench } from "../protocol";
 import { duration, type Line } from "../transcript";
@@ -37,6 +37,49 @@ function standing(card: Card, picks: Picks): Picks {
   return live;
 }
 
+/**
+ * What an attempt's result looks like, wherever it is shown. The same block
+ * is drawn below the verbs, inside the card that was made, or (when the player
+ * has moved off both) at the top, and is scrolled into view when it arrives.
+ */
+function Result({ lines }: { lines: Line[] }) {
+  const here = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const element = here.current;
+    if (element !== null && typeof element.scrollIntoView === "function") {
+      element.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [lines]);
+  return (
+    <div ref={here} className="bench-latest transcript" role="status" aria-live="polite">
+      {lines.map((entry) => (
+        <p key={entry.id} className={`line line-${entry.tone}`}>
+          {entry.text}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Whether a thing goes with everything selected. The engine gives each thing
+ * the opaque indices of the recipes it could be a part of (open help only).
+ * The groups every selected thing shares are worked out first, and a thing
+ * goes with the selection when it is in one of those: a single recipe
+ * containing all of them and it. This is set intersection on indices; it
+ * learns nothing about the recipes.
+ */
+function goesWith(thing: BenchThing, selection: BenchThing[]): boolean {
+  if (selection.length === 0 || thing.goesWith === undefined) return false;
+  let shared: number[] | undefined;
+  for (const one of selection) {
+    if (one.goesWith === undefined) return false;
+    const mine = one.goesWith;
+    shared = shared === undefined ? mine : shared.filter((group) => mine.includes(group));
+  }
+  return (shared ?? []).some((group) => thing.goesWith?.includes(group));
+}
+
 export function Workbench({
   bench,
   busy,
@@ -56,8 +99,20 @@ export function Workbench({
   const [tab, setTab] = useState<"try" | "know">("try");
   const [selected, setSelected] = useState<string[]>([]);
   const [picks, setPicks] = useState<Record<string, Picks>>({});
+  // Where the player last acted, so the result is drawn there: "try" for the
+  // verbs and Think, a recipe id for a Make from its card.
+  const [at, setAt] = useState<string | null>(null);
+  // Things that were not on the bench the last time it changed.
+  const [fresh, setFresh] = useState<string[]>([]);
+  const seen = useRef<Set<string> | null>(null);
 
   const things = [...bench.pack, ...bench.around];
+  useEffect(() => {
+    const now = new Set(things.map((one) => one.item));
+    const before = seen.current;
+    seen.current = now;
+    if (before !== null) setFresh([...now].filter((item) => !before.has(item)));
+  }, [bench]);
   // Whatever has gone from the bench since it was tapped is not selected.
   const chosen = things.filter((one) => selected.includes(one.item));
 
@@ -68,6 +123,7 @@ export function Workbench({
   }
 
   function craft(verb: string): void {
+    setAt("try");
     onCraft(
       chosen.map((one) => one.item),
       verb,
@@ -99,23 +155,21 @@ export function Workbench({
 
   function make(card: Card): void {
     const recipe = card.recipe;
+    setAt(recipe);
     onMake(recipe, standing(card, picks[recipe] ?? {}));
     setPicks(({ [recipe]: _sent, ...rest }) => rest);
   }
+
+  // Whether the result is drawn where the player tapped, and not up here.
+  const hostsResult =
+    (tab === "try" && at === "try") ||
+    (tab === "know" && bench.knowHow.some((card) => card.recipe === at));
 
   return (
     <section className="panel bench" aria-labelledby="bench-heading">
       <h2 id="bench-heading">Workbench</h2>
 
-      {latest.length > 0 && (
-        <div className="bench-latest transcript" role="status" aria-live="polite">
-          {latest.map((entry) => (
-            <p key={entry.id} className={`line line-${entry.tone}`}>
-              {entry.text}
-            </p>
-          ))}
-        </div>
-      )}
+      {latest.length > 0 && !hostsResult && <Result lines={latest} />}
 
       <div className="bench-tabs" role="group" aria-label="Workbench">
         <button
@@ -138,8 +192,22 @@ export function Workbench({
 
       {tab === "try" ? (
         <>
-          <Things heading="In your pack" things={bench.pack} selected={selected} onToggle={toggle} />
-          <Things heading="Around you" things={bench.around} selected={selected} onToggle={toggle} />
+          <Things
+            heading="In your pack"
+            things={bench.pack}
+            selected={selected}
+            chosen={chosen}
+            fresh={fresh}
+            onToggle={toggle}
+          />
+          <Things
+            heading="Around you"
+            things={bench.around}
+            selected={selected}
+            chosen={chosen}
+            fresh={fresh}
+            onToggle={toggle}
+          />
           {things.length === 0 && <p className="empty">You have nothing to work with.</p>}
 
           <div className="bench-selection" aria-live="polite">
@@ -177,12 +245,21 @@ export function Workbench({
             ))}
           </ul>
 
-          <button type="button" className="bench-think" disabled={busy} onClick={onThink}>
+          <button
+            type="button"
+            className="bench-think"
+            disabled={busy}
+            onClick={() => {
+              setAt("try");
+              onThink();
+            }}
+          >
             Think
             {bench.thinkMinutes > 0 && (
               <span className="dim"> — {duration(bench.thinkMinutes)}</span>
             )}
           </button>
+          {at === "try" && latest.length > 0 && <Result lines={latest} />}
         </>
       ) : bench.knowHow.length === 0 ? (
         <p className="empty">Nothing yet. Try putting things together.</p>
@@ -196,6 +273,7 @@ export function Workbench({
                 busy={busy}
                 onPick={(index, item) => pick(card.recipe, index, item)}
                 onMake={() => make(card)}
+                result={at === card.recipe && latest.length > 0 ? latest : null}
               />
             </li>
           ))}
@@ -209,11 +287,15 @@ function Things({
   heading,
   things,
   selected,
+  chosen,
+  fresh,
   onToggle,
 }: {
   heading: string;
   things: BenchThing[];
   selected: string[];
+  chosen: BenchThing[];
+  fresh: string[];
   onToggle: (item: string) => void;
 }) {
   if (things.length === 0) return null;
@@ -221,20 +303,34 @@ function Things({
     <>
       <h3>{heading}</h3>
       <ul className="bench-things">
-        {things.map((thing) => (
-          <li key={thing.item}>
-            <button
-              type="button"
-              className="bench-thing"
-              aria-pressed={selected.includes(thing.item)}
-              onClick={() => onToggle(thing.item)}
-            >
-              <span>{thing.name}</span>
-              {thing.qty > 1 && <span className="dim"> ×{thing.qty}</span>}
-              {thing.equipped && <span className="dim"> (worn)</span>}
-            </button>
-          </li>
-        ))}
+        {things.map((thing) => {
+          const picked = selected.includes(thing.item);
+          const together = !picked && goesWith(thing, chosen);
+          const classes = [
+            "bench-thing",
+            thing.junk ? "bench-thing-junk" : "",
+            together ? "bench-thing-with" : "",
+          ]
+            .filter((one) => one !== "")
+            .join(" ");
+          return (
+            <li key={thing.item}>
+              <button
+                type="button"
+                className={classes}
+                aria-pressed={picked}
+                onClick={() => onToggle(thing.item)}
+              >
+                <span>{thing.name}</span>
+                {thing.qty > 1 && <span className="dim"> ×{thing.qty}</span>}
+                {thing.equipped && <span className="dim"> (worn)</span>}
+                {fresh.includes(thing.item) && <span className="bench-new"> new</span>}
+                {thing.junk && <span className="visually-hidden"> (no use)</span>}
+                {together && <span className="visually-hidden"> (goes with what you picked)</span>}
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </>
   );
@@ -246,12 +342,15 @@ function KnowHow({
   busy,
   onPick,
   onMake,
+  result,
 }: {
   card: Card;
   picks: Picks;
   busy: boolean;
   onPick: (index: number, item: string) => void;
   onMake: () => void;
+  /** What happened when this card was made, drawn under its Make button. */
+  result: Line[] | null;
 }) {
   const [open, setOpen] = useState<number | null>(null);
 
@@ -288,6 +387,7 @@ function KnowHow({
       <button type="button" className="bench-make" disabled={busy || !card.ready} onClick={onMake}>
         Make
       </button>
+      {result !== null && <Result lines={result} />}
     </article>
   );
 }

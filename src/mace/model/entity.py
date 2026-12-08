@@ -480,10 +480,18 @@ class Lifespan(ContentModel):
     at game start. When it runs out the instance is removed, or replaced by
     `becomes` at the same place.
 
+    A lifespan is counted in `ticks` or in `minutes`, exactly one. Minutes are
+    world minutes (`tick × minutes per tick`, plus the crafting remainder), so
+    a fire that lasts ninety minutes is not at the mercy of the game's tick
+    length, and ten minutes spent at the Workbench age it by ten.
+
     Attributes
     ----------
-    ticks : int
+    ticks : int or None
         How many ticks the instance lasts.
+    minutes : int or None
+        How many world minutes the instance lasts. Exactly one of `ticks` and
+        `minutes`.
     becomes : str or None
         What takes its place. None means it is simply gone. The replacement
         has its own lifespan, if it has one, starting then.
@@ -492,9 +500,17 @@ class Lifespan(ContentModel):
         is said otherwise: flavour is content's to supply.
     """
 
-    ticks: int = Field(ge=1)
+    ticks: int | None = Field(default=None, ge=1)
+    minutes: int | None = Field(default=None, ge=1)
     becomes: EntityRef | None = None
     say: str | None = None
+
+    @model_validator(mode="after")
+    def _one_of_ticks_and_minutes(self) -> Lifespan:
+        """A lifespan is counted in ticks, or in minutes."""
+        if (self.ticks is None) == (self.minutes is None):
+            raise ValueError("a lifespan needs exactly one of `ticks` and `minutes`")
+        return self
 
 
 class Entity(ContentModel):

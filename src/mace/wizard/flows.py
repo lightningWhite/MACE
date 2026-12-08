@@ -1228,7 +1228,20 @@ ENTITY = Flow(
             field=Number(minimum=1, optional=True),
             help=(
                 "For a campfire or a snare: how long it lasts once it is in "
-                "the world. Blank is forever."
+                "the world, in ticks. Or give minutes below; leave both blank "
+                "for forever."
+            ),
+            optional=True,
+        ),
+        Step(
+            id="entity.lifespan.minutes",
+            title="Or how many minutes does it last?",
+            binds="entities[{id}].lifespan.minutes",
+            field=Number(minimum=1, optional=True),
+            help=(
+                "World minutes instead of ticks, so the length does not "
+                "depend on how long a tick is. Fill in this or the ticks, "
+                "not both."
             ),
             optional=True,
         ),
@@ -1986,6 +1999,19 @@ QUEST = Flow(
                             "the quest fails. A tick is the game's minutes per "
                             "tick, so with thirty-minute ticks, 48 is a day. "
                             "Leave it blank for no limit."
+                        ),
+                        optional=True,
+                    ),
+                    Step(
+                        id="stage.aims",
+                        title="Which recipes is this stage about?",
+                        binds="stages.aims",
+                        field=MultiSelect(options=Query("recipes")),
+                        help=(
+                            "Optional. Where the stage is about making "
+                            "something, name the recipe. When the player "
+                            "thinks, the game points at what leads toward it "
+                            "first, instead of at whatever it finds."
                         ),
                         optional=True,
                     ),

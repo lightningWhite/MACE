@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pydantic import Field
 
-from mace.model.base import ContentModel, Id
+from mace.model.base import ContentModel, Id, RecipeRef
 from mace.model.conditions import Conditions
 from mace.model.effects import Effect
 
@@ -38,6 +38,12 @@ class QuestStage(ContentModel):
         Fails the quest once this stage has been current for this many ticks.
         Shorthand for a tick-count `fail` condition, checked alongside `fail`
         (either one failing the quest is enough).
+    aims : tuple of str
+        The recipes this stage is about (docs/15-crafting.md § Think). While
+        the stage is current, `Think` points at what leads toward them before
+        anything else, and may say "it might help toward a campfire". An aim
+        is a name the story has already given the player, so the name is
+        safe to say.
     """
 
     id: Id
@@ -46,6 +52,7 @@ class QuestStage(ContentModel):
     fail: Conditions | None = None
     on_enter: tuple[Effect, ...] = ()
     deadline_ticks: int | None = Field(default=None, gt=0)
+    aims: tuple[RecipeRef, ...] = ()
 
 
 class Quest(ContentModel):

@@ -48,6 +48,7 @@ def fixture_library() -> Library:
         HERE / "spear-test",
         HERE / "fire-test",
         HERE / "trying-test",
+        HERE / "feedback-test",
     )
 
 

@@ -14,7 +14,13 @@ import { Character } from "./Character";
 import type { Gauge, Sheet } from "../protocol";
 
 function gauge(overrides: Partial<Gauge> = {}): Gauge {
-  return { stat: "strength", value: 50, maximum: null, role: "ability", ...overrides };
+  return {
+    stat: "strength",
+    value: 50,
+    maximum: null,
+    role: "ability",
+    ...overrides,
+  };
 }
 
 function sheet(stats: Gauge[]): Sheet {
@@ -30,11 +36,7 @@ it("shows an ability stat by its full name, not a 3-letter abbreviation", () => 
 });
 
 it("shows a cap once there is one to show", () => {
-  render(
-    <Character
-      sheet={sheet([gauge({ stat: "stamina", value: 8, maximum: 100 })])}
-    />,
-  );
+  render(<Character sheet={sheet([gauge({ stat: "stamina", value: 8, maximum: 100 })])} />);
   expect(screen.getByText("8")).toBeTruthy();
   expect(screen.getByText("/100")).toBeTruthy();
 });
@@ -42,4 +44,13 @@ it("shows a cap once there is one to show", () => {
 it("shows no cap when the projection reports none", () => {
   render(<Character sheet={sheet([gauge({ stat: "speed", maximum: null })])} />);
   expect(screen.queryByText(/\//)).toBeNull();
+});
+
+it("never shows a living pool as zero: 0.4 hitpoints is 1, and only nothing is 0", () => {
+  const pool = (value: number) =>
+    sheet([gauge({ stat: "hitpoints", value, maximum: 24, role: "vital" })]);
+  const { rerender } = render(<Character sheet={pool(0.4)} />);
+  expect(screen.getByRole("meter").getAttribute("aria-valuenow")).toBe("1");
+  rerender(<Character sheet={pool(0)} />);
+  expect(screen.getByRole("meter").getAttribute("aria-valuenow")).toBe("0");
 });

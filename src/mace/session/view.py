@@ -775,12 +775,23 @@ class BenchThing:
         How many the player has, pack and body together.
     equipped : bool
         Whether any of it is worn or wielded.
+    junk : bool
+        Whether no recipe and no verb fallback could ever use it, so a
+        front-end can grey it. Only ever true under `guided` and `open` help;
+        still selectable.
+    goes_with : tuple of int or None
+        Under `open` help, the opaque indices of the recipes it could be a
+        part of. A front-end highlights what shares an index with everything
+        selected; the indices are not recipe ids and mean nothing else. None
+        at other help levels, and left out of the record.
     """
 
     item: str
     name: str
     qty: int
     equipped: bool
+    junk: bool = False
+    goes_with: tuple[int, ...] | None = None
 
     def record(self) -> dict[str, Any]:
         """The thing, JSON-safe.
@@ -790,12 +801,16 @@ class BenchThing:
         dict
             camelCase fields.
         """
-        return {
+        found: dict[str, Any] = {
             "item": self.item,
             "name": self.name,
             "qty": self.qty,
             "equipped": self.equipped,
+            "junk": self.junk,
         }
+        if self.goes_with is not None:
+            found["goesWith"] = list(self.goes_with)
+        return found
 
 
 @dataclass(frozen=True, slots=True)
@@ -1034,17 +1049,27 @@ def _workbench(context: RuleContext) -> Workbench | None:
 
     held = craft.holdings(context)
     names = {kind: craft.definition_of(context, kind).name for kind in held.kinds()}
+    level = craft.help_level(context)
+    junk: set[str] = set()
+    together: dict[str, tuple[int, ...]] = {}
+    if level != "strict":
+        useful = craft.of_use(context, held.kinds())
+        junk = {kind for kind in held.kinds() if kind not in useful}
+    if level == "open":
+        together = craft.groups(context, held.kinds())
     pack = tuple(
         BenchThing(
             kind,
             names[kind],
             held.carried.get(kind, 0) + held.worn.get(kind, 0),
             held.worn.get(kind, 0) > 0,
+            kind in junk,
+            together.get(kind),
         )
         for kind in held.pack_kinds()
     )
     around = tuple(
-        BenchThing(kind, names[kind], qty, False)
+        BenchThing(kind, names[kind], qty, False, kind in junk, together.get(kind))
         for kind, qty in sorted(held.around.items())
     )
 
@@ -1059,7 +1084,6 @@ def _workbench(context: RuleContext) -> Workbench | None:
         verbs.append(BenchVerb(verb_id, verb.name, verb.prompt, enabled, reason))
 
     state = context.state
-    level = craft.help_level(context)
     cards = []
     for scoped in craft.recipes_in_scope(context):
         made = craft.knows(state, scoped.id)

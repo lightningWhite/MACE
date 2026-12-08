@@ -19,7 +19,7 @@ from mace.engine import gear
 from mace.engine.actions import Craft, Make
 from mace.engine.conditions import RuleError, all_hold
 from mace.engine.context import RuleContext
-from mace.engine.craft import know, miss, scope
+from mace.engine.craft import know, miss, scope, warmth
 from mace.engine.craft import place as world
 from mace.engine.craft.make import plan
 from mace.engine.craft.matching import Matched, Short, match
@@ -78,7 +78,8 @@ def craft(context: RuleContext, action: Craft, events: list[Event]) -> Result:
     cannot be done here (refused, no time); the attempt was already made
     (refused, no time, nothing lost); a recipe matches (it works, or fails if
     its moment or its dice are against it); a near miss; a verb fallback; and
-    last the verb's own line. The last three are recorded as tried.
+    last the verb's own line, which under `guided` and `open` help carries a
+    warmer-or-colder answer. The last three are recorded as tried.
 
     Parameters
     ----------
@@ -190,7 +191,9 @@ def _answer(
         return Result(outcome, verb.minutes)
 
     events.append(Narrated(verb.say or NOTHING_COMES_OF_IT))
-    events.append(CraftFailed(verb_id, things))
+    events.append(
+        CraftFailed(verb_id, things, warmth=warmth.warmth(context, verb_id, things))
+    )
     return Result(minutes=verb.minutes)
 
 

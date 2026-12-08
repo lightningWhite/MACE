@@ -1,0 +1,158 @@
+entities:
+  - id: castaway
+    kind: actor
+    name: "Castaway"
+    playable: true
+    stats:
+      hitpoints: {base: 20, max: 20}
+      stamina: {base: 10, max: 10}
+    inventory:
+      - {item: dry-grass, qty: 2}
+      - {item: twig, qty: 8}
+      - {item: flint}
+      - {item: knife}
+      - {item: shirt}
+      - {item: shell}
+      - {item: cobble}
+      - {item: wet-tinder}
+
+  - id: dry-grass
+    kind: item
+    name: "Dry Grass"
+    description: "A tuft of bleached grass, light as breath."
+    tags: [tinder]
+    item: {baseValue: 0}
+
+  - id: twig
+    kind: item
+    name: "Twig"
+    description: "Brittle and dry."
+    tags: [kindling]
+    item: {baseValue: 0}
+
+  - id: flint
+    kind: item
+    name: "Flint"
+    description: "It throws a spark when struck."
+    tags: [striker]
+    item: {baseValue: 2}
+
+  - id: knife
+    kind: item
+    name: "Knife"
+    tags: [blade]
+    item: {baseValue: 3}
+
+  - id: shirt
+    kind: item
+    name: "Wet Shirt"
+    item: {baseValue: 1}
+
+  - id: rag
+    kind: item
+    name: "Rag"
+    item: {baseValue: 0}
+
+  - id: shell
+    kind: item
+    name: "Shell"
+    description: "Pretty, and no use to anyone."
+    item: {baseValue: 0}
+
+  - id: wet-tinder
+    kind: item
+    name: "Wet Tinder"
+    item: {baseValue: 0}
+
+  - id: cobble
+    kind: item
+    name: "Cobble"
+    description: "A round beach stone."
+    tags: [stone]
+    item: {baseValue: 0}
+
+  - id: smouldering-tinder
+    kind: fixture
+    name: "Smouldering Tinder"
+    description: "A red eye in the grass. It wants kindling, and soon."
+    lifespan:
+      minutes: 25
+      becomes: ash
+      say: "The glow in the tinder dims, and goes out."
+
+  - id: small-flame
+    kind: fixture
+    name: "Small Flame"
+    description: "It leans toward anything dry. It wants bigger sticks."
+    tags: [heat]
+    lifespan:
+      minutes: 45
+      becomes: embers
+      say: "The little flame gutters down to embers."
+
+  - id: campfire
+    kind: fixture
+    name: "Campfire"
+    description: "A proper fire."
+    tags: [heat, light]
+    lifespan: {ticks: 6, becomes: embers}
+
+  - id: embers
+    kind: fixture
+    name: "Embers"
+    description: "A red glow under the ash."
+
+  - id: ash
+    kind: fixture
+    name: "Ash"
+    description: "Grey, and cold."
+
+verbs:
+  # Catches the beach cobble, so it is not junk: striking stones makes a spark.
+  - id: strike
+    name: "Strike"
+    prompt: "Strike them against each other"
+    minutes: 10
+    fallbacks:
+      - ifAll: stone
+        lose: none
+        say: "Sparks, but they die before they land on anything."
+
+quests:
+  - id: make-a-fire
+    name: "Make a Fire"
+    summary: "Get something burning."
+    stages:
+      - id: kindle
+        journal: "You need a fire, and there is a way to coax one up from almost nothing."
+        aims: [campfire]
+        complete:
+          - {nearby: {tag: light}}
+
+locations:
+  - id: hollow
+    name: "The Hollow"
+    region: shore
+    description: "A dry hollow above the shore."
+    exits:
+      - {to: strand}
+  - id: strand
+    name: "The Strand"
+    region: shore
+    description: "Wet sand and the sound of the sea."
+    exits:
+      - {to: hollow}
+
+regions:
+  - {id: shore, climate: still}
+
+climates:
+  - id: still
+    seasons:
+      - id: spring
+        weights: [{condition: clear, weight: 1}]
+    transitions:
+      - {source: clear, target: clear, weight: 1}
+
+weatherConditions:
+  - {id: clear, name: "clear"}

@@ -144,31 +144,36 @@
             "item": "spear-test:flint-shard",
             "name": "Flint Shard",
             "qty": 3,
-            "equipped": false
+            "equipped": false,
+            "junk": false
           },
           {
             "item": "spear-test:obsidian-blade",
             "name": "Obsidian Blade",
             "qty": 2,
-            "equipped": false
+            "equipped": false,
+            "junk": false
           },
           {
             "item": "spear-test:pebble",
             "name": "Pebble",
             "qty": 1,
-            "equipped": false
+            "equipped": false,
+            "junk": true
           },
           {
             "item": "spear-test:stick",
             "name": "Stick",
             "qty": 3,
-            "equipped": false
+            "equipped": false,
+            "junk": false
           },
           {
             "item": "spear-test:vine",
             "name": "Vine",
             "qty": 3,
-            "equipped": false
+            "equipped": false,
+            "junk": false
           }
         ],
         "around": [],
@@ -344,31 +349,36 @@
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:obsidian-blade",
                 "name": "Obsidian Blade",
                 "qty": 2,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               }
             ],
             "around": [],
@@ -546,31 +556,36 @@
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:obsidian-blade",
                 "name": "Obsidian Blade",
                 "qty": 2,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               }
             ],
             "around": [],
@@ -759,31 +774,36 @@
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:obsidian-blade",
                 "name": "Obsidian Blade",
                 "qty": 2,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               }
             ],
             "around": [],
@@ -975,31 +995,36 @@
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:obsidian-blade",
                 "name": "Obsidian Blade",
                 "qty": 2,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               }
             ],
             "around": [],
@@ -1072,7 +1097,11 @@
             "things": [
               "spear-test:stick"
             ],
-            "lost": []
+            "lost": [],
+            "warmth": {
+              "kind": "closer",
+              "part": "something to tie it with"
+            }
           },
           {
             "kind": "choices",
@@ -1189,31 +1218,36 @@
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:obsidian-blade",
                 "name": "Obsidian Blade",
                 "qty": 2,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               }
             ],
             "around": [],
@@ -1479,37 +1513,43 @@
                 "item": "spear-test:crude-spear",
                 "name": "Crude Spear",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               },
               {
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:obsidian-blade",
                 "name": "Obsidian Blade",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 2,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 2,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               }
             ],
             "around": [],
@@ -1810,31 +1850,36 @@
                 "item": "spear-test:crude-spear",
                 "name": "Crude Spear",
                 "qty": 2,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               },
               {
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               }
             ],
             "around": [],
@@ -2069,31 +2114,36 @@
                 "item": "spear-test:crude-spear",
                 "name": "Crude Spear",
                 "qty": 2,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               },
               {
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               }
             ],
             "around": [],
@@ -2312,31 +2362,49 @@
                 "item": "spear-test:crude-spear",
                 "name": "Crude Spear",
                 "qty": 2,
-                "equipped": false
+                "equipped": false,
+                "junk": true,
+                "goesWith": []
               },
               {
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false,
+                "goesWith": [
+                  0
+                ]
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": true,
+                "goesWith": []
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": false,
+                "goesWith": [
+                  0,
+                  1
+                ]
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": false,
+                "goesWith": [
+                  0,
+                  1
+                ]
               }
             ],
             "around": [],
@@ -2589,31 +2657,36 @@
                 "item": "spear-test:crude-spear",
                 "name": "Crude Spear",
                 "qty": 2,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               },
               {
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               },
               {
                 "item": "spear-test:stick",
                 "name": "Stick",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:vine",
                 "name": "Vine",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               }
             ],
             "around": [],
@@ -2899,19 +2972,22 @@
                 "item": "spear-test:crude-spear",
                 "name": "Crude Spear",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               },
               {
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 2,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               }
             ],
             "around": [],
@@ -3134,19 +3210,22 @@
                 "item": "spear-test:crude-spear",
                 "name": "Crude Spear",
                 "qty": 3,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               },
               {
                 "item": "spear-test:flint-shard",
                 "name": "Flint Shard",
                 "qty": 2,
-                "equipped": false
+                "equipped": false,
+                "junk": false
               },
               {
                 "item": "spear-test:pebble",
                 "name": "Pebble",
                 "qty": 1,
-                "equipped": false
+                "equipped": false,
+                "junk": true
               }
             ],
             "around": [],

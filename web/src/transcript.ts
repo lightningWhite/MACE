@@ -11,14 +11,9 @@
  * of those.
  */
 
-import type {
-  CombatResolved,
-  CombatStateChanged,
-  GameEvent,
-  TimePassed,
-} from "./protocol";
+import type { CombatResolved, CombatStateChanged, GameEvent, TimePassed } from "./protocol";
 import { isKind } from "./protocol";
-import { thought } from "./crafting";
+import { thought, warmth } from "./crafting";
 
 /** How a line reads, which is all a stylesheet needs to know about it. */
 export type Tone =
@@ -258,6 +253,9 @@ function describe(event: GameEvent, names: Names): Line | null {
   // so those, and the fixtures' `entity.*` events, are not said twice. (The
   // terminal drops them too.)
   if (isKind(event, "craft.thought")) return line("aside", thought(event));
+  if (isKind(event, "craft.failed")) {
+    return event.warmth === undefined ? null : line("aside", warmth(event.warmth));
+  }
   if (isKind(event, "recipe.learned")) {
     return line("aside", `You know how to make ${event.name} now.`);
   }

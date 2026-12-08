@@ -69,7 +69,11 @@ export const SPEED_MAX = 10;
  * exactly, because a player should not have to learn a second vocabulary for
  * the same setting depending on which front-end they opened.
  */
-export const COMBAT_MODES: Array<{ value: string | null; label: string; help: string }> = [
+export const COMBAT_MODES: Array<{
+  value: string | null;
+  label: string;
+  help: string;
+}> = [
   { value: null, label: "As the game sets it", help: "" },
   {
     value: "reflex",
@@ -95,10 +99,22 @@ export const COMBAT_MODES: Array<{ value: string | null; label: string; help: st
  * How much the game helps a player stuck at the Workbench, as `crafting
  * help` is spelled everywhere else. `null` hands the choice back to the game.
  */
-export const CRAFTING_HELP: Array<{ value: string | null; label: string; help: string }> = [
+export const CRAFTING_HELP: Array<{
+  value: string | null;
+  label: string;
+  help: string;
+}> = [
   { value: null, label: "As the game sets it", help: "" },
-  { value: "strict", label: "Strict", help: "Thinking only counts what you could make." },
-  { value: "guided", label: "Guided", help: "Thinking can name a thing at hand, then what to do with it." },
+  {
+    value: "strict",
+    label: "Strict",
+    help: "Thinking only counts what you could make.",
+  },
+  {
+    value: "guided",
+    label: "Guided",
+    help: "Thinking can name a thing at hand, then what to do with it.",
+  },
   {
     value: "open",
     label: "Open",
@@ -260,6 +276,15 @@ export interface CraftFailed {
   lost: Quantity[];
   recipe?: string;
   made?: Quantity[];
+  /** Guided and open help: how near the guess was. Phrased by `warmth()` in `crafting.ts`. */
+  warmth?: Warmth;
+}
+
+/** The engine's warmer-or-colder answer to a guess nothing was written for. */
+export interface Warmth {
+  kind: "closer" | "wrong-verb" | "extra";
+  /** For `closer`: what the first missing part is, in the recipe's own words. */
+  part?: string;
 }
 
 /**
@@ -273,6 +298,10 @@ export interface CraftThought {
   name?: string;
   hint?: string;
   hintFrom?: "recipe" | "verb";
+  /** The name of the recipe a quest stage aims at, when `part` leads toward it. */
+  toward?: string;
+  /** Nothing toward a quest's aim can be made yet: the label of the first part not at hand. */
+  lacking?: string;
 }
 
 /** An attempt turned down before anything happened: no time, no loss. */
@@ -749,6 +778,13 @@ export interface BenchThing {
   name: string;
   qty: number;
   equipped: boolean;
+  /** Nothing could use it (guided and open help): grey it, but it stays selectable. */
+  junk: boolean;
+  /**
+   * Open help only: opaque indices of the recipes it could be a part of. Not
+   * recipe ids; a front-end only intersects them across a selection.
+   */
+  goesWith?: number[];
 }
 
 /** A verb the player knows; disabled ones say why. */
@@ -861,7 +897,12 @@ export function isRefusal(message: Frame | Refusal): message is Refusal {
 export type Action =
   | { kind: "choose"; option: number }
   | { kind: "choose"; prompt: string }
-  | { kind: "combat.input"; response: string; elapsedMs?: number; moveBy?: number }
+  | {
+      kind: "combat.input";
+      response: string;
+      elapsedMs?: number;
+      moveBy?: number;
+    }
   | { kind: "wait"; ticks: number }
   | { kind: "trade"; good: string; qty: number; sell: boolean }
   | { kind: "haggle" }

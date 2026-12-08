@@ -29,7 +29,16 @@ from mace.engine.craft.scope import (
 )
 from mace.model import Fallback, FallbackMatch, NearMiss, RecipeInput
 
-__all__ = ["Fell", "Near", "fall_back", "lost_by_names", "names", "near_miss"]
+__all__ = [
+    "Fell",
+    "Near",
+    "covers",
+    "extras",
+    "fall_back",
+    "lost_by_names",
+    "names",
+    "near_miss",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -294,3 +303,51 @@ def _is(context: RuleContext, pack: str, match: FallbackMatch, kind: str) -> boo
         return match.tag in definition_of(context, kind).tags
     assert match.item is not None
     return context.library.resolve(match.item, "entities", within=pack) == kind
+
+
+def covers(context: RuleContext, verb_pack: str, fallback: Fallback, kind: str) -> bool:
+    """Whether a fallback could answer an attempt that includes a thing.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    verb_pack : str
+        The pack that defines the verb, which its bare references resolve in.
+    fallback : Fallback
+        The fallback.
+    kind : str
+        Qualified entity id.
+
+    Returns
+    -------
+    bool
+        True when the thing is what the fallback asks about: it could be
+        part of a selection that fallback catches.
+    """
+    match = fallback.if_all if fallback.if_all is not None else fallback.if_any
+    assert match is not None
+    return _is(context, verb_pack, match, kind)
+
+
+def extras(context: RuleContext, scoped: Scoped) -> list[Part]:
+    """The things a recipe's near misses expect to find in a wrong guess.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    scoped : Scoped
+        The recipe.
+
+    Returns
+    -------
+    list of Part
+        One per `extra` row of each near miss, in the order written.
+    """
+    start = len(parts_of(context, scoped)) + 1
+    return [
+        _extra(context, scoped, row, start)
+        for miss in scoped.recipe.near_misses
+        for row in miss.extra
+    ]

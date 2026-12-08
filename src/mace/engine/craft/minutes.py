@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from mace.engine.context import RuleContext
 
-__all__ = ["ticks_for"]
+__all__ = ["ticks_for", "world_minutes"]
 
 
 def ticks_for(context: RuleContext, minutes: int) -> int:
@@ -35,3 +35,26 @@ def ticks_for(context: RuleContext, minutes: int) -> int:
         state.craft_minutes + max(minutes, 0), context.clock.minutes_per_tick
     )
     return ticks
+
+
+def world_minutes(context: RuleContext) -> int:
+    """How many world minutes have gone by since tick zero.
+
+    The clock's whole ticks and the crafting remainder that has not yet filled
+    one, which are never both counting the same minute: a craft of ten minutes
+    that spends no tick adds ten here, and a tick that passes adds a tick's
+    minutes while the remainder it consumed leaves. A `lifespan` counted in
+    minutes runs against this.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    int
+        `tick × minutes per tick + remainder`.
+    """
+    state = context.state
+    return state.tick * context.clock.minutes_per_tick + state.craft_minutes

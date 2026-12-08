@@ -1,0 +1,14 @@
+id: feedback-test
+name: "Feedback Test"
+version: 0.1.0
+kind: game
+maceVersion: "^0.1"
+license: CC-BY-4.0
+description: >
+  A staged fire (smouldering tinder, a small flame, a campfire) that each
+  burns down on its own clock in minutes, a quest stage that aims at the
+  campfire, and a bench that answers wrong guesses with warmer and colder. A
+  fixture for the feedback golden replay and its tests; it is not a game
+  anyone is meant to play.
+requires:
+  - {id: mace.core, version: "^0.1"}

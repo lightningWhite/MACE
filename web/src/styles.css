@@ -4658,3 +4658,28 @@ button:disabled {
     padding-inline: 0;
   }
 }
+
+/* Junk: nothing could use it. Still selectable, only quieter. */
+.bench-thing-junk {
+  opacity: 0.5;
+}
+
+/* Open help: goes with everything picked so far. */
+.bench-thing-with {
+  border-color: var(--life);
+  box-shadow: inset 0.2rem 0 0 var(--life);
+}
+
+.bench-new {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--life);
+}
+
+/* A result drawn where the player tapped sits just under the control. */
+.bench-verbs + .bench-think + .bench-latest,
+.card .bench-latest {
+  margin-block-start: 0.5rem;
+}

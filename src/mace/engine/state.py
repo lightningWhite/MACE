@@ -221,6 +221,12 @@ class EntityState:
         Ticks this instance has left, when its definition has a `lifespan`.
         Counts down once per world tick, wherever the player is. Session
         state: the definition's `ticks` is only where it starts.
+    expires_at : int or None
+        The world minute this instance runs out, when its definition's
+        `lifespan` is counted in `minutes`. Absolute (`tick × minutes per tick`
+        plus the crafting remainder), and set when the instance is first
+        settled into the world, so a lifespan does not count the action that
+        made it. Session state.
     fresh : bool
         Set when the instance was put into the world and cleared when the world
         is next synced, so that a lifespan does not count the tick that made
@@ -260,6 +266,7 @@ class EntityState:
     stat_caps: dict[str, float] = field(default_factory=dict)
     resolved_stats: dict[str, float] = field(default_factory=dict)
     lifespan: int | None = None
+    expires_at: int | None = None
     fresh: bool = False
     responding: set[int] = field(default_factory=set)
     uses_left: dict[str, int] = field(default_factory=dict)

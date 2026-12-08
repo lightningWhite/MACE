@@ -6,7 +6,8 @@ says how many things they could make that they have not thought of. At
 `guided` and `open` help a second names a thing at hand that is part of one,
 and a third says what to do with it. The recipe it points at is the easiest
 first (lowest `needsSkill`, then content order), so the help is the same on
-every replay.
+every replay. When a current quest stage `aims` at recipes, the ones that lead
+toward an aim come first, nearest first, and the thought may say which aim.
 
 The engine sends data and the front-end phrases it: nothing here is flavour.
 """
@@ -15,8 +16,9 @@ from __future__ import annotations
 
 from mace.engine.actions import Think
 from mace.engine.context import RuleContext
-from mace.engine.craft import know, scope
+from mace.engine.craft import aim, know, scope
 from mace.engine.craft.make import Plan, plan
+from mace.engine.craft.warmth import label
 from mace.engine.craft.work import NOTHING_TO_MAKE_WITH, Result
 from mace.engine.events import CraftRefused, CraftThought, Event
 
@@ -119,12 +121,29 @@ def think(context: RuleContext, _action: Think, events: list[Event]) -> Result:
     state.think_step = min(state.think_step + 1, LAST_STEP)
 
     options = makeable(context)
-    part = name = hint = hint_from = None
-    if scope.help_level(context) != "strict" and state.think_step >= 2 and options:
+    toward = None
+    leaning = aim.closure(context)
+    if leaning:
+        # Stable, so what the story is not aiming at keeps its usual order.
+        options.sort(
+            key=lambda planned: leaning.get(planned.scoped.id, (len(leaning) + 99, ""))[
+                0
+            ]
+        )
+    part = name = hint = hint_from = lacking = None
+    pointing = scope.help_level(context) != "strict" and state.think_step >= 2
+    if pointing and leaning and not any(one.scoped.id in leaning for one in options):
+        # The story is aiming somewhere and nothing toward it can be made yet:
+        # do not point at unrelated recipes, say what is lacking.
+        lacking, toward = _lacking(context, leaning, held)
+    elif pointing and options:
         chosen = options[0]
         part = chosen.parts[0].using
         assert part is not None
         name = scope.definition_of(context, part).name
+        if leaning.get(chosen.scoped.id, (0, ""))[0] >= 1:
+            aimed = scope.find_recipe(context, leaning[chosen.scoped.id][1])
+            toward = aimed.recipe.name
         if state.think_step >= LAST_STEP:
             recipe = chosen.scoped.recipe
             if recipe.hint is not None:
@@ -134,5 +153,77 @@ def think(context: RuleContext, _action: Think, events: list[Event]) -> Result:
                 prompt = scope.find_verb(context, verb_id)[1].prompt
                 if prompt is not None:
                     hint, hint_from = prompt, "verb"
-    events.append(CraftThought(len(options), part, name, hint, hint_from))
+    events.append(
+        CraftThought(len(options), part, name, hint, hint_from, toward, lacking)
+    )
     return Result(minutes=found.think_minutes)
+
+
+def _lacking(
+    context: RuleContext,
+    leaning: dict[str, tuple[int, str]],
+    held: scope.Holdings,
+) -> tuple[str | None, str | None]:
+    """What stands between the player and an aim, followed down to what to find.
+
+    Starts at the first aimed recipe. Takes its first part not at hand. If a
+    recipe in the closure makes that part (by item or tag, the first in
+    content order, never one already visited), the part is something to make,
+    so go into that recipe and take its first part not at hand. Stops at a part
+    nothing makes: a raw material to go and find, and the answer.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    leaning : dict
+        The aim closure: recipe id to `(distance, aim)`.
+    held : Holdings
+        What is at hand.
+
+    Returns
+    -------
+    tuple of (str or None, str or None)
+        The label of that part (None if the author gave an item part no label,
+        so no item is named), and the name of the aim when the recipe it
+        belongs to is not the aim itself.
+    """
+    recipes = {one.id: one for one in scope.recipes_in_scope(context)}
+    first = next((one for one in aim.aims(context) if one in leaning), None)
+    if first is None:
+        return None, None
+
+    def at_hand(part: scope.Part) -> bool:
+        return any(scope.provides(context, part, kind) for kind in held.kinds())
+
+    visited = {first}
+    current = recipes[first]
+    while True:
+        missing = next(
+            (part for part in scope.parts_of(context, current) if not at_hand(part)),
+            None,
+        )
+        if missing is None:
+            return None, None
+        maker = next(
+            (
+                one
+                for one in recipes.values()
+                if one.id in leaning
+                and one.id not in visited
+                and scope.usable_verb(context, one) is not None
+                and any(
+                    scope.provides(context, missing, kind)
+                    for kind in aim.outputs(context, one)
+                )
+            ),
+            None,
+        )
+        if maker is None:
+            said = label(current, missing)
+            toward = None
+            if current.id != first:
+                toward = recipes[first].recipe.name
+            return said, toward
+        visited.add(maker.id)
+        current = maker

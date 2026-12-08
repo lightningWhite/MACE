@@ -1,13 +1,16 @@
 # 15. Crafting — Making Things by Discovery
 
-> **Status:** designed; steps 1 (recipes and verbs, items only) and 2 (the
-> world: fixtures, placing, lifespans, tool uses) are built. The
+> **Status:** designed; steps 1 (recipes and verbs, items only), 2 (the
+> world: fixtures, placing, lifespans, tool uses), 3 (failure, hints and
+> fallbacks), the web Workbench and step 4b (feedback from the first playtest)
+> are built. The
 > decisions and the alternatives that were
 > turned down are in [ADR-0017](decisions/0017-crafting-by-discovery.md)
 > (discovery and know-how) and [ADR-0018](decisions/0018-practice-and-gathering.md)
 > (practice and gathering) and [ADR-0019](decisions/0019-lots-grades-and-spoilage.md)
 > (quality and spoilage) and [ADR-0020](decisions/0020-exposure-hazards-and-protection.md)
-> (exposure hazards and protection).
+> (exposure hazards and protection) and [ADR-0021](decisions/0021-discovery-by-feedback.md)
+> (discovery by feedback, from the first playtest).
 
 A castaway washes up with a knife and a wet shirt. By the time the hurricane
 arrives they need a fire that will stay lit, a shelter that keeps the rain off,
@@ -411,6 +414,63 @@ then answers in this order:
 5. **A verb fallback matches:** its `say`, its output, its `lose`, the verb's
    `minutes`. See [Fallbacks](#fallbacks-the-charred-mess).
 6. **Nothing matches:** the verb's `say`, the verb's `minutes`, nothing lost.
+   Under `guided` and `open` help the answer also carries a
+   [warmer or colder](#warmer-and-colder) hint.
+
+### Warmer and colder
+
+A wrong guess is the commonest thing a player does, and "nothing comes of it"
+teaches nothing. Under `guided` and `open` help, step 6 above is answered with
+how near the guess was. The engine sends data, a `warmth` on `craft.failed`;
+the front-end phrases it.
+
+Only recipes the player has not discovered count, that are not `secret` and
+whose verb is known and usable at the Workbench, in content order. The first
+recipe for which one of these holds answers, tried in this order:
+
+| `warmth.kind` | When | Phrased as |
+|---|---|---|
+| `closer`, with `part` | Same verb, and the selection fills some of the recipe's parts (inputs and tools, by fit) and nothing else: a proper subset. `part` is the **label** of the first part still missing, in card order. | "You're onto something. It still wants something to strike it with." |
+| `wrong-verb` | A different verb, and the selection fills every part exactly. | "These belong together, but not like that." |
+| `extra` | Same verb, and the selection holds everything the recipe wants and more. | "Something here is getting in the way." |
+
+- It **replaces only step 6**. A recipe that matches, a near miss and a
+  fallback all still win, so an author's own answer is never talked over.
+- **It never names an item.** A part is named by its `label`, the description
+  an author wrote ("something to strike it with"). An item part with no
+  authored `label` would be named by the item, so `part` is left out and the
+  front-end says "It wants something more." A tag part's label is the tag's
+  own words and is sent.
+- **A recipe the player already knows is skipped**: being "onto" something you
+  can already make is no help.
+- It costs the verb's minutes, loses nothing, and the attempt is recorded as
+  tried like any other non-recipe answer. `strict` is unchanged.
+
+### Which things are of use
+
+The workbench projection tells the front-end which things are not worth
+guessing with. A thing is **of use** when a recipe (not `secret`, verb known
+and usable) names it as an input or tool, by item or by tag, or as the `extra` of one of its near misses (those exist to teach), or when a known
+verb's fallback that makes something or says something could be answering a
+guess with it in (so the beach cobble a *strike* fallback sparks off is not
+junk).
+
+- `guided` and `open`: a thing not of use has `junk: true`. Front-ends grey
+  it. It stays selectable: the player may know better.
+- `open` also sends `goesWith` on every thing: the indices of the recipes it
+  could be a part of. The indices are **opaque**, positions among the
+  non-secret, usable-verb recipes in content order, never ids or names. The
+  selection lives in the front-end, so the front-end first intersects the
+  groups of **all** the selected things, then highlights a thing that is in
+  one of the groups left: some one recipe could take it and everything picked.
+  That is set intersection on data the engine chose; it decides nothing and
+  names no recipe, so nothing undiscovered leaks by id. It does reveal that
+  the things held share a recipe, which is the point of the highlight, and why
+  it is `open` only.
+- `strict`: no `junk`, no `goesWith`.
+- The CLI marks junk with a `(no use)` suffix. It does not use `goesWith`: the
+  terminal takes the whole selection in one line, so there is no half-made
+  selection to highlight against.
 
 ### Matching is exact
 
@@ -852,8 +912,32 @@ hold, or go and find more. "None" is a hint too: you need to go looking.
 The phrasing comes from the verb's `prompt` ("Bind them together") unless the
 recipe has its own `hint`. The recipe chosen is the undiscovered, makeable one
 with the lowest `needsSkill`, then the first in content order, so the help
-points at the easiest thing first and is the same on every replay. The steps
+points at the easiest thing first and is the same on every replay, unless a
+quest stage is aiming somewhere (below). The steps
 reset when the player makes something or what's at hand changes.
+
+**Think leans toward the story.** A quest stage may list `aims: [campfire]`,
+the recipes it is about. Think then prefers the **aim closure** of the current
+stages of the active quests: the aimed recipes themselves, and any recipe whose
+output (an item or a placed fixture) can fill a part, by item or tag, of a
+recipe already in the closure, transitively. Among the undiscovered makeable
+recipes it orders by distance to an aim (aims first), then as before.
+`craft.thought` may then carry `toward`, the aimed recipe's name, and the
+front-end adds "It might be a step toward the campfire." Only aims are ever
+named: the story has already told the player about them. With no `aims`
+nothing changes, and `strict` still only counts.
+
+**When nothing toward the aim can be made yet,** guided and open Think does
+not fall back to unrelated recipes (it would suggest cutting the shirt when the
+player needs fire). Instead, on the part-naming step, `craft.thought` carries
+`lacking`, found by descending from the aim: start at the first aimed recipe
+and take its first part not at hand. If a recipe in the closure makes that part
+(by item or tag; the first in content order, never one already visited), go
+into that recipe and take *its* first part not at hand. Stop at a part nothing
+makes, a raw material to go and find, and send its label (labels only, with the
+same no-item-name rule as warmth). `toward` is the aim's name unless the
+recipe reached is the aim itself. The count is unchanged. The front-ends phrase
+it: "You'd need dry tinder. It might be a step toward the campfire."
 
 **Each think costs a little time**, ten minutes by default
 (`game.rules.crafting.thinkMinutes`), because sitting and thinking is time not
@@ -891,12 +975,33 @@ fixtures with scenes. The rest is a few small, general additions:
 current location, in session state. It is listed there, can be interacted with,
 and can be an input to further recipes, as an ordinary fixture.
 
-**Fixtures that burn down.** A new `lifespan` on any entity: `{ticks, becomes?}`.
+**Fixtures that burn down.** A new `lifespan` on any entity: `{ticks, becomes?}`
+(or `minutes`, [below](#lifespans-in-minutes)).
 When it runs out, the entity is removed, or replaced with `becomes`. A campfire
 (`lifespan: {ticks: 72, becomes: embers}`) is a day and a half of fire, then
 embers that a recipe can rekindle with fresh kindling and no flint.
 `lifespan` can be extended by a recipe: *feed the fire* consumes the campfire and
 some wood and places a fresh campfire.
+
+#### Lifespans in minutes
+
+`lifespan` takes `minutes` instead of `ticks` (exactly one of them). The
+world's minutes elapsed are `tick × minutes per tick + the crafting
+remainder` (the part of a craft's time that has not yet filled a tick), a
+single number, so a tick that passes and a remainder it consumes are never
+counted twice. An instance with a minute lifespan stores an absolute expiry in
+world minutes, set when it is first settled into the world, so the action that
+made it does not count against it (as for ticks). It expires at the same
+points a tick lifespan does, and also after a crafting action that adds minutes
+without a tick: ten minutes of failed guessing really can let the glow go out.
+`becomes`, `say` and the `entity.expired` event are as for ticks. A
+replacement with a minute lifespan starts from the exact minute the old one
+ended (`expires_at = old.expires_at + minutes`), so a chain of stages loses no
+minutes; a replacement with a tick lifespan starts fresh, as before.
+
+For both kinds the clock starts only in the sync at the **end** of the action
+that made the instance, not at the first per-tick sync inside it, so a craft
+of several ticks does not age what it has just made.
 
 **Weather that matters.** Entities already have `env` responses. Two new effects,
 `removeEntity` and `replaceEntity`, let a fixture react to weather: an
@@ -1506,13 +1611,13 @@ Everything above fits the architecture rules in CLAUDE.md:
   | Event | Payload |
   |---|---|
   | `craft.made` | `recipe`, `name`, `used` (what was consumed), `made` (what appeared), `firstTime` |
-  | `craft.failed` | `verb`, `things`, `lost`, and `recipe` only if it was a recipe that matched (its moment or its dice failed it), and `made` only if a verb fallback made something |
+  | `craft.failed` | `verb`, `things`, `lost`, and `recipe` only if it was a recipe that matched (its moment or its dice failed it), and `made` only if a verb fallback made something, and `warmth` (`{kind: closer\|wrong-verb\|extra, part?}`) only for a guess that matched nothing at guided or open help |
   | `craft.refused` | `verb`, `reason` (the `cannot` text, or "already tried", or "need more X") |
   | `recipe.learned` | `recipe`, `name` |
   | `entity.expired` | `entity`, `definition`, `at`, and `becomes` if it was replaced |
   | `entity.placed` | `entity`, `definition`, `at` |
   | `entity.removed` | `entity`, `definition`, `at`, `why` (`removed`, `consumed` or `replaced`) |
-  | `craft.thought` | `count`, and from the second think at guided or open help `part` and `name`, from the third `hint` and `hintFrom` (`recipe` or `verb`) |
+  | `craft.thought` | `count`, and from the second think at guided or open help `part` and `name`, from the third `hint` and `hintFrom` (`recipe` or `verb`); `toward` (a recipe name) when a quest stage aims at what `part` leads toward, and `lacking` (the label of the raw material found by descending from the aim) when aims exist and nothing toward them is makeable yet |
   | `settings.crafting-help-changed` | `level`, or null for the game's own |
   | `gather.found` | `verb`, `source`, `found` (items and quantities), `scarcity` |
   | `gather.empty` | `verb`, `source`, `scarcity` |
@@ -1532,7 +1637,8 @@ Everything above fits the architecture rules in CLAUDE.md:
   `tried` (a set of `(sorted ids of the things, verb)` that matched no recipe),
   `makeWith` (the player's remembered part choices per recipe), the help level,
   the Think step reached, the minutes remainder, placed fixtures
-  with their remaining lifespans, forage stock per source and entry, the
+  with their remaining lifespans (ticks left, or the absolute world minute they
+  run out), forage stock per source and entry, the
   inventory's lots, wear on the copy in use (as `ammo` is kept today), and
   each actor's statuses with their expiry, next `every` tick and whether
   they're identified. Craft
@@ -1554,7 +1660,9 @@ Everything above fits the architecture rules in CLAUDE.md:
   Matching is a rule, and rules live in the engine.
   `help` is the level in effect and `helpChosen` the player's own choice (null
   when the game's applies), so a settings screen can mark "as the game sets
-  it" without working it out.
+  it" without working it out. Each pack and around thing carries `junk` (always
+  false at `strict`) and, at `open`, `goesWith`; see
+  [Which things are of use](#which-things-are-of-use).
 - **Turned on per game:** `game.rules.crafting`. Absent or `false` is off, so no
   existing game grows a Workbench it doesn't need, even one that requires a
   library shipping recipes. `true` is on with the defaults (`help: guided`,
@@ -1605,6 +1713,10 @@ otherwise.
    CLI: wash up, find what's lying about (placed by hand), and get a fire lit
    before dark. Discovery is the riskiest idea here. Either it's fun or it's
    a pixel hunt, and that's worth knowing before building the rest on it.
+   The playtest's lessons are [below](#what-the-first-playtest-taught).
+   **4b. Feedback from the first playtest:** lifespans in minutes, warmer and
+   colder answers, junk and goes-with on the bench, Think that aims at a quest
+   stage's recipes, results shown where the player is looking.
 5. **What's affecting you.** The `influences` projection, stat breakdowns,
    and the sheet in the CLI and web client, for the gear and modifiers that
    exist today. Changes the wire.
@@ -1668,6 +1780,84 @@ otherwise.
 - **Interruptions.** Like the CLI's bench, the web one gives way to
   `scene.entered`, `encounter`, `combat.begin` and `game.over`: the sheet comes
   down and the story column shows what is being asked.
+
+#### What the first playtest taught
+
+The owner played `packs/games/first-night` on a phone and found discovery too
+hard: "a guess-what-the-teacher-is-thinking game". The decision is
+[ADR-0021](decisions/0021-discovery-by-feedback.md): keep discovery and the
+hidden recipes, but make the world explain itself. What went wrong, and what
+to do about it as an author:
+
+- **Too many parts at once.** The campfire wanted tinder, three kindling, flint
+  and a knife in one go. *Prefer chains of two or three part recipes, where
+  each stage is a fixture or item whose description says what it wants next.*
+  The staged fire is the model: strike tinder with flint for **smouldering
+  tinder** ("a red eye in the grass; it wants kindling, and soon"), feed it
+  kindling for a **small flame** ("it leans toward anything dry; it wants
+  bigger sticks"), feed that for a **campfire**. Every step is a guess a
+  player can make from the last description. A stage that must be tended (the
+  glow goes out in half an hour) uses a `lifespan` in `minutes`.
+- **Near misses should not waste materials**, unless a real-world failure
+  would. A try that only lacked the kindling should leave the tinder alone. Use
+  `lose` when something truly would be ruined (wet tinder, a snapped line) and
+  say why in the `say`.
+- **Quantities are taken automatically.** The player selects *kinds* of thing,
+  never counts; the recipe takes what it needs. Do not ask the player to
+  pick "three of the kindling".
+- **Say what a thing wants.** The description of a half-made thing is the
+  cheapest hint there is ([above](#descriptions-are-the-cheapest-hint)); the
+  engine's warmer-or-colder answer names a missing part by its `label`, so give
+  every part a `label` that reads as a clue ("something to strike it with"),
+  not as a name.
+- **Aim the story.** Put `aims: [campfire]` on the quest stage that is about
+  the fire, so Think points at what leads toward it and not at the shirt.
+- **Greyed junk and "goes with"** (guided and open) stop the pack from being a
+  pile of equally likely suspects. Make sure a thing that only a verb fallback
+  uses (a beach stone you can spark) has the tag the fallback names, or it will
+  be greyed.
+- **Show the result where the player is looking.** The web bench draws the
+  result of a Craft, Make or Think directly under the verbs or the card that
+  was tapped, and scrolls it into view, because on a phone the top of the
+  panel is off screen.
+- **Hitpoints are shown whole, and zero only when it is zero.** The playtester
+  was "dead at the bench" for a turn because the sheet rounded 0.4 to 0. The
+  engine judges the lose conditions after every action that passes time, the
+  bench's included (a test pins this, with and without a whole tick passing);
+  the sheet now shows 1 for anything above zero.
+
+#### Decisions made building step 4b
+
+- **Warmth considers recipes the player has not yet discovered** (not the
+  spec's wording, which says only "not secret"): hinting toward something
+  already known is noise. Within a recipe the order is closer, wrong-verb,
+  extra; across recipes it is content order.
+- **An unlabelled item part is not named**: its label would be the item's name,
+  which warmth must never give away; a tag part's label is the tag's words and
+  is sent. A recipe with a verb that names nothing is skipped silently
+  (`mace validate` already reports it).
+- **A lifespan's clock starts at the end of the action that made it**, for
+  ticks and minutes alike (or at once, for what was never new, such as an
+  author's placement at game start). An earlier version started it at the first
+  per-tick sync, so an action spanning two ticks aged what it had just made.
+- **A replacement continues its predecessor's minutes**, as above.
+- **Think with aims but nothing makeable toward them names what is lacking**
+  (`craft.thought.lacking`) instead of pointing at an unrelated recipe; see
+  Think above.
+- **`toward` is only sent when the chosen recipe leads toward the aim**, not
+  when it is the aim itself.
+- **A guess made under `strict` stays tried.** Tried attempts are recorded
+  whatever the help level, so switching to `guided` later does not give an
+  earlier guess its warmth; it is refused as already tried.
+- **The CLI shows junk as `(no use)` and does not use `goesWith`** (see above).
+- **Pickups** in the web transcript use the names the engine projected (`+1
+  Dry Grass`), as before; the bench marks a thing that has just arrived with a
+  small *new*.
+- **One existing golden changed on purpose.**
+  `tests/golden_craft/discover-and-make-a-spear.json` gained a `warmth` field
+  on a wrong guess made at the default `guided` help. `crafting.json`, the web
+  client's recording of that pack, was regenerated for `junk` and `goesWith`.
+  `tests/golden/` and `frames.json` are untouched.
 
 ---
 

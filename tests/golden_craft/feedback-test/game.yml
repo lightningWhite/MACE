@@ -1,0 +1,14 @@
+game:
+  name: "Feedback Test"
+  introduction:
+    - "You kneel in a dry hollow with a handful of things and a fire to make."
+  player:
+    entity: castaway
+    startLocation: hollow
+  world:
+    startRegion: shore
+  rules:
+    crafting: {help: guided, thinkMinutes: 10}
+  quests: [make-a-fire]
+  winConditions:
+    - {questComplete: make-a-fire}

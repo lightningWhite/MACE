@@ -1,0 +1,1116 @@
+{
+  "name": "feedback-warmer-colder-and-minute-lifespans",
+  "summary": "Feedback from the first playtest: a quest stage aims at the campfire, so the second Think points at the dry grass 'toward the campfire' though the shirt comes first in content order; wrong guesses are answered warmer and colder (closer, naming the first missing part by its label; wrong verb; extra), a near miss the author wrote and a verb fallback still win, and none of it costs more than the verb's minutes; a smouldering-tinder fixture with a 25-minute lifespan is struck, left for two ten-minute guesses that spend no whole tick, and goes out on the second (a lifespan in minutes, aged by crafting time as well as by ticks); it is struck again, fed into a small flame (45 minutes), and left to gutter out over two ticks.",
+  "pack": "feedback-test",
+  "seed": "feedback",
+  "actions": [
+    {
+      "kind": "think"
+    },
+    {
+      "kind": "think"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "twig"
+      ],
+      "verb": "combine"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "dry-grass",
+        "flint"
+      ],
+      "verb": "combine"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "dry-grass",
+        "flint",
+        "twig"
+      ],
+      "verb": "strike"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "wet-tinder",
+        "knife",
+        "twig"
+      ],
+      "verb": "combine"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "cobble"
+      ],
+      "verb": "strike"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "dry-grass",
+        "flint"
+      ],
+      "verb": "strike"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "shell"
+      ],
+      "verb": "combine"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "shell"
+      ],
+      "verb": "strike"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "shell",
+        "twig"
+      ],
+      "verb": "combine"
+    },
+    {
+      "kind": "make",
+      "recipe": "glow"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "smouldering-tinder",
+        "twig"
+      ],
+      "verb": "combine"
+    },
+    {
+      "kind": "wait",
+      "ticks": 2
+    },
+    {
+      "kind": "think"
+    }
+  ],
+  "packs": {
+    "mace.core": "0.1.0",
+    "feedback-test": "0.1.0"
+  },
+  "stream": [
+    {
+      "action": null,
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "You kneel in a dry hollow with a handful of things and a fire to make.",
+          "pause": false,
+          "role": "introduction"
+        },
+        {
+          "kind": "moved",
+          "from": null,
+          "to": "feedback-test:hollow",
+          "route": null,
+          "ticks": 0
+        },
+        {
+          "kind": "weather.changed",
+          "region": "feedback-test:shore",
+          "condition": "feedback-test:clear",
+          "name": "clear",
+          "intensity": 0.7505,
+          "tags": [],
+          "visibility": 1.0,
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "text": null
+        },
+        {
+          "kind": "narrate",
+          "text": "The Hollow",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "A dry hollow above the shore.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "think"
+      },
+      "events": [
+        {
+          "kind": "craft.thought",
+          "count": 3
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "think"
+      },
+      "events": [
+        {
+          "kind": "craft.thought",
+          "count": 3,
+          "part": "feedback-test:dry-grass",
+          "name": "Dry Grass",
+          "toward": "Campfire"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "twig"
+        ],
+        "verb": "combine"
+      },
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "Nothing comes of it.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "mace.core:combine",
+          "things": [
+            "feedback-test:twig"
+          ],
+          "lost": [],
+          "warmth": {
+            "kind": "closer",
+            "part": "the glowing tinder"
+          }
+        },
+        {
+          "kind": "world.time",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:30",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "dry-grass",
+          "flint"
+        ],
+        "verb": "combine"
+      },
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "Nothing comes of it.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "mace.core:combine",
+          "things": [
+            "feedback-test:dry-grass",
+            "feedback-test:flint"
+          ],
+          "lost": [],
+          "warmth": {
+            "kind": "wrong-verb"
+          }
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:30",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "dry-grass",
+          "flint",
+          "twig"
+        ],
+        "verb": "strike"
+      },
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "Nothing comes of it.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "feedback-test:strike",
+          "things": [
+            "feedback-test:dry-grass",
+            "feedback-test:flint",
+            "feedback-test:twig"
+          ],
+          "lost": [],
+          "warmth": {
+            "kind": "extra"
+          }
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:30",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "wet-tinder",
+          "knife",
+          "twig"
+        ],
+        "verb": "combine"
+      },
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "The damp stuff only smokes and sulks.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "mace.core:combine",
+          "things": [
+            "feedback-test:knife",
+            "feedback-test:twig",
+            "feedback-test:wet-tinder"
+          ],
+          "lost": []
+        },
+        {
+          "kind": "world.time",
+          "tick": 2,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 2,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:00",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "cobble"
+        ],
+        "verb": "strike"
+      },
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "Sparks, but they die before they land on anything.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "feedback-test:strike",
+          "things": [
+            "feedback-test:cobble"
+          ],
+          "lost": []
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 2,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:00",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "dry-grass",
+          "flint"
+        ],
+        "verb": "strike"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "feedback-test:castaway",
+          "item": "feedback-test:dry-grass",
+          "delta": -1,
+          "quantity": 1
+        },
+        {
+          "kind": "entity.placed",
+          "entity": "feedback-test:smouldering-tinder",
+          "instance": "feedback-test:smouldering-tinder",
+          "at": "feedback-test:hollow"
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "feedback-test:glow",
+          "name": "Smouldering Tinder",
+          "used": [
+            {
+              "item": "feedback-test:dry-grass",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "place": "feedback-test:smouldering-tinder",
+              "qty": 1
+            }
+          ],
+          "firstTime": true
+        },
+        {
+          "kind": "narrate",
+          "text": "A spark lands, and the tinder takes it: a red eye in the grass.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "recipe.learned",
+          "recipe": "feedback-test:glow",
+          "name": "Smouldering Tinder"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 2,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:00",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "shell"
+        ],
+        "verb": "combine"
+      },
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "Nothing comes of it.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "mace.core:combine",
+          "things": [
+            "feedback-test:shell"
+          ],
+          "lost": []
+        },
+        {
+          "kind": "world.time",
+          "tick": 3,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 3,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:30",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "shell"
+        ],
+        "verb": "strike"
+      },
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "Nothing comes of it.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "feedback-test:strike",
+          "things": [
+            "feedback-test:shell"
+          ],
+          "lost": []
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 3,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:30",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "shell",
+          "twig"
+        ],
+        "verb": "combine"
+      },
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "Nothing comes of it.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "mace.core:combine",
+          "things": [
+            "feedback-test:shell",
+            "feedback-test:twig"
+          ],
+          "lost": []
+        },
+        {
+          "kind": "entity.expired",
+          "entity": "feedback-test:smouldering-tinder",
+          "definition": "feedback-test:smouldering-tinder",
+          "becomes": "feedback-test:ash",
+          "at": "feedback-test:hollow"
+        },
+        {
+          "kind": "narrate",
+          "text": "The glow in the tinder dims, and goes out.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 3,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:30",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "make",
+        "recipe": "glow"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "feedback-test:castaway",
+          "item": "feedback-test:dry-grass",
+          "delta": -1,
+          "quantity": 0
+        },
+        {
+          "kind": "entity.placed",
+          "entity": "feedback-test:smouldering-tinder",
+          "instance": "feedback-test:smouldering-tinder",
+          "at": "feedback-test:hollow"
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "feedback-test:glow",
+          "name": "Smouldering Tinder",
+          "used": [
+            {
+              "item": "feedback-test:dry-grass",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "place": "feedback-test:smouldering-tinder",
+              "qty": 1
+            }
+          ],
+          "firstTime": false
+        },
+        {
+          "kind": "narrate",
+          "text": "A spark lands, and the tinder takes it: a red eye in the grass.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "world.time",
+          "tick": 4,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 4,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "02:00",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "smouldering-tinder",
+          "twig"
+        ],
+        "verb": "combine"
+      },
+      "events": [
+        {
+          "kind": "entity.removed",
+          "entity": "feedback-test:smouldering-tinder",
+          "instance": "feedback-test:smouldering-tinder",
+          "at": "feedback-test:hollow",
+          "why": "consumed"
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "feedback-test:castaway",
+          "item": "feedback-test:twig",
+          "delta": -2,
+          "quantity": 6
+        },
+        {
+          "kind": "entity.placed",
+          "entity": "feedback-test:small-flame",
+          "instance": "feedback-test:small-flame",
+          "at": "feedback-test:hollow"
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "feedback-test:small-flame",
+          "name": "Small Flame",
+          "used": [
+            {
+              "item": "feedback-test:smouldering-tinder",
+              "qty": 1
+            },
+            {
+              "item": "feedback-test:twig",
+              "qty": 2
+            }
+          ],
+          "made": [
+            {
+              "place": "feedback-test:small-flame",
+              "qty": 1
+            }
+          ],
+          "firstTime": true
+        },
+        {
+          "kind": "narrate",
+          "text": "You feed the glow twigs, one at a time, and it climbs into a flame.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "recipe.learned",
+          "recipe": "feedback-test:small-flame",
+          "name": "Small Flame"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 4,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "02:00",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 2
+      },
+      "events": [
+        {
+          "kind": "entity.expired",
+          "entity": "feedback-test:small-flame",
+          "definition": "feedback-test:small-flame",
+          "becomes": "feedback-test:embers",
+          "at": "feedback-test:hollow"
+        },
+        {
+          "kind": "narrate",
+          "text": "The little flame gutters down to embers.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "world.time",
+          "tick": 6,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 2,
+          "minutes": 60
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 6,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "03:00",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "think"
+      },
+      "events": [
+        {
+          "kind": "craft.thought",
+          "count": 2
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Strand",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 6,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "03:00",
+          "location": "feedback-test:hollow",
+          "place": "The Hollow",
+          "region": "feedback-test:shore",
+          "weather": "feedback-test:clear",
+          "sky": "clear",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    }
+  ]
+}

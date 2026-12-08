@@ -4261,12 +4261,33 @@
     },
     "Lifespan": {
       "additionalProperties": false,
-      "description": "How long an entity lasts, once it is in the world.\n\nA campfire is a day and a half of fire and then embers; a placed snare is\ngood for a week. The count runs in ticks, per instance, from the moment the\ninstance exists: a fixture an author placed at game start begins counting\nat game start. When it runs out the instance is removed, or replaced by\n`becomes` at the same place.\n\nAttributes\n----------\nticks : int\n    How many ticks the instance lasts.\nbecomes : str or None\n    What takes its place. None means it is simply gone. The replacement\n    has its own lifespan, if it has one, starting then.\nsay : str or None\n    Narrated when it runs out and the player is there to see it. Nothing\n    is said otherwise: flavour is content's to supply.",
+      "description": "How long an entity lasts, once it is in the world.\n\nA campfire is a day and a half of fire and then embers; a placed snare is\ngood for a week. The count runs in ticks, per instance, from the moment the\ninstance exists: a fixture an author placed at game start begins counting\nat game start. When it runs out the instance is removed, or replaced by\n`becomes` at the same place.\n\nA lifespan is counted in `ticks` or in `minutes`, exactly one. Minutes are\nworld minutes (`tick \u00d7 minutes per tick`, plus the crafting remainder), so\na fire that lasts ninety minutes is not at the mercy of the game's tick\nlength, and ten minutes spent at the Workbench age it by ten.\n\nAttributes\n----------\nticks : int or None\n    How many ticks the instance lasts.\nminutes : int or None\n    How many world minutes the instance lasts. Exactly one of `ticks` and\n    `minutes`.\nbecomes : str or None\n    What takes its place. None means it is simply gone. The replacement\n    has its own lifespan, if it has one, starting then.\nsay : str or None\n    Narrated when it runs out and the player is there to see it. Nothing\n    is said otherwise: flavour is content's to supply.",
       "properties": {
         "ticks": {
-          "minimum": 1,
-          "title": "Ticks",
-          "type": "integer"
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ticks"
+        },
+        "minutes": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minutes"
         },
         "becomes": {
           "anyOf": [
@@ -4294,9 +4315,6 @@
           "title": "Say"
         }
       },
-      "required": [
-        "ticks"
-      ],
       "title": "Lifespan",
       "type": "object"
     },
@@ -6078,7 +6096,7 @@
     },
     "QuestStage": {
       "additionalProperties": false,
-      "description": "One step of a quest.\n\nAttributes\n----------\nid : str\n    Stage id, referenced by the `questStage` condition.\njournal : str\n    What the player reads in the quest log while this stage is current.\ncomplete : tuple of Condition\n    Conditions that advance to the next stage.\nfail : tuple of Condition or None\n    Conditions that fail the whole quest.\non_enter : tuple of Effect\n    Effects fired when this stage becomes current.\ndeadline_ticks : int or None\n    Fails the quest once this stage has been current for this many ticks.\n    Shorthand for a tick-count `fail` condition, checked alongside `fail`\n    (either one failing the quest is enough).",
+      "description": "One step of a quest.\n\nAttributes\n----------\nid : str\n    Stage id, referenced by the `questStage` condition.\njournal : str\n    What the player reads in the quest log while this stage is current.\ncomplete : tuple of Condition\n    Conditions that advance to the next stage.\nfail : tuple of Condition or None\n    Conditions that fail the whole quest.\non_enter : tuple of Effect\n    Effects fired when this stage becomes current.\ndeadline_ticks : int or None\n    Fails the quest once this stage has been current for this many ticks.\n    Shorthand for a tick-count `fail` condition, checked alongside `fail`\n    (either one failing the quest is enough).\naims : tuple of str\n    The recipes this stage is about (docs/15-crafting.md \u00a7 Think). While\n    the stage is current, `Think` points at what leads toward them before\n    anything else, and may say \"it might help toward a campfire\". An aim\n    is a name the story has already given the player, so the name is\n    safe to say.",
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -6141,6 +6159,15 @@
           ],
           "default": null,
           "title": "Deadlineticks"
+        },
+        "aims": {
+          "default": [],
+          "items": {
+            "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Aims",
+          "type": "array"
         }
       },
       "required": [

@@ -5,6 +5,11 @@ projection and answered with `Craft` and `Make` actions. Nothing here matches
 a recipe, picks a part, or decides whether a verb can be done: the engine does
 that, and says so in its events.
 
+Things the engine marks as junk (nothing could use them) carry a "(no use)"
+suffix. `goesWith`, which lets the web client highlight what shares a recipe
+with the selection, is not used here: the terminal takes the whole selection
+in one line, so there is no half-made selection to highlight against.
+
 One numbered list holds everything that can be put on the bench: the pack
 first, then whatever is around the player (docs/15-crafting.md § The CLI
 Workbench). The player types the numbers they want, `2 5 7`, and then picks a
@@ -146,7 +151,8 @@ def _draw(renderer: Any, bench: dict[str, Any], things: list[dict[str, Any]]) ->
             renderer.line("  Around you:")
         count = f" ×{thing['qty']}" if thing["qty"] > 1 else ""
         worn = " (worn)" if thing["equipped"] else ""
-        renderer.line(f"    {number}. {thing['name']}{count}{worn}")
+        junk = "  (no use)" if thing["junk"] else ""
+        renderer.line(f"    {number}. {thing['name']}{count}{worn}{junk}")
     renderer.line("")
     renderer.line(
         "  Type the numbers of what to work with (`2 5 7`), `t` to think, `k` "

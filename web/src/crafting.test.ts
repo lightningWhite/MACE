@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { interrupts, thought } from "./crafting";
+import { interrupts, thought, warmth } from "./crafting";
 import type { CraftThought } from "./protocol";
 import { transcribe } from "./transcript";
 import { afterCraft } from "./test/wire";
@@ -43,9 +43,15 @@ describe("thought", () => {
     expect(thought(think({ ...part, hint: "Bind them together", hintFrom: "verb" }))).toMatch(
       /catching your eye\. You could bind them together\.$/,
     );
-    expect(thought(think({ ...part, hint: "You could take the edge to it.", hintFrom: "recipe" }))).toMatch(
-      /catching your eye\. You could take the edge to it\.$/,
-    );
+    expect(
+      thought(
+        think({
+          ...part,
+          hint: "You could take the edge to it.",
+          hintFrom: "recipe",
+        }),
+      ),
+    ).toMatch(/catching your eye\. You could take the edge to it\.$/);
   });
 });
 
@@ -95,9 +101,11 @@ describe("the transcript of a Workbench attempt", () => {
 
   it("says a tool wore out, with its name in lower case mid-sentence", () => {
     const worn = [{ kind: "item.wornOut", item: "g:flint-knife" }];
-    expect(transcribe(worn, { current: false }, null, { "g:flint-knife": "Flint Knife" })[0]?.text).toBe(
-      "The flint knife is worn out.",
-    );
+    expect(
+      transcribe(worn, { current: false }, null, {
+        "g:flint-knife": "Flint Knife",
+      })[0]?.text,
+    ).toBe("The flint knife is worn out.");
     expect(transcribe(worn)[0]?.text).toBe("The flint-knife is worn out.");
   });
 
@@ -113,4 +121,61 @@ describe("the transcript of a Workbench attempt", () => {
     expect(said(8)).toEqual(["Crafting help set to open."]);
     expect(said(9)).toEqual(["Crafting help set to as the game sets it."]);
   });
+});
+
+describe("warmth", () => {
+  // The same sentences as `warmth()` in mace/cli/play.py.
+  it("says it is onto something, and what it still wants in the recipe's own words", () => {
+    expect(warmth({ kind: "closer", part: "something to strike it with" })).toBe(
+      "You're onto something. It still wants something to strike it with.",
+    );
+    expect(warmth({ kind: "closer" })).toBe("You're onto something. It wants something more.");
+  });
+
+  it("says when the things belong together but the verb is wrong, or something is in the way", () => {
+    expect(warmth({ kind: "wrong-verb" })).toBe("These belong together, but not like that.");
+    expect(warmth({ kind: "extra" })).toBe("Something here is getting in the way.");
+  });
+
+  it("is said beside the failure's narration in the transcript, and nothing otherwise", () => {
+    const said = (extra: object) =>
+      transcribe([
+        {
+          kind: "narrate",
+          text: "Nothing comes of it.",
+          pause: false,
+          role: "say",
+        },
+        { kind: "craft.failed", verb: "v", things: [], lost: [], ...extra },
+      ]).map((one) => one.text);
+    expect(said({ warmth: { kind: "extra" } })).toEqual([
+      "Nothing comes of it.",
+      "Something here is getting in the way.",
+    ]);
+    expect(said({})).toEqual(["Nothing comes of it."]);
+  });
+});
+
+describe("thought, aimed", () => {
+  it("says what is lacking, then which aim it is toward", () => {
+    expect(
+      thought({ kind: "craft.thought", count: 2, lacking: "dry tinder", toward: "Campfire" }),
+    ).toContain("You'd need dry tinder. It might be a step toward the campfire.");
+  });
+
+  it("adds which aim a part leads toward", () => {
+    expect(
+      thought({
+        kind: "craft.thought",
+        count: 1,
+        part: "g:grass",
+        name: "Dry Grass",
+        toward: "Campfire",
+      }),
+    ).toContain("It might be a step toward the campfire.");
+  });
+});
+
+it("leaves the bench when the game ends there", () => {
+  expect(interrupts([{ kind: "stat.changed" }, { kind: "game.over" }])).toBe(true);
 });

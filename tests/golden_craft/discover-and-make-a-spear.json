@@ -178,7 +178,11 @@
           "things": [
             "spear-test:stick"
           ],
-          "lost": []
+          "lost": [],
+          "warmth": {
+            "kind": "closer",
+            "part": "something to tie it with"
+          }
         },
         {
           "kind": "choices",

@@ -9,7 +9,7 @@
  * from the `workbench` projection.
  */
 
-import type { CraftThought } from "./protocol";
+import type { CraftThought, Warmth } from "./protocol";
 
 /** Small counts, said as a person would. Larger ones are written as digits. */
 const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"];
@@ -44,7 +44,30 @@ export function thought(event: CraftThought): string {
         : event.hint;
     said += ` ${hint}`;
   }
+  if (event.lacking !== undefined) {
+    said += ` You'd need ${event.lacking}.`;
+  }
+  if (event.toward !== undefined) {
+    said += ` It might be a step toward the ${event.toward.toLowerCase()}.`;
+  }
   return said;
+}
+
+/**
+ * Phrase the engine's warmer-or-colder answer to a guess. Reads as `warmth()`
+ * in `mace/cli/play.py` does.
+ *
+ * @param warmth - the `warmth` of a `craft.failed` event.
+ * @returns what the player reads.
+ */
+export function warmth(warmth: Warmth): string {
+  if (warmth.kind === "closer") {
+    const wants =
+      warmth.part !== undefined ? `It still wants ${warmth.part}.` : "It wants something more.";
+    return `You're onto something. ${wants}`;
+  }
+  if (warmth.kind === "wrong-verb") return "These belong together, but not like that.";
+  return "Something here is getting in the way.";
 }
 
 /**

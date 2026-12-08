@@ -383,6 +383,13 @@ class Renderer:
             self.line(RULE)
             return
 
+        if event.kind == "craft.failed":
+            # What was said is the narration beside it; only the engine's
+            # warmer-or-colder answer is added here.
+            if "warmth" in payload:
+                self.line(f"  {warmth(payload['warmth'])}")
+            return
+
         aside = ASIDES.get(event.kind)
         if aside is not None:
             self.line(f"{aside}{_describe(event.kind, payload)}")
@@ -741,7 +748,36 @@ def thought(payload: dict[str, Any]) -> str:
         if payload["hintFrom"] == "verb":
             hint = f"You could {hint[:1].lower()}{hint[1:]}."
         line += f" {hint}"
+    if "lacking" in payload:
+        line += f" You'd need {payload['lacking']}."
+    if "toward" in payload:
+        line += f" It might be a step toward the {str(payload['toward']).lower()}."
     return line
+
+
+def warmth(payload: dict[str, Any]) -> str:
+    """Phrase the engine's warmer-or-colder answer to a guess.
+
+    The engine sends the kind, and for `closer` the description of the first
+    part still missing; the wording is the front-end's.
+
+    Parameters
+    ----------
+    payload : dict
+        The `warmth` field of a `craft.failed` event.
+
+    Returns
+    -------
+    str
+        What the player reads.
+    """
+    if payload["kind"] == "closer":
+        part = payload.get("part")
+        wants = f"It still wants {part}." if part else "It wants something more."
+        return f"You're onto something. {wants}"
+    if payload["kind"] == "wrong-verb":
+        return "These belong together, but not like that."
+    return "Something here is getting in the way."
 
 
 def _deal(payload: dict[str, Any]) -> str:

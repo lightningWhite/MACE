@@ -552,6 +552,10 @@ moved it — not when the quest began. It is state, kept per playthrough and
 rebuilt by replaying the action log, so saves are unaffected. `fail` and
 `deadlineTicks` may both be written; either is enough to fail the quest.
 
+A stage about making something can say so with `aims: [campfire]`, a list of
+recipes. It changes nothing about how the stage completes; it only tells
+`Think` (docs/15) what the story is steering the player toward.
+
 Quests are optional. A tiny game can still use only `game.winConditions`.
 
 ## Game manifest

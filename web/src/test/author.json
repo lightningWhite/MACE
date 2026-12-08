@@ -8679,9 +8679,30 @@
         {
           "id": "entity.lifespan.ticks",
           "title": "How many ticks does it last?",
-          "help": "For a campfire or a snare: how long it lasts once it is in the world. Blank is forever.",
+          "help": "For a campfire or a snare: how long it lasts once it is in the world, in ticks. Or give minutes below; leave both blank for forever.",
           "optional": true,
           "binds": "entities[{id}].lifespan.ticks",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "number",
+            "optional": true,
+            "interactive": false,
+            "hint": "1 or more",
+            "minimum": 1,
+            "maximum": null,
+            "integer": true
+          },
+          "entries": null
+        },
+        {
+          "id": "entity.lifespan.minutes",
+          "title": "Or how many minutes does it last?",
+          "help": "World minutes instead of ticks, so the length does not depend on how long a tick is. Fill in this or the ticks, not both.",
+          "optional": true,
+          "binds": "entities[{id}].lifespan.minutes",
           "value": null,
           "described": "\u2014",
           "answered": false,

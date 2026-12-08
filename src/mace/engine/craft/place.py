@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from mace.content.ids import split
 from mace.engine.context import RuleContext
+from mace.engine.craft.minutes import world_minutes
 from mace.engine.events import (
     EntityExpired,
     EntityPlaced,
@@ -158,21 +159,36 @@ def replace(
     )
 
 
-def settle(context: RuleContext) -> None:
+def settle(context: RuleContext, *, ending: bool = True) -> None:
     """Tidy what an action or a tick left behind.
 
-    Instances put into the world are no longer new: the next tick counts
-    against their lifespan. And a tool's remaining uses are forgotten once the
-    player has none of it left, so a fresh copy later starts fresh.
+    Instances put into the world are not yet counting against their
+    lifespan: that starts when the action that made them is over, so an action
+    that spans several ticks does not age what it has just made. `ending` says
+    this is the sync at the end of the action; only then is an instance no
+    longer new, and one whose lifespan is in minutes starts its clock. (Things
+    that were never new, such as what an author placed at game start, start at
+    once.) A tool's remaining uses are forgotten once the player has none of it
+    left, so a fresh copy later starts fresh.
 
     Parameters
     ----------
     context : RuleContext
         The playthrough.
+    ending : bool
+        Whether this is the sync that ends an action, rather than one of the
+        syncs for the ticks inside it.
     """
     state = context.state
+    now = world_minutes(context)
     for entity in state.entities.values():
+        if entity.fresh and not ending:
+            continue
         entity.fresh = False
+        if entity.expires_at is None:
+            minutes = _minutes_of(context, entity)
+            if minutes is not None:
+                entity.expires_at = now + minutes
     player = state.protagonist
     for item in [
         item
@@ -183,49 +199,101 @@ def settle(context: RuleContext) -> None:
 
 
 def expire(context: RuleContext, ticks: int, events: list[Event]) -> None:
-    """Run every lifespan down by the ticks that have gone by.
+    """Run every lifespan down, and end those that have run out.
 
-    An instance whose count reaches zero is removed, or replaced by its
-    definition's `becomes`. The replacement starts its own lifespan fresh. An
-    instance that was put into the world during this action does not count the
-    tick that made it. The player is told only when they are standing there
-    and the content says something.
+    A lifespan in ticks loses the ticks that have gone by. One in minutes ends
+    when the world's minutes reach its `expires_at`, and is looked at on every
+    sync, tick or not, so ten minutes at the Workbench can burn a fire out.
+    An instance whose life is over is removed, or replaced by its definition's
+    `becomes`. A replacement with a lifespan in minutes starts from the exact
+    minute the old one ended, so a chain of them loses nothing; one in ticks
+    starts fresh. An instance put into the world during this action does not
+    count against its lifespan yet. The player is told only when they are
+    standing there and the content says something.
 
     Parameters
     ----------
     context : RuleContext
         The playthrough.
     ticks : int
-        How many world ticks have just passed.
+        How many world ticks have just passed; zero after an action that spent
+        none.
     events : list of Event
         Accumulator.
     """
-    if ticks <= 0:
-        return
     state = context.state
-    for _key, entity in sorted(state.entities.items()):
-        if (
-            entity.lifespan is None
-            or state.entities.get(entity.instance_id) is not entity
-        ):
-            continue
-        if entity.fresh:
-            continue
-        entity.lifespan -= ticks
-        if entity.lifespan > 0:
-            continue
-        lifespan = context.definition(entity).lifespan
-        becomes = None
-        if lifespan is not None and lifespan.becomes is not None:
-            owner, _ = split(entity.definition)
-            becomes = context.library.resolve(
-                lifespan.becomes, "entities", within=owner or state.pack
-            )
-        at = entity.location
-        if becomes is None:
-            remove(context, entity)
-        else:
-            replace(context, entity, becomes)
-        events.append(EntityExpired(entity.instance_id, entity.definition, becomes, at))
-        if lifespan is not None and lifespan.say and at == state.location:
-            events.append(Narrated(lifespan.say))
+    if ticks > 0:
+        for _key, entity in sorted(state.entities.items()):
+            if (
+                entity.lifespan is None
+                or state.entities.get(entity.instance_id) is not entity
+                or entity.fresh
+            ):
+                continue
+            entity.lifespan -= ticks
+            if entity.lifespan <= 0:
+                _end(context, entity, events)
+
+    now = world_minutes(context)
+    while True:
+        due = [
+            entity
+            for _key, entity in sorted(state.entities.items())
+            if entity.expires_at is not None and entity.expires_at <= now
+        ]
+        if not due:
+            break
+        for entity in due:
+            _end(context, entity, events)
+
+
+def _end(context: RuleContext, entity: EntityState, events: list[Event]) -> None:
+    """End an instance's life: remove it, or replace it by its `becomes`.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    entity : EntityState
+        The instance whose lifespan has run out.
+    events : list of Event
+        Accumulator.
+    """
+    state = context.state
+    lifespan = context.definition(entity).lifespan
+    becomes = None
+    if lifespan is not None and lifespan.becomes is not None:
+        owner, _ = split(entity.definition)
+        becomes = context.library.resolve(
+            lifespan.becomes, "entities", within=owner or state.pack
+        )
+    at = entity.location
+    if becomes is None:
+        remove(context, entity)
+    else:
+        made = state.entities[replace(context, entity, becomes)]
+        minutes = _minutes_of(context, made)
+        if minutes is not None and entity.expires_at is not None:
+            made.expires_at = entity.expires_at + minutes
+    events.append(EntityExpired(entity.instance_id, entity.definition, becomes, at))
+    if lifespan is not None and lifespan.say and at == state.location:
+        events.append(Narrated(lifespan.say))
+
+
+def _minutes_of(context: RuleContext, entity: EntityState) -> int | None:
+    """The minutes an instance's definition says it lasts, if it counts in them.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    entity : EntityState
+        The instance.
+
+    Returns
+    -------
+    int or None
+        None when the definition has no lifespan, or counts it in ticks.
+    """
+    lifespan = context.definition(entity).lifespan
+    return None if lifespan is None else lifespan.minutes

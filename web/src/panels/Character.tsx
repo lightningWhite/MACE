@@ -9,6 +9,15 @@
 
 import type { Gauge, Sheet } from "../protocol";
 
+/**
+ * A pool as a whole number that is zero only when it is. The engine ends the
+ * game at zero exactly, and a player at 0.4 hitpoints is alive: rounding that
+ * to "0" told the playtester they had died when they had not.
+ */
+export function shown(value: number): number {
+  return value > 0 ? Math.max(1, Math.round(value)) : 0;
+}
+
 function Pool({ gauge }: { gauge: Gauge }) {
   const cap = gauge.maximum ?? gauge.value;
   const filled = cap > 0 ? Math.max(0, Math.min(1, gauge.value / cap)) : 0;
@@ -17,7 +26,7 @@ function Pool({ gauge }: { gauge: Gauge }) {
       <div className="pool-label">
         <span>{gauge.stat}</span>
         <span className="pool-count">
-          {Math.round(gauge.value)}
+          {shown(gauge.value)}
           <span className="dim">/{Math.round(cap)}</span>
         </span>
       </div>
@@ -25,7 +34,7 @@ function Pool({ gauge }: { gauge: Gauge }) {
         className={`bar bar-${gauge.role}`}
         role="meter"
         aria-label={gauge.stat}
-        aria-valuenow={Math.round(gauge.value)}
+        aria-valuenow={shown(gauge.value)}
         aria-valuemin={0}
         aria-valuemax={Math.round(cap)}
       >
@@ -65,9 +74,7 @@ export function Character({ sheet }: { sheet: Sheet }) {
             <dt>{gauge.stat}</dt>
             <dd>
               {Math.round(gauge.value)}
-              {gauge.maximum !== null && (
-                <span className="dim">/{Math.round(gauge.maximum)}</span>
-              )}
+              {gauge.maximum !== null && <span className="dim">/{Math.round(gauge.maximum)}</span>}
             </dd>
           </div>
         ))}

@@ -52,7 +52,7 @@ The universal noun. Files under `entities/`.
 | `disposition` | `friendly`\|`neutral`\|`hostile`? | Starting stance toward the player. |
 | `combat` | Combat? | See [Combat profile](#combat-profile). |
 | `env` | [EnvResponse]? | How environment conditions modify this entity: `{when, modify?, effects?}`. `modify` is held while `when` is. `effects` are one-shot, fired when `when` comes to hold, and again only after it has stopped holding and come back; in them `removeEntity` and `replaceEntity` may leave out `entity` to mean this one (a fire that rain douses). |
-| `lifespan` | {ticks, becomes?, say?}? | How long an instance lasts once it exists, in world ticks, wherever the player is. When it runs out it is removed, or replaced with `becomes` (which starts its own lifespan). `say` is narrated only if the player is there to see it. A fixture placed in `locations[].entities` starts counting at game start. See [Crafting](15-crafting.md). |
+| `lifespan` | {ticks? \| minutes?, becomes?, say?}? | How long an instance lasts once it exists, wherever the player is: `ticks` (world ticks) or `minutes` (world minutes; exactly one of the two). A lifespan in minutes is aged by crafting time as well as by ticks, so ten minutes at the Workbench burn a fire down ten minutes. See [Crafting](15-crafting.md#lifespans-in-minutes). When it runs out it is removed, or replaced with `becomes` (which starts its own lifespan). `say` is narrated only if the player is there to see it. A fixture placed in `locations[].entities` starts counting at game start. See [Crafting](15-crafting.md). |
 | `scenes` | [Ref]? | Interactions offered when the player engages this entity. |
 | `flags` | [str]? | Initial boolean flags, e.g. `locked`, `lit`, `talked-to`. |
 | `item` | ItemProps? | `kind: item` only. |
@@ -833,6 +833,7 @@ Typical use: `visible: [{scenePlayed: hear-the-bell}]` on a follow-up scene.
 | `fail` | [Condition]? | Fails the whole quest. |
 | `onEnter` | [Effect]? | |
 | `deadlineTicks` | int? | Fails the quest when this stage has been current for this many ticks (counted from when the stage became current). Example: `deadlineTicks: 48`. |
+| `aims` | [Ref → recipe]? | The recipes this stage is about. `Think` leans toward what leads to them, and may say "it might be a step toward the campfire". Names the story has already told the player. See [Crafting](15-crafting.md#think-step-by-step). Example: `aims: [campfire]`. |
 
 ---
 

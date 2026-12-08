@@ -1,0 +1,62 @@
+recipes:
+  # First in content order on purpose: without the quest's `aims`, Think
+  # would point at the shirt and the knife.
+  - id: tear-rag
+    name: "Rag"
+    verb: cut
+    inputs:
+      - {item: shirt, label: "your shirt"}
+    tools:
+      - {tag: blade, label: "something with an edge"}
+    minutes: 5
+    output:
+      - {item: rag}
+
+  - id: glow
+    name: "Smouldering Tinder"
+    verb: strike
+    inputs:
+      - {tag: tinder, label: "dry tinder"}
+    tools:
+      - {tag: striker, label: "something to strike it with"}
+    minutes: 10
+    output:
+      - {place: smouldering-tinder}
+    say: "A spark lands, and the tinder takes it: a red eye in the grass."
+
+  - id: small-flame
+    name: "Small Flame"
+    verb: combine
+    inputs:
+      - {item: smouldering-tinder, label: "the glowing tinder"}
+      - {tag: kindling, qty: 2, label: "a little kindling"}
+    minutes: 10
+    output:
+      - {place: small-flame}
+    say: "You feed the glow twigs, one at a time, and it climbs into a flame."
+
+  - id: campfire
+    name: "Campfire"
+    verb: combine
+    inputs:
+      - {item: small-flame, label: "the small flame"}
+      - {tag: kindling, qty: 3, label: "kindling"}
+    minutes: 20
+    output:
+      - {place: campfire}
+    say: "The flame catches the bigger sticks, and then it is a fire."
+
+  # A near miss the author wrote: it beats any warmer-or-colder answer.
+  - id: spoil-tinder
+    name: "Wet Tinder"
+    verb: combine
+    inputs:
+      - {item: wet-tinder, label: "damp tinder"}
+    tools:
+      - {tag: blade, label: "something to scrape it with"}
+    output:
+      - {item: rag}
+    nearMisses:
+      - extra:
+          - {item: twig}
+        say: "The damp stuff only smokes and sulks."

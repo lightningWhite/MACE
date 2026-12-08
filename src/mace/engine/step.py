@@ -2677,7 +2677,7 @@ def _after_action(context: RuleContext, events: list[Event]) -> None:
         return
 
     _follow(context, events)
-    _sync_weather(context, events)
+    _sync_weather(context, events, ending=True)
     _expire_modifiers(context)
     _advance_quests(context, events)
     if _judge(context, events):
@@ -3630,7 +3630,9 @@ def _announce_time(context: RuleContext, ticks: int, events: list[Event]) -> Non
     )
 
 
-def _sync_weather(context: RuleContext, events: list[Event]) -> None:
+def _sync_weather(
+    context: RuleContext, events: list[Event], *, ending: bool = False
+) -> None:
     """Bring the whole world up to now, and report what the player can see.
 
     The one place the world is stepped. Conditions and descriptions only ever
@@ -3648,6 +3650,9 @@ def _sync_weather(context: RuleContext, events: list[Event]) -> None:
         The playthrough.
     events : list of Event
         Accumulator.
+    ending : bool
+        Whether this is the sync at the end of an action, which is when what
+        the action put into the world starts counting against its lifespan.
     """
     state = context.state
     changes = advance(context.library, state, context.clock, state.pack)
@@ -3655,7 +3660,7 @@ def _sync_weather(context: RuleContext, events: list[Event]) -> None:
     _expire_modifiers(context)
     crafting.expire(context, changes.ticks, events)
     environment.apply(context, events, ticks=changes.ticks)
-    crafting.settle(context)
+    crafting.settle(context, ending=ending)
     crafting.glimpse(context)
 
     region = region_of(

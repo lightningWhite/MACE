@@ -798,6 +798,12 @@ class CraftFailed(Event):
     made : tuple of dict
         What a verb fallback made: `{item, qty}` or `{place, qty}` rows. Left
         out of the payload when empty.
+    warmth : mapping or None
+        The engine's "warmer or colder" answer to a guess that matched nothing
+        the author wrote for, under `guided` and `open` help only:
+        `{kind, part?}` where `kind` is `closer` (with `part`, the label of
+        the first thing still missing), `wrong-verb` or `extra`. Data only;
+        the front-end phrases it. Left out of the payload when None.
     """
 
     kind: ClassVar[str] = "craft.failed"
@@ -806,6 +812,7 @@ class CraftFailed(Event):
     lost: tuple[Mapping[str, Any], ...] = ()
     recipe: str | None = None
     made: tuple[Mapping[str, Any], ...] = ()
+    warmth: Mapping[str, Any] | None = None
 
     def payload(self) -> dict[str, Any]:
         found: dict[str, Any] = {
@@ -817,6 +824,8 @@ class CraftFailed(Event):
             found["recipe"] = self.recipe
         if self.made:
             found["made"] = [dict(row) for row in self.made]
+        if self.warmth is not None:
+            found["warmth"] = dict(self.warmth)
         return found
 
 
@@ -841,6 +850,15 @@ class CraftThought(Event):
         the third think on.
     hint_from : str or None
         `recipe` or `verb`: which of them the hint is written by.
+    lacking : str or None
+        When a quest stage aims somewhere and nothing leading toward it can be
+        made yet: the label (never the item's name) of the first part not at
+        hand of the nearest recipe that leads toward the aim.
+    toward : str or None
+        The name of the recipe a current quest stage aims at, when the thing
+        named by `part` is for making something that leads toward it (not when
+        the chosen recipe is the aim itself). Only ever an aim: the story has told
+        the player about it already.
     """
 
     kind: ClassVar[str] = "craft.thought"
@@ -849,6 +867,8 @@ class CraftThought(Event):
     name: str | None = None
     hint: str | None = None
     hint_from: str | None = None
+    toward: str | None = None
+    lacking: str | None = None
 
     def payload(self) -> dict[str, Any]:
         found: dict[str, Any] = {"count": self.count}
@@ -858,6 +878,10 @@ class CraftThought(Event):
         if self.hint is not None:
             found["hint"] = self.hint
             found["hintFrom"] = self.hint_from
+        if self.toward is not None:
+            found["toward"] = self.toward
+        if self.lacking is not None:
+            found["lacking"] = self.lacking
         return found
 
 

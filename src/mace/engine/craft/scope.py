@@ -31,6 +31,7 @@ __all__ = [
     "provides",
     "recipes_in_scope",
     "recipe_verb",
+    "usable_verb",
     "resolve_verb",
     "rules",
     "shadowing",
@@ -575,3 +576,30 @@ def usable(context: RuleContext, verb_id: str, verb: Verb) -> bool:
     if verb.for_ == "gather":
         return False
     return verb.known or verb_id in context.state.known_verbs
+
+
+def usable_verb(context: RuleContext, scoped: Scoped) -> str | None:
+    """The verb a recipe is tried with, if the player can use it at the Workbench.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    scoped : Scoped
+        The recipe.
+
+    Returns
+    -------
+    str or None
+        The qualified verb id; None when the verb is gathering-only or not
+        yet known, and also when it names nothing (validation reports that;
+        a hint that tripped over it would hide the real message).
+    """
+    from mace.content import ContentError
+
+    try:
+        verb_id = recipe_verb(context, scoped)
+        _, verb = find_verb(context, verb_id)
+    except (ContentError, RuleError):
+        return None
+    return verb_id if usable(context, verb_id, verb) else None

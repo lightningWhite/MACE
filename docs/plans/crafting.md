@@ -161,13 +161,34 @@ docs/15 § Building it, step 4.
       and light a fire before dark and the first exposure bites. Five to eight
       recipes, near misses and a fallback or two, descriptions that hint.
       Written with the `draft-mace-story` skill if it helps.
-- [ ] **Stop and ask the owner to play it.** Pages only deploys `main` and
+- [x] **Stop and ask the owner to play it.** Pages only deploys `main` and
       doesn't bundle `wip/`, so this is a CLI playtest: either on the owner's
       desktop (`pip install -e . && mace play wip/first-night` on this branch),
       or played through the chat, with the session running `mace play` and
       relaying the screens. Ask which they prefer.
-- [ ] Write what was learned into docs/15 (time costs, help, wording) before
+- [x] Write what was learned into docs/15 (time costs, help, wording) before
       going on. This is the point to change course if discovery isn't fun.
+
+### 4b. Feedback from the first playtest
+
+docs/15 § What the first playtest taught; ADR-0021.
+
+- [x] `lifespan.minutes` (exactly one of `ticks` and `minutes`), counted in
+      world minutes with the crafting remainder; an absolute expiry in state.
+- [x] Warmer and colder: `warmth` on `craft.failed` (`closer`, `wrong-verb`,
+      `extra`) under guided and open help; phrased once by the CLI and once
+      by the web.
+- [x] `junk` on the bench's things (guided and open) and opaque `goesWith`
+      (open); greyed and highlighted on the web, `(no use)` in the CLI.
+- [x] `QuestStage.aims` (schema, model, validation, wizard step) and Think's
+      aim closure; `toward` on `craft.thought`.
+- [x] Web: the result drawn under the verbs or card the player tapped and
+      scrolled into view; a *new* marker; hitpoints never shown as 0 while
+      alive; a test that death at the bench ends the game.
+- [x] Golden replay `tests/golden_craft/feedback-warmer-colder-and-minute-lifespans.json`.
+- [ ] **Content rework and a second playtest.** Rework First Night with
+      staged recipes, `aims`, labelled parts and no wasteful near misses, then
+      ask the owner to play it again.
 
 ### 5. What's affecting you
 

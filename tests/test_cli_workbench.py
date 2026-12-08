@@ -259,3 +259,27 @@ def test_a_bad_help_level_is_complained_about(
 ) -> None:
     scripted(monkeypatch, ["crafting lavish", "q"])
     assert "not a crafting help level" in trying(capsys)
+
+
+FEEDBACK = str(REPO_ROOT / "tests" / "golden_craft" / "feedback-test")
+
+
+def test_junk_is_marked_and_a_wrong_guess_is_answered_warmer_or_colder(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Pack order by id: 1 cobble, 2 dry grass, 3 flint, 4 knife, 5 shell,
+    # 6 wet shirt, 7 twig, 8 wet tinder. Verb 1 is combine.
+    scripted(monkeypatch, ["w", "7", "1", "2 3", "1", "b", "q"])
+    assert main(["play", CORE, FEEDBACK, "--pack", "feedback-test"]) == 0
+    out = capsys.readouterr().out
+    assert "5. Shell  (no use)" in out
+    assert "Cobble  (no use)" not in out
+    assert "You're onto something. It still wants the glowing tinder." in out
+    assert "These belong together, but not like that." in out
+
+
+def test_the_cli_phrases_what_is_lacking() -> None:
+    from mace.cli.play import thought
+
+    line = thought({"count": 2, "lacking": "dry tinder", "toward": "Campfire"})
+    assert "You'd need dry tinder. It might be a step toward the campfire." in line
