@@ -163,11 +163,14 @@ def _lacking(
 ) -> tuple[str | None, str | None]:
     """What stands between the player and an aim, followed down to what to find.
 
-    Starts at the first aimed recipe. Takes its first part not at hand. If a
-    recipe in the closure makes that part (by item or tag, the first in
-    content order, never one already visited), the part is something to make,
-    so go into that recipe and take its first part not at hand. Stops at a part
-    nothing makes: a raw material to go and find, and the answer.
+    Starts at the first aimed recipe and looks at its parts not at hand. If
+    any of them is something a recipe in the closure makes (by item or tag,
+    the first such recipe in content order, never one already visited), the
+    first such part is a step still to take, so go into its recipe and look
+    again. Only when every missing part is one nothing makes does it stop, at
+    the first of them: a raw material to go and find, and the answer. Made
+    parts come first so the answer points at the start of a chain (the
+    tinder for a fire), not at the fuel its last step burns.
 
     Parameters
     ----------
@@ -195,26 +198,35 @@ def _lacking(
 
     visited = {first}
     current = recipes[first]
-    while True:
-        missing = next(
-            (part for part in scope.parts_of(context, current) if not at_hand(part)),
-            None,
-        )
-        if missing is None:
-            return None, None
-        maker = next(
+
+    def maker_of(part: scope.Part) -> scope.Scoped | None:
+        return next(
             (
                 one
                 for one in recipes.values()
                 if one.id in leaning
                 and one.id not in visited
                 and any(
-                    scope.provides(context, missing, kind)
+                    scope.provides(context, part, kind)
                     for kind in aim.outputs(context, one)
                 )
             ),
             None,
         )
+
+    while True:
+        lacking = [
+            part for part in scope.parts_of(context, current) if not at_hand(part)
+        ]
+        if not lacking:
+            return None, None
+        made = next(
+            ((part, found) for part in lacking if (found := maker_of(part))), None
+        )
+        if made is not None:
+            missing, maker = made
+        else:
+            missing, maker = lacking[0], None
         if maker is None:
             said = label(current, missing)
             toward = None

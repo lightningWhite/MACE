@@ -128,7 +128,7 @@ export function interrupts(events: ReadonlyArray<{ kind: string }>): boolean {
 // Mirrors `mace/session/highlight.py` line for line (docs/15-crafting.md
 // § Which things go together). The engine sends every bench thing's groups as
 // opaque integers; what lights is set arithmetic on them, and learns nothing
-// about the recipes. `src/test/lightScenario.ts` pins the same scenario as
+// about the recipes. `src/test/highlight.json` pins the same scenario as
 // `tests/test_craft_roles.py`, so the two cannot drift apart unnoticed.
 
 type Groups = ReadonlySet<number>;

@@ -492,11 +492,11 @@ def test_think_names_what_is_lacking_rather_than_pointing_at_the_unrelated() -> 
     assert thought["toward"] == "Campfire"
     again = think(lib, state, 1)
     assert "hint" not in again and again["lacking"] == "dry tinder"
-    # With no kindling either, the campfire's first part is the one not at hand,
-    # and nothing makes kindling.
+    # With no kindling either, the campfire lacks kindling (found) and the
+    # small flame (made): the made part is followed first, back to the tinder.
     state.protagonist.inventory.pop(P + "twig")
     far = think(lib, state, 2)
-    assert far["lacking"] == "kindling" and "toward" not in far
+    assert far["lacking"] == "dry tinder" and far["toward"] == "Campfire"
 
 
 def test_lacking_is_not_sent_at_strict_or_without_aims() -> None:
@@ -510,3 +510,24 @@ def test_lacking_is_not_sent_at_strict_or_without_aims() -> None:
         progress.status = QuestStatus.FAILED
     thought = think(lib, state, 2)
     assert thought["part"] == P + "knife" and "lacking" not in thought
+
+
+def test_lacking_follows_what_must_be_made_before_what_must_be_found() -> None:
+    """With nothing toward a fire, Think points at the start of the chain.
+
+    The campfire's own missing parts are the small flame (made) and the fuel
+    (found). Following the made part first leads back to the tinder, so the
+    player hears what to go and find first, not what the last step burns.
+    """
+    from mace.content import load_library
+    from mace.engine.actions import Think
+    from mace.session import Session
+
+    shipped = load_library(Path(__file__).parent.parent / "packs")
+    session = Session.begin(shipped, "first-night", seed="lacking")
+    thoughts = []
+    for _ in range(2):
+        session.perform(Think())
+        thoughts += [e.payload() for e in session.events if e.kind == "craft.thought"]
+    assert thoughts[-1]["toward"] == "Campfire"
+    assert thoughts[-1]["lacking"] == "something dry and fibrous"

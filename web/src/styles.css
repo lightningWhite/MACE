@@ -4783,6 +4783,11 @@ button:disabled {
   color: var(--ink-dim);
 }
 
+.bench-thing-picked .bench-new,
+.bench-thing-lit .bench-new {
+  color: inherit;
+}
+
 .bench-new {
   font-size: 0.7rem;
   font-weight: 600;

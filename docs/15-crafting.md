@@ -1123,11 +1123,16 @@ nothing changes, and `strict` still only counts.
 not fall back to unrelated recipes (it would suggest cutting the shirt when the
 player needs fire). Instead, on the part-naming step, `craft.thought` carries
 `lacking`, found by descending from the aim: start at the first aimed recipe
-and take its first part not at hand. If a recipe in the closure makes that part
-(by item or tag; the first in content order, never one already visited), go
-into that recipe and take *its* first part not at hand. Stop at a part nothing
-makes, a raw material to go and find, and send its label (labels only, with the
-same no-item-name rule as warmth). `toward` is the aim's name unless the
+and look at its parts not at hand. If any of them is something a recipe in the
+closure makes (by item or tag; the first such recipe in content order, never
+one already visited), take the first such part and go into its recipe. Only
+when every missing part is one nothing makes, stop at the first of them, a raw
+material to go and find, and send its label (labels only, with the same
+no-item-name rule as warmth). Made parts are followed before raw ones so the
+answer points at the start of a chain: a player with nothing gets "something
+dry and fibrous" for a fire, not the driftwood its last step burns. (Found in
+the third playtest build; the first rule took the first missing part, which
+stopped at the fuel.) `toward` is the aim's name unless the
 recipe reached is the aim itself. The count is unchanged. The front-ends phrase
 it: "You'd need dry tinder. It might be a step toward the campfire."
 

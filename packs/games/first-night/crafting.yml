@@ -59,8 +59,8 @@ craftFallbacks:
     using: {ifAny: {tag: heat}}
     targets: {ifAll: {tag: food}}
     output: [{item: charred-mess}]
-    lose: {targets: all}
-    say: "You rake the flames over it and the whole thing spits, blackens, and fuses into something you would rather not look at. Food is held over a fire, not the other way about."
+    lose: {targets: one}
+    say: "You rake the flames over it and it spits, blackens, and fuses into something you would rather not look at. You would have done better holding it over the flames on a stick."
 
   # Cooked food dropped in again, or a crab dropped in with nothing to hold it
   # that no recipe covers: it is gone.
@@ -90,7 +90,7 @@ recipes:
       - {tag: dry-fibre, label: "something dry and fibrous"}
     minutes: 15
     output: [{item: tinder-bundle}]
-    hint: "You could take the edge to it."
+    hint: "You could take its edge to something fibrous."
     say: "You rake the knife through the husk until it comes apart in a soft brown nest of hair. It would take a spark like a kiss."
     nearMisses:
       - missing: [blade]
@@ -133,7 +133,7 @@ recipes:
     cannot: "Too wet out here to catch a spark. A roof, perhaps."
     minutes: 10
     output: [{place: smouldering-tinder}]
-    hint: "You could strike a spark into it."
+    hint: "You could strike a spark with it, into something fine and dry."
     say: "The knife rasps down the flint and a spark drops into the tinder. It sulks, and then a thread of smoke curls up out of the fibres. It wants feeding, and soon."
     failsWhen:
       - when: [{weatherTag: [wet]}]
@@ -158,6 +158,17 @@ recipes:
       - missing: [flint, tinder]
         extraTargets: [{tag: flint}]
         say: "You rasp the knife down the flint and a bright spark leaps off it, and dies on the sand. There was nothing fine and dry there to catch it."
+      - missing: [steel, tinder]
+        extraTargets: [{tag: steel}]
+        say: "A spark leaps off the steel and dies on the sand. Strike them together over something fine and dry."
+      - missing: [steel]
+        extraTargets: [{tag: steel}]
+        say: "You scrape the flint down the knife beside the tinder, and the spark misses it. The knife and the flint strike together; the tinder is what they are used on."
+      - missing: [flint]
+        extraTargets: [{tag: dry-fibre}]
+        say: "The knife skates over the coarse husk and the fine stuff, and there is no spark. The husk would only smother one if there were."
+      - extraTargets: [{tag: dry-fibre}]
+        say: "The coarse husk lies in the nest and smothers the spark. The fine stuff alone would catch."
       - swapped: true
         say: "You hold the tinder up to the knife and the flint, as if they were the ones to be lit. They are what strikes the spark; the tinder is what it falls into."
       - missing: [steel, flint]
@@ -178,7 +189,7 @@ recipes:
       - {item: smouldering-tinder, label: "the smouldering tinder"}
     minutes: 10
     output: [{place: small-flame}]
-    hint: "You could feed it something."
+    hint: "You could lay them on the glow."
     say: "You lay the twigs on the glow one at a time and breathe on it, and a small flame climbs up through them. It is catching. It will need something bigger soon."
     nearMisses:
       - missing: [kindling]
@@ -200,7 +211,7 @@ recipes:
       - {item: small-flame, label: "the small flame"}
     minutes: 15
     output: [{place: campfire}]
-    hint: "You could feed it something heavier."
+    hint: "You could lay it across the flame."
     say: "You lean the limb across the flame and it takes: slowly, then all at once. There is a fire, a real one, and you are not alone."
     nearMisses:
       - missing: [fuel]
@@ -225,7 +236,7 @@ recipes:
     minutes: 10
     chance: 0.4
     output: [{place: campfire}]
-    hint: "You could pile the wood on."
+    hint: "You could pile them all on the glow at once."
     say: "You pile it all on and hold your breath. Smoke, a crackle, and then fire all at once, and you are lucky as well as clever."
     failsWhen:
       - lose: [smouldering-tinder]
@@ -240,7 +251,7 @@ recipes:
       - {item: embers, label: "the embers"}
     minutes: 10
     output: [{place: campfire}]
-    hint: "You could feed them something."
+    hint: "You could lay them on the embers."
     say: "You lay the twigs on the glow and breathe on it, and it remembers what it was."
 
   # ── A roof, and a spear: the vine is used on what it binds ─────────────────

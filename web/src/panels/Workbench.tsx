@@ -138,6 +138,7 @@ export function Workbench({
   function clear(): void {
     setUsing([]);
     setTargets([]);
+    setSent(null);
     setStep(1);
   }
 
@@ -270,7 +271,12 @@ export function Workbench({
                 >
                   Try it
                 </button>
-                <button type="button" className="bench-back" onClick={() => setStep(1)}>
+                <button
+                  type="button"
+                  className="bench-back"
+                  disabled={busy}
+                  onClick={() => setStep(1)}
+                >
                   Back
                 </button>
               </>
