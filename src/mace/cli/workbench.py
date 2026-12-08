@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from mace.engine.actions import Craft, Make
+from mace.engine.actions import Craft, Make, Think
 from mace.session import Session
 
 __all__ = ["workbench"]
@@ -91,6 +91,9 @@ def _run(renderer: Any, session: Session) -> None:
             if typed in {"k", "know", "know-how"}:
                 _know_how(renderer, session)
                 break
+            if typed in {"t", "think"}:
+                _perform(renderer, session, Think())
+                break
             if typed in {"?", "help"}:
                 _help(renderer)
                 continue
@@ -146,8 +149,8 @@ def _draw(renderer: Any, bench: dict[str, Any], things: list[dict[str, Any]]) ->
         renderer.line(f"    {number}. {thing['name']}{count}{worn}")
     renderer.line("")
     renderer.line(
-        "  Type the numbers of what to work with (`2 5 7`), `k` for what you "
-        "know how to make, `b` to go back."
+        "  Type the numbers of what to work with (`2 5 7`), `t` to think, `k` "
+        "for what you know how to make, `b` to go back."
     )
 
 
@@ -162,7 +165,8 @@ def _help(renderer: Any) -> None:
     renderer.line(
         "  Pick some of what you have, then say what to do with it. Everything "
         "you pick has to matter: nothing extra, nothing missing. A failed try "
-        "costs a little time."
+        "costs a little time, and so does thinking, but a guess you have "
+        "already made is not charged twice."
     )
 
 
@@ -238,7 +242,7 @@ def _try(
     return True
 
 
-def _perform(renderer: Any, session: Session, action: Craft | Make) -> None:
+def _perform(renderer: Any, session: Session, action: Craft | Make | Think) -> None:
     """Take an action and show what it did, without the main menu.
 
     Parameters
@@ -247,7 +251,7 @@ def _perform(renderer: Any, session: Session, action: Craft | Make) -> None:
         For printing.
     session : Session
         The playthrough.
-    action : Craft or Make
+    action : Craft, Make or Think
         What to do.
 
     Raises
@@ -348,7 +352,8 @@ def _card(renderer: Any, number: int, card: dict[str, Any]) -> None:
     card : dict
         A card record from the projection.
     """
-    renderer.line(f"    {number}. {card['name']}")
+    note = "" if card["made"] else "  (not yet made)"
+    renderer.line(f"    {number}. {card['name']}{note}")
     parts = []
     for part in card["parts"]:
         called = part["usingName"] or part["label"]

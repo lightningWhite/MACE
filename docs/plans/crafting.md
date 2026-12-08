@@ -144,12 +144,12 @@ docs/15 § What gets made lives in the world (without shelter), § Tools.
 docs/15 § Trying something (steps 3–5), § Near misses and waste, § Fallbacks,
 § How much the game helps, § Think, step by step.
 
-- [ ] Recipe `when`, `failsWhen`, `chance` (on the `craft` RNG stream), near
+- [x] Recipe `when`, `failsWhen`, `chance` (on the `craft` RNG stream), near
       misses with `lose`, verb fallbacks (`ifAll`, `ifAny`, `lose`), the tried
       set.
-- [ ] `Think` with all three help levels; `ChangeCraftingHelp`; the
+- [x] `Think` with all three help levels; `ChangeCraftingHelp`; the
       `craft.thought` event; the help level in settings in the CLI.
-- [ ] Tests for each answer path in order, and that a tried attempt costs no
+- [x] Tests for each answer path in order, and that a tried attempt costs no
       time; golden replays for strict and guided Think.
 
 ### 4. ⏸ First playtest
@@ -202,6 +202,10 @@ docs/15 § Protection, § Statuses; ADR-0020.
 ### 7. Practice
 
 docs/15 § Practice.
+
+> Note for this step: once `needsSkill` lets a recipe be discovered but
+> not yet makeable, re-check that no key in `tried` can come to match a recipe
+> (docs/15 step 3 relies on a tried attempt matching no recipe, ever).
 
 - [ ] Recipe `skill`, `needsSkill`, `teachesUpTo`; growth on the existing
       `skill_gain` curve (full step on success, half on a right-but-failed

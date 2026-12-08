@@ -198,3 +198,64 @@ def test_a_fixture_here_that_a_recipe_names_is_listed_after_the_pack(
     assert out.index("In your pack:") < out.index("Around you:")
     assert "5. Embers" in out
     assert "Do what with Embers, Stick?" in out
+
+
+TRYING = str(REPO_ROOT / "tests" / "golden_craft" / "trying-test")
+
+
+def trying(capsys: pytest.CaptureFixture[str], *extra: str) -> str:
+    assert main(["play", CORE, TRYING, "--pack", "trying-test", *extra]) == 0
+    return capsys.readouterr().out
+
+
+def test_thinking_at_the_bench_counts_at_strict_and_says_more_when_asked(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    scripted(
+        monkeypatch,
+        ["w", "t", "b", "crafting guided", "w", "t", "t", "t", "b", "q"],
+    )
+    out = trying(capsys)
+    # Strict help, the first think: how many, and nothing else.
+    assert "There are four things here you haven't thought of yet." in out
+    # The strict think already counted as the first step, so all three guided
+    # thoughts name the part.
+    assert out.count("keeps catching your eye") == 3
+    assert "Crafting help set to guided." in out
+    assert "You could bind something with it." in out
+
+
+def test_a_guess_already_made_is_refused_without_a_second_charge(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Pack order is by id: 1 flint, 2 pebble, 3 fish, 4 reeds, 5 stick, 6 vine.
+    # Verbs: 1 combine, 2 strike, 3 heat, 4 cut, 5 lash, 6 knap, 7 roast.
+    scripted(monkeypatch, ["w", "2 5", "5", "2 5", "5", "b", "q"])
+    out = trying(capsys)
+    assert out.count("It falls apart in your hands.") == 1
+    assert "You've tried that already." in out
+
+
+def test_a_near_miss_and_a_fallback_read_from_events(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    scripted(monkeypatch, ["w", "1 6", "5", "1 2", "6", "b", "q"])
+    out = trying(capsys)
+    assert "It wants something to be tied to." in out
+    assert "One of them cracks." in out
+
+
+def test_open_help_marks_what_has_not_been_made(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    scripted(monkeypatch, ["crafting", "crafting open", "w", "k", "b", "b", "q"])
+    out = trying(capsys)
+    assert "Crafting help is strict" in out
+    assert "(not yet made)" in out
+
+
+def test_a_bad_help_level_is_complained_about(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    scripted(monkeypatch, ["crafting lavish", "q"])
+    assert "not a crafting help level" in trying(capsys)

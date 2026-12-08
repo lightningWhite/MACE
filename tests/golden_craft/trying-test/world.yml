@@ -1,0 +1,196 @@
+entities:
+  - id: castaway
+    kind: actor
+    name: "Castaway"
+    playable: true
+    stats:
+      hitpoints: {base: 20, max: 20}
+      stamina: {base: 10, max: 10}
+    inventory:
+      - {item: stick, qty: 8}
+      - {item: flint-shard, qty: 3}
+      - {item: vine, qty: 12}
+      - {item: reeds, qty: 3}
+      - {item: raw-fish, qty: 2}
+      - {item: pebble}
+
+  - id: stick
+    kind: item
+    name: "Stick"
+    description: "Straight enough, and dry enough to burn."
+    tags: [straight-stick, kindling]
+    item: {baseValue: 1}
+
+  - id: flint-shard
+    kind: item
+    name: "Flint Shard"
+    description: "Hard and glassy, with an edge you would not test with a thumb."
+    tags: [sharp-stone]
+    item: {baseValue: 2}
+
+  - id: vine
+    kind: item
+    name: "Vine"
+    description: "Tough and stringy. It would hold a knot."
+    tags: [cordage]
+    item: {baseValue: 1}
+
+  - id: reeds
+    kind: item
+    name: "Reeds"
+    description: "Long, dry, and rustling."
+    tags: [straw]
+    item: {baseValue: 1}
+
+  - id: raw-fish
+    kind: item
+    name: "Raw Fish"
+    description: "Silver, and slightly cold."
+    tags: [food]
+    item: {baseValue: 2}
+
+  - id: pebble
+    kind: item
+    name: "Pebble"
+    description: "Smooth, grey, and of no particular use."
+    item: {baseValue: 0}
+
+  - id: crude-spear
+    kind: item
+    name: "Crude Spear"
+    description: "Ugly, and sharp."
+    tags: [weapon]
+    item: {baseValue: 5}
+
+  - id: snare
+    kind: item
+    name: "Snare"
+    description: "A noose of vine on a bent stick."
+    item: {baseValue: 3}
+
+  - id: roast-fish
+    kind: item
+    name: "Roast Fish"
+    description: "Blackened at the edges, and it smells wonderful."
+    item: {baseValue: 4}
+
+  - id: charred-mess
+    kind: item
+    name: "Charred Mess"
+    description: "You would rather not."
+    item: {baseValue: 0}
+
+  - id: stone-chips
+    kind: item
+    name: "Stone Chips"
+    description: "A few sharp flakes."
+    tags: [sharp-stone]
+    item: {baseValue: 0}
+
+  - id: campfire
+    kind: fixture
+    name: "Campfire"
+    description: "A small, bright fire."
+    tags: [heat]
+
+verbs:
+  - id: lash
+    name: "Lash"
+    prompt: "Bind them together"
+    minutes: 10
+    say: "You bind them together. It falls apart in your hands."
+  - id: knap
+    name: "Knap"
+    prompt: "Knock them together"
+    minutes: 10
+    fallbacks:
+      - ifAny: sharp-stone
+        output: [stone-chips]
+        lose: one
+        say: "One of them cracks. A few sharp chips skitter into the dirt."
+  - id: roast
+    name: "Roast"
+    prompt: "Hold them over the fire"
+    minutes: 15
+    needs: [{nearby: {tag: heat}}]
+    cannot: "There's no fire to hold anything over."
+    fallbacks:
+      - ifAll: food
+        output: [charred-mess]
+        lose: all
+        say: "It smokes, blackens, and fuses into something you would rather not eat."
+
+recipes:
+  - id: crude-spear
+    name: "Crude Spear"
+    verb: lash
+    inputs:
+      - {tag: straight-stick, label: "a straight stick"}
+      - {tag: sharp-stone, label: "a sharp stone"}
+      - {tag: cordage, label: "something to bind with"}
+    minutes: 45
+    output:
+      - {item: crude-spear}
+    hint: "You could bind something with it."
+    say: "You split the end of the stick, seat the stone in it, and bind it tight."
+    nearMisses:
+      - missing: [straight-stick]
+        say: "The stone will not stay on the vine by itself. It wants something to be tied to."
+        lose: [cordage]
+      - extra: [food]
+        say: "The fish slithers out of the knot and you lose the vine in the sand."
+        lose: [cordage]
+
+  - id: snare
+    name: "Snare"
+    verb: lash
+    inputs:
+      - {tag: cordage, qty: 2, label: "cord"}
+      - {tag: straight-stick, label: "a stick to bend"}
+    minutes: 20
+    chance: 0.5
+    output:
+      - {item: snare}
+    say: "The noose draws closed the way you meant it to."
+    failsWhen:
+      - lose: [cordage]
+        say: "The knot slips, and the vine goes with it."
+
+  - id: thatch
+    name: "Thatch"
+    verb: lash
+    inputs:
+      - {tag: straw, qty: 2, label: "straw"}
+      - {tag: cordage, label: "something to bind it"}
+    when: [{nearby: {tag: roof}}]
+    cannot: "There's no roof here to tie thatch to."
+    minutes: 30
+    output:
+      - {item: charred-mess}
+    failsWhen:
+      - when: [{not: {nearby: {tag: roof}}}]
+        lose: [straw]
+        say: "Without a roof to tie it to, the thatch blows apart."
+
+  - id: roast-fish
+    name: "Roast Fish"
+    verb: roast
+    inputs:
+      - {tag: food, label: "something to eat"}
+      - {tag: straight-stick, label: "a stick to hold it on"}
+    minutes: 20
+    output:
+      - {item: roast-fish}
+
+locations:
+  - id: camp
+    name: "The Camp"
+    description: "A dry hollow in the rocks, out of the wind."
+    entities: [campfire]
+    exits:
+      - {to: beach}
+  - id: beach
+    name: "The Beach"
+    description: "Grey sand, grey water."
+    exits:
+      - {to: camp}

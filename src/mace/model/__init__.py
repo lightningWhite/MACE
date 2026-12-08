@@ -106,13 +106,13 @@ from mace.model.location import ClimateOverride, Exit, Location, MapPosition
 from mace.model.mapfeature import MapFeature
 from mace.model.pack import Pack, PackKind, PackRequirement
 from mace.model.quest import Quest, QuestStage
-from mace.model.recipe import Recipe, RecipeInput, RecipeOutput
+from mace.model.recipe import Failure, NearMiss, Recipe, RecipeInput, RecipeOutput
 from mace.model.region import Region
 from mace.model.route import Route, Waypoint
 from mace.model.scene import Choice, Scene
 from mace.model.terrain import TagWeight, Terrain
 from mace.model.text import Description, DescriptionLine, Say, SayLine
-from mace.model.verb import Verb, VerbUse
+from mace.model.verb import Fallback, FallbackMatch, Verb, VerbUse
 from mace.model.weather import IntensityRange, WeatherCondition, WeatherWeight
 
 __all__ = [
@@ -196,6 +196,10 @@ __all__ = [
     "Quest",
     "QuestStage",
     "Range",
+    "Failure",
+    "Fallback",
+    "FallbackMatch",
+    "NearMiss",
     "Recipe",
     "RecipeInput",
     "RecipeOutput",

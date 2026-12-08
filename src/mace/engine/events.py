@@ -28,6 +28,8 @@ __all__ = [
     "CombatStateChanged",
     "CombatTell",
     "CraftFailed",
+    "CraftThought",
+    "CraftingHelpChanged",
     "CraftMade",
     "CraftRefused",
     "EncounterFired",
@@ -774,29 +776,107 @@ class CraftMade(Event):
 
 @dataclass(frozen=True, slots=True)
 class CraftFailed(Event):
-    """An attempt matched nothing, and cost its time.
+    """An attempt did not work, and cost its time.
+
+    Either nothing matched, or a recipe matched and the moment or the dice
+    were against it, or a near miss or a verb fallback answered. What was
+    said is a separate `say` event.
 
     Attributes
     ----------
     verb : str
         The qualified verb id.
     things : tuple of str
-        The qualified ids of what was selected, sorted.
+        The qualified ids of what was used, sorted: what was selected for a
+        Craft, what Make chose for a Make.
     lost : tuple of dict
-        What the attempt used up: `{item, qty}` rows. Nothing yet.
+        What the attempt used up: `{item, qty}` rows. Left as an empty list
+        when nothing was.
+    recipe : str or None
+        The recipe, when the attempt was at a recipe that matched or was being
+        made. Left out of the payload when None.
+    made : tuple of dict
+        What a verb fallback made: `{item, qty}` or `{place, qty}` rows. Left
+        out of the payload when empty.
     """
 
     kind: ClassVar[str] = "craft.failed"
     verb: str
     things: tuple[str, ...]
     lost: tuple[Mapping[str, Any], ...] = ()
+    recipe: str | None = None
+    made: tuple[Mapping[str, Any], ...] = ()
 
     def payload(self) -> dict[str, Any]:
-        return {
+        found: dict[str, Any] = {
             "verb": self.verb,
             "things": list(self.things),
             "lost": [dict(row) for row in self.lost],
         }
+        if self.recipe is not None:
+            found["recipe"] = self.recipe
+        if self.made:
+            found["made"] = [dict(row) for row in self.made]
+        return found
+
+
+@dataclass(frozen=True, slots=True)
+class CraftThought(Event):
+    """The player sat and thought about what they could make.
+
+    Carries data only: the front-end phrases it ("There are two things here
+    you haven't thought of yet", "The vine keeps catching your eye").
+
+    Attributes
+    ----------
+    count : int
+        How many things not yet discovered could be made with what is at hand.
+    part : str or None
+        The qualified id of a thing at hand that is part of one of them, from
+        the second think on and only at `guided` or `open` help.
+    name : str or None
+        Its name.
+    hint : str or None
+        What to do with it: the recipe's `hint` or the verb's `prompt`, from
+        the third think on.
+    hint_from : str or None
+        `recipe` or `verb`: which of them the hint is written by.
+    """
+
+    kind: ClassVar[str] = "craft.thought"
+    count: int
+    part: str | None = None
+    name: str | None = None
+    hint: str | None = None
+    hint_from: str | None = None
+
+    def payload(self) -> dict[str, Any]:
+        found: dict[str, Any] = {"count": self.count}
+        if self.part is not None:
+            found["part"] = self.part
+            found["name"] = self.name
+        if self.hint is not None:
+            found["hint"] = self.hint
+            found["hintFrom"] = self.hint_from
+        return found
+
+
+@dataclass(frozen=True, slots=True)
+class CraftingHelpChanged(Event):
+    """How much the game helps at the Workbench changed.
+
+    Attributes
+    ----------
+    level : str or None
+        `strict`, `guided`, or `open`. `None` hands the choice back to the
+        game's own `game.rules.crafting.help`.
+    """
+
+    kind: ClassVar[str] = "settings.crafting-help-changed"
+    level: str | None
+
+    def payload(self) -> dict[str, Any]:
+        return {"level": self.level}
 
 
 @dataclass(frozen=True, slots=True)

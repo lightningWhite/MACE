@@ -26,10 +26,11 @@ SPEAR = {"branch": 9, "flint": 9, "vine": 9}
 
 
 def test_short_attempts_add_up_to_a_tick(tmp_path: Path) -> None:
-    lib, state = opened(tmp_path, carrying={"rock": 1})
+    lib, state = opened(tmp_path, carrying={"rock": 1, **{k: 1 for k in SPEAR}})
     seen = []
-    for _ in range(4):
-        result = act(state, lib, Craft(("rock",), "strike"))
+    # Four different guesses: the same one twice is refused for free.
+    for thing in ("rock", "branch", "flint", "vine"):
+        result = act(state, lib, Craft((thing,), "strike"))
         seen.append((state.tick, state.craft_minutes, "world.time" in kinds(result)))
     # Ten minutes a try, thirty a tick: the third spends one, the fourth none.
     assert seen == [(0, 10, False), (0, 20, False), (1, 0, True), (1, 10, False)]
@@ -58,15 +59,15 @@ def test_minutes_follow_the_games_tick_length(tmp_path: Path) -> None:
         tmp_path,
         game={"rules": {"crafting": True}, "world": {"minutesPerTick": 10}},
         world={
-            "entities": [hero(rock=1), *ITEMS],
+            "entities": [hero(rock=1, branch=1, vine=1), *ITEMS],
             "verbs": VERBS,
             "recipes": [],
         },
     )
     lib = load_library(tmp_path / "tiny")
     state = begin(lib, "tiny").state
-    for _ in range(3):
-        act(state, lib, Craft(("rock",), "strike"))
+    for thing in ("rock", "branch", "vine"):
+        act(state, lib, Craft((thing,), "strike"))
     assert (state.tick, state.craft_minutes) == (3, 0)
 
 

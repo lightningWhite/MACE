@@ -24,6 +24,7 @@ __all__ = [
     "definition_of",
     "find_recipe",
     "find_verb",
+    "help_level",
     "holdings",
     "parts_of",
     "provides",
@@ -193,6 +194,27 @@ def rules(context: RuleContext) -> CraftingRules | None:
         The rules in force.
     """
     return context.game.rules.crafting
+
+
+def help_level(context: RuleContext) -> str:
+    """How much the game helps this player right now.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    str
+        `strict`, `guided` or `open`: the player's own choice if they made one,
+        else the game's. `strict` when crafting is off.
+    """
+    chosen = context.state.craft_help
+    if chosen is not None:
+        return chosen
+    found = rules(context)
+    return "strict" if found is None else found.help
 
 
 def recipes_in_scope(context: RuleContext) -> list[Scoped]:

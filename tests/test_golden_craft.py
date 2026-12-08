@@ -44,7 +44,10 @@ def fixture_library() -> Library:
         The loaded packs.
     """
     return load_library(
-        REPO_ROOT / "packs" / "mace.core", HERE / "spear-test", HERE / "fire-test"
+        REPO_ROOT / "packs" / "mace.core",
+        HERE / "spear-test",
+        HERE / "fire-test",
+        HERE / "trying-test",
     )
 
 
@@ -127,3 +130,78 @@ def test_the_fire_recording_lights_burns_down_rekindles_and_douses() -> None:
         "replaced",
     ]
     assert refusals[-1] == "You can't make anything with the Doused Fire."
+
+
+def stream_events(name: str) -> list[dict[str, Any]]:
+    recording = json.loads((HERE / f"{name}.json").read_text())
+    return [event for step in recording["stream"] for event in step["events"]]
+
+
+def test_strict_think_only_ever_counts() -> None:
+    thoughts = [
+        e for e in stream_events("think-strict") if e["kind"] == "craft.thought"
+    ]
+    assert thoughts == [
+        {"kind": "craft.thought", "count": 4},
+        {"kind": "craft.thought", "count": 4},
+        {"kind": "craft.thought", "count": 4},
+        {"kind": "craft.thought", "count": 3},
+    ]
+
+
+def test_guided_think_names_a_part_then_hints_and_starts_again_after_a_make() -> None:
+    thoughts = [
+        e
+        for e in stream_events("think-guided-and-open")
+        if e["kind"] == "craft.thought"
+    ]
+    assert [(e["count"], e.get("part"), e.get("hintFrom")) for e in thoughts] == [
+        (4, None, None),
+        (4, "trying-test:stick", None),
+        (4, "trying-test:stick", "recipe"),
+        (4, "trying-test:stick", "recipe"),
+        (3, None, None),
+        (3, "trying-test:vine", None),
+        (3, "trying-test:vine", "verb"),
+        (3, "trying-test:vine", "verb"),
+    ]
+    events = stream_events("think-guided-and-open")
+    learned = [e["recipe"] for e in events if e["kind"] == "recipe.learned"]
+    assert learned == ["trying-test:crude-spear", "trying-test:roast-fish"]
+    assert thoughts[2]["hint"] == "You could bind something with it."
+    assert thoughts[6]["hint"] == "Bind them together"
+
+
+def test_the_trying_recording_walks_the_answer_order() -> None:
+    events = stream_events("wrong-guesses-near-misses-and-fallbacks")
+    refusals = [e["reason"] for e in events if e["kind"] == "craft.refused"]
+    assert refusals == [
+        "You've tried that already.",
+        "You've tried that already.",
+        "You've tried that already.",
+        "You'll need more Reeds than that (2).",
+    ]
+    failed = [e for e in events if e["kind"] == "craft.failed"]
+    # Nothing matched, two near misses, two fallbacks, a lost roll, a wrong moment.
+    assert [e.get("recipe") for e in failed] == [
+        None,
+        None,
+        None,
+        None,
+        None,
+        "trying-test:snare",
+        "trying-test:thatch",
+    ]
+    assert [e["made"][0]["item"] for e in failed if "made" in e] == [
+        "trying-test:stone-chips",
+        "trying-test:charred-mess",
+    ]
+    made = [e["recipe"] for e in events if e["kind"] == "craft.made"]
+    assert made == [
+        "trying-test:roast-fish",
+        "trying-test:snare",
+        "trying-test:snare",
+        "trying-test:snare",
+        "trying-test:crude-spear",
+    ]
+    assert sum(1 for e in events if e["kind"] == "recipe.learned") == 3

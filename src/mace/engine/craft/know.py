@@ -79,6 +79,7 @@ def learn(context: RuleContext, recipe_id: str, events: list[Event]) -> bool:
     pack_id, _, local_id = recipe_id.partition(":")
     recipe = context.library.pack(pack_id).recipes[local_id]
     context.state.known_recipes.append(recipe_id)
+    context.state.think_at = None
     events.append(RecipeLearned(recipe_id, recipe.name))
     return True
 

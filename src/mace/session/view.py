@@ -912,9 +912,14 @@ class Card:
     missing : tuple of str
         Labels of the parts nothing fills, with a count where it is over one.
     reason : str or None
-        Why Make cannot be tried, when the verb's `needs` do not hold.
+        Why Make cannot be tried: the verb's `needs` do not hold, or the
+        recipe's own `when` does not and has stopped the player before (the
+        card says nothing about a `when` that has not yet).
     minutes : int
         How long it takes.
+    made : bool
+        False for a recipe the player has had everything for but not yet made,
+        which only `open` help lists.
     """
 
     recipe: str
@@ -925,6 +930,7 @@ class Card:
     missing: tuple[str, ...]
     reason: str | None
     minutes: int
+    made: bool = True
 
     def record(self) -> dict[str, Any]:
         """The card, JSON-safe.
@@ -943,6 +949,7 @@ class Card:
             "missing": list(self.missing),
             "reason": self.reason,
             "minutes": self.minutes,
+            "made": self.made,
         }
 
 
@@ -962,14 +969,21 @@ class Workbench:
         Every verb the player knows, in content order, the disabled ones
         marked.
     know_how : tuple of Card
-        Every recipe the player knows, in content order. Matching and the
-        choice of parts are the engine's; this only reports them.
+        Every recipe the player knows, in content order, and under `open` help
+        those they have had everything for but not yet made, marked. Matching
+        and the choice of parts are the engine's; this only reports them.
+    help : str
+        How much the game helps right now: `strict`, `guided` or `open`.
+    think_minutes : int
+        What a Think costs, in minutes.
     """
 
     pack: tuple[BenchThing, ...]
     around: tuple[BenchThing, ...]
     verbs: tuple[BenchVerb, ...]
     know_how: tuple[Card, ...]
+    help: str = "guided"
+    think_minutes: int = 10
 
     def record(self) -> dict[str, Any]:
         """The Workbench, JSON-safe.
@@ -984,7 +998,14 @@ class Workbench:
             "around": [one.record() for one in self.around],
             "verbs": [one.record() for one in self.verbs],
             "knowHow": [one.record() for one in self.know_how],
+            "help": self.help,
+            "thinkMinutes": self.think_minutes,
         }
+
+
+#: What a card says when a recipe's moment has stopped the player and the
+#: recipe does not say why itself.
+NOT_THE_MOMENT = "This isn't the moment for it."
 
 
 def _workbench(context: RuleContext) -> Workbench | None:
@@ -1000,7 +1021,8 @@ def _workbench(context: RuleContext) -> Workbench | None:
     Workbench or None
         The projection, or None when the game has crafting off.
     """
-    if craft.rules(context) is None:
+    rules = craft.rules(context)
+    if rules is None:
         return None
 
     held = craft.holdings(context)
@@ -1029,9 +1051,18 @@ def _workbench(context: RuleContext) -> Workbench | None:
         needs[verb_id] = reason
         verbs.append(BenchVerb(verb_id, verb.name, verb.prompt, enabled, reason))
 
+    state = context.state
+    level = craft.help_level(context)
     cards = []
     for scoped in craft.recipes_in_scope(context):
-        if not craft.knows(context.state, scoped.id):
+        made = craft.knows(state, scoped.id)
+        if not made and not (
+            level == "open"
+            and scoped.id in state.glimpsed
+            and not scoped.recipe.secret
+            and context.library.resolve(scoped.recipe.verb, "verbs", within=scoped.pack)
+            in needs
+        ):
             continue
         chosen = craft.plan(
             context, scoped, held, context.state.make_with.get(scoped.id)
@@ -1056,6 +1087,12 @@ def _workbench(context: RuleContext) -> Workbench | None:
             for one in chosen.parts
         )
         reason = needs.get(verb_id)
+        if (
+            reason is None
+            and scoped.id in state.stopped
+            and not all_hold(scoped.recipe.when, context)
+        ):
+            reason = scoped.recipe.cannot or NOT_THE_MOMENT
         cards.append(
             Card(
                 recipe=scoped.id,
@@ -1066,9 +1103,17 @@ def _workbench(context: RuleContext) -> Workbench | None:
                 missing=tuple(one.called for one in chosen.missing),
                 reason=reason,
                 minutes=scoped.recipe.minutes,
+                made=made,
             )
         )
-    return Workbench(pack, around, tuple(verbs), tuple(cards))
+    return Workbench(
+        pack,
+        around,
+        tuple(verbs),
+        tuple(cards),
+        help=level,
+        think_minutes=rules.think_minutes,
+    )
 
 
 # ── The journal ───────────────────────────────────────────────────────────────

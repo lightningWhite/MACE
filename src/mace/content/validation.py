@@ -38,6 +38,7 @@ from mace.model import (
     Game,
     Location,
     Move,
+    RecipeInput,
     Scene,
 )
 from mace.model.base import (
@@ -453,6 +454,7 @@ def validate_library(library: Library) -> Report:
         problems.extend(_check_combat(library, pack))
         problems.extend(_check_economy(library, pack))
         problems.extend(_check_recipes(library, pack))
+        problems.extend(_check_trying(library, pack))
         problems.extend(_check_world_effects(library, pack))
         problems.extend(_check_notes(library, pack))
         problems.extend(_check_dependencies(library, pack))
@@ -571,6 +573,170 @@ def _check_recipes(library: Library, pack: LoadedPack) -> Iterator[Problem]:
                     object_id=local_id,
                     field=f"output[{position}]",
                 )
+
+
+def _names_part(
+    library: Library, pack: str, parts: Sequence[RecipeInput], name: str
+) -> bool:
+    """Whether a name written in a recipe refers to one of some parts.
+
+    Parameters
+    ----------
+    library : Library
+        The loaded packs, for resolution.
+    pack : str
+        The pack the recipe is written in.
+    parts : sequence of RecipeInput
+        The inputs, tools or extras it may name.
+    name : str
+        A `tag`, or an `item` reference.
+
+    Returns
+    -------
+    bool
+        True when it is the tag of one, or the item one names.
+    """
+    for part in parts:
+        if part.tag is not None and part.tag == name:
+            return True
+        if part.item is None:
+            continue
+        try:
+            if library.resolve(name, "entities", within=pack) == library.resolve(
+                part.item, "entities", within=pack
+            ):
+                return True
+        except ContentError:
+            continue
+    return False
+
+
+def _check_trying(library: Library, pack: LoadedPack) -> Iterator[Problem]:
+    """The reactions to a wrong attempt must be about the recipe they belong to.
+
+    A near miss or a failure that names something the recipe does not use
+    could never lose it. A `failsWhen` that can never apply is a warning.
+
+    Parameters
+    ----------
+    library : Library
+        The loaded packs, for resolution.
+    pack : LoadedPack
+        The pack to check.
+
+    Yields
+    ------
+    Problem
+        An error for a name that is not a part of the recipe, a warning for a
+        failure that can never apply.
+    """
+
+    def problem(severity: Severity, message: str, local_id: str, field: str) -> Problem:
+        return Problem(
+            severity=severity,
+            message=message,
+            pack=pack.id,
+            collection="recipes",
+            object_id=local_id,
+            field=field,
+        )
+
+    for local_id, recipe in pack.recipes.items():
+        whole = (*recipe.inputs, *recipe.tools)
+        for place, miss in enumerate(recipe.near_misses):
+            where = f"nearMisses[{place}]"
+            for position, name in enumerate(miss.missing):
+                if not _names_part(library, pack.id, whole, name):
+                    yield problem(
+                        Severity.ERROR,
+                        f"`missing` names `{name}`, which is not an input or "
+                        "tool of this recipe",
+                        local_id,
+                        f"{where}.missing[{position}]",
+                    )
+            for position, name in enumerate(miss.lose):
+                if not _names_part(library, pack.id, (*whole, *miss.extra), name):
+                    yield problem(
+                        Severity.ERROR,
+                        f"`lose` names `{name}`, which is not an input or tool "
+                        "of this recipe, or one of its `extra`",
+                        local_id,
+                        f"{where}.lose[{position}]",
+                    )
+                elif any(
+                    _same_part(library, pack.id, whole, gone, name)
+                    for gone in miss.missing
+                ):
+                    yield problem(
+                        Severity.ERROR,
+                        f"`lose` names `{name}`, which this near miss also "
+                        "lists as `missing`, so it is never there to lose",
+                        local_id,
+                        f"{where}.lose[{position}]",
+                    )
+            if not miss.missing and not miss.extra and miss.verb in (None, recipe.verb):
+                yield problem(
+                    Severity.WARNING,
+                    "lists no `missing`, no `extra` and no other `verb`, so it "
+                    "is the recipe itself and never fires",
+                    local_id,
+                    where,
+                )
+        for place, failure in enumerate(recipe.fails_when):
+            where = f"failsWhen[{place}]"
+            for position, name in enumerate(failure.lose):
+                if not _names_part(library, pack.id, whole, name):
+                    yield problem(
+                        Severity.ERROR,
+                        f"`lose` names `{name}`, which is not an input or tool "
+                        "of this recipe",
+                        local_id,
+                        f"{where}.lose[{position}]",
+                    )
+            if failure.when and not recipe.when:
+                yield problem(
+                    Severity.WARNING,
+                    "has a `when`, but the recipe has none that can stop it, so "
+                    "this failure never applies",
+                    local_id,
+                    where,
+                )
+            if not failure.when and recipe.chance is None:
+                yield problem(
+                    Severity.WARNING,
+                    "has no `when`, so it answers a lost `chance` roll, and "
+                    "the recipe has no `chance`: it never applies",
+                    local_id,
+                    where,
+                )
+
+
+def _same_part(
+    library: Library, pack: str, parts: Sequence[RecipeInput], one: str, other: str
+) -> bool:
+    """Whether two names refer to the same part of a recipe.
+
+    Parameters
+    ----------
+    library : Library
+        The loaded packs, for resolution.
+    pack : str
+        The pack the recipe is written in.
+    parts : sequence of RecipeInput
+        The recipe's inputs and tools.
+    one, other : str
+        Two names.
+
+    Returns
+    -------
+    bool
+        True when some part is named by both.
+    """
+    return any(
+        _names_part(library, pack, (part,), one)
+        and _names_part(library, pack, (part,), other)
+        for part in parts
+    )
 
 
 #: Effects that ask the runner for something. An entity's `env` response has no

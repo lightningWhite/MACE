@@ -20,7 +20,14 @@ from mace.cli.map import draw
 from mace.cli.timing import Keypress, raw_terminal_available, read_key
 from mace.cli.workbench import workbench
 from mace.content import ContentError, load_best_effort
-from mace.engine.actions import Action, ChangeCombatMode, ChangeSpeed, Choose, Respond
+from mace.engine.actions import (
+    Action,
+    ChangeCombatMode,
+    ChangeCraftingHelp,
+    ChangeSpeed,
+    Choose,
+    Respond,
+)
 from mace.engine.creation import Character
 from mace.engine.creation import offer as creation_offer
 from mace.engine.events import Event
@@ -69,8 +76,10 @@ ASIDES = {
     "location.revealed": "  ",
     "settings.speed-changed": "  ",
     "settings.combat-mode-changed": "  ",
+    "settings.crafting-help-changed": "  ",
     "recipe.learned": "  ",
     "craft.refused": "  ",
+    "craft.thought": "  ",
     "engine.unsupported": "  ! ",
     "engine.rule-failed": "  ! ",
 }
@@ -677,6 +686,11 @@ def _describe(kind: str, payload: dict[str, Any]) -> str:
     if kind == "settings.combat-mode-changed":
         mode = payload["combatMode"] or "as the game sets it"
         return f"Combat mode set to {mode}, from the next fight on."
+    if kind == "settings.crafting-help-changed":
+        level = payload["level"] or "as the game sets it"
+        return f"Crafting help set to {level}."
+    if kind == "craft.thought":
+        return thought(payload)
     if kind == "recipe.learned":
         return f"You know how to make {payload['name']} now."
     if kind == "craft.refused":
@@ -684,6 +698,47 @@ def _describe(kind: str, payload: dict[str, Any]) -> str:
     if kind == "engine.unsupported":
         return f"{payload['feature']} is not in the engine yet ({payload['arrives']})."
     return str(payload.get("message", payload))
+
+
+#: Small counts, said as a person would. Larger ones are written as digits.
+NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight")
+
+
+def thought(payload: dict[str, Any]) -> str:
+    """Phrase what the player worked out when they sat and thought.
+
+    The engine sends only the count, and from the second think a thing at hand
+    and from the third what to do with it; the wording is the front-end's.
+
+    Parameters
+    ----------
+    payload : dict
+        A `craft.thought` event's fields.
+
+    Returns
+    -------
+    str
+        What the player reads.
+    """
+    count = int(payload["count"])
+    if count == 0:
+        line = "You turn over what you have. Nothing comes to mind."
+    else:
+        words = NUMBER_WORDS[count] if count < len(NUMBER_WORDS) else str(count)
+        things = "thing" if count == 1 else "things"
+        verb = "is" if count == 1 else "are"
+        line = (
+            f"You turn over what you have. There {verb} {words} {things} here "
+            "you haven't thought of yet."
+        )
+    if "part" in payload:
+        line += f" The {str(payload['name']).lower()} keeps catching your eye."
+    if "hint" in payload:
+        hint = str(payload["hint"])
+        if payload["hintFrom"] == "verb":
+            hint = f"You could {hint[:1].lower()}{hint[1:]}."
+        line += f" {hint}"
+    return line
 
 
 def _deal(payload: dict[str, Any]) -> str:
@@ -1110,6 +1165,45 @@ def _combat_command(typed: str, renderer: Renderer, session: Session) -> Action 
     return ChangeCombatMode(mode)
 
 
+def _crafting_command(
+    typed: str, renderer: Renderer, session: Session
+) -> Action | None:
+    """Handle a `crafting` command typed at the ordinary menu prompt.
+
+    Parameters
+    ----------
+    typed : str
+        What the player typed, already stripped and lowercased.
+    renderer : Renderer
+        For showing the current level or complaining about a bad one.
+    session : Session
+        The playthrough, for the level in effect right now.
+
+    Returns
+    -------
+    Action or None
+        A `ChangeCraftingHelp` to perform, or None to keep asking.
+    """
+    rest = typed[len("crafting") :].strip()
+    if not rest:
+        bench = session.view().workbench
+        current = "off" if bench is None else bench.help
+        renderer.line(
+            f"  Crafting help is {current} — `crafting strict`, `crafting "
+            "guided`, `crafting open`, or `crafting default` to hand it back "
+            "to the game."
+        )
+        return None
+    level = None if rest == "default" else rest
+    if level is not None and level not in {"strict", "guided", "open"}:
+        renderer.line(
+            f"  `{rest}` is not a crafting help level; use strict, guided, "
+            "open, or default."
+        )
+        return None
+    return ChangeCraftingHelp(level)
+
+
 class Redraw:
     """Stands in for an action when the world moved without one.
 
@@ -1173,12 +1267,17 @@ def choose(renderer: Renderer, session: Session) -> Action | Redraw | None:
             if action is not None:
                 return action
             continue
+        if typed == "crafting" or typed.startswith("crafting "):
+            action = _crafting_command(typed, renderer, session)
+            if action is not None:
+                return action
+            continue
         if not typed:
             continue
         if not typed.isdigit():
             renderer.line(
                 "  Type the number of what you want to do, `m` for the map, "
-                "`speed`/`combat` to change settings, `?` for how to fight, "
+                "`speed`/`combat`/`crafting` to change settings, `?` for how to fight, "
                 "or `q` to stop."
             )
             continue

@@ -1,0 +1,1410 @@
+{
+  "name": "wrong-guesses-near-misses-and-fallbacks",
+  "summary": "Getting it wrong: a guess that matches nothing says the verb's line and costs a little time, and the same guess again is refused for free; near misses (a part missing, an extra thing) cost a vine each; verb fallbacks crack a stone into chips and char a fish, one try each; a roast of fish and a stick works; a snare that only sometimes holds is rolled on the craft stream, failing with the author's loss and succeeding otherwise; thatch fails with no roof, losing the reeds, and a second try is refused for want of reeds.",
+  "pack": "trying-test",
+  "seed": "trying-test",
+  "actions": [
+    {
+      "kind": "craft",
+      "things": [
+        "stick",
+        "pebble"
+      ],
+      "verb": "lash"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "pebble",
+        "stick"
+      ],
+      "verb": "lash"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "flint-shard",
+        "vine"
+      ],
+      "verb": "lash"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "flint-shard",
+        "vine"
+      ],
+      "verb": "lash"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "stick",
+        "flint-shard",
+        "vine",
+        "raw-fish"
+      ],
+      "verb": "lash"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "flint-shard",
+        "pebble"
+      ],
+      "verb": "knap"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "raw-fish"
+      ],
+      "verb": "roast"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "raw-fish"
+      ],
+      "verb": "roast"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "raw-fish",
+        "stick"
+      ],
+      "verb": "roast"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "vine",
+        "stick"
+      ],
+      "verb": "lash"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "vine",
+        "stick"
+      ],
+      "verb": "lash"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "vine",
+        "stick"
+      ],
+      "verb": "lash"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "vine",
+        "stick"
+      ],
+      "verb": "lash"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "reeds",
+        "vine"
+      ],
+      "verb": "lash"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "reeds",
+        "vine"
+      ],
+      "verb": "lash"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "stick",
+        "flint-shard",
+        "vine"
+      ],
+      "verb": "lash"
+    }
+  ],
+  "packs": {
+    "mace.core": "0.1.0",
+    "trying-test": "0.1.0"
+  },
+  "stream": [
+    {
+      "action": null,
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "You sit by a small fire with a handful of things and no idea what to do with them.",
+          "pause": false,
+          "role": "introduction"
+        },
+        {
+          "kind": "moved",
+          "from": null,
+          "to": "trying-test:camp",
+          "route": null,
+          "ticks": 0
+        },
+        {
+          "kind": "narrate",
+          "text": "The Camp",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "A dry hollow in the rocks, out of the wind.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "stick",
+          "pebble"
+        ],
+        "verb": "lash"
+      },
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "You bind them together. It falls apart in your hands.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "trying-test:lash",
+          "things": [
+            "trying-test:pebble",
+            "trying-test:stick"
+          ],
+          "lost": []
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "pebble",
+          "stick"
+        ],
+        "verb": "lash"
+      },
+      "events": [
+        {
+          "kind": "craft.refused",
+          "reason": "You've tried that already.",
+          "verb": "trying-test:lash"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "flint-shard",
+          "vine"
+        ],
+        "verb": "lash"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:vine",
+          "delta": -1,
+          "quantity": 11
+        },
+        {
+          "kind": "narrate",
+          "text": "The stone will not stay on the vine by itself. It wants something to be tied to.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "trying-test:lash",
+          "things": [
+            "trying-test:flint-shard",
+            "trying-test:vine"
+          ],
+          "lost": [
+            {
+              "item": "trying-test:vine",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "flint-shard",
+          "vine"
+        ],
+        "verb": "lash"
+      },
+      "events": [
+        {
+          "kind": "craft.refused",
+          "reason": "You've tried that already.",
+          "verb": "trying-test:lash"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "stick",
+          "flint-shard",
+          "vine",
+          "raw-fish"
+        ],
+        "verb": "lash"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:vine",
+          "delta": -1,
+          "quantity": 10
+        },
+        {
+          "kind": "narrate",
+          "text": "The fish slithers out of the knot and you lose the vine in the sand.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "trying-test:lash",
+          "things": [
+            "trying-test:flint-shard",
+            "trying-test:raw-fish",
+            "trying-test:stick",
+            "trying-test:vine"
+          ],
+          "lost": [
+            {
+              "item": "trying-test:vine",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "kind": "world.time",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:30",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "flint-shard",
+          "pebble"
+        ],
+        "verb": "knap"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:flint-shard",
+          "delta": -1,
+          "quantity": 2
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:stone-chips",
+          "delta": 1,
+          "quantity": 1
+        },
+        {
+          "kind": "narrate",
+          "text": "One of them cracks. A few sharp chips skitter into the dirt.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "trying-test:knap",
+          "things": [
+            "trying-test:flint-shard",
+            "trying-test:pebble"
+          ],
+          "lost": [
+            {
+              "item": "trying-test:flint-shard",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "item": "trying-test:stone-chips",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:30",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "raw-fish"
+        ],
+        "verb": "roast"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:raw-fish",
+          "delta": -1,
+          "quantity": 1
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:charred-mess",
+          "delta": 1,
+          "quantity": 1
+        },
+        {
+          "kind": "narrate",
+          "text": "It smokes, blackens, and fuses into something you would rather not eat.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "trying-test:roast",
+          "things": [
+            "trying-test:raw-fish"
+          ],
+          "lost": [
+            {
+              "item": "trying-test:raw-fish",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "item": "trying-test:charred-mess",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:30",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "raw-fish"
+        ],
+        "verb": "roast"
+      },
+      "events": [
+        {
+          "kind": "craft.refused",
+          "reason": "You've tried that already.",
+          "verb": "trying-test:roast"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:30",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "raw-fish",
+          "stick"
+        ],
+        "verb": "roast"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:raw-fish",
+          "delta": -1,
+          "quantity": 0
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:stick",
+          "delta": -1,
+          "quantity": 7
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:roast-fish",
+          "delta": 1,
+          "quantity": 1
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "trying-test:roast-fish",
+          "name": "Roast Fish",
+          "used": [
+            {
+              "item": "trying-test:raw-fish",
+              "qty": 1
+            },
+            {
+              "item": "trying-test:stick",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "item": "trying-test:roast-fish",
+              "qty": 1
+            }
+          ],
+          "firstTime": true
+        },
+        {
+          "kind": "narrate",
+          "text": "You make Roast Fish.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "recipe.learned",
+          "recipe": "trying-test:roast-fish",
+          "name": "Roast Fish"
+        },
+        {
+          "kind": "world.time",
+          "tick": 2,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 2,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:00",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "vine",
+          "stick"
+        ],
+        "verb": "lash"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:vine",
+          "delta": -2,
+          "quantity": 8
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:stick",
+          "delta": -1,
+          "quantity": 6
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:snare",
+          "delta": 1,
+          "quantity": 1
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "trying-test:snare",
+          "name": "Snare",
+          "used": [
+            {
+              "item": "trying-test:vine",
+              "qty": 2
+            },
+            {
+              "item": "trying-test:stick",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "item": "trying-test:snare",
+              "qty": 1
+            }
+          ],
+          "firstTime": true
+        },
+        {
+          "kind": "narrate",
+          "text": "The noose draws closed the way you meant it to.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "recipe.learned",
+          "recipe": "trying-test:snare",
+          "name": "Snare"
+        },
+        {
+          "kind": "world.time",
+          "tick": 3,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 3,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:30",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "vine",
+          "stick"
+        ],
+        "verb": "lash"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:vine",
+          "delta": -2,
+          "quantity": 6
+        },
+        {
+          "kind": "narrate",
+          "text": "The knot slips, and the vine goes with it.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "trying-test:lash",
+          "things": [
+            "trying-test:stick",
+            "trying-test:vine"
+          ],
+          "lost": [
+            {
+              "item": "trying-test:vine",
+              "qty": 2
+            }
+          ],
+          "recipe": "trying-test:snare"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 3,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:30",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "vine",
+          "stick"
+        ],
+        "verb": "lash"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:vine",
+          "delta": -2,
+          "quantity": 4
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:stick",
+          "delta": -1,
+          "quantity": 5
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:snare",
+          "delta": 1,
+          "quantity": 2
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "trying-test:snare",
+          "name": "Snare",
+          "used": [
+            {
+              "item": "trying-test:vine",
+              "qty": 2
+            },
+            {
+              "item": "trying-test:stick",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "item": "trying-test:snare",
+              "qty": 1
+            }
+          ],
+          "firstTime": false
+        },
+        {
+          "kind": "narrate",
+          "text": "The noose draws closed the way you meant it to.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "world.time",
+          "tick": 4,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 4,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "02:00",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "vine",
+          "stick"
+        ],
+        "verb": "lash"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:vine",
+          "delta": -2,
+          "quantity": 2
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:stick",
+          "delta": -1,
+          "quantity": 4
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:snare",
+          "delta": 1,
+          "quantity": 3
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "trying-test:snare",
+          "name": "Snare",
+          "used": [
+            {
+              "item": "trying-test:vine",
+              "qty": 2
+            },
+            {
+              "item": "trying-test:stick",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "item": "trying-test:snare",
+              "qty": 1
+            }
+          ],
+          "firstTime": false
+        },
+        {
+          "kind": "narrate",
+          "text": "The noose draws closed the way you meant it to.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 4,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "02:00",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "reeds",
+          "vine"
+        ],
+        "verb": "lash"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:reeds",
+          "delta": -2,
+          "quantity": 1
+        },
+        {
+          "kind": "narrate",
+          "text": "Without a roof to tie it to, the thatch blows apart.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "craft.failed",
+          "verb": "trying-test:lash",
+          "things": [
+            "trying-test:reeds",
+            "trying-test:vine"
+          ],
+          "lost": [
+            {
+              "item": "trying-test:reeds",
+              "qty": 2
+            }
+          ],
+          "recipe": "trying-test:thatch"
+        },
+        {
+          "kind": "world.time",
+          "tick": 5,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 5,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "02:30",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "reeds",
+          "vine"
+        ],
+        "verb": "lash"
+      },
+      "events": [
+        {
+          "kind": "craft.refused",
+          "reason": "You'll need more Reeds than that (2).",
+          "verb": "trying-test:lash"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 5,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "02:30",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "stick",
+          "flint-shard",
+          "vine"
+        ],
+        "verb": "lash"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:stick",
+          "delta": -1,
+          "quantity": 3
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:flint-shard",
+          "delta": -1,
+          "quantity": 1
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:vine",
+          "delta": -1,
+          "quantity": 1
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:crude-spear",
+          "delta": 1,
+          "quantity": 1
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "trying-test:crude-spear",
+          "name": "Crude Spear",
+          "used": [
+            {
+              "item": "trying-test:stick",
+              "qty": 1
+            },
+            {
+              "item": "trying-test:flint-shard",
+              "qty": 1
+            },
+            {
+              "item": "trying-test:vine",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "item": "trying-test:crude-spear",
+              "qty": 1
+            }
+          ],
+          "firstTime": true
+        },
+        {
+          "kind": "narrate",
+          "text": "You split the end of the stick, seat the stone in it, and bind it tight.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "recipe.learned",
+          "recipe": "trying-test:crude-spear",
+          "name": "Crude Spear"
+        },
+        {
+          "kind": "world.time",
+          "tick": 6,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 6,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "03:00",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    }
+  ]
+}

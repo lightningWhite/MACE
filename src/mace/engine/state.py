@@ -1047,6 +1047,29 @@ class GameState:
         tools) mapped to a qualified item id. Seeded with what was used when
         the recipe was discovered, changed by `Make(using=...)`, and dropped
         for a part whose item has run out.
+    tried : set of tuple
+        Attempts at the Workbench that matched no recipe, each `(sorted ids of
+        the things selected, verb)`. Recipes are fixed content, so an attempt
+        that matched none never will: trying it again is refused for free.
+        An attempt that failed for its moment is not here.
+    stopped : set of str
+        Qualified ids of the recipes whose `when` has stopped the player at
+        least once. The know-how card says why only for these.
+    glimpsed : set of str
+        Qualified ids of the recipes the player has had everything for, at
+        any time, before they knew them. Under `open` help these show on the
+        know-how list, marked not yet made.
+    craft_help : str or None
+        The player's own choice of crafting help, overriding the game's
+        `game.rules.crafting.help`; `None` hands the choice back. Changed by
+        `ChangeCraftingHelp`, so a replay knows what help the player had.
+    think_step : int
+        How many times the player has thought since what they could make
+        last changed: 0 to 3. The first think counts, the second names a
+        part, the third and later add the hint.
+    think_at : tuple or None
+        What was at hand at the last think, as `(entity id, count)` pairs in
+        id order. When it differs, the steps start again.
     craft_minutes : int
         The running remainder of crafting time, in minutes: less than one
         tick. Crafting is written in minutes but the clock moves in ticks, so
@@ -1095,6 +1118,12 @@ class GameState:
     known_recipes: list[str] = field(default_factory=list)
     known_verbs: list[str] = field(default_factory=list)
     make_with: dict[str, dict[int, str]] = field(default_factory=dict)
+    tried: set[tuple[tuple[str, ...], str]] = field(default_factory=set)
+    stopped: set[str] = field(default_factory=set)
+    glimpsed: set[str] = field(default_factory=set)
+    craft_help: str | None = None
+    think_step: int = 0
+    think_at: tuple[tuple[str, int], ...] | None = None
     craft_minutes: int = 0
     outcome: Outcome = Outcome.PLAYING
     ended_because: str | None = None

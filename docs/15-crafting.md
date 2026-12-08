@@ -114,8 +114,9 @@ wizard brewing a potion. Verbs are content, so each genre brings its own.
 | `output` | [Output] | What comes out. At least one. |
 | `effects` | [Effect]? | Anything else that happens on success: a quest advances, a stat drops from the effort. |
 | `say` | str? | Narrated on success. Defaults to "You make {name}." |
-| `chance` | number? | 0–1. Absent means it always works when everything else is right. Rolls on the `craft` stream. |
-| `failsWhen` | [Failure]? | The right attempt at the wrong moment, or an unlucky `chance` roll: what is lost and what is said. |
+| `chance` | number? | 0–1. Absent means it always works when everything else is right. Rolls on the `craft` stream, and only when present. |
+| `cannot` | str? | Why `when` does not hold, shown on the know-how card once it has stopped the player. |
+| `failsWhen` | [Failure]? | The right attempt at the wrong moment, or an unlucky `chance` roll: what is lost and what is said. A Failure is `{when?, lose?, say, effects?}`; with a `when` it answers the moment, without one it answers a lost roll. |
 | `nearMisses` | [NearMiss]? | Reactions to attempts that are almost this recipe. |
 | `skill` | str? | The craft skill practising this recipe trains, and that makes it quicker and surer: `firecraft`, `woodcraft`, `knapping`. See [Practice](#practice-getting-better-at-it). |
 | `needsSkill` | int? | 0–100. Below this, the recipe can be discovered but not yet made. Default 0. |
@@ -295,6 +296,88 @@ you've found.
   and worn gear do not wear yet.
 - **`nearby`** looks at the entities at the player's location (any kind, by tag
   or by definition); **`holding`** at the pack and what is equipped.
+
+#### Decisions made building step 3
+
+- **A failure answers either the moment or the dice.** A recipe whose `when`
+  does not hold fails for its *moment*, and the first `failsWhen` whose `when`
+  holds decides. A recipe whose `when` holds but whose `chance` roll is lost
+  fails for *luck*, and the first `failsWhen` with **no** `when` decides. So
+  an entry with a `when` never answers a bad roll, and one without never
+  answers the weather. When none applies, nothing is lost and the verb's own
+  `say` (else "Nothing comes of it.") is said. Either way the verb's `minutes`
+  pass, the recipe is not learned, and nothing is recorded as tried. Validation
+  warns about an entry that can never apply: a `when` on a recipe with no
+  `when`, or no `when` on a recipe with no `chance`.
+- **`chance` rolls only when it must.** `rng.stream("craft")` is touched only
+  by a recipe that has a `chance`, and only when its `when` holds, so a recipe
+  without one consumes nothing and the older craft recordings are unchanged.
+  `chance: 0` and `chance: 1` are certain and draw nothing.
+- **What `lose` takes.** It names a part of the recipe as the recipe wrote it
+  (a `tag`, or an `item`) and loses the full `qty` the recipe asks of that
+  part, capped by what the player has. A near miss ignores quantities when it
+  matches, so the cap can bite there: three kindling asked, two held, two
+  lost. A tool can be lost too (the striker snaps). A near miss's `lose` may
+  also name one of its `extra`. A name that is not a part (or an extra) is a
+  validation error, and so is losing what the same near miss lists `missing`.
+  A `lose` in a `failsWhen` or near miss that names a fixture part removes the
+  fixture (the lowest instance id first); a fallback never takes one.
+- **Near misses** are matched with the same exact rule against the recipe's
+  parts minus `missing` plus `extra`, ignoring how many are carried. They are
+  tried over recipes in content order, and each recipe's in the order written,
+  so the first written wins. A near miss with a `verb` only answers that verb.
+  A bare name in `extra` is a tag (`extra: [green-wood]`).
+- **Fallbacks.** `lose: one` takes one of the first selected thing (in id
+  order) that matched; `lose: all` takes one of every kind selected, because
+  how many is not part of the guess. A fixture around is never lost to a
+  fallback. `output` may set a fixture down. A bare name in `ifAll`/`ifAny` is
+  a tag and in `output` an item. `craft.failed` carries what was `made`.
+  A fixture the player selected counts as one of the selected things, so
+  `ifAll: tinder` does not match tinder selected together with the campfire,
+  while `ifAny: heat` does.
+- **Tried.** Steps 4 to 6 record `(sorted ids of the things, verb)` as tried,
+  so the same guess is refused for free, with nothing lost, whatever answered
+  it the first time. The "too few" refusal is not recorded: it costs nothing
+  and may be fixed by carrying more. Make never consults it.
+- **The card's "why".** A recipe may carry `cannot`, the line the know-how card
+  shows once the recipe's `when` has stopped the player (`state.stopped`, one
+  entry per recipe, added only by a wrong moment, not a lost roll) and does not
+  hold now. Without `cannot` the card says "This isn't the moment for it." A
+  `failsWhen` `say` is a story beat, not a reason, so it is not reused. Make on
+  a known recipe goes down the same failure path as a Craft.
+- **Think.** The count is the undiscovered, non-`secret` recipes whose verb is
+  known and usable at the Workbench and whose parts are all at hand (pack,
+  worn, fixtures around), ignoring `when`, `chance` and the verb's `needs`.
+  The second think (guided and open) names the **first part of the first
+  recipe** in content order, as the item that would fill it; the third adds the
+  recipe's `hint`, else the verb's `prompt` (`craft.thought` says which). The
+  recipes are ordered by `needsSkill` then content order; until practice
+  arrives every recipe asks for 0. A fourth think says the third again. The
+  steps start over when what is at hand changes (the held count of every kind
+  in reach, in id order, is compared) or when the player makes or learns
+  something. Each think costs `thinkMinutes`, whatever it says, through the
+  minutes remainder.
+- **The wording is the front-end's.** `craft.thought` is `{count}`, plus
+  `part` and `name` from the second think, plus `hint` and `hintFrom` from the
+  third. The CLI phrases it; the engine says no prose.
+- **Open help's book.** `state.glimpsed` records every recipe the player has
+  had everything for while not knowing it, at any help level, so switching to
+  `open` shows what was held before. Open help lists those cards marked
+  *not yet made* (never a `secret` one, nor one whose verb is not usable), and
+  **Make works from them**: that is how it is learned, as in a recipe book.
+  Under strict or guided help the same Make is refused as an unknown recipe.
+- **Changing level mid-think** does not restart the steps: they depend only on
+  what is at hand and on making or learning something, so a strict think
+  followed by a switch to guided makes the next think the second.
+- **Help level.** `ChangeCraftingHelp(level)` stores the player's choice in
+  `state.craft_help`, `None` handing it back to `game.rules.crafting.help`,
+  as `ChangeCombatMode` does; the replay of the log carries it. The CLI command
+  is `crafting strict|guided|open|default`.
+- **Older recordings.** The two earlier craft recordings are unchanged. A
+  recorded attempt is now refused if it repeats an unrecognised guess, which
+  none of them does; a near miss that is just the recipe (no `missing`, no
+  `extra`, its own verb) can never fire, and validation warns; two unit tests that repeated one guess to count minutes
+  now use different guesses.
 
 ---
 
@@ -1423,13 +1506,14 @@ Everything above fits the architecture rules in CLAUDE.md:
   | Event | Payload |
   |---|---|
   | `craft.made` | `recipe`, `name`, `used` (what was consumed), `made` (what appeared), `firstTime` |
-  | `craft.failed` | `verb`, `things`, `lost`, and `recipe` only if it was a known recipe whose moment was wrong |
+  | `craft.failed` | `verb`, `things`, `lost`, and `recipe` only if it was a recipe that matched (its moment or its dice failed it), and `made` only if a verb fallback made something |
   | `craft.refused` | `verb`, `reason` (the `cannot` text, or "already tried", or "need more X") |
   | `recipe.learned` | `recipe`, `name` |
   | `entity.expired` | `entity`, `definition`, `at`, and `becomes` if it was replaced |
   | `entity.placed` | `entity`, `definition`, `at` |
   | `entity.removed` | `entity`, `definition`, `at`, `why` (`removed`, `consumed` or `replaced`) |
-  | `craft.thought` | `count`, and for guided help `part` and `hint` when it names one |
+  | `craft.thought` | `count`, and from the second think at guided or open help `part` and `name`, from the third `hint` and `hintFrom` (`recipe` or `verb`) |
+  | `settings.crafting-help-changed` | `level`, or null for the game's own |
   | `gather.found` | `verb`, `source`, `found` (items and quantities), `scarcity` |
   | `gather.empty` | `verb`, `source`, `scarcity` |
   | `gather.refused` | `verb`, `reason` |

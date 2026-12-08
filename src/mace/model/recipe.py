@@ -10,12 +10,52 @@ See docs/15-crafting.md § Recipes.
 
 from __future__ import annotations
 
-from pydantic import Field, model_validator
+from collections.abc import Callable
+from typing import Any
+
+from pydantic import Field, field_validator, model_validator
 
 from mace.model.base import ContentModel, EntityRef, Id, Tag, VerbRef
+from mace.model.conditions import Conditions
 from mace.model.effects import Effect
 
-__all__ = ["Recipe", "RecipeInput", "RecipeOutput"]
+__all__ = ["Failure", "NearMiss", "Recipe", "RecipeInput", "RecipeOutput"]
+
+
+def names_rows(key: str) -> Callable[[Any], Any]:
+    """Accept a bare name where a row is expected, as a row with that key.
+
+    Lets `extra: [green-wood]` mean `extra: [{tag: green-wood}]`, which is what
+    a form with one line per name can write.
+
+    Parameters
+    ----------
+    key : str
+        The row's field a bare name stands for.
+
+    Returns
+    -------
+    Callable
+        A before-validator for a list of rows.
+    """
+
+    def convert(value: Any) -> Any:
+        if isinstance(value, list | tuple):
+            return [{key: one} if isinstance(one, str) else one for one in value]
+        return value
+
+    return convert
+
+
+def or_name_items(schema: dict[str, Any]) -> None:
+    """Widen the JSON Schema of a list of rows so a row may be a bare name.
+
+    Parameters
+    ----------
+    schema : dict
+        The field's schema, changed in place.
+    """
+    schema["items"] = {"anyOf": [{"type": "string"}, schema["items"]]}
 
 
 class RecipeInput(ContentModel):
@@ -80,6 +120,66 @@ class RecipeOutput(ContentModel):
         return self
 
 
+class Failure(ContentModel):
+    """The right attempt at the wrong moment, or at an unlucky one.
+
+    Attributes
+    ----------
+    when : tuple of Condition
+        What is true of the moment that spoils it. Absent, the failure answers
+        a lost `chance` roll instead: the recipe's own `when` held, and the
+        dice did not. The first that applies is used.
+    lose : tuple of str
+        The parts of the recipe that are used up, named by their `tag` or
+        `item` as the recipe wrote them. Each loses the quantity the recipe
+        asks for, as far as the player has it. Default nothing.
+    say : str
+        What is narrated.
+    effects : tuple of Effect
+        Anything else: a burned hand, a stat drop.
+    """
+
+    when: Conditions = ()
+    lose: tuple[str, ...] = ()
+    say: str
+    effects: tuple[Effect, ...] = ()
+
+
+class NearMiss(ContentModel):
+    """An attempt the author anticipated: close to a recipe, with a reaction.
+
+    It is matched exactly, against the recipe's inputs and tools without
+    those listed in `missing`, plus those listed in `extra`, and only on an
+    attempt that matches no recipe.
+
+    Attributes
+    ----------
+    missing : tuple of str
+        Parts of the recipe left out, named by `tag` or `item` as written.
+    extra : tuple of RecipeInput
+        Things selected that the recipe does not use. A bare name is a tag:
+        `extra: [green-wood]`.
+    verb : str or None
+        A different verb from the recipe's. Default the recipe's own.
+    say : str
+        The reaction. This is the hint.
+    lose : tuple of str
+        Which selected things are used up, named as in `missing` (or as one
+        of `extra`). Default none.
+    effects : tuple of Effect
+        Anything else: a burned hand, a stat drop.
+    """
+
+    missing: tuple[str, ...] = ()
+    extra: tuple[RecipeInput, ...] = Field(default=(), json_schema_extra=or_name_items)
+    verb: VerbRef | None = None
+    say: str
+    lose: tuple[str, ...] = ()
+    effects: tuple[Effect, ...] = ()
+
+    _extra_names = field_validator("extra", mode="before")(names_rows("tag"))
+
+
 class Recipe(ContentModel):
     """A way of making something.
 
@@ -98,6 +198,19 @@ class Recipe(ContentModel):
         anvil.
     minutes : int
         How long it takes when it works.
+    when : tuple of Condition
+        What must be true of the moment: weather, place, time of day, a stat.
+        Not something the player selects.
+    cannot : str or None
+        Why `when` does not hold, said on the know-how card once it has
+        stopped the player.
+    chance : float or None
+        0 to 1. Absent means it always works when everything else is right.
+        Rolled on the `craft` stream, and only when present.
+    fails_when : tuple of Failure
+        What is lost and said when the moment is wrong, or the roll is lost.
+    near_misses : tuple of NearMiss
+        Reactions to attempts that are almost this recipe.
     hint : str or None
         What guided help says to do with a part it names. Defaults to the
         verb's `prompt`.
@@ -122,6 +235,11 @@ class Recipe(ContentModel):
     verb: VerbRef
     inputs: tuple[RecipeInput, ...] = Field(min_length=1)
     tools: tuple[RecipeInput, ...] = ()
+    when: Conditions = ()
+    cannot: str | None = None
+    chance: float | None = Field(default=None, ge=0, le=1)
+    fails_when: tuple[Failure, ...] = ()
+    near_misses: tuple[NearMiss, ...] = ()
     minutes: int = Field(default=30, ge=0)
     hint: str | None = None
     output: tuple[RecipeOutput, ...] = Field(min_length=1)

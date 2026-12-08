@@ -24,6 +24,7 @@ from mace.engine import environment, gear
 from mace.engine.actions import (
     Action,
     ChangeCombatMode,
+    ChangeCraftingHelp,
     ChangeSpeed,
     Choose,
     Craft,
@@ -32,6 +33,7 @@ from mace.engine.actions import (
     Look,
     Make,
     Respond,
+    Think,
     Trade,
     Travel,
     Use,
@@ -51,6 +53,7 @@ from mace.engine.events import (
     ChoiceOffered,
     ChoicesOffered,
     CombatModeChanged,
+    CraftingHelpChanged,
     EncounterFired,
     Event,
     FlagChanged,
@@ -94,6 +97,7 @@ from mace.model import (
     Background,
     Calendar,
     CombatMode,
+    CraftingHelp,
     Effect,
     Entity,
     Game,
@@ -148,6 +152,10 @@ SPEED_MAX = 10.0
 #: in here: it is `ChangeCombatMode`'s own way of saying "the game's default"
 #: rather than one of these three.
 COMBAT_MODES: tuple[str, ...] = get_args(CombatMode)
+
+#: Every level of crafting help a player may switch to, `None` aside for the
+#: same reason.
+CRAFTING_HELP: tuple[str, ...] = get_args(CraftingHelp)
 
 
 @dataclass(frozen=True, slots=True)
@@ -426,7 +434,10 @@ def _perform(action: Action, context: RuleContext, events: list[Event]) -> bool:
         state.pending = None
         return _use(context.qualify(action.item, "entities"), context, events)
 
-    if isinstance(action, Craft | Make):
+    if isinstance(action, ChangeCraftingHelp):
+        return _change_crafting_help(action, context, events)
+
+    if isinstance(action, Craft | Make | Think):
         state.pending = None
         return _craft(action, context, events)
 
@@ -519,6 +530,40 @@ def _change_combat_mode(
         raise RuleError(f"`{action.combat_mode}` is not a combat mode; use {known}")
     context.state.combat_mode = action.combat_mode
     events.append(CombatModeChanged(action.combat_mode))
+    return False
+
+
+def _change_crafting_help(
+    action: ChangeCraftingHelp, context: RuleContext, events: list[Event]
+) -> bool:
+    """Change how much the game helps at the Workbench.
+
+    Leaves `state.pending` untouched, as `_change_speed` does.
+
+    Parameters
+    ----------
+    action : ChangeCraftingHelp
+        The new level, or `None` for the game's own default.
+    context : RuleContext
+        The playthrough.
+    events : list of Event
+        Accumulator.
+
+    Returns
+    -------
+    bool
+        Always False; changing a setting never restarts the game.
+
+    Raises
+    ------
+    RuleError
+        If `level` names something other than a known level or `None`.
+    """
+    if action.level is not None and action.level not in CRAFTING_HELP:
+        known = ", ".join(CRAFTING_HELP)
+        raise RuleError(f"`{action.level}` is not a crafting help level; use {known}")
+    context.state.craft_help = action.level
+    events.append(CraftingHelpChanged(action.level))
     return False
 
 
@@ -807,7 +852,9 @@ def _use(item_id: str, context: RuleContext, events: list[Event]) -> bool:
     return False
 
 
-def _craft(action: Craft | Make, context: RuleContext, events: list[Event]) -> bool:
+def _craft(
+    action: Craft | Make | Think, context: RuleContext, events: list[Event]
+) -> bool:
     """Try something at the Workbench, or make something already known.
 
     The crafting rules decide what happens and how many minutes it takes; the
@@ -816,7 +863,7 @@ def _craft(action: Craft | Make, context: RuleContext, events: list[Event]) -> b
 
     Parameters
     ----------
-    action : Craft or Make
+    action : Craft, Make or Think
         What the player did.
     context : RuleContext
         The playthrough.
@@ -835,8 +882,10 @@ def _craft(action: Craft | Make, context: RuleContext, events: list[Event]) -> b
     """
     if isinstance(action, Craft):
         result = crafting.craft(context, action, events)
-    else:
+    elif isinstance(action, Make):
         result = crafting.make(context, action, events)
+    else:
+        result = crafting.think(context, action, events)
     outcome = result.effects
     outcome.elapsed += crafting.ticks_for(context, result.minutes)
     if _settle(outcome, context, events):
@@ -3607,6 +3656,7 @@ def _sync_weather(context: RuleContext, events: list[Event]) -> None:
     crafting.expire(context, changes.ticks, events)
     environment.apply(context, events, ticks=changes.ticks)
     crafting.settle(context)
+    crafting.glimpse(context)
 
     region = region_of(
         context.library,

@@ -1,0 +1,9 @@
+game:
+  name: "Trying Test"
+  introduction:
+    - "You sit by a small fire with a handful of things and no idea what to do with them."
+  player:
+    entity: castaway
+    startLocation: camp
+  rules:
+    crafting: {help: strict, thinkMinutes: 10}

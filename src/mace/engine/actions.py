@@ -25,6 +25,7 @@ from typing import Any, ClassVar
 __all__ = [
     "Action",
     "ChangeCombatMode",
+    "ChangeCraftingHelp",
     "ChangeSpeed",
     "Choose",
     "Craft",
@@ -297,6 +298,42 @@ class ChangeCombatMode(BaseAction):
 
 
 @dataclass(frozen=True, slots=True)
+class ChangeCraftingHelp(BaseAction):
+    """Change how much the game helps a player who is stuck at the Workbench.
+
+    Recorded like any other action, so a replay knows what help the player had
+    when they thought.
+
+    Attributes
+    ----------
+    level : str or None
+        `strict`, `guided`, or `open`. `None` hands the choice back to the
+        game's own `game.rules.crafting.help`.
+    """
+
+    kind: ClassVar[str] = "settings.crafting-help"
+    level: str | None
+
+    def payload(self) -> dict[str, Any]:
+        return {"level": self.level}
+
+
+@dataclass(frozen=True, slots=True)
+class Think(BaseAction):
+    """Sit and think about what could be made with what is at hand.
+
+    Each think costs a little time, and what it says depends on how many
+    times the player has thought since something changed and on the help
+    level (docs/15-crafting.md § Think, step by step).
+    """
+
+    kind: ClassVar[str] = "think"
+
+    def payload(self) -> dict[str, Any]:
+        return {}
+
+
+@dataclass(frozen=True, slots=True)
 class Craft(BaseAction):
     """Try something at the Workbench: some things, and a verb.
 
@@ -351,6 +388,7 @@ class Make(BaseAction):
 
 Action = (
     ChangeCombatMode
+    | ChangeCraftingHelp
     | ChangeSpeed
     | Choose
     | Craft
@@ -359,6 +397,7 @@ Action = (
     | Look
     | Make
     | Respond
+    | Think
     | Trade
     | Travel
     | Use
@@ -370,6 +409,7 @@ ACTIONS: dict[str, type[BaseAction]] = {
     action.kind: action
     for action in (
         ChangeCombatMode,
+        ChangeCraftingHelp,
         ChangeSpeed,
         Choose,
         Craft,
@@ -378,6 +418,7 @@ ACTIONS: dict[str, type[BaseAction]] = {
         Look,
         Make,
         Respond,
+        Think,
         Trade,
         Travel,
         Use,
@@ -444,6 +485,7 @@ def decode(record: dict[str, Any], *, offered: Sequence[str] | None = None) -> A
     assert isinstance(
         built,
         ChangeCombatMode
+        | ChangeCraftingHelp
         | ChangeSpeed
         | Choose
         | Craft
@@ -452,6 +494,7 @@ def decode(record: dict[str, Any], *, offered: Sequence[str] | None = None) -> A
         | Look
         | Make
         | Respond
+        | Think
         | Trade
         | Travel
         | Use

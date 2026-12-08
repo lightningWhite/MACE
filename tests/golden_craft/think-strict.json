@@ -1,0 +1,379 @@
+{
+  "name": "think-strict",
+  "summary": "Strict help: sitting and thinking three times only ever says how many things could be made, never which, and costs ten minutes a time; making a spear starts the thinking again and the count drops by the one now known.",
+  "pack": "trying-test",
+  "seed": "think-strict",
+  "actions": [
+    {
+      "kind": "think"
+    },
+    {
+      "kind": "think"
+    },
+    {
+      "kind": "think"
+    },
+    {
+      "kind": "craft",
+      "things": [
+        "stick",
+        "flint-shard",
+        "vine"
+      ],
+      "verb": "lash"
+    },
+    {
+      "kind": "think"
+    }
+  ],
+  "packs": {
+    "mace.core": "0.1.0",
+    "trying-test": "0.1.0"
+  },
+  "stream": [
+    {
+      "action": null,
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "You sit by a small fire with a handful of things and no idea what to do with them.",
+          "pause": false,
+          "role": "introduction"
+        },
+        {
+          "kind": "moved",
+          "from": null,
+          "to": "trying-test:camp",
+          "route": null,
+          "ticks": 0
+        },
+        {
+          "kind": "narrate",
+          "text": "The Camp",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "A dry hollow in the rocks, out of the wind.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "think"
+      },
+      "events": [
+        {
+          "kind": "craft.thought",
+          "count": 4
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "think"
+      },
+      "events": [
+        {
+          "kind": "craft.thought",
+          "count": 4
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 0,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "think"
+      },
+      "events": [
+        {
+          "kind": "craft.thought",
+          "count": 4
+        },
+        {
+          "kind": "world.time",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 1,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:30",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "things": [
+          "stick",
+          "flint-shard",
+          "vine"
+        ],
+        "verb": "lash"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:stick",
+          "delta": -1,
+          "quantity": 7
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:flint-shard",
+          "delta": -1,
+          "quantity": 2
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:vine",
+          "delta": -1,
+          "quantity": 11
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "trying-test:castaway",
+          "item": "trying-test:crude-spear",
+          "delta": 1,
+          "quantity": 1
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "trying-test:crude-spear",
+          "name": "Crude Spear",
+          "used": [
+            {
+              "item": "trying-test:stick",
+              "qty": 1
+            },
+            {
+              "item": "trying-test:flint-shard",
+              "qty": 1
+            },
+            {
+              "item": "trying-test:vine",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "item": "trying-test:crude-spear",
+              "qty": 1
+            }
+          ],
+          "firstTime": true
+        },
+        {
+          "kind": "narrate",
+          "text": "You split the end of the stick, seat the stone in it, and bind it tight.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "recipe.learned",
+          "recipe": "trying-test:crude-spear",
+          "name": "Crude Spear"
+        },
+        {
+          "kind": "world.time",
+          "tick": 2,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 2,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:00",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "think"
+      },
+      "events": [
+        {
+          "kind": "craft.thought",
+          "count": 3
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Beach",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 2,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:00",
+          "location": "trying-test:camp",
+          "place": "The Camp",
+          "region": null,
+          "weather": null,
+          "sky": "",
+          "temperature": null,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    }
+  ]
+}

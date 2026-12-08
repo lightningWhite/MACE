@@ -1,0 +1,13 @@
+id: trying-test
+name: "Trying Test"
+version: 0.1.0
+kind: game
+maceVersion: "^0.1"
+license: CC-BY-4.0
+description: >
+  A camp with a fire, a few things lying about, and a good many ways to get it
+  wrong: near misses, verb fallbacks, a recipe that only sometimes works and
+  one that needs a roof. A fixture for the failure and Think golden replays;
+  it is not a game anyone is meant to play.
+requires:
+  - {id: mace.core, version: "^0.1"}

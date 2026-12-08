@@ -19,7 +19,7 @@ from mace.engine import gear
 from mace.engine.actions import Craft, Make
 from mace.engine.conditions import RuleError, all_hold
 from mace.engine.context import RuleContext
-from mace.engine.craft import know, scope
+from mace.engine.craft import know, miss, scope
 from mace.engine.craft import place as world
 from mace.engine.craft.make import plan
 from mace.engine.craft.matching import Matched, Short, match
@@ -34,14 +34,21 @@ from mace.engine.events import (
     Narrated,
 )
 from mace.engine.state import EntityState
+from mace.model import RecipeOutput, Verb
 
-__all__ = ["Result", "craft", "make"]
+__all__ = ["NOTHING_TO_MAKE_WITH", "Result", "craft", "make"]
 
 #: Said when a verb with no `say` of its own matches nothing.
 NOTHING_COMES_OF_IT = "Nothing comes of it."
 
 #: Said when crafting is switched off for the game.
 NOTHING_TO_MAKE_WITH = "There's nothing to make things with here."
+
+#: The RNG stream a recipe's `chance` is rolled on.
+CRAFT_STREAM = "craft"
+
+#: Said when an attempt is one the player has already made.
+TRIED_ALREADY = "You've tried that already."
 
 #: Said when a recipe with no `say` of its own works. `{name}` is its name.
 YOU_MAKE = "You make {name}."
@@ -67,9 +74,11 @@ class Result:
 def craft(context: RuleContext, action: Craft, events: list[Event]) -> Result:
     """Try a selection with a verb.
 
-    The answer order is: the verb cannot be done here (refused, no time); a
-    recipe matches (it works); nothing matches (the verb's own line, the
-    verb's minutes, nothing lost).
+    The answer order is docs/15-crafting.md § Trying something: the verb
+    cannot be done here (refused, no time); the attempt was already made
+    (refused, no time, nothing lost); a recipe matches (it works, or fails if
+    its moment or its dice are against it); a near miss; a verb fallback; and
+    last the verb's own line. The last three are recorded as tried.
 
     Parameters
     ----------
@@ -118,14 +127,70 @@ def craft(context: RuleContext, action: Craft, events: list[Event]) -> Result:
     if not selection:
         return _refuse(events, verb_id, "Pick something to work with first.")
 
+    key = (tuple(sorted(set(selection))), verb_id)
+    if key in context.state.tried:
+        return _refuse(events, verb_id, TRIED_ALREADY)
+
     found = match(context, verb_id, selection, held)
     if isinstance(found, Short):
         return _refuse(events, verb_id, found.message)
     if isinstance(found, Matched):
-        return _work(context, found.scoped, found.parts, found.kinds, events)
+        return _attempt(context, found.scoped, found.parts, found.kinds, events)
+
+    context.state.tried.add(key)
+    return _answer(context, verb_id, verb, key[0], events)
+
+
+def _answer(
+    context: RuleContext,
+    verb_id: str,
+    verb: Verb,
+    things: tuple[str, ...],
+    events: list[Event],
+) -> Result:
+    """Answer an attempt that matched no recipe: a near miss, a fallback, or nothing.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    verb_id : str
+        The qualified verb id.
+    verb : Verb
+        Its definition.
+    things : tuple of str
+        The qualified ids selected, sorted.
+    events : list of Event
+        Accumulator.
+
+    Returns
+    -------
+    Result
+        The verb's minutes, and the effects of what answered.
+    """
+    near = miss.near_miss(context, verb_id, things)
+    if near is not None:
+        lost = _lose(context, near.lost, events)
+        events.append(Narrated(near.miss.say))
+        events.append(CraftFailed(verb_id, things, lost))
+        outcome = apply_all(near.miss.effects, context, source=near.scoped.id)
+        events.extend(outcome.events)
+        return Result(outcome, verb.minutes)
+
+    pack = verb_id.partition(":")[0]
+    fell = miss.fall_back(context, pack, verb.fallbacks, things)
+    if fell is not None:
+        fallback = fell.fallback
+        lost = _lose(context, fell.lost, events)
+        made = _make(context, fallback.output, pack, events)
+        events.append(Narrated(fallback.say or verb.say or NOTHING_COMES_OF_IT))
+        events.append(CraftFailed(verb_id, things, lost, made=made))
+        outcome = apply_all(fallback.effects, context, source=verb_id)
+        events.extend(outcome.events)
+        return Result(outcome, verb.minutes)
 
     events.append(Narrated(verb.say or NOTHING_COMES_OF_IT))
-    events.append(CraftFailed(verb_id, tuple(sorted(set(selection)))))
+    events.append(CraftFailed(verb_id, things))
     return Result(minutes=verb.minutes)
 
 
@@ -161,7 +226,7 @@ def make(context: RuleContext, action: Make, events: list[Event]) -> Result:
         return _refuse(
             events, verb_id, "That is not something you can do here.", recipe=scoped.id
         )
-    if not know.knows(context.state, scoped.id):
+    if not _may_make(context, scoped.id):
         return _refuse(
             events, verb_id, "You don't know how to make that.", recipe=scoped.id
         )
@@ -205,7 +270,7 @@ def make(context: RuleContext, action: Make, events: list[Event]) -> Result:
             recipe=scoped.id,
         )
 
-    result = _work(context, scoped, parts, chosen.kinds, events)
+    result = _attempt(context, scoped, parts, chosen.kinds, events)
 
     # What the player picked is now their choice for this recipe, and a choice
     # that could not be honoured this time has run out: it is dropped.
@@ -218,6 +283,213 @@ def make(context: RuleContext, action: Make, events: list[Event]) -> Result:
     ]:
         del remembered[position]
     return result
+
+
+def _may_make(context: RuleContext, recipe: str) -> bool:
+    """Whether Make is allowed for a recipe.
+
+    The player may make what they know. Under `open` help the know-how list
+    also shows the recipes they have had everything for but not yet made, and
+    making one from that list is how it is learned, as in a recipe book.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    recipe : str
+        Qualified recipe id.
+
+    Returns
+    -------
+    bool
+        The answer.
+    """
+    state = context.state
+    if know.knows(state, recipe):
+        return True
+    return recipe in state.glimpsed and scope.help_level(context) == "open"
+
+
+def _attempt(
+    context: RuleContext,
+    scoped: scope.Scoped,
+    parts: Sequence[scope.Part],
+    kinds: Sequence[str],
+    events: list[Event],
+) -> Result:
+    """Try a recipe the selection fills: it works, or the moment or the dice fail it.
+
+    It works when its `when` holds and its `chance`, if it has one, comes up.
+    The `craft` stream is rolled only for a recipe that has a `chance`, so a
+    plain recipe consumes nothing from it.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    scoped : Scoped
+        The recipe.
+    parts : sequence of Part
+        Its parts, in card order.
+    kinds : sequence of str
+        The item filling each.
+    events : list of Event
+        Accumulator.
+
+    Returns
+    -------
+    Result
+        What it took and did.
+    """
+    recipe = scoped.recipe
+    moment = all_hold(recipe.when, context)
+    if moment and (
+        recipe.chance is None
+        or context.state.rng.stream(CRAFT_STREAM).chance(recipe.chance)
+    ):
+        return _work(context, scoped, parts, kinds, events)
+    return _fail(context, scoped, parts, kinds, moment, events)
+
+
+def _fail(
+    context: RuleContext,
+    scoped: scope.Scoped,
+    parts: Sequence[scope.Part],
+    kinds: Sequence[str],
+    moment: bool,
+    events: list[Event],
+) -> Result:
+    """A recipe that fits did not work: say why, lose what the author says.
+
+    The first `failsWhen` that applies decides. For a wrong moment that is the
+    first whose `when` holds; for a lost roll it is the first with no `when`.
+    When none applies nothing is lost and the verb's own line is said. The
+    recipe is not learned, and the attempt is not recorded as tried, because
+    the same attempt may work when the moment passes. A wrong moment is
+    remembered, so the know-how card can say why from then on.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    scoped : Scoped
+        The recipe.
+    parts : sequence of Part
+        Its parts, in card order.
+    kinds : sequence of str
+        The item filling each.
+    moment : bool
+        True when the recipe's `when` held and the dice failed it; False when
+        the `when` itself did not hold.
+    events : list of Event
+        Accumulator.
+
+    Returns
+    -------
+    Result
+        The verb's minutes, and the failure's effects.
+    """
+    recipe = scoped.recipe
+    verb_id = context.library.resolve(recipe.verb, "verbs", within=scoped.pack)
+    _, verb = scope.find_verb(context, verb_id)
+    if not moment:
+        context.state.stopped.add(scoped.id)
+    failure = next(
+        (
+            one
+            for one in recipe.fails_when
+            if (not one.when if moment else (one.when and all_hold(one.when, context)))
+        ),
+        None,
+    )
+    lost = (
+        {}
+        if failure is None
+        else miss.lost_by_names(context, scoped, failure.lose, parts, kinds)
+    )
+    rows = _lose(context, lost, events)
+    say = (failure.say if failure is not None else None) or verb.say
+    events.append(Narrated(say or NOTHING_COMES_OF_IT))
+    events.append(
+        CraftFailed(verb_id, tuple(sorted(set(kinds))), rows, recipe=scoped.id)
+    )
+    outcome = EffectOutcome()
+    if failure is not None:
+        outcome = apply_all(failure.effects, context, source=scoped.id)
+        events.extend(outcome.events)
+    return Result(outcome, verb.minutes)
+
+
+def _lose(
+    context: RuleContext, wanted: dict[str, int], events: list[Event]
+) -> tuple[dict[str, str | int], ...]:
+    """Use up what an attempt costs, as far as the player has it.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    wanted : dict
+        Qualified id to how many the attempt asks for.
+    events : list of Event
+        Accumulator.
+
+    Returns
+    -------
+    tuple of dict
+        `{item, qty}` rows for what was actually used up.
+    """
+    if not wanted:
+        return ()
+    player = context.state.protagonist
+    held = scope.holdings(context)
+    rows: list[dict[str, str | int]] = []
+    for kind, qty in sorted(wanted.items()):
+        qty = min(qty, held.held(kind))
+        if qty > 0:
+            _take(context, player, kind, qty, events)
+            rows.append({"item": kind, "qty": qty})
+    return tuple(rows)
+
+
+def _make(
+    context: RuleContext,
+    outputs: Sequence[RecipeOutput],
+    pack: str,
+    events: list[Event],
+) -> tuple[dict[str, str | int], ...]:
+    """Put what a fallback makes into the pack or the world.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    outputs : sequence of RecipeOutput
+        What it makes.
+    pack : str
+        The pack the verb was written in.
+    events : list of Event
+        Accumulator.
+
+    Returns
+    -------
+    tuple of dict
+        `{item, qty}` and `{place, qty}` rows.
+    """
+    player = context.state.protagonist
+    made: list[dict[str, str | int]] = []
+    for output in outputs:
+        if output.place is not None:
+            fixture = context.library.resolve(output.place, "entities", within=pack)
+            for _ in range(output.qty):
+                world.place(context, fixture, None, events)
+            made.append({"place": fixture, "qty": output.qty})
+            continue
+        assert output.item is not None
+        item = context.library.resolve(output.item, "entities", within=pack)
+        _change(player, item, output.qty, events)
+        made.append({"item": item, "qty": output.qty})
+    return tuple(made)
 
 
 def _stands_here(context: RuleContext, kind: str) -> bool:
@@ -294,6 +566,7 @@ def _work(
     player = state.protagonist
     recipe = scoped.recipe
     first_time = not know.knows(state, scoped.id)
+    state.think_at = None
 
     used: dict[str, int] = {}
     for part, kind in zip(parts, kinds, strict=True):

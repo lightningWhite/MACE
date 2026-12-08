@@ -958,6 +958,66 @@ VERB = Flow(
             "verbs[{id}].say",
             Text(placeholder="Nothing comes of it.", optional=True),
         ),
+        Step(
+            id="verb.fallbacks",
+            title="What does a wrong guess still turn into?",
+            binds="verbs[{id}].fallbacks",
+            field=Repeat(
+                of="fallback",
+                steps=(
+                    _opt(
+                        "fallback.ifAll",
+                        "Matches when everything selected carries which tag?",
+                        "fallbacks.ifAll",
+                        Text(placeholder="food", optional=True),
+                        "One tag. Exactly one of this and the next question; "
+                        "to match one particular item, write `{item: id}` "
+                        "in the file.",
+                    ),
+                    _opt(
+                        "fallback.ifAny",
+                        "Or when any one thing selected carries which tag?",
+                        "fallbacks.ifAny",
+                        Text(placeholder="stone", optional=True),
+                    ),
+                    _opt(
+                        "fallback.output",
+                        "What does it make?",
+                        "fallbacks.output",
+                        MultiSelect(
+                            options=Query("entities", where={"kind": "item"}),
+                            allow_create="entities",
+                        ),
+                        "Often nothing, sometimes junk: a charred mess.",
+                    ),
+                    _opt(
+                        "fallback.lose",
+                        "What does it use up?",
+                        "fallbacks.lose",
+                        Select(options=Fixed.of("none", "one", "all"), optional=True),
+                        "`one` is the first thing that matched; `all` is one "
+                        "of each thing selected. Nothing by default.",
+                    ),
+                    _opt(
+                        "fallback.say",
+                        "What is said?",
+                        "fallbacks.say",
+                        Text(placeholder="It smokes and blackens.", optional=True),
+                        "The verb's own line if you leave it blank.",
+                    ),
+                    _opt(
+                        "fallback.effects",
+                        "Does anything else happen?",
+                        "fallbacks.effects",
+                        EffectBuilder(),
+                        "A burned hand.",
+                    ),
+                ),
+            ),
+            help="Tried in order after recipes and near misses; the first "
+            "that matches wins. They teach nothing.",
+            optional=True,
+        ),
     ),
 )
 
@@ -1039,6 +1099,27 @@ RECIPE = Flow(
             "Thirty if you leave it blank.",
         ),
         _opt(
+            "recipe.when",
+            "What must be true of the moment?",
+            "recipes[{id}].when",
+            ConditionBuilder(),
+            "Weather, place, time of day. Not something the player selects.",
+        ),
+        _opt(
+            "recipe.cannot",
+            "Why does the know-how card say it cannot be done, when it cannot?",
+            "recipes[{id}].cannot",
+            Text(placeholder="Too wet to light out here.", optional=True),
+            "Shown only once the moment has stopped the player.",
+        ),
+        _opt(
+            "recipe.chance",
+            "How likely is it to work, 0 to 1?",
+            "recipes[{id}].chance",
+            Number(minimum=0, maximum=1, integer=False, optional=True),
+            "Blank means it always works when everything else is right.",
+        ),
+        _opt(
             "recipe.hint",
             "What should help say to do with a part?",
             "recipes[{id}].hint",
@@ -1057,6 +1138,106 @@ RECIPE = Flow(
             "recipes[{id}].say",
             Text(placeholder="You make {name}.", optional=True),
             "`{name}` stands for the recipe's name.",
+        ),
+        Step(
+            id="recipe.failsWhen",
+            title="When does the right attempt still fail?",
+            binds="recipes[{id}].failsWhen",
+            field=Repeat(
+                of="failure",
+                steps=(
+                    _opt(
+                        "failure.when",
+                        "What spoils the moment?",
+                        "failsWhen.when",
+                        ConditionBuilder(),
+                        "Leave blank for the answer to a lost `chance` roll.",
+                    ),
+                    _opt(
+                        "failure.lose",
+                        "What is used up?",
+                        "failsWhen.lose",
+                        MultiSelect(
+                            options=Distinct("entities", "tags"), free_text=True
+                        ),
+                        "Inputs or tools, by tag or item as the recipe names them.",
+                    ),
+                    Step(
+                        id="failure.say",
+                        title="What is said?",
+                        binds="failsWhen.say",
+                        field=Text(placeholder="Every spark drowns."),
+                    ),
+                    _opt(
+                        "failure.effects",
+                        "Does anything else happen?",
+                        "failsWhen.effects",
+                        EffectBuilder(),
+                    ),
+                ),
+            ),
+            help="The first that applies decides. Nothing is lost unless you say so.",
+            optional=True,
+        ),
+        Step(
+            id="recipe.nearMisses",
+            title="What happens when someone gets close?",
+            binds="recipes[{id}].nearMisses",
+            field=Repeat(
+                of="near miss",
+                steps=(
+                    _opt(
+                        "near.missing",
+                        "What is left out?",
+                        "nearMisses.missing",
+                        MultiSelect(
+                            options=Distinct("entities", "tags"), free_text=True
+                        ),
+                        "Inputs or tools of this recipe, by tag or item.",
+                    ),
+                    _opt(
+                        "near.extra",
+                        "What extra thing is selected?",
+                        "nearMisses.extra",
+                        MultiSelect(
+                            options=Distinct("entities", "tags"), free_text=True
+                        ),
+                        "Tags of things the recipe does not use.",
+                    ),
+                    _opt(
+                        "near.verb",
+                        "With a different verb?",
+                        "nearMisses.verb",
+                        Select(options=Query("verbs"), optional=True),
+                        "The right parts and the wrong verb.",
+                    ),
+                    Step(
+                        id="near.say",
+                        title="What does the player see?",
+                        binds="nearMisses.say",
+                        field=Text(placeholder="Sparks skitter and die."),
+                        help="This is the hint: write it so the player learns "
+                        "something.",
+                    ),
+                    _opt(
+                        "near.lose",
+                        "What is used up?",
+                        "nearMisses.lose",
+                        MultiSelect(
+                            options=Distinct("entities", "tags"), free_text=True
+                        ),
+                    ),
+                    _opt(
+                        "near.effects",
+                        "Does anything else happen?",
+                        "nearMisses.effects",
+                        EffectBuilder(),
+                    ),
+                ),
+            ),
+            help="Matched exactly, and only when no recipe matches. "
+            "The first written wins.",
+            optional=True,
         ),
         _opt(
             "recipe.known",

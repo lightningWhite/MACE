@@ -17,6 +17,7 @@ from mace.engine.craft.scope import (
     definition_of,
     find_recipe,
     find_verb,
+    help_level,
     holdings,
     parts_of,
     recipes_in_scope,
@@ -24,6 +25,7 @@ from mace.engine.craft.scope import (
     usable,
     verbs_in_scope,
 )
+from mace.engine.craft.think import glimpse, makeable, think
 from mace.engine.craft.work import Result, craft, make
 
 __all__ = [
@@ -40,10 +42,13 @@ __all__ = [
     "expire",
     "find_recipe",
     "find_verb",
+    "glimpse",
+    "help_level",
     "holdings",
     "knows",
     "learn",
     "make",
+    "makeable",
     "match",
     "parts_of",
     "plan",
@@ -51,6 +56,7 @@ __all__ = [
     "rules",
     "settle",
     "starting_recipes",
+    "think",
     "ticks_for",
     "usable",
     "verbs_in_scope",

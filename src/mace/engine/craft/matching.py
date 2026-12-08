@@ -34,7 +34,7 @@ from mace.engine.craft.scope import (
     recipes_in_scope,
 )
 
-__all__ = ["Matched", "Short", "assignments", "match", "needed"]
+__all__ = ["Matched", "Short", "assignments", "fit", "match", "needed"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +131,42 @@ def assignments(
             spent[kind] -= qty
 
     return fill(0)
+
+
+def fit(
+    context: RuleContext, parts: Sequence[Part], kinds: Sequence[str]
+) -> tuple[str, ...] | None:
+    """Fill a list of parts exactly, without counting what is held.
+
+    The same exact rule as a recipe's: every selected kind is used and every
+    part is filled by something selected. Quantities are not part of the guess,
+    so nothing here asks whether enough is carried.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    parts : sequence of Part
+        The parts to fill.
+    kinds : sequence of str
+        The qualified ids of the things selected.
+
+    Returns
+    -------
+    tuple of str or None
+        The kind filling each part, by the first assignment in the fixed order;
+        None when no assignment uses exactly the selection.
+    """
+    chosen = sorted(set(kinds))
+    candidates = [
+        [kind for kind in chosen if provides(context, part, kind)] for part in parts
+    ]
+    if not all(candidates):
+        return None
+    for assigned in assignments(parts, candidates):
+        if set(assigned) == set(chosen):
+            return assigned
+    return None
 
 
 def match(

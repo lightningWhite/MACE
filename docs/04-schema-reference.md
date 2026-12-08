@@ -928,6 +928,13 @@ recipes:
 | `known` | bool | Whether the player starts with it. Default true. |
 | `for` | `craft` \| `gather` \| `both` | Where it shows. Default `craft`. |
 | `say` | str? | Narrated when nothing matches. |
+| `fallbacks` | [Fallback] | What a wrong guess that matches no recipe or near miss still turns into. Tried in order, first match wins. |
+
+A **Fallback** has exactly one of `ifAll` (every selected thing fits) and
+`ifAny` (at least one does), each `{tag}` or `{item}` (a bare name is a tag:
+`ifAll: food`), plus `output` ([RecipeOutput]; a bare name is an item), `lose`
+(`all`, `one` or `none`, default `none`), `say` (the verb's `say` when absent)
+and `effects`.
 
 ### Recipe
 
@@ -937,6 +944,11 @@ recipes:
 | `verb` | Ref | The one verb that tries it. |
 | `inputs` | [RecipeInput] | At least one. Each has exactly one of `item` or `tag`, plus `qty` (default 1), `label`, and `consumed` (default true for inputs). |
 | `tools` | [RecipeInput] | Needed but not used up. |
+| `when` | [Condition] | What must be true of the moment. When it does not hold the attempt fails instead of working. |
+| `cannot` | str? | Why `when` does not hold, said on the know-how card once it has stopped the player. |
+| `chance` | number? | 0 to 1. Rolled on the `craft` stream only when present. |
+| `failsWhen` | [Failure] | What is lost and said when the moment is wrong (`when` holds a condition) or the roll is lost (no `when`). |
+| `nearMisses` | [NearMiss] | Reactions to attempts that are almost this recipe. |
 | `minutes` | int | Cost of a success. Default 30. |
 | `output` | [RecipeOutput] | At least one `{item, qty}` or `{place, qty}`: exactly one of `item` (into the pack) and `place` (a fixture set down at the player's location). |
 | `effects` | [Effect] | Run on success. |
@@ -945,6 +957,13 @@ recipes:
 | `secret` | bool | Never listed before it is made. |
 | `tags` | [str] | |
 | `hint` | str? | What Think can offer. |
+
+A **Failure** is `{when?, lose?, say, effects?}`: `lose` names parts of the
+recipe by `tag` or `item` as the recipe wrote them, and loses the quantity the
+recipe asks for, as far as the player has it. A **NearMiss** is `{missing?,
+extra?, verb?, say, lose?, effects?}`: it matches the recipe's inputs and tools
+without those in `missing` and with those in `extra` (a bare name is a tag:
+`extra: [green-wood]`), under `verb` if given; `lose` may also name an `extra`.
 
 `game.rules.crafting` is `true`, `false`, or `{help: strict|guided|open,
 thinkMinutes: int}`. The condition `knowsRecipe` and the effect `learnRecipe`
