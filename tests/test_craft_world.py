@@ -271,7 +271,11 @@ def test_nearby_does_not_see_what_is_somewhere_else(tmp_path: Path) -> None:
 
 
 def test_nearby_and_holding_need_exactly_one_of_their_two_fields() -> None:
-    for body in ({"nearby": {}}, {"nearby": {"tag": "a", "entity": "b"}}):
+    bodies: list[dict[str, Any]] = [
+        {"nearby": {}},
+        {"nearby": {"tag": "a", "entity": "b"}},
+    ]
+    for body in bodies:
         with pytest.raises(Exception, match="exactly one of `tag` and `entity`"):
             Condition.model_validate(body)
     for body in ({"holding": {}}, {"holding": {"tag": "a", "item": "b"}}):

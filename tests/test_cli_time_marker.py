@@ -1,6 +1,7 @@
 """The terminal says that time passed, and only where the weather ended up."""
 
 import io
+from typing import Any
 
 from mace.cli.play import Renderer
 from mace.engine.events import TimePassed, TravelLeg, WeatherChanged
@@ -16,7 +17,7 @@ def passed(ticks: int) -> TimePassed:
     )
 
 
-def shown(events: list) -> str:
+def shown(events: list[Any]) -> str:
     out = io.StringIO()
     Renderer(out=out, interactive=False).show(events)
     return out.getvalue()

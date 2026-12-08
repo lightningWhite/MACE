@@ -31,11 +31,13 @@ import argparse
 import sys
 from collections import deque
 from pathlib import Path
+from typing import Any
 
 from mace.content import load_library
 from mace.engine.actions import Choose, Wait
 from mace.engine.state import Outcome
 from mace.engine.stats import pool_bounds
+from mace.model import Entity
 from mace.session import Session
 
 CAUTIOUS = ("look away", "back away", "stand your ground", "keep to the stones")
@@ -82,15 +84,18 @@ def main(argv: list[str] | None = None) -> int:
     def topped_up() -> None:
         player = session.state.protagonist
         if options.god and player is not None:
-            vital = session.library.pack(options.pack).game.rules.vital_pool
+            game = session.library.pack(options.pack).game
+            assert game is not None
+            vital = game.rules.vital_pool
             player.stat_caps[vital] = max(player.stat_caps.get(vital, 0.0), 500.0)
             definition = session.library.find(
                 player.definition, "entities", within=options.pack
             )
+            assert isinstance(definition, Entity)
             _low, high = pool_bounds(definition, player, vital)
             player.pools[vital] = high
 
-    def offered() -> list:
+    def offered() -> list[Any]:
         pending = session.state.pending
         return [] if pending is None else list(pending.options)
 

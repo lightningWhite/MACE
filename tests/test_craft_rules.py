@@ -500,7 +500,8 @@ def test_a_part_needs_exactly_one_of_item_and_tag(tmp_path: Path) -> None:
 
 
 def test_a_recipe_needs_inputs_and_output(tmp_path: Path) -> None:
-    for bad in ({"inputs": []}, {"output": []}):
+    bads: list[dict[str, Any]] = [{"inputs": []}, {"output": []}]
+    for bad in bads:
         with pytest.raises(Exception, match="at least 1"):
             load_library(pack_with(tmp_path / next(iter(bad)), [spear(**bad)]))
 

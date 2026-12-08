@@ -516,7 +516,7 @@ def test_a_scene_that_fell_through_to_its_else_has_not_played(
 
 # ── Rehearsal setup ───────────────────────────────────────────────────────────
 
-CHAPTER_NINE = [
+CHAPTER_NINE: list[dict[str, Any]] = [
     {"raiseMax": {"stat": "hitpoints", "amount": 30}},
     {"setStat": {"stat": "hitpoints", "value": 45}},
     {"setVar": {"name": "chapter", "value": 9}},

@@ -299,7 +299,7 @@ def test_an_exchange_modifier_cannot_be_applied_outside_a_fight(
 
 def state_item(
     name: str, state: str, exchanges: int = 3, actor: str = "player"
-) -> dict:
+) -> dict[str, Any]:
     return item(
         name, {"combatState": {"state": state, "exchanges": exchanges, "actor": actor}}
     )
