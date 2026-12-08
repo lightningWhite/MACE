@@ -3,12 +3,21 @@ quests:
     name: "Through the First Night"
     summary: "Be warm, and awake, and still here when the sun comes up."
     stages:
+      - id: make-fire
+        journal: "Dark in a few hours, and with it the cold. You need a fire, and there is nothing to make one from but what you can find, and what you can think of. Small things first: a spark, then a flame, then a fire."
+        aims: [campfire]
+        complete:
+          - any:
+              - {nearby: {tag: light}}
+              - {dayPart: [night]}
       - id: before-dark
-        journal: "Dark in a few hours, and with it the cold. You need a fire, and there is nothing to make one from but what you can find, and what you can think of."
+        journal: "You have a fire, or you will have to. A squall can drown one in the open, and the night is long. A roof of some kind would keep the rain off it."
+        aims: [campfire, lean-to]
         complete:
           - {dayPart: [night]}
       - id: the-night
         journal: "It is night, and cold. A fire is no good if you are not beside it. Keep it fed, and keep it dry, until the light comes back."
+        aims: [campfire, lean-to]
         onEnter:
           - {fireEvent: nightfall-chill}
         complete:
@@ -35,10 +44,10 @@ scenes:
     prompt: "Pick through the driftwood"
     say:
       - "You work through the heap, tossing out what is green or rotted. What is left is silver-grey and weightless, and rattles."
-      - "Twigs, mostly, brittle as bone. And three long limbs, straight enough to build with."
+      - "Twigs, mostly, thin and brittle as bone. And four thick limbs, straight enough to burn or to build with."
     effects:
-      - {giveItem: {actor: player, item: dry-twig, qty: 8}}
-      - {giveItem: {actor: player, item: driftwood-limb, qty: 3}}
+      - {giveItem: {actor: player, item: dry-twig, qty: 10}}
+      - {giveItem: {actor: player, item: driftwood-limb, qty: 4}}
       - {advanceTime: {ticks: 1}}
       - {removeEntity: driftwood-heap}
 
@@ -96,9 +105,9 @@ scenes:
   - id: pull-grass
     prompt: "Pull up the dry grass"
     say:
-      - "It comes up in crisp handfuls, pale and crackling. You cram it into your pockets."
+      - "It comes up in crisp handfuls, pale and crackling, fine as hair. You cram a good wad of it into your pockets."
     effects:
-      - {giveItem: {actor: player, item: dry-husk, qty: 1}}
+      - {giveItem: {actor: player, item: dry-grass, qty: 4}}
       - {removeEntity: dry-grass-tuft}
 
   # ── The fire ──────────────────────────────────────────────────────────────

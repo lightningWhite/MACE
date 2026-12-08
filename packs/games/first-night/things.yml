@@ -20,7 +20,7 @@ entities:
   - id: pocketknife
     kind: item
     name: "Pocketknife"
-    description: "One good edge, one bad one, and a spine of honest steel."
+    description: "One good edge for cutting, and a spine of honest steel that would throw a spark off something hard enough to strike it on."
     tags: [blade, steel]
     item: {baseValue: 3}
 
@@ -35,15 +35,15 @@ entities:
   - id: dry-twig
     kind: item
     name: "Dry Twig"
-    description: "Grey, brittle, and sun-baked. It snaps clean."
+    description: "Thin, grey, and sun-baked. It snaps clean. Twigs like these would catch from a small flame."
     tags: [kindling]
     item: {baseValue: 0}
 
   - id: driftwood-limb
     kind: item
     name: "Driftwood Limb"
-    description: "Straight as a rule and bleached pale. Longer than your arm."
-    tags: [straight-stick, branch]
+    description: "Straight as a rule, bleached pale, and thick as your wrist. Thick enough to burn a long while, once a fire is going; or to build with."
+    tags: [straight-stick, branch, fuel]
     item: {baseValue: 1}
 
   - id: green-limb
@@ -56,8 +56,15 @@ entities:
   - id: dry-husk
     kind: item
     name: "Dry Coconut Husk"
-    description: "A brown, bearded thing, dry as paper. All hair and tangle, and too tough to pull apart by hand."
+    description: "A brown, bearded thing, dry as paper. All hair and tangle, too coarse to take a spark as it is; it would, if it were finer."
     tags: [dry-fibre]
+    item: {baseValue: 0}
+
+  - id: dry-grass
+    kind: item
+    name: "Dry Grass"
+    description: "Bleached, fine, and crisp as straw. A spark would catch in it."
+    tags: [tinder]
     item: {baseValue: 0}
 
   - id: palm-frond
@@ -77,15 +84,15 @@ entities:
   - id: flint-nodule
     kind: item
     name: "Flint Nodule"
-    description: "Glassy grey under a skin like old bone. It rings when you knock it."
-    tags: [flint, stone]
+    description: "Glassy grey under a skin like old bone. It rings when you knock it, and it would throw a spark against steel."
+    tags: [flint, hard]
     item: {baseValue: 2}
 
   - id: beach-cobble
     kind: item
     name: "Beach Cobble"
-    description: "Smooth, round, and the size of a fist. Of no particular use. Perhaps."
-    tags: [stone]
+    description: "Hard, grey, and the size of a fist. It might crack if you struck it against another stone."
+    tags: [stone, hard]
     item: {baseValue: 0}
 
   - id: crab
@@ -99,7 +106,7 @@ entities:
   - id: tinder-bundle
     kind: item
     name: "Tinder Bundle"
-    description: "A bird's nest of fine brown fibre. A spark would be very welcome in it."
+    description: "A bird's nest of fine brown fibre, soft as hair. A spark would be very welcome in it."
     tags: [tinder]
     item: {baseValue: 1}
 
@@ -177,8 +184,55 @@ entities:
   - id: dry-grass-tuft
     kind: fixture
     name: "Dry Grass"
-    description: "Salt-grass grows in the cracks up here, bleached and crisp as straw."
+    description: "Salt-grass grows in the cracks up here, bleached and crisp as straw, fine enough to take a spark."
     scenes: [pull-grass]
+
+  # The stages of the fire. Each says what it wants next, and the first two
+  # are fragile: they go out if the player dithers (lifespan in minutes).
+  - id: smouldering-tinder
+    kind: fixture
+    name: "Smouldering Tinder"
+    description: "A thread of smoke in the nest of fibres, and a red eye at its heart. It wants feeding, gently, and soon: something thin and dry to catch from it."
+    lifespan:
+      minutes: 15
+      becomes: spent-tinder
+      say: "The red eye in the tinder dims, blinks, and is gone. A last thread of smoke, and then nothing. You will have to strike a new spark."
+    env:
+      - when:
+          - {weatherTag: [wet]}
+          - {not: {nearby: {tag: roof}}}
+        effects:
+          - {replaceEntity: {with: spent-tinder}}
+          - {say: "The first fat drops of the squall land on the glow, and it is gone."}
+
+  - id: spent-tinder
+    kind: fixture
+    name: "Spent Tinder"
+    description: "A grey nest of ash. The spark that was in it is gone."
+    tags: [ash]
+
+  - id: small-flame
+    kind: fixture
+    name: "Small Flame"
+    description: "A little flame, leaning over the twigs. It is catching, but it needs something bigger and thicker before the twigs are gone."
+    tags: [heat]
+    lifespan:
+      minutes: 20
+      becomes: dead-embers
+      say: "The twigs burn down to nothing and the small flame sinks with them. It wanted something bigger, and sooner."
+    env:
+      - when:
+          - {weatherTag: [wet]}
+          - {not: {nearby: {tag: roof}}}
+        effects:
+          - {replaceEntity: {with: doused-fire}}
+          - {say: "The squall hammers down and the little flame drowns in a hiss of steam."}
+
+  - id: dead-embers
+    kind: fixture
+    name: "Dead Embers"
+    description: "Grey ash and a few black twigs, still faintly warm. Nothing left to feed."
+    tags: [ash]
 
   - id: campfire
     kind: fixture
