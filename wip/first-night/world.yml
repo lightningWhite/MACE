@@ -1,0 +1,114 @@
+regions:
+  - id: the-island
+    name: "The Island"
+    climate: island-weather
+    description:
+      - "A knuckle of rock and palm a few hours around, with nothing on the horizon in any direction."
+
+locations:
+
+  - id: wreck-beach
+    name: "The Wreck Beach"
+    type: wilderness
+    region: the-island
+    description:
+      - {text: "Pale sand and a slow surf, with a broken spar and a litter of timber at the top of the beach.", when: {dayPart: [dawn, day]}}
+      - {text: "The sand has gone the colour of ash, and the surf is louder than it was. The timber at the top of the beach is a black tangle against the last of the light.", when: {dayPart: [dusk]}}
+      - {text: "Black surf and blacker sand. The cold comes up off the water like something with intent.", when: {dayPart: [night]}}
+    entities: [driftwood-heap]
+    onArrive: wake-on-the-sand
+    mapPosition: {x: 0, y: 0}
+    exits:
+      - {to: tide-pools, label: "Walk along the rocks to the tide pools"}
+      - {to: palm-grove, label: "Climb up into the palm grove"}
+
+  - id: tide-pools
+    name: "The Tide Pools"
+    type: wilderness
+    region: the-island
+    description:
+      - "A shelf of black rock the tide has gone out from, with water standing in every crack and small things moving in it."
+    entities: [tidal-rocks]
+    mapPosition: {x: 60, y: 40}
+    exits:
+      - {to: wreck-beach, label: "Back along the rocks to the beach"}
+      - {to: rocky-point, label: "Scramble out to the point"}
+
+  - id: rocky-point
+    name: "The Rocky Point"
+    type: wilderness
+    region: the-island
+    description:
+      - "The island ends in a spur of broken rock, and the wind finds you on it at once. The sea runs away to the edge of the world on three sides, and there is no sail on it."
+    entities: [dry-grass-tuft]
+    onArrive: look-out-from-the-point
+    mapPosition: {x: 90, y: -30}
+    exits:
+      - {to: tide-pools, label: "Back down to the tide pools"}
+      - {to: palm-grove, label: "Along the ridge to the palm grove"}
+
+  - id: palm-grove
+    name: "The Palm Grove"
+    type: wilderness
+    region: the-island
+    description:
+      - "Palms lean over a floor of old husks and fallen fronds. It is dim and still under them, and the surf sounds like something in another room."
+    entities: [husk-litter, fallen-fronds, hanging-vines, broken-bough]
+    mapPosition: {x: -50, y: -40}
+    exits:
+      - {to: wreck-beach, label: "Down to the beach"}
+      - {to: rocky-point, label: "Along the ridge to the point"}
+
+# Mostly dry, and every so often a squall comes through at dusk or after,
+# as they do. The chill that goes with the dark is not weather: it is an event
+# the quest fires when the night begins.
+climates:
+  - id: island-weather
+    name: "Island Weather"
+    stepTicks: 2
+    seasons:
+      - id: spring
+        temperature: {min: 9, max: 27}
+        weights:
+          - {condition: clear, weight: 1}
+    transitions:
+      - {source: clear, target: clear, weight: 1}
+    sequences:
+      - id: squall-line
+        weight: 0.08
+        when: [{dayPart: [dusk, night]}]
+        steps:
+          - {condition: squall, ticks: 3}
+          - {condition: clear, ticks: 1}
+
+weatherConditions:
+  - id: clear
+    name: "the open sky"
+    intensityRange: {min: 1.0, max: 1.0}
+    description:
+      - {text: "The squall blows itself out as fast as it came, and leaves a hard scatter of stars.", when: {dayPart: [dusk, night, dawn]}}
+      - "The sky is clear, and going the colour of a peach."
+  - id: squall
+    name: "squall"
+    visibility: 0.5
+    intensityRange: {min: 0.7, max: 0.7}
+    tags: [wet, windy]
+    description:
+      - "A black wall of cloud comes across the water at speed, and the first fat drops hit the sand like thrown coins."
+
+# Fired by the quest when the night begins, and by nothing else: its pressure
+# never rises on its own. A *pressure* event rather than a celestial one,
+# because the calendar owns a celestial event's phase and would cancel one the
+# story had fired the very next tick.
+pressureEvents:
+  - id: nightfall-chill
+    name: "The Chill"
+    scope: region
+    regions: [the-island]
+    pressure: {ratePerTick: 0}
+    onset:
+      announce:
+        - "The light goes. The warmth goes with it, all at once, as if somebody had opened a door."
+    activeTicks: 18        # dark to first light
+    while:
+      weatherTags: [cold]

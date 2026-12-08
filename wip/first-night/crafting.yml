@@ -1,0 +1,159 @@
+verbs:
+
+  - id: shred
+    name: "Shred"
+    prompt: "Pull them apart into fine fibres"
+    minutes: 10
+    say: "You pick and tear at it. It stays exactly as much of a lump as it was."
+
+  - id: lash
+    name: "Lash"
+    prompt: "Bind them together"
+    minutes: 10
+    say: "You bind them together. It slumps apart in your hands."
+
+  # The game's own `strike` and `heat`, for their fallbacks. Anything a game
+  # names itself wins over mace.core's inside the game.
+  - id: strike
+    name: "Strike"
+    prompt: "Strike them against each other"
+    minutes: 10
+    say: "A clack, and a spark too small to see by. Nothing to catch it."
+    fallbacks:
+      - ifAll: {tag: stone}
+        output: [{item: sharp-chip, qty: 2}]
+        lose: one
+        say: "One cracks along a hidden flaw. Two sharp chips skitter away across the rock."
+
+  - id: heat
+    name: "Heat"
+    prompt: "Hold them over the fire"
+    minutes: 10
+    needs: [{nearby: {tag: heat}}]
+    cannot: "You'd need a fire to hold them over."
+    say: "You hold it in the heat a while. Nothing much changes."
+    fallbacks:
+      - ifAll: {tag: food}
+        output: [{item: charred-mess}]
+        lose: all
+        say: "It spits, blackens, and fuses into something you would rather not look at."
+
+recipes:
+
+  - id: tinder-bundle
+    name: "Tinder Bundle"
+    verb: shred
+    inputs:
+      - {tag: dry-fibre, label: "something dry and fibrous"}
+    tools:
+      - {tag: blade, label: "something with an edge"}
+    minutes: 15
+    output: [{item: tinder-bundle}]
+    hint: "You could take the edge to it."
+    say: "You rake the knife through the husk until it comes apart in a soft brown nest of hair. It would take a spark like a kiss."
+    nearMisses:
+      - missing: [blade]
+        say: "You tug at the husk with your bare hands. It is all knots, and it wins."
+
+  - id: cloth-strips
+    name: "Cloth Strips"
+    verb: cut
+    inputs:
+      - {tag: cloth, label: "cloth"}
+    tools:
+      - {tag: blade, label: "something with an edge"}
+    minutes: 10
+    output: [{item: cloth-strip, qty: 3}]
+    say: "You are going to miss the shirt. You cut it into three long strips, and they hold a knot beautifully."
+
+  - id: campfire
+    name: "Campfire"
+    verb: strike
+    inputs:
+      - {tag: tinder, label: "dry tinder"}
+      - {tag: kindling, qty: 3, label: "kindling"}
+    tools:
+      - {tag: flint, label: "something hard to spark against"}
+      - {tag: steel, label: "something to strike it with"}
+    when:
+      - any:
+          - {not: {weatherTag: [wet]}}
+          - {nearby: {tag: roof}}
+    cannot: "Too wet out here to light anything. A roof, perhaps."
+    minutes: 30
+    chance: 0.9
+    output: [{place: campfire}]
+    hint: "You could strike them against each other."
+    say: "The knife rasps down the flint and the spark takes the tinder, and the tinder takes the twigs, and then there is a fire, and you are not alone."
+    failsWhen:
+      - when: [{weatherTag: [wet]}]
+        lose: [tinder]
+        say: "Every spark drowns. The tinder is a sodden clump in your hand."
+      - say: "The spark dies in the tinder before it can find a stick. You will have to be quicker."
+    nearMisses:
+      - missing: [tinder]
+        say: "Sparks skitter across the sticks and die. They want something finer to catch in."
+      - missing: [kindling]
+        say: "The tinder flares, curls, and is gone. Nothing bigger was there to take the flame."
+        lose: [tinder]
+      - missing: [flint]
+        say: "The knife skates off the sticks with a dull scrape. Steel wants something harder than wood to bite on."
+      - missing: [steel]
+        say: "Flint on dry wood makes a faint click and no spark. Stone alone is not enough."
+      - extra: [{tag: green-wood}]
+        say: "The green limb hisses and smokes and will not take. Half your tinder goes with it."
+        lose: [tinder]
+
+  - id: rekindle
+    name: "Rekindle the Fire"
+    verb: combine
+    inputs:
+      - {item: embers, label: "the embers"}
+      - {tag: kindling, qty: 2, label: "kindling"}
+    minutes: 10
+    output: [{place: campfire}]
+    say: "You lay the twigs on the glow and breathe on it, and it remembers what it was."
+
+  - id: lean-to
+    name: "Lean-To"
+    verb: lash
+    inputs:
+      - {tag: branch, qty: 2, label: "long branches"}
+      - {tag: thatch, qty: 3, label: "broad fronds"}
+      - {tag: cordage, qty: 2, label: "something to bind with"}
+    minutes: 60
+    output: [{place: lean-to}]
+    hint: "You could bind them together."
+    say: "Two poles, a ridge, a slope of fronds lashed tight. It is not a house. It will do for a roof."
+    nearMisses:
+      - missing: [cordage]
+        say: "You lean the fronds on the poles and they slide off, one by one. Nothing is holding any of it."
+      - missing: [thatch]
+        say: "A frame of bare poles. It keeps the rain off nothing."
+
+  - id: roast-crab
+    name: "Roast Crab"
+    verb: heat
+    inputs:
+      - {tag: shellfish, label: "something to eat"}
+      - {tag: straight-stick, label: "a stick to hold it with"}
+    minutes: 20
+    output: [{item: roast-crab}]
+    effects:
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 4, reason: "a hot meal"}}
+    say: "You spit the crab on the stick and turn it over the flames until it goes red. It is the best thing you have ever eaten."
+
+  - id: crude-spear
+    name: "Crude Spear"
+    verb: lash
+    inputs:
+      - {tag: straight-stick, label: "a straight stick"}
+      - {tag: sharp-stone, label: "a sharp stone"}
+      - {tag: cordage, label: "something to bind with"}
+    minutes: 30
+    output: [{item: crude-spear}]
+    hint: "You could bind them together."
+    say: "You split the end of the stick, seat the chip in it, and bind it tight. It is ugly. It is sharp."
+    nearMisses:
+      - missing: [straight-stick]
+        say: "The chip will not stay on the cord by itself. It wants something to be tied to."

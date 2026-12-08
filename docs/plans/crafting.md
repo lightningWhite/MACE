@@ -156,7 +156,7 @@ docs/15 § Trying something (steps 3–5), § Near misses and waste, § Fallback
 
 docs/15 § Building it, step 4.
 
-- [ ] A tiny "first night" game in `wip/first-night/`: wash up with a few
+- [x] A tiny "first night" game in `wip/first-night/`: wash up with a few
       things, find more lying about (hand-placed entities, no gathering yet),
       and light a fire before dark and the first exposure bites. Five to eight
       recipes, near misses and a fallback or two, descriptions that hint.

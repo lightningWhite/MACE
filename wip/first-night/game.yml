@@ -1,0 +1,38 @@
+game:
+  name: "The First Night"
+  tagline: "A knife, a wet shirt, and the light going."
+  difficulty: standard
+  estimatedMinutes: 30
+
+  introduction:
+    - "The sea gives you up on the sand like something it has finished with."
+    - "You have a pocketknife in your trouser pocket, a shirt that weighs twice what it should, and a headful of salt water. The sun is well down the western sky."
+    - {text: "Somewhere under the surf-noise you can feel a cold you do not like, waiting for the light to leave.", pause: true}
+
+  player:
+    entity: castaway
+    startLocation: wreck-beach
+
+  world:
+    minutesPerTick: 30
+    calendar: mace.core:standard-year
+    startTick: 30          # three in the afternoon: dusk at 36, dark at 40
+    startSeason: spring    # spring has no dayPartShift
+    startRegion: the-island
+
+  rules:
+    vitalPool: hitpoints
+    effortPool: stamina
+    survival: [exposure]
+    crafting: {help: guided}
+
+  quests: [through-the-first-night]
+
+  winConditions:
+    - {questComplete: through-the-first-night}
+
+  loseConditions:
+    - {expr: "player.pools.hitpoints.current <= 0"}
+
+  onWin: dawn
+  onLose: the-cold-wins

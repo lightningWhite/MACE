@@ -1,0 +1,226 @@
+# Everything you can pick up, and everything you can stand beside. Items carry
+# tags, and recipes ask for tags: a description's job is to make a player
+# think of the tag without saying it.
+entities:
+
+  - id: castaway
+    kind: actor
+    name: "The Castaway"
+    playable: true
+    description: "Bruised, soaked, alive."
+    stats:
+      hitpoints: {base: 24, max: 24}
+      stamina:   {base: 20, max: 20}
+      endurance: {base: 15}
+    inventory:
+      - {item: pocketknife}
+      - {item: wet-shirt}
+
+  # ── What you start with ───────────────────────────────────────────────────
+  - id: pocketknife
+    kind: item
+    name: "Pocketknife"
+    description: "One good edge, one bad one, and a spine of honest steel."
+    tags: [blade, steel]
+    item: {baseValue: 3}
+
+  - id: wet-shirt
+    kind: item
+    name: "Sodden Shirt"
+    description: "Cotton, heavy with the sea. It will not be warm again tonight."
+    tags: [cloth]
+    item: {baseValue: 1}
+
+  # ── Lying about ───────────────────────────────────────────────────────────
+  - id: dry-twig
+    kind: item
+    name: "Dry Twig"
+    description: "Grey, brittle, and sun-baked. It snaps clean."
+    tags: [kindling]
+    item: {baseValue: 0}
+
+  - id: driftwood-limb
+    kind: item
+    name: "Driftwood Limb"
+    description: "Straight as a rule and bleached pale. Longer than your arm."
+    tags: [straight-stick, branch]
+    item: {baseValue: 1}
+
+  - id: green-limb
+    kind: item
+    name: "Green Limb"
+    description: "Torn from a living tree. It bends and weeps sap, and smells of cut grass."
+    tags: [straight-stick, branch, green-wood]
+    item: {baseValue: 1}
+
+  - id: dry-husk
+    kind: item
+    name: "Dry Coconut Husk"
+    description: "A brown, bearded thing, dry as paper. All hair and tangle, and too tough to pull apart by hand."
+    tags: [dry-fibre]
+    item: {baseValue: 0}
+
+  - id: palm-frond
+    kind: item
+    name: "Palm Frond"
+    description: "Broad, green, and overlapping. Lay a few side by side and the rain would run off them."
+    tags: [thatch]
+    item: {baseValue: 0}
+
+  - id: vine
+    kind: item
+    name: "Vine"
+    description: "Tough and stringy. It would hold a knot."
+    tags: [cordage]
+    item: {baseValue: 1}
+
+  - id: flint-nodule
+    kind: item
+    name: "Flint Nodule"
+    description: "Glassy grey under a skin like old bone. It rings when you knock it."
+    tags: [flint, stone]
+    item: {baseValue: 2}
+
+  - id: beach-cobble
+    kind: item
+    name: "Beach Cobble"
+    description: "Smooth, round, and the size of a fist. Of no particular use. Perhaps."
+    tags: [stone]
+    item: {baseValue: 0}
+
+  - id: crab
+    kind: item
+    name: "Rock Crab"
+    description: "It clacks its claws at you, outraged, and goes on doing it."
+    tags: [food, shellfish]
+    item: {baseValue: 1}
+
+  # ── What you make ─────────────────────────────────────────────────────────
+  - id: tinder-bundle
+    kind: item
+    name: "Tinder Bundle"
+    description: "A bird's nest of fine brown fibre. A spark would be very welcome in it."
+    tags: [tinder]
+    item: {baseValue: 1}
+
+  - id: cloth-strip
+    kind: item
+    name: "Strip of Cloth"
+    description: "Salty, ragged, and strong. It holds a knot as well as anything."
+    tags: [cordage]
+    item: {baseValue: 0}
+
+  - id: sharp-chip
+    kind: item
+    name: "Sharp Chip"
+    description: "A flake of stone with an edge you would not test with a thumb."
+    tags: [sharp-stone]
+    item: {baseValue: 1}
+
+  - id: crude-spear
+    kind: item
+    name: "Crude Spear"
+    description: "Ugly, and sharp, and yours."
+    tags: [weapon]
+    item: {baseValue: 4}
+
+  - id: roast-crab
+    kind: item
+    name: "Roast Crab"
+    description: "Red, split, and steaming. It smells like the best idea anyone ever had."
+    tags: [food]
+    item: {baseValue: 3}
+
+  - id: charred-mess
+    kind: item
+    name: "Charred Mess"
+    description: "It was food. You would rather not think about what it is now."
+    item: {baseValue: 0}
+
+  # ── Standing about: fixtures with something to offer ──────────────────────
+  - id: driftwood-heap
+    kind: fixture
+    name: "Driftwood Heap"
+    description: "A bleached tangle of timber, piled by some earlier storm well above the tide line."
+    scenes: [search-driftwood]
+
+  - id: husk-litter
+    kind: fixture
+    name: "Husk Litter"
+    description: "A drift of old coconut husks under the palms, rustling dry."
+    scenes: [gather-husks]
+
+  - id: fallen-fronds
+    kind: fixture
+    name: "Fallen Fronds"
+    description: "A palm has shed its crown. The fronds lie like green oars."
+    scenes: [gather-fronds]
+
+  - id: hanging-vines
+    kind: fixture
+    name: "Hanging Vines"
+    description: "Creepers hang from the highest trunk in ropy curtains."
+    scenes: [pull-down-vines]
+
+  - id: broken-bough
+    kind: fixture
+    name: "Broken Bough"
+    description: "A bough has half-torn from its trunk, hanging by a strip of bark."
+    scenes: [break-off-limbs]
+
+  - id: tidal-rocks
+    kind: fixture
+    name: "Tidal Rocks"
+    description: "Black rocks, crusted white, with water standing in every crack."
+    scenes: [turn-over-stones, catch-crabs]
+
+  - id: dry-grass-tuft
+    kind: fixture
+    name: "Dry Grass"
+    description: "Salt-grass grows in the cracks up here, bleached and crisp as straw."
+    scenes: [pull-grass]
+
+  - id: campfire
+    kind: fixture
+    name: "Campfire"
+    description: "A small fire, bright against the dusk."
+    tags: [heat, light]
+    scenes: [warm-yourself]
+    lifespan:
+      ticks: 10
+      becomes: embers
+      say: "The fire sinks to a bed of red embers, and the dark leans in."
+    env:
+      - when:
+          - {weatherTag: [wet]}
+          - {not: {nearby: {tag: roof}}}
+        effects:
+          - {replaceEntity: {with: doused-fire}}
+          - {say: "The squall hammers down and the fire dies in a hiss of steam. Black water runs through the ash."}
+
+  - id: embers
+    kind: fixture
+    name: "Embers"
+    description: "A red glow under grey ash. It is not out, quite."
+    tags: [embers]
+    scenes: [warm-at-embers]
+    lifespan: {ticks: 12}
+    env:
+      - when:
+          - {weatherTag: [wet]}
+          - {not: {nearby: {tag: roof}}}
+        effects:
+          - {replaceEntity: {with: doused-fire}}
+          - {say: "The rain finds the embers, and puts them out."}
+
+  - id: doused-fire
+    kind: fixture
+    name: "Doused Fire"
+    description: "Black, wet, and cold. There is nothing to rekindle."
+    tags: [ash]
+
+  - id: lean-to
+    kind: fixture
+    name: "Lean-To"
+    description: "Poles and palm fronds, bound and sloping. It would keep the rain off a fire, and a little off you."
+    tags: [roof]

@@ -1,0 +1,129 @@
+quests:
+  - id: through-the-first-night
+    name: "Through the First Night"
+    summary: "Be warm, and awake, and still here when the sun comes up."
+    stages:
+      - id: before-dark
+        journal: "Dark in a few hours, and with it the cold. You need a fire, and there is nothing to make one from but what you can find, and what you can think of."
+        complete:
+          - {dayPart: [night]}
+      - id: the-night
+        journal: "It is night, and cold. A fire is no good if you are not beside it. Keep it fed, and keep it dry, until the light comes back."
+        on_enter:
+          - {fireEvent: nightfall-chill}
+        complete:
+          - {dayPart: [dawn]}
+
+scenes:
+
+  - id: wake-on-the-sand
+    once: true
+    say:
+      - "You lie on your face for some time, letting the world stop turning."
+      - "Timber is scattered up the beach, a wreck's worth of it, and no wreck. Palms to one side. Black rocks to the other. No smoke, no footprints, no sail."
+      - {text: "You will want a fire before dark. You will have to work out how.", pause: true}
+
+  - id: look-out-from-the-point
+    once: true
+    say:
+      - "From up here the whole island is a thumbprint of rock and green. Nobody else is in it."
+      - "The sea goes on. Away to the west a bank of cloud is stacking up, bruise-purple at the foot, and the wind has started to smell of rain."
+      - "Take a good look, and then think about what you can do before the light goes."
+
+  # ── Things lying about ────────────────────────────────────────────────────
+  - id: search-driftwood
+    prompt: "Pick through the driftwood"
+    say:
+      - "You work through the heap, tossing out what is green or rotted. What is left is silver-grey and weightless, and rattles."
+      - "Twigs, mostly, brittle as bone. And three long limbs, straight enough to build with."
+    effects:
+      - {giveItem: {actor: player, item: dry-twig, qty: 8}}
+      - {giveItem: {actor: player, item: driftwood-limb, qty: 3}}
+      - {advanceTime: {ticks: 1}}
+      - {removeEntity: driftwood-heap}
+
+  - id: gather-husks
+    prompt: "Gather some coconut husks"
+    say:
+      - "Under the nuts is a mat of husks, brown and bearded and bone dry. You take an armful."
+    effects:
+      - {giveItem: {actor: player, item: dry-husk, qty: 3}}
+      - {removeEntity: husk-litter}
+
+  - id: gather-fronds
+    prompt: "Drag some fronds out of the litter"
+    say:
+      - "Green, broad, and long as a man is tall. They are heavier than they look."
+    effects:
+      - {giveItem: {actor: player, item: palm-frond, qty: 4}}
+      - {removeEntity: fallen-fronds}
+
+  - id: pull-down-vines
+    prompt: "Pull down some of the vines"
+    say:
+      - "You haul on the nearest until it comes down in a long wet whip, and then you haul on another."
+    effects:
+      - {giveItem: {actor: player, item: vine, qty: 2}}
+      - {advanceTime: {ticks: 1}}
+      - {removeEntity: hanging-vines}
+
+  - id: break-off-limbs
+    prompt: "Wrestle a couple of limbs off the broken bough"
+    say:
+      - "The bark tears like cloth and the green wood groans. You come away with two limbs, sticky with sap."
+    effects:
+      - {giveItem: {actor: player, item: green-limb, qty: 2}}
+      - {advanceTime: {ticks: 1}}
+      - {removeEntity: broken-bough}
+
+  - id: turn-over-stones
+    prompt: "Turn over the stones along the pools"
+    say:
+      - "Most of them are plain grey cobbles, rounded by the water. One is not: glassy, grey, with a skin like old bone."
+    effects:
+      - {giveItem: {actor: player, item: flint-nodule, qty: 1}}
+      - {giveItem: {actor: player, item: beach-cobble, qty: 2}}
+
+  - id: catch-crabs
+    prompt: "Hunt among the rocks for something to eat"
+    say:
+      - "Patience, a slow hand, and a lot of wet knees. Two rock crabs come away from the crack, furious."
+    effects:
+      - {giveItem: {actor: player, item: crab, qty: 2}}
+      - {advanceTime: {ticks: 1}}
+      - {removeEntity: tidal-rocks}
+
+  - id: pull-grass
+    prompt: "Pull up the dry grass"
+    say:
+      - "It comes up in crisp handfuls, pale and crackling. You cram it into your pockets."
+    effects:
+      - {giveItem: {actor: player, item: dry-husk, qty: 1}}
+      - {removeEntity: dry-grass-tuft}
+
+  # ── The fire ──────────────────────────────────────────────────────────────
+  - id: warm-yourself
+    prompt: "Sit close to the fire"
+    say:
+      - "You settle in beside it and let it work on you. The heat soaks into your front while the dark takes your back."
+    effects:
+      - {applyModifier: {stat: endurance, add: 100, ticks: 4, stacks: false, label: "warmed by the fire"}}
+      - {advanceTime: {ticks: 3}}
+
+  - id: warm-at-embers
+    prompt: "Crouch over the embers"
+    say:
+      - "You hold your hands over the glow. It is not much. It is something."
+    effects:
+      - {applyModifier: {stat: endurance, add: 40, ticks: 3, stacks: false, label: "a little warmth"}}
+      - {advanceTime: {ticks: 2}}
+
+  # ── Endings: ordinary scenes ──────────────────────────────────────────────
+  - id: dawn
+    say:
+      - "The sky goes grey, then pink, then something you have no word for. The cold lets go of you like a hand."
+      - "You are alive, and fed, or nearly, and you have made fire from nothing. Whatever the island has next, you have a way to meet it."
+
+  - id: the-cold-wins
+    say:
+      - "The cold gets into you slowly, and then all at once, and then it does not seem to matter. The surf goes on."

@@ -1,0 +1,13 @@
+id: first-night
+name: "The First Night"
+version: 0.1.0
+kind: game
+maceVersion: "^0.1"
+license: CC-BY-4.0
+description: >
+  You wash up on a small island with a knife and a wet shirt, late in the
+  afternoon. There is no list of what you can make, only what lies about and
+  what you can think of. Get a fire lit before the cold comes in with the dark.
+tags: [survival, castaway, short, crafting, playtest]
+requires:
+  - {id: mace.core, version: "^0.1"}
