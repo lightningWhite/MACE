@@ -52,9 +52,7 @@ def makeable(context: RuleContext) -> list[Plan]:
     for scoped in scope.recipes_in_scope(context):
         if know.knows(context.state, scoped.id) or scoped.recipe.secret:
             continue
-        verb_id = context.library.resolve(
-            scoped.recipe.verb, "verbs", within=scoped.pack
-        )
+        verb_id = scope.recipe_verb(context, scoped)
         _, verb = scope.find_verb(context, verb_id)
         if not scope.usable(context, verb_id, verb):
             continue
@@ -132,9 +130,7 @@ def think(context: RuleContext, _action: Think, events: list[Event]) -> Result:
             if recipe.hint is not None:
                 hint, hint_from = recipe.hint, "recipe"
             else:
-                verb_id = context.library.resolve(
-                    recipe.verb, "verbs", within=chosen.scoped.pack
-                )
+                verb_id = scope.recipe_verb(context, chosen.scoped)
                 prompt = scope.find_verb(context, verb_id)[1].prompt
                 if prompt is not None:
                     hint, hint_from = prompt, "verb"

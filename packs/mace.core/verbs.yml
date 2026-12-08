@@ -24,7 +24,7 @@ verbs:
 
   - id: cut
     name: "Cut"
-    prompt: "Cut"
+    prompt: "Cut them with a blade"
     needs:
       - {holding: {tag: blade}}
     cannot: "You'd need something with an edge for that."

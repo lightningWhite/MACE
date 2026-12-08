@@ -18,6 +18,7 @@ import type {
   TimePassed,
 } from "./protocol";
 import { isKind } from "./protocol";
+import { thought } from "./crafting";
 
 /** How a line reads, which is all a stylesheet needs to know about it. */
 export type Tone =
@@ -56,6 +57,18 @@ function line(tone: Tone, text: string): Line {
  */
 export function relabel(kept: Array<Pick<Line, "tone" | "text">>): Line[] {
   return kept.map((one) => line(one.tone, one.text));
+}
+
+/** Item id to the name the engine gave it somewhere in the view. */
+export type Names = Readonly<Record<string, string>>;
+
+/**
+ * What to call an item: the name the engine projected for it, else its local
+ * id. Events carry ids only, and an item that has just gone from the pack is
+ * in no view, so the client keeps the names it has been sent (`App.tsx`).
+ */
+function called(item: string, names: Names): string {
+  return names[item] ?? local(item);
 }
 
 /** The local half of a qualified content id — `bread`, not `core:bread`. */
@@ -198,7 +211,7 @@ export function timeMarker(stamp: TimePassed, road: boolean): string {
  * stream: `choices` is a menu rather than prose, `world.status` is the
  * standing line, and the rest exist for the engine's own sake.
  */
-function describe(event: GameEvent): Line | null {
+function describe(event: GameEvent, names: Names): Line | null {
   if (isKind(event, "narrate")) {
     // `introduction` reads like any other narration once the game is under
     // way — nothing else at that point could be confused with it — so it
@@ -237,8 +250,23 @@ function describe(event: GameEvent): Line | null {
       `Combat mode set to ${event.combatMode ?? "as the game sets it"}, from the next fight on.`,
     );
   }
+  if (isKind(event, "settings.crafting-help-changed")) {
+    return line("aside", `Crafting help set to ${event.level ?? "as the game sets it"}.`);
+  }
+  // What the Workbench did is said by the `narrate` event beside each of
+  // `craft.made` and `craft.failed`, and the pack changes by `inventory.changed`,
+  // so those, and the fixtures' `entity.*` events, are not said twice. (The
+  // terminal drops them too.)
+  if (isKind(event, "craft.thought")) return line("aside", thought(event));
+  if (isKind(event, "recipe.learned")) {
+    return line("aside", `You know how to make ${event.name} now.`);
+  }
+  if (isKind(event, "craft.refused")) return line("aside", event.reason);
+  if (isKind(event, "item.wornOut")) {
+    return line("aside", `The ${called(event.item, names).toLowerCase()} is worn out.`);
+  }
   if (isKind(event, "inventory.changed")) {
-    return line("aside", `${signed(event.delta)} ${local(event.item)}`);
+    return line("aside", `${signed(event.delta)} ${called(event.item, names)}`);
   }
   if (isKind(event, "trade.done")) {
     const verb = event.sell ? "Sold" : "Bought";
@@ -343,6 +371,7 @@ export function transcribe(
   events: GameEvent[],
   fighting: Fighting = { current: false },
   player: string | null = null,
+  names: Names = {},
 ): Line[] {
   const written: Line[] = [];
   const traded = events.some((event) => event.kind === "trade.done");
@@ -379,7 +408,7 @@ export function transcribe(
     }
     if (traded && event.kind === "inventory.changed") continue;
 
-    const rendered = describe(event);
+    const rendered = describe(event, names);
     if (rendered === null) continue;
 
     if (isKind(event, "inventory.changed")) {

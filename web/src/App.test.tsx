@@ -15,6 +15,9 @@ import {
   DeadSocket,
   LiveSocket,
   afterStep,
+  afterCraft as afterCraftStep,
+  craftOpening,
+  craftSteps,
   fakeService,
   fight,
   opening,
@@ -915,5 +918,84 @@ describe("a playtest the wizard opened", () => {
     render(<App playtest="handed" />);
 
     expect(await screen.findByText(/not found/)).toBeTruthy();
+  });
+});
+
+// ── The Workbench ─────────────────────────────────────────────────────────────
+
+describe("the workbench", () => {
+  it("is absent from a game without crafting", async () => {
+    const user = userEvent.setup();
+    stub(fakeService());
+    render(<App />);
+    await play(user);
+
+    expect(screen.queryByRole("tab", { name: "Bench" })).toBeNull();
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
+    expect(screen.queryByText("Crafting help")).toBeNull();
+  });
+
+  it("is a tab in a crafting game, and sends what is done at it", async () => {
+    const user = userEvent.setup();
+    const service = fakeService({ opening: craftOpening, script: craftSteps });
+    stub(service);
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: /Farmhand/ }));
+    await user.click(screen.getByRole("button", { name: "Begin" }));
+    await screen.findByText(/You wash up on a beach/);
+
+    await user.click(screen.getByRole("tab", { name: "Bench" }));
+    await user.click(screen.getByRole("button", { name: /^Stick/ }));
+    await user.click(screen.getByRole("button", { name: /^Pebble/ }));
+    await user.click(screen.getByRole("button", { name: /^Lash/ }));
+    await waitFor(() => expect(service.taken()).toBe(1));
+    await user.click(await screen.findByRole("button", { name: /^Think/ }));
+    await waitFor(() => expect(service.taken()).toBe(2));
+
+    const acted = service.calls.filter((call) => call.path.endsWith("/actions"));
+    expect(acted[0]?.body).toEqual({
+      kind: "craft",
+      things: ["spear-test:pebble", "spear-test:stick"],
+      verb: "spear-test:lash",
+    });
+    expect(acted[1]?.body).toEqual({ kind: "think" });
+  });
+
+  it("comes down for what the world asks of the player", async () => {
+    const user = userEvent.setup();
+    const asked = {
+      ...afterCraftStep(0),
+      events: [...afterCraftStep(0).events, { kind: "scene.entered", scene: "x:y" }],
+    };
+    const service = fakeService({ opening: craftOpening, script: [{ action: {}, frame: asked }] });
+    stub(service);
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: /Farmhand/ }));
+    await user.click(screen.getByRole("button", { name: "Begin" }));
+    await screen.findByText(/You wash up on a beach/);
+
+    await user.click(screen.getByRole("tab", { name: "Bench" }));
+    const shell = document.querySelector(".shell");
+    expect(shell?.classList.contains("sheet-open")).toBe(true);
+    await user.click(screen.getByRole("button", { name: /^Think/ }));
+    await waitFor(() => expect(service.taken()).toBe(1));
+    await waitFor(() => expect(shell?.classList.contains("sheet-open")).toBe(false));
+  });
+
+  it("changes crafting help from Settings", async () => {
+    const user = userEvent.setup();
+    const service = fakeService({ opening: craftOpening, script: craftSteps });
+    stub(service);
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: /Farmhand/ }));
+    await user.click(screen.getByRole("button", { name: "Begin" }));
+    await screen.findByText(/You wash up on a beach/);
+
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
+    await user.click(screen.getByRole("button", { name: /Strict/ }));
+    await waitFor(() => expect(service.taken()).toBe(1));
+
+    const acted = service.calls.filter((call) => call.path.endsWith("/actions"));
+    expect(acted[0]?.body).toEqual({ kind: "settings.crafting-help", level: "strict" });
   });
 });

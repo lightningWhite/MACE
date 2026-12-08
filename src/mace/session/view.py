@@ -976,6 +976,11 @@ class Workbench:
         How much the game helps right now: `strict`, `guided` or `open`.
     think_minutes : int
         What a Think costs, in minutes.
+    help_chosen : str or None
+        The player's own choice of help, when they have made one; None when
+        the game's own `game.rules.crafting.help` is in force. `help` is the
+        level in effect either way, so a settings screen can say which button
+        is "as the game sets it" without working it out.
     """
 
     pack: tuple[BenchThing, ...]
@@ -984,6 +989,7 @@ class Workbench:
     know_how: tuple[Card, ...]
     help: str = "guided"
     think_minutes: int = 10
+    help_chosen: str | None = None
 
     def record(self) -> dict[str, Any]:
         """The Workbench, JSON-safe.
@@ -1000,6 +1006,7 @@ class Workbench:
             "knowHow": [one.record() for one in self.know_how],
             "help": self.help,
             "thinkMinutes": self.think_minutes,
+            "helpChosen": self.help_chosen,
         }
 
 
@@ -1060,16 +1067,13 @@ def _workbench(context: RuleContext) -> Workbench | None:
             level == "open"
             and scoped.id in state.glimpsed
             and not scoped.recipe.secret
-            and context.library.resolve(scoped.recipe.verb, "verbs", within=scoped.pack)
-            in needs
+            and craft.recipe_verb(context, scoped) in needs
         ):
             continue
         chosen = craft.plan(
             context, scoped, held, context.state.make_with.get(scoped.id)
         )
-        verb_id = context.library.resolve(
-            scoped.recipe.verb, "verbs", within=scoped.pack
-        )
+        verb_id = craft.recipe_verb(context, scoped)
         parts = tuple(
             CardPart(
                 index=one.part.index,
@@ -1113,6 +1117,7 @@ def _workbench(context: RuleContext) -> Workbench | None:
         tuple(cards),
         help=level,
         think_minutes=rules.think_minutes,
+        help_chosen=state.craft_help,
     )
 
 

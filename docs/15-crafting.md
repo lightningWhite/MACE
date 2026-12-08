@@ -167,7 +167,7 @@ an alchemy game *distil* and *steep*.
   prompt: "Hold them over the fire"
   needs: [{nearby: {tag: heat}}]
   cannot: "There's nothing here hot enough."
-- {id: cut,     name: "Cut",     prompt: "Cut",     needs: [{holding: {tag: blade}}],
+- {id: cut,     name: "Cut",     prompt: "Cut them with a blade", needs: [{holding: {tag: blade}}],
    cannot: "You need something with an edge."}
 ```
 
@@ -1552,6 +1552,9 @@ Everything above fits the architecture rules in CLAUDE.md:
   `enabled` and `reason`), and `knowHow` (each card's parts, readiness, and
   what's missing). The front-end renders it and does no matching of its own.
   Matching is a rule, and rules live in the engine.
+  `help` is the level in effect and `helpChosen` the player's own choice (null
+  when the game's applies), so a settings screen can mark "as the game sets
+  it" without working it out.
 - **Turned on per game:** `game.rules.crafting`. Absent or `false` is off, so no
   existing game grows a Workbench it doesn't need, even one that requires a
   library shipping recipes. `true` is on with the defaults (`help: guided`,
@@ -1625,6 +1628,46 @@ otherwise.
 14. **The castaway game**, small: wash up, make fire, make shelter, make a
     spear, outlast the storm. Grown from the step 4 slice, and moved into
     `packs/games/` once it validates.
+
+#### Decisions made building the web Workbench
+
+- **A tab, not a screen.** On the web the Workbench is a `Bench` tab beside Map
+  and Pack (a sheet on a phone), present only when the view has a `workbench`.
+  Its two halves, *Try things* and *Know-how*, are tabs inside it, not columns.
+- **Disabled is printed.** A verb the engine disables, a card Make cannot do,
+  and a `cannot` line are all shown as text under the button; nothing is
+  hover-only. A verb is also off until something is selected, which is
+  presentation, not a rule: the engine would refuse an empty `Craft` anyway.
+- **Only what was tapped is sent.** Make's `using` carries just the parts the
+  player swapped on that card; every other part is the engine's choice. The
+  choice lives in the component until Make is pressed and is not remembered
+  client-side: the engine remembers it per recipe and sends it back as `using`.
+- **The phrasing of Think is the client's**, in `web/src/crafting.ts`, word for
+  word the CLI's `thought()`.
+- **A nearer verb shadows a further one.** A verb in a pack hides every verb
+  with the same *local* id in the packs it requires, transitively, so a game's
+  own `strike` replaces `mace.core:strike` on the bench
+  (`Library.verb_shadowing`, worked out once per library and game). Naming the
+  hidden verb means the one that hides it, everywhere a verb is read from
+  content or an action: a `Craft` naming `mace.core:strike`, a library recipe
+  whose `verb` (or a near miss's) is `mace.core:strike`, Think's count and
+  hint, and `learnVerb` of the hidden verb (which teaches the shadowing one).
+  The same selection therefore means the same thing however it is spelled.
+  Bare ids already resolved this way.
+- **Diamonds.** If two packs that do not require each other both define `x`,
+  neither shadows the other and both are listed. If both shadow the same
+  `core:x`, the one later in dependency order wins. `mace validate` warns about
+  the first case, and about a shadowing verb that is `for: gather` or
+  `known: false` while recipes in required packs use the verb it hides, since
+  those recipes could then never be tried.
+- **Names in the transcript** come from the view, not the events: item events
+  carry ids, so the web client keeps every name it has been sent in
+  `carried` and the workbench and uses them for pack-change lines. (The CLI
+  still prints local ids for those lines, and says `item.wornOut` too.)
+- **`helpChosen`** was added to the projection for the settings screen.
+- **Interruptions.** Like the CLI's bench, the web one gives way to
+  `scene.entered`, `encounter`, `combat.begin` and `game.over`: the sheet comes
+  down and the story column shows what is being asked.
 
 ---
 

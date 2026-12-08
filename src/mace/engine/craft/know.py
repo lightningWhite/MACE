@@ -100,6 +100,8 @@ def learn_verb(context: RuleContext, verb_id: str) -> bool:
         True if the verb was not already available to the player: it had
         `known: false` and nothing had taught it yet.
     """
+    # Teaching a hidden verb teaches the one that hides it.
+    verb_id = context.library.verb_shadowing(context.state.pack).get(verb_id, verb_id)
     pack_id, _, local_id = verb_id.partition(":")
     verb = context.library.pack(pack_id).verbs[local_id]
     state = context.state

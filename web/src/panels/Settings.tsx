@@ -18,7 +18,7 @@
 
 import { useEffect, useState } from "react";
 
-import { COMBAT_MODES } from "../protocol";
+import { COMBAT_MODES, CRAFTING_HELP } from "../protocol";
 
 export function Settings({
   speed,
@@ -26,12 +26,20 @@ export function Settings({
   locked,
   onChangeSpeed,
   onChangeCombatMode,
+  craftingHelp,
+  onChangeCraftingHelp,
 }: {
   speed: number;
   combatMode: string | null;
   locked: boolean;
   onChangeSpeed: (speed: number) => void;
   onChangeCombatMode: (mode: string | null) => void;
+  /**
+   * The player's own choice of crafting help, `null` for the game's. Left
+   * undefined for a game without crafting, which has no such setting to show.
+   */
+  craftingHelp?: string | null;
+  onChangeCraftingHelp?: (level: string | null) => void;
 }) {
   const [speedText, setSpeedText] = useState(String(speed));
 
@@ -97,6 +105,27 @@ export function Settings({
           </li>
         ))}
       </ul>
+      {craftingHelp !== undefined && onChangeCraftingHelp !== undefined && (
+        <>
+          <h3>Crafting help</h3>
+          <ul className="pressures">
+            {CRAFTING_HELP.map((option) => (
+              <li key={option.label}>
+                <button
+                  type="button"
+                  className={option.value === craftingHelp ? "game chosen" : "game"}
+                  aria-pressed={option.value === craftingHelp}
+                  disabled={locked}
+                  onClick={() => onChangeCraftingHelp(option.value)}
+                >
+                  <span className="game-name">{option.label}</span>
+                  {option.help !== "" && <span className="game-blurb">{option.help}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }

@@ -274,11 +274,13 @@ h2 {
 }
 
 @media (max-width: 52rem) {
-  /* Six equal slots — Story and the five panels — however the buttons are
-     grouped in the markup. */
+  /* Equal slots — Story and however many panels there are (a game with
+     crafting has a Bench among them) — however the buttons are grouped in
+     the markup. */
   .tabs {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
   }
 
   .tab-list {
@@ -4399,4 +4401,260 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 1.75rem;
+}
+
+/* ── The Workbench ───────────────────────────────────────────────────────── */
+
+.bench {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.bench h3 {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.bench-latest {
+  padding: 0.6rem 0.8rem;
+  background: var(--ground-raised);
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+}
+
+.bench-latest .line {
+  margin: 0.2rem 0;
+}
+
+.bench-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+/* Everything on the bench is a button a thumb can hit. */
+.bench-tab,
+.bench-thing,
+.bench-verb,
+.bench-think,
+.bench-make,
+.bench-clear,
+.card-swap,
+.card-option {
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.8rem;
+  font: inherit;
+  color: inherit;
+  background: var(--ground-raised);
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  text-align: start;
+}
+
+.bench-tab {
+  text-align: center;
+}
+
+.bench-tab[aria-pressed="true"],
+.bench-thing[aria-pressed="true"],
+.card-option[aria-pressed="true"] {
+  border-color: var(--warm);
+  box-shadow: inset 0.2rem 0 0 var(--warm);
+}
+
+.bench button:disabled {
+  cursor: not-allowed;
+  color: var(--ink-dim);
+  opacity: 0.6;
+}
+
+.bench-things,
+.bench-verbs,
+.bench-cards,
+.card-parts,
+.card-options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bench-things {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* Stays in view while the verbs are scrolled to, so what is selected is
+   never off the screen when a verb is tapped. */
+.bench-selection {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  padding-block: 0.25rem;
+  background: var(--ground);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-block-size: 2.75rem;
+}
+
+.bench-clear {
+  flex: none;
+}
+
+.bench-verbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.bench-verb {
+  inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.bench-verb-name {
+  font-weight: 600;
+}
+
+.bench-verb-prompt,
+.bench-reason {
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+}
+
+.bench-reason {
+  margin: 0.25rem 0 0;
+  font-style: italic;
+}
+
+.bench-think,
+.bench-make {
+  inline-size: 100%;
+  text-align: center;
+}
+
+.bench-make {
+  background: var(--warm);
+  color: var(--ground);
+  border-color: var(--warm);
+  font-weight: 600;
+}
+
+.bench .bench-make:disabled {
+  background: var(--ground-raised);
+  color: var(--ink-dim);
+  border-color: var(--edge);
+}
+
+.bench-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  background: var(--ground-raised);
+  border: 1px solid var(--edge);
+  border-radius: 0.6rem;
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.card-head h3 {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.card-new {
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--cold);
+}
+
+.card-parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+
+.card-part:not(:last-child)::after {
+  content: "·";
+  margin-inline-start: 0.3rem;
+  color: var(--ink-dim);
+}
+
+.card-part {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.card-swap {
+  background: none;
+  border-style: dashed;
+  padding-block: 0.25rem;
+}
+
+.card-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  inline-size: 100%;
+}
+
+.card-state {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.card-ok {
+  color: var(--life);
+}
+
+.card-no {
+  color: var(--ink-dim);
+}
+
+.sidebar-settings h3 {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+/* Seven tabs on the narrowest phones: shrink the labels rather than clip one. */
+@media (max-width: 24rem) {
+  .tab,
+  .tab-story {
+    font-size: 0.6rem;
+    padding-inline: 0;
+  }
 }

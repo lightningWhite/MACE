@@ -455,6 +455,7 @@ def validate_library(library: Library) -> Report:
         problems.extend(_check_economy(library, pack))
         problems.extend(_check_recipes(library, pack))
         problems.extend(_check_trying(library, pack))
+        problems.extend(_check_shadowing(library, pack))
         problems.extend(_check_world_effects(library, pack))
         problems.extend(_check_notes(library, pack))
         problems.extend(_check_dependencies(library, pack))
@@ -609,6 +610,88 @@ def _names_part(
         except ContentError:
             continue
     return False
+
+
+def _check_shadowing(library: Library, pack: LoadedPack) -> Iterator[Problem]:
+    """Warn where a verb hides another in a way that can strand a recipe.
+
+    A verb shadows a verb of the same local id in the packs its pack requires
+    (`Library.verb_shadowing`), and recipes naming the hidden one are tried
+    with the shadowing one instead. That is harmless unless the shadowing verb
+    is for gathering or is not known to the player, when those recipes can no
+    longer be tried. And two unrelated packs that each define the same verb,
+    which neither hides, are listed twice and probably a mistake.
+
+    Parameters
+    ----------
+    library : Library
+        The loaded packs.
+    pack : LoadedPack
+        The pack to check.
+
+    Yields
+    ------
+    Problem
+        One warning per hazard.
+    """
+    if not pack.verbs:
+        return
+    reachable = library.reachable(pack.id)
+    for hidden, shadowing in reachable.verb_shadowing(pack.id).items():
+        owner, _, local_id = shadowing.partition(":")
+        if owner != pack.id:
+            continue
+        verb = pack.verbs[local_id]
+        if verb.for_ != "gather" and verb.known:
+            continue
+        hit = []
+        for other in reachable.packs:
+            if other.id == pack.id:
+                continue
+            for recipe_id, recipe in other.recipes.items():
+                try:
+                    wanted = library.resolve(recipe.verb, "verbs", within=other.id)
+                except ContentError:
+                    continue
+                if wanted == hidden:
+                    hit.append(f"{other.id}:{recipe_id}")
+        if hit:
+            why = (
+                "is for gathering" if verb.for_ == "gather" else "is not known to start"
+            )
+            yield Problem(
+                severity=Severity.WARNING,
+                message=(
+                    f"`{local_id}` shadows `{hidden}`, so {', '.join(hit)} are "
+                    f"tried with it, and it {why}: they cannot be tried at the "
+                    "Workbench"
+                ),
+                pack=pack.id,
+                collection="verbs",
+                object_id=local_id,
+            )
+
+    # Unrelated packs that both define a verb: neither shadows the other.
+    owners: dict[str, list[str]] = {}
+    for other in reachable.packs:
+        for local_id in other.verbs:
+            owners.setdefault(local_id, []).append(other.id)
+    hidden_ids = reachable.verb_shadowing(pack.id)
+    for local_id, packs in sorted(owners.items()):
+        standing = [one for one in packs if f"{one}:{local_id}" not in hidden_ids]
+        if len(standing) > 1 and pack.manifest.is_game:
+            yield Problem(
+                severity=Severity.WARNING,
+                message=(
+                    f"`{local_id}` is defined by {', '.join(standing)}, and none "
+                    "of them requires another, so all are listed at the "
+                    "Workbench; the later pack wins where both shadow the "
+                    "same verb"
+                ),
+                pack=pack.id,
+                collection="verbs",
+                object_id=local_id,
+            )
 
 
 def _check_trying(library: Library, pack: LoadedPack) -> Iterator[Problem]:

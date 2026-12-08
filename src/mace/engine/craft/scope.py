@@ -10,6 +10,7 @@ Nothing in here mutates the playthrough.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from mace.content.ids import qualify, split
@@ -29,7 +30,10 @@ __all__ = [
     "parts_of",
     "provides",
     "recipes_in_scope",
+    "recipe_verb",
+    "resolve_verb",
     "rules",
+    "shadowing",
     "verbs_in_scope",
 ]
 
@@ -238,8 +242,67 @@ def recipes_in_scope(context: RuleContext) -> list[Scoped]:
     return found
 
 
+def shadowing(context: RuleContext) -> Mapping[str, str]:
+    """Which verbs are hidden behind a nearer one with the same local id.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    mapping
+        Each hidden qualified verb id to the verb that hides it
+        (`Library.verb_shadowing`).
+    """
+    return context.library.verb_shadowing(context.state.pack)
+
+
+def resolve_verb(context: RuleContext, reference: str, within: str) -> str:
+    """Resolve a verb reference, then to the verb that shadows it.
+
+    The one way anything in crafting turns a verb written in content (a
+    recipe's `verb`, a near miss's) into the verb that is meant.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    reference : str
+        Bare or qualified.
+    within : str
+        The pack the reference was written in.
+
+    Returns
+    -------
+    str
+        The qualified id.
+    """
+    resolved = context.library.resolve(reference, "verbs", within=within)
+    return shadowing(context).get(resolved, resolved)
+
+
+def recipe_verb(context: RuleContext, scoped: Scoped) -> str:
+    """The qualified verb a recipe is tried with, after shadowing.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    scoped : Scoped
+        The recipe.
+
+    Returns
+    -------
+    str
+        The verb it resolves to, or the verb that shadows that one.
+    """
+    return resolve_verb(context, scoped.recipe.verb, scoped.pack)
+
+
 def verbs_in_scope(context: RuleContext) -> list[tuple[str, Verb]]:
-    """Every verb the game can see, in content order.
+    """Every verb the game can see, in content order, nearest only.
 
     Parameters
     ----------
@@ -249,12 +312,16 @@ def verbs_in_scope(context: RuleContext) -> list[tuple[str, Verb]]:
     Returns
     -------
     list of tuple of (str, Verb)
-        Qualified id and definition.
+        Qualified id and definition. A verb shadowed by a nearer one with the
+        same local id (see `shadowing`) is not listed.
     """
+    hidden = shadowing(context)
     found: list[tuple[str, Verb]] = []
     for pack in context.library.reachable(context.state.pack).packs:
         for local_id, verb in pack.verbs.items():
-            found.append((qualify(pack.id, local_id), verb))
+            verb_id = qualify(pack.id, local_id)
+            if verb_id not in hidden:
+                found.append((verb_id, verb))
     return found
 
 
@@ -316,6 +383,8 @@ def find_verb(context: RuleContext, reference: str) -> tuple[str, Verb]:
         wanted = context.qualify(reference, "verbs")
     except ContentError as error:
         raise RuleError(error.message) from error
+    # Naming a shadowed verb means the verb that shadows it.
+    wanted = shadowing(context).get(wanted, wanted)
     for verb_id, verb in verbs_in_scope(context):
         if verb_id == wanted:
             return verb_id, verb

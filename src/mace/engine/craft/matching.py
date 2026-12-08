@@ -31,6 +31,7 @@ from mace.engine.craft.scope import (
     definition_of,
     parts_of,
     provides,
+    recipe_verb,
     recipes_in_scope,
 )
 
@@ -196,10 +197,7 @@ def match(
     shortage: Short | None = None
 
     for scoped in recipes_in_scope(context):
-        if (
-            context.library.resolve(scoped.recipe.verb, "verbs", within=scoped.pack)
-            != verb
-        ):
+        if recipe_verb(context, scoped) != verb:
             continue
         parts = parts_of(context, scoped)
         candidates = [

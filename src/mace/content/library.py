@@ -7,9 +7,11 @@ reference in one pack finds its way to a definition in another.
 
 from __future__ import annotations
 
+import weakref
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any
 
 from mace.content.errors import ContentError
@@ -201,7 +203,12 @@ class LoadedPack:
         return collected
 
 
-@dataclass(frozen=True, slots=True)
+#: Per library (by identity, dropped when the library is), the shadowing of
+#: each game in it. A cache of something static, never of state.
+_SHADOWING: dict[int, dict[str, Mapping[str, str]]] = {}
+
+
+@dataclass(frozen=True, slots=True, weakref_slot=True)
 class Library:
     """Every loaded pack, in dependency order.
 
@@ -238,6 +245,76 @@ class Library:
             Packs with `kind: game`, in dependency order.
         """
         return tuple(pack for pack in self.packs if pack.manifest.is_game)
+
+    def verb_shadowing(self, pack_id: str) -> Mapping[str, str]:
+        """Which verbs a game sees are hidden behind a nearer one.
+
+        A verb in a pack shadows a verb with the same local id in anything
+        that pack requires, transitively: a game's own `strike` stands in for
+        `mace.core:strike`, as a bare `strike` already resolves to it. Where
+        two unrelated packs (a diamond) both shadow the same verb, the one
+        later in dependency order wins; where they merely both define the same
+        id, neither shadows the other and both are listed. Content is static,
+        so the answer is worked out once per library and game.
+
+        Parameters
+        ----------
+        pack_id : str
+            The game being played.
+
+        Returns
+        -------
+        mapping
+            Each hidden qualified verb id to the verb that hides it, the
+            nearest when there is a chain.
+        """
+        key = id(self)
+        if key not in _SHADOWING:
+            _SHADOWING[key] = {}
+            weakref.finalize(self, _SHADOWING.pop, key, None)
+        found = _SHADOWING[key]
+        if pack_id not in found:
+            found[pack_id] = MappingProxyType(self._shadowing(pack_id))
+        return found[pack_id]
+
+    def _shadowing(self, pack_id: str) -> dict[str, str]:
+        """Work out `verb_shadowing` for one game.
+
+        Parameters
+        ----------
+        pack_id : str
+            The game being played.
+
+        Returns
+        -------
+        dict
+            Hidden verb id to the verb that hides it.
+        """
+        packs = self.reachable(pack_id).packs
+        by_id = {pack.id: pack for pack in packs}
+
+        def requires(start: str) -> set[str]:
+            found: set[str] = set()
+            pending = [one.id for one in by_id[start].manifest.requires]
+            while pending:
+                current = pending.pop()
+                if current in by_id and current not in found:
+                    found.add(current)
+                    pending.extend(one.id for one in by_id[current].manifest.requires)
+            return found
+
+        hidden: dict[str, str] = {}
+        for pack in packs:
+            below = requires(pack.id)
+            for local_id in pack.verbs:
+                for other in sorted(below):
+                    if local_id in by_id[other].verbs:
+                        hidden[f"{other}:{local_id}"] = f"{pack.id}:{local_id}"
+        for old, new in list(hidden.items()):
+            while new in hidden:
+                new = hidden[new]
+            hidden[old] = new
+        return hidden
 
     def reachable(self, pack_id: str) -> Library:
         """Narrow this library to one game and what it depends on.

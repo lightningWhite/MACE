@@ -30,6 +30,8 @@ import { MapView } from "./map/Map";
 import { Opening } from "./panels/Opening";
 import { Pack } from "./panels/Pack";
 import { Settings } from "./panels/Settings";
+import { Workbench } from "./panels/Workbench";
+import { interrupts } from "./crafting";
 import { StatusLine } from "./panels/StatusLine";
 import type {
   Action,
@@ -63,13 +65,15 @@ import {
 } from "./transcript";
 
 /** The panels beside the story, in tab order. */
-type PanelId = "map" | "character" | "pack" | "journal" | "settings";
+type PanelId = "map" | "character" | "pack" | "journal" | "bench" | "settings";
 
 const PANELS: Array<{ id: PanelId; label: string }> = [
   { id: "map", label: "Map" },
   { id: "character", label: "Character" },
   { id: "pack", label: "Pack" },
   { id: "journal", label: "Journal" },
+  // Only for a game with crafting; see `panels` where the tabs are drawn.
+  { id: "bench", label: "Bench" },
   { id: "settings", label: "Settings" },
 ];
 
@@ -80,6 +84,7 @@ const ICONS: Record<PanelId | "story", string> = {
   character: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6",
   pack: "M6 8h12l-1 13H7L6 8zM9 8V6a3 3 0 0 1 6 0v2",
   journal: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM9 9h6M9 13h6",
+  bench: "M3 10h18M5 10v10M19 10v10M7 10V6h10v4M10 6V4h4v2",
   settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4",
 };
 
@@ -161,6 +166,9 @@ export function App({
   const [refusal, setRefusal] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Whether the last thing done was done at the Workbench, so the bench shows
+  // its result and not the last step's story from somewhere else.
+  const [atBench, setAtBench] = useState(false);
   const [fight, setFight] = useState<Fight | null>(null);
   // The top bar's slot for the fight's pools; `Combat` draws into it.
   const [barSlot, setBarSlot] = useState<HTMLElement | null>(null);
@@ -186,6 +194,9 @@ export function App({
   const pane = useRef<HTMLDivElement | null>(null);
   const shell = useRef<HTMLDivElement | null>(null);
   const acted = useRef(false);
+  // Every item name the engine has projected so far, for events (which carry
+  // ids) about things that may no longer be in any view.
+  const itemNames = useRef<Record<string, string>>({});
   const fighting = useRef<Fighting>({ current: false });
   // The fight as it goes, for the summary once it ends: what opened it, the
   // tell standing, and every exchange with the tell it answered.
@@ -201,11 +212,20 @@ export function App({
    */
   const absorb = useCallback((next: Frame) => {
     setFrame(next);
+    for (const one of next.view.carried) itemNames.current[one.item] = one.name;
+    for (const one of [...(next.view.workbench?.pack ?? []), ...(next.view.workbench?.around ?? [])]) {
+      itemNames.current[one.item] = one.name;
+    }
     // Last tick's "latest" is now history — it happened before this one —
     // and this tick's own lines take its place as what is always on show.
     setThread((current) => ({
       history: [...current.history, ...current.latest],
-      latest: transcribe(next.events, fighting.current, next.view.sheet.entity),
+      latest: transcribe(
+        next.events,
+        fighting.current,
+        next.view.sheet.entity,
+        itemNames.current,
+      ),
     }));
     const standing = statusOf(next.events);
     if (standing !== null) setStatus(standing);
@@ -280,6 +300,11 @@ export function App({
     } else if (fightEnded(next.events)) {
       setFight(null);
     }
+
+    // Time spent at the bench can start a scene, an encounter or a fight, or
+    // end the game. Those are answered on the story column, so a phone's
+    // sheet (the Workbench included) comes down to show them.
+    if (interrupts(next.events) || !next.playing) setSheet(false);
 
     setRefusal(null);
     setBusy(false);
@@ -469,14 +494,27 @@ export function App({
   }
 
   function choose(option: number): void {
+    setAtBench(false);
     setBusy(true);
     acted.current = true;
     void connection.current?.send({ kind: "choose", option });
   }
 
   function answer(action: Action): void {
+    setAtBench(false);
     setBusy(true);
     acted.current = true;
+    void connection.current?.send(action);
+  }
+
+  /**
+   * An action from the Workbench: the same as `answer`, without taking focus
+   * to the story's first choice, which on a phone is under the sheet the
+   * player is working in.
+   */
+  function work(action: Action): void {
+    setAtBench(true);
+    setBusy(true);
     void connection.current?.send(action);
   }
 
@@ -486,6 +524,10 @@ export function App({
 
   function changeCombatMode(mode: string | null): void {
     answer({ kind: "settings.combat-mode", combatMode: mode });
+  }
+
+  function changeCraftingHelp(level: string | null): void {
+    answer({ kind: "settings.crafting-help", level });
   }
 
   /**
@@ -507,6 +549,8 @@ export function App({
     setStatus(null);
     setMenu([]);
     setFight(null);
+    setPanel("map");
+    setAtBench(false);
     setRefusal(null);
     setBusy(false);
     setTransport("connecting");
@@ -553,6 +597,9 @@ export function App({
   // down the screen, and the fight panel's result beat already says what
   // happened. They are left out of the column (they stay in memory).
   const shown = fight === null ? thread.latest : [];
+  const bench = frame.view.workbench;
+  // The Bench tab exists only where the engine projected a Workbench.
+  const panels = PANELS.filter((one) => one.id !== "bench" || bench !== undefined);
   const open = (id: PanelId) => {
     setPanel(id);
     setSheet(true);
@@ -699,7 +746,7 @@ export function App({
           <span>Story</span>
         </button>
         <div role="tablist" aria-label="Panels" className="tab-list">
-          {PANELS.map((one) => (
+          {panels.map((one) => (
             <button
               key={one.id}
               type="button"
@@ -754,6 +801,22 @@ export function App({
         {panel === "character" && <Character sheet={frame.view.sheet} />}
         {panel === "pack" && <Pack carried={frame.view.carried} />}
         {panel === "journal" && <Journal journal={frame.view.journal} />}
+        {panel === "bench" && bench !== undefined && (
+          <Workbench
+            bench={bench}
+            busy={busy}
+            latest={atBench ? thread.latest : []}
+            onCraft={(things, verb) => work({ kind: "craft", things, verb })}
+            onMake={(recipe, using) =>
+              work({
+                kind: "make",
+                recipe,
+                ...(Object.keys(using).length === 0 ? {} : { using }),
+              })
+            }
+            onThink={() => work({ kind: "think" })}
+          />
+        )}
         {panel === "settings" && (
           <div className="sidebar-settings">
             <Settings
@@ -762,6 +825,9 @@ export function App({
               locked={fight !== null || busy}
               onChangeSpeed={changeSpeed}
               onChangeCombatMode={changeCombatMode}
+              {...(bench === undefined
+                ? {}
+                : { craftingHelp: bench.helpChosen, onChangeCraftingHelp: changeCraftingHelp })}
             />
             {linked !== undefined && (
               <RemoteBanner link={linked.link} name={linked.game.name} />

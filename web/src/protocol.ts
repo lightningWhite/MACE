@@ -91,6 +91,21 @@ export const COMBAT_MODES: Array<{ value: string | null; label: string; help: st
   },
 ];
 
+/**
+ * How much the game helps a player stuck at the Workbench, as `crafting
+ * help` is spelled everywhere else. `null` hands the choice back to the game.
+ */
+export const CRAFTING_HELP: Array<{ value: string | null; label: string; help: string }> = [
+  { value: null, label: "As the game sets it", help: "" },
+  { value: "strict", label: "Strict", help: "Thinking only counts what you could make." },
+  { value: "guided", label: "Guided", help: "Thinking can name a thing at hand, then what to do with it." },
+  {
+    value: "open",
+    label: "Open",
+    help: "As guided, and recipes you have everything for appear on the list.",
+  },
+];
+
 /** What the player answered at creation. */
 export interface Made {
   background: string | null;
@@ -213,6 +228,93 @@ export interface SpeedChanged {
 export interface CombatModeChanged {
   kind: "settings.combat-mode-changed";
   combatMode: string | null;
+}
+
+export interface CraftingHelpChanged {
+  kind: "settings.crafting-help-changed";
+  level: string | null;
+}
+
+/** `{item, qty}` (or `{place, qty}` for a fixture) as a craft event lists them. */
+export interface Quantity {
+  item?: string;
+  place?: string;
+  qty: number;
+}
+
+/** Something was made. A `narrate` event beside it says how. */
+export interface CraftMade {
+  kind: "craft.made";
+  recipe: string;
+  name: string;
+  used: Quantity[];
+  made: Quantity[];
+  firstTime: boolean;
+}
+
+/** An attempt that did not work and cost its time. A `narrate` says what happened. */
+export interface CraftFailed {
+  kind: "craft.failed";
+  verb: string;
+  things: string[];
+  lost: Quantity[];
+  recipe?: string;
+  made?: Quantity[];
+}
+
+/**
+ * The player sat and thought. Data only: `thought()` in `crafting.ts` is the
+ * one place that phrases it.
+ */
+export interface CraftThought {
+  kind: "craft.thought";
+  count: number;
+  part?: string;
+  name?: string;
+  hint?: string;
+  hintFrom?: "recipe" | "verb";
+}
+
+/** An attempt turned down before anything happened: no time, no loss. */
+export interface CraftRefused {
+  kind: "craft.refused";
+  reason: string;
+  verb?: string;
+  recipe?: string;
+}
+
+export interface RecipeLearned {
+  kind: "recipe.learned";
+  recipe: string;
+  name: string;
+}
+
+export interface EntityPlaced {
+  kind: "entity.placed";
+  entity: string;
+  instance: string;
+  at: string | null;
+}
+
+export interface EntityRemoved {
+  kind: "entity.removed";
+  entity: string;
+  instance: string;
+  at: string | null;
+  why: "removed" | "replaced" | "consumed";
+}
+
+export interface EntityExpired {
+  kind: "entity.expired";
+  entity: string;
+  definition: string;
+  becomes?: string;
+  at?: string;
+}
+
+export interface ItemWornOut {
+  kind: "item.wornOut";
+  item: string;
 }
 
 export interface InventoryChanged {
@@ -456,6 +558,16 @@ export type GameEvent =
   | StatChanged
   | SpeedChanged
   | CombatModeChanged
+  | CraftingHelpChanged
+  | CraftMade
+  | CraftFailed
+  | CraftThought
+  | CraftRefused
+  | RecipeLearned
+  | EntityPlaced
+  | EntityRemoved
+  | EntityExpired
+  | ItemWornOut
   | InventoryChanged
   | TradeDone
   | QuestUpdated
@@ -629,6 +741,71 @@ export interface Stall {
   goods: Priced[];
 }
 
+// ── The Workbench ────────────────────────────────────────────────────────────
+
+/** One thing that can be put on the bench. `item` is what a `craft` names. */
+export interface BenchThing {
+  item: string;
+  name: string;
+  qty: number;
+  equipped: boolean;
+}
+
+/** A verb the player knows; disabled ones say why. */
+export interface BenchVerb {
+  verb: string;
+  name: string;
+  prompt: string | null;
+  enabled: boolean;
+  reason: string | null;
+}
+
+/** Another held item that could fill a card's part. */
+export interface Alternative {
+  item: string;
+  name: string;
+  qty: number;
+}
+
+/** One part of a know-how card. `index` is what `make`'s `using` names. */
+export interface CardPart {
+  index: number;
+  label: string;
+  qty: number;
+  tool: boolean;
+  consumed: boolean;
+  using: string | null;
+  usingName: string | null;
+  alternatives: Alternative[];
+}
+
+/** A recipe the player knows (or, in open help, has all the parts for). */
+export interface Card {
+  recipe: string;
+  name: string;
+  tags: string[];
+  parts: CardPart[];
+  ready: boolean;
+  missing: string[];
+  reason: string | null;
+  minutes: number;
+  /** False for a recipe listed in `open` help that has not been made yet. */
+  made: boolean;
+}
+
+/** Everything the Workbench draws. Absent for a game without crafting. */
+export interface Workbench {
+  pack: BenchThing[];
+  around: BenchThing[];
+  verbs: BenchVerb[];
+  knowHow: Card[];
+  /** The level in effect, whoever chose it. */
+  help: "strict" | "guided" | "open";
+  thinkMinutes: number;
+  /** The player's own choice, or null when the game's is in force. */
+  helpChosen: string | null;
+}
+
 export interface View {
   pack: string;
   tick: number;
@@ -655,6 +832,8 @@ export interface View {
    */
   timePressure: number;
   combatMode: string | null;
+  /** The Workbench; the key is absent for a game without crafting. */
+  workbench?: Workbench;
 }
 
 // ── One frame for every reply ────────────────────────────────────────────────
@@ -688,7 +867,11 @@ export type Action =
   | { kind: "haggle" }
   | { kind: "look" }
   | { kind: "settings.speed"; timePressure: number }
-  | { kind: "settings.combat-mode"; combatMode: string | null };
+  | { kind: "settings.combat-mode"; combatMode: string | null }
+  | { kind: "settings.crafting-help"; level: string | null }
+  | { kind: "think" }
+  | { kind: "craft"; things: string[]; verb: string }
+  | { kind: "make"; recipe: string; using?: Record<string, string> };
 
 /** A save file: packs, seed, character, and everything the player did. */
 export interface SaveRecord {

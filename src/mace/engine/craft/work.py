@@ -220,7 +220,7 @@ def make(context: RuleContext, action: Make, events: list[Event]) -> Result:
         return _refuse(events, "", NOTHING_TO_MAKE_WITH, recipe=action.recipe)
 
     scoped = scope.find_recipe(context, action.recipe)
-    verb_id = context.library.resolve(scoped.recipe.verb, "verbs", within=scoped.pack)
+    verb_id = scope.recipe_verb(context, scoped)
     _, verb = scope.find_verb(context, verb_id)
     if not scope.usable(context, verb_id, verb):
         return _refuse(
@@ -390,7 +390,7 @@ def _fail(
         The verb's minutes, and the failure's effects.
     """
     recipe = scoped.recipe
-    verb_id = context.library.resolve(recipe.verb, "verbs", within=scoped.pack)
+    verb_id = scope.recipe_verb(context, scoped)
     _, verb = scope.find_verb(context, verb_id)
     if not moment:
         context.state.stopped.add(scoped.id)

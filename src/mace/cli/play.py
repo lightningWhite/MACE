@@ -80,6 +80,7 @@ ASIDES = {
     "recipe.learned": "  ",
     "craft.refused": "  ",
     "craft.thought": "  ",
+    "item.wornOut": "  ",
     "engine.unsupported": "  ! ",
     "engine.rule-failed": "  ! ",
 }
@@ -691,6 +692,8 @@ def _describe(kind: str, payload: dict[str, Any]) -> str:
         return f"Crafting help set to {level}."
     if kind == "craft.thought":
         return thought(payload)
+    if kind == "item.wornOut":
+        return f"The {_local(str(payload['item']))} is worn out."
     if kind == "recipe.learned":
         return f"You know how to make {payload['name']} now."
     if kind == "craft.refused":

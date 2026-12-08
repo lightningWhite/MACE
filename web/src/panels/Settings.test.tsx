@@ -107,3 +107,60 @@ it("disables every control while locked, and says why", () => {
   }
   expect(screen.getByText(/wait for the fight to end/)).toBeTruthy();
 });
+
+it("offers crafting help only for a game that has crafting", () => {
+  render(
+    <Settings
+      speed={1}
+      combatMode={null}
+      locked={false}
+      onChangeSpeed={vi.fn()}
+      onChangeCombatMode={vi.fn()}
+    />,
+  );
+  expect(screen.queryByText("Crafting help")).toBeNull();
+  expect(screen.queryByRole("button", { name: /Strict/ })).toBeNull();
+});
+
+it("sends the crafting help level the player picks, and marks the standing one", async () => {
+  const user = userEvent.setup();
+  const onChangeCraftingHelp = vi.fn();
+  render(
+    <Settings
+      speed={1}
+      combatMode={null}
+      locked={false}
+      onChangeSpeed={vi.fn()}
+      onChangeCombatMode={vi.fn()}
+      craftingHelp="guided"
+      onChangeCraftingHelp={onChangeCraftingHelp}
+    />,
+  );
+
+  expect(screen.getByRole("button", { name: /Guided/ }).getAttribute("aria-pressed")).toBe("true");
+  await user.click(screen.getByRole("button", { name: /Open/ }));
+  expect(onChangeCraftingHelp).toHaveBeenLastCalledWith("open");
+  await user.click(screen.getByRole("button", { name: /Strict/ }));
+  expect(onChangeCraftingHelp).toHaveBeenLastCalledWith("strict");
+});
+
+it("hands crafting help back to the game with null", async () => {
+  const user = userEvent.setup();
+  const onChangeCraftingHelp = vi.fn();
+  render(
+    <Settings
+      speed={1}
+      combatMode={null}
+      locked={false}
+      onChangeSpeed={vi.fn()}
+      onChangeCombatMode={vi.fn()}
+      craftingHelp="open"
+      onChangeCraftingHelp={onChangeCraftingHelp}
+    />,
+  );
+
+  // Two "as the game sets it" buttons: combat mode's, then crafting help's.
+  const buttons = screen.getAllByRole("button", { name: /As the game sets it/ });
+  await user.click(buttons[1] as HTMLElement);
+  expect(onChangeCraftingHelp).toHaveBeenCalledWith(null);
+});

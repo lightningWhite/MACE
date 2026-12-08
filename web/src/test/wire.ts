@@ -8,6 +8,7 @@
  * forever, including after the protocol moves underneath it.
  */
 
+import crafted from "./crafting.json";
 import recording from "./frames.json";
 import type { CreationOffer, Frame, GameSummary } from "../protocol";
 
@@ -44,6 +45,26 @@ export function afterFight(index: number): Frame {
 export function afterStep(index: number): Frame {
   const step = steps[index];
   if (step === undefined) throw new Error(`no recorded step ${index}`);
+  return step.frame;
+}
+
+/**
+ * A crafting game's playthrough (`tests/test_web_craft_wire.py`, from the
+ * `spear-test` fixture pack): thinking, wrong guesses, a discovery, Make with
+ * and without a swapped part, a refusal, and the help level changing.
+ * `frames.json` has no `workbench` anywhere, and must not grow one.
+ */
+const craftWire = crafted as unknown as {
+  opening: Frame;
+  steps: Array<{ action: Record<string, unknown>; frame: Frame }>;
+};
+export const craftOpening: Frame = craftWire.opening;
+export const craftSteps = craftWire.steps;
+
+/** The frame the nth scripted action of the crafting playthrough produced. */
+export function afterCraft(index: number): Frame {
+  const step = craftSteps[index];
+  if (step === undefined) throw new Error(`no recorded crafting step ${index}`);
   return step.frame;
 }
 
@@ -93,7 +114,13 @@ export interface Call {
  * the three frames the engine actually produced for those three actions.
  */
 export function fakeService(
-  options: { failOpen?: string; script?: typeof steps; absent?: boolean } = {},
+  options: {
+    failOpen?: string;
+    script?: typeof steps;
+    absent?: boolean;
+    /** What a new session opens on; the peasant's by default. */
+    opening?: Frame;
+  } = {},
 ) {
   const calls: Call[] = [];
   const script = options.script ?? steps;
@@ -123,12 +150,12 @@ export function fakeService(
       if (options.failOpen !== undefined) {
         return reply({ detail: options.failOpen }, 400);
       }
-      return reply(opening, 201);
+      return reply(options.opening ?? opening, 201);
     }
     // A playthrough somebody else opened — the wizard, handing over a
     // playtest. The client attaches to it rather than beginning one.
     if (/\/api\/sessions\/[^/]+$/.test(path) && method === "GET") {
-      return reply(opening);
+      return reply(options.opening ?? opening);
     }
     if (path.endsWith("/save")) {
       return reply({

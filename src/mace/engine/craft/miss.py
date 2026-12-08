@@ -25,6 +25,7 @@ from mace.engine.craft.scope import (
     definition_of,
     parts_of,
     recipes_in_scope,
+    resolve_verb,
 )
 from mace.model import Fallback, FallbackMatch, NearMiss, RecipeInput
 
@@ -123,9 +124,7 @@ def near_miss(context: RuleContext, verb: str, selection: Sequence[str]) -> Near
         recipe = scoped.recipe
         whole = parts_of(context, scoped)
         for miss in recipe.near_misses:
-            wanted = context.library.resolve(
-                miss.verb or recipe.verb, "verbs", within=scoped.pack
-            )
+            wanted = resolve_verb(context, miss.verb or recipe.verb, scoped.pack)
             if wanted != verb:
                 continue
             kept = [
