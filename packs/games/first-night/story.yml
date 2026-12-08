@@ -9,7 +9,7 @@ quests:
           - {dayPart: [night]}
       - id: the-night
         journal: "It is night, and cold. A fire is no good if you are not beside it. Keep it fed, and keep it dry, until the light comes back."
-        on_enter:
+        onEnter:
           - {fireEvent: nightfall-chill}
         complete:
           - {dayPart: [dawn]}
