@@ -353,8 +353,9 @@ and was away; revisit any of these at the next playtest):
      today's gain, so existing goldens stand. By a fire under a roof you
      warm up.
    - **The engine says how you stand:** `exposureStatus` on the sheet,
-     `none`, `sheltered` (hazards here, but you are recovering or holding),
-     `exposed` (it is getting worse), `hurting` (band 3 or more).
+     `none`, `sheltered` (a source keeps off a hazard here), `recovering` (easing,
+     nothing sheltering you), `exposed` (it is getting worse), `hurting`
+     (damage is being dealt). Damage also scales by `min(1, c)`.
    - **The status bar shows an icon, not a sentence:** a shield when
      sheltered, a cold/weather mark when exposed, a red ⚠ when hurting, each
      with an accessible label, and a tap opens the Character panel.
@@ -385,7 +386,7 @@ and was away; revisit any of these at the next playtest):
 
 - [x] Highlight with nothing picked; role ghosts on things; sticky toggle;
       Try's own colour (1, 2, 4).
-- [ ] Partial protection recovers; `exposureStatus`; status-bar icon to the
+- [x] Partial protection recovers; `exposureStatus`; status-bar icon to the
       Character panel (3). Golden: the shelter-test recording changes on
       purpose; `tests/golden/` unchanged.
 - [ ] Place view "Here", "you're under it", map marks for what you made (5).

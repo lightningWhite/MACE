@@ -237,33 +237,43 @@ def test_the_choice_recording_asks_refuses_a_short_one_and_reads_anyof() -> None
     assert len(made["used"]) == 1
 
 
-def test_the_shelter_recording_slows_exposure_and_names_the_hazard() -> None:
+def test_the_shelter_recording_recovers_under_cover_and_hurts_under_partial_cover() -> (
+    None
+):
     recording = json.loads((HERE / "fire-and-lean-to-slow-the-cold.json").read_text())
     levels: list[float] = [0.0]
-    reasons: list[str] = []
-    for step in recording["stream"][1:]:
+    damage: list[tuple[int, str]] = []
+    for number, step in enumerate(recording["stream"][1:], start=1):
         for event in step["events"]:
             if event["kind"] == "stat.changed":
-                reasons.append(event["reason"])
+                damage.append((number, event["reason"]))
             if event["kind"] == "world.status":
                 levels.append(event["exposure"])
     gains = [round(b - a, 4) for a, b in zip(levels, levels[1:], strict=False)]
     # Waits: 2 ticks ending at dusk (the wet hazard is gated to night, so only
     # the cold counts), 4 ending at night (both count, so more per tick), 2 by
     # the fire, 2 by the fire in the cloak, 2 under the lean-to in the cloak.
-    # Actions: wait, wait, travel, wait, wear, wait, travel, wait, travel, wait.
+    # Actions: wait, wait, travel, wait, wear, wait, travel, wait, travel,
+    # wait, take off the cloak, travel to the ashes, wait.
     dusk, night, fire, cloak, lean_to = (
         gains[i] / n for i, n in [(0, 2), (1, 4), (3, 2), (5, 2), (7, 2)]
     )
     assert dusk == pytest.approx(0.09)
     assert night == pytest.approx(0.09 * 1.125)
-    # A fire keeps off 0.8 of the cold; the cloak on top combines with it.
-    assert fire < night / 2
+    # A fire keeps off 0.8 of the cold and the rest of the cold bites less
+    # than the body recovers: by the fire you warm up (docs/15, "the exposure
+    # rule, generalised"). The cloak on top warms you faster, and the lean-to
+    # beats the open night.
+    assert fire < 0
     assert cloak < fire
     assert lean_to < night
-    # The spray names the damage where the frost is mostly kept off, and the
-    # frost once the lean-to leaves little of the spray.
-    assert reasons[0] == "the spray"
-    assert reasons[-1] == "the frost"
     # The cave keeps off everything present: exposure recovers, twice over.
-    assert gains[-2] < 0 and gains[-1] < 0
+    assert gains[8] < 0 and gains[9] < 0 and levels[10] == 0.0
+    # Nothing bit until the last stretch: no hitpoints were lost earlier.
+    assert max(levels[:11]) < 0.6
+    # Then the cloak is off and only embers (cold 0.1) keep anything off, so
+    # 0.9 of the cold still bites: exposure climbs past the threshold, and the
+    # damage is named by the hazard that contributes most, in its own words.
+    assert levels[-1] > 0.6
+    assert damage and {number for number, _ in damage} == {len(recording["stream"]) - 1}
+    assert {reason for _, reason in damage} == {"the frost"}

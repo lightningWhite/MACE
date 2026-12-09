@@ -460,6 +460,18 @@ describe("the panels", () => {
     expect(meter.getAttribute("aria-valuenow")).toBe(String(Math.round(vital!.value)));
   });
 
+  it("opens the Character panel from the status bar's exposure mark", async () => {
+    const user = userEvent.setup();
+    stub(fakeService());
+    render(<App />);
+    await play(user);
+
+    expect(opening.view.sheet.exposureStatus).toBe("exposed");
+    await user.click(screen.getByRole("button", { name: /^Exposed: .*getting worse$/ }));
+    expect(screen.getByRole("tab", { name: "Character" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByLabelText("Against the weather")).toBeTruthy();
+  });
+
   it("names what is in the pack", async () => {
     const user = userEvent.setup();
     stub(fakeService());

@@ -769,9 +769,19 @@ export interface Sheet {
   exposureTrend?: "rising" | "easing" | "steady";
   /** 0 to 4, decided by the engine; `exposure.ts` words it. */
   exposureBand?: number;
+  /** How the player stands, decided by the engine beside the band. */
+  exposureStatus?: ExposureStatus;
   /** Every hazard's words, so a source can name what it keeps off. */
   hazardSay?: Record<string, string>;
 }
+
+/**
+ * How the player stands. `none`: nothing here and no exposure, or the game is
+ * over; `sheltered`: a source keeps off a hazard that is present; `recovering`:
+ * easing with nothing sheltering them; `exposed`: getting worse; `hurting`:
+ * past the threshold with something still biting (damage is being dealt).
+ */
+export type ExposureStatus = "none" | "sheltered" | "recovering" | "exposed" | "hurting";
 
 export interface HazardNow {
   tag: string;

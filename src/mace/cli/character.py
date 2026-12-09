@@ -13,7 +13,13 @@ from __future__ import annotations
 
 from mace.session.view import Sheet
 
-__all__ = ["BAND_WORDS", "against_the_weather", "character_screen", "exposure_phrase"]
+__all__ = [
+    "BAND_WORDS",
+    "STATUS_WORDS",
+    "against_the_weather",
+    "character_screen",
+    "exposure_phrase",
+]
 
 #: What each exposure band is called, hazard-neutral. The engine decides the
 #: band (`environment.exposure_band`); the web client has the same table.
@@ -24,6 +30,15 @@ BAND_WORDS = (
     "being hurt by it",
     "in a bad way",
 )
+
+#: The short word for how the player stands (`exposureStatus`), for the status
+#: line and to lead the character screen. `none` has no word.
+STATUS_WORDS = {
+    "sheltered": "sheltered",
+    "recovering": "recovering",
+    "exposed": "exposed",
+    "hurting": "HURTING",
+}
 
 #: What the trend adds to the phrase. Steady says nothing.
 _TREND = {"rising": ", and getting worse", "easing": ", and recovering"}
@@ -85,10 +100,14 @@ def against_the_weather(sheet: Sheet) -> list[str]:
     """
     if sheet.protection is None:
         return []
-    if not (sheet.exposure_band or sheet.hazards or sheet.sheltered_by):
+    standing = sheet.exposure_status not in (None, "none")
+    if not (sheet.exposure_band or sheet.hazards or sheet.sheltered_by or standing):
         return []
 
     lines = ["  Against the weather"]
+    word = STATUS_WORDS.get(sheet.exposure_status or "")
+    if word is not None:
+        lines.append(f"    Standing: {word}")
     head = f"    Exposure: {exposure_phrase(sheet)}"
     if sheet.hazards:
         clauses = [

@@ -108,3 +108,22 @@ it("words each band the same way the terminal does", () => {
     expect(screen.getByText(`Exposure: ${word}`)).toBeTruthy();
   }
 });
+
+it("leads with the same status word the status bar's mark is named by", () => {
+  const { rerender } = render(<Character sheet={chilled({ exposureStatus: "sheltered" })} />);
+  const region = screen.getByLabelText("Against the weather");
+  expect(region.firstElementChild?.textContent).toBe("Sheltered · the cold and the wet");
+  rerender(<Character sheet={chilled({ exposureStatus: "exposed" })} />);
+  expect(screen.getByLabelText("Against the weather").firstElementChild?.textContent).toMatch(/^Exposed/);
+  rerender(<Character sheet={chilled({ exposureStatus: "hurting" })} />);
+  expect(screen.getByLabelText("Against the weather").firstElementChild?.textContent).toMatch(/^Being hurt/);
+});
+
+it("says recovering when nothing is sheltering you and it is easing", () => {
+  render(
+    <Character
+      sheet={chilled({ exposureStatus: "recovering", exposureTrend: "easing", hazards: [], shelteredBy: [], exposureBand: 1 })}
+    />,
+  );
+  expect(screen.getByLabelText("Against the weather").firstElementChild?.textContent).toMatch(/^Recovering/);
+});

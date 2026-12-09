@@ -87,6 +87,7 @@
         "shelteredBy": [],
         "exposureTrend": "steady",
         "exposureBand": 0,
+        "exposureStatus": "none",
         "hazardSay": {
           "cold": "cold",
           "wet": "wet",
@@ -289,6 +290,7 @@
             "shelteredBy": [],
             "exposureTrend": "steady",
             "exposureBand": 0,
+            "exposureStatus": "none",
             "hazardSay": {
               "cold": "cold",
               "wet": "wet",
@@ -494,6 +496,7 @@
             "shelteredBy": [],
             "exposureTrend": "steady",
             "exposureBand": 0,
+            "exposureStatus": "none",
             "hazardSay": {
               "cold": "cold",
               "wet": "wet",
@@ -710,6 +713,7 @@
             "shelteredBy": [],
             "exposureTrend": "steady",
             "exposureBand": 0,
+            "exposureStatus": "none",
             "hazardSay": {
               "cold": "cold",
               "wet": "wet",
@@ -928,6 +932,7 @@
             "shelteredBy": [],
             "exposureTrend": "steady",
             "exposureBand": 0,
+            "exposureStatus": "none",
             "hazardSay": {
               "cold": "cold",
               "wet": "wet",
@@ -1148,6 +1153,7 @@
             "shelteredBy": [],
             "exposureTrend": "steady",
             "exposureBand": 0,
+            "exposureStatus": "none",
             "hazardSay": {
               "cold": "cold",
               "wet": "wet",
@@ -1435,6 +1441,7 @@
             "shelteredBy": [],
             "exposureTrend": "steady",
             "exposureBand": 0,
+            "exposureStatus": "none",
             "hazardSay": {
               "cold": "cold",
               "wet": "wet",
@@ -1776,6 +1783,7 @@
             "shelteredBy": [],
             "exposureTrend": "steady",
             "exposureBand": 0,
+            "exposureStatus": "none",
             "hazardSay": {
               "cold": "cold",
               "wet": "wet",
@@ -2034,6 +2042,7 @@
             "shelteredBy": [],
             "exposureTrend": "steady",
             "exposureBand": 0,
+            "exposureStatus": "none",
             "hazardSay": {
               "cold": "cold",
               "wet": "wet",
@@ -2303,6 +2312,7 @@
             "shelteredBy": [],
             "exposureTrend": "steady",
             "exposureBand": 0,
+            "exposureStatus": "none",
             "hazardSay": {
               "cold": "cold",
               "wet": "wet",
@@ -2621,6 +2631,7 @@
             "shelteredBy": [],
             "exposureTrend": "steady",
             "exposureBand": 0,
+            "exposureStatus": "none",
             "hazardSay": {
               "cold": "cold",
               "wet": "wet",
@@ -2865,6 +2876,7 @@
             "shelteredBy": [],
             "exposureTrend": "steady",
             "exposureBand": 0,
+            "exposureStatus": "none",
             "hazardSay": {
               "cold": "cold",
               "wet": "wet",
@@ -3179,6 +3191,7 @@
             "shelteredBy": [],
             "exposureTrend": "steady",
             "exposureBand": 0,
+            "exposureStatus": "none",
             "hazardSay": {
               "cold": "cold",
               "wet": "wet",
@@ -3438,6 +3451,7 @@
             "shelteredBy": [],
             "exposureTrend": "steady",
             "exposureBand": 0,
+            "exposureStatus": "none",
             "hazardSay": {
               "cold": "cold",
               "wet": "wet",
@@ -3694,6 +3708,7 @@
             "shelteredBy": [],
             "exposureTrend": "steady",
             "exposureBand": 0,
+            "exposureStatus": "none",
             "hazardSay": {
               "cold": "cold",
               "wet": "wet",

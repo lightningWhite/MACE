@@ -1365,13 +1365,44 @@ armor, so a poorly made hat keeps off less, and a poorly thatched roof leaks.
 
 Each tick outdoors, every hazard that's present and whose `when` holds counts
 for `weight × (1 − protection)`. Today's rule counts biting tags; it now adds
-up these weighted counts instead, with endurance still easing the total. When
-nothing is left after protection, exposure recovers, as it does under a roof
-today. Past the threshold, exposure costs the vital pool, and the reason given
-is the hazard that contributed most: "the sun".
+up these weighted counts instead, with endurance still easing the total.
+Past the threshold, exposure costs the vital pool, and the reason given is the
+hazard that contributed most: "the sun".
 
-With only `cold`, `wet` and `severe` listed and no protection authored, this is
-exactly today's rule, so existing games and their golden files don't change.
+**Recovery is partial too.** Let `c` be the sum of `weight × (1 − protection)`
+over the hazards present. Each tick exposure changes by one net amount, clamped
+to 0 to 1:
+
+```
+exposure += gain − SHELTER_RECOVERY × max(0, 1 − c) × ticks
+gain      = EXPOSURE_PER_TICK × intensity × f(c) × relief × ticks
+```
+
+At `c = 0` (nothing bites, or you are under a roof) that is plain recovery. At
+`c ≥ 1`, as when no protection is authored, the recovery term vanishes and it is
+plain gain. In between, the body sheds some of what the weather still adds.
+Damage past the threshold is taken from the resulting exposure, scaled by what
+still bites: `EXPOSURE_DAMAGE × over × min(1, c) × ticks`, and only while
+something bites (`c > 0`). That removes the jump at `c → 0` (a nearly whole
+shelter used to sting as hard as none), and a fire under a roof stings less than
+the open night. At `c ≥ 1` the factor is exactly `1.0`, and `x × 1.0` is exact in
+floating point, so the old arithmetic is reproduced byte for byte.
+
+"Whole `c`" means `c ≥ 1.0` in floating point: at and above it, the recovery
+term is exactly `0.0` and the damage factor exactly `1.0`.
+
+*Worked example* (a different fire from the shelter-test recording, which uses
+0.8 and a weak "embers" fixture of 0.1 to show the damage side). A fire keeps off 0.85 of the cold, so `c = 0.15`. At full
+intensity and no endurance the gain is `0.09 × 0.15 = 0.0135` a tick and the
+recovery is `0.12 × 0.85 = 0.102`, a net of about `−0.09`: by the fire you warm
+up, from 0.85 down toward nothing in about ten ticks (five
+hours), and the damage stops as soon as you drop under the threshold.
+Standing still on the same night with nothing keeping the cold off, you gain
+`0.09` a tick as before.
+
+With only `cold`, `wet` and `severe` listed and no protection authored, `c ≥ 1`
+and this is exactly today's rule, so existing games and their golden files
+don't change.
 
 ### Clothes that wear out
 
@@ -2276,8 +2307,46 @@ them); doing nothing dies on every seed.
 
 #### Decisions made building step 4e
 
-From the fourth playtest (docs/plans/crafting.md § 4e, findings 1, 2 and 4).
+From the fourth playtest (docs/plans/crafting.md § 4e, findings 1, 2 and 4;
+finding 3 below).
 
+- **Partial protection recovers.** `_exposure` applies one net change, gain
+  minus `SHELTER_RECOVERY × max(0, 1 − c) × ticks`, clamped once to 0 to 1 (see
+  "The exposure rule, generalised"). Gain then recovery as a single net keeps it
+  continuous in `c` and in the trend. `exposure_trend` weighs the same two terms
+  (it takes the player's endurance relief) and says `rising` when the net is
+  positive, `easing` when negative with exposure left to shed, else `steady`.
+  `tests/golden/` and all golden-craft recordings except the shelter-test one
+  are unchanged; that one changes on purpose, because a fire under a roof now
+  warms you up instead of letting exposure creep.
+- **Damage scales with what still bites**, by `min(1, c)` (see the exposure
+  rule above): no jump as `c → 0`, identical at `c ≥ 1`. The shelter-test
+  recording gained a stretch where the cloak is off and a weak "Embers"
+  fixture (cold 0.1) leaves 0.9 of the cold biting, so a partial-protection
+  damage line ("the frost") is in a golden.
+- **`exposureStatus` is on the sheet**, decided in Python beside the band
+  (`environment.exposure_status`): `none` (nothing present and exposure 0, or
+  the game is over), `hurting` (band 3 or more *and* something bites, so
+  exactly when damage is dealt: never indoors or under a full roof),
+  `exposed` (the trend is rising and not hurting), `sheltered` (not rising, and
+  a source keeps off a hazard that is present, or you are indoors), and
+  `recovering` (not rising, exposure above 0, and nothing is sheltering you: the
+  weather cleared). Absent where the game has no exposure system. The wire is
+  `exposureStatus`; fixtures `frames.json` and `crafting.json` were regenerated.
+- **The status bar shows an icon, not a sentence.** A shield (sheltered), a
+  thermometer (exposed) or a warning triangle (hurting), drawn as strokes like
+  the bottom-bar icons. The thermometer is a deliberately neutral mark, since
+  heat and sun are hazards too. `recovering` and `none` show nothing; the
+  Character panel says "Recovering". Tones: green, amber, red, each at least
+  3:1 against the bar in both themes, and the shapes differ, so colour is never
+  the only cue. The label is visually hidden text inside the button, not an
+  `aria-label`, so the status line's live region announces a change: "Sheltered
+  from the night chill" (every hazard present), "Exposed: the night chill,
+  getting worse" and "Being hurt by the night chill" (only what bites; three or
+  more join as "a, b and c"). A tap opens the Character panel, which still has
+  the full block and leads with the same word. The terminal's status line takes
+  the short word (`sheltered`, `recovering`, `exposed`, `HURTING`) and `c`
+  leads with `Standing: <word>`.
 - **Nothing lights with nothing picked, in either role.** `lit_for_targets`
   (and `litForTargets`) now return nothing when neither `U` nor `O` has a pick,
   as `lit_for_using` always did. The CLI's skipped first step therefore shows no

@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TextIO
 
-from mace.cli.character import BAND_WORDS, character_screen
+from mace.cli.character import STATUS_WORDS, character_screen
 from mace.cli.create import ask
 from mace.cli.howto import how_to_play
 from mace.cli.map import draw
@@ -210,9 +210,10 @@ class Renderer:
     #: `combat.begin` entirely, the same as the web client's `Fight.began`
     #: staying the same object across exchanges in `App.tsx`'s `absorb`.
     awaiting_start: bool = False
-    #: How to ask the playthrough which exposure band the player is in, for the
-    #: status line. The engine decides the band; this only words it.
-    exposure_band: Callable[[], int | None] | None = None
+    #: How to ask the playthrough how the player stands against the weather
+    #: (`exposureStatus`), for the status line. The engine decides; this only
+    #: words it.
+    exposure_status: Callable[[], str | None] | None = None
     #: What the player had when last asked for an answer, so a staggered
     #: exchange can say "you had 3" (`combat.resolve` only knows the stamina
     #: left afterwards), and how many answers failed that way this fight.
@@ -547,9 +548,9 @@ class Renderer:
         )
         if temperature is not None:
             parts.append(temperature)
-        band = self.exposure_band() if self.exposure_band is not None else None
-        if band:
-            parts.append(BAND_WORDS[band])
+        standing = self.exposure_status() if self.exposure_status is not None else None
+        if standing in STATUS_WORDS:
+            parts.append(STATUS_WORDS[standing])
         self.line("")
         self.line(f"  {' · '.join(parts)}")
 
@@ -1401,7 +1402,7 @@ def play(
         renderer.line("  (no timed input available here — playing combat untimed)")
 
     renderer.player = session.view().sheet.entity
-    renderer.exposure_band = lambda: session.view().sheet.exposure_band
+    renderer.exposure_status = lambda: session.view().sheet.exposure_status
     renderer.line(RULE)
     renderer.line(
         "  (`m` for the map, `c` for your character, `speed`/`combat` to change "

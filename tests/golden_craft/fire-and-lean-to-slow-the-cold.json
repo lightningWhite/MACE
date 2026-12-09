@@ -1,6 +1,6 @@
 {
   "name": "fire-and-lean-to-slow-the-cold",
-  "summary": "Exposure on an open shore in raw cold-and-wet weather. The wet hazard only counts at night (`when: dayPart`), so a wait that ends at dusk adds less than one that ends at night, and the damage is named by the hazard contributing most (the frost, or the spray once a fire has taken most of the cold off). Beside a campfire (fixture shelter, cold 0.8) it climbs far slower; wearing an oilskin (worn protects) as well combines with the fire (1 - 0.2 x 0.5); under a lean-to the worn protection combines with the roof's; and in a cave whose location shelter keeps off everything present, exposure recovers.",
+  "summary": "Exposure on an open shore in raw cold-and-wet weather. The wet hazard only counts at night (`when: dayPart`), so a wait that ends at dusk adds less than one that ends at night, and the damage is named by the hazard contributing most (the frost, or the spray once a fire has taken most of the cold off). Beside a campfire (fixture shelter, cold 0.8) it climbs far slower; wearing an oilskin (worn protects) as well combines with the fire (1 - 0.2 x 0.5); under a lean-to the worn protection combines with the roof's; and in a cave whose location shelter keeps off everything present, exposure recovers. Then, with the cloak off, a heap of cooling embers (cold 0.1) leaves 0.9 of the cold biting: exposure climbs past the threshold and the damage, scaled by what still bites, names the frost.",
   "pack": "shelter-test",
   "seed": "fire-and-lean-to-slow-the-cold",
   "actions": [
@@ -43,6 +43,18 @@
     {
       "kind": "wait",
       "ticks": 4
+    },
+    {
+      "kind": "choose",
+      "prompt": "Take off Oilskin Cloak"
+    },
+    {
+      "kind": "choose",
+      "prompt": "Travel to The Ashes"
+    },
+    {
+      "kind": "wait",
+      "ticks": 12
     }
   ],
   "packs": {
@@ -238,14 +250,6 @@
       },
       "events": [
         {
-          "kind": "stat.changed",
-          "actor": "shelter-test:castaway",
-          "stat": "hitpoints",
-          "delta": -0.306,
-          "value": 29.694,
-          "reason": "the spray"
-        },
-        {
           "kind": "world.time",
           "tick": 44,
           "day": 1,
@@ -310,7 +314,7 @@
           "temperatureUnit": "celsius",
           "light": 0.15,
           "indoors": false,
-          "exposure": 0.6255
+          "exposure": 0.5595
         }
       ]
     },
@@ -320,22 +324,6 @@
         "ticks": 2
       },
       "events": [
-        {
-          "kind": "stat.changed",
-          "actor": "shelter-test:castaway",
-          "stat": "hitpoints",
-          "delta": -0.792,
-          "value": 28.902,
-          "reason": "the spray"
-        },
-        {
-          "kind": "stat.changed",
-          "actor": "shelter-test:castaway",
-          "stat": "hitpoints",
-          "delta": -1.278,
-          "value": 27.624,
-          "reason": "the spray"
-        },
         {
           "kind": "world.time",
           "tick": 46,
@@ -382,7 +370,7 @@
           "temperatureUnit": "celsius",
           "light": 0.15,
           "indoors": false,
-          "exposure": 0.7065
+          "exposure": 0.5085
         }
       ]
     },
@@ -442,7 +430,7 @@
           "temperatureUnit": "celsius",
           "light": 0.15,
           "indoors": false,
-          "exposure": 0.7065
+          "exposure": 0.5085
         }
       ]
     },
@@ -452,22 +440,6 @@
         "ticks": 2
       },
       "events": [
-        {
-          "kind": "stat.changed",
-          "actor": "shelter-test:castaway",
-          "stat": "hitpoints",
-          "delta": -1.521,
-          "value": 26.103,
-          "reason": "the spray"
-        },
-        {
-          "kind": "stat.changed",
-          "actor": "shelter-test:castaway",
-          "stat": "hitpoints",
-          "delta": -1.764,
-          "value": 24.339,
-          "reason": "the spray"
-        },
         {
           "kind": "world.time",
           "tick": 48,
@@ -514,7 +486,7 @@
           "temperatureUnit": "celsius",
           "light": 0.15,
           "indoors": false,
-          "exposure": 0.747
+          "exposure": 0.363
         }
       ]
     },
@@ -524,14 +496,6 @@
         "prompt": "Travel to The Ledge"
       },
       "events": [
-        {
-          "kind": "stat.changed",
-          "actor": "shelter-test:castaway",
-          "stat": "hitpoints",
-          "delta": -2.101,
-          "value": 22.238,
-          "reason": "the frost"
-        },
         {
           "kind": "world.time",
           "tick": 49,
@@ -597,7 +561,7 @@
           "temperatureUnit": "celsius",
           "light": 0.15,
           "indoors": false,
-          "exposure": 0.7751
+          "exposure": 0.3086
         }
       ]
     },
@@ -607,22 +571,6 @@
         "ticks": 2
       },
       "events": [
-        {
-          "kind": "stat.changed",
-          "actor": "shelter-test:castaway",
-          "stat": "hitpoints",
-          "delta": -2.439,
-          "value": 19.799,
-          "reason": "the frost"
-        },
-        {
-          "kind": "stat.changed",
-          "actor": "shelter-test:castaway",
-          "stat": "hitpoints",
-          "delta": -2.776,
-          "value": 17.022,
-          "reason": "the frost"
-        },
         {
           "kind": "world.time",
           "tick": 51,
@@ -669,7 +617,7 @@
           "temperatureUnit": "celsius",
           "light": 0.15,
           "indoors": false,
-          "exposure": 0.8314
+          "exposure": 0.1999
         }
       ]
     },
@@ -717,6 +665,11 @@
               "hint": null
             },
             {
+              "prompt": "Travel to The Ashes",
+              "available": true,
+              "hint": null
+            },
+            {
               "prompt": "Take off Oilskin Cloak",
               "available": true,
               "hint": null
@@ -739,7 +692,7 @@
           "temperatureUnit": "celsius",
           "light": 0.15,
           "indoors": false,
-          "exposure": 0.7114
+          "exposure": 0.0799
         }
       ]
     },
@@ -768,6 +721,11 @@
               "hint": null
             },
             {
+              "prompt": "Travel to The Ashes",
+              "available": true,
+              "hint": null
+            },
+            {
               "prompt": "Take off Oilskin Cloak",
               "available": true,
               "hint": null
@@ -790,7 +748,228 @@
           "temperatureUnit": "celsius",
           "light": 0.15,
           "indoors": false,
-          "exposure": 0.2314
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Take off Oilskin Cloak"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "shelter-test:castaway",
+          "item": "shelter-test:oilskin",
+          "delta": 1,
+          "quantity": 1
+        },
+        {
+          "kind": "narrate",
+          "text": "You take off the Oilskin Cloak.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Ledge",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Travel to The Ashes",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Wear Oilskin Cloak",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 56,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "04:00",
+          "location": "shelter-test:cave",
+          "place": "The Cave",
+          "region": "shelter-test:coast",
+          "weather": "shelter-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Travel to The Ashes"
+      },
+      "events": [
+        {
+          "kind": "world.time",
+          "tick": 57,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "moved",
+          "from": "shelter-test:cave",
+          "to": "shelter-test:ashes",
+          "route": null,
+          "ticks": 1
+        },
+        {
+          "kind": "narrate",
+          "text": "The Ashes",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "A burnt-out fire pit, just outside the cave mouth.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Cave",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Wear Oilskin Cloak",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 57,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "04:30",
+          "location": "shelter-test:ashes",
+          "place": "The Ashes",
+          "region": "shelter-test:coast",
+          "weather": "shelter-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0967
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 12
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "shelter-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.526,
+          "value": 29.474,
+          "reason": "the frost"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "shelter-test:castaway",
+          "stat": "hitpoints",
+          "delta": -1.272,
+          "value": 28.202,
+          "reason": "the frost"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "shelter-test:castaway",
+          "stat": "hitpoints",
+          "delta": -2.017,
+          "value": 26.185,
+          "reason": "the frost"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "shelter-test:castaway",
+          "stat": "hitpoints",
+          "delta": -2.762,
+          "value": 23.423,
+          "reason": "the frost"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "shelter-test:castaway",
+          "stat": "hitpoints",
+          "delta": -3.507,
+          "value": 19.916,
+          "reason": "the frost"
+        },
+        {
+          "kind": "world.time",
+          "tick": 69,
+          "day": 2,
+          "dayPart": "day",
+          "season": "spring",
+          "elapsed": 12,
+          "minutes": 360
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Cave",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Wear Oilskin Cloak",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 69,
+          "day": 2,
+          "dayPart": "day",
+          "season": "spring",
+          "time": "10:30",
+          "location": "shelter-test:ashes",
+          "place": "The Ashes",
+          "region": "shelter-test:coast",
+          "weather": "shelter-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 1.0,
+          "indoors": false,
+          "exposure": 0.9247
         }
       ]
     }

@@ -60,5 +60,9 @@ The design is in [docs/15](../15-crafting.md) § Protection.
 - The weather observation carries the derived `hot` and `freezing` tags, which
   conditions (`weatherTag`), entity `env` responses and encounter tables can
   all match. A heatwave can make trolls sluggish without new content.
+- Step 4e: partial protection now also lets the body recover, by
+  `SHELTER_RECOVERY × max(0, 1 − c)` a tick, so a fire under a roof warms you
+  up instead of exposure creeping, and damage scales by `min(1, c)` (docs/15 §
+  The exposure rule, generalised).
 - Golden replay tests are needed for a hazard with `when`, for partial
   protection, and for combined protection.

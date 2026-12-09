@@ -8,16 +8,29 @@
 
 import { useState } from "react";
 
-import { exposurePhrase } from "../exposure";
-import type { Sheet, WorldStatus } from "../protocol";
+import { statusLabel } from "../exposure";
+import type { ExposureStatus, Sheet, WorldStatus } from "../protocol";
 import { formatTemperature, setUnitPreference, unitPreference } from "../units";
+
+/**
+ * Stroke marks in the tab bar's style: a shield, a thermometer (neutral:
+ * heat and sun are hazards too, not only cold) and a warning.
+ */
+const MARKS: Partial<Record<ExposureStatus, string>> = {
+  sheltered: "M12 3 5 6v5c0 5 3 8.5 7 10 4-1.5 7-5 7-10V6l-7-3z",
+  exposed: "M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0zM12 9v7",
+  hurting: "M12 4 2.5 20h19L12 4zM12 10v5M12 17.5v.5",
+};
 
 export function StatusLine({
   status,
   sheet = null,
+  onExposure,
 }: {
   status: WorldStatus | null;
   sheet?: Sheet | null;
+  /** Called when the exposure mark is tapped; App opens the Character panel. */
+  onExposure?: () => void;
 }) {
   const [unit, setUnit] = useState(unitPreference);
 
@@ -32,31 +45,46 @@ export function StatusLine({
     status.sky || (status.indoors ? "indoors" : "clear"),
   ];
   // The cause of a death should be on screen where the player is looking, not
-  // two taps away in the Character panel. Words and flags are the engine's.
-  const biting = (sheet?.hazards ?? []).filter((hazard) => hazard.biting);
-  const exposed = sheet?.protection !== undefined && ((sheet.exposureBand ?? 0) > 0 || biting.length > 0);
+  // two taps away: a small mark, with the words in its name. The status, the
+  // words and the flags are the engine's; a tap opens the Character panel.
+  const label = sheet === null ? null : statusLabel(sheet);
+  const mark = sheet?.exposureStatus;
+  const path = mark === undefined ? undefined : MARKS[mark];
   return (
     <footer className="status" aria-live="polite">
-      {parts.join(" · ")}
-      {exposed && sheet !== null && (
+      <span className="status-text">{parts.join(" · ")}</span>
+      {label !== null && mark !== undefined && path !== undefined && (
         <>
-          {" · "}
-          <span
-            className={biting.length > 0 ? "status-exposure status-biting" : "status-exposure"}
-            data-biting={biting.length > 0}
+          <button
+            type="button"
+            className={`status-mark status-mark-${mark}`}
+            data-status={mark}
+            title={label}
+            onClick={onExposure}
           >
-            {biting.length > 0 ? "⚠ " : ""}
-            {biting.length > 0 ? `${biting.map((hazard) => hazard.say).join(", ")}: ` : "exposure: "}
-            {exposurePhrase(sheet)}
-          </span>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d={path} />
+            </svg>
+            <span className="visually-hidden">{label}</span>
+          </button>
         </>
       )}
       {status.temperature !== null && (
         <>
-          {" · "}
+          <span className="status-dot" aria-hidden="true">
+            ·
+          </span>
           <button
             type="button"
-            className="link-button"
+            className="link-button status-temperature"
             onClick={() => {
               const next = unit === "fahrenheit" ? "celsius" : "fahrenheit";
               setUnit(next);

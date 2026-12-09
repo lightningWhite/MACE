@@ -25,6 +25,13 @@ entities:
     tags: [heat, light]
     shelter: {cold: 0.8}
 
+  - id: embers
+    kind: fixture
+    name: "Embers"
+    description: "A heap of grey ash with hardly any warmth left in it."
+    tags: [heat]
+    shelter: {cold: 0.1}
+
   - id: lean-to
     kind: fixture
     name: "Lean-To"
@@ -63,6 +70,15 @@ locations:
     description: "A dry crack in the cliff, out of the wind altogether."
     exits:
       - {to: ledge}
+      - {to: ashes}
+
+  - id: ashes
+    name: "The Ashes"
+    region: coast
+    entities: [embers]
+    description: "A burnt-out fire pit, just outside the cave mouth."
+    exits:
+      - {to: cave}
 
 regions:
   - {id: coast, climate: bitter}

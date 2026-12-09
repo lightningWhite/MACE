@@ -220,6 +220,31 @@ def gained(library: Library) -> float:
     return after_one_tick(library).state.protagonist.exposure / EXPOSURE_PER_TICK
 
 
+def changed(library: Library, count: float, start: float = 0.5) -> float:
+    """How far one tick moved exposure, less what the rule says it should.
+
+    Parameters
+    ----------
+    library : Library
+        The loaded pack.
+    count : float
+        `c`, the summed `weight × (1 − protection)` the pack should present.
+    start : float
+        Exposure before the tick; away from 0 and 1 so neither clamp bites.
+
+    Returns
+    -------
+    float
+        Actual change minus `gain − SHELTER_RECOVERY × max(0, 1 − c)`; zero
+        when the engine applies the rule.
+    """
+    state = begin(library, "tiny").state
+    state.protagonist.exposure = start
+    after = step(state, Wait(1), library).state.protagonist.exposure
+    gain = EXPOSURE_PER_TICK * severity_factor(count)
+    return (after - start) - (gain - SHELTER_RECOVERY * max(0.0, 1.0 - count))
+
+
 # ── The arithmetic ───────────────────────────────────────────────────────────
 
 
@@ -284,7 +309,7 @@ def test_hazards_default_and_are_replaced_when_written() -> None:
 
 def test_a_place_can_shelter_in_part(tmp_path: Path) -> None:
     library = pack(tmp_path, shelter={"cold": 0.5})
-    assert gained(library) == pytest.approx(0.5)
+    assert changed(library, 0.5) == pytest.approx(0.0)
 
 
 def test_indoors_is_full_shelter_from_everything(tmp_path: Path) -> None:
@@ -301,7 +326,7 @@ def test_worn_gear_protects_only_while_equipped(tmp_path: Path) -> None:
     worn = pack(tmp_path / "worn", equipment={"head": "hat"})
     packed = pack(tmp_path / "packed", carried=["hat"])
     bare = pack(tmp_path / "bare")
-    assert gained(worn) == pytest.approx(0.4)
+    assert changed(worn, 0.4) == pytest.approx(0.0)
     assert gained(packed) == pytest.approx(1.0)
     assert gained(bare) == pytest.approx(1.0)
 
@@ -309,7 +334,7 @@ def test_worn_gear_protects_only_while_equipped(tmp_path: Path) -> None:
 def test_a_fixture_shelters_only_where_the_player_stands(tmp_path: Path) -> None:
     near = pack(tmp_path / "near", here=["fire"])
     far = pack(tmp_path / "far", elsewhere=["fire"])
-    assert gained(near) == pytest.approx(0.2)
+    assert changed(near, 0.2) == pytest.approx(0.0)
     assert gained(far) == pytest.approx(1.0)
 
 
@@ -356,7 +381,7 @@ def test_the_defaults_reproduce_the_old_rule(
 
 def test_weight_scales_how_hard_a_hazard_bites(tmp_path: Path) -> None:
     library = pack(tmp_path, hazards={"cold": {"weight": 0.5}})
-    assert gained(library) == pytest.approx(0.5)
+    assert changed(library, 0.5) == pytest.approx(0.0)
 
 
 def test_when_gates_a_hazard(tmp_path: Path) -> None:
@@ -378,14 +403,94 @@ def test_partial_protection_slows_it_and_full_protection_recovers(
     tmp_path: Path,
 ) -> None:
     bare = gained(pack(tmp_path / "a"))
-    roofed = gained(pack(tmp_path / "b", here=["fire"]))
-    assert 0.0 < roofed < bare
+    assert bare == pytest.approx(1.0)
+    # A fire keeps off 0.8 of the cold: from nothing you stay at nothing, and
+    # from a chill you warm up.
+    roofed = pack(tmp_path / "b", here=["fire"])
+    assert gained(roofed) == 0.0
+    assert changed(roofed, 0.2) == pytest.approx(0.0)
+    state = begin(roofed, "tiny").state
+    state.protagonist.exposure = 0.5
+    after = step(state, Wait(1), roofed).state.protagonist.exposure
+    assert after == pytest.approx(
+        0.5 + 0.2 * EXPOSURE_PER_TICK - 0.8 * SHELTER_RECOVERY
+    )
 
     library = pack(tmp_path / "c", here=["roof"], condition="storm")
     state = begin(library, "tiny").state
     state.protagonist.exposure = 0.5
     after = step(state, Wait(2), library).state.protagonist.exposure
     assert after == pytest.approx(0.5 - SHELTER_RECOVERY * 2)
+
+
+def test_recovery_fades_to_nothing_as_the_bite_reaches_a_whole_hazard(
+    tmp_path: Path,
+) -> None:
+    """c = 0: plain recovery; 0 < c < 1: both; c at 1 and above: plain gain."""
+    for share, count in [(1.0, 0.0), (0.75, 0.25), (0.5, 0.5), (0.0, 1.0)]:
+        library = pack(tmp_path / f"s{share}", shelter={"cold": share})
+        assert changed(library, count) == pytest.approx(0.0)
+    library = pack(tmp_path / "two", condition="drizzle")
+    assert changed(library, 2.0) == pytest.approx(0.0)
+    library = pack(tmp_path / "w", hazards={"cold": {"weight": 3}})
+    assert changed(library, 3.0) == pytest.approx(0.0)
+
+
+def test_partial_protection_never_leaves_zero_or_one(tmp_path: Path) -> None:
+    library = pack(tmp_path / "a", here=["fire"])
+    for start, ticks, low, high in [(0.0, 5, 0.0, 0.0), (0.05, 4, 0.0, 0.05)]:
+        state = begin(library, "tiny").state
+        state.protagonist.exposure = start
+        after = step(state, Wait(ticks), library).state.protagonist.exposure
+        assert low <= after <= high
+    bare = pack(tmp_path / "b", condition="storm")
+    state = begin(bare, "tiny").state
+    state.protagonist.exposure = 0.99
+    assert step(state, Wait(3), bare).state.protagonist.exposure == 1.0
+
+
+def test_damage_past_the_threshold_comes_from_the_resulting_exposure(
+    tmp_path: Path,
+) -> None:
+    library = pack(tmp_path, here=["fire"])
+    state = begin(library, "tiny").state
+    state.protagonist.exposure = 0.9
+    before = state.protagonist.pools["hitpoints"]
+    after = step(state, Wait(1), library).state
+    exposure = after.protagonist.exposure
+    assert exposure < 0.9
+    # Scaled by what still bites (c = 0.2 by this fire), so it stings less.
+    assert after.protagonist.pools["hitpoints"] == pytest.approx(
+        before - 12.0 * (exposure - 0.6) * 0.2
+    )
+
+
+def test_damage_scales_with_what_bites_and_is_whole_from_one(tmp_path: Path) -> None:
+    def lost(library: Library) -> float:
+        state = begin(library, "tiny").state
+        state.protagonist.exposure = 0.8
+        # Heavily endured so the exposure itself barely moves between cases.
+        before = state.protagonist.pools["hitpoints"]
+        after = step(state, Wait(1), library).state
+        return before - after.protagonist.pools["hitpoints"]
+
+    whole = pack(tmp_path / "w")  # c = 1: today's rule, 12 x over x 1.0
+    exposure = 0.8 + EXPOSURE_PER_TICK
+    assert lost(whole) == pytest.approx(12.0 * (exposure - 0.6))
+    half = pack(tmp_path / "h", shelter={"cold": 0.5})  # c = 0.5
+    after = 0.8 + EXPOSURE_PER_TICK * 0.5 - SHELTER_RECOVERY * 0.5
+    assert lost(half) == pytest.approx(12.0 * (after - 0.6) * 0.5)
+    # No jump as c -> 0: a nearly whole shelter stings almost nothing.
+    nearly = pack(tmp_path / "n", shelter={"cold": 0.99})
+    assert lost(nearly) < 0.1
+    over = pack(tmp_path / "o", condition="storm")  # c = 3: factor stays 1.0
+    state = begin(over, "tiny").state
+    state.protagonist.exposure = 0.8
+    hp = state.protagonist.pools["hitpoints"]
+    after_state = step(state, Wait(1), over).state
+    assert hp - after_state.protagonist.pools["hitpoints"] == pytest.approx(
+        12.0 * (after_state.protagonist.exposure - 0.6)
+    )
 
 
 def test_hazards_present_reports_each_contribution(tmp_path: Path) -> None:

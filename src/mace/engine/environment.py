@@ -47,6 +47,8 @@ __all__ = [
     "EXPOSURE_THRESHOLD",
     "apply",
     "exposure_band",
+    "exposure_relief",
+    "exposure_status",
     "exposure_trend",
     "present_hazards",
 ]
@@ -262,6 +264,11 @@ def _exposure(
     makes — push on or shelter — and giving every wandering NPC a cold-weather
     death spiral would be simulation for its own sake.
 
+    One net change, clamped once to 0..1: what still bites adds, and what is
+    kept off lets the body recover. With `c` the summed `weight × (1 −
+    protection)`, exposure moves by `gain − SHELTER_RECOVERY × max(0, 1 − c) ×
+    ticks`. At `c = 0` that is plain recovery; at `c ≥ 1` plain gain.
+
     Parameters
     ----------
     context : RuleContext
@@ -273,22 +280,22 @@ def _exposure(
     ticks : int
         How many ticks of it the player just stood through.
     """
-    from mace.engine.stats import effective  # noqa: PLC0415
-
     player = context.state.protagonist
     present = present_hazards(context, observed)
     count = sum(reading.contribution for reading in present)
 
-    if count <= 0.0:
-        player.exposure = max(0.0, player.exposure - SHELTER_RECOVERY * ticks)
-        return
-
-    endurance = effective(context.definition(player), player, "endurance")
-    relief = max(0.15, 1.0 - endurance * ENDURANCE_RELIEF)
-    severity = observed.intensity * severity_factor(count)
+    relief = exposure_relief(context)
     player.exposure = min(
-        1.0, player.exposure + EXPOSURE_PER_TICK * severity * relief * ticks
+        1.0,
+        max(
+            0.0,
+            player.exposure
+            + _gain(count, observed.intensity, relief, ticks)
+            - _recovery(count, ticks),
+        ),
     )
+    if count <= 0.0:
+        return
 
     over = player.exposure - EXPOSURE_THRESHOLD
     if over <= 0:
@@ -298,7 +305,10 @@ def _exposure(
     before = player.pools.get(pool)
     if before is None:
         return
-    after = max(0.0, before - EXPOSURE_DAMAGE * over * ticks)
+    # Scaled by what still bites, so a fire under a roof stings less than the
+    # open night. At `c >= 1` the factor is exactly 1.0 and `x * 1.0` is exact,
+    # so the left-to-right order keeps the old arithmetic byte for byte.
+    after = max(0.0, before - EXPOSURE_DAMAGE * over * min(1.0, count) * ticks)
     if after == before:
         return
     player.pools[pool] = after
@@ -311,6 +321,69 @@ def _exposure(
             reason=_reason(present, observed),
         )
     )
+
+
+def exposure_relief(context: RuleContext) -> float:
+    """The share of a tick's exposure the player's endurance lets through.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    float
+        1 for no endurance, down to a floor of 0.15.
+    """
+    from mace.engine.stats import effective  # noqa: PLC0415
+
+    player = context.state.protagonist
+    endurance = effective(context.definition(player), player, "endurance")
+    return max(0.15, 1.0 - endurance * ENDURANCE_RELIEF)
+
+
+def _gain(count: float, intensity: float, relief: float, ticks: int) -> float:
+    """What the hazards that still bite add to exposure.
+
+    Parameters
+    ----------
+    count : float
+        The sum of `weight × (1 − protection)` over the hazards present.
+    intensity : float
+        The weather's intensity, 0 to 1.
+    relief : float
+        What endurance lets through, from `exposure_relief`.
+    ticks : int
+        How many ticks.
+
+    Returns
+    -------
+    float
+        Zero when nothing bites.
+    """
+    if count <= 0.0:
+        return 0.0
+    severity = intensity * severity_factor(count)
+    return EXPOSURE_PER_TICK * severity * relief * ticks
+
+
+def _recovery(count: float, ticks: int) -> float:
+    """What a tick sheds: all of `SHELTER_RECOVERY` at no bite, none at a whole one.
+
+    Parameters
+    ----------
+    count : float
+        The sum of `weight × (1 − protection)` over the hazards present.
+    ticks : int
+        How many ticks.
+
+    Returns
+    -------
+    float
+        `SHELTER_RECOVERY × max(0, 1 − count) × ticks`.
+    """
+    return SHELTER_RECOVERY * max(0.0, 1.0 - count) * ticks
 
 
 def present_hazards(
@@ -370,7 +443,10 @@ def exposure_band(exposure: float) -> int:
 
 
 def exposure_trend(
-    exposure: float, present: list[HazardReading], intensity: float
+    exposure: float,
+    present: list[HazardReading],
+    intensity: float,
+    relief: float = 1.0,
 ) -> str:
     """Which way the next tick will move exposure, by the rule `_exposure` applies.
 
@@ -381,19 +457,72 @@ def exposure_trend(
     present : list of HazardReading
         What `present_hazards` returned.
     intensity : float
-        The weather's intensity now. At 0 a biting hazard adds nothing.
+        The weather's intensity now.
+    relief : float
+        What the player's endurance lets through. Only matters where protection
+        is partial, since there the gain and the recovery are weighed.
 
     Returns
     -------
     {'rising', 'easing', 'steady'}
-        `rising` while a hazard bites (`weight × (1 − protection)` over 0) and
-        the weather has intensity; this includes exposure already at 1, where
-        hitpoints keep falling. `steady` when one bites at intensity 0.
-        Otherwise `easing` while there is exposure left to shed, else `steady`.
+        By the sign of the net change: the gain from what still bites minus
+        the recovery under `SHELTER_RECOVERY × max(0, 1 − c)`. `rising` when it
+        is positive (including at exposure 1, where hitpoints keep falling),
+        `easing` when negative and there is exposure left to shed, else
+        `steady`.
     """
-    if sum(reading.contribution for reading in present) > 0.0:
-        return "rising" if intensity > 0.0 else "steady"
-    return "easing" if exposure > 0.0 else "steady"
+    count = sum(reading.contribution for reading in present)
+    net = _gain(count, intensity, relief, 1) - _recovery(count, 1)
+    if net > 0.0:
+        return "rising"
+    return "easing" if net < 0.0 and exposure > 0.0 else "steady"
+
+
+def exposure_status(
+    exposure: float,
+    present: list[HazardReading],
+    trend: str,
+    *,
+    indoors: bool = False,
+    game_over: bool = False,
+) -> str:
+    """How the player stands against the weather, in one word.
+
+    Parameters
+    ----------
+    exposure : float
+        The player's exposure now, 0 to 1.
+    present : list of HazardReading
+        What `present_hazards` returned.
+    trend : str
+        What `exposure_trend` returned.
+    indoors : bool
+        Whether the player is under a roof (`Observation.sheltered`), which
+        shelters from everything even though no hazard is then present.
+    game_over : bool
+        Whether the game has ended; then there is nothing to report.
+
+    Returns
+    -------
+    {'none', 'sheltered', 'recovering', 'exposed', 'hurting'}
+        `none` once the game is over. `hurting` when exposure is past the
+        damage threshold (band 3) *and* something bites (`c > 0`), exactly
+        when damage is dealt. Else `exposed` while the trend is rising. Else,
+        not rising: `sheltered` when a source keeps off a hazard that is
+        present (or the player is indoors); `recovering` when nothing is
+        sheltering them but exposure is above 0 (the weather cleared); else
+        `none`.
+    """
+    if game_over:
+        return "none"
+    biting = sum(reading.contribution for reading in present) > 0.0
+    if exposure_band(exposure) >= 3 and biting:
+        return "hurting"
+    if trend == "rising":
+        return "exposed"
+    if indoors or any(reading.protection > 0.0 for reading in present):
+        return "sheltered" if (exposure > 0.0 or present) else "none"
+    return "recovering" if exposure > 0.0 else "none"
 
 
 def _reason(present: list[HazardReading], observed: Observation) -> str:

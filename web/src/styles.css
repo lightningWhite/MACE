@@ -1780,15 +1780,79 @@ h2 {
 
 /* ── The standing line ───────────────────────────────────────────────────── */
 
+/* One line on a 390px phone: the words give way (with an ellipsis), the mark
+   and the temperature never do. */
 .status {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
   font-size: 0.85rem;
   color: var(--ink-dim);
   line-height: 1.5rem;
 }
 
-.status-biting {
+.status-text {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-mark,
+.status-dot,
+.status-temperature {
+  flex: none;
+}
+
+.status-mark {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.75rem;
+  min-block-size: 1.75rem;
+  margin-block: -0.25rem;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--ink-dim);
+  cursor: pointer;
+}
+
+.status-mark svg {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+
+/* Each mark is at least 3:1 against the bar in both themes (dark/light):
+   shield 8.2/5.0, exposed 7.8/4.7, hurting 5.5/6.1. Shape differs too, so it
+   never depends on colour alone. */
+.status-mark-sheltered {
+  color: var(--life);
+}
+
+.status-mark-exposed {
+  color: var(--warm);
+}
+
+.status-mark-hurting {
   color: var(--loss);
-  font-weight: 600;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.weather-status-hurting strong {
+  color: var(--loss);
 }
 
 /* ── Opening ─────────────────────────────────────────────────────────────── */

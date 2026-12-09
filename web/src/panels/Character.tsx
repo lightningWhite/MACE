@@ -7,7 +7,7 @@
  * would be a client that only works for fantasy games.
  */
 
-import { exposurePhrase, percent } from "../exposure";
+import { exposureCause, exposurePhrase, percent, statusWord } from "../exposure";
 import type { Gauge, Sheet } from "../protocol";
 
 /**
@@ -53,12 +53,20 @@ function AgainstTheWeather({ sheet }: { sheet: Sheet }) {
   const hazards = sheet.hazards ?? [];
   const sources = sheet.shelteredBy ?? [];
   const says = sheet.hazardSay ?? {};
-  if (sheet.protection === undefined || (!sheet.exposureBand && hazards.length === 0 && sources.length === 0)) {
+  if (
+    sheet.protection === undefined ||
+    (!sheet.exposureBand && hazards.length === 0 && sources.length === 0 && statusWord(sheet) === null)
+  ) {
     return null;
   }
   const biting = hazards.some((hazard) => hazard.biting);
   return (
     <div className={biting ? "weather weather-biting" : "weather"} aria-label="Against the weather">
+      {statusWord(sheet) !== null && (
+        <p className={`weather-status weather-status-${sheet.exposureStatus}`}>
+          <strong>{statusWord(sheet)}</strong> <span className="dim">· {exposureCause(sheet)}</span>
+        </p>
+      )}
       <p className="exposure">Exposure: {exposurePhrase(sheet)}</p>
       {hazards.length > 0 && (
         <ul className="hazards">

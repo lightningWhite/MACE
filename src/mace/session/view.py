@@ -38,6 +38,8 @@ from mace.engine.context import RuleContext
 from mace.engine.economy.trade import Stall, look
 from mace.engine.environment import (
     exposure_band,
+    exposure_relief,
+    exposure_status,
     exposure_trend,
     present_hazards,
 )
@@ -569,6 +571,8 @@ class Sheet:
         applies. Steady once the game is over.
     exposure_band : int or None
         0 to 4, how to word exposure; band 3 starts where damage does.
+    exposure_status : {'none', 'sheltered', 'recovering', 'exposed', 'hurting'} or None
+        How the player stands, decided beside the band so no front-end has to.
     hazard_say : dict of str to str or None
         Every hazard's words, so a source can name what it keeps off.
     """
@@ -583,6 +587,7 @@ class Sheet:
     sheltered_by: tuple[Shelter, ...] = ()
     exposure_trend: str | None = None
     exposure_band: int | None = None
+    exposure_status: str | None = None
     hazard_say: dict[str, str] | None = None
 
     def record(self) -> dict[str, Any]:
@@ -608,6 +613,7 @@ class Sheet:
             shown["shelteredBy"] = [one.record() for one in self.sheltered_by]
             shown["exposureTrend"] = self.exposure_trend
             shown["exposureBand"] = self.exposure_band
+            shown["exposureStatus"] = self.exposure_status
             shown["hazardSay"] = dict(self.hazard_say or {})
         return shown
 
@@ -805,6 +811,13 @@ def _sheet(context: RuleContext) -> Sheet:
     observed = context.weather()
     present = present_hazards(context, observed, protected)
     over = context.state.outcome is not Outcome.PLAYING
+    trend = (
+        "steady"
+        if over
+        else exposure_trend(
+            player.exposure, present, observed.intensity, exposure_relief(context)
+        )
+    )
     return replace(
         sheet,
         protection={tag: protected.of(tag) for tag in rules.exposure.hazards},
@@ -820,12 +833,15 @@ def _sheet(context: RuleContext) -> Sheet:
         sheltered_by=tuple(
             Shelter(one.kind, one.name, dict(one.shares)) for one in protected.sources
         ),
-        exposure_trend=(
-            "steady"
-            if over
-            else exposure_trend(player.exposure, present, observed.intensity)
-        ),
+        exposure_trend=trend,
         exposure_band=exposure_band(player.exposure),
+        exposure_status=exposure_status(
+            player.exposure,
+            present,
+            trend,
+            indoors=observed.sheltered,
+            game_over=over,
+        ),
         hazard_say={
             tag: hazard.say or tag for tag, hazard in rules.exposure.hazards.items()
         },

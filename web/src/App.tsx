@@ -652,7 +652,13 @@ export function App({
             ‹ Back to the wizard
           </button>
         )}
-        {fight === null && <StatusLine status={status} sheet={frame.view.sheet} />}
+        {fight === null && (
+          <StatusLine
+            status={status}
+            sheet={frame.view.sheet}
+            onExposure={() => open("character")}
+          />
+        )}
         {/* A connection that isn't right is worth knowing about on any tab;
             one that is right is in Settings, out of the way. */}
         {(transport === "polling" || transport === "connecting") && (
