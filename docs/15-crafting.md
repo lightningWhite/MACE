@@ -600,8 +600,9 @@ things picked to work on so far. A thing that is not in `O` lights when its
 - the intersection of the `asUsing` lists of `U`, when `U` is not empty, and
 - the intersection of the `asTarget` lists of `O`, when `O` is not empty,
 
-still has a group in it. With nothing picked to use the first narrowing is dropped, so anything that could be worked on in
-some recipe lights.
+still has a group in it. A narrowing with nothing picked behind it is dropped
+(with only `O` picked, the second alone applies), but with nothing picked in
+either role nothing lights: skipping the first step lights nothing.
 
 **Marks.** A picked thing is marked picked, which beats lit. The CLI draws `*`
 beside what is picked and `+` beside what is lit; the web uses colour, a pattern, a
@@ -611,8 +612,9 @@ The owner's scenario, with a recipe that uses the knife and the flint on the
 husk, and another that uses the axe on a branch: picking the **knife** lights
 the **flint** (used with it) and the **husk** (what they are used on), and not
 the axe or the branches. Picking the flint as well and then choosing what to work on
-lights the husk alone. Picking nothing to use lights both the husk and the
-branches, and not the knife.
+lights the husk alone. Picking nothing at all lights nothing, in either role
+(skipping the first step used to light both the husk and the branches; it does
+not now, because a screen that lights everything says nothing).
 
 This is an aid, not a promise: lit means that some recipe takes these things
 together, not that the guess is right (quantities, the moment, and which roles
@@ -2036,7 +2038,7 @@ steps (and their Next / Skip / Back buttons) are gone.
   screen reader reads too (the thing buttons carry no pressed state; the words
   are the state). The toggle and the summary line carry the same looks and
   markers, so the summary reads as the chips do.
-  Compatible things stay green (dashed border, ✓), by the same rule as before
+  Compatible things stay green (✓; from step 4e the edge is solid under Use and dashed under On), by the same rule as before
   for the role in hand: *choosing what to use* in Use, *choosing what to work
   on* in On. A pick, in either role, beats a light.
 - **A tap:** marks the thing in the role in hand; tapping it again in that role
@@ -2271,6 +2273,34 @@ caught gathering in the rain); the lazy one wins every time at 23.4 hitpoints or
 better; fire only wins at 20 hitpoints or better when no squall hits during the
 night, and in the 10 squall seeds ends with 8 to 20 hitpoints or dies (4 of
 them); doing nothing dies on every seed.
+
+#### Decisions made building step 4e
+
+From the fourth playtest (docs/plans/crafting.md § 4e, findings 1, 2 and 4).
+
+- **Nothing lights with nothing picked, in either role.** `lit_for_targets`
+  (and `litForTargets`) now return nothing when neither `U` nor `O` has a pick,
+  as `lit_for_using` always did. The CLI's skipped first step therefore shows no
+  `+` at the `(on) >` prompt until something is picked. The shared fixture
+  `web/src/test/highlight.json` changed in one case: the `targets` step with
+  nothing picked, which used to light the branch and the husk.
+- **The things show what a tap will do.** An unpicked thing carries a faint
+  ghost of the role in hand: `○` and a solid edge under Use
+  (`bench-thing-ghost-use`), `◇` and a dashed edge under On
+  (`bench-thing-ghost-on`). A lit thing keeps its green highlight and shows the
+  ghost marker too, and its edge follows the role the same way (solid under
+  Use, dashed under On). The ghost is `aria-hidden`: the role in hand is already the
+  radio group, so a screen reader hears nothing extra per thing. There is no
+  second control per thing, which would crowd a phone.
+- **The Use/On toggle is sticky** (`bench-roles-sticky`) at the top of the side
+  panel's scroll, below the app's own bar, which sits outside the scrolling
+  region. Things and the result keep a scroll margin the height of the toggle,
+  so nothing focused or scrolled to ends up under it.
+- **Try has its own colour**, a violet (`--try`), distinct from Use yellow, On
+  blue and lit green, at full strength with `bench-go-ready`; it is muted
+  (`bench-go-idle`) only when nothing is picked or a try is in flight. It had
+  borrowed `--warm`, the Use yellow family, and shared the muted look of the
+  disabled buttons.
 
 #### Decisions made building step 4c
 

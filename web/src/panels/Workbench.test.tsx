@@ -168,16 +168,16 @@ it("lights, in the On role, what the things used can be used on", async () => {
   expect(lit("Stick")).toBe(false);
 });
 
-it("lights, with nothing used, anything that could be worked on, and follows the owner's scenario", async () => {
+it("lights nothing under On with nothing picked, then follows the owner's scenario", async () => {
   const user = userEvent.setup();
   draw(benchOf(craftOpening));
   await user.click(role("On"));
-  expect(lit("Pebble")).toBe(true);
-  expect(lit("Stick")).toBe(true);
+  expect(lit("Pebble")).toBe(false);
+  expect(lit("Stick")).toBe(false);
   expect(lit("Flint Shard")).toBe(false);
 
   // Pebble and vine are worked on together (recipes 2 and 3), so the stick,
-  // which is not, goes dark once the pebble is picked.
+  // which is not, stays dark once the pebble is picked.
   await user.click(thing("Pebble"));
   expect(lit("Vine")).toBe(true);
   expect(lit("Stick")).toBe(false);
@@ -732,4 +732,51 @@ it("forgets a pick that has gone from the bench", async () => {
     />,
   );
   expect(off(tryIt())).toBe(true);
+});
+
+it("ghosts the role in hand on unpicked things, and lights nothing with nothing picked", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  expect(thing("Stick").className).toContain("bench-thing-ghost-use");
+  expect(thing("Stick").textContent).toContain("○");
+  await user.click(role("On"));
+  expect(thing("Stick").className).toContain("bench-thing-ghost-on");
+  expect(thing("Stick").className).not.toContain("bench-thing-ghost-use");
+  expect(thing("Stick").textContent).toContain("◇");
+  expect(lit("Stick")).toBe(false);
+  expect(document.querySelectorAll(".bench-thing-lit").length).toBe(0);
+  // The ghost is decoration: the radio group is what a reader hears.
+  expect(thing("Stick").querySelector(".bench-ghost")?.getAttribute("aria-hidden")).toBe("true");
+});
+
+it("drops the ghost from a picked thing and keeps it on a lit one", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  await user.click(thing("Obsidian Blade"));
+  expect(thing("Obsidian Blade").className).not.toContain("bench-thing-ghost");
+  expect(thing("Obsidian Blade").textContent).not.toContain("○");
+  const lights = [...document.querySelectorAll<HTMLElement>(".bench-thing-lit")];
+  expect(lights.length).toBeGreaterThan(0);
+  for (const one of lights) {
+    expect(one.className).toContain("bench-thing-ghost-use");
+    expect(one.textContent).toContain("○");
+    expect(one.textContent).toContain("✓");
+  }
+});
+
+// jsdom has no layout, so this pins the hook the sticky CSS hangs on, not
+// the stickiness itself; the phone screenshots in the 4e review checked that.
+it("keeps the toggle in view while the list scrolls", () => {
+  draw(benchOf(craftOpening));
+  expect(role("Use").parentElement?.className).toContain("bench-roles-sticky");
+});
+
+it("gives Try its own ready class, muted only when idle", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  expect(tryIt().className).toContain("bench-go-idle");
+  expect(tryIt().className).not.toContain("bench-go-ready");
+  await user.click(thing("Stick"));
+  expect(tryIt().className).toContain("bench-go-ready");
+  expect(off(tryIt())).toBe(false);
 });

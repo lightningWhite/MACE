@@ -286,7 +286,7 @@ export function Workbench({
       {tab === "try" ? (
         <>
           <div
-            className="bench-roles"
+            className="bench-roles bench-roles-sticky"
             role="radiogroup"
             aria-label="Role"
             onKeyDown={(event) => {
@@ -327,6 +327,7 @@ export function Workbench({
 
           <Things
             heading="In your pack"
+            role={role}
             things={bench.pack}
             using={usingNow}
             targets={targetsNow}
@@ -337,6 +338,7 @@ export function Workbench({
           />
           <Things
             heading="Around you"
+            role={role}
             things={bench.around}
             using={usingNow}
             targets={targetsNow}
@@ -367,7 +369,7 @@ export function Workbench({
                 answer clears the picks, so a keyboard player is not dropped. */}
             <button
               type="button"
-              className="bench-go"
+              className={busy || empty ? "bench-go bench-go-idle" : "bench-go bench-go-ready"}
               aria-disabled={busy || empty}
               onClick={() => {
                 if (!busy && !empty) craft();
@@ -481,6 +483,7 @@ function Which({
 
 function Things({
   heading,
+  role,
   things,
   using,
   targets,
@@ -490,6 +493,8 @@ function Things({
   onToggle,
 }: {
   heading: string;
+  /** The role in hand: what a tap on an unpicked thing would make it. */
+  role: Role;
   things: BenchThing[];
   /** Picked to use: yellow, solid border, ●. */
   using: string[];
@@ -518,6 +523,8 @@ function Things({
             on ? "bench-thing-on" : "",
             use || on ? "bench-thing-picked" : "",
             together ? "bench-thing-lit" : "",
+            // What a tap will do, on a thing nothing has been done to yet.
+            !use && !on ? `bench-thing-ghost-${role}` : "",
           ]
             .filter((one) => one !== "")
             .join(" ");
@@ -529,7 +536,14 @@ function Things({
                 disabled={busy}
                 onClick={() => onToggle(thing)}
               >
-                {/* Colour is never the only cue: a mark and a word say it too. */}
+                {/* Colour is never the only cue: a mark and a word say it too.
+                    The ghost is the role a tap would give; the role in hand is
+                    already the radio group, so it is hidden from readers. */}
+                {!use && !on && (
+                  <span className="bench-mark bench-ghost" aria-hidden="true">
+                    {role === "use" ? "○" : "◇"}
+                  </span>
+                )}
                 {use && <span className="bench-mark" aria-hidden="true">●</span>}
                 {on && <span className="bench-mark" aria-hidden="true">◆</span>}
                 {together && <span className="bench-mark" aria-hidden="true">✓</span>}

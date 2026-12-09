@@ -128,9 +128,9 @@ def lit_for_targets(
 
     A thing that is not picked as worked on is lit when its `asTarget` shares a
     group with what the things picked to use all share in `asUsing`, and with
-    what the things already picked to work on all share in `asTarget`. With nothing
-    yet picked to use (the first step was skipped) the first condition is
-    dropped, so anything that could be worked on at all is lit.
+    what the things already picked to work on all share in `asTarget`. A
+    condition with nothing picked behind it is dropped, but with nothing picked
+    in either role (the first step was skipped) nothing lights at all.
 
     Parameters
     ----------
@@ -151,6 +151,8 @@ def lit_for_targets(
     things = {one["item"]: one for one in bench}
     from_using = _common(things, used, "asUsing")
     from_on = _common(things, worked, "asTarget")
+    if from_using is None and from_on is None:
+        return set()
     lit = set()
     for item, one in things.items():
         if item in worked:

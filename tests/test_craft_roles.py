@@ -200,15 +200,13 @@ def test_the_owners_scenario_knife_lights_the_flint_and_the_husk(
     )
 
 
-def test_nothing_picked_lights_nothing_and_skipping_use_lights_what_can_be_worked_on(
+def test_nothing_picked_lights_nothing_in_either_role(
     tmp_path: Path,
 ) -> None:
     lib, state = bench(tmp_path, carrying=CARRYING)
     bench_things = things(lib, state)
     assert lit_for_using(bench_things, []) == set()
-    skipped = names(lit_for_targets(bench_things, [], []))
-    assert {"husk", "branch"} <= skipped
-    assert "knife" not in skipped
+    assert lit_for_targets(bench_things, [], []) == set()
 
 
 def test_the_web_clients_shared_scenario_is_what_this_engine_and_rule_say(

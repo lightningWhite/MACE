@@ -4568,10 +4568,7 @@ button:disabled {
 
 .bench-go {
   text-align: center;
-  background: var(--warm);
-  color: var(--ground);
-  border-color: var(--warm);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .bench-clear,
@@ -4746,7 +4743,8 @@ button:disabled {
  * Yellow is picked to use, blue to work on, green goes with what is picked
  * (guided and open help). All keep dark text on a light fill in either
  * theme, and none is colour alone: use has a solid border and ●, on a hatched
- * fill and ◆, a lit one a dashed border and a tick, and each pick says
+ * fill and ◆, a lit one green with a tick (its edge solid or dashed with the
+ * role in hand), and each pick says
  * "use" or "on" in words.
  */
 .bench {
@@ -4760,6 +4758,66 @@ button:disabled {
   --on-stripe: #7fa9e0;
   --on-edge: #1d4f9c;
   --on-ink: #0a1d3a;
+  /* Try: its own colour, a strong violet, apart from Use yellow, On blue and
+     lit green; white text on it clears 7:1 in both themes. */
+  --try: #6b2fc0;
+  --try-edge: #3f1380;
+  --try-ink: #ffffff;
+}
+
+/* On the dark ground (the default theme) a dark edge would vanish: give Try a
+   light edge there so its outline clears 3:1. */
+@media not (prefers-color-scheme: light) {
+  .bench {
+    --try-edge: #b08cf0;
+  }
+}
+
+/* Try it. Full strength when there is something to try. It is muted only
+   when there is nothing picked or a try is in flight (`bench-go-idle`). */
+.bench .bench-go.bench-go-ready {
+  background: var(--try);
+  color: var(--try-ink);
+  border: 2px solid var(--try-edge);
+  opacity: 1;
+  box-shadow: 0 0.15rem 0 var(--try-edge);
+}
+
+.bench .bench-go.bench-go-idle {
+  background: var(--ground-raised);
+  color: var(--ink-dim);
+  border: 1px solid var(--edge);
+  opacity: 0.6;
+}
+
+/* The toggle stays at the top of the side panel's scroll, under the app's own
+   bar (which sits outside the scrolling region). */
+.bench-roles-sticky {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  padding-block: 0.4rem;
+  background: var(--ground);
+}
+
+/* A ghost of the role in hand on things not yet picked: ○ and a solid edge
+   to use, ◇ and a dashed edge to work on. Faint, so a pick still stands out. */
+.bench-thing-ghost-use {
+  border: 1px solid color-mix(in srgb, var(--pick-edge) 60%, var(--edge));
+}
+
+.bench-thing-ghost-on {
+  border: 1px dashed color-mix(in srgb, var(--on-edge) 60%, var(--edge));
+}
+
+.bench-ghost {
+  opacity: 0.45;
+}
+
+/* Nothing focused or scrolled to should end up under the sticky toggle. */
+.bench-thing,
+.bench-latest {
+  scroll-margin-block-start: 4.5rem;
 }
 
 .bench-thing-picked {
@@ -4839,7 +4897,13 @@ button:disabled {
 .bench-thing-lit {
   background: var(--lit);
   color: var(--lit-ink);
-  border: 2px dashed var(--lit-edge);
+  border: 2px solid var(--lit-edge);
+}
+
+/* A lit thing's edge follows the role in hand, like the ghosts: solid while
+   choosing what to use, dashed while choosing what to work on. */
+.bench-thing-lit.bench-thing-ghost-on {
+  border-style: dashed;
 }
 
 .bench-thing-picked .dim,

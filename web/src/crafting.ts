@@ -208,8 +208,8 @@ export function litForUsing(
  * What lights up while the player chooses what to work *on*. A thing not
  * already picked lights when its `asTarget` shares a group with what the
  * things picked to use all share in `asUsing`, and with what the things already
- * picked to work on all share in `asTarget`. With nothing picked to use the
- * first condition is dropped.
+ * picked to work on all share in `asTarget`. A condition with nothing picked
+ * behind it is dropped; with nothing picked in either role, nothing lights.
  *
  * @param bench - every bench thing.
  * @param using - the item ids picked to use.
@@ -223,6 +223,7 @@ export function litForTargets(bench: BenchThing[], using: string[], targets: str
   const fromUsing = common(things, used, "asUsing");
   const fromOn = common(things, worked, "asTarget");
   const lit = new Set<string>();
+  if (fromUsing === null && fromOn === null) return lit;
   for (const [item, one] of things) {
     if (worked.includes(item)) continue;
     let groups = groupsOf(one, "asTarget");

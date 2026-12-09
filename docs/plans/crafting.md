@@ -383,7 +383,7 @@ and was away; revisit any of these at the next playtest):
    event happens. The interruption says why ("You wake shivering: the fire
    is out."). Deterministic, recorded like any action. ADR-0023.
 
-- [ ] Highlight with nothing picked; role ghosts on things; sticky toggle;
+- [x] Highlight with nothing picked; role ghosts on things; sticky toggle;
       Try's own colour (1, 2, 4).
 - [ ] Partial protection recovers; `exposureStatus`; status-bar icon to the
       Character panel (3). Golden: the shelter-test recording changes on

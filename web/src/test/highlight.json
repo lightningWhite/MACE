@@ -123,10 +123,7 @@
   {
    "step": "targets",
    "using": [],
-   "lit": [
-    "tiny:branch",
-    "tiny:husk"
-   ],
+   "lit": [],
    "targets": []
   },
   {
