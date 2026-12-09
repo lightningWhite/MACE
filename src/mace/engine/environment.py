@@ -35,6 +35,7 @@ from mace.engine.context import RuleContext
 from mace.engine.events import Event, StatChanged
 from mace.engine.protection import (
     HazardReading,
+    Protected,
     hazards_present,
     severity_factor,
 )
@@ -45,6 +46,9 @@ __all__ = [
     "ENVIRONMENT",
     "EXPOSURE_THRESHOLD",
     "apply",
+    "exposure_band",
+    "exposure_trend",
+    "present_hazards",
 ]
 
 #: The `source` every environmental modifier carries, so the whole set can be
@@ -53,6 +57,11 @@ ENVIRONMENT = "environment"
 
 #: Exposure runs 0 to 1. Past this, it starts taking the vital pool.
 EXPOSURE_THRESHOLD = 0.6
+
+#: Where the bands a front-end words exposure by begin. Band 3 starts exactly
+#: where damage does (`EXPOSURE_THRESHOLD`), so the word "being hurt by it"
+#: is never said while hitpoints are safe, or withheld while they drain.
+EXPOSURE_BAND_EDGES = (0.15, 0.35, EXPOSURE_THRESHOLD, 0.85)
 
 #: How much exposure a tick of the worst possible weather adds, before
 #: endurance and shelter. A little over three hours of a full-intensity
@@ -267,7 +276,7 @@ def _exposure(
     from mace.engine.stats import effective  # noqa: PLC0415
 
     player = context.state.protagonist
-    present = hazards_present(context, observed) if not observed.sheltered else []
+    present = present_hazards(context, observed)
     count = sum(reading.contribution for reading in present)
 
     if count <= 0.0:
@@ -302,6 +311,89 @@ def _exposure(
             reason=_reason(present, observed),
         )
     )
+
+
+def present_hazards(
+    context: RuleContext,
+    observed: Observation,
+    protected: Protected | None = None,
+) -> list[HazardReading]:
+    """The hazards the exposure rule counts right now.
+
+    The one place that decides it, so the rule and anything that shows the
+    player what the rule is doing agree: nothing counts under a roof.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    observed : Observation
+        The weather where the player is.
+    protected : Protected or None
+        The player's protection, if already worked out.
+
+    Returns
+    -------
+    list of HazardReading
+        In the game's hazard order; empty when the player is sheltered.
+    """
+    if observed.sheltered:
+        return []
+    return hazards_present(context, observed, protected)
+
+
+def exposure_band(exposure: float) -> int:
+    """Which band of exposure the player is in, 0 to 4.
+
+    Parameters
+    ----------
+    exposure : float
+        The player's exposure, 0 to 1.
+
+    Returns
+    -------
+    int
+        0 below 0.15; 1 from 0.15; 2 from 0.35; 3 past `EXPOSURE_THRESHOLD`,
+        where hitpoints start to drain; 4 above 0.85. Front-ends turn it into
+        words; the number itself is never shown.
+    """
+    low, mid, threshold, high = EXPOSURE_BAND_EDGES
+    if exposure > high:
+        return 4
+    if exposure > threshold:
+        return 3
+    if exposure >= mid:
+        return 2
+    if exposure >= low:
+        return 1
+    return 0
+
+
+def exposure_trend(
+    exposure: float, present: list[HazardReading], intensity: float
+) -> str:
+    """Which way the next tick will move exposure, by the rule `_exposure` applies.
+
+    Parameters
+    ----------
+    exposure : float
+        The player's exposure now, 0 to 1.
+    present : list of HazardReading
+        What `present_hazards` returned.
+    intensity : float
+        The weather's intensity now. At 0 a biting hazard adds nothing.
+
+    Returns
+    -------
+    {'rising', 'easing', 'steady'}
+        `rising` while a hazard bites (`weight × (1 − protection)` over 0) and
+        the weather has intensity; this includes exposure already at 1, where
+        hitpoints keep falling. `steady` when one bites at intensity 0.
+        Otherwise `easing` while there is exposure left to shed, else `steady`.
+    """
+    if sum(reading.contribution for reading in present) > 0.0:
+        return "rising" if intensity > 0.0 else "steady"
+    return "easing" if exposure > 0.0 else "steady"
 
 
 def _reason(present: list[HazardReading], observed: Observation) -> str:

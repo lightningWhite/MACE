@@ -206,7 +206,7 @@ export function timeMarker(stamp: TimePassed, road: boolean): string {
  * stream: `choices` is a menu rather than prose, `world.status` is the
  * standing line, and the rest exist for the engine's own sake.
  */
-function describe(event: GameEvent, names: Names): Line | null {
+function describe(event: GameEvent, names: Names, vital: string | null = null): Line | null {
   if (isKind(event, "narrate")) {
     // `introduction` reads like any other narration once the game is under
     // way — nothing else at that point could be confused with it — so it
@@ -231,7 +231,10 @@ function describe(event: GameEvent, names: Names): Line | null {
   }
   if (isKind(event, "stat.changed")) {
     const reason = event.reason === null ? "" : ` (${event.reason})`;
-    return line("aside", `${signed(event.delta)} ${event.stat}${reason}`);
+    // Losing the vital pool is the one stat change a player must not skim past:
+    // it is how a slow death announces itself.
+    const loss = event.stat === vital && event.delta < 0;
+    return line(loss ? "warning" : "aside", `${signed(event.delta)} ${event.stat}${reason}`);
   }
   if (isKind(event, "settings.speed-changed")) {
     const speed = amount(event.timePressure);
@@ -363,6 +366,8 @@ function spentAfter(events: GameEvent[], index: number): boolean {
  *   on or off. Pass the same object across frames to carry the fight forward;
  *   omit it to always suppress nothing but a fight's own frames of prose.
  * @param player - the protagonist's instance id (`view.sheet.entity`).
+ * @param names - item id to name.
+ * @param vital - the vital pool's stat name; losing it is said loudly.
  * @returns lines to append to the transcript.
  */
 export function transcribe(
@@ -370,6 +375,7 @@ export function transcribe(
   fighting: Fighting = { current: false },
   player: string | null = null,
   names: Names = {},
+  vital: string | null = null,
 ): Line[] {
   const written: Line[] = [];
   const traded = events.some((event) => event.kind === "trade.done");
@@ -406,7 +412,7 @@ export function transcribe(
     }
     if (traded && event.kind === "inventory.changed") continue;
 
-    const rendered = describe(event, names);
+    const rendered = describe(event, names, vital);
     if (rendered === null) continue;
 
     if (isKind(event, "inventory.changed")) {

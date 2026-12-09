@@ -1444,7 +1444,10 @@ The view-model gains `sheet.influences`, one entry per source:
 | `lasts` | Ticks left, or absent for "until removed or cured". |
 
 Plus `sheet.protection`, the combined share kept off for each hazard in the
-game, and a `breakdown` on each stat's gauge. The front-end renders words from
+game, and a `breakdown` on each stat's gauge. `protection`, `hazards`,
+`shelteredBy` and `exposureTrend` already exist, ahead of the rest of step 5
+(see "The exposure line" under step 4d's decisions); `influences` and the
+breakdown do not yet. The front-end renders words from
 these ("about 2 days left", "practised"). It doesn't work out any numbers
 itself.
 
@@ -2119,6 +2122,61 @@ the rule (`mace.engine.protection`, used by `environment._exposure`) are built.
   wait or journey exposure is charged in one go from the state at the end of
   it, so a fire that burns out mid-wait protects for none of it. That matches
   weather being sampled once per span.
+- **The exposure line.** Built early, from the protection breakdown, because a
+  playtester died of cold and could not tell why. The sheet carries, only when
+  `exposure` is in `game.rules.survival` (otherwise all four keys are absent,
+  and front-ends show nothing):
+  - `protection`: `{hazardTag: share}` for every hazard in
+    `rules.exposure.hazards`, in that order, 0 included.
+  - `hazards`: the hazards present now, in hazard order:
+    `{tag, say, keptOff, biting}`. `say` is the hazard's own `say`, else its
+    tag. The weather's name is not used here (unlike the damage reason) because
+    with several hazards it would repeat for each; "cold" and "wet" read better
+    than "blizzard" twice. Under a roof the list is empty.
+  - `shelteredBy`: `{kind, name, protects: {tag: share}}` for each source in
+    effect, `kind` one of `indoors`, `location`, `fixture`, `worn`, in the
+    engine's fixed combining order.
+  - `exposureTrend`: what the next tick will do. `rising` if any hazard bites
+    (`weight × (1 − protection)` over 0) and the weather has intensity; this
+    includes exposure already at 1.0, where a biting hazard still reads
+    "rising" because hitpoints keep falling. A hazard that bites at intensity 0
+    adds nothing, so that is `steady`. If none bites, `easing` while exposure is
+    above 0, else `steady`. Once the game is over (won or lost) it is `steady`.
+    `environment.present_hazards` and `environment.exposure_trend` are the
+    functions both `_exposure` and the projection call, so the rule is written
+    once; a test checks the trend against a real one-tick Wait.
+  - `exposureBand`: an integer 0 to 4, decided in Python by
+    `environment.exposure_band` next to `EXPOSURE_THRESHOLD`, so band 3 starts
+    exactly where hitpoints start to drain: 0 below 0.15; 1 from 0.15; 2 from
+    0.35; 3 past the threshold (0.6); 4 above 0.85.
+  - `hazardSay`: `{tag: say}` for every hazard, so a source can be read as
+    "Campfire (the cold 80%)".
+  - `keptOff`, `protection` and `protects` shares are rounded to 4 places.
+
+  Both front-ends map the band to the same hazard-neutral words and no others:
+  1 "feeling it", 2 "badly exposed", 3 "being hurt by it", 4 "in a bad way"
+  (0 has none). The phrase is the word plus ", and getting worse" or ", and
+  recovering"; at band 0 and rising it reads "not feeling it yet, but it's
+  getting worse". The terminal's status line uses the same words.
+
+  ```json
+  {"exposure": 0.5, "exposureTrend": "rising",
+   "protection": {"cold": 0.9, "wet": 0.5, "severe": 0},
+   "exposureBand": 2, "hazardSay": {"cold": "the cold", "wet": "the wet", "severe": "severe"},
+   "hazards": [{"tag": "cold", "say": "the cold", "keptOff": 0.9, "biting": true}],
+   "shelteredBy": [
+     {"kind": "fixture", "name": "Campfire", "protects": {"cold": 0.8}},
+     {"kind": "worn", "name": "Shirt", "protects": {"cold": 0.5, "wet": 0.5}}]}
+  ```
+
+  The CLI shows it under `c` (character) as an "Against the weather" block, and
+  the web Character panel shows the same information, tinted when something
+  bites. The web status line (always visible, so a phone player sees it) adds
+  "⚠ the cold: being hurt by it, and getting worse" while a hazard bites, and a
+  hitpoints loss in the transcript is a warning line, not a dim aside. Names
+  (`say`, item names) come from the data and the band words from the table
+  above; the only arithmetic a front-end does is formatting a share as a
+  percentage.
 - **Left for step 6 proper:** the derived `hot` and `freezing` tags, `afflicts`,
   grades scaling protection, and worn-item wear (`uses.per: day`). Rest relief
   (`_recover` and `OPEN_REST_RELIEF` in `step.py`) still looks only at

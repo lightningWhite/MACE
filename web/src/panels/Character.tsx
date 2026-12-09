@@ -7,6 +7,7 @@
  * would be a client that only works for fantasy games.
  */
 
+import { exposurePhrase, percent } from "../exposure";
 import type { Gauge, Sheet } from "../protocol";
 
 /**
@@ -45,22 +46,52 @@ function Pool({ gauge }: { gauge: Gauge }) {
 }
 
 /**
- * How much the weather has taken out of the player.
- *
- * The projection carries a number and says the player should never see it,
- * so this is where the number becomes a word.
+ * Exposure with its cause and what protects against it: all words and shares
+ * from the projection, none of the rules.
  */
-function exposureReads(exposure: number): string | null {
-  if (exposure < 0.15) return null;
-  if (exposure < 0.4) return "chilled";
-  if (exposure < 0.7) return "soaked through";
-  return "in a bad way";
+function AgainstTheWeather({ sheet }: { sheet: Sheet }) {
+  const hazards = sheet.hazards ?? [];
+  const sources = sheet.shelteredBy ?? [];
+  const says = sheet.hazardSay ?? {};
+  if (sheet.protection === undefined || (!sheet.exposureBand && hazards.length === 0 && sources.length === 0)) {
+    return null;
+  }
+  const biting = hazards.some((hazard) => hazard.biting);
+  return (
+    <div className={biting ? "weather weather-biting" : "weather"} aria-label="Against the weather">
+      <p className="exposure">Exposure: {exposurePhrase(sheet)}</p>
+      {hazards.length > 0 && (
+        <ul className="hazards">
+          {hazards.map((hazard) => (
+            <li key={hazard.tag} className={hazard.biting ? "biting" : "kept-off"}>
+              {hazard.say} {hazard.biting ? "bites" : "is held off"}
+              <span className="dim"> (kept off {percent(hazard.keptOff)})</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {sources.length > 0 ? (
+        <p className="keeping-off">
+          <span className="dim">Keeping it off: </span>
+          {sources
+            .map(
+              (one) =>
+                `${one.name} (${Object.entries(one.protects)
+                  .map(([tag, share]) => `${says[tag] ?? tag} ${percent(share)}`)
+                  .join(", ")})`,
+            )
+            .join(" · ")}
+        </p>
+      ) : (
+        biting && <p className="keeping-off">Nothing here keeps it off.</p>
+      )}
+    </div>
+  );
 }
 
 export function Character({ sheet }: { sheet: Sheet }) {
   const pools = sheet.stats.filter((gauge) => gauge.role !== "ability");
   const abilities = sheet.stats.filter((gauge) => gauge.role === "ability");
-  const exposure = exposureReads(sheet.exposure);
 
   return (
     <section className="panel" aria-labelledby="character-heading">
@@ -79,7 +110,7 @@ export function Character({ sheet }: { sheet: Sheet }) {
           </div>
         ))}
       </dl>
-      {exposure !== null && <p className="exposure">You are {exposure}.</p>}
+      <AgainstTheWeather sheet={sheet} />
     </section>
   );
 }

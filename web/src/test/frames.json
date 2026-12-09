@@ -186,7 +186,28 @@
             "role": "ability"
           }
         ],
-        "exposure": 0.0
+        "exposure": 0.0,
+        "protection": {
+          "cold": 0.0,
+          "wet": 0.0,
+          "severe": 0.0
+        },
+        "hazards": [
+          {
+            "tag": "wet",
+            "say": "wet",
+            "keptOff": 0.0,
+            "biting": true
+          }
+        ],
+        "shelteredBy": [],
+        "exposureTrend": "rising",
+        "exposureBand": 0,
+        "hazardSay": {
+          "cold": "cold",
+          "wet": "wet",
+          "severe": "severe"
+        }
       },
       "carried": [
         {
@@ -516,7 +537,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.12858494625647926
+            "exposure": 0.12858494625647926,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "easing",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -846,7 +881,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.12858494625647926
+            "exposure": 0.12858494625647926,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "easing",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -1303,7 +1352,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.12858494625647926
+            "exposure": 0.12858494625647926,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "easing",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -1684,7 +1747,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.12858494625647926
+            "exposure": 0.12858494625647926,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "easing",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -2014,7 +2091,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.12858494625647926
+            "exposure": 0.12858494625647926,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "easing",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -2471,7 +2562,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.12858494625647926
+            "exposure": 0.12858494625647926,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "easing",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -2891,7 +2996,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.12858494625647926
+            "exposure": 0.12858494625647926,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "easing",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -3311,7 +3430,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.12858494625647926
+            "exposure": 0.12858494625647926,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "easing",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -3729,7 +3862,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.0
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "steady",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -4059,7 +4206,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.0
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "steady",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -4516,7 +4677,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.0
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "steady",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -4936,7 +5111,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.0
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "steady",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -5356,7 +5545,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.0
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "steady",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -5776,7 +5979,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.0
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "steady",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -6196,7 +6413,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.0
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "steady",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -6616,7 +6847,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.0
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "steady",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -7036,7 +7281,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.0
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "steady",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -7448,7 +7707,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.0
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "steady",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -7860,7 +8133,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.0
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "steady",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -8280,7 +8567,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.0
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "steady",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -8700,7 +9001,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.0
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "steady",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -9071,7 +9386,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.0
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "steady",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {
@@ -9482,7 +9811,21 @@
                 "role": "ability"
               }
             ],
-            "exposure": 0.0
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [],
+            "shelteredBy": [],
+            "exposureTrend": "steady",
+            "exposureBand": 0,
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
           },
           "carried": [
             {

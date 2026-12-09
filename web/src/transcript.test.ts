@@ -172,6 +172,28 @@ describe("transcribe", () => {
   });
 });
 
+describe("losing the vital pool", () => {
+  const lost = (stat: string): GameEvent[] => [
+    { kind: "stat.changed", actor: "hero", stat, delta: -2, value: 8, reason: "the cold" },
+  ];
+
+  it("is a warning, not a dim aside", () => {
+    const [one] = transcribe(lost("hitpoints"), { current: false }, "hero", {}, "hitpoints");
+    expect(one?.tone).toBe("warning");
+    expect(one?.text).toBe("-2 hitpoints (the cold)");
+  });
+
+  it("leaves other stats, and gains, as asides", () => {
+    expect(transcribe(lost("stamina"), { current: false }, "hero", {}, "hitpoints")[0]?.tone).toBe(
+      "aside",
+    );
+    const heal: GameEvent[] = [
+      { kind: "stat.changed", actor: "hero", stat: "hitpoints", delta: 3, value: 9, reason: null },
+    ];
+    expect(transcribe(heal, { current: false }, "hero", {}, "hitpoints")[0]?.tone).toBe("aside");
+  });
+});
+
 describe("an exchange", () => {
   /**
    * Every exchange the recorded reflex fight resolved, as lines.

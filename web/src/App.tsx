@@ -225,6 +225,7 @@ export function App({
         fighting.current,
         next.view.sheet.entity,
         itemNames.current,
+        next.view.sheet.stats.find((gauge) => gauge.role === "vital")?.stat ?? null,
       ),
     }));
     const standing = statusOf(next.events);
@@ -630,7 +631,7 @@ export function App({
             ‹ Back to the wizard
           </button>
         )}
-        {fight === null && <StatusLine status={status} />}
+        {fight === null && <StatusLine status={status} sheet={frame.view.sheet} />}
         {/* A connection that isn't right is worth knowing about on any tab;
             one that is right is in Settings, out of the way. */}
         {(transport === "polling" || transport === "connecting") && (

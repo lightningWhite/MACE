@@ -9,11 +9,12 @@ pixels, which is the point of the arrangement.
 from __future__ import annotations
 
 import sys
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TextIO
 
+from mace.cli.character import BAND_WORDS, character_screen
 from mace.cli.create import ask
 from mace.cli.howto import how_to_play
 from mace.cli.map import draw
@@ -209,6 +210,9 @@ class Renderer:
     #: `combat.begin` entirely, the same as the web client's `Fight.began`
     #: staying the same object across exchanges in `App.tsx`'s `absorb`.
     awaiting_start: bool = False
+    #: How to ask the playthrough which exposure band the player is in, for the
+    #: status line. The engine decides the band; this only words it.
+    exposure_band: Callable[[], int | None] | None = None
     #: What the player had when last asked for an answer, so a staggered
     #: exchange can say "you had 3" (`combat.resolve` only knows the stamina
     #: left afterwards), and how many answers failed that way this fight.
@@ -543,9 +547,9 @@ class Renderer:
         )
         if temperature is not None:
             parts.append(temperature)
-        cold = _exposure(float(payload.get("exposure") or 0.0))
-        if cold:
-            parts.append(cold)
+        band = self.exposure_band() if self.exposure_band is not None else None
+        if band:
+            parts.append(BAND_WORDS[band])
         self.line("")
         self.line(f"  {' · '.join(parts)}")
 
@@ -565,17 +569,6 @@ class Renderer:
             input("")
         except EOFError:  # pragma: no cover — piped input ends
             self.interactive = False
-
-
-#: How the status line says what standing out in it has cost. The engine
-#: reports a number; putting a word to it is a front-end's job, and the player
-#: never sees the number.
-EXPOSURE_WORDS: tuple[tuple[float, str], ...] = (
-    (0.85, "in a bad way"),
-    (0.60, "badly chilled"),
-    (0.35, "cold through"),
-    (0.15, "feeling it"),
-)
 
 
 def _temperature(value: float | None, source: str, target: str) -> str | None:
@@ -606,25 +599,6 @@ def _temperature(value: float | None, source: str, target: str) -> str | None:
         converted = (value - 32) * 5 / 9
     suffix = "°F" if target == "fahrenheit" else "°C"
     return f"{round(converted)}{suffix}"
-
-
-def _exposure(level: float) -> str:
-    """Put a word to how much the weather has taken out of the player.
-
-    Parameters
-    ----------
-    level : float
-        0 to 1, from a `world.status` event.
-
-    Returns
-    -------
-    str
-        The word, or an empty string while it does not matter yet.
-    """
-    for threshold, word in EXPOSURE_WORDS:
-        if level >= threshold:
-            return word
-    return ""
 
 
 def _spent_after(batch: list[Event], index: int) -> bool:
@@ -1292,6 +1266,10 @@ def choose(renderer: Renderer, session: Session) -> Action | Redraw | None:
             for line in draw(session.view().atlas):
                 renderer.line(line)
             continue
+        if typed in {"c", "character", "sheet"}:
+            for line in character_screen(session.view().sheet):
+                renderer.line(line)
+            continue
         if typed in {"?", "help"}:
             for line in how_to_play():
                 renderer.line(line)
@@ -1323,8 +1301,8 @@ def choose(renderer: Renderer, session: Session) -> Action | Redraw | None:
         if not typed.isdigit():
             renderer.line(
                 "  Type the number of what you want to do, `m` for the map, "
-                "`speed`/`combat`/`crafting` to change settings, `?` for how to fight, "
-                "or `q` to stop."
+                "`c` for your character, `speed`/`combat`/`crafting` to change "
+                "settings, `?` for how to fight, or `q` to stop."
             )
             continue
 
@@ -1423,9 +1401,11 @@ def play(
         renderer.line("  (no timed input available here — playing combat untimed)")
 
     renderer.player = session.view().sheet.entity
+    renderer.exposure_band = lambda: session.view().sheet.exposure_band
     renderer.line(RULE)
     renderer.line(
-        "  (`m` for the map, `speed`/`combat` to change settings, `q` to stop)"
+        "  (`m` for the map, `c` for your character, `speed`/`combat` to change "
+        "settings, `q` to stop)"
     )
     if session.view().workbench is not None:
         renderer.line("  (`w` for the Workbench, to make things from what you carry)")

@@ -510,6 +510,7 @@ h2 {
 
 .line-warning {
   color: var(--loss);
+  font-weight: 600;
 }
 
 .line-ending {
@@ -1478,6 +1479,26 @@ h2 {
   color: var(--cold);
 }
 
+.weather {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+}
+
+.weather-biting {
+  padding: 0.4rem 0.5rem;
+  border-inline-start: 3px solid var(--cold);
+}
+
+.weather p,
+.weather .hazards {
+  margin: 0.2rem 0 0;
+}
+
+.hazards {
+  list-style: none;
+  padding: 0;
+}
+
 .stacks,
 .quests {
   list-style: none;
@@ -1763,6 +1784,11 @@ h2 {
   font-size: 0.85rem;
   color: var(--ink-dim);
   line-height: 1.5rem;
+}
+
+.status-biting {
+  color: var(--loss);
+  font-weight: 600;
 }
 
 /* ── Opening ─────────────────────────────────────────────────────────────── */

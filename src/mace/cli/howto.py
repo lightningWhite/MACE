@@ -62,7 +62,13 @@ def how_to_play(width: int = 76) -> list[str]:
     list of str
         Lines, headings and paragraphs, ready to print.
     """
-    lines = ["", "  How to play", ""]
+    lines = [
+        "",
+        "  How to play",
+        "",
+        "  (`c` shows your character, and what the weather is doing to it.)",
+        "",
+    ]
     for heading, text in HOW_TO_PLAY:
         lines.append(f"  {heading.upper()}")
         lines.extend(

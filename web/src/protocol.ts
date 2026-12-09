@@ -756,6 +756,37 @@ export interface Sheet {
   background: string | null;
   stats: Gauge[];
   exposure: number;
+  /**
+   * The exposure fields below are present together, and only when the game
+   * has the `exposure` survival system. Absent means: show nothing.
+   * Hazard tag to the combined share kept off (0 to 1), in the game's order.
+   */
+  protection?: Record<string, number>;
+  /** Hazards present now. `say` is the game's own words for it. */
+  hazards?: HazardNow[];
+  /** What is keeping hazards off, in the engine's fixed order. */
+  shelteredBy?: Shelter[];
+  exposureTrend?: "rising" | "easing" | "steady";
+  /** 0 to 4, decided by the engine; `exposure.ts` words it. */
+  exposureBand?: number;
+  /** Every hazard's words, so a source can name what it keeps off. */
+  hazardSay?: Record<string, string>;
+}
+
+export interface HazardNow {
+  tag: string;
+  say: string;
+  /** 0 to 1. */
+  keptOff: number;
+  /** Whether any of it gets through. */
+  biting: boolean;
+}
+
+export interface Shelter {
+  kind: "indoors" | "location" | "fixture" | "worn";
+  name: string;
+  /** Hazard tag to the share this one keeps off. */
+  protects: Record<string, number>;
 }
 
 /** One good on a merchant's counter, priced for right now. */

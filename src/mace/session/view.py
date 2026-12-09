@@ -36,7 +36,13 @@ from mace.engine import craft
 from mace.engine.conditions import all_hold
 from mace.engine.context import RuleContext
 from mace.engine.economy.trade import Stall, look
-from mace.engine.state import EntityState, GameState, QuestStatus
+from mace.engine.environment import (
+    exposure_band,
+    exposure_trend,
+    present_hazards,
+)
+from mace.engine.protection import protection
+from mace.engine.state import EntityState, GameState, Outcome, QuestStatus
 from mace.engine.stats import effective, pool_bounds
 from mace.engine.step import context_for
 from mace.engine.world import climate_of, observe
@@ -51,9 +57,11 @@ __all__ = [
     "Entry",
     "Feature",
     "Gauge",
+    "HazardNow",
     "Place",
     "Road",
     "Sheet",
+    "Shelter",
     "Stall",
     "Underway",
     "View",
@@ -461,6 +469,76 @@ class Atlas:
 
 
 @dataclass(frozen=True, slots=True)
+class HazardNow:
+    """One hazard the weather is bringing right now.
+
+    Attributes
+    ----------
+    tag : str
+        The hazard's tag.
+    say : str
+        What to call it: the hazard's own `say`, else its tag.
+    kept_off : float
+        The combined share protection keeps off it, 0 to 1.
+    biting : bool
+        Whether any of it gets through.
+    """
+
+    tag: str
+    say: str
+    kept_off: float
+    biting: bool
+
+    def record(self) -> dict[str, Any]:
+        """The hazard, JSON-safe.
+
+        Returns
+        -------
+        dict
+            camelCase fields.
+        """
+        return {
+            "tag": self.tag,
+            "say": self.say,
+            "keptOff": round(self.kept_off, 4),
+            "biting": self.biting,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class Shelter:
+    """One thing keeping hazards off the player.
+
+    Attributes
+    ----------
+    kind : {'indoors', 'location', 'fixture', 'worn'}
+        What sort of thing it is.
+    name : str
+        What to call it.
+    protects : dict of str to float
+        Hazard tag to the share this one keeps off.
+    """
+
+    kind: str
+    name: str
+    protects: dict[str, float]
+
+    def record(self) -> dict[str, Any]:
+        """The source, JSON-safe.
+
+        Returns
+        -------
+        dict
+            camelCase fields.
+        """
+        return {
+            "kind": self.kind,
+            "name": self.name,
+            "protects": {tag: round(share, 4) for tag, share in self.protects.items()},
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class Sheet:
     """The character panel.
 
@@ -478,6 +556,21 @@ class Sheet:
         0 to 1. What standing out in the weather has cost them. A number here
         on purpose: how to say it is the front-end's business, and the player
         should never see the number itself.
+    protection : dict of str to float or None
+        Per hazard in the game's order, the share kept off, 0 to 1 (0
+        included). None when `exposure` is not among the game's survival
+        systems, and then every field below is absent from `record()`.
+    hazards : tuple of HazardNow
+        The hazards present right now, in the game's order.
+    sheltered_by : tuple of Shelter
+        What is keeping hazards off, in the engine's fixed order.
+    exposure_trend : {'rising', 'easing', 'steady'} or None
+        Which way the next tick moves exposure, by the rule the engine
+        applies. Steady once the game is over.
+    exposure_band : int or None
+        0 to 4, how to word exposure; band 3 starts where damage does.
+    hazard_say : dict of str to str or None
+        Every hazard's words, so a source can name what it keeps off.
     """
 
     entity: str
@@ -485,6 +578,12 @@ class Sheet:
     background: str | None
     stats: tuple[Gauge, ...]
     exposure: float
+    protection: dict[str, float] | None = None
+    hazards: tuple[HazardNow, ...] = ()
+    sheltered_by: tuple[Shelter, ...] = ()
+    exposure_trend: str | None = None
+    exposure_band: int | None = None
+    hazard_say: dict[str, str] | None = None
 
     def record(self) -> dict[str, Any]:
         """The sheet, JSON-safe.
@@ -494,13 +593,23 @@ class Sheet:
         dict
             camelCase fields.
         """
-        return {
+        shown: dict[str, Any] = {
             "entity": self.entity,
             "name": self.name,
             "background": self.background,
             "stats": [gauge.record() for gauge in self.stats],
             "exposure": self.exposure,
         }
+        if self.protection is not None:
+            shown["protection"] = {
+                tag: round(share, 4) for tag, share in self.protection.items()
+            }
+            shown["hazards"] = [hazard.record() for hazard in self.hazards]
+            shown["shelteredBy"] = [one.record() for one in self.sheltered_by]
+            shown["exposureTrend"] = self.exposure_trend
+            shown["exposureBand"] = self.exposure_band
+            shown["hazardSay"] = dict(self.hazard_say or {})
+        return shown
 
 
 @dataclass(frozen=True, slots=True)
@@ -680,12 +789,46 @@ def _sheet(context: RuleContext) -> Sheet:
     order = {"vital": 0, "effort": 1, "ability": 2}
     gauges.sort(key=lambda gauge: (order[gauge.role], gauge.stat))
 
-    return Sheet(
+    sheet = Sheet(
         entity=player.instance_id,
         name=context.name_of(player),
         background=context.state.background,
         stats=tuple(gauges),
         exposure=player.exposure,
+    )
+    if "exposure" not in rules.survival:
+        return sheet
+
+    # The same functions the exposure rule uses, so what is shown is what is
+    # counted. Neither changes anything.
+    protected = protection(context)
+    observed = context.weather()
+    present = present_hazards(context, observed, protected)
+    over = context.state.outcome is not Outcome.PLAYING
+    return replace(
+        sheet,
+        protection={tag: protected.of(tag) for tag in rules.exposure.hazards},
+        hazards=tuple(
+            HazardNow(
+                tag=reading.tag,
+                say=reading.say or reading.tag,
+                kept_off=reading.protection,
+                biting=reading.contribution > 0.0,
+            )
+            for reading in present
+        ),
+        sheltered_by=tuple(
+            Shelter(one.kind, one.name, dict(one.shares)) for one in protected.sources
+        ),
+        exposure_trend=(
+            "steady"
+            if over
+            else exposure_trend(player.exposure, present, observed.intensity)
+        ),
+        exposure_band=exposure_band(player.exposure),
+        hazard_say={
+            tag: hazard.say or tag for tag, hazard in rules.exposure.hazards.items()
+        },
     )
 
 

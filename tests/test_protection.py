@@ -51,6 +51,8 @@ def pack(
     carried: list[str] | None = None,
     endurance: int = 0,
     hitpoints: int = 40,
+    survival: list[str] | None = None,
+    celestial: list[dict[str, Any]] | None = None,
 ) -> Library:
     """A pack with one condition pinned over home, and gear to taste.
 
@@ -78,6 +80,10 @@ def pack(
         The hero's endurance; 0 means nothing is held off.
     hitpoints : int
         The hero's hitpoints.
+    survival : list of str or None
+        `game.rules.survival`; None leaves the default.
+    celestial : list or None
+        World events (`celestialEvents`).
 
     Returns
     -------
@@ -85,6 +91,8 @@ def pack(
         The loaded library.
     """
     rules: dict[str, Any] = {}
+    if survival is not None:
+        rules["survival"] = survival
     if hazards is not None:
         rules["exposure"] = {"hazards": hazards}
     game_pack(
@@ -141,6 +149,7 @@ def pack(
                 {"id": "stone", "kind": "fixture", "name": "Stone"},
             ],
             "weatherConditions": CONDITIONS,
+            "celestialEvents": celestial or [],
             "climates": [
                 {
                     "id": "still",

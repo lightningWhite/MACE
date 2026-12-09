@@ -8,10 +8,17 @@
 
 import { useState } from "react";
 
-import type { WorldStatus } from "../protocol";
+import { exposurePhrase } from "../exposure";
+import type { Sheet, WorldStatus } from "../protocol";
 import { formatTemperature, setUnitPreference, unitPreference } from "../units";
 
-export function StatusLine({ status }: { status: WorldStatus | null }) {
+export function StatusLine({
+  status,
+  sheet = null,
+}: {
+  status: WorldStatus | null;
+  sheet?: Sheet | null;
+}) {
   const [unit, setUnit] = useState(unitPreference);
 
   if (status === null) {
@@ -24,9 +31,26 @@ export function StatusLine({ status }: { status: WorldStatus | null }) {
     status.place,
     status.sky || (status.indoors ? "indoors" : "clear"),
   ];
+  // The cause of a death should be on screen where the player is looking, not
+  // two taps away in the Character panel. Words and flags are the engine's.
+  const biting = (sheet?.hazards ?? []).filter((hazard) => hazard.biting);
+  const exposed = sheet?.protection !== undefined && ((sheet.exposureBand ?? 0) > 0 || biting.length > 0);
   return (
     <footer className="status" aria-live="polite">
       {parts.join(" · ")}
+      {exposed && sheet !== null && (
+        <>
+          {" · "}
+          <span
+            className={biting.length > 0 ? "status-exposure status-biting" : "status-exposure"}
+            data-biting={biting.length > 0}
+          >
+            {biting.length > 0 ? "⚠ " : ""}
+            {biting.length > 0 ? `${biting.map((hazard) => hazard.say).join(", ")}: ` : "exposure: "}
+            {exposurePhrase(sheet)}
+          </span>
+        </>
+      )}
       {status.temperature !== null && (
         <>
           {" · "}

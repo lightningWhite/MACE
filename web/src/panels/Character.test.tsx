@@ -54,3 +54,57 @@ it("never shows a living pool as zero: 0.4 hitpoints is 1, and only nothing is 0
   rerender(<Character sheet={pool(0)} />);
   expect(screen.getByRole("meter").getAttribute("aria-valuenow")).toBe("0");
 });
+
+function chilled(overrides: Partial<Sheet> = {}): Sheet {
+  return {
+    ...sheet([]),
+    exposure: 0.5,
+    protection: { cold: 0.8, wet: 0 },
+    hazards: [
+      { tag: "cold", say: "the cold", keptOff: 0.8, biting: true },
+      { tag: "wet", say: "the wet", keptOff: 0, biting: true },
+    ],
+    shelteredBy: [{ kind: "fixture", name: "Campfire", protects: { cold: 0.8 } }],
+    exposureTrend: "rising",
+    exposureBand: 2,
+    hazardSay: { cold: "the cold", wet: "the wet" },
+    ...overrides,
+  };
+}
+
+it("says why you are cold, which way it is going, and what keeps it off", () => {
+  render(<Character sheet={chilled()} />);
+  expect(screen.getByText(/getting worse/)).toBeTruthy();
+  expect(screen.getByText(/the cold bites/)).toBeTruthy();
+  expect(screen.getByText(/kept off 80%/)).toBeTruthy();
+  expect(screen.getByText(/the wet bites/)).toBeTruthy();
+  expect(screen.getByText(/Campfire \(the cold 80%\)/)).toBeTruthy();
+  expect(screen.getByText(/badly exposed, and getting worse/)).toBeTruthy();
+});
+
+it("says plainly when nothing keeps a biting hazard off", () => {
+  render(<Character sheet={chilled({ shelteredBy: [], protection: { cold: 0, wet: 0 } })} />);
+  expect(screen.getByText("Nothing here keeps it off.")).toBeTruthy();
+});
+
+it("says recovering when it is easing, and shows nothing for a game without exposure", () => {
+  const { rerender } = render(<Character sheet={chilled({ exposureTrend: "easing", hazards: [] })} />);
+  expect(screen.getByText(/recovering/)).toBeTruthy();
+  rerender(<Character sheet={sheet([])} />);
+  expect(screen.queryByLabelText("Against the weather")).toBeNull();
+});
+
+it("says plainly when it is rising from nothing", () => {
+  render(<Character sheet={chilled({ exposure: 0, exposureBand: 0 })} />);
+  expect(screen.getByText(/not feeling it yet, but it's getting worse/)).toBeTruthy();
+});
+
+it("words each band the same way the terminal does", () => {
+  const words = ["", "feeling it", "badly exposed", "being hurt by it", "in a bad way"];
+  for (const [band, word] of words.entries()) {
+    if (band === 0) continue;
+    cleanup();
+    render(<Character sheet={chilled({ exposureBand: band, exposureTrend: "steady" })} />);
+    expect(screen.getByText(`Exposure: ${word}`)).toBeTruthy();
+  }
+});

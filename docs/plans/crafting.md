@@ -322,7 +322,7 @@ matters:
       golden replay; First Night's warm-yourself workaround removed or made
       flavour.
 - [ ] The lean-to (and any shelter) says plainly that you're under it.
-- [ ] Exposure shown with its cause and what protects (step 5 subset).
+- [x] Exposure shown with its cause and what protects (step 5 subset).
 - [ ] First Night retuned; a fourth playtest. ⏸
 
 ### Resuming from a fresh session
