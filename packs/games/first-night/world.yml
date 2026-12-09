@@ -12,9 +12,6 @@ locations:
     type: wilderness
     region: the-island
     description:
-      - {text: "Your lean-to stands here, and you are under it, out of the rain and most of the wind. A fire lit here would stay dry. Beyond it the sand runs pale to a slow surf, and the broken spar and the litter of timber at the top of the beach.", when: [{nearby: {tag: roof}}, {dayPart: [dawn, day]}]}
-      - {text: "Your lean-to stands here, and you are under it, out of the rain and most of the wind. A fire lit here would stay dry. Beyond it the sand has gone the colour of ash, and the surf is louder than it was.", when: [{nearby: {tag: roof}}, {dayPart: [dusk]}]}
-      - {text: "Your lean-to stands here, and you are under it, out of the rain and most of the wind. A fire lit here would stay dry. Beyond it is black surf and blacker sand, and the cold coming up off the water like something with intent.", when: [{nearby: {tag: roof}}, {dayPart: [night]}]}
       - {text: "Pale sand and a slow surf, with a broken spar and a litter of timber at the top of the beach.", when: {dayPart: [dawn, day]}}
       - {text: "The sand has gone the colour of ash, and the surf is louder than it was. The timber at the top of the beach is a black tangle against the last of the light.", when: {dayPart: [dusk]}}
       - {text: "Black surf and blacker sand. The cold comes up off the water like something with intent.", when: {dayPart: [night]}}
@@ -30,7 +27,6 @@ locations:
     type: wilderness
     region: the-island
     description:
-      - {text: "Your lean-to stands here, and you are under it, out of the rain and most of the wind. A fire lit here would stay dry. Beyond it, a shelf of black rock the tide has gone out from, with water standing in every crack.", when: {nearby: {tag: roof}}}
       - "A shelf of black rock the tide has gone out from, with water standing in every crack and small things moving in it."
     entities: [tidal-rocks]
     mapPosition: {x: 60, y: 40}
@@ -43,7 +39,6 @@ locations:
     type: wilderness
     region: the-island
     description:
-      - {text: "Your lean-to stands here, and you are under it, out of the rain and most of the wind. A fire lit here would stay dry. Beyond it the island ends in broken rock, and the wind finds everything that is not under cover.", when: {nearby: {tag: roof}}}
       - "The island ends in a spur of broken rock, and the wind finds you on it at once. The sea runs away to the edge of the world on three sides, and there is no sail on it."
     entities: [dry-grass-tuft]
     onArrive: look-out-from-the-point
@@ -57,7 +52,6 @@ locations:
     type: wilderness
     region: the-island
     description:
-      - {text: "Your lean-to stands here, and you are under it, out of the rain and most of the wind. A fire lit here would stay dry. Palms lean over it, and the surf sounds like something in another room.", when: {nearby: {tag: roof}}}
       - "Palms lean over a floor of old husks and fallen fronds. It is dim and still under them, and the surf sounds like something in another room."
     entities: [husk-litter, fallen-fronds, hanging-vines, broken-bough]
     mapPosition: {x: -50, y: -40}

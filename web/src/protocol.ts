@@ -706,6 +706,29 @@ export interface Place {
    * has no region. Unlike prices, never a spoiler — drawn unconditionally.
    */
   elevation: number | null;
+  /**
+   * What the player made and set down here that still stands (a campfire, a
+   * lean-to), grouped with a count. Empty almost everywhere, and for a place
+   * the player has only heard of.
+   */
+  madeHere: MadeHere[];
+}
+
+export interface MadeHere {
+  name: string;
+  count: number;
+}
+
+/** How the player stands to a fixture: a code the client words. */
+export type Stand = "under" | "beside";
+
+/** One thing standing where the player is, with the engine's word about it. */
+export interface Fixture {
+  name: string;
+  /** How the player stands to it, or null. The client words it. */
+  note: Stand | null;
+  /** How many of it stand here. */
+  count: number;
 }
 
 export interface Road {
@@ -925,6 +948,8 @@ export interface View {
    */
   timePressure: number;
   combatMode: string | null;
+  /** What stands where the player is and is worth saying so. */
+  here: Fixture[];
   /** The Workbench; the key is absent for a game without crafting. */
   workbench?: Workbench;
 }

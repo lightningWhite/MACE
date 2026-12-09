@@ -1750,6 +1750,34 @@ h2 {
   pointer-events: none;
 }
 
+.place-made {
+  /* Over the parent's `pointer-events: none`, so the tooltip can be hit. */
+  pointer-events: all;
+}
+
+.legend-made {
+  margin-left: 0.75rem;
+}
+
+.made-mark {
+  fill: transparent;
+  stroke: var(--warm);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.made-names {
+  fill: var(--ink-dim);
+  font-size: 8px;
+  pointer-events: none;
+}
+
+.here-line {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
 .place-known .place-name {
   fill: var(--ink-dim);
 }

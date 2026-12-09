@@ -191,6 +191,7 @@ entities:
   # are fragile: they go out if the player dithers (lifespan in minutes).
   - id: smouldering-tinder
     kind: fixture
+    stand: beside
     name: "Smouldering Tinder"
     description: "A thread of smoke in the nest of fibres, and a red eye at its heart. It wants feeding, gently, and soon: something thin and dry to catch from it."
     lifespan:
@@ -213,6 +214,7 @@ entities:
 
   - id: small-flame
     kind: fixture
+    stand: beside
     name: "Small Flame"
     description: "A little flame, leaning over the twigs. It is catching, but it needs something bigger and thicker before the twigs are gone."
     tags: [heat]
@@ -237,6 +239,7 @@ entities:
 
   - id: campfire
     kind: fixture
+    stand: beside
     name: "Campfire"
     description: "A small fire, bright against the dusk. Stay beside it and the cold keeps off; wander away and it does not."
     tags: [heat, light]
@@ -255,6 +258,7 @@ entities:
 
   - id: embers
     kind: fixture
+    stand: beside
     name: "Embers"
     description: "A red glow under grey ash. It still keeps off some of the cold, and twigs laid on it would bring it back."
     tags: [embers]
@@ -276,6 +280,7 @@ entities:
 
   - id: lean-to
     kind: fixture
+    stand: under
     name: "Lean-To"
     description: "Poles and palm fronds, bound and sloping. It stands right here, and you are under it: out of the rain and most of the wind, with a little less of the cold. You can work under it, and a fire lit here is out of the rain."
     tags: [roof]

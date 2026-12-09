@@ -241,6 +241,12 @@ class Place:
         The place's region's height above the map's baseline, or None where
         it has no region. Unlike prices, this is never a spoiler — it is
         drawn on the map unconditionally.
+    made_here : tuple of Made
+        What the player made and set down here and that still stands (a
+        campfire, a lean-to), grouped by name with a count, in the order of
+        each one's first instance id. Empty almost everywhere, and always empty
+        for a place the player has only heard of. Things that burnt out or were
+        removed are not here.
     """
 
     location: str
@@ -255,6 +261,7 @@ class Place:
     x: float | None
     y: float | None
     elevation: float | None
+    made_here: tuple[Made, ...] = ()
 
     def record(self) -> dict[str, Any]:
         """The place, JSON-safe.
@@ -277,6 +284,7 @@ class Place:
             "x": self.x,
             "y": self.y,
             "elevation": self.elevation,
+            "madeHere": [one.record() for one in self.made_here],
         }
 
 
@@ -421,6 +429,63 @@ class Underway:
             "ticks": self.ticks,
             "blockedAt": self.blocked_at,
         }
+
+
+@dataclass(frozen=True, slots=True)
+class Fixture:
+    """One kind of thing standing where the player is, worth saying so.
+
+    Attributes
+    ----------
+    name : str
+        What to call it.
+    note : {'under', 'beside'} or None
+        How the player stands to it, from the fixture's own `stand`. A code,
+        not words: the front-end says "you're under it". None when content
+        says nothing.
+    count : int
+        How many of it stand here. Two campfires are one entry with 2.
+    """
+
+    name: str
+    note: str | None
+    count: int = 1
+
+    def record(self) -> dict[str, Any]:
+        """The fixture, JSON-safe.
+
+        Returns
+        -------
+        dict
+            camelCase fields.
+        """
+        return {"name": self.name, "note": self.note, "count": self.count}
+
+
+@dataclass(frozen=True, slots=True)
+class Made:
+    """One kind of thing the player made and left standing at a place.
+
+    Attributes
+    ----------
+    name : str
+        What to call it.
+    count : int
+        How many of it.
+    """
+
+    name: str
+    count: int = 1
+
+    def record(self) -> dict[str, Any]:
+        """The entry, JSON-safe.
+
+        Returns
+        -------
+        dict
+            camelCase fields.
+        """
+        return {"name": self.name, "count": self.count}
 
 
 @dataclass(frozen=True, slots=True)
@@ -661,6 +726,9 @@ class View:
         The Workbench, when the game has crafting on. None otherwise, and
         then absent from the record altogether, so a game without crafting
         sends exactly what it always did.
+    here : tuple of Fixture
+        What stands where the player is and is worth saying so (docs/15
+        § "What stands here"), in instance-id order. Empty on a road.
     """
 
     pack: str
@@ -676,6 +744,7 @@ class View:
     submap: Atlas | None = None
     stall: Stall | None = None
     workbench: Workbench | None = None
+    here: tuple[Fixture, ...] = ()
 
     def record(self) -> dict[str, Any]:
         """The whole view, JSON-safe.
@@ -699,6 +768,7 @@ class View:
             "stall": None if self.stall is None else self.stall.record(),
             "timePressure": self.time_pressure,
             "combatMode": self.combat_mode,
+            "here": [one.record() for one in self.here],
         }
         if self.workbench is not None:
             recorded["workbench"] = self.workbench.record()
@@ -721,6 +791,7 @@ def view(library: Library, state: GameState) -> View:
         The projection. Reading it changes nothing.
     """
     context = context_for(library, state)
+    made = _made_by_place(context)
     return View(
         pack=state.pack,
         tick=state.tick,
@@ -729,13 +800,96 @@ def view(library: Library, state: GameState) -> View:
         sheet=_sheet(context),
         carried=_carried(context),
         journal=_journal(context),
-        atlas=_atlas(context),
-        submap=_submap(context),
+        atlas=_atlas(context, made),
+        submap=_submap(context, made),
         stall=_stall(context),
         time_pressure=state.time_pressure,
         combat_mode=state.combat_mode,
         workbench=_workbench(context),
+        here=_here(context),
     )
+
+
+def _worth_saying(definition: Entity, entity: EntityState) -> bool:
+    """Whether a fixture is listed by the place view and marked on the map.
+
+    The rule is in docs/15 § "What stands here": a visible fixture that keeps
+    the weather off or burns down, whoever put it there, or that the player
+    made and that has scenes to offer. An authored rock or heap is already in
+    the place's text; ash with nothing left in it is not worth a line.
+
+    Parameters
+    ----------
+    definition : Entity
+        The fixture's content.
+    entity : EntityState
+        Its instance.
+
+    Returns
+    -------
+    bool
+        Whether to list it.
+    """
+    if definition.kind != "fixture" or not definition.visible:
+        return False
+    if definition.shelter or definition.lifespan is not None:
+        return True
+    return entity.made and bool(definition.scenes)
+
+
+def _here(context: RuleContext) -> tuple[Fixture, ...]:
+    """Project what stands where the player is.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    tuple of Fixture
+        Fixtures worth saying so, equal ones counted, in the order of each
+        one's first instance id.
+    """
+    if context.state.location is None:
+        return ()
+    groups: dict[tuple[str, str | None], int] = {}
+    for entity in context.state.here():
+        definition = context.definition(entity)
+        if _worth_saying(definition, entity):
+            key = (context.name_of(entity), definition.stand)
+            groups[key] = groups.get(key, 0) + 1
+    return tuple(Fixture(name, note, count) for (name, note), count in groups.items())
+
+
+def _made_by_place(context: RuleContext) -> dict[str, tuple[Made, ...]]:
+    """What the player made and left standing, by location, in one pass.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    dict
+        Qualified location id to its `Made` entries, equal names counted and
+        ordered by each one's first instance id.
+    """
+    counted: dict[str, dict[str, int]] = {}
+    for _key, entity in sorted(context.state.entities.items()):
+        if (
+            entity.made
+            and entity.location is not None
+            and _worth_saying(context.definition(entity), entity)
+        ):
+            names = counted.setdefault(entity.location, {})
+            name = context.name_of(entity)
+            names[name] = names.get(name, 0) + 1
+    return {
+        where: tuple(Made(name, count) for name, count in names.items())
+        for where, names in counted.items()
+    }
 
 
 def _stall(context: RuleContext) -> Stall | None:
@@ -1291,13 +1445,15 @@ def _journal(context: RuleContext) -> tuple[Entry, ...]:
 # ── The map ───────────────────────────────────────────────────────────────────
 
 
-def _atlas(context: RuleContext) -> Atlas:
+def _atlas(context: RuleContext, made: dict[str, tuple[Made, ...]]) -> Atlas:
     """Project as much of the map as the player has earned.
 
     Parameters
     ----------
     context : RuleContext
         The playthrough.
+    made : dict
+        Location id to what the player made there, from `_made_by_place`.
 
     Returns
     -------
@@ -1313,7 +1469,7 @@ def _atlas(context: RuleContext) -> Atlas:
     ways = _ways_out(context)
     seen_prices = _prices_seen(context)
     places = tuple(
-        _place(context, qualified, known[qualified], ways, seen_prices)
+        _place(context, qualified, known[qualified], ways, seen_prices, made)
         for qualified in sorted(known)
     )
     roads = tuple(
@@ -1481,7 +1637,7 @@ def _submap_root(
         return None
 
 
-def _submap(context: RuleContext) -> Atlas | None:
+def _submap(context: RuleContext, made: dict[str, tuple[Made, ...]]) -> Atlas | None:
     """The small map of wherever the player is standing, if it has one.
 
     A location named by another location's `submapOf` never appears on the
@@ -1493,6 +1649,8 @@ def _submap(context: RuleContext) -> Atlas | None:
     ----------
     context : RuleContext
         The playthrough.
+    made : dict
+        Location id to what the player made there, from `_made_by_place`.
 
     Returns
     -------
@@ -1535,7 +1693,7 @@ def _submap(context: RuleContext) -> Atlas | None:
     ways = _ways_out(context)
     seen_prices = _prices_seen(context)
     places = tuple(
-        _place(context, qualified, known[qualified], ways, seen_prices)
+        _place(context, qualified, known[qualified], ways, seen_prices, made)
         for qualified in sorted(known)
     )
     # The hub anchors its own interior map at the origin, distinct from
@@ -1650,6 +1808,7 @@ def _place(
     definition: Location,
     ways: dict[str, int],
     seen_prices: dict[str, dict[str, int]],
+    made: dict[str, tuple[Made, ...]],
 ) -> Place:
     """Project one location the player knows about.
 
@@ -1665,6 +1824,8 @@ def _place(
         Location id to the offered option that goes there.
     seen_prices : dict
         Location id to the prices the player has been quoted there.
+    made : dict
+        Location id to what the player made there, from `_made_by_place`.
 
     Returns
     -------
@@ -1700,6 +1861,7 @@ def _place(
         x=None if definition.map_position is None else definition.map_position.x,
         y=None if definition.map_position is None else definition.map_position.y,
         elevation=_elevation_of(context.library, seen.region),
+        made_here=() if standing == "known" else made.get(qualified, ()),
     )
 
 

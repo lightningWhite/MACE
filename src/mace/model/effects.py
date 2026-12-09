@@ -291,12 +291,17 @@ class Place(EffectPayload):
         The fixture's definition.
     at : str or None
         Where. None is the player's location.
+    made : bool
+        Whether it counts as something the player made, so the place view and
+        the map list it. A recipe's own `place` effect always does; elsewhere
+        it is off unless this says so.
     """
 
     shorthand_field: ClassVar[str] = "entity"
 
     entity: EntityRef
     at: LocationRef | None = None
+    made: bool = False
 
 
 class RemoveEntity(EffectPayload):

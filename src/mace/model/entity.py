@@ -543,6 +543,10 @@ class Entity(ContentModel):
     #: Fixtures only: the share of each exposure hazard kept off the player
     #: while this stands where they are (a lean-to, a fire's warmth).
     shelter: Protection = {}
+    #: Fixtures only: how the player stands to it while it is where they are,
+    #: for the place view's "Here" line: `under` (a roof) or `beside` (a fire).
+    #: Absent says nothing. The front-end words it; the engine only carries it.
+    stand: Literal["under", "beside"] | None = None
     scenes: tuple[SceneRef, ...] = ()
     flags: tuple[Flag, ...] = ()
 
@@ -566,6 +570,11 @@ class Entity(ContentModel):
                     f"`{block}:` belongs to `kind: {kind}`, but `{self.id}` is "
                     f"`kind: {self.kind}`"
                 )
+        if self.stand is not None and self.kind != "fixture":
+            raise ValueError(
+                f"`stand:` belongs to `kind: fixture`, but `{self.id}` is "
+                f"`kind: {self.kind}`"
+            )
         if self.shelter and self.kind != "fixture":
             raise ValueError(
                 f"`shelter:` belongs to `kind: fixture`, but `{self.id}` is "

@@ -5,13 +5,13 @@
  * check is that the picture says what MACE said.
  */
 
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Atlas } from "../protocol";
 import { MapView } from "./Map";
-import { opening } from "../test/wire";
+import { nightFrames, opening } from "../test/wire";
 
 afterEach(cleanup);
 
@@ -283,5 +283,81 @@ describe("map features", () => {
       features: [river],
     });
     expect(container.querySelector(".features")).toBeNull();
+  });
+});
+
+describe("what you made", () => {
+  const made: Atlas = {
+    ...REAL,
+    places: REAL.places.map((place, at) => ({
+      ...place,
+      madeHere:
+        at === 0
+          ? [
+              { name: "Campfire", count: 2 },
+              { name: "Lean-To", count: 1 },
+              { name: "Snare", count: 1 },
+            ]
+          : [],
+    })),
+  };
+
+  it("marks the place and names the things on it, counted", () => {
+    const { container } = draw(made);
+    expect(container.querySelectorAll(".place-made")).toHaveLength(1);
+    expect(container.querySelector(".made-names")?.textContent).toBe(
+      "Campfire ×2, Lean-To and Snare",
+    );
+    expect(container.querySelector(".place-made title")?.textContent).toBe(
+      "Made here: Campfire ×2, Lean-To and Snare",
+    );
+  });
+
+  it("says it in the map's accessible label", () => {
+    draw(made);
+    const label = screen.getByRole("img").getAttribute("aria-label");
+    expect(label).toContain(
+      `Campfire ×2, Lean-To and Snare made at ${REAL.places[0]?.name}`,
+    );
+  });
+
+  it("explains the mark in the legend only when there is one", () => {
+    const { container } = draw(made);
+    expect(container.querySelector(".legend-made")?.textContent).toContain(
+      "something you made",
+    );
+    cleanup();
+    const plain = draw(REAL);
+    expect(plain.container.querySelector(".legend-made")).toBeNull();
+  });
+
+  it("draws no mark where nothing was made", () => {
+    const { container } = draw(REAL);
+    expect(container.querySelector(".place-made")).toBeNull();
+  });
+
+  it("moves the names below a price printed at the same place", () => {
+    const priced: Atlas = {
+      ...made,
+      places: made.places.map((place, at) =>
+        at === 0 ? { ...place, prices: { salt: 5 } } : place,
+      ),
+    };
+    const { container } = draw(priced);
+    const names = container.querySelector(".made-names");
+    const before = Number(names?.getAttribute("y"));
+    const select = container.querySelector("select");
+    if (select === null) throw new Error("no price picker");
+    fireEvent.change(select, { target: { value: "salt" } });
+    const after = Number(container.querySelector(".made-names")?.getAttribute("y"));
+    expect(after).toBeGreaterThan(before);
+  });
+
+  it("is on the real First Night map", () => {
+    const frame = nightFrames[nightFrames.length - 1];
+    const { container } = draw(frame?.view.atlas ?? REAL);
+    expect(container.querySelector(".made-names")?.textContent).toBe(
+      "Campfire and Lean-To",
+    );
   });
 });

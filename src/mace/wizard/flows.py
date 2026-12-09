@@ -1222,6 +1222,24 @@ ENTITY = Flow(
             visible_when=("entity.kind", "actor"),
         ),
         Step(
+            id="entity.stand",
+            title="How does the player stand to it?",
+            binds="entities[{id}].stand",
+            field=Select(
+                options=Fixed.of(
+                    ("under", "Under it (a roof)"),
+                    ("beside", "Beside it (a fire)"),
+                ),
+                optional=True,
+            ),
+            help=(
+                'For a shelter or a fire. The place view says "you\'re under it" '
+                'or "you\'re beside it". Blank says nothing.'
+            ),
+            optional=True,
+            visible_when=("entity.kind", "fixture"),
+        ),
+        Step(
             id="entity.lifespan.ticks",
             title="How many ticks does it last?",
             binds="entities[{id}].lifespan.ticks",

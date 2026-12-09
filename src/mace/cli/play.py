@@ -19,6 +19,7 @@ from mace.cli.create import ask
 from mace.cli.howto import how_to_play
 from mace.cli.map import draw
 from mace.cli.timing import Keypress, raw_terminal_available, read_key
+from mace.cli.words import STAND_WORDS, counted
 from mace.cli.workbench import workbench
 from mace.content import ContentError, load_best_effort
 from mace.engine.actions import (
@@ -32,7 +33,7 @@ from mace.engine.actions import (
 from mace.engine.creation import Character
 from mace.engine.creation import offer as creation_offer
 from mace.engine.events import Event
-from mace.session import SaveError, Session, choose_game
+from mace.session import Fixture, SaveError, Session, View, choose_game
 from mace.session import load as load_save
 from mace.session import write as write_save
 
@@ -214,6 +215,11 @@ class Renderer:
     #: (`exposureStatus`), for the status line. The engine decides; this only
     #: words it.
     exposure_status: Callable[[], str | None] | None = None
+    #: How to ask the playthrough for its view, once per standing line, for what
+    #: stands here (`view.here`) and how the player stands against the weather.
+    #: The engine decides both; this only words them. When set it is used
+    #: instead of `exposure_status`.
+    looking: Callable[[], View] | None = None
     #: What the player had when last asked for an answer, so a staggered
     #: exchange can say "you had 3" (`combat.resolve` only knows the stamina
     #: left afterwards), and how many answers failed that way this fight.
@@ -548,11 +554,20 @@ class Renderer:
         )
         if temperature is not None:
             parts.append(temperature)
-        standing = self.exposure_status() if self.exposure_status is not None else None
+        seen = self.looking() if self.looking is not None else None
+        if seen is not None:
+            standing = seen.sheet.exposure_status
+        elif self.exposure_status is not None:
+            standing = self.exposure_status()
+        else:
+            standing = None
         if standing in STATUS_WORDS:
             parts.append(STATUS_WORDS[standing])
         self.line("")
         self.line(f"  {' · '.join(parts)}")
+        standing_here = here_line(seen.here) if seen is not None else None
+        if standing_here is not None:
+            self.line(f"  {standing_here}")
 
     def line(self, text: str) -> None:
         """Write one line.
@@ -570,6 +585,30 @@ class Renderer:
             input("")
         except EOFError:  # pragma: no cover — piped input ends
             self.interactive = False
+
+
+def here_line(fixtures: Sequence[Fixture]) -> str | None:
+    """Say what stands here, on one line.
+
+    Parameters
+    ----------
+    fixtures : sequence of Fixture
+        `view.here`.
+
+    Returns
+    -------
+    str or None
+        `Here: Campfire · Lean-To (you're under it)`, or None when there is
+        nothing to say.
+    """
+    if not fixtures:
+        return None
+    named = []
+    for one in fixtures:
+        text = counted(one.name, one.count)
+        word = STAND_WORDS.get(one.note or "")
+        named.append(text if word is None else f"{text} ({word})")
+    return f"Here: {' · '.join(named)}"
 
 
 def _temperature(value: float | None, source: str, target: str) -> str | None:
@@ -1402,7 +1441,7 @@ def play(
         renderer.line("  (no timed input available here — playing combat untimed)")
 
     renderer.player = session.view().sheet.entity
-    renderer.exposure_status = lambda: session.view().sheet.exposure_status
+    renderer.looking = session.view
     renderer.line(RULE)
     renderer.line(
         "  (`m` for the map, `c` for your character, `speed`/`combat` to change "

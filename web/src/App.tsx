@@ -26,6 +26,7 @@ import { Combat, type Fight } from "./combat/Combat";
 import { Character } from "./panels/Character";
 import { Choices } from "./panels/Choices";
 import { Journal } from "./panels/Journal";
+import { HereLine } from "./panels/HereLine";
 import { MapView } from "./map/Map";
 import { Opening } from "./panels/Opening";
 import { Pack } from "./panels/Pack";
@@ -728,6 +729,10 @@ export function App({
             </p>
           ))}
         </div>
+
+        {fight === null && frame.playing && (
+          <HereLine fixtures={frame.view.here} />
+        )}
 
         <div className="action" ref={pane} aria-busy={busy}>
           {refusal !== null && <p className="trouble">{refusal}</p>}

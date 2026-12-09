@@ -472,7 +472,7 @@ def test_think_does_not_say_toward_for_the_aimed_recipe_itself() -> None:
     lib, state = fresh()
     # A small flame stands here, so the campfire (the aim) is makeable, and
     # the nearer stages are known so they are not what Think picks.
-    place(context_for(lib, state), P + "small-flame", None)
+    place(context_for(lib, state), P + "small-flame", None, made=False)
     state.known_recipes.extend([P + "glow", P + "small-flame"])
     thought = think(lib, state, 2)
     assert thought["part"] == P + "twig"

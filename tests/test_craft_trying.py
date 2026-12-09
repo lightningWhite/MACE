@@ -721,7 +721,7 @@ def test_the_card_stops_saying_why_once_the_moment_is_right(tmp_path: Path) -> N
     from mace.engine.craft import place
     from mace.engine.step import context_for
 
-    place.place(context_for(lib, state), "tiny:campfire", None)
+    place.place(context_for(lib, state), "tiny:campfire", None, made=False)
     assert card(state, lib)["reason"] is None
     assert card(state, lib)["ready"]
 

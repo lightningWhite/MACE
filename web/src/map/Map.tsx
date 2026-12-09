@@ -38,6 +38,7 @@ import { useRef, useState } from "react";
 
 import type { Atlas, Carried, Feature, Place } from "../protocol";
 import { useSvgPanZoom } from "../panzoom";
+import { counted, listed } from "../words";
 import { fit, isAuthored, layout, type Positions } from "./layout";
 
 /** Room around the outermost node, for its label. */
@@ -126,6 +127,11 @@ function Features({ features }: { features: Feature[] }) {
       })}
     </g>
   );
+}
+
+/** What was made at a place, as words: "Campfire and Lean-To". */
+function madeText(place: Place): string {
+  return listed(place.madeHere.map((one) => counted(one.name, one.count)));
 }
 
 /** One shape per standing, hollow to solid as the player learns a place. */
@@ -230,10 +236,17 @@ export function MapView({
 
   const here = atlas.places.find((place) => place.location === atlas.here);
   const known = atlas.places.filter((place) => place.standing === "known").length;
+  const made = atlas.places.filter((place) => place.madeHere.length > 0);
   const label =
     `A map of ${atlas.places.length} places. ` +
     (here === undefined ? "" : `You are at ${here.name}. `) +
-    (known === 0 ? "" : `${known} you have only heard of.`);
+    (known === 0 ? "" : `${known} you have only heard of. `) +
+    made
+      .map(
+        (place) =>
+          `${madeText(place)} made at ${place.name}. `,
+      )
+      .join("");
 
   return (
     <section className="panel map-panel" aria-labelledby={headingId}>
@@ -363,6 +376,24 @@ export function MapView({
               <text x={at.x + 10} y={at.y + 4} className="place-name">
                 {place.name}
               </text>
+              {place.madeHere.length > 0 && (
+                <g className="place-made">
+                  <title>{`Made here: ${madeText(place)}`}</title>
+                  {/* A small tent: what you set up, drawn as strokes. */}
+                  <path
+                    d={`M${at.x - 19} ${at.y + 4}l4-8 4 8z`}
+                    className="made-mark"
+                  />
+                  {/* Below the price when shading prints one there. */}
+                  <text
+                    x={at.x + 10}
+                    y={at.y + (showing && place.prices[shading] !== undefined ? 26 : 14)}
+                    className="made-names"
+                  >
+                    {madeText(place)}
+                  </text>
+                </g>
+              )}
               {showing && place.prices[shading] !== undefined && (
                 <>
                   <circle
@@ -393,6 +424,14 @@ export function MapView({
         <span className="dim">
           {authored ? "as the author drew it" : "roads to scale"}
         </span>
+        {made.length === 0 ? null : (
+          <span className="dim legend-made">
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+              <path d="M1 10l5-9 5 9z" className="made-mark" />
+            </svg>{" "}
+            something you made
+          </span>
+        )}
         {goods.length === 0 ? null : (
           <label className="price-picker">
             <span className="dim">prices seen for</span>

@@ -8677,6 +8677,39 @@
           "entries": []
         },
         {
+          "id": "entity.stand",
+          "title": "How does the player stand to it?",
+          "help": "For a shelter or a fire. The place view says \"you're under it\" or \"you're beside it\". Blank says nothing.",
+          "optional": true,
+          "binds": "entities[{id}].stand",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": false,
+          "field": {
+            "kind": "select",
+            "optional": true,
+            "interactive": false,
+            "hint": "",
+            "options": [
+              {
+                "value": "under",
+                "label": "Under it (a roof)",
+                "note": "",
+                "scope": ""
+              },
+              {
+                "value": "beside",
+                "label": "Beside it (a fire)",
+                "note": "",
+                "scope": ""
+              }
+            ],
+            "allowCreate": null
+          },
+          "entries": null
+        },
+        {
           "id": "entity.lifespan.ticks",
           "title": "How many ticks does it last?",
           "help": "For a campfire or a snare: how long it lasts once it is in the world, in ticks. Or give minutes below; leave both blank for forever.",

@@ -389,7 +389,7 @@ and was away; revisit any of these at the next playtest):
 - [x] Partial protection recovers; `exposureStatus`; status-bar icon to the
       Character panel (3). Golden: the shelter-test recording changes on
       purpose; `tests/golden/` unchanged.
-- [ ] Place view "Here", "you're under it", map marks for what you made (5).
+- [x] Place view "Here", "you're under it", map marks for what you made (5).
 - [ ] Use from the pack, `use.verb`, pack groups; roast crab eaten from
       the pack (6).
 - [ ] Rest until morning, interrupted by danger; ADR-0023 (7).

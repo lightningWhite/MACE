@@ -231,6 +231,11 @@ class EntityState:
         Set when the instance was put into the world and cleared when the world
         is next synced, so that a lifespan does not count the tick that made
         it.
+    made : bool
+        Whether this instance was put into the world during play, by a recipe's
+        `place` output, the `place` effect or a `lifespan`'s `becomes`, rather
+        than being there when the game began. What the place view and the map
+        say the player made. Session state; replays set it the same way.
     responding : set of int
         Which of the definition's `env` responses held at the last tick, by
         position, so that a response's one-shot `effects` fire when it comes
@@ -268,6 +273,7 @@ class EntityState:
     lifespan: int | None = None
     expires_at: int | None = None
     fresh: bool = False
+    made: bool = False
     responding: set[int] = field(default_factory=set)
     uses_left: dict[str, int] = field(default_factory=dict)
 

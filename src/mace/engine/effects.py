@@ -145,7 +145,11 @@ class EffectOutcome:
 
 
 def apply_all(
-    effects: Sequence[Effect], context: RuleContext, *, source: str = ""
+    effects: Sequence[Effect],
+    context: RuleContext,
+    *,
+    source: str = "",
+    crafted: bool = False,
 ) -> EffectOutcome:
     """Apply a list of effects in order.
 
@@ -161,6 +165,9 @@ def apply_all(
         The playthrough.
     source : str
         What is applying them, for modifier bookkeeping.
+    crafted : bool
+        Whether they are a recipe's own effects, so that what a `place` sets
+        down is something the player made.
 
     Returns
     -------
@@ -169,7 +176,7 @@ def apply_all(
     """
     outcome = EffectOutcome()
     for effect in effects:
-        apply(effect, context, outcome, source=source)
+        apply(effect, context, outcome, source=source, crafted=crafted)
     return outcome
 
 
@@ -179,6 +186,7 @@ def apply(
     outcome: EffectOutcome,
     *,
     source: str = "",
+    crafted: bool = False,
 ) -> None:
     """Apply one effect, adding to an outcome.
 
@@ -192,6 +200,8 @@ def apply(
         Accumulator for events and runner requests.
     source : str
         What is applying it.
+    crafted : bool
+        Whether it is one of a recipe's own effects.
 
     Raises
     ------
@@ -240,7 +250,7 @@ def apply(
         return
 
     if isinstance(payload, Place | RemoveEntity | ReplaceEntity):
-        _change_world(payload, context, source, outcome.events)
+        _change_world(payload, context, source, outcome.events, crafted=crafted)
         return
 
     if isinstance(payload, ApplyModifier):
@@ -1129,6 +1139,8 @@ def _change_world(
     context: RuleContext,
     source: str,
     events: list[Event],
+    *,
+    crafted: bool = False,
 ) -> None:
     """Set a fixture down, take an entity away, or swap one for another.
 
@@ -1143,6 +1155,9 @@ def _change_world(
         response is, which is what an omitted `entity` means.
     events : list of Event
         Accumulator for `entity.placed` and `entity.removed`.
+    crafted : bool
+        Whether a recipe is applying it, which makes what `place` sets down
+        made whatever the effect says.
 
     Raises
     ------
@@ -1157,7 +1172,11 @@ def _change_world(
             None if payload.at is None else _reference(payload.at, "locations", context)
         )
         world.place(
-            context, _reference(payload.entity, "entities", context), where, events
+            context,
+            _reference(payload.entity, "entities", context),
+            where,
+            events,
+            made=crafted or payload.made,
         )
         return
 

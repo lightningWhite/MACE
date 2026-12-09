@@ -264,7 +264,7 @@ def test_nearby_does_not_see_what_is_somewhere_else(tmp_path: Path) -> None:
 
     lib, state = world(tmp_path)
     context = context_for(lib, state)
-    place.place(context, "campfire", "tiny:castle")
+    place.place(context, "campfire", "tiny:castle", made=False)
     assert not all_hold(
         [Condition.model_validate({"nearby": {"tag": "heat"}})], context
     )
@@ -436,7 +436,7 @@ def test_a_fixture_somewhere_else_is_not_around(tmp_path: Path) -> None:
     context = context_for(lib, state)
     from mace.engine.craft import place
 
-    place.place(context, "anvil", "tiny:castle")
+    place.place(context, "anvil", "tiny:castle", made=False)
     benched = project_view(lib, state).workbench
     assert benched is not None and benched.around == ()
 
@@ -810,7 +810,7 @@ def kindle(lib: Any, state: GameState, *fixtures: str) -> None:
 
     context = context_for(lib, state)
     for fixture in fixtures:
-        place.place(context, fixture, None)
+        place.place(context, fixture, None, made=False)
 
 
 def dousing(**fields: Any) -> list[dict[str, Any]]:
@@ -1135,7 +1135,7 @@ def test_a_second_separate_rain_fires_again(tmp_path: Path) -> None:
     act(state, lib, Choose(0))
     act(state, lib, Wait(16))
     assert instances(state, "blaze") == []
-    place.place(context_for(lib, state), "blaze", "tiny:home")
+    place.place(context_for(lib, state), "blaze", "tiny:home", made=False)
     assert instances(state, "blaze") == ["tiny:blaze"]
     act(state, lib, Wait(10))  # still dry: ticks 17 to 27
     assert instances(state, "blaze") == ["tiny:blaze"]
@@ -1150,7 +1150,9 @@ def test_a_roof_where_the_fire_burns_keeps_it_alight_in_the_same_rain(
 
     lib, state = world(tmp_path, entities=dousing(), sky=SHOWERS, here=("lean-to",))
     kindle(lib, state, "blaze")  # under the lean-to, at home
-    place.place(context_for(lib, state), "blaze", "tiny:cove")  # in the open
+    place.place(
+        context_for(lib, state), "blaze", "tiny:cove", made=False
+    )  # in the open
     act(state, lib, Wait(14))
     [roofed] = instances(state, "blaze")
     assert state.entities[roofed].location == "tiny:home"

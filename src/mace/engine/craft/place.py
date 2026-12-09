@@ -33,6 +33,7 @@ def place(
     location: str | None,
     events: list[Event] | None = None,
     *,
+    made: bool,
     transient: bool = False,
 ) -> str:
     """Set an entity down at a location.
@@ -47,6 +48,11 @@ def place(
         Where. None is where the player stands.
     events : list of Event or None
         Accumulator for `entity.placed`; None says nothing.
+    made : bool
+        Whether the player made it: true for a recipe's `place` output, for a
+        `place` effect run by a recipe or that says `made: true`, and for a
+        replacement of something already made. False for what content set down
+        on its own (an authored torch burning down to a stub).
     transient : bool
         Whether it goes when the player moves on. A placed fixture stays.
 
@@ -59,10 +65,11 @@ def place(
 
     where = context.state.location if location is None else location
     instance = spawn(reference, context, where, transient=transient)
-    made = context.state.entities[instance]
-    made.fresh = True
+    placed = context.state.entities[instance]
+    placed.fresh = True
+    placed.made = made
     if events is not None:
-        events.append(EntityPlaced(made.definition, instance, where))
+        events.append(EntityPlaced(placed.definition, instance, where))
     return instance
 
 
@@ -148,6 +155,11 @@ def replace(
     events : list of Event or None
         Accumulator for the removal and the placing; None says nothing.
 
+    Notes
+    -----
+    The replacement inherits `made` from what it replaces, so a made fire's
+    embers are made and an authored torch's stub is not.
+
     Returns
     -------
     str
@@ -155,7 +167,12 @@ def replace(
     """
     remove(context, entity, events, "replaced")
     return place(
-        context, reference, entity.location, events, transient=entity.transient
+        context,
+        reference,
+        entity.location,
+        events,
+        made=entity.made,
+        transient=entity.transient,
     )
 
 

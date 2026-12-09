@@ -19,6 +19,7 @@ that can hold a node anywhere, and this one has 64 columns.
 
 from __future__ import annotations
 
+from mace.cli.words import counted, listed
 from mace.session.view import Atlas, Place, Road
 
 __all__ = ["GLYPHS", "draw"]
@@ -270,7 +271,7 @@ def _listing(atlas: Atlas) -> list[str]:
     reachable: set[str] = set()
     here = named.get(atlas.here or "")
     if here is not None:
-        lines.append(f"  {here.name}{_sky(here)}")
+        lines.append(f"  {here.name}{_sky(here)}{_made(here)}")
         for road in atlas.roads:
             other = _other_end(road, here.location)
             if other is None:
@@ -278,9 +279,9 @@ def _listing(atlas: Atlas) -> list[str]:
             reachable.add(other)
             far = named.get(other)
             shut = "  (closed)" if road.closed else ""
+            beyond = "" if far is None else _sky(far) + _made(far)
             lines.append(
-                f"    {road.ticks:>2} ticks  {_name(named, other)}"
-                f"{'' if far is None else _sky(far)}{shut}"
+                f"    {road.ticks:>2} ticks  {_name(named, other)}{beyond}{shut}"
             )
 
     # Somewhere the player has been told about but cannot set off for is worth
@@ -294,7 +295,7 @@ def _listing(atlas: Atlas) -> list[str]:
         lines.append("")
         lines.append("  Elsewhere you know of:")
         for place in elsewhere:
-            lines.append(f"    {place.name}")
+            lines.append(f"    {place.name}{_made(place)}")
 
     # The lay of the land: a character grid cannot draw a river, but it can
     # say there is one. Unnamed features are shaded on the web map and left
@@ -304,6 +305,25 @@ def _listing(atlas: Atlas) -> list[str]:
         lines.append("")
         lines.append(f"  The lay of the land: {', '.join(lay)}.")
     return lines
+
+
+def _made(place: Place) -> str:
+    """Say what the player made and left standing at a place.
+
+    Parameters
+    ----------
+    place : Place
+        The node.
+
+    Returns
+    -------
+    str
+        `  — made here: Campfire, Lean-To`, or nothing.
+    """
+    if not place.made_here:
+        return ""
+    names = [counted(one.name, one.count) for one in place.made_here]
+    return f"  — made here: {listed(names)}"
 
 
 def _other_end(road: Road, here: str) -> str | None:

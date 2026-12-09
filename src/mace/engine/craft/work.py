@@ -220,7 +220,9 @@ def _answer(
         lost = _lose(context, near.lost, events)
         events.append(Narrated(near.miss.say))
         events.append(CraftFailed(using, targets, lost))
-        outcome = apply_all(near.miss.effects, context, source=near.scoped.id)
+        outcome = apply_all(
+            near.miss.effects, context, source=near.scoped.id, crafted=True
+        )
         events.extend(outcome.events)
         return Result(outcome, minutes)
 
@@ -231,7 +233,9 @@ def _answer(
         made = _make(context, fallback.output, fell.scoped.pack, events)
         events.append(Narrated(fallback.say or rules.nothing))
         events.append(CraftFailed(using, targets, lost, made=made))
-        outcome = apply_all(fallback.effects, context, source=fell.scoped.id)
+        outcome = apply_all(
+            fallback.effects, context, source=fell.scoped.id, crafted=True
+        )
         events.extend(outcome.events)
         return Result(outcome, minutes)
 
@@ -449,7 +453,7 @@ def _fail(
     events.append(CraftFailed(using, targets, rows, recipe=scoped.id))
     outcome = EffectOutcome()
     if failure is not None:
-        outcome = apply_all(failure.effects, context, source=scoped.id)
+        outcome = apply_all(failure.effects, context, source=scoped.id, crafted=True)
         events.extend(outcome.events)
     return Result(outcome, rules.try_minutes)
 
@@ -516,7 +520,7 @@ def _make(
         if output.place is not None:
             fixture = context.library.resolve(output.place, "entities", within=pack)
             for _ in range(output.qty):
-                world.place(context, fixture, None, events)
+                world.place(context, fixture, None, events, made=True)
             made.append({"place": fixture, "qty": output.qty})
             continue
         assert output.item is not None
@@ -615,7 +619,7 @@ def _work(
                 output.place, "entities", within=scoped.pack
             )
             for _ in range(output.qty):
-                world.place(context, fixture, None, events)
+                world.place(context, fixture, None, events, made=True)
             made.append({"place": fixture, "qty": output.qty})
             continue
         assert output.item is not None
@@ -640,7 +644,7 @@ def _work(
         }
         know.learn(context, scoped.id, events)
 
-    outcome = apply_all(recipe.effects, context, source=scoped.id)
+    outcome = apply_all(recipe.effects, context, source=scoped.id, crafted=True)
     events.extend(outcome.events)
     return Result(outcome, recipe.minutes)
 

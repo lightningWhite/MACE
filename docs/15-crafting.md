@@ -1237,7 +1237,7 @@ through two new conditions:
 |---|---|---|
 | `learnRecipe` | Ref | The player knows it. Emits `recipe.learned`. |
 | `learnVerb` | Ref | Unhides a verb with `known: false`. |
-| `place` | `{entity, at?}` | Sets a fixture down. `at` defaults to the player's location. What a recipe's `place` output does, open to scenes too. |
+| `place` | `{entity, at?, made?}` | Sets a fixture down. `at` defaults to the player's location. What a recipe's `place` output does, open to scenes too. `made` (default false; always true inside a recipe) says the player made it, so the place view and the map list it. |
 | `removeEntity` | `{entity}` | Gone from wherever it is. |
 | `replaceEntity` | `{entity, with}` | Swapped in place, keeping its location. |
 | `adjustSkill` | `{skill, delta, actor?}` | Teaching, or a lesson learned the hard way. Clamped to 0–100. |
@@ -2290,10 +2290,11 @@ numbers, and why:
 - The squall is five ticks at intensity 0.9 (it was three at 0.7), so rain on an
   unroofed player who has just lost the fire is dangerous and not an
   inconvenience. The chill is unchanged (18 ticks).
-- Place text: a location's description is the first entry whose `when` holds, so
-  every place has a roofed variant, first in its list, that says plainly that the
-  lean-to stands right here and you are under it. The craft `say` says it too.
-  Fixture descriptions are not shown by the place view or `look`.
+- Place text: a location's description is the first entry whose `when` holds. (Step
+  4d gave every place a roofed variant saying the lean-to stands right here; step
+  4e removed them, because the place view's "Here" line says it, see below.) The
+  craft `say` says it too. Fixture descriptions are not shown by the place view
+  or `look`.
 - The sodden shirt is not equippable, so it protects nothing; no gear was added.
 
 `scripts/first_night_survival.py` plays four scripted players over many seeds
@@ -2370,6 +2371,62 @@ finding 3 below).
   (`bench-go-idle`) only when nothing is picked or a try is in flight. It had
   borrowed `--warm`, the Use yellow family, and shared the muted look of the
   disabled buttons.
+
+- **What stands here (finding 5).** The view-model's `here` lists the
+  fixtures standing where the player is, each as `{name, note, count}`. The
+  rule: a fixture is listed when it is `visible` (the default) and either keeps
+  weather off (`shelter`) or burns down (`lifespan`), whoever put it there; or
+  the player made it (below) and it has `scenes` to offer. Authored scenery with
+  none of these (a heap, a rock, a tuft of grass) is already in the place's text
+  and is not listed, and neither is made ash with nothing left in it (dead
+  embers, spent tinder).
+- **How you stand is authored, not guessed.** A fixture may say `stand: under`
+  (a roof) or `stand: beside` (a fire); fixtures only, validated, in the
+  schema. The view sends the code as `note` (`"under"`, `"beside"` or null) and
+  each front-end words it: "you're under it", "you're beside it". With no
+  `stand` there is no note: `shelter` alone does not imply one, and the engine
+  reads no tag for it (a `nearby: {tag: roof}` condition in content is a
+  different thing and stays). The web draws one line under the story, `Here:
+  Campfire (you're beside it) · Lean-To (you're under it)`; the terminal prints
+  the same line under its standing line. There is still no sub-location:
+  standing under a roof is only the fixture being here.
+
+  ```yaml
+  - {id: lean-to, kind: fixture, name: "Lean-To", stand: under, shelter: {wet: 0.9}}
+  - {id: campfire, kind: fixture, name: "Campfire", stand: beside, shelter: {cold: 0.8}}
+  ```
+- **Equal things are counted.** Fixtures with the same name and `stand` are one
+  entry with a `count` ("Campfire ×2"), in the order of the first instance id
+  of each group; the map's `madeHere` counts the same way.
+- **Made is where it came from.** `EntityState.made` is set when something is
+  put into the world: true for a recipe's `place` output, for a `place` effect
+  run as one of a recipe's own effects, and for a `place` effect that says
+  `made: true` (default false, so a scene that sets a thing down does not claim
+  it was the player's work):
+
+  ```yaml
+  - {place: {entity: signal-pyre, at: ridge, made: true}}
+  ```
+
+  A replacement inherits it from what it replaces: `replaceEntity` and a
+  lifespan's `becomes` copy `made`, so a made fire's embers are made and an
+  authored torch's stub is not. `craft.place.place` takes `made` as an
+  explicit argument. It is session state, not in a save (a save is the action
+  log, which replays it the same way), so old saves load with it off for
+  whatever was authored.
+- **The map marks what you made.** `atlas.places[].madeHere` is what the
+  player made and left standing at that place, by the same listing rule as
+  `here` but only fixtures that were made, as `{name, count}`. Only places the
+  player has been to carry it, not ones they have only heard of. Burnt-out and
+  removed things are gone from the instances, so they leave the map; embers a
+  fire became are made and listed while they last. The web map draws a small
+  tent mark and the names beside the place (below a printed price, when price
+  shading is on), with `Made here: ...` as its tooltip, a sentence in the map's
+  accessible label and a line in the legend; the terminal's map listing appends
+  `— made here: Campfire ×2 and Lean-To`.
+- **First Night's roofed place texts are gone.** The place view says it now,
+  so each location's description is back to the one text per time of day. The
+  lean-to's craft `say` and description stay.
 
 #### Decisions made building step 4c
 

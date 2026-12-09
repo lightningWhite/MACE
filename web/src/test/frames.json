@@ -256,7 +256,8 @@
             "prices": {},
             "x": 0.0,
             "y": 120.0,
-            "elevation": 40.0
+            "elevation": 40.0,
+            "madeHere": []
           },
           {
             "location": "peasants-quest:hagans-castle",
@@ -270,7 +271,8 @@
             "prices": {},
             "x": 20.0,
             "y": 0.0,
-            "elevation": 460.0
+            "elevation": 460.0,
+            "madeHere": []
           },
           {
             "location": "peasants-quest:traders-post",
@@ -284,7 +286,8 @@
             "prices": {},
             "x": -60.0,
             "y": 160.0,
-            "elevation": 40.0
+            "elevation": 40.0,
+            "madeHere": []
           }
         ],
         "roads": [
@@ -344,7 +347,8 @@
       "submap": null,
       "stall": null,
       "timePressure": 1.0,
-      "combatMode": "tactical"
+      "combatMode": "tactical",
+      "here": []
     }
   },
   "steps": [
@@ -601,7 +605,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -615,7 +620,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -629,7 +635,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -643,7 +650,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -738,7 +746,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "tactical"
+          "combatMode": "tactical",
+          "here": []
         }
       }
     },
@@ -946,7 +955,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -960,7 +970,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -974,7 +985,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -988,7 +1000,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -1083,7 +1096,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "tactical"
+          "combatMode": "tactical",
+          "here": []
         }
       }
     },
@@ -1418,7 +1432,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -1432,7 +1447,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -1446,7 +1462,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -1460,7 +1477,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -1555,7 +1573,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "tactical"
+          "combatMode": "tactical",
+          "here": []
         }
       }
     }
@@ -1814,7 +1833,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -1828,7 +1848,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -1842,7 +1863,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -1856,7 +1878,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -1951,7 +1974,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -2159,7 +2183,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -2173,7 +2198,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -2187,7 +2213,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -2201,7 +2228,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -2296,7 +2324,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -2631,7 +2660,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -2645,7 +2675,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -2659,7 +2690,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -2673,7 +2705,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -2768,7 +2801,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -3066,7 +3100,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -3080,7 +3115,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -3094,7 +3130,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -3108,7 +3145,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -3203,7 +3241,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -3501,7 +3540,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -3515,7 +3555,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -3529,7 +3570,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -3543,7 +3585,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -3638,7 +3681,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     }
@@ -3934,7 +3978,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -3948,7 +3993,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -3962,7 +4008,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -3976,7 +4023,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -4071,7 +4119,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -4279,7 +4328,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -4293,7 +4343,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -4307,7 +4358,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -4321,7 +4373,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -4416,7 +4469,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -4751,7 +4805,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -4765,7 +4820,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -4779,7 +4835,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -4793,7 +4850,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -4888,7 +4946,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -5186,7 +5245,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -5200,7 +5260,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -5214,7 +5275,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -5228,7 +5290,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -5323,7 +5386,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -5621,7 +5685,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -5635,7 +5700,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -5649,7 +5715,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -5663,7 +5730,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -5758,7 +5826,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -6056,7 +6125,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -6070,7 +6140,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -6084,7 +6155,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -6098,7 +6170,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -6193,7 +6266,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -6491,7 +6565,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -6505,7 +6580,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -6519,7 +6595,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -6533,7 +6610,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -6628,7 +6706,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -6926,7 +7005,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -6940,7 +7020,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -6954,7 +7035,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -6968,7 +7050,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -7063,7 +7146,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -7361,7 +7445,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -7375,7 +7460,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -7389,7 +7475,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -7403,7 +7490,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -7498,7 +7586,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -7788,7 +7877,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -7802,7 +7892,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -7816,7 +7907,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -7830,7 +7922,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -7925,7 +8018,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -8215,7 +8309,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -8229,7 +8324,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -8243,7 +8339,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -8257,7 +8354,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -8352,7 +8450,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -8650,7 +8749,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -8664,7 +8764,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -8678,7 +8779,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -8692,7 +8794,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -8787,7 +8890,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -9085,7 +9189,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -9099,7 +9204,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -9113,7 +9219,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -9127,7 +9234,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -9222,7 +9330,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -9471,7 +9580,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -9485,7 +9595,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -9499,7 +9610,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -9513,7 +9625,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -9608,7 +9721,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     },
@@ -9897,7 +10011,8 @@
                 "prices": {},
                 "x": 0.0,
                 "y": 120.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:hagans-castle",
@@ -9911,7 +10026,8 @@
                 "prices": {},
                 "x": 20.0,
                 "y": 0.0,
-                "elevation": 460.0
+                "elevation": 460.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:traders-post",
@@ -9925,7 +10041,8 @@
                 "prices": {},
                 "x": -60.0,
                 "y": 160.0,
-                "elevation": 40.0
+                "elevation": 40.0,
+                "madeHere": []
               },
               {
                 "location": "peasants-quest:troll-bridge",
@@ -9939,7 +10056,8 @@
                 "prices": {},
                 "x": 10.0,
                 "y": 60.0,
-                "elevation": 120.0
+                "elevation": 120.0,
+                "madeHere": []
               }
             ],
             "roads": [
@@ -10034,7 +10152,8 @@
           "submap": null,
           "stall": null,
           "timePressure": 1.0,
-          "combatMode": "reflex"
+          "combatMode": "reflex",
+          "here": []
         }
       }
     }

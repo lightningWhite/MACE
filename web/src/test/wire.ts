@@ -56,10 +56,17 @@ export function afterStep(index: number): Frame {
  */
 const craftWire = crafted as unknown as {
   opening: Frame;
+  firstNight: { steps: Array<{ action: Record<string, unknown>; frame: Frame }> };
   steps: Array<{ action: Record<string, unknown>; frame: Frame }>;
 };
 export const craftOpening: Frame = craftWire.opening;
 export const craftSteps = craftWire.steps;
+
+/**
+ * First Night after a lean-to and a fire (the last recorded frame): a place
+ * with things standing in it (`view.here`) and made there (`madeHere`).
+ */
+export const nightFrames: Frame[] = craftWire.firstNight.steps.map((step) => step.frame);
 
 /** The frame the nth scripted action of the crafting playthrough produced. */
 export function afterCraft(index: number): Frame {

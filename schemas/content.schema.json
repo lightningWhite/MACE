@@ -3120,6 +3120,22 @@
           "description": "The share of each hazard tag kept off, 0 to 1. A bare list of tags means 1 for each.",
           "title": "Shelter"
         },
+        "stand": {
+          "anyOf": [
+            {
+              "enum": [
+                "under",
+                "beside"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stand"
+        },
         "scenes": {
           "default": [],
           "items": {
@@ -5687,12 +5703,12 @@
       "type": "object"
     },
     "Place": {
-      "description": "Set a fixture down: what a recipe's `place` output does, open to scenes.\n\nNot transient, unlike `spawnEntity`'s default: a fire set down stays\nwhere it was lit when the player walks away.\n\nAttributes\n----------\nentity : str\n    The fixture's definition.\nat : str or None\n    Where. None is the player's location.",
+      "description": "Set a fixture down: what a recipe's `place` output does, open to scenes.\n\nNot transient, unlike `spawnEntity`'s default: a fire set down stays\nwhere it was lit when the player walks away.\n\nAttributes\n----------\nentity : str\n    The fixture's definition.\nat : str or None\n    Where. None is the player's location.\nmade : bool\n    Whether it counts as something the player made, so the place view and\n    the map list it. A recipe's own `place` effect always does; elsewhere\n    it is off unless this says so.",
       "oneOf": [
         {
           "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*:)?[a-z0-9]+(?:-[a-z0-9]+)*$",
           "type": "string",
-          "description": "Set a fixture down: what a recipe's `place` output does, open to scenes.\n\nNot transient, unlike `spawnEntity`'s default: a fire set down stays\nwhere it was lit when the player walks away.\n\nAttributes\n----------\nentity : str\n    The fixture's definition.\nat : str or None\n    Where. None is the player's location."
+          "description": "Set a fixture down: what a recipe's `place` output does, open to scenes.\n\nNot transient, unlike `spawnEntity`'s default: a fire set down stays\nwhere it was lit when the player walks away.\n\nAttributes\n----------\nentity : str\n    The fixture's definition.\nat : str or None\n    Where. None is the player's location.\nmade : bool\n    Whether it counts as something the player made, so the place view and\n    the map list it. A recipe's own `place` effect always does; elsewhere\n    it is off unless this says so."
         },
         {
           "additionalProperties": false,
@@ -5715,6 +5731,11 @@
               ],
               "default": null,
               "title": "At"
+            },
+            "made": {
+              "default": false,
+              "title": "Made",
+              "type": "boolean"
             }
           },
           "required": [
