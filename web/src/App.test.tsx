@@ -485,6 +485,22 @@ describe("the panels", () => {
     }
   });
 
+  it("sends a use action for a stack with a use, and puts the sheet away for the story", async () => {
+    const user = userEvent.setup();
+    const service = fakeService();
+    stub(service);
+    render(<App />);
+    await play(user);
+
+    await user.click(screen.getByRole("tab", { name: "Pack" }));
+    const pack = screen.getByRole("region", { name: "Pack" });
+    await user.click(within(pack).getByRole("button", { name: "Use Bread" }));
+    const sent = service.calls.find((call) => call.path.endsWith("/actions"));
+    expect(sent?.body).toEqual({ kind: "use", item: "fantasy.core:bread" });
+    // The sheet is down, so the story (where the result is told) shows.
+    expect(document.querySelector(".shell")!.classList.contains("sheet-open")).toBe(false);
+  });
+
   it("reads the journal's current stage", async () => {
     const user = userEvent.setup();
     stub(fakeService());
@@ -632,6 +648,16 @@ describe("combat", () => {
       "disabled",
       false,
     );
+  });
+
+  it("does not let the pack's use buttons act in a fight", async () => {
+    const user = userEvent.setup();
+    await reach(user);
+    await screen.findByText(/The troll drops its weight low/);
+    await user.click(screen.getByRole("tab", { name: "Pack" }));
+    const pack = screen.getByRole("region", { name: "Pack" });
+    const button = within(pack).getByRole("button", { name: "Use Bread" });
+    expect((button as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("turns the top bar into the fight bar, with both pools, and puts the tab bar away", async () => {

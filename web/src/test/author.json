@@ -7854,6 +7854,25 @@
           "entries": null
         },
         {
+          "id": "entity.item.use.verb",
+          "title": "What's the word for using it?",
+          "help": "The word on its button in the pack: Eat, Drink, Read. Left blank, it says Use. Only means something once it has something to do (the question above).",
+          "optional": true,
+          "binds": "entities[{id}].item.use.verb",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": false,
+          "field": {
+            "kind": "text",
+            "optional": true,
+            "interactive": false,
+            "hint": "e.g. Eat",
+            "placeholder": "Eat"
+          },
+          "entries": null
+        },
+        {
           "id": "entity.item.baseValue",
           "title": "What's it worth?",
           "help": "The price anchor a `simple` or `market` economy prices around.",

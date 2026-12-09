@@ -390,7 +390,7 @@ and was away; revisit any of these at the next playtest):
       Character panel (3). Golden: the shelter-test recording changes on
       purpose; `tests/golden/` unchanged.
 - [x] Place view "Here", "you're under it", map marks for what you made (5).
-- [ ] Use from the pack, `use.verb`, pack groups; roast crab eaten from
+- [x] Use from the pack, `use.verb`, pack groups; roast crab eaten from
       the pack (6).
 - [ ] Rest until morning, interrupted by danger; ADR-0023 (7).
 - [ ] First Night re-checked with `scripts/first_night_survival.py` after

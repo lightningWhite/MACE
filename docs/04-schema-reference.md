@@ -714,10 +714,25 @@ An item's `use` block is what makes it worth carrying rather than worth selling:
     stackable: true
     baseValue: 2
     use:
+      verb: Eat
       consumed: true
       effects:
         - {adjustStat: {actor: player, stat: stamina, delta: 6, reason: "bread"}}
 ```
+
+`verb` is optional: the word on the button ("Eat", "Drink", "Read"), "Use" when
+absent. With the example above the terminal's menu says "Eat Bread" (the
+shipped `fantasy.core` bread has no verb, so it still says "Use Bread"). The
+view-model's `carried` stacks send the verb as `use` (null for an item with no
+`use`) and the equip slot as `wear` (null for an item with no `equipSlot`), so
+the web's Pack panel can group and offer a button without reading content. Like
+`consumed`, `verb` is only meaningful alongside `effects`, which a `use` block
+needs anyway.
+
+Using something while a scene or encounter is waiting on an answer does not
+swallow the question: the use happens, then the same `choices` are offered
+again. (From the general menu the menu is simply rebuilt.) In a fight it is
+refused, as every non-fight action is.
 
 The engine offers every usable thing in the player's pack as a menu option, and
 as a `use:<item>` response inside a fight. Using something costs no tick by

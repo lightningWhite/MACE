@@ -215,19 +215,25 @@
           "item": "fantasy.core:bread",
           "name": "Bread",
           "qty": 4,
-          "value": 2.0
+          "value": 2.0,
+          "use": "Use",
+          "wear": null
         },
         {
           "item": "fantasy.core:gold",
           "name": "Gold",
           "qty": 4,
-          "value": 1.0
+          "value": 1.0,
+          "use": null,
+          "wear": null
         },
         {
           "item": "peasants-quest:reaping-hook",
           "name": "Reaping Hook",
           "qty": 1,
-          "value": 3.0
+          "value": 3.0,
+          "use": null,
+          "wear": "mainHand"
         }
       ],
       "journal": [
@@ -564,19 +570,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 4,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -914,19 +926,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 4,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -1391,19 +1409,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 4,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -1792,19 +1816,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 4,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -2142,19 +2172,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 4,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -2619,19 +2655,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 4,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -3059,19 +3101,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 4,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -3499,19 +3547,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 4,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -3937,19 +3991,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 2,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -4287,19 +4347,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 2,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -4764,19 +4830,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 2,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -5204,19 +5276,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 2,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -5644,19 +5722,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 2,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -6084,19 +6168,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 2,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -6524,19 +6614,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 2,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -6964,19 +7060,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 2,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -7404,19 +7506,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 2,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -7836,19 +7944,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 2,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -8268,19 +8382,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 2,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -8708,19 +8828,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 2,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -9148,19 +9274,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 2,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -9539,19 +9671,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 2,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [
@@ -9970,19 +10108,25 @@
               "item": "fantasy.core:bread",
               "name": "Bread",
               "qty": 2,
-              "value": 2.0
+              "value": 2.0,
+              "use": "Use",
+              "wear": null
             },
             {
               "item": "fantasy.core:gold",
               "name": "Gold",
               "qty": 4,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "peasants-quest:reaping-hook",
               "name": "Reaping Hook",
               "qty": 1,
-              "value": 3.0
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand"
             }
           ],
           "journal": [

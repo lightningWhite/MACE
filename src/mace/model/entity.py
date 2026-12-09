@@ -44,6 +44,7 @@ __all__ = [
     "EnvResponse",
     "ItemProps",
     "ItemUse",
+    "use_verb",
     "Lifespan",
     "InventoryEntry",
     "Merchant",
@@ -339,10 +340,29 @@ class ItemUse(ContentModel):
         What using it does.
     consumed : bool
         Whether the item is spent in the using.
+    verb : str or None
+        The word on the button: "Eat", "Drink", "Read". `None` says "Use".
     """
 
     effects: tuple[Effect, ...] = Field(min_length=1)
     consumed: bool = False
+    verb: str | None = Field(default=None, min_length=1, max_length=24)
+
+
+def use_verb(use: ItemUse) -> str:
+    """The word that offers an item's use: its `verb`, else "Use".
+
+    Parameters
+    ----------
+    use : ItemUse
+        The item's `use` block.
+
+    Returns
+    -------
+    str
+        What the button or menu line says.
+    """
+    return use.verb or "Use"
 
 
 class WornEffects(ContentModel):

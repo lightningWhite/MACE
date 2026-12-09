@@ -661,6 +661,10 @@ export interface Carried {
   name: string;
   qty: number;
   value: number | null;
+  /** The word for using it ("Eat", "Drink", "Use"), or null: no `use`. */
+  use: string | null;
+  /** The equipment slot it goes in, or null: it cannot be worn or wielded. */
+  wear: string | null;
 }
 
 export interface Entry {
@@ -993,6 +997,7 @@ export type Action =
   | { kind: "settings.combat-mode"; combatMode: string | null }
   | { kind: "settings.crafting-help"; level: string | null }
   | { kind: "think" }
+  | { kind: "use"; item: string }
   | { kind: "craft"; using: string[]; targets: string[]; choice?: number }
   | { kind: "make"; recipe: string; using?: Record<string, string> };
 

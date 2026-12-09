@@ -832,7 +832,18 @@ export function App({
           </div>
         )}
         {panel === "character" && <Character sheet={frame.view.sheet} />}
-        {panel === "pack" && <Pack carried={frame.view.carried} />}
+        {panel === "pack" && (
+          <Pack
+            carried={frame.view.carried}
+            busy={busy || fight !== null}
+            onUse={(item) => {
+              // The result is told in the story, so a phone's sheet comes
+              // down to show it, the way a journey from the map does.
+              setSheet(false);
+              answer({ kind: "use", item });
+            }}
+          />
+        )}
         {panel === "journal" && <Journal journal={frame.view.journal} />}
         {panel === "bench" && bench !== undefined && (
           <Workbench

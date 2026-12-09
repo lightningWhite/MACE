@@ -2398,6 +2398,32 @@ finding 3 below).
 - **Equal things are counted.** Fixtures with the same name and `stand` are one
   entry with a `count` ("Campfire ×2"), in the order of the first instance id
   of each group; the map's `madeHere` counts the same way.
+- **Food is made, then eaten from the pack (finding 6).** Making a thing never
+  eats it: a recipe's `say` says what you cooked, and the dish lands in the
+  pack. An item with `item.use` is eaten from there. `use.verb` (optional, "Eat",
+  "Drink", "Read"; "Use" when absent) is the word on the button, in the web's
+  Pack and in the terminal's menu ("Eat Roast Crab"). The view-model's `carried`
+  stacks carry what a front-end needs, decided in Python: `use` (the verb, or
+  null) and `wear` (the equip slot, or null). The Pack panel groups from those
+  alone: **To eat and use** (anything with `use`, each with a button that sends
+  the existing `use` action, disabled while busy), **To wear or wield** (a
+  `wear` and no `use`, listed only: equipping is a menu option in the story, not
+  an action, so the pack offers no button yet) and **Other things**; an empty
+  group is hidden. Eating on a phone closes the sheet to show the story, where
+  the result is told, like a journey from the map. First Night's roast crab is
+  `use: {verb: Eat, consumed: true}` for warmth and a little health. Cooking
+  gives nothing; eating gives it. A use made while a scene or encounter question
+  is open does not discard it: the same choices are offered again afterwards.
+
+  ```yaml
+  use:
+    verb: Eat
+    consumed: true
+    effects:
+      - say: "You crack it open and eat it with your fingers, hot, and burn your mouth, and do not care. It is the best thing you have ever eaten. The warmth goes all the way down."
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 4, reason: "a hot meal"}}
+      - {applyModifier: {actor: player, stat: endurance, add: 20, ticks: 6, stacks: false, label: "a hot meal"}}
+  ```
 - **Made is where it came from.** `EntityState.made` is set when something is
   put into the world: true for a recipe's `place` output, for a `place` effect
   run as one of a recipe's own effects, and for a `place` effect that says

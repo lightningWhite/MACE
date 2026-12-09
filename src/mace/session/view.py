@@ -49,6 +49,7 @@ from mace.engine.stats import effective, pool_bounds
 from mace.engine.step import context_for
 from mace.engine.world import climate_of, observe
 from mace.model import Entity, Location, MapFeature, Quest, Route
+from mace.model.entity import use_verb
 
 __all__ = [
     "Atlas",
@@ -130,12 +131,22 @@ class Carried:
         How many.
     value : float or None
         The item's price anchor, where it has one.
+    use : str or None
+        The word for using it ("Eat", "Drink", "Use"), or None when it has no
+        `use`. A front-end offers the `use` action under that word; it never
+        reads content to find out whether it may.
+    wear : str or None
+        The equipment slot it goes in, or None when it cannot be put on or
+        wielded. Equipping is a menu option today, not an action, so the web
+        only groups by this.
     """
 
     item: str
     name: str
     qty: int
     value: float | None
+    use: str | None = None
+    wear: str | None = None
 
     def record(self) -> dict[str, Any]:
         """The stack, JSON-safe.
@@ -150,6 +161,8 @@ class Carried:
             "name": self.name,
             "qty": self.qty,
             "value": self.value,
+            "use": self.use,
+            "wear": self.wear,
         }
 
 
@@ -1055,16 +1068,17 @@ def _carried(context: RuleContext) -> tuple[Carried, ...]:
         if inventory[item] <= 0:
             continue
         found = _entity(context, item)
+        props = None if found is None else found.item
         stacks.append(
             Carried(
                 item=item,
                 name=item if found is None else found.name,
                 qty=int(inventory[item]),
-                value=(
-                    None
-                    if found is None or found.item is None
-                    else found.item.base_value
+                value=None if props is None else props.base_value,
+                use=(
+                    None if props is None or props.use is None else use_verb(props.use)
                 ),
+                wear=None if props is None else props.equip_slot,
             )
         )
     return tuple(stacks)

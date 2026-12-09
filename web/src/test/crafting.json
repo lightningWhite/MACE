@@ -190,49 +190,65 @@
                 "item": "first-night:beach-cobble",
                 "name": "Beach Cobble",
                 "qty": 2,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:driftwood-limb",
                 "name": "Driftwood Limb",
                 "qty": 2,
-                "value": 1.0
+                "value": 1.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:dry-grass",
                 "name": "Dry Grass",
                 "qty": 4,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:dry-twig",
                 "name": "Dry Twig",
                 "qty": 10,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:flint-nodule",
                 "name": "Flint Nodule",
                 "qty": 1,
-                "value": 2.0
+                "value": 2.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:palm-frond",
                 "name": "Palm Frond",
                 "qty": 1,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:pocketknife",
                 "name": "Pocketknife",
                 "qty": 1,
-                "value": 3.0
+                "value": 3.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:wet-shirt",
                 "name": "Sodden Shirt",
                 "qty": 1,
-                "value": 1.0
+                "value": 1.0,
+                "use": null,
+                "wear": null
               }
             ],
             "journal": [
@@ -636,49 +652,65 @@
                 "item": "first-night:beach-cobble",
                 "name": "Beach Cobble",
                 "qty": 2,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:driftwood-limb",
                 "name": "Driftwood Limb",
                 "qty": 2,
-                "value": 1.0
+                "value": 1.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:dry-grass",
                 "name": "Dry Grass",
                 "qty": 3,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:dry-twig",
                 "name": "Dry Twig",
                 "qty": 10,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:flint-nodule",
                 "name": "Flint Nodule",
                 "qty": 1,
-                "value": 2.0
+                "value": 2.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:palm-frond",
                 "name": "Palm Frond",
                 "qty": 1,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:pocketknife",
                 "name": "Pocketknife",
                 "qty": 1,
-                "value": 3.0
+                "value": 3.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:wet-shirt",
                 "name": "Sodden Shirt",
                 "qty": 1,
-                "value": 1.0
+                "value": 1.0,
+                "use": null,
+                "wear": null
               }
             ],
             "journal": [
@@ -1162,49 +1194,65 @@
                 "item": "first-night:beach-cobble",
                 "name": "Beach Cobble",
                 "qty": 2,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:driftwood-limb",
                 "name": "Driftwood Limb",
                 "qty": 2,
-                "value": 1.0
+                "value": 1.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:dry-grass",
                 "name": "Dry Grass",
                 "qty": 3,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:dry-twig",
                 "name": "Dry Twig",
                 "qty": 7,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:flint-nodule",
                 "name": "Flint Nodule",
                 "qty": 1,
-                "value": 2.0
+                "value": 2.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:palm-frond",
                 "name": "Palm Frond",
                 "qty": 1,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:pocketknife",
                 "name": "Pocketknife",
                 "qty": 1,
-                "value": 3.0
+                "value": 3.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:wet-shirt",
                 "name": "Sodden Shirt",
                 "qty": 1,
-                "value": 1.0
+                "value": 1.0,
+                "use": null,
+                "wear": null
               }
             ],
             "journal": [
@@ -1742,49 +1790,65 @@
                 "item": "first-night:beach-cobble",
                 "name": "Beach Cobble",
                 "qty": 2,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:driftwood-limb",
                 "name": "Driftwood Limb",
                 "qty": 1,
-                "value": 1.0
+                "value": 1.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:dry-grass",
                 "name": "Dry Grass",
                 "qty": 3,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:dry-twig",
                 "name": "Dry Twig",
                 "qty": 7,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:flint-nodule",
                 "name": "Flint Nodule",
                 "qty": 1,
-                "value": 2.0
+                "value": 2.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:palm-frond",
                 "name": "Palm Frond",
                 "qty": 1,
-                "value": 0.0
+                "value": 0.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:pocketknife",
                 "name": "Pocketknife",
                 "qty": 1,
-                "value": 3.0
+                "value": 3.0,
+                "use": null,
+                "wear": null
               },
               {
                 "item": "first-night:wet-shirt",
                 "name": "Sodden Shirt",
                 "qty": 1,
-                "value": 1.0
+                "value": 1.0,
+                "use": null,
+                "wear": null
               }
             ],
             "journal": [
@@ -2267,31 +2331,41 @@
           "item": "spear-test:flint-shard",
           "name": "Flint Shard",
           "qty": 3,
-          "value": 2.0
+          "value": 2.0,
+          "use": null,
+          "wear": null
         },
         {
           "item": "spear-test:obsidian-blade",
           "name": "Obsidian Blade",
           "qty": 2,
-          "value": 40.0
+          "value": 40.0,
+          "use": null,
+          "wear": null
         },
         {
           "item": "spear-test:pebble",
           "name": "Pebble",
           "qty": 1,
-          "value": 0.0
+          "value": 0.0,
+          "use": null,
+          "wear": null
         },
         {
           "item": "spear-test:stick",
           "name": "Stick",
           "qty": 3,
-          "value": 1.0
+          "value": 1.0,
+          "use": null,
+          "wear": null
         },
         {
           "item": "spear-test:vine",
           "name": "Vine",
           "qty": 3,
-          "value": 1.0
+          "value": 1.0,
+          "use": null,
+          "wear": null
         }
       ],
       "journal": [],
@@ -2472,31 +2546,41 @@
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
               "qty": 3,
-              "value": 2.0
+              "value": 2.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:obsidian-blade",
               "name": "Obsidian Blade",
               "qty": 2,
-              "value": 40.0
+              "value": 40.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:pebble",
               "name": "Pebble",
               "qty": 1,
-              "value": 0.0
+              "value": 0.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:stick",
               "name": "Stick",
               "qty": 3,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:vine",
               "name": "Vine",
               "qty": 3,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             }
           ],
           "journal": [],
@@ -2680,31 +2764,41 @@
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
               "qty": 3,
-              "value": 2.0
+              "value": 2.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:obsidian-blade",
               "name": "Obsidian Blade",
               "qty": 2,
-              "value": 40.0
+              "value": 40.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:pebble",
               "name": "Pebble",
               "qty": 1,
-              "value": 0.0
+              "value": 0.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:stick",
               "name": "Stick",
               "qty": 3,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:vine",
               "name": "Vine",
               "qty": 3,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             }
           ],
           "journal": [],
@@ -2899,31 +2993,41 @@
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
               "qty": 3,
-              "value": 2.0
+              "value": 2.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:obsidian-blade",
               "name": "Obsidian Blade",
               "qty": 2,
-              "value": 40.0
+              "value": 40.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:pebble",
               "name": "Pebble",
               "qty": 1,
-              "value": 0.0
+              "value": 0.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:stick",
               "name": "Stick",
               "qty": 3,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:vine",
               "name": "Vine",
               "qty": 3,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             }
           ],
           "journal": [],
@@ -3120,31 +3224,41 @@
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
               "qty": 3,
-              "value": 2.0
+              "value": 2.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:obsidian-blade",
               "name": "Obsidian Blade",
               "qty": 2,
-              "value": 40.0
+              "value": 40.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:pebble",
               "name": "Pebble",
               "qty": 1,
-              "value": 0.0
+              "value": 0.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:stick",
               "name": "Stick",
               "qty": 3,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:vine",
               "name": "Vine",
               "qty": 3,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             }
           ],
           "journal": [],
@@ -3343,31 +3457,41 @@
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
               "qty": 3,
-              "value": 2.0
+              "value": 2.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:obsidian-blade",
               "name": "Obsidian Blade",
               "qty": 2,
-              "value": 40.0
+              "value": 40.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:pebble",
               "name": "Pebble",
               "qty": 1,
-              "value": 0.0
+              "value": 0.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:stick",
               "name": "Stick",
               "qty": 3,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:vine",
               "name": "Vine",
               "qty": 3,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             }
           ],
           "journal": [],
@@ -3633,37 +3757,49 @@
               "item": "spear-test:crude-spear",
               "name": "Crude Spear",
               "qty": 1,
-              "value": 5.0
+              "value": 5.0,
+              "use": null,
+              "wear": "mainHand"
             },
             {
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
               "qty": 3,
-              "value": 2.0
+              "value": 2.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:obsidian-blade",
               "name": "Obsidian Blade",
               "qty": 1,
-              "value": 40.0
+              "value": 40.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:pebble",
               "name": "Pebble",
               "qty": 1,
-              "value": 0.0
+              "value": 0.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:stick",
               "name": "Stick",
               "qty": 2,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:vine",
               "name": "Vine",
               "qty": 2,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             }
           ],
           "journal": [],
@@ -3977,31 +4113,41 @@
               "item": "spear-test:crude-spear",
               "name": "Crude Spear",
               "qty": 2,
-              "value": 5.0
+              "value": 5.0,
+              "use": null,
+              "wear": "mainHand"
             },
             {
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
               "qty": 3,
-              "value": 2.0
+              "value": 2.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:pebble",
               "name": "Pebble",
               "qty": 1,
-              "value": 0.0
+              "value": 0.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:stick",
               "name": "Stick",
               "qty": 1,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:vine",
               "name": "Vine",
               "qty": 1,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             }
           ],
           "journal": [],
@@ -4238,31 +4384,41 @@
               "item": "spear-test:crude-spear",
               "name": "Crude Spear",
               "qty": 2,
-              "value": 5.0
+              "value": 5.0,
+              "use": null,
+              "wear": "mainHand"
             },
             {
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
               "qty": 3,
-              "value": 2.0
+              "value": 2.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:pebble",
               "name": "Pebble",
               "qty": 1,
-              "value": 0.0
+              "value": 0.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:stick",
               "name": "Stick",
               "qty": 1,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:vine",
               "name": "Vine",
               "qty": 1,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             }
           ],
           "journal": [],
@@ -4510,31 +4666,41 @@
               "item": "spear-test:crude-spear",
               "name": "Crude Spear",
               "qty": 2,
-              "value": 5.0
+              "value": 5.0,
+              "use": null,
+              "wear": "mainHand"
             },
             {
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
               "qty": 3,
-              "value": 2.0
+              "value": 2.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:pebble",
               "name": "Pebble",
               "qty": 1,
-              "value": 0.0
+              "value": 0.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:stick",
               "name": "Stick",
               "qty": 1,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:vine",
               "name": "Vine",
               "qty": 1,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             }
           ],
           "journal": [],
@@ -4831,19 +4997,25 @@
               "item": "spear-test:crude-spear",
               "name": "Crude Spear",
               "qty": 3,
-              "value": 5.0
+              "value": 5.0,
+              "use": null,
+              "wear": "mainHand"
             },
             {
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
               "qty": 3,
-              "value": 2.0
+              "value": 2.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:stick",
               "name": "Stick",
               "qty": 1,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             }
           ],
           "journal": [],
@@ -5078,19 +5250,25 @@
               "item": "spear-test:crude-spear",
               "name": "Crude Spear",
               "qty": 3,
-              "value": 5.0
+              "value": 5.0,
+              "use": null,
+              "wear": "mainHand"
             },
             {
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
               "qty": 3,
-              "value": 2.0
+              "value": 2.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:stick",
               "name": "Stick",
               "qty": 1,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             }
           ],
           "journal": [],
@@ -5395,19 +5573,25 @@
               "item": "spear-test:crude-spear",
               "name": "Crude Spear",
               "qty": 3,
-              "value": 5.0
+              "value": 5.0,
+              "use": null,
+              "wear": "mainHand"
             },
             {
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
               "qty": 3,
-              "value": 2.0
+              "value": 2.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:stick",
               "name": "Stick",
               "qty": 1,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             }
           ],
           "journal": [],
@@ -5657,19 +5841,25 @@
               "item": "spear-test:crude-spear",
               "name": "Crude Spear",
               "qty": 3,
-              "value": 5.0
+              "value": 5.0,
+              "use": null,
+              "wear": "mainHand"
             },
             {
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
               "qty": 3,
-              "value": 2.0
+              "value": 2.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:stick",
               "name": "Stick",
               "qty": 1,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             }
           ],
           "journal": [],
@@ -5916,19 +6106,25 @@
               "item": "spear-test:crude-spear",
               "name": "Crude Spear",
               "qty": 3,
-              "value": 5.0
+              "value": 5.0,
+              "use": null,
+              "wear": "mainHand"
             },
             {
               "item": "spear-test:flint-shard",
               "name": "Flint Shard",
               "qty": 3,
-              "value": 2.0
+              "value": 2.0,
+              "use": null,
+              "wear": null
             },
             {
               "item": "spear-test:stick",
               "name": "Stick",
               "qty": 1,
-              "value": 1.0
+              "value": 1.0,
+              "use": null,
+              "wear": null
             }
           ],
           "journal": [],

@@ -110,7 +110,7 @@ from mace.model import (
 )
 from mace.model.calendar import STANDARD_YEAR
 from mace.model.effects import Rest
-from mace.model.entity import RelativeStat
+from mace.model.entity import RelativeStat, use_verb
 from mace.model.text import DescriptionLine, SayLine
 
 __all__ = ["StepResult", "begin", "context_for", "spawn", "step"]
@@ -431,8 +431,32 @@ def _perform(action: Action, context: RuleContext, events: list[Event]) -> bool:
         return _run_scene(context.qualify(action.scene, "scenes"), context, events)
 
     if isinstance(action, Use):
+        # A question a scene or an encounter has asked is still the question
+        # after you have eaten something: the pack can be opened at any time,
+        # so a use must not swallow it. The general menu is different, it is
+        # rebuilt after every action anyway.
+        kept = state.pending
+        if kept is not None and kept.scene == OPTIONS_MENU:
+            kept = None
         state.pending = None
-        return _use(context.qualify(action.item, "entities"), context, events)
+        restart = _use(context.qualify(action.item, "entities"), context, events)
+        if (
+            kept is not None
+            and not restart
+            and state.pending is None
+            and state.outcome is Outcome.PLAYING
+        ):
+            state.pending = kept
+            events.append(
+                ChoicesOffered(
+                    kept.scene,
+                    tuple(
+                        ChoiceOffered(option.prompt, option.available, option.hint)
+                        for option in kept.options
+                    ),
+                )
+            )
+        return restart
 
     if isinstance(action, ChangeCraftingHelp):
         return _change_crafting_help(action, context, events)
@@ -2928,7 +2952,11 @@ def _offer_options(context: RuleContext, events: list[Event]) -> None:
         # inventory panel will show these somewhere else entirely; the menu
         # is what a terminal has.
         for item_id, definition in usable(context):
-            options.append(PendingChoice(prompt=f"Use {definition.name}", use=item_id))
+            assert definition.item is not None and definition.item.use is not None
+            verb = use_verb(definition.item.use)
+            options.append(
+                PendingChoice(prompt=f"{verb} {definition.name}", use=item_id)
+            )
         for item_id, definition in equippable(context):
             verb = "Wield" if is_weapon(definition) else "Wear"
             options.append(

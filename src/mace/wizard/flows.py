@@ -1028,6 +1028,19 @@ ENTITY = Flow(
             visible_when=("entity.kind", "item"),
         ),
         Step(
+            id="entity.item.use.verb",
+            title="What's the word for using it?",
+            binds="entities[{id}].item.use.verb",
+            field=Text(placeholder="Eat", optional=True),
+            help=(
+                "The word on its button in the pack: Eat, Drink, Read. Left "
+                "blank, it says Use. Only means something once it has "
+                "something to do (the question above)."
+            ),
+            optional=True,
+            visible_when=("entity.kind", "item"),
+        ),
+        Step(
             id="entity.item.baseValue",
             title="What's it worth?",
             binds="entities[{id}].item.baseValue",

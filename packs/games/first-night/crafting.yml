@@ -286,9 +286,7 @@ recipes:
       - {anyOf: [heat, embers], label: "a fire to hold it over", consumed: false}
     minutes: 20
     output: [{item: roast-crab}]
-    effects:
-      - {adjustStat: {actor: player, stat: hitpoints, delta: 4, reason: "a hot meal"}}
-    say: "You spit the crab on the stick and turn it over the flames until it goes red. It is the best thing you have ever eaten."
+    say: "You spit the crab on the stick and turn it over the flames until the shell goes red and the smell comes up. It wants eating while it is hot."
 
   # The same idea, bare-handed: it works, and costs a burnt hand. A recipe in
   # its own right so the stick is a better idea, not a lock.
@@ -302,10 +300,9 @@ recipes:
     minutes: 20
     output: [{item: roast-crab}]
     effects:
-      - {adjustStat: {actor: player, stat: hitpoints, delta: 4, reason: "a hot meal"}}
       - {adjustStat: {actor: player, stat: hitpoints, delta: -2, reason: "a burnt hand"}}
     hint: "You could hold it over the fire."
-    say: "You hold the crab in your fingers over the flames until it goes red. It is cooked, and so, a little, is your hand. A stick would have been kinder."
+    say: "You hold the crab in your fingers over the flames until it goes red. It is cooked, and so, a little, is your hand. A stick would have been kinder. It will keep a moment, for eating."
 
   - id: crude-spear
     name: "Crude Spear"

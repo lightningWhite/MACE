@@ -1510,7 +1510,36 @@ h2 {
 .stacks li {
   display: flex;
   justify-content: flex-start;
+  align-items: center;
   gap: 0.3em;
+  padding-block: 0.15rem;
+}
+
+.pack-group-heading {
+  margin: 0.8rem 0 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.pack-use {
+  margin-inline-start: auto;
+  min-height: 2.25rem;
+  min-width: 4rem;
+  padding: 0.2rem 0.9rem;
+  background: var(--ground-raised);
+  color: inherit;
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pack-use:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .quest {

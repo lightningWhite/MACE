@@ -136,7 +136,15 @@ entities:
     name: "Roast Crab"
     description: "Red, split, and steaming. It smells like the best idea anyone ever had."
     tags: [food]
-    item: {baseValue: 3}
+    item:
+      baseValue: 3
+      use:
+        verb: Eat
+        consumed: true
+        effects:
+          - say: "You crack it open and eat it with your fingers, hot, and burn your mouth, and do not care. It is the best thing you have ever eaten. The warmth goes all the way down."
+          - {adjustStat: {actor: player, stat: hitpoints, delta: 4, reason: "a hot meal"}}
+          - {applyModifier: {actor: player, stat: endurance, add: 20, ticks: 6, stacks: false, label: "a hot meal"}}
 
   - id: charred-mess
     kind: item

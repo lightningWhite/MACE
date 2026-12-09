@@ -29,7 +29,7 @@ from pathlib import Path
 
 from mace.content import load_library
 from mace.content.library import Library
-from mace.engine.actions import Craft, Wait, decode
+from mace.engine.actions import Craft, Use, Wait, decode
 from mace.engine.events import Event
 from mace.session import Session
 
@@ -145,11 +145,19 @@ class Player:
         if self.session.view().sheet.exposure_band or 0 >= BAD_BAND:
             self.night.bad_ticks += 1
 
-    def gather(self) -> None:
-        """The whole round: driftwood, flint, grass, fronds, vines, back."""
+    def gather(self, *, crabs: bool = False) -> None:
+        """The whole round: driftwood, flint, grass, fronds, vines, back.
+
+        Parameters
+        ----------
+        crabs : bool
+            Also hunt crabs among the rocks at the tide pools.
+        """
         self.choose("Pick through the driftwood")
         self.choose("tide pools")
         self.choose("Turn over the stones")
+        if crabs:
+            self.choose("Hunt among the rocks")
         self.choose("Scramble out to the point")
         self.choose("Pull up the dry grass")
         self.choose("Along the ridge to the palm grove")
@@ -165,6 +173,27 @@ class Player:
 
     def build_roof(self) -> None:
         self.craft(["vine"], ["driftwood-limb", "palm-frond"])
+
+    def feast(self, *, until: int = 36) -> None:
+        """Roast every crab over the fire, then eat them at nightfall.
+
+        Parameters
+        ----------
+        until : int
+            The tick to wait for before eating (dusk is 36), so the warmth
+            lands on the night and not on the afternoon.
+        """
+        for _ in range(2):
+            here = self.here()
+            fire = "campfire" if "campfire" in here else "small-flame"
+            self.craft(["crab"], [fire])
+        while self.playing and self.session.state.tick < until:
+            self.wait()
+        for _ in range(2):
+            if self.session.state.protagonist.inventory.get(f"{Q}roast-crab", 0) < 1:
+                self.night.notes.append("no roast crab to eat")
+                break
+            self._watch(list(self.session.perform(Use(f"{Q}roast-crab")).events))
 
     def tend(self, *, rekindle: bool = True) -> None:
         """Wait out the night, keeping the fire up.
@@ -208,6 +237,12 @@ def play(library: Library, seed: str, path: str) -> Night:
         player.build_roof()
         player.light()
         player.tend(rekindle=path == "win")
+    elif path == "feast":
+        player.gather(crabs=True)
+        player.build_roof()
+        player.light()
+        player.feast()
+        player.tend()
     elif path == "fire":
         player.gather()
         player.light()
@@ -238,7 +273,13 @@ def main(argv: list[str] | None = None) -> int:
     options = parser.parse_args(argv)
     library = load_library(options.packs)
 
-    rows: dict[str, list[Night]] = {"win": [], "lazy": [], "fire": [], "none": []}
+    rows: dict[str, list[Night]] = {
+        "win": [],
+        "feast": [],
+        "lazy": [],
+        "fire": [],
+        "none": [],
+    }
     print(
         f"{'seed':>5} {'path':<5} {'outcome':<8} {'min hp':>6} {'band':>4} "
         f"{'squall':>6} {'end':>4}"
@@ -274,6 +315,9 @@ def main(argv: list[str] | None = None) -> int:
         "fire only is hurt by a squall, and sometimes dies of it": (
             all(n.lowest < 22 for n in hit) and any(n.outcome == "lost" for n in hit)
         ),
+        "cook and eat (fire+roof, two crabs at dusk) wins comfortably": all(
+            n.outcome == "won" and n.lowest >= 18 and n.band < 4 for n in rows["feast"]
+        ),
         "fire+roof left to burn down still wins": all(
             n.outcome == "won" and n.lowest >= 18 for n in lazy
         ),
@@ -283,6 +327,14 @@ def main(argv: list[str] | None = None) -> int:
     for label, held in checks.items():
         print(f"{'ok  ' if held else 'FAIL'} {label}")
     print(f"squall hit {len(hit)} of {len(fire)} seeds")
+    for label in ("win", "feast"):
+        lows = [n.lowest for n in rows[label]]
+        bands = [n.band for n in rows[label]]
+        lost = sum(n.outcome != "won" for n in rows[label])
+        print(
+            f"{label:<5} mean min hp {sum(lows) / len(lows):.1f}, "
+            f"worst band {max(bands)}, lost {lost}"
+        )
     return 0 if all(checks.values()) else 1
 
 

@@ -4357,7 +4357,7 @@
     },
     "ItemUse": {
       "additionalProperties": false,
-      "description": "What happens when an item is used from the inventory.\n\nAttributes\n----------\neffects : tuple of Effect\n    What using it does.\nconsumed : bool\n    Whether the item is spent in the using.",
+      "description": "What happens when an item is used from the inventory.\n\nAttributes\n----------\neffects : tuple of Effect\n    What using it does.\nconsumed : bool\n    Whether the item is spent in the using.\nverb : str or None\n    The word on the button: \"Eat\", \"Drink\", \"Read\". `None` says \"Use\".",
       "properties": {
         "effects": {
           "items": {
@@ -4371,6 +4371,20 @@
           "default": false,
           "title": "Consumed",
           "type": "boolean"
+        },
+        "verb": {
+          "anyOf": [
+            {
+              "maxLength": 24,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verb"
         }
       },
       "required": [
