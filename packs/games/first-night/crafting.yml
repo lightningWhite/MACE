@@ -266,7 +266,7 @@ recipes:
     minutes: 60
     output: [{place: lean-to}]
     hint: "You could bind them together."
-    say: "Two poles, a ridge, a slope of fronds lashed tight. It is not a house. It will do for a roof."
+    say: "Two poles, a ridge, a slope of fronds lashed tight. It is not a house. It will do for a roof. You duck in under it, out of the wind, and the rain would run off it. A fire lit here would be out of the rain, and so would you."
     nearMisses:
       - missing: [cordage]
         say: "You lean the fronds on the poles and they slide off, one by one. Nothing is holding any of it."

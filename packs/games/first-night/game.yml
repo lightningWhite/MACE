@@ -24,6 +24,14 @@ game:
     vitalPool: hitpoints
     effortPool: stamina
     survival: [exposure]
+    # What the night does to a person in the open, in the words the damage line
+    # and the status line use: "-3 hitpoints (the night chill)", "being hurt by
+    # it". A fire and a roof keep these off (things.yml, `shelter`).
+    exposure:
+      hazards:
+        cold: {say: "the night chill"}
+        wet: {say: "the rain"}
+        windy: {say: "the wind", weight: 0.5}
     crafting:
       help: guided
       nothing: "You try it, and nothing comes of it. The light slips a little further."

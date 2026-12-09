@@ -2240,6 +2240,38 @@ the rule (`mace.engine.protection`, used by `environment._exposure`) are built.
   `rules.exposure.hazards` are also missing; the wizard-coverage test allowlists
   them until then.
 
+**First Night after 4d.** The game's survival half now runs on the engine, with
+no scene faking warmth (`warm-yourself` and `warm-at-embers` are gone). The
+numbers, and why:
+
+- Hazards (`game.yml`): `cold` "the night chill", `wet` "the rain", `windy` "the
+  wind" at weight 0.5. They read as "-3 hitpoints (the night chill)" and "⚠ the
+  night chill: being hurt by it".
+- Fire (`shelter` against `cold`): campfire 0.85, embers 0.5, small flame 0.3.
+  A campfire lasts 10 ticks (five hours) and its sinking to embers is announced;
+  embers last 12 more and still keep half the cold off, so a fire lit at dusk
+  carries a player almost to dawn untended, and one rekindle (two twigs) carries
+  it the rest of the way.
+- Lean-to: `wet` 0.9, `windy` 0.9, `cold` 0.15. It is also a `roof`, so a fire
+  under it is not doused and sparks catch in the rain.
+- The squall is five ticks at intensity 0.9 (it was three at 0.7), so rain on an
+  unroofed player who has just lost the fire is dangerous and not an
+  inconvenience. The chill is unchanged (18 ticks).
+- Place text: a location's description is the first entry whose `when` holds, so
+  every place has a roofed variant, first in its list, that says plainly that the
+  lean-to stands right here and you are under it. The craft `say` says it too.
+  Fixture descriptions are not shown by the place view or `look`.
+- The sodden shirt is not equippable, so it protects nothing; no gear was added.
+
+`scripts/first_night_survival.py` plays four scripted players over many seeds
+(`win`: roof and fire, rekindled; `lazy`: the same, never rekindled; `fire`: no
+roof; `none`: nothing) and checks the goals. Over 24 seeds: roof and fire wins
+every time at full hitpoints (never worse than "badly exposed", and only if
+caught gathering in the rain); the lazy one wins every time at 23.4 hitpoints or
+better; fire only wins at 20 hitpoints or better when no squall hits during the
+night, and in the 10 squall seeds ends with 8 to 20 hitpoints or dies (4 of
+them); doing nothing dies on every seed.
+
 #### Decisions made building step 4c
 
 [ADR-0022](decisions/0022-use-this-on-that.md) replaced "select things, pick a

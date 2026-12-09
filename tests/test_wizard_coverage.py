@@ -37,6 +37,20 @@ KNOWN_UNBOUND: dict[tuple[str, str], str] = {
         "the flat `seasonWeights` step, which the model folds in — the nested "
         "form packs already use is preserved untouched when `seasons` is edited"
     ),
+    (
+        "entities",
+        "shelter",
+    ): (
+        "step 4d built fixture `shelter` in the model and engine; the wizard "
+        "has no step for it yet (docs/15, left for step 6 proper)"
+    ),
+    (
+        "game",
+        "rules.exposure",
+    ): (
+        "step 4d built `rules.exposure.hazards` in the model and engine; the "
+        "wizard has no step for it yet (docs/15, left for step 6 proper)"
+    ),
 }
 
 

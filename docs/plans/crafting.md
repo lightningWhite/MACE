@@ -321,17 +321,20 @@ matters:
 - [x] Fire and shelter reduce exposure in the engine (step 6 subset), with a
       golden replay; First Night's warm-yourself workaround removed or made
       flavour.
-- [ ] The lean-to (and any shelter) says plainly that you're under it.
+- [x] The lean-to (and any shelter) says plainly that you're under it.
 - [x] Exposure shown with its cause and what protects (step 5 subset).
-- [ ] First Night retuned; a fourth playtest. ⏸
+- [x] First Night retuned (`scripts/first_night_survival.py`).
+- [ ] A fourth playtest. ⏸
 
 ### Resuming from a fresh session
 
-Where things stand (2026-12-09): steps 1–3, 4, 4b and 4c are built, reviewed,
-committed on the session branch and merged to `main`; Pages serves the
-use-on First Night. All of crafting is documented in docs/15 (with a
-"Decisions made building step …" block per step) and ADRs 0017–0022. Start
-with 4d above.
+Where things stand (2026-12-09): steps 1–3, 4, 4b, 4c and 4d's building are
+done, reviewed and committed on the session branch. 4d waits on the owner's
+fourth playtest. All of crafting is documented in docs/15 (with a
+"Decisions made building step …" block per step) and ADRs 0017–0022. After
+the playtest, write its findings into 4d and docs/15, then go on to step 5
+(the rest of "what's affecting you") or step 6 (the rest of protection), as
+the owner prefers.
 
 - Read `CLAUDE.md`, this plan's "How the work is run", ADR-0021 and ADR-0022,
   and docs/15's sections on the Workbench, highlighting and Think.

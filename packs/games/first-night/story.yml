@@ -11,12 +11,12 @@ quests:
               - {nearby: {tag: light}}
               - {dayPart: [night]}
       - id: before-dark
-        journal: "You have a fire, or you will have to. A squall can drown one in the open, and the night is long. A roof of some kind would keep the rain off it."
+        journal: "You have a fire, or you will have to. A squall can drown one in the open, and the night is long. A roof of some kind, built where you mean to sit, would keep the rain off it, and off you."
         aims: [campfire, lean-to]
         complete:
           - {dayPart: [night]}
       - id: the-night
-        journal: "It is night, and cold. A fire is no good if you are not beside it. Keep it fed, and keep it dry, until the light comes back."
+        journal: "It is night, and cold. A fire only warms the place it burns in, so stay beside it. Keep it fed when it sinks to embers, and keep it dry, under a roof if you have one, until the light comes back."
         aims: [campfire, lean-to]
         onEnter:
           - {fireEvent: nightfall-chill}
@@ -110,22 +110,6 @@ scenes:
       - {giveItem: {actor: player, item: dry-grass, qty: 4}}
       - {removeEntity: dry-grass-tuft}
 
-  # ── The fire ──────────────────────────────────────────────────────────────
-  - id: warm-yourself
-    prompt: "Sit close to the fire"
-    say:
-      - "You settle in beside it and let it work on you. The heat soaks into your front while the dark takes your back."
-    effects:
-      - {applyModifier: {stat: endurance, add: 100, ticks: 4, stacks: false, label: "warmed by the fire"}}
-      - {advanceTime: {ticks: 3}}
-
-  - id: warm-at-embers
-    prompt: "Crouch over the embers"
-    say:
-      - "You hold your hands over the glow. It is not much. It is something."
-    effects:
-      - {applyModifier: {stat: endurance, add: 40, ticks: 3, stacks: false, label: "a little warmth"}}
-      - {advanceTime: {ticks: 2}}
 
   # ── Endings: ordinary scenes ──────────────────────────────────────────────
   - id: dawn

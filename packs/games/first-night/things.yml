@@ -216,6 +216,7 @@ entities:
     name: "Small Flame"
     description: "A little flame, leaning over the twigs. It is catching, but it needs something bigger and thicker before the twigs are gone."
     tags: [heat]
+    shelter: {cold: 0.3}
     lifespan:
       minutes: 20
       becomes: dead-embers
@@ -237,9 +238,9 @@ entities:
   - id: campfire
     kind: fixture
     name: "Campfire"
-    description: "A small fire, bright against the dusk."
+    description: "A small fire, bright against the dusk. Stay beside it and the cold keeps off; wander away and it does not."
     tags: [heat, light]
-    scenes: [warm-yourself]
+    shelter: {cold: 0.85}
     lifespan:
       ticks: 10
       becomes: embers
@@ -255,9 +256,9 @@ entities:
   - id: embers
     kind: fixture
     name: "Embers"
-    description: "A red glow under grey ash. It is not out, quite."
+    description: "A red glow under grey ash. It still keeps off some of the cold, and twigs laid on it would bring it back."
     tags: [embers]
-    scenes: [warm-at-embers]
+    shelter: {cold: 0.5}
     lifespan: {ticks: 12}
     env:
       - when:
@@ -276,5 +277,6 @@ entities:
   - id: lean-to
     kind: fixture
     name: "Lean-To"
-    description: "Poles and palm fronds, bound and sloping. It would keep the rain off a fire, and a little off you."
+    description: "Poles and palm fronds, bound and sloping. It stands right here, and you are under it: out of the rain and most of the wind, with a little less of the cold. You can work under it, and a fire lit here is out of the rain."
     tags: [roof]
+    shelter: {wet: 0.9, windy: 0.9, cold: 0.15}
