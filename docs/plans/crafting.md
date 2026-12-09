@@ -231,15 +231,125 @@ one part. An attempt is now "use these on those".
       an `anyOf` part with both alternatives picked, and a `swapped: true` near
       miss: `tests/golden_craft/choose-any-of-and-swapped.json`, in the
       `choice-test` pack.
-- [ ] **Web Workbench**: two tap steps, the highlight rule from docs/15 in
+- [x] **Web Workbench**: two tap steps, the highlight rule from docs/15 in
       TypeScript, `craft.choose`, the new action and event shapes (no `verbs`,
       no `junk` or `goesWith`; `warmth` `swapped`; thought `role`).
-- [ ] **First Night content** moved to the new shapes (`inputs`/`tools` to
+- [x] **First Night content** moved to the new shapes (`inputs`/`tools` to
       `using`/`targets`, verbs to words, verb fallbacks to `craftFallbacks`,
       near-miss `extra` to `extraUsing`/`extraTargets`, `verb:` near misses to
       `swapped`, `anyOf` for the tinder alternatives). It does not validate
       until then.
-- [ ] **A third playtest** on the owner's phone.
+- [x] **A third playtest** on the owner's phone (2026-12-09, build
+      00e9042). Findings in 4d.
+
+### 4d. ⏸ Third playtest: polish the Workbench, make warmth and shelter work
+
+The owner's verdict on the use-on build: **"fun and usable and intuitive. I
+like it a lot!"** The highlighting is "really helpful". Discovery by feedback
+works; what's left is the layout and the survival half of the game, which was
+never built properly (see step 6). Findings, in the owner's words where it
+matters:
+
+1. **Related things sit on opposite sides of the page.** The Try / Use
+   buttons and info are at the top, the selections at the bottom, and results
+   in between. "Clunky."
+2. **Selections stay selected after an attempt.** The owner expected them to
+   clear.
+3. **The two steps feel disjointed.** Picking things to use and then switching
+   to pick what to use them on feels like two separate screens.
+4. **The lean-to gave no way in.** After building it, the owner didn't know how
+   to "go into it" to make the fire in it. (In the engine the lean-to is a
+   fixture at the same place, so a fire lit there already counts as roofed;
+   nothing tells the player that.)
+5. **Died despite the fire and food.** They cooked crab ("burning my fingers
+   was funny, nice touch!"), got the fire going, left the Workbench, sat by the
+   fire, ate, and still died of cold. "How do I not die? That wasn't clear.
+   Should the fire have prevented the cold from affecting me so much? Or did I
+   need to be able to get into the shelter?" Cause: neither a fire nor a roof
+   reduces exposure in the engine yet (that is step 6, ADR-0020). The game fakes
+   it with a "Sit close to the fire" scene (`warm-yourself` in
+   `packs/games/first-night/story.yml`) that grants +100 endurance for 4 ticks
+   and spends 3, against an 18-tick night chill fired by the quest
+   (`nightfall-chill` in `world.yml`). Time spent at the Workbench is unwarmed,
+   and nothing tells the player the warmth runs out.
+
+**The owner's design for the Workbench (build this):**
+
+- **One screen, one list, a role toggle.** A toggle at the top switches between
+  **Use** and **On**. Tapping a thing marks it in the current role, and the two
+  roles look different by colour *and* pattern (colour-blind friendly): for
+  example yellow with a solid border and ● for Use, blue with a striped or
+  hatched fill and ◆ for On. Green highlighting of compatible things keeps
+  working in both roles, by the same docs/15 rule.
+- **Underneath the selections, a summary line**, "Use: knife, flint · On: dry
+  grass", and **the Try button directly under it**, so what you picked, what
+  you're about to do and the button are together.
+- **Results appear right there**, under the Try button, beside what produced
+  them.
+- **Clear the selection after an attempt** (keep it only when the engine asks
+  `craft.choose`, which re-sends the same picks).
+- Think and Know-how stay reachable but out of the main flow, e.g. as a row
+  below the result.
+- The CLI keeps its `use:` / `on:` prompts; only the web changes.
+
+**Make warmth and shelter real** (pull the needed part of step 6 forward):
+
+- A burning fire at the player's place, and a roof over it, must reduce
+  exposure through the engine, per ADR-0020 (fixture `shelter`/protection,
+  hazards as content), not through a scene. First Night's `warm-yourself`
+  workaround goes once this works, or becomes flavour only.
+- The lean-to needs a visible meaning: its description, and the place view,
+  should say that you are under it and that a fire lit here is sheltered
+  ("You can work under the lean-to here; a fire lit here is out of the rain").
+  Decide whether a shelter is entered (a sub-location) or simply stands where
+  you are; standing where you are is simpler and is how the engine already
+  treats `nearby: roof`. Say so in the text either way.
+- The player must be able to see why they're losing hitpoints and what stops
+  it: this is step 5's "what's affecting you" sheet (exposure, its cause, what
+  protects). Pull at least the exposure line forward.
+- Retune First Night so a player who lights a fire and builds the lean-to
+  survives the night comfortably, and one who does neither doesn't. Check
+  with scripts (see "Resuming" below) and a fourth playtest.
+
+- [ ] Web Workbench: role toggle, one list, patterned roles, summary + Try
+      together, results beside them, selection cleared after an attempt.
+- [ ] Fire and shelter reduce exposure in the engine (step 6 subset), with a
+      golden replay; First Night's warm-yourself workaround removed or made
+      flavour.
+- [ ] The lean-to (and any shelter) says plainly that you're under it.
+- [ ] Exposure shown with its cause and what protects (step 5 subset).
+- [ ] First Night retuned; a fourth playtest. ⏸
+
+### Resuming from a fresh session
+
+Where things stand (2026-12-09): steps 1–3, 4, 4b and 4c are built, reviewed,
+committed on the session branch and merged to `main`; Pages serves the
+use-on First Night. All of crafting is documented in docs/15 (with a
+"Decisions made building step …" block per step) and ADRs 0017–0022. Start
+with 4d above.
+
+- Read `CLAUDE.md`, this plan's "How the work is run", ADR-0021 and ADR-0022,
+  and docs/15's sections on the Workbench, highlighting and Think.
+- The gate is `pre-commit run --all-files` (pre-commit is pip-installable in
+  the container; its mypy hook also checks `tests/` and `scripts/`, which a
+  plain `mypy src` misses), the full `pytest -q`, `mace validate packs/`,
+  `npm --prefix web run check && npm --prefix web test`, and
+  `NODE_USE_ENV_PROXY=1 npm --prefix web run assets && NODE_USE_ENV_PROXY=1
+  npm --prefix web run check:pyodide`. CI's Lint job runs the same pre-commit.
+- The owner plays on their phone through Pages, which deploys `main` and
+  bundles `packs/` only. First Night lives in `packs/games/first-night` as
+  "The First Night (playtest)" for that reason. To ship a build for a
+  playtest: gate, commit, fast-forward `main` to the branch, push, and watch the
+  Pages and Checks runs (`gh api repos/lightningWhite/MACE/actions/runs?head_sha=…`).
+- Web screenshots for checking a layout on a phone: `mace serve packs/` plus
+  the Vite dev server (web/README.md), then Playwright with
+  `devices['iPhone 13']`.
+- First Night can be driven from a script: `mace.session.Session.begin(
+  load_library(Path("packs")), "first-night", seed=…)`, then
+  `session.perform(decode({"kind": "craft", "using": [...], "targets":
+  [...]}, offered=session.offered))`, with `mace.session.highlight` for what
+  lights up. Check a win path, a careless player and a no-fire death over
+  several seeds whenever the content changes.
 
 ### 5. What's affecting you
 
