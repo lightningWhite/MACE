@@ -324,13 +324,82 @@ matters:
 - [x] The lean-to (and any shelter) says plainly that you're under it.
 - [x] Exposure shown with its cause and what protects (step 5 subset).
 - [x] First Night retuned (`scripts/first_night_survival.py`).
-- [ ] A fourth playtest. ⏸
+- [x] A fourth playtest (2026-12-09, build 10e8648). Findings in 4e.
+
+### 4e. Fourth playtest: polish, where things are, food, and sleeping
+
+The owner's verdict: **"This is looking really good! I'm liking it a lot!"**
+Findings, and the decisions taken (the owner asked for best recommendations
+and was away; revisit any of these at the next playtest):
+
+1. **On lights things with nothing picked.** With the On role in hand and
+   nothing picked, things lit. *Decision:* nothing lights until something is
+   picked, in either role. `mace.session.highlight`, `web/src/crafting.ts`
+   and `highlight.json` change together; the CLI's skipped first step also
+   lights nothing now.
+2. **Forgetting to switch the role.** *Decision:* the things themselves show
+   what a tap will do. Unpicked things carry a faint ghost of the role in
+   hand (○ and a solid edge under Use, ◇ and a dashed edge under On), and
+   the toggle stays in view while the list scrolls. No second control per
+   thing: that crowds a phone.
+3. **The weather warning is long, and stayed red by the fire under the
+   roof.** Two causes: the line is too long for the status bar, and under
+   85% protection exposure still crept up, because the rule only recovers
+   when *nothing* bites. *Decisions:*
+   - **Partial protection lets you recover.** Each tick, exposure gains
+     what still bites and sheds `SHELTER_RECOVERY × max(0, 1 − c)`, where
+     `c` is the summed `weight × (1 − protection)`. At `c = 0` it is
+     today's recovery; at whole `c ≥ 1` with nothing authored it is
+     today's gain, so existing goldens stand. By a fire under a roof you
+     warm up.
+   - **The engine says how you stand:** `exposureStatus` on the sheet,
+     `none`, `sheltered` (hazards here, but you are recovering or holding),
+     `exposed` (it is getting worse), `hurting` (band 3 or more).
+   - **The status bar shows an icon, not a sentence:** a shield when
+     sheltered, a cold/weather mark when exposed, a red ⚠ when hurting, each
+     with an accessible label, and a tap opens the Character panel.
+4. **Try it looks muted, and its yellow is the Use colour.** *Decision:* Try
+   gets its own strong colour, distinct from both roles, and only looks
+   muted when there is nothing to try or a try is in flight.
+5. **Am I under the lean-to? Where is my fire?** The place view and the map
+   show no fixtures. *Decisions:* the place view lists what stands here
+   ("Here: Campfire, Lean-To — you're under it"), saying "you're under it"
+   for anything with `shelter`; the map marks places with something you
+   made standing there (a campfire, a lean-to), from the engine. First
+   Night's roofed copy of every location description goes: the place view
+   says it now.
+6. **Roast crab: "you eat it", then it's in the pack, and nothing can be
+   done with it.** *Decisions:* making food does not eat it; the recipe's
+   `say` stops claiming so. Food is eaten from the pack: items with
+   `item.use` get a Use button (labelled by a new optional `use.verb`,
+   "Eat"), through the existing `Use` action. The pack groups what you
+   carry by what you can do with it, from view-model flags: things to use
+   (eat, drink), things to wear, and everything else. The roast crab gives
+   warmth and a little health when eaten.
+7. **Passing the night.** *Decision:* a **Rest until morning** action, `Wait`
+   with `until: dawn`, offered at night. It waits tick by tick and stops
+   early when something turns against you: exposure starts to hurt, a fire
+   you are relying on goes out, the weather turns, an encounter or story
+   event happens. The interruption says why ("You wake shivering: the fire
+   is out."). Deterministic, recorded like any action. ADR-0023.
+
+- [ ] Highlight with nothing picked; role ghosts on things; sticky toggle;
+      Try's own colour (1, 2, 4).
+- [ ] Partial protection recovers; `exposureStatus`; status-bar icon to the
+      Character panel (3). Golden: the shelter-test recording changes on
+      purpose; `tests/golden/` unchanged.
+- [ ] Place view "Here", "you're under it", map marks for what you made (5).
+- [ ] Use from the pack, `use.verb`, pack groups; roast crab eaten from
+      the pack (6).
+- [ ] Rest until morning, interrupted by danger; ADR-0023 (7).
+- [ ] First Night re-checked with `scripts/first_night_survival.py` after
+      the rule change, then a fifth playtest. ⏸
 
 ### Resuming from a fresh session
 
 Where things stand (2026-12-09): steps 1–3, 4, 4b, 4c and 4d's building are
-done, reviewed and committed on the session branch. 4d waits on the owner's
-fourth playtest. All of crafting is documented in docs/15 (with a
+done, reviewed and committed, and on `main`. Step 4e (the fourth playtest's
+findings) is next. All of crafting is documented in docs/15 (with a
 "Decisions made building step …" block per step) and ADRs 0017–0022. After
 the playtest, write its findings into 4d and docs/15, then go on to step 5
 (the rest of "what's affecting you") or step 6 (the rest of protection), as
