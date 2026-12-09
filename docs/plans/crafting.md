@@ -286,8 +286,12 @@ matters:
   you're about to do and the button are together.
 - **Results appear right there**, under the Try button, beside what produced
   them.
-- **Clear the selection after an attempt** (keep it only when the engine asks
-  `craft.choose`, which re-sends the same picks).
+- **Clear the selection only when something was made** (`craft.made`). After
+  an attempt that comes to nothing (a failure, a near miss, a fallback, "tried
+  already", a refusal) the picks stay, so the player can drop or add one thing
+  and try again without rebuilding a complex selection; and when the engine
+  asks `craft.choose`, which re-sends the same picks. (The owner's refinement,
+  after the third playtest.)
 - Think and Know-how stay reachable but out of the main flow, e.g. as a row
   below the result.
 - The CLI keeps its `use:` / `on:` prompts; only the web changes.
@@ -312,7 +316,8 @@ matters:
   with scripts (see "Resuming" below) and a fourth playtest.
 
 - [ ] Web Workbench: role toggle, one list, patterned roles, summary + Try
-      together, results beside them, selection cleared after an attempt.
+      together, results beside them, selection cleared after something is
+      made (kept after an attempt that comes to nothing).
 - [ ] Fire and shelter reduce exposure in the engine (step 6 subset), with a
       golden replay; First Night's warm-yourself workaround removed or made
       flavour.
