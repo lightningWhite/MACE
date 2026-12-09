@@ -315,7 +315,7 @@ matters:
   survives the night comfortably, and one who does neither doesn't. Check
   with scripts (see "Resuming" below) and a fourth playtest.
 
-- [ ] Web Workbench: role toggle, one list, patterned roles, summary + Try
+- [x] Web Workbench: role toggle, one list, patterned roles, summary + Try
       together, results beside them, selection cleared after something is
       made (kept after an attempt that comes to nothing).
 - [x] Fire and shelter reduce exposure in the engine (step 6 subset), with a

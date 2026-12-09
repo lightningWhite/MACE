@@ -4457,18 +4457,11 @@ button:disabled {
   margin: 0.2rem 0;
 }
 
-.bench-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.4rem;
-}
-
 /* Everything on the bench is a button a thumb can hit. */
-.bench-tab,
+.bench-role,
+.bench-know,
 .bench-thing,
 .bench-go,
-.bench-skip,
-.bench-back,
 .bench-option,
 .bench-think,
 .bench-make,
@@ -4486,17 +4479,13 @@ button:disabled {
   text-align: start;
 }
 
-.bench-tab {
-  text-align: center;
-}
-
-.bench-tab[aria-pressed="true"],
 .card-option[aria-pressed="true"] {
   border-color: var(--warm);
   box-shadow: inset 0.2rem 0 0 var(--warm);
 }
 
-.bench button:disabled {
+.bench button:disabled,
+.bench button[aria-disabled="true"] {
   cursor: not-allowed;
   color: var(--ink-dim);
   opacity: 0.6;
@@ -4519,17 +4508,57 @@ button:disabled {
   gap: 0.4rem;
 }
 
-/* What has been picked in this step, in words. */
-.bench-selection {
-  margin: 0;
-  min-block-size: 1.5rem;
-}
-
-/* The controls for the step in hand: one row, wrapping on a phone. */
+/* Try, straight under the summary of what it will try. */
 .bench-actions {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr auto;
   gap: 0.4rem;
+}
+
+/* Think and Know-how: out of the main flow, a row below the result. */
+.bench-more {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--edge);
+}
+
+.bench-more .bench-think,
+.bench-more .bench-know {
+  inline-size: 100%;
+  font-size: 0.9rem;
+}
+
+/* The role toggle: a two-option segmented control, each side in its own
+   colour and pattern so the choice reads without colour. */
+.bench-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.bench-role {
+  text-align: center;
+  font-weight: 600;
+}
+
+.bench-hint {
+  margin: 0;
+}
+
+/* What will be tried, in words, right above the button. */
+.bench-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.25rem 0 0;
+  font-weight: 600;
+}
+
+/* Each side is a chip of its own; the "·" is for the text-only reading. */
+.bench-summary > .dim {
+  display: none;
 }
 
 .bench-actions button {
@@ -4538,7 +4567,6 @@ button:disabled {
 }
 
 .bench-go {
-  grid-column: 1 / -1;
   text-align: center;
   background: var(--warm);
   color: var(--ground);
@@ -4546,39 +4574,10 @@ button:disabled {
   font-weight: 600;
 }
 
-.bench-skip,
-.bench-back,
 .bench-clear,
-.bench-think {
+.bench-think,
+.bench-know {
   text-align: center;
-}
-
-.bench-step {
-  margin-block-end: 0;
-}
-
-.bench-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0;
-}
-
-.bench-chip {
-  padding: 0.3rem 0.7rem;
-  border-radius: 999rem;
-  border: 2px solid var(--pick-edge);
-  background: var(--pick);
-  color: var(--pick-ink);
-  font-size: 0.9rem;
-}
-
-.bench-chip-none {
-  background: none;
-  color: var(--ink-dim);
-  border-style: dashed;
-  border-color: var(--edge);
 }
 
 /* The question when two recipes fit: each option is a verb's words. */
@@ -4625,11 +4624,6 @@ button:disabled {
 .bench-make {
   inline-size: 100%;
   text-align: center;
-}
-
-.bench-actions .bench-think {
-  inline-size: auto;
-  line-height: 1.15;
 }
 
 .bench-make {
@@ -4749,10 +4743,11 @@ button:disabled {
 }
 
 /*
- * Yellow is picked, green goes with what is picked (guided and open help).
- * Both keep dark text on a light fill in either theme, and neither is colour
- * alone: a picked thing has a solid border and a dot, a lit one a dashed
- * border and a tick.
+ * Yellow is picked to use, blue to work on, green goes with what is picked
+ * (guided and open help). All keep dark text on a light fill in either
+ * theme, and none is colour alone: use has a solid border and ●, on a hatched
+ * fill and ◆, a lit one a dashed border and a tick, and each pick says
+ * "use" or "on" in words.
  */
 .bench {
   --pick: #f6d860;
@@ -4761,13 +4756,84 @@ button:disabled {
   --lit: #b7ecc4;
   --lit-edge: #1d6b34;
   --lit-ink: #07290f;
+  --on: #bcd8fb;
+  --on-stripe: #7fa9e0;
+  --on-edge: #1d4f9c;
+  --on-ink: #0a1d3a;
 }
 
 .bench-thing-picked {
+  font-weight: 600;
+}
+
+/* Use: yellow, solid border, ●. */
+.bench-thing-use {
   background: var(--pick);
   color: var(--pick-ink);
   border: 2px solid var(--pick-edge);
+}
+
+/* On: blue, hatched, ◆. A thing in both roles is hatched with the yellow
+   border: it is being used and worked on. */
+.bench-thing-on {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 0.4rem, var(--on-stripe) 0.4rem 0.6rem),
+    var(--on);
+  color: var(--on-ink);
+  border: 2px dotted var(--on-edge);
+}
+
+/* Both: the left half is the Use yellow, the right half the On hatching. */
+.bench-thing-use.bench-thing-on {
+  background:
+    linear-gradient(90deg, var(--pick) 0 50%, transparent 50%),
+    repeating-linear-gradient(135deg, transparent 0 0.4rem, var(--on-stripe) 0.4rem 0.6rem),
+    var(--on);
+  border: 2px solid var(--pick-edge);
+  border-inline-end: 2px dotted var(--on-edge);
+}
+
+/* The summary wears the roles' colours, so it reads as the chips do. */
+.bench-summary-use,
+.bench-summary-on {
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.3rem;
+}
+
+.bench-summary-use {
+  background: var(--pick);
+  color: var(--pick-ink);
+  border: 2px solid var(--pick-edge);
+}
+
+.bench-summary-on {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 0.4rem, var(--on-stripe) 0.4rem 0.6rem),
+    var(--on);
+  color: var(--on-ink);
+  border: 2px dotted var(--on-edge);
+}
+
+.bench-role-use[aria-checked="true"] {
+  background: var(--pick);
+  color: var(--pick-ink);
+  border: 2px solid var(--pick-edge);
+}
+
+.bench-role-on[aria-checked="true"] {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 0.4rem, var(--on-stripe) 0.4rem 0.6rem),
+    var(--on);
+  color: var(--on-ink);
+  border: 2px dotted var(--on-edge);
+}
+
+.bench-role-tag {
+  margin-inline-start: 0.25rem;
+  font-size: 0.7rem;
   font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .bench-thing-lit {

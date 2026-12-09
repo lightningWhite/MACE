@@ -44,29 +44,102 @@ function draw(
 /** The button for a thing on the bench, by the start of its name. */
 const thing = (name: string) => screen.getByRole("button", { name: new RegExp(`^(. )?${name}`) });
 const lit = (name: string) => thing(name).className.includes("bench-thing-lit");
-const yellow = (name: string) => thing(name).className.includes("bench-thing-picked");
+const yellow = (name: string) => thing(name).className.includes("bench-thing-use");
+const blue = (name: string) => thing(name).className.includes("bench-thing-on");
+const role = (name: "Use" | "On") =>
+  screen.getByRole("radio", { name: new RegExp(`^(. )?${name}$`) });
+const tryIt = () => screen.getByRole("button", { name: "Try it" });
+const off = (button: HTMLElement) => button.getAttribute("aria-disabled") === "true";
 
 // The spear-test recording at its opening, at guided help. Groups, as the
 // engine numbered them: the sharp stones are used in recipe 0; the stick is
 // worked on in 0 and 1, the pebble in 2 and 3, and the vine in all four.
 
-it("lists the pack with quantities, on the first of two steps", () => {
+it("lists the pack with quantities on one screen, with the Use role in hand", () => {
   draw(benchOf(craftOpening));
   expect(screen.getByText("In your pack")).toBeTruthy();
-  expect(screen.getByRole("heading", { name: /Step 1 of 2/ })).toBeTruthy();
+  expect(screen.queryByText(/Step 1 of 2/)).toBeNull();
+  expect(role("Use").getAttribute("aria-checked")).toBe("true");
+  expect(role("On").getAttribute("aria-checked")).toBe("false");
   expect(screen.getByRole("button", { name: /Flint Shard\s*×3/ })).toBeTruthy();
-  expect(screen.getByText(/Tap what to use/)).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Next: use on…" })).toHaveProperty("disabled", true);
+  expect(screen.getByText(/Tap what to use:/)).toBeTruthy();
+  expect(screen.getByText("Nothing picked yet.")).toBeTruthy();
+  expect(off(tryIt())).toBe(true);
 });
 
-it("turns a tapped thing yellow, and what goes with it green with a mark of its own", async () => {
+it("switches the role with the toggle", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  await user.click(role("On"));
+  expect(role("On").getAttribute("aria-checked")).toBe("true");
+  expect(role("Use").getAttribute("aria-checked")).toBe("false");
+  expect(screen.getByText(/Tap what to use it on/)).toBeTruthy();
+});
+
+it("marks in the role in hand, with a pattern, a mark and a word for each role", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  await user.click(thing("Obsidian Blade"));
+  await user.click(role("On"));
+  await user.click(thing("Stick"));
+
+  expect(yellow("Obsidian Blade")).toBe(true);
+  expect(blue("Obsidian Blade")).toBe(false);
+  expect(blue("Stick")).toBe(true);
+  expect(thing("Obsidian Blade").textContent).toContain("●");
+  expect(thing("Obsidian Blade").textContent).toMatch(/\buse\b/);
+  expect(thing("Stick").textContent).toContain("◆");
+  expect(thing("Stick").textContent).toMatch(/\bon\b/);
+});
+
+it("lets go of a thing tapped twice in the same role", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  await user.click(thing("Stick"));
+  await user.click(thing("Stick"));
+  expect(yellow("Stick")).toBe(false);
+  expect(off(tryIt())).toBe(true);
+});
+
+it("moves a thing held singly to the other role when it is tapped there", async () => {
+  const user = userEvent.setup();
+  const bench = benchOf(craftOpening);
+  const stick = bench.pack.find((one) => one.name === "Pebble");
+  expect(stick?.qty).toBe(1);
+  draw(bench);
+  await user.click(thing("Pebble"));
+  await user.click(role("On"));
+  await user.click(thing("Pebble"));
+  expect(yellow("Pebble")).toBe(false);
+  expect(blue("Pebble")).toBe(true);
+  expect(screen.getByText(/Use: nothing/)).toBeTruthy();
+});
+
+it("lets a thing held in quantity carry both marks, and each is let go on its own", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  // Flint Shard x3.
+  await user.click(thing("Flint Shard"));
+  await user.click(role("On"));
+  await user.click(thing("Flint Shard"));
+  expect(yellow("Flint Shard")).toBe(true);
+  expect(blue("Flint Shard")).toBe(true);
+  expect(thing("Flint Shard").textContent).toContain("●");
+  expect(thing("Flint Shard").textContent).toContain("◆");
+  expect(screen.getByText(/Use: Flint Shard/)).toBeTruthy();
+  expect(screen.getByText(/On: Flint Shard/)).toBeTruthy();
+
+  await user.click(thing("Flint Shard"));
+  expect(blue("Flint Shard")).toBe(false);
+  expect(yellow("Flint Shard")).toBe(true);
+});
+
+it("turns what goes with a use pick green with a mark of its own", async () => {
   const user = userEvent.setup();
   draw(benchOf(craftOpening));
   expect(document.querySelectorAll(".bench-thing-lit")).toHaveLength(0);
 
   await user.click(thing("Obsidian Blade"));
-  expect(yellow("Obsidian Blade")).toBe(true);
-  expect(thing("Obsidian Blade").getAttribute("aria-pressed")).toBe("true");
   // Used with it in a recipe, or what it would be used on.
   expect(lit("Flint Shard")).toBe(true);
   expect(lit("Stick")).toBe(true);
@@ -75,51 +148,82 @@ it("turns a tapped thing yellow, and what goes with it green with a mark of its 
   // Colour is not the only cue: a tick, and words for a screen reader.
   expect(thing("Flint Shard").textContent).toContain("✓");
   expect(thing("Flint Shard").textContent).toContain("goes with what you picked");
-  expect(thing("Obsidian Blade").textContent).toContain("●");
   expect(thing("Pebble").textContent).not.toContain("✓");
+  // A pick beats a light.
+  expect(lit("Obsidian Blade")).toBe(false);
 });
 
-it("lights nothing at strict help, where the engine sends no groups", async () => {
-  const user = userEvent.setup();
-  const bench = benchOf(craftOpening);
-  draw({
-    ...bench,
-    help: "strict",
-    pack: bench.pack.map(({ asUsing: _u, asTarget: _t, ...rest }) => rest),
-  });
-  await user.click(thing("Obsidian Blade"));
-  expect(yellow("Obsidian Blade")).toBe(true);
-  expect(document.querySelectorAll(".bench-thing-lit")).toHaveLength(0);
-});
-
-it("takes the picks to a second step with the used things as chips, and lights what they are used on", async () => {
+it("lights, in the On role, what the things used can be used on", async () => {
   const user = userEvent.setup();
   draw(benchOf(craftOpening));
   await user.click(thing("Obsidian Blade"));
-  await user.click(screen.getByRole("button", { name: "Next: use on…" }));
-
-  expect(screen.getByRole("heading", { name: /Step 2 of 2/ })).toBeTruthy();
-  const chips = screen.getByLabelText("You are using");
-  expect(within(chips).getByText("Obsidian Blade")).toBeTruthy();
-  // Nothing is picked yet on this step, and the things to work on are green.
+  await user.click(role("On"));
   expect(yellow("Stick")).toBe(false);
   expect(lit("Stick")).toBe(true);
   expect(lit("Vine")).toBe(true);
   expect(lit("Pebble")).toBe(false);
 
   await user.click(thing("Stick"));
-  expect(yellow("Stick")).toBe(true);
+  expect(blue("Stick")).toBe(true);
   expect(lit("Stick")).toBe(false);
+});
+
+it("lights, with nothing used, anything that could be worked on, and follows the owner's scenario", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  await user.click(role("On"));
+  expect(lit("Pebble")).toBe(true);
+  expect(lit("Stick")).toBe(true);
+  expect(lit("Flint Shard")).toBe(false);
+
+  // Pebble and vine are worked on together (recipes 2 and 3), so the stick,
+  // which is not, goes dark once the pebble is picked.
+  await user.click(thing("Pebble"));
+  expect(lit("Vine")).toBe(true);
+  expect(lit("Stick")).toBe(false);
+});
+
+it("lights nothing at strict help, where the engine sends no groups", async () => {
+  const user = userEvent.setup();
+  const bench = benchOf(craftOpening);
+  const strip = (things: Bench["pack"]) =>
+    things.map(({ asUsing: _u, asTarget: _t, ...rest }) => rest);
+  draw({ ...bench, help: "strict", pack: strip(bench.pack), around: strip(bench.around) });
+  await user.click(thing("Obsidian Blade"));
+  expect(yellow("Obsidian Blade")).toBe(true);
+  await user.click(role("On"));
+  expect(document.querySelectorAll(".bench-thing-lit")).toHaveLength(0);
+  await user.click(thing("Stick"));
+  expect(blue("Stick")).toBe(true);
+  expect(document.querySelectorAll(".bench-thing-lit")).toHaveLength(0);
+});
+
+it("sums up the picks under the list, with Try directly beneath", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  await user.click(thing("Obsidian Blade"));
+  expect(screen.getByText("Use: Obsidian Blade").parentElement?.textContent).toContain(
+    "On: nothing",
+  );
+  await user.click(role("On"));
+  await user.click(thing("Stick"));
+  await user.click(thing("Vine"));
+  const summary = screen.getByText("Use: Obsidian Blade").parentElement as HTMLElement;
+  expect(summary.textContent).toBe("● Use: Obsidian Blade · ◆ On: Stick, Vine");
+  const list = screen.getByText("In your pack");
+  expect(list.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(summary.compareDocumentPosition(tryIt()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(off(tryIt())).toBe(false);
 });
 
 it("sends Craft with what was used and what it was used on", async () => {
   const user = userEvent.setup();
   const { onCraft } = draw(benchOf(craftOpening));
   await user.click(thing("Obsidian Blade"));
-  await user.click(screen.getByRole("button", { name: "Next: use on…" }));
+  await user.click(role("On"));
   await user.click(thing("Stick"));
   await user.click(thing("Vine"));
-  await user.click(screen.getByRole("button", { name: "Try it" }));
+  await user.click(tryIt());
 
   expect(onCraft).toHaveBeenCalledTimes(1);
   const [using, targets, choice] = onCraft.mock.calls[0] as [string[], string[], unknown];
@@ -128,51 +232,29 @@ it("sends Craft with what was used and what it was used on", async () => {
   expect(choice).toBeUndefined();
 });
 
-it("lets the player use nothing, and says so, but not try nothing at all", async () => {
+it("can try with only things to work on, and sends nothing to use", async () => {
   const user = userEvent.setup();
   const { onCraft } = draw(benchOf(craftOpening));
-  await user.click(screen.getByRole("button", { name: "Skip: use nothing" }));
-
-  expect(within(screen.getByLabelText("You are using")).getByText("nothing")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Try it" })).toHaveProperty("disabled", true);
-  // Skipping the first step lights anything that could be worked on, and not the knife.
-  expect(lit("Pebble")).toBe(true);
-  expect(lit("Stick")).toBe(true);
-  expect(lit("Flint Shard")).toBe(false);
-
+  await user.click(role("On"));
   await user.click(thing("Pebble"));
   await user.click(thing("Vine"));
-  await user.click(screen.getByRole("button", { name: "Try it" }));
+  await user.click(tryIt());
   expect(onCraft.mock.calls[0]?.slice(0, 2)).toEqual([
     [],
     ["spear-test:pebble", "spear-test:vine"].sort(),
   ]);
+  expect(screen.getByText(/Use: nothing/)).toBeTruthy();
 });
 
-it("goes Back with the used things kept, and Clear starts again", async () => {
+it("Clear drops every pick and goes back to Use", async () => {
   const user = userEvent.setup();
   draw(benchOf(craftOpening));
   await user.click(thing("Obsidian Blade"));
-  await user.click(screen.getByRole("button", { name: "Next: use on…" }));
+  await user.click(role("On"));
   await user.click(thing("Stick"));
-  await user.click(screen.getByRole("button", { name: "Back" }));
-
-  expect(screen.getByRole("heading", { name: /Step 1 of 2/ })).toBeTruthy();
-  expect(yellow("Obsidian Blade")).toBe(true);
-
-  await user.click(screen.getByRole("button", { name: "Next: use on…" }));
-  expect(yellow("Stick")).toBe(true);
   await user.click(screen.getByRole("button", { name: "Clear" }));
-  expect(screen.getByRole("heading", { name: /Step 1 of 2/ })).toBeTruthy();
   expect(document.querySelectorAll(".bench-thing-picked")).toHaveLength(0);
-});
-
-it("toggles a thing off when it is tapped twice", async () => {
-  const user = userEvent.setup();
-  draw(benchOf(craftOpening));
-  await user.click(thing("Stick"));
-  await user.click(thing("Stick"));
-  expect(screen.getByRole("button", { name: "Next: use on…" })).toHaveProperty("disabled", true);
+  expect(role("Use").getAttribute("aria-checked")).toBe("true");
 });
 
 it("asks which was meant when the engine does, and sends the same attempt with the choice", async () => {
@@ -187,10 +269,10 @@ it("asks which was meant when the engine does, and sends the same attempt with t
   ];
   const spies = { onCraft: vi.fn(), onMake: vi.fn(), onThink: vi.fn() };
   const { rerender } = render(<Workbench bench={bench} busy={false} latest={[]} {...spies} />);
-  await user.click(screen.getByRole("button", { name: "Skip: use nothing" }));
+  await user.click(role("On"));
   await user.click(thing("Pebble"));
   await user.click(thing("Vine"));
-  await user.click(screen.getByRole("button", { name: "Try it" }));
+  await user.click(tryIt());
   rerender(
     <Workbench bench={bench} busy={false} latest={[]} choose={options} {...spies} />,
   );
@@ -215,13 +297,34 @@ it("withdraws the question once the picks are not the ones it was asked of", asy
   const spies = { onCraft: vi.fn(), onMake: vi.fn(), onThink: vi.fn() };
   const options = [{ index: 0 }, { index: 1 }];
   const { rerender } = render(<Workbench bench={bench} busy={false} latest={[]} {...spies} />);
-  await user.click(screen.getByRole("button", { name: "Skip: use nothing" }));
+  await user.click(role("On"));
   await user.click(thing("Pebble"));
-  await user.click(screen.getByRole("button", { name: "Try it" }));
+  await user.click(tryIt());
   rerender(<Workbench bench={bench} busy={false} latest={[]} choose={options} {...spies} />);
   expect(screen.queryByRole("group", { name: "Which did you mean?" })).not.toBeNull();
   await user.click(thing("Vine"));
   expect(screen.queryByRole("group", { name: "Which did you mean?" })).toBeNull();
+});
+
+it("keeps the picks when the engine asks which was meant", async () => {
+  const user = userEvent.setup();
+  const bench = benchOf(craftOpening);
+  const spies = { onCraft: vi.fn(), onMake: vi.fn(), onThink: vi.fn() };
+  const { rerender } = render(<Workbench bench={bench} busy={false} latest={[]} {...spies} />);
+  await user.click(role("On"));
+  await user.click(thing("Pebble"));
+  await user.click(tryIt());
+  rerender(
+    <Workbench
+      bench={bench}
+      busy={false}
+      latest={[]}
+      choose={[{ index: 0 }, { index: 1 }]}
+      {...spies}
+    />,
+  );
+  expect(blue("Pebble")).toBe(true);
+  expect(screen.getByText("On: Pebble")).toBeTruthy();
 });
 
 it("thinks, and says what it costs", async () => {
@@ -246,10 +349,7 @@ it("stops everything while the engine is busy", async () => {
   draw(benchOf(craftOpening), { busy: true });
   expect(screen.getByRole("button", { name: /^Think/ })).toHaveProperty("disabled", true);
   await user.click(thing("Stick"));
-  expect(screen.getByRole("button", { name: "Skip: use nothing" })).toHaveProperty(
-    "disabled",
-    true,
-  );
+  expect(off(tryIt())).toBe(true);
 });
 
 it("says so when there is nothing known how to make yet", async () => {
@@ -368,7 +468,7 @@ it("does not send a remembered choice that is no longer on offer", async () => {
   expect(spies.onMake).toHaveBeenCalledWith("spear-test:crude-spear", {});
 });
 
-it("draws the result by the controls just tapped, and scrolls it into view", async () => {
+it("draws the result under Try, with the list and summary above it, and scrolls it into view", async () => {
   const user = userEvent.setup();
   const scroll = vi.fn();
   window.HTMLElement.prototype.scrollIntoView = scroll;
@@ -377,9 +477,9 @@ it("draws the result by the controls just tapped, and scrolls it into view", asy
   const { rerender } = render(<Workbench bench={bench} busy={false} latest={[]} {...spies} />);
 
   await user.click(thing("Stick"));
-  await user.click(screen.getByRole("button", { name: "Next: use on…" }));
+  await user.click(role("On"));
   await user.click(thing("Vine"));
-  await user.click(screen.getByRole("button", { name: "Try it" }));
+  await user.click(tryIt());
   rerender(
     <Workbench
       bench={bench}
@@ -390,13 +490,196 @@ it("draws the result by the controls just tapped, and scrolls it into view", asy
   );
 
   const result = screen.getByRole("status");
-  const tryIt = screen.getByRole("button", { name: "Try it" });
   const list = screen.getByText("In your pack");
-  // Right under the buttons, above the lists, not at the top of the panel.
-  expect(tryIt.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(result.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const think = screen.getByRole("button", { name: /^Think/ });
+  const follows = (a: Node, b: Node) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  expect(follows(list, tryIt())).toBe(true);
+  expect(follows(tryIt(), result)).toBe(true);
+  // Think and Know-how sit below the result, out of the main flow.
+  expect(follows(result, think)).toBe(true);
   expect(scroll).toHaveBeenCalledWith({ behavior: "smooth", block: "nearest" });
   expect(screen.getAllByRole("status")).toHaveLength(1);
+});
+
+/** Pick one thing in each role, try, and let the answer come back. */
+async function tryThenAnswer(
+  answer: { made?: boolean; choose?: ChooseOption[] | null; text: string },
+) {
+  const user = userEvent.setup();
+  const bench = benchOf(craftOpening);
+  const spies = { onCraft: vi.fn(), onMake: vi.fn(), onThink: vi.fn() };
+  const { rerender } = render(<Workbench bench={bench} busy={false} latest={[]} {...spies} />);
+  await user.click(thing("Obsidian Blade"));
+  await user.click(role("On"));
+  await user.click(thing("Stick"));
+  await user.click(tryIt());
+  rerender(
+    <Workbench
+      bench={bench}
+      busy={false}
+      latest={[{ id: 1, tone: "aside", text: answer.text }]}
+      choose={answer.choose ?? null}
+      answered={answer.made === undefined ? null : { id: 1, made: answer.made }}
+      {...spies}
+    />,
+  );
+  return { user, spies };
+}
+
+it("clears both roles, and goes back to Use, when something was made", async () => {
+  await tryThenAnswer({ made: true, text: "You make a Crude Spear." });
+  expect(document.querySelectorAll(".bench-thing-picked")).toHaveLength(0);
+  expect(role("Use").getAttribute("aria-checked")).toBe("true");
+  expect(screen.getByText("Nothing picked yet.")).toBeTruthy();
+  expect(off(tryIt())).toBe(true);
+  // The result stays, beside what produced it.
+  expect(screen.getByRole("status").textContent).toContain("You make a Crude Spear.");
+});
+
+it("keeps the picks after a failure, so one thing can be changed and tried again", async () => {
+  const { user, spies } = await tryThenAnswer({ text: "You're onto something." });
+  expect(yellow("Obsidian Blade")).toBe(true);
+  expect(blue("Stick")).toBe(true);
+  expect(screen.getByText("Use: Obsidian Blade").parentElement?.textContent).toBe(
+    "● Use: Obsidian Blade · ◆ On: Stick",
+  );
+  await user.click(thing("Vine"));
+  await user.click(tryIt());
+  expect(spies.onCraft).toHaveBeenCalledTimes(2);
+});
+
+it("keeps the picks after a refusal", async () => {
+  await tryThenAnswer({ text: "You'll need more kindling than that (3)." });
+  expect(yellow("Obsidian Blade")).toBe(true);
+  expect(blue("Stick")).toBe(true);
+});
+
+it("keeps the picks when the engine asks which was meant, and answers with them", async () => {
+  const { user, spies } = await tryThenAnswer({
+    choose: [{ index: 0, verb: "Lash" }, { index: 1, verb: "Bind" }],
+    text: "",
+  });
+  expect(yellow("Obsidian Blade")).toBe(true);
+  expect(blue("Stick")).toBe(true);
+  await user.click(screen.getByRole("button", { name: "Bind" }));
+  expect(spies.onCraft).toHaveBeenLastCalledWith(
+    ["spear-test:obsidian-blade"],
+    ["spear-test:stick"],
+    1,
+  );
+});
+
+it("keeps the picks when a Try is refused and a later Make is the only frame to arrive", async () => {
+  const user = userEvent.setup();
+  const bench = benchOf(afterCraft(5));
+  const spies = { onCraft: vi.fn(), onMake: vi.fn(), onThink: vi.fn() };
+  const { rerender } = render(<Workbench bench={bench} busy={false} latest={[]} {...spies} />);
+  await user.click(thing("Obsidian Blade"));
+  await user.click(tryIt());
+  // The transport refused it: no answer ever arrives for the Try.
+  await user.click(screen.getByRole("button", { name: /^Know-how/ }));
+  await user.click(screen.getByRole("button", { name: "Make" }));
+  // The Make's frame made something, but it answers no Try (App does not bump
+  // `answered` for it), so only the result changes.
+  rerender(
+    <Workbench
+      bench={bench}
+      busy={false}
+      latest={[{ id: 2, tone: "aside", text: "You make a Crude Spear." }]}
+      {...spies}
+    />,
+  );
+  await user.click(screen.getByRole("button", { name: "‹ Back to the bench" }));
+  expect(yellow("Obsidian Blade")).toBe(true);
+});
+
+it("acts on an answer once, not again when the bench is closed and opened", async () => {
+  const user = userEvent.setup();
+  const bench = benchOf(craftOpening);
+  const spies = { onCraft: vi.fn(), onMake: vi.fn(), onThink: vi.fn() };
+  const answered = { id: 1, made: true };
+  const { rerender } = render(
+    <Workbench bench={bench} busy={false} latest={[]} answered={answered} {...spies} />,
+  );
+  await user.click(thing("Stick"));
+  rerender(<Workbench bench={bench} busy={false} latest={[]} answered={answered} {...spies} />);
+  expect(yellow("Stick")).toBe(true);
+});
+
+it("does not bring back a pick that went from the bench and returned", async () => {
+  const user = userEvent.setup();
+  const bench = benchOf(craftOpening);
+  const spies = { onCraft: vi.fn(), onMake: vi.fn(), onThink: vi.fn() };
+  const { rerender } = render(<Workbench bench={bench} busy={false} latest={[]} {...spies} />);
+  await user.click(thing("Pebble"));
+  const without = { ...bench, pack: bench.pack.filter((one) => one.name !== "Pebble") };
+  rerender(<Workbench bench={without} busy={false} latest={[]} {...spies} />);
+  rerender(<Workbench bench={bench} busy={false} latest={[]} {...spies} />);
+  expect(yellow("Pebble")).toBe(false);
+  expect(screen.getByText("Nothing picked yet.")).toBeTruthy();
+});
+
+it("keeps only Use on a thing in both roles once there is just one of it", async () => {
+  const user = userEvent.setup();
+  const bench = benchOf(craftOpening);
+  const spies = { onCraft: vi.fn(), onMake: vi.fn(), onThink: vi.fn() };
+  const { rerender } = render(<Workbench bench={bench} busy={false} latest={[]} {...spies} />);
+  await user.click(thing("Flint Shard"));
+  await user.click(role("On"));
+  await user.click(thing("Flint Shard"));
+  expect(yellow("Flint Shard") && blue("Flint Shard")).toBe(true);
+  const one = {
+    ...bench,
+    pack: bench.pack.map((it) => (it.name === "Flint Shard" ? { ...it, qty: 1 } : it)),
+  };
+  rerender(<Workbench bench={one} busy={false} latest={[]} {...spies} />);
+  expect(yellow("Flint Shard")).toBe(true);
+  expect(blue("Flint Shard")).toBe(false);
+});
+
+it("stops picking while busy, but not the hint of what is lit", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening), { busy: true });
+  expect(thing("Stick")).toHaveProperty("disabled", true);
+  await user.click(thing("Stick"));
+  expect(yellow("Stick")).toBe(false);
+  expect(off(screen.getByRole("button", { name: "Clear" }))).toBe(true);
+});
+
+it("keeps Try focusable when it cannot be used, so the answer does not drop focus", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening), { busy: true });
+  expect(tryIt()).toHaveProperty("disabled", false);
+  expect(off(tryIt())).toBe(true);
+  tryIt().focus();
+  await user.click(tryIt());
+  expect(document.activeElement).toBe(tryIt());
+});
+
+it("lights a target's tools in the Use role when the target is picked first", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  await user.click(role("On"));
+  await user.click(thing("Stick"));
+  await user.click(role("Use"));
+  // The stick is worked on in recipes 0 and 1: the sharp stones are used in 0.
+  expect(lit("Obsidian Blade")).toBe(true);
+  expect(lit("Flint Shard")).toBe(true);
+  expect(lit("Pebble")).toBe(false);
+  // A pick, in either role, is never lit.
+  expect(lit("Stick")).toBe(false);
+});
+
+it("gives the toggle radio semantics and moves it with the arrow keys", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  expect(screen.getByRole("radiogroup", { name: "Role" })).toBeTruthy();
+  role("Use").focus();
+  await user.keyboard("{ArrowRight}");
+  expect(role("On").getAttribute("aria-checked")).toBe("true");
+  expect(document.activeElement).toBe(role("On"));
+  await user.keyboard("{ArrowLeft}");
+  expect(role("Use").getAttribute("aria-checked")).toBe("true");
 });
 
 it("draws a Make's result inside the card that was made", async () => {
@@ -448,5 +731,5 @@ it("forgets a pick that has gone from the bench", async () => {
       {...spies}
     />,
   );
-  expect(screen.getByRole("button", { name: "Next: use on…" })).toHaveProperty("disabled", true);
+  expect(off(tryIt())).toBe(true);
 });

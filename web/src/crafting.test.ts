@@ -216,12 +216,14 @@ describe("what goes with the pick", () => {
 
   for (const [at, one] of highlight.cases.entries()) {
     const picks = `${one.using.join("+") || "nothing"}${
-      one.step === "targets" ? ` on ${(one.targets ?? []).join("+") || "nothing"}` : ""
+      one.step === "targets" || one.targets !== undefined
+        ? ` on ${(one.targets ?? []).join("+") || "nothing"}`
+        : ""
     }`;
     it(`step ${one.step}, case ${at}: ${picks}`, () => {
       const lit =
         one.step === "using"
-          ? litForUsing(bench, one.using)
+          ? litForUsing(bench, one.using, one.targets ?? [])
           : litForTargets(bench, one.using, one.targets ?? []);
       expect(sorted(lit)).toEqual(one.lit);
     });

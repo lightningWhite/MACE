@@ -68,14 +68,23 @@ def _common(
     return common
 
 
-def lit_for_using(bench: Sequence[Thing], using: Iterable[str]) -> set[str]:
+def lit_for_using(
+    bench: Sequence[Thing],
+    using: Iterable[str],
+    targets: Iterable[str] = (),
+) -> set[str]:
     """What lights up while the player is choosing what to *use*.
 
-    Nothing is lit until the first pick. Then a thing that is not picked is lit
-    when it goes with everything picked so far, in whichever role it would
-    play: its `asUsing` or its `asTarget` shares a group with what the picked things
-    all share in `asUsing`. So picking the knife lights the flint (another thing
-    to use in the same recipe) and the husk (what the knife would be used on).
+    Nothing is lit until the first pick. Let S be what the things picked to use
+    all share in `asUsing`, further narrowed by what the things already picked
+    to work on all share in `asTarget` (each only when something is picked in
+    that role). A thing that is not picked is lit when its `asUsing` or its
+    `asTarget` shares a group with S. So picking the knife lights the flint
+    (another thing to use in the same recipe) and the husk (what the knife
+    would be used on); picking the husk first lights the knife and the flint.
+
+    With nothing picked to work on this is the rule of the ordered steps (the
+    CLI's), unchanged. The web picks in either order, hence `targets`.
 
     Parameters
     ----------
@@ -83,6 +92,9 @@ def lit_for_using(bench: Sequence[Thing], using: Iterable[str]) -> set[str]:
         Every bench thing's record: the pack, then the things around.
     using : iterable of str
         The item ids picked to use so far.
+    targets : iterable of str, optional
+        The item ids already picked to work on, when the front-end lets the
+        player pick them first. Default none.
 
     Returns
     -------
@@ -90,14 +102,21 @@ def lit_for_using(bench: Sequence[Thing], using: Iterable[str]) -> set[str]:
         The item ids to light.
     """
     picked = list(dict.fromkeys(using))
+    worked = list(dict.fromkeys(targets))
     things = {one["item"]: one for one in bench}
-    shared = _common(things, picked, "asUsing")
-    if shared is None:
+    from_using = _common(things, picked, "asUsing")
+    from_on = _common(things, worked, "asTarget")
+    if from_using is None and from_on is None:
         return set()
+    shared = from_using if from_on is None else from_on
+    if from_using is not None and from_on is not None:
+        shared = from_using & from_on
+    assert shared is not None
     return {
         item
         for item, one in things.items()
         if item not in picked
+        and item not in worked
         and (_groups(one, "asUsing") | _groups(one, "asTarget")) & shared
     }
 

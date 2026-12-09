@@ -6,13 +6,14 @@
  * readiness: which part Make would use and what else could fill it, whether a
  * card is ready and what it is missing all arrive from the engine's
  * projection. The only state kept here is what the player has tapped and not
- * yet sent: two steps, "use these" and "on those" (ADR-0022). What lights up
- * between the taps is set arithmetic on the opaque groups the engine sends
+ * yet sent: one list, and a toggle saying whether a tap marks a thing "to use"
+ * or "to work on" (ADR-0022, docs/15 § Trying something). What lights up
+ * for the role in hand is set arithmetic on the opaque groups the engine sends
  * (`litForUsing`, `litForTargets` in `crafting.ts`).
  *
  * Built for a thumb first: every control is a button at least 2.75rem tall,
- * every reason is printed rather than hidden behind a hover, and the two
- * halves (what to try, what is known) are tabs rather than side by side.
+ * every reason is printed rather than hidden behind a hover, and what to try and what is known
+ * are a view each, not side by side.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -64,12 +65,44 @@ function Result({ lines }: { lines: Line[] }) {
   );
 }
 
-/** The two taps of an attempt: what to use, then what to use it on. */
-type Step = 1 | 2;
+/** Which role a tap puts a thing in: to use, or to work on. */
+export type Role = "use" | "on";
+
+/**
+ * What the player has tapped and not yet sent. Kept by the caller when it
+ * wants the picks to outlive the Workbench being closed and opened again.
+ */
+export interface BenchPicks {
+  using: string[];
+  targets: string[];
+  role: Role;
+}
+
+export const NO_PICKS: BenchPicks = { using: [], targets: [], role: "use" };
+
+/**
+ * The picks the bench can still honour: a thing that has gone from the bench
+ * is not picked (and does not come back picked if it returns), and a thing
+ * held singly can be in one role only, so it keeps Use.
+ */
+function tidy(picks: BenchPicks, things: BenchThing[]): BenchPicks {
+  const held = new Map(things.map((one) => [one.item, one]));
+  const using = picks.using.filter((item) => held.has(item));
+  const targets = picks.targets.filter(
+    (item) => held.has(item) && ((held.get(item)?.qty ?? 0) >= 2 || !using.includes(item)),
+  );
+  if (using.length === picks.using.length && targets.length === picks.targets.length) return picks;
+  return { ...picks, using, targets };
+}
 
 /** The same things picked, whatever order they were tapped in. */
 function sameThings(a: string[], b: string[]): boolean {
   return a.length === b.length && [...a].sort().join("\n") === [...b].sort().join("\n");
+}
+
+/** "knife, flint", or "nothing". */
+function said(names: string[]): string {
+  return names.length === 0 ? "nothing" : names.join(", ");
 }
 
 export function Workbench({
@@ -77,6 +110,9 @@ export function Workbench({
   busy,
   latest,
   choose = null,
+  answered = null,
+  picks: lifted,
+  onPicks,
   onCraft,
   onMake,
   onThink,
@@ -90,14 +126,26 @@ export function Workbench({
    * answer is the same attempt sent again with the option's `index`.
    */
   choose?: ChooseOption[] | null;
+  /**
+   * The answer to the last Try, when one has arrived: a new `id` for each frame
+   * that answers a `craft` action, and whether it made something
+   * (`craft.made`). Only such a frame, and only when it made something, clears
+   * the picks; a refused action, a Make or a Think never does.
+   */
+  answered?: { id: number; made: boolean } | null;
+  /** The picks, when the caller keeps them (see `onPicks`). */
+  picks?: BenchPicks;
+  /** Replaces the picks; given with `picks`. A function so taps never race. */
+  onPicks?: (update: (current: BenchPicks) => BenchPicks) => void;
   onCraft: (using: string[], targets: string[], choice?: number) => void;
   onMake: (recipe: string, using: Picks) => void;
   onThink: () => void;
 }) {
   const [tab, setTab] = useState<"try" | "know">("try");
-  const [step, setStep] = useState<Step>(1);
-  const [using, setUsing] = useState<string[]>([]);
-  const [targets, setTargets] = useState<string[]>([]);
+  const own = useState<BenchPicks>(NO_PICKS);
+  const [kept, setKept] =
+    lifted !== undefined && onPicks !== undefined ? [lifted, onPicks] : own;
+  const role = kept.role;
   // The attempt last sent, which a `craft.choose` is an answer to.
   const [sent, setSent] = useState<{ using: string[]; targets: string[] } | null>(null);
   const [picks, setPicks] = useState<Record<string, Picks>>({});
@@ -107,6 +155,8 @@ export function Workbench({
   // Things that were not on the bench the last time it changed.
   const [fresh, setFresh] = useState<string[]>([]);
   const seen = useRef<Set<string> | null>(null);
+  // The answer last acted on, so a remount does not act on it again.
+  const answeredId = useRef<number | null>(answered?.id ?? null);
 
   const things = [...bench.pack, ...bench.around];
   useEffect(() => {
@@ -117,37 +167,70 @@ export function Workbench({
   }, [bench]);
 
   // Whatever has gone from the bench since it was tapped is not picked.
-  const here = new Set(things.map((one) => one.item));
-  const usingNow = using.filter((item) => here.has(item));
-  const targetsNow = targets.filter((item) => here.has(item));
+  const tidied = tidy(kept, things);
+  const usingNow = tidied.using;
+  const targetsNow = tidied.targets;
+  useEffect(() => {
+    setKept((current) => tidy(current, things));
+  }, [bench]);
   const named = (items: string[]) =>
-    items.map((item) => things.find((one) => one.item === item)).filter((one) => one !== undefined);
+    items
+      .map((item) => things.find((one) => one.item === item)?.name)
+      .filter((one) => one !== undefined);
 
-  // What lights up: the documented rule, on the engine's opaque groups.
+  // What lights up: the documented rule for the role being chosen, on the
+  // engine's opaque groups.
   const lit =
-    step === 1 ? litForUsing(things, usingNow) : litForTargets(things, usingNow, targetsNow);
-  const picked = step === 1 ? usingNow : targetsNow;
+    role === "use"
+      ? litForUsing(things, usingNow, targetsNow)
+      : litForTargets(things, usingNow, targetsNow);
 
-  function toggle(item: string): void {
-    const set = step === 1 ? setUsing : setTargets;
-    set((current) =>
-      current.includes(item) ? current.filter((one) => one !== item) : [...current, item],
-    );
+  /**
+   * A tap. In the role the thing is already in, it is let go. In the other
+   * role it moves over, unless there is enough of it to be both (a thing
+   * held in twos or more carries both marks: flint struck on flint).
+   */
+  function toggle(thing: BenchThing): void {
+    setKept((current) => {
+      const mine = role === "use" ? "using" : "targets";
+      const theirs = role === "use" ? "targets" : "using";
+      if (current[mine].includes(thing.item)) {
+        return { ...current, [mine]: current[mine].filter((one) => one !== thing.item) };
+      }
+      return {
+        ...current,
+        [mine]: [...current[mine], thing.item],
+        [theirs]:
+          thing.qty < 2 ? current[theirs].filter((one) => one !== thing.item) : current[theirs],
+      };
+    });
+  }
+
+  function setRole(next: Role): void {
+    setKept((current) => ({ ...current, role: next }));
   }
 
   function clear(): void {
-    setUsing([]);
-    setTargets([]);
+    setKept(() => NO_PICKS);
     setSent(null);
-    setStep(1);
   }
 
   function craft(choice?: number): void {
     setAt("try");
     if (choice === undefined) setSent({ using: usingNow, targets: targetsNow });
-    const attempt = choice === undefined || sent === null ? { using: usingNow, targets: targetsNow } : sent;
+    const attempt =
+      choice === undefined || sent === null ? { using: usingNow, targets: targetsNow } : sent;
     onCraft(attempt.using, attempt.targets, choice);
   }
+
+  // The answer to a try arrived: if it made something the bench is clear for
+  // the next idea. Anything else (a miss, a refusal, a question) leaves the
+  // picks, so one thing can be changed and tried again.
+  useEffect(() => {
+    if (answered === null || answered.id === answeredId.current) return;
+    answeredId.current = answered.id;
+    if (answered.made) clear();
+  }, [answered]);
 
   function pick(recipe: string, index: number, item: string): void {
     setPicks((current) => ({
@@ -192,103 +275,128 @@ export function Workbench({
       ? choose
       : null;
 
+  const empty = usingNow.length + targetsNow.length === 0;
+
   return (
     <section className="panel bench" aria-labelledby="bench-heading">
       <h2 id="bench-heading">Workbench</h2>
 
       {latest.length > 0 && !hostsResult && <Result lines={latest} />}
 
-      <div className="bench-tabs" role="group" aria-label="Workbench">
-        <button
-          type="button"
-          className="bench-tab"
-          aria-pressed={tab === "try"}
-          onClick={() => setTab("try")}
-        >
-          Try things
-        </button>
-        <button
-          type="button"
-          className="bench-tab"
-          aria-pressed={tab === "know"}
-          onClick={() => setTab("know")}
-        >
-          Know-how{bench.knowHow.length > 0 ? ` (${bench.knowHow.length})` : ""}
-        </button>
-      </div>
-
       {tab === "try" ? (
         <>
-          <h3 className="bench-step" aria-live="polite">
-            {step === 1 ? "Step 1 of 2 — Use…" : "Step 2 of 2 — …on"}
-          </h3>
+          <div
+            className="bench-roles"
+            role="radiogroup"
+            aria-label="Role"
+            onKeyDown={(event) => {
+              if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+              event.preventDefault();
+              const next = role === "use" ? "on" : "use";
+              setRole(next);
+              const radios = event.currentTarget.querySelectorAll<HTMLElement>("[role=radio]");
+              radios[next === "use" ? 0 : 1]?.focus();
+            }}
+          >
+            <button
+              type="button"
+              role="radio"
+              aria-checked={role === "use"}
+              tabIndex={role === "use" ? 0 : -1}
+              className="bench-role bench-role-use"
+              onClick={() => setRole("use")}
+            >
+              <span aria-hidden="true">● </span>Use
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={role === "on"}
+              tabIndex={role === "on" ? 0 : -1}
+              className="bench-role bench-role-on"
+              onClick={() => setRole("on")}
+            >
+              <span aria-hidden="true">◆ </span>On
+            </button>
+          </div>
+          <p className="bench-hint dim">
+            {role === "use"
+              ? "Tap what to use: the knife, the flint…"
+              : "Tap what to use it on: the husk, the tinder…"}
+          </p>
 
-          {step === 2 && (
-            <p className="bench-chips" aria-label="You are using">
-              <span className="dim">Using</span>
-              {usingNow.length === 0 ? (
-                <span className="bench-chip bench-chip-none">nothing</span>
-              ) : (
-                named(usingNow).map((one) => (
-                  <span key={one.item} className="bench-chip">
-                    {one.name}
-                  </span>
-                ))
-              )}
-            </p>
-          )}
+          <Things
+            heading="In your pack"
+            things={bench.pack}
+            using={usingNow}
+            targets={targetsNow}
+            lit={lit}
+            fresh={fresh}
+            busy={busy}
+            onToggle={toggle}
+          />
+          <Things
+            heading="Around you"
+            things={bench.around}
+            using={usingNow}
+            targets={targetsNow}
+            lit={lit}
+            fresh={fresh}
+            busy={busy}
+            onToggle={toggle}
+          />
+          {things.length === 0 && <p className="empty">You have nothing to work with.</p>}
 
-          <div className="bench-actions">
-            {step === 1 ? (
-              <>
-                <button
-                  type="button"
-                  className="bench-go"
-                  disabled={busy || usingNow.length === 0}
-                  onClick={() => setStep(2)}
-                >
-                  Next: use on…
-                </button>
-                <button
-                  type="button"
-                  className="bench-skip"
-                  disabled={busy}
-                  onClick={() => {
-                    setUsing([]);
-                    setStep(2);
-                  }}
-                >
-                  Skip: use nothing
-                </button>
-              </>
+          <p className="bench-summary" aria-live="polite">
+            {empty ? (
+              <span className="dim">Nothing picked yet.</span>
             ) : (
               <>
-                <button
-                  type="button"
-                  className="bench-go"
-                  disabled={busy || usingNow.length + targetsNow.length === 0}
-                  onClick={() => craft()}
-                >
-                  Try it
-                </button>
-                <button
-                  type="button"
-                  className="bench-back"
-                  disabled={busy}
-                  onClick={() => setStep(1)}
-                >
-                  Back
-                </button>
+                <span className="bench-summary-use">
+                  <span aria-hidden="true">● </span>Use: {said(named(usingNow))}
+                </span>
+                <span className="dim"> · </span>
+                <span className="bench-summary-on">
+                  <span aria-hidden="true">◆ </span>On: {said(named(targetsNow))}
+                </span>
               </>
             )}
+          </p>
+          <div className="bench-actions">
+            {/* aria-disabled, not disabled: the button keeps focus when the
+                answer clears the picks, so a keyboard player is not dropped. */}
+            <button
+              type="button"
+              className="bench-go"
+              aria-disabled={busy || empty}
+              onClick={() => {
+                if (!busy && !empty) craft();
+              }}
+            >
+              Try it
+            </button>
             <button
               type="button"
               className="bench-clear"
-              disabled={usingNow.length + targetsNow.length === 0 && step === 1}
-              onClick={clear}
+              aria-disabled={busy || empty}
+              onClick={() => {
+                if (!busy && !empty) clear();
+              }}
             >
               Clear
             </button>
+          </div>
+
+          {at === "try" && (
+            <>
+              {asking !== null && (
+                <Which options={asking} busy={busy} onChoose={(index) => craft(index)} />
+              )}
+              {latest.length > 0 && <Result lines={latest} />}
+            </>
+          )}
+
+          <div className="bench-more">
             <button
               type="button"
               className="bench-think"
@@ -303,70 +411,35 @@ export function Workbench({
                 <span className="dim"> — {duration(bench.thinkMinutes)}</span>
               )}
             </button>
+            <button type="button" className="bench-know" onClick={() => setTab("know")}>
+              Know-how{bench.knowHow.length > 0 ? ` (${bench.knowHow.length})` : ""}
+            </button>
           </div>
-
-          {at === "try" && (
-            <>
-              {asking !== null && (
-                <Which
-                  options={asking}
-                  busy={busy}
-                  onChoose={(index) => craft(index)}
-                />
-              )}
-              {latest.length > 0 && <Result lines={latest} />}
-            </>
-          )}
-
-          <p className="bench-selection" aria-live="polite">
-            {picked.length === 0 ? (
-              <span className="dim">
-                {step === 1
-                  ? "Tap what to use: the knife, the flint…"
-                  : "Tap what to use it on: the husk, the tinder…"}
-              </span>
-            ) : (
-              <span>{step === 1 ? "Using" : "On"}: {named(picked).map((one) => one.name).join(", ")}</span>
-            )}
-          </p>
-
-          <Things
-            heading="In your pack"
-            things={bench.pack}
-            picked={picked}
-            lit={lit}
-            using={step === 2 ? usingNow : []}
-            fresh={fresh}
-            onToggle={toggle}
-          />
-          <Things
-            heading="Around you"
-            things={bench.around}
-            picked={picked}
-            lit={lit}
-            using={step === 2 ? usingNow : []}
-            fresh={fresh}
-            onToggle={toggle}
-          />
-          {things.length === 0 && <p className="empty">You have nothing to work with.</p>}
         </>
-      ) : bench.knowHow.length === 0 ? (
-        <p className="empty">Nothing yet. Try putting things together.</p>
       ) : (
-        <ul className="bench-cards">
-          {bench.knowHow.map((card) => (
-            <li key={card.recipe}>
-              <KnowHow
-                card={card}
-                picks={picks[card.recipe] ?? {}}
-                busy={busy}
-                onPick={(index, item) => pick(card.recipe, index, item)}
-                onMake={() => make(card)}
-                result={at === card.recipe && latest.length > 0 ? latest : null}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <button type="button" className="bench-know" onClick={() => setTab("try")}>
+            ‹ Back to the bench
+          </button>
+          {bench.knowHow.length === 0 ? (
+            <p className="empty">Nothing yet. Try putting things together.</p>
+          ) : (
+            <ul className="bench-cards">
+              {bench.knowHow.map((card) => (
+                <li key={card.recipe}>
+                  <KnowHow
+                    card={card}
+                    picks={picks[card.recipe] ?? {}}
+                    busy={busy}
+                    onPick={(index, item) => pick(card.recipe, index, item)}
+                    onMake={() => make(card)}
+                    result={at === card.recipe && latest.length > 0 ? latest : null}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </section>
   );
@@ -409,22 +482,25 @@ function Which({
 function Things({
   heading,
   things,
-  picked,
-  lit,
   using,
+  targets,
+  lit,
   fresh,
+  busy,
   onToggle,
 }: {
   heading: string;
   things: BenchThing[];
-  /** Picked in the step being done: yellow. */
-  picked: string[];
+  /** Picked to use: yellow, solid border, ●. */
+  using: string[];
+  /** Picked to work on: blue, hatched, ◆. */
+  targets: string[];
   /** What goes with the picks so far by the documented rule: green. */
   lit: Set<string>;
-  /** Picked to use, shown on the second step so it is not forgotten. */
-  using: string[];
   fresh: string[];
-  onToggle: (item: string) => void;
+  /** Picking waits while the engine is working. */
+  busy: boolean;
+  onToggle: (thing: BenchThing) => void;
 }) {
   if (things.length === 0) return null;
   return (
@@ -432,12 +508,15 @@ function Things({
       <h3>{heading}</h3>
       <ul className="bench-things">
         {things.map((thing) => {
-          const chosen = picked.includes(thing.item);
-          // A pick beats a light.
-          const together = !chosen && lit.has(thing.item);
+          const use = using.includes(thing.item);
+          const on = targets.includes(thing.item);
+          // A pick, in either role, beats a light.
+          const together = !use && !on && lit.has(thing.item);
           const classes = [
             "bench-thing",
-            chosen ? "bench-thing-picked" : "",
+            use ? "bench-thing-use" : "",
+            on ? "bench-thing-on" : "",
+            use || on ? "bench-thing-picked" : "",
             together ? "bench-thing-lit" : "",
           ]
             .filter((one) => one !== "")
@@ -447,16 +526,18 @@ function Things({
               <button
                 type="button"
                 className={classes}
-                aria-pressed={chosen}
-                onClick={() => onToggle(thing.item)}
+                disabled={busy}
+                onClick={() => onToggle(thing)}
               >
-                {/* Colour is never the only cue: a mark says it too. */}
-                {chosen && <span className="bench-mark" aria-hidden="true">●</span>}
+                {/* Colour is never the only cue: a mark and a word say it too. */}
+                {use && <span className="bench-mark" aria-hidden="true">●</span>}
+                {on && <span className="bench-mark" aria-hidden="true">◆</span>}
                 {together && <span className="bench-mark" aria-hidden="true">✓</span>}
                 <span>{thing.name}</span>
                 {thing.qty > 1 && <span className="dim"> ×{thing.qty}</span>}
                 {thing.equipped && <span className="dim"> (worn)</span>}
-                {using.includes(thing.item) && <span className="dim"> (using)</span>}
+                {use && <span className="bench-role-tag"> use</span>}
+                {on && <span className="bench-role-tag"> on</span>}
                 {fresh.includes(thing.item) && <span className="bench-new"> new</span>}
                 {together && <span className="visually-hidden"> (goes with what you picked)</span>}
               </button>

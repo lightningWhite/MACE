@@ -949,7 +949,7 @@ describe("the workbench", () => {
     await screen.findByText(/You wash up on a beach/);
 
     await user.click(screen.getByRole("tab", { name: "Bench" }));
-    await user.click(screen.getByRole("button", { name: "Skip: use nothing" }));
+    await user.click(screen.getByRole("radio", { name: "On" }));
     await user.click(screen.getByRole("button", { name: /^Pebble/ }));
     await user.click(screen.getByRole("button", { name: /^Vine/ }));
     await user.click(screen.getByRole("button", { name: "Try it" }));
@@ -974,6 +974,59 @@ describe("the workbench", () => {
       choice: 1,
     });
     expect(acted[2]?.body).toEqual({ kind: "think" });
+  });
+
+  /** Open the crafting game and its Bench tab. */
+  async function toBench(user: ReturnType<typeof userEvent.setup>, service: ReturnType<typeof fakeService>) {
+    stub(service);
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: /Farmhand/ }));
+    await user.click(screen.getByRole("button", { name: "Begin" }));
+    await screen.findByRole("tab", { name: "Bench" });
+    await user.click(screen.getByRole("tab", { name: "Bench" }));
+  }
+  const picked = () => document.querySelectorAll(".bench-thing-picked").length;
+
+  it("clears the picks only when the frame that answers a Try made something", async () => {
+    const user = userEvent.setup();
+    // Recorded frames: a Try that failed, a Make that made something, then a
+    // Try that made something.
+    const service = fakeService({
+      opening: afterCraftStep(5),
+      script: [craftSteps[7], craftSteps[6], craftSteps[5]].filter((one) => one !== undefined),
+    });
+    await toBench(user, service);
+
+    await user.click(screen.getByRole("button", { name: /^Stick/ }));
+    await user.click(screen.getByRole("button", { name: "Try it" }));
+    await waitFor(() => expect(service.taken()).toBe(1));
+    expect(picked()).toBe(1);
+
+    // A Make's frame has craft.made, but it answers no Try.
+    await user.click(screen.getByRole("button", { name: /^Know-how/ }));
+    await user.click(screen.getByRole("button", { name: "Make" }));
+    await waitFor(() => expect(service.taken()).toBe(2));
+    await user.click(screen.getByRole("button", { name: "‹ Back to the bench" }));
+    expect(picked()).toBe(1);
+
+    await user.click(screen.getByRole("button", { name: "Try it" }));
+    await waitFor(() => expect(service.taken()).toBe(3));
+    await waitFor(() => expect(picked()).toBe(0));
+  });
+
+  it("keeps the picks while another panel is open, and drops them with the game", async () => {
+    const user = userEvent.setup();
+    await toBench(user, fakeService({ opening: craftOpening, script: craftSteps }));
+    await user.click(screen.getByRole("radio", { name: "On" }));
+    await user.click(screen.getByRole("button", { name: /^Stick/ }));
+    await user.click(screen.getByRole("radio", { name: "Use" }));
+    await user.click(screen.getByRole("button", { name: /^Pebble/ }));
+
+    await user.click(screen.getByRole("tab", { name: "Pack" }));
+    await user.click(screen.getByRole("tab", { name: "Bench" }));
+    expect(picked()).toBe(2);
+    expect(document.querySelector(".bench-thing-on")?.textContent).toContain("Stick");
+    expect(document.querySelector(".bench-thing-use")?.textContent).toContain("Pebble");
   });
 
   it("comes down for what the world asks of the player", async () => {

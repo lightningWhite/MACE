@@ -30,7 +30,7 @@ import { MapView } from "./map/Map";
 import { Opening } from "./panels/Opening";
 import { Pack } from "./panels/Pack";
 import { Settings } from "./panels/Settings";
-import { Workbench } from "./panels/Workbench";
+import { NO_PICKS, Workbench, type BenchPicks } from "./panels/Workbench";
 import { asked, interrupts } from "./crafting";
 import { StatusLine } from "./panels/StatusLine";
 import type {
@@ -169,6 +169,12 @@ export function App({
   // Whether the last thing done was done at the Workbench, so the bench shows
   // its result and not the last step's story from somewhere else.
   const [atBench, setAtBench] = useState(false);
+  // What was tapped at the Workbench and not yet sent. Kept here so it
+  // survives looking at another panel, and dropped with the game.
+  const [benchPicks, setBenchPicks] = useState<BenchPicks>(NO_PICKS);
+  // A Craft is in flight; its answer is the next frame (not a refusal).
+  const pendingCraft = useRef(false);
+  const [answered, setAnswered] = useState<{ id: number; made: boolean } | null>(null);
   const [fight, setFight] = useState<Fight | null>(null);
   // The top bar's slot for the fight's pools; `Combat` draws into it.
   const [barSlot, setBarSlot] = useState<HTMLElement | null>(null);
@@ -212,6 +218,13 @@ export function App({
    */
   const absorb = useCallback((next: Frame) => {
     setFrame(next);
+    // Only the frame that answers a Try can say "something was made" to the
+    // Workbench; anything else (a Make, a Think) is not its picks' business.
+    if (pendingCraft.current) {
+      pendingCraft.current = false;
+      const made = next.events.some((event) => isKind(event, "craft.made"));
+      setAnswered((current) => ({ id: (current?.id ?? 0) + 1, made }));
+    }
     for (const one of next.view.carried) itemNames.current[one.item] = one.name;
     for (const one of [...(next.view.workbench?.pack ?? []), ...(next.view.workbench?.around ?? [])]) {
       itemNames.current[one.item] = one.name;
@@ -341,10 +354,13 @@ export function App({
   /** Hold the connection open, and keep the save where a reload finds it. */
   const attach = useCallback(
     (opened: Frame, on: Service) => {
+      pendingCraft.current = false;
+      setBenchPicks(NO_PICKS);
       absorb(opened);
       connection.current = on.connect(opened.session, {
         onFrame: absorb,
         onRefusal: (message) => {
+          pendingCraft.current = false;
           setRefusal(message);
           setBusy(false);
         },
@@ -495,6 +511,7 @@ export function App({
   }
 
   function choose(option: number): void {
+    pendingCraft.current = false;
     setAtBench(false);
     setBusy(true);
     acted.current = true;
@@ -502,6 +519,7 @@ export function App({
   }
 
   function answer(action: Action): void {
+    pendingCraft.current = false;
     setAtBench(false);
     setBusy(true);
     acted.current = true;
@@ -514,6 +532,7 @@ export function App({
    * player is working in.
    */
   function work(action: Action): void {
+    pendingCraft.current = action.kind === "craft";
     setAtBench(true);
     setBusy(true);
     void connection.current?.send(action);
@@ -552,6 +571,8 @@ export function App({
     setFight(null);
     setPanel("map");
     setAtBench(false);
+    pendingCraft.current = false;
+    setBenchPicks(NO_PICKS);
     setRefusal(null);
     setBusy(false);
     setTransport("connecting");
@@ -808,6 +829,9 @@ export function App({
             busy={busy}
             latest={atBench ? thread.latest : []}
             choose={atBench ? asked(frame.events) : null}
+            answered={answered}
+            picks={benchPicks}
+            onPicks={setBenchPicks}
             onCraft={(using, targets, choice) =>
               work({
                 kind: "craft",

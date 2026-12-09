@@ -198,6 +198,39 @@
     "tiny:husk"
    ],
    "targets": []
+  },
+  {
+   "step": "using",
+   "using": [],
+   "targets": [
+    "tiny:husk"
+   ],
+   "lit": [
+    "tiny:flint",
+    "tiny:knife"
+   ]
+  },
+  {
+   "step": "using",
+   "using": [
+    "tiny:knife"
+   ],
+   "targets": [
+    "tiny:husk"
+   ],
+   "lit": [
+    "tiny:flint"
+   ]
+  },
+  {
+   "step": "using",
+   "using": [
+    "tiny:axe"
+   ],
+   "targets": [
+    "tiny:husk"
+   ],
+   "lit": []
   }
  ]
 }

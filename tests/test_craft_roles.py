@@ -226,7 +226,7 @@ def test_the_web_clients_shared_scenario_is_what_this_engine_and_rule_say(
     assert shared["bench"] == things(lib, state)
     for case in shared["cases"]:
         if case["step"] == "using":
-            lit = lit_for_using(shared["bench"], case["using"])
+            lit = lit_for_using(shared["bench"], case["using"], case.get("targets", []))
         else:
             lit = lit_for_targets(shared["bench"], case["using"], case["targets"])
         assert sorted(lit) == case["lit"], case
@@ -344,3 +344,18 @@ def test_the_schema_knows_any_of_and_the_roles() -> None:
     assert not list(validator.iter_errors({"recipes": [recipe]}))
     old = {k: v for k, v in recipe.items() if k not in ("using", "targets")}
     assert list(validator.iter_errors({"recipes": [{**old, "inputs": [{"tag": "x"}]}]}))
+
+
+def test_a_target_picked_first_lights_its_tools_in_the_use_role(
+    tmp_path: Path,
+) -> None:
+    lib, state = bench(tmp_path, carrying=CARRYING)
+    bench_things = things(lib, state)
+    # The husk is worked on with the knife or the flint.
+    assert names(lit_for_using(bench_things, [], ["tiny:husk"])) == {"flint", "knife"}
+    # Both roles picked: what goes with both, and neither pick itself.
+    assert names(lit_for_using(bench_things, ["tiny:knife"], ["tiny:husk"])) == {
+        "flint"
+    }
+    # Nothing in either role lights nothing.
+    assert lit_for_using(bench_things, [], []) == set()

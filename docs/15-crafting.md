@@ -451,18 +451,21 @@ The Workbench lists:
   crafting (anything any recipe or craft fallback names, by id or tag, as a
   part): the lean-to you built, the campfire, the fallen palm, the tide pool.
 
-There is no list of verbs. The player works in **two steps**:
+There is no list of verbs. The player picks in **two roles**:
 
 1. **Use** some of it: none, one, or several things. The knife, the flint, the
    fire.
 2. **On** some of it: none, one, or several things. The husk, the tinder, the
    fish.
 
-Either step may be empty but not both. The same thing may be picked in both
-steps when there is enough of it (flint struck on flint). Between the steps
-the bench lights up what goes with the pick ([below](#which-things-go-together)).
-Two tap steps rather than a drag: dragging fights scrolling on a phone and has
-no equivalent in a terminal.
+Either role may be empty but not both. The same thing may be picked in both
+roles when there is enough of it (flint struck on flint). As things are
+picked the bench lights up what goes with the picks ([below](#which-things-go-together)).
+The two *roles* are what the engine knows. The CLI asks for them as two prompts
+(`use:` then `on:`); the web has one list and a **Use / On toggle** (see
+[the web Workbench decisions](#decisions-made-building-the-web-workbench)).
+Tapping or toggling rather than a drag: dragging fights scrolling on a phone
+and has no equivalent in a terminal.
 
 The engine then answers in this order:
 
@@ -577,13 +580,18 @@ recipe's id or name, so nothing undiscovered leaks by name. It does reveal
 that the things held share a recipe, which is the point of the highlight, so
 `strict` sends no groups at all and nothing ever lights.
 
-**Choosing what to use.** Let `U` be the things picked to use so far, and `S`
-the intersection of their `asUsing` lists.
+**Choosing what to use.** Let `U` be the things picked to use so far and `O`
+the things picked to work on so far (always empty in the CLI, which asks for
+the roles in order). Let `S` be the intersection of the `asUsing` lists of `U`,
+when `U` is not empty, further intersected with the intersection of the
+`asTarget` lists of `O`, when `O` is not empty.
 
-- With nothing picked, nothing lights.
-- Otherwise a thing that is not in `U` lights when its `asUsing` **or** its
+- With nothing picked in either role, nothing lights.
+- Otherwise a thing that is not picked lights when its `asUsing` **or** its
   `asTarget` shares a group with `S`: something to use with the picks in the same
-  recipe, or something the picks would be used on.
+  recipe, or something the picks would be used on. With `O` empty this is
+  the original rule exactly. The web, where the player may pick what to work on
+  first, passes `O`: picking the husk first lights the knife and the flint.
 
 **Choosing what to work on.** Let `U` be what was picked to use and `O` the
 things picked to work on so far. A thing that is not in `O` lights when its
@@ -592,19 +600,18 @@ things picked to work on so far. A thing that is not in `O` lights when its
 - the intersection of the `asUsing` lists of `U`, when `U` is not empty, and
 - the intersection of the `asTarget` lists of `O`, when `O` is not empty,
 
-still has a group in it. With nothing picked to use (the first step was
-skipped) the first narrowing is dropped, so anything that could be worked on in
+still has a group in it. With nothing picked to use the first narrowing is dropped, so anything that could be worked on in
 some recipe lights.
 
 **Marks.** A picked thing is marked picked, which beats lit. The CLI draws `*`
-beside what is picked and `+` beside what is lit; the web uses colour and a
-word, since colour alone is not enough.
+beside what is picked and `+` beside what is lit; the web uses colour, a pattern, a
+marker and a word, since colour alone is not enough.
 
 The owner's scenario, with a recipe that uses the knife and the flint on the
 husk, and another that uses the axe on a branch: picking the **knife** lights
 the **flint** (used with it) and the **husk** (what they are used on), and not
-the axe or the branches. Picking the flint as well and moving to the second step
-lights the husk alone. Skipping the first step lights both the husk and the
+the axe or the branches. Picking the flint as well and then choosing what to work on
+lights the husk alone. Picking nothing to use lights both the husk and the
 branches, and not the knife.
 
 This is an aid, not a promise: lit means that some recipe takes these things
@@ -1963,7 +1970,7 @@ otherwise.
 11. **Quality and wear.** Grades, `game.grades`, the grade roll, materials,
     general `uses` with `per` and `breaksInto`.
 12. **Spoilage.** `spoils`, batches, warnings, spoil clocks and their rates.
-13. **The web Workbench** (to be moved to step 4c: two tap steps, the
+13. **The web Workbench** (built in 4c and reshaped in 4d: a role toggle, the
     highlight rule, `craft.choose`), gathering in the place view, and the
     wizard forms;
     recipes, forage and statuses in the dependency chart and the brief.
@@ -1975,10 +1982,10 @@ otherwise.
 
 - **A tab, not a screen.** On the web the Workbench is a `Bench` tab beside Map
   and Pack (a sheet on a phone), present only when the view has a `workbench`.
-  Its two halves, *Try things* and *Know-how*, are tabs inside it, not columns.
+  Its two halves, trying things and Know-how, are views inside it, not columns (see step 4d below).
 - **Disabled is printed.** A verb the engine disables, a card Make cannot do,
   and a `cannot` line are all shown as text under the button; nothing is
-  hover-only. A verb is also off until something is selected, which is
+  hover-only. The Try button is also off until something is picked, which is
   presentation, not a rule: the engine would refuse an empty `Craft` anyway.
 - **Only what was tapped is sent.** Make's `using` carries just the parts the
   player swapped on that card; every other part is the engine's choice. The
@@ -2010,6 +2017,55 @@ otherwise.
 - **Interruptions.** Like the CLI's bench, the web one gives way to
   `scene.entered`, `encounter`, `combat.begin` and `game.over`: the sheet comes
   down and the story column shows what is being asked.
+
+**Step 4d: one screen, one list, a role toggle.** The web Workbench's two tap
+steps (and their Next / Skip / Back buttons) are gone.
+
+- **Layout, top to bottom:** the Use / On toggle; one list (the *In your pack*
+  and *Around you* headings stay, but it is one list the toggle applies to);
+  a summary line ("Use: knife, flint · On: dry grass", with "nothing" for an
+  empty side, or "Nothing picked yet."); the **Try it** button (and Clear)
+  directly under it; then **the result**, scrolled into view, then a row with
+  Think and Know-how. Know-how is a separate view with a "Back to the bench"
+  button.
+- **The toggle is a radio group** labelled "Role" (Use, On), moved with the
+  arrow keys as well as by tapping.
+- **The roles look different by colour and pattern.** Use is yellow with a
+  solid border and a ● mark; On is blue with a hatched fill, a dotted border
+  and a ◆ mark. Each picked thing also says "use" or "on" in words, which a
+  screen reader reads too (the thing buttons carry no pressed state; the words
+  are the state). The toggle and the summary line carry the same looks and
+  markers, so the summary reads as the chips do.
+  Compatible things stay green (dashed border, ✓), by the same rule as before
+  for the role in hand: *choosing what to use* in Use, *choosing what to work
+  on* in On. A pick, in either role, beats a light.
+- **A tap:** marks the thing in the role in hand; tapping it again in that role
+  lets it go; tapping a thing marked in the *other* role moves it here.
+- **A thing in both roles:** if the thing is held in quantity (`qty` of 2 or
+  more) the tap *adds* the mark instead of moving it, so flint can be struck on
+  flint. It then shows both ● and ◆, the left half yellow and the right half
+  blue hatching. Each mark is let go on its own by tapping the thing in that
+  role. A single thing (or a fixture) can only be in one role at a time, and a
+  thing in both roles whose quantity drops below two keeps Use and loses On.
+  This is presentation: the
+  engine still refuses a pick it cannot honour.
+- **Selection:** both roles are cleared, and the toggle returns to Use, only
+  when the answer to a try contained `craft.made`. After a failure, a near
+  miss, a fallback that made nothing, "tried already", or a refusal the picks
+  stay so one thing can be changed and tried again. When the engine asks
+  `craft.choose` the picks stay and the answer re-sends them. A Make from a
+  card never touches the picks.
+  Only a frame that answers a `craft` action can clear them: a refused action,
+  a Make or a Think never does.
+- **Picks survive and go stale correctly.** The picks live in the app, so
+  opening another panel and coming back keeps them; a new game or load drops
+  them. A thing that goes from the bench is un-picked and does not return
+  picked. Things cannot be tapped (nor Clear used) while the engine is busy;
+  Try uses `aria-disabled` so it keeps keyboard focus when its answer clears
+  the picks.
+- **Highlight in the Use role respects the On picks** (see Which things go
+  together): the player may pick what to work on first.
+- **Strict help** highlights nothing, as before; picks still show.
 
 #### What the first playtest taught
 

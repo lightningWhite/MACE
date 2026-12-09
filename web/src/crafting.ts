@@ -168,23 +168,36 @@ function byItem(bench: BenchThing[]): Map<string, BenchThing> {
 }
 
 /**
- * What lights up while the player chooses what to *use*. Nothing until the
- * first pick; then a thing that is not picked lights when its `asUsing` or its
- * `asTarget` shares a group with what the picks all share in `asUsing`: the
- * flint, used with the knife, and the husk, what they are used on.
+ * What lights up while the player chooses what to *use*. Nothing with nothing
+ * picked. Let S be what the things picked to use all share in `asUsing`,
+ * narrowed by what the things picked to work on all share in `asTarget` (each
+ * only when something is picked in that role). A thing not picked lights when
+ * its `asUsing` or its `asTarget` shares a group with S: the flint, used with
+ * the knife, and the husk, what they are used on; or, with the husk picked
+ * first, the knife and the flint.
  *
  * @param bench - every bench thing, the pack then what is around.
  * @param using - the item ids picked to use so far.
+ * @param targets - the item ids already picked to work on (none by default).
  * @returns the item ids to light.
  */
-export function litForUsing(bench: BenchThing[], using: string[]): Set<string> {
+export function litForUsing(
+  bench: BenchThing[],
+  using: string[],
+  targets: string[] = [],
+): Set<string> {
   const picked = [...new Set(using)];
+  const worked = [...new Set(targets)];
   const things = byItem(bench);
-  const shared = common(things, picked, "asUsing");
+  const fromUsing = common(things, picked, "asUsing");
+  const fromOn = common(things, worked, "asTarget");
   const lit = new Set<string>();
+  if (fromUsing === null && fromOn === null) return lit;
+  const shared =
+    fromUsing === null ? fromOn : fromOn === null ? fromUsing : intersect(fromUsing, fromOn);
   if (shared === null) return lit;
   for (const [item, one] of things) {
-    if (picked.includes(item)) continue;
+    if (picked.includes(item) || worked.includes(item)) continue;
     const mine = new Set([...groupsOf(one, "asUsing"), ...groupsOf(one, "asTarget")]);
     if (shares(mine, shared)) lit.add(item);
   }
