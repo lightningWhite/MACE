@@ -1699,7 +1699,7 @@
               "quest": "first-night:through-the-first-night",
               "status": "active",
               "stage": "before-dark",
-              "journal": "You have a fire, or you will have to. A squall can drown one in the open, and the night is long. A roof of some kind, built where you mean to sit, would keep the rain off it, and off you."
+              "journal": "You have a fire, or you will have to. A squall can drown one in the open, and the night is long. A roof of some kind, built where you mean to light it, would keep the rain off it, and off you."
             },
             {
               "kind": "choices",
@@ -1882,7 +1882,7 @@
                 "summary": "Be warm, and awake, and still here when the sun comes up.",
                 "status": "active",
                 "stage": "before-dark",
-                "journal": "You have a fire, or you will have to. A squall can drown one in the open, and the night is long. A roof of some kind, built where you mean to sit, would keep the rain off it, and off you.",
+                "journal": "You have a fire, or you will have to. A squall can drown one in the open, and the night is long. A roof of some kind, built where you mean to light it, would keep the rain off it, and off you.",
                 "startedAtTick": 30
               }
             ],

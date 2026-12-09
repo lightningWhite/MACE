@@ -2306,6 +2306,32 @@ better; fire only wins at 20 hitpoints or better when no squall hits during the
 night, and in the 10 squall seeds ends with 8 to 20 hitpoints or dies (4 of
 them); doing nothing dies on every seed.
 
+**First Night re-checked after 4e** (exposure that recovers under partial
+protection, food, rest). No content numbers needed to change: the fire's
+`shelter` (campfire 0.85, embers 0.5, small flame 0.3), the lean-to (`wet` 0.9,
+`windy` 0.9, `cold` 0.15), the squall (five ticks at 0.9, weight 0.08 at dusk
+or night) and the chill (18 ticks) stand as in 4d. I tried a six-tick squall;
+nothing moved, so it went back. Results from `scripts/first_night_survival.py`:
+
+- Over 24 seeds and again over 48: fire and roof wins every time at full
+  hitpoints (never worse than band 2); the lazy one, the sleeper (rests, wakes
+  when the fire sinks, rekindles) and the cook-and-eat player all win
+  comfortably (the feast at 20, the two crabs eaten at dusk); doing nothing
+  dies on every seed. The sleeper is woken only by the fire going out, never by
+  the cold; the snoozer (fire, no roof, never tends) is woken by the fire and
+  then by the cold, and loses 8 of 24 (21 of 48).
+- Fire only wins on every dry seed. A squall hit 10 of 24 seeds (23 of 48);
+  fire only was hurt (below 22 hitpoints) on 7 of the 10 (14 of 23) and died on
+  1 (2 of 23). The ones it shrugs off are squalls at the edges of the night:
+  one at tick 34 blows through before the chill starts, one at 54 ends as the
+  light comes. Every squall beginning between ticks 40 and 52 hurt.
+- So the goal's check is "hurt on most squall-hit seeds, and dies on some",
+  not "on every one": a squall that barely touches anyone is the island, not a
+  bug. It is no weaker than that.
+- Text: the journal no longer says to build the roof "where you mean to sit"
+  and the night stage says you can rest until morning once a fire and roof
+  are made, and that a hot crab eaten from the pack helps a little.
+
 #### Decisions made building step 4e
 
 From the fourth playtest (docs/plans/crafting.md § 4e, findings 1, 2 and 4;

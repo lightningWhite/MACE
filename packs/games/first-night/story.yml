@@ -11,12 +11,12 @@ quests:
               - {nearby: {tag: light}}
               - {dayPart: [night]}
       - id: before-dark
-        journal: "You have a fire, or you will have to. A squall can drown one in the open, and the night is long. A roof of some kind, built where you mean to sit, would keep the rain off it, and off you."
+        journal: "You have a fire, or you will have to. A squall can drown one in the open, and the night is long. A roof of some kind, built where you mean to light it, would keep the rain off it, and off you."
         aims: [campfire, lean-to]
         complete:
           - {dayPart: [night]}
       - id: the-night
-        journal: "It is night, and cold. A fire only warms the place it burns in, so stay beside it. Keep it fed when it sinks to embers, and keep it dry, under a roof if you have one, until the light comes back."
+        journal: "It is night, and cold. A fire only warms the place it burns in, so stay beside it. Keep it fed when it sinks to embers, and keep it dry, under a roof if you have one, until the light comes back. With a fire and a roof made, you can rest until morning, and the island will wake you if the fire needs you. A hot crab, eaten from your pack, helps a little."
         aims: [campfire, lean-to]
         onEnter:
           - {fireEvent: nightfall-chill}

@@ -397,14 +397,16 @@ and was away; revisit any of these at the next playtest):
 - [ ] Follow-up (ADR-0023): move quest stepping (`_advance_quests` and the
       judging) into `_advance`, so `Wait(n)`, `advanceTime` and travel see every
       day part they pass through, as a rest does today.
-- [ ] First Night re-checked with `scripts/first_night_survival.py` after
-      the rule change, then a fifth playtest. ⏸
+- [x] First Night re-checked with `scripts/first_night_survival.py` after
+      the rule change (24 and 48 seeds; see docs/15).
+- [ ] A fifth playtest. ⏸
 
 ### Resuming from a fresh session
 
 Where things stand (2026-12-09): steps 1–3, 4, 4b, 4c and 4d's building are
-done, reviewed and committed, and on `main`. Step 4e (the fourth playtest's
-findings) is next. All of crafting is documented in docs/15 (with a
+done, reviewed and committed, and on `main`. Step 4e's building (the fourth
+playtest's findings) is done and committed on the session branch; it waits on
+the owner's fifth playtest, which needs `main` fast-forwarded for Pages. All of crafting is documented in docs/15 (with a
 "Decisions made building step …" block per step) and ADRs 0017–0022. After
 the playtest, write its findings into 4d and docs/15, then go on to step 5
 (the rest of "what's affecting you") or step 6 (the rest of protection), as
