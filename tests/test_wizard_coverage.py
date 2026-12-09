@@ -174,6 +174,18 @@ def test_every_model_field_is_bound(collection: str) -> None:
             "entities",
             "custom",
         ): "free-form data for a game's own scenes; no shape to build a form from",
+        (
+            "entities",
+            "shelter",
+        ): "protection map; its wizard step comes with docs/15 step 6",
+        (
+            "entities",
+            "item.worn.protects",
+        ): "protection map; its wizard step comes with docs/15 step 6",
+        (
+            "locations",
+            "shelter",
+        ): "protection map; its wizard step comes with docs/15 step 6",
     }
 
     def submodel(annotation: Any) -> type[BaseModel] | None:
@@ -233,13 +245,18 @@ def test_every_game_manifest_field_is_bound() -> None:
         head, *rest = name.split("_")
         return head + "".join(part.title() for part in rest)
 
+    allowed = {
+        ("rules", "exposure"): (
+            "`rules.exposure.hazards`: its wizard step comes with docs/15 step 6"
+        ),
+    }
     bound = {tuple(step.binding.path) for step in GAME.steps}
     gaps: list[str] = []
 
     def walk(model: type[BaseModel], prefix: tuple[str, ...]) -> None:
         for name, info in model.model_fields.items():
             path = (*prefix, info.alias or camel(name))
-            if path in bound:
+            if path in bound or path in allowed:
                 continue
             if any(b[: len(path)] == path for b in bound):
                 sub = submodel(info.annotation)

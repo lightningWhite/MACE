@@ -1,0 +1,82 @@
+entities:
+  - id: castaway
+    kind: actor
+    name: "Castaway"
+    playable: true
+    stats:
+      hitpoints: {base: 30, max: 30}
+      stamina: {base: 10, max: 10}
+      endurance: {base: 0}
+    inventory:
+      - {item: oilskin}
+
+  - id: oilskin
+    kind: item
+    name: "Oilskin Cloak"
+    description: "Stiff with tallow. It sheds most of the wet and a little of the wind."
+    item:
+      equipSlot: body
+      worn: {protects: {cold: 0.5, wet: 0.5}}
+
+  - id: campfire
+    kind: fixture
+    name: "Campfire"
+    description: "A good fire, burning steady."
+    tags: [heat, light]
+    shelter: {cold: 0.8}
+
+  - id: lean-to
+    kind: fixture
+    name: "Lean-To"
+    description: "Fronds on a frame. The wind still finds the gaps."
+    tags: [roof]
+    shelter: {cold: 0.4, wet: 0.9}
+
+locations:
+  - id: shore
+    name: "The Shore"
+    region: coast
+    description: "Open shingle, and the wind straight off the sea."
+    exits:
+      - {to: hearth}
+  - id: hearth
+    name: "The Hearth"
+    region: coast
+    entities: [campfire]
+    description: "A ring of stones with a fire in it."
+    exits:
+      - {to: shore}
+      - {to: ledge}
+  - id: ledge
+    name: "The Ledge"
+    region: coast
+    entities: [lean-to]
+    description: "A shelf of rock with a lean-to against it."
+    exits:
+      - {to: hearth}
+      - {to: cave}
+
+  - id: cave
+    name: "The Cave"
+    region: coast
+    shelter: [cold, wet]
+    description: "A dry crack in the cliff, out of the wind altogether."
+    exits:
+      - {to: ledge}
+
+regions:
+  - {id: coast, climate: bitter}
+
+climates:
+  - id: bitter
+    seasons:
+      - id: spring
+        weights: [{condition: raw, weight: 1}]
+    transitions:
+      - {source: raw, target: raw, weight: 1}
+
+weatherConditions:
+  - id: raw
+    name: "raw weather"
+    intensityRange: {min: 1.0, max: 1.0}
+    tags: [cold, wet]

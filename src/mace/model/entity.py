@@ -24,6 +24,7 @@ from mace.model.base import (
     Id,
     MoveRef,
     Name,
+    Protection,
     RouteRef,
     SceneRef,
     SlotName,
@@ -359,10 +360,15 @@ class WornEffects(ContentModel):
         the whole of any fight while it is worn — including one it is put on
         in the middle of, from the exchange it is put on. They never lapse
         and take no exchange count; taking the item off ends them.
+    protects : dict of str to float
+        The share of each exposure hazard (`sun`, `cold`, ...) kept off the
+        wearer while the item is equipped, 0 to 1. A bare list of tags means 1
+        for each (docs/15-crafting.md § Protection).
     """
 
     modify: tuple[StatModifier, ...] = ()
     states: tuple[CombatStateName, ...] = ()
+    protects: Protection = {}
 
 
 class ItemProps(ContentModel):
@@ -534,6 +540,9 @@ class Entity(ContentModel):
     combat: CombatAssignment | None = None
     env: tuple[EnvResponse, ...] = ()
     lifespan: Lifespan | None = None
+    #: Fixtures only: the share of each exposure hazard kept off the player
+    #: while this stands where they are (a lean-to, a fire's warmth).
+    shelter: Protection = {}
     scenes: tuple[SceneRef, ...] = ()
     flags: tuple[Flag, ...] = ()
 
@@ -557,6 +566,11 @@ class Entity(ContentModel):
                     f"`{block}:` belongs to `kind: {kind}`, but `{self.id}` is "
                     f"`kind: {self.kind}`"
                 )
+        if self.shelter and self.kind != "fixture":
+            raise ValueError(
+                f"`shelter:` belongs to `kind: fixture`, but `{self.id}` is "
+                f"`kind: {self.kind}`"
+            )
         if self.kind == "portal" and self.portal is None:
             raise ValueError(f"`{self.id}` is a portal but has no `portal:` block")
         if self.playable and self.kind != "actor":

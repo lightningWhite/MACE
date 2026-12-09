@@ -1,6 +1,6 @@
 # ADR-0020 — Exposure hazards are content; clothing and shelter protect by degree
 
-**Status:** Accepted (designed; not yet built)
+**Status:** Accepted; partly built (step 4d): hazards, worn protects, fixture/location shelter, the weighted rule. `hot`/`freezing`, `afflicts`, grades and wear pending.
 
 ## Context
 

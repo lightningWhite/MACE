@@ -83,14 +83,13 @@ fixes: the engine was deliberately left alone, and each is a follow-up.
    condition is never checked against the game's calendar. Follow-up: validator
    warnings for both. (`scifi.core`'s own tables match on weather tags instead
    of day parts, so they survive any calendar; that is the pattern to copy.)
-5. **Exposure knows three words.** The survival meter reads the tags `cold`,
-   `wet` and `severe` from a hard-coded set (`environment.py`
-   `EXPOSURE_TAGS`), the rule ids `exposure` and `rest` are fixed, and the
-   damage reason falls back to "the cold". Vacuum, radiation and thin air only
-   hurt because the conditions were also tagged `severe`; there is no way to
-   say "this tag hurts, unless you are suited". Follow-up: let a game declare
-   which tags hurt (`rules.exposureTags`), and make the fallback reason
-   neutral.
+5. **Exposure's hazards are content now, its fallback reason is not.** A game
+   lists the tags that hurt in `rules.exposure.hazards` (default `cold`, `wet`,
+   `severe`), each with an optional `say`, `when` and `weight`, and protection
+   (`worn.protects`, fixture and location `shelter`) can keep them off. The
+   rule ids `exposure` and `rest` are still fixed, and a hazard with no `say`
+   still falls back to the weather's name, then "the cold". Follow-up: make
+   that last fallback neutral.
 6. **Climates assume a planet.** `freezingPoint`, `freezesTo`, `lapseRate`
    and region `elevation` are always present. `scifi.core` neutralises them
    (`freezingPoint: -273`, `lapseRate: 0`) and the model copes, but an

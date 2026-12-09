@@ -3094,6 +3094,32 @@
           ],
           "default": null
         },
+        "shelter": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "propertyNames": {
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "type": "object"
+            },
+            {
+              "items": {
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            }
+          ],
+          "default": {},
+          "description": "The share of each hazard tag kept off, 0 to 1. A bare list of tags means 1 for each.",
+          "title": "Shelter"
+        },
         "scenes": {
           "default": [],
           "items": {
@@ -3435,6 +3461,23 @@
       "title": "Exit",
       "type": "object"
     },
+    "ExposureRules": {
+      "additionalProperties": false,
+      "description": "How the exposure survival system decides what hurts (docs/15 \u00a7 Protection).\n\nAttributes\n----------\nhazards : dict of str to Hazard\n    The weather tags exposure counts. Listing any replaces the defaults\n    (`cold`, `wet`, `severe`) entirely. Order breaks ties when naming the\n    main cause of damage.",
+      "properties": {
+        "hazards": {
+          "patternProperties": {
+            "^[a-z0-9]+(?:-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/Hazard"
+            }
+          },
+          "title": "Hazards",
+          "type": "object"
+        }
+      },
+      "title": "ExposureRules",
+      "type": "object"
+    },
     "ExprCondition": {
       "description": "An author expression, parsed at load time.",
       "type": "string"
@@ -3741,7 +3784,7 @@
     },
     "GameRules": {
       "additionalProperties": false,
-      "description": "The structural choices a game makes about its own simulation.\n\nAttributes\n----------\nvital_pool : str\n    The pool whose exhaustion means death.\neffort_pool : str\n    The pool combat actions are paid from.\ncombat_mode : {'reflex', 'tactical', 'auto'}\n    The default combat presentation. The player may override it.\ndeath_is_permanent : bool\n    Whether death ends the playthrough or returns to a scene.\nsurvival : tuple of str\n    Which survival systems are on: `exposure`, `rest`, `hunger`, `thirst`.\n    Exposure and rest are on by default because they are what give the\n    weather model teeth; hunger and thirst are not, because not every\n    world wants to be about rations. `[]` disables them all.\neconomy : {'simple', 'market'}\n    `simple` prices from each item's `value`; `market` runs the full\n    supply-and-demand model.\non_defeat : str or None\n    A scene played after any lost fight that has no `onLose` of its own,\n    including a road encounter's `combat:`. The game is still lost when a\n    lose condition holds \u2014 usually the vital pool at zero \u2014 so this scene\n    has to restore it (`setStat`/`adjustStat` on the vital pool, or\n    `rest`) for a beaten player to carry on; `mace validate` warns when it\n    does not. Without it a lost fight leaves the player at zero.\ncurrency : str or None\n    The item trade is settled in. A `market` economy needs one, because a\n    price the engine works out has to be paid in something the player can\n    carry; a `simple` economy prices in whatever its scenes say it does\n    and never asks. Genre-neutral: gold here, ration chits somewhere else.\ncrafting : CraftingRules or None\n    Whether the game has a Workbench. Absent or `false` is off \u2014 so no\n    existing game grows one it does not need, even one that requires a\n    library shipping recipes. `true` is on with the defaults; a mapping\n    is on with those settings (docs/15-crafting.md \u00a7 Engine shape).",
+      "description": "The structural choices a game makes about its own simulation.\n\nAttributes\n----------\nvital_pool : str\n    The pool whose exhaustion means death.\neffort_pool : str\n    The pool combat actions are paid from.\ncombat_mode : {'reflex', 'tactical', 'auto'}\n    The default combat presentation. The player may override it.\ndeath_is_permanent : bool\n    Whether death ends the playthrough or returns to a scene.\nsurvival : tuple of str\n    Which survival systems are on: `exposure`, `rest`, `hunger`, `thirst`.\n    Exposure and rest are on by default because they are what give the\n    weather model teeth; hunger and thirst are not, because not every\n    world wants to be about rations. `[]` disables them all.\neconomy : {'simple', 'market'}\n    `simple` prices from each item's `value`; `market` runs the full\n    supply-and-demand model.\non_defeat : str or None\n    A scene played after any lost fight that has no `onLose` of its own,\n    including a road encounter's `combat:`. The game is still lost when a\n    lose condition holds \u2014 usually the vital pool at zero \u2014 so this scene\n    has to restore it (`setStat`/`adjustStat` on the vital pool, or\n    `rest`) for a beaten player to carry on; `mace validate` warns when it\n    does not. Without it a lost fight leaves the player at zero.\ncurrency : str or None\n    The item trade is settled in. A `market` economy needs one, because a\n    price the engine works out has to be paid in something the player can\n    carry; a `simple` economy prices in whatever its scenes say it does\n    and never asks. Genre-neutral: gold here, ration chits somewhere else.\ncrafting : CraftingRules or None\n    Whether the game has a Workbench. Absent or `false` is off \u2014 so no\n    existing game grows one it does not need, even one that requires a\n    library shipping recipes. `true` is on with the defaults; a mapping\n    is on with those settings (docs/15-crafting.md \u00a7 Engine shape).\nexposure : ExposureRules\n    Which weather tags exposure counts, and how much each weighs\n    (docs/15-crafting.md \u00a7 Protection).",
       "properties": {
         "vitalPool": {
           "default": "hitpoints",
@@ -3828,6 +3871,10 @@
           ],
           "default": null,
           "description": "Turns crafting on. `true` is on with the defaults, a mapping is on with those settings, absent or `false` is off."
+        },
+        "exposure": {
+          "$ref": "#/$defs/ExposureRules",
+          "default": {}
         }
       },
       "title": "GameRules",
@@ -3974,6 +4021,48 @@
         "item"
       ],
       "title": "HasItem",
+      "type": "object"
+    },
+    "Hazard": {
+      "additionalProperties": false,
+      "description": "One weather tag that exposure counts (`rules.exposure.hazards`).\n\nAttributes\n----------\nsay : str or None\n    The reason shown when this hazard costs hitpoints. None shows the\n    weather's own name, else \"the cold\".\nwhen : tuple of Condition\n    When the hazard counts at all: the sun only burns in daylight. All must\n    hold.\nweight : float\n    How hard it bites compared with the others, above 0 and at most 10.",
+      "properties": {
+        "say": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Say"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/Condition"
+              },
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "title": "When"
+        },
+        "weight": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 10,
+          "title": "Weight",
+          "type": "number"
+        }
+      },
+      "title": "Hazard",
       "type": "object"
     },
     "Holding": {
@@ -4446,6 +4535,32 @@
           "default": false,
           "title": "Indoors",
           "type": "boolean"
+        },
+        "shelter": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "propertyNames": {
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "type": "object"
+            },
+            {
+              "items": {
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            }
+          ],
+          "default": {},
+          "description": "The share of each hazard tag kept off, 0 to 1. A bare list of tags means 1 for each.",
+          "title": "Shelter"
         },
         "visible": {
           "default": true,
@@ -8849,7 +8964,7 @@
     },
     "WornEffects": {
       "additionalProperties": false,
-      "description": "What an item does for as long as it is equipped (`item.worn`).\n\nAttributes\n----------\nmodify : tuple of StatModifier\n    Stat modifiers held while the item is worn, the way `env.modify`\n    holds them while a condition does. Put on, they apply; taken off,\n    they go. They compose with every other modifier in the order they\n    were applied (docs/03-content-model.md \u00a7 Worn gear).\nstates : tuple of str\n    Combat states (`obscured`, `warded`, `hastened`) that are active for\n    the whole of any fight while it is worn \u2014 including one it is put on\n    in the middle of, from the exchange it is put on. They never lapse\n    and take no exchange count; taking the item off ends them.",
+      "description": "What an item does for as long as it is equipped (`item.worn`).\n\nAttributes\n----------\nmodify : tuple of StatModifier\n    Stat modifiers held while the item is worn, the way `env.modify`\n    holds them while a condition does. Put on, they apply; taken off,\n    they go. They compose with every other modifier in the order they\n    were applied (docs/03-content-model.md \u00a7 Worn gear).\nstates : tuple of str\n    Combat states (`obscured`, `warded`, `hastened`) that are active for\n    the whole of any fight while it is worn \u2014 including one it is put on\n    in the middle of, from the exchange it is put on. They never lapse\n    and take no exchange count; taking the item off ends them.\nprotects : dict of str to float\n    The share of each exposure hazard (`sun`, `cold`, ...) kept off the\n    wearer while the item is equipped, 0 to 1. A bare list of tags means 1\n    for each (docs/15-crafting.md \u00a7 Protection).",
       "properties": {
         "modify": {
           "default": [],
@@ -8871,6 +8986,32 @@
           },
           "title": "States",
           "type": "array"
+        },
+        "protects": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "propertyNames": {
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "type": "object"
+            },
+            {
+              "items": {
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            }
+          ],
+          "default": {},
+          "description": "The share of each hazard tag kept off, 0 to 1. A bare list of tags means 1 for each.",
+          "title": "Protects"
         }
       },
       "title": "WornEffects",

@@ -20,8 +20,12 @@ from typing import Annotated, Any, ClassVar
 
 from pydantic import (
     BaseModel,
+    BeforeValidator,
     ConfigDict,
+    Field,
     PlainValidator,
+    StrictFloat,
+    StrictInt,
     StringConstraints,
     WithJsonSchema,
     model_serializer,
@@ -61,6 +65,7 @@ __all__ = [
     "Name",
     "PackId",
     "PressureRef",
+    "Protection",
     "Ref",
     "SlotName",
     "Tag",
@@ -104,6 +109,61 @@ Tag = Id
 
 #: An equipment slot or a game variable: `mainHand`, `kingWarned`.
 SlotName = Annotated[str, StringConstraints(pattern=rf"^{CAMEL_NAME_PATTERN}$")]
+
+
+def _protection_shares(value: Any) -> Any:
+    """Accept a bare list of hazard tags where a share mapping is expected.
+
+    Parameters
+    ----------
+    value : object
+        The raw YAML value.
+
+    Returns
+    -------
+    object
+        `{tag: 1.0}` for each tag of a list; anything else as it came, for the
+        model to validate.
+    """
+    if isinstance(value, (list, tuple)):
+        if len(set(value)) != len(value):
+            raise ValueError("a protection list names each hazard once")
+        return {tag: 1.0 for tag in value}
+    return value
+
+
+#: How much of each hazard something keeps off: a tag to a share from 0 to 1.
+#: A bare list of tags (`[sun, windy]`) means 1 for each.
+Protection = Annotated[
+    Mapping[
+        Tag, Annotated[StrictInt | StrictFloat, Field(ge=0, le=1, allow_inf_nan=False)]
+    ],
+    BeforeValidator(_protection_shares),
+    WithJsonSchema(
+        {
+            "description": (
+                "The share of each hazard tag kept off, 0 to 1. A bare list of "
+                "tags means 1 for each."
+            ),
+            "anyOf": [
+                {
+                    "type": "object",
+                    "propertyNames": {"pattern": f"^{LOCAL_ID_PATTERN}$"},
+                    "additionalProperties": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1,
+                    },
+                },
+                {
+                    "type": "array",
+                    "items": {"type": "string", "pattern": f"^{LOCAL_ID_PATTERN}$"},
+                    "uniqueItems": True,
+                },
+            ],
+        }
+    ),
+]
 
 
 @dataclass(frozen=True, slots=True)

@@ -1250,11 +1250,12 @@ range, moves and ammo; `armor` summed over everything worn; `worn.modify` stat
 modifiers held while an item is equipped; and combat states (`obscured`) while
 it's worn.
 
-Exposure is narrower. The engine counts exactly three weather tags as harmful
-(`cold`, `wet`, `severe`), a location is either `indoors` or not, and only
-endurance reduces the rate. docs/05 says clothing helps, but nothing in the
-engine does that yet. There's no sun, no heat, and no partial shelter. This
-section fills that gap.
+Exposure was narrower. Before step 4d the engine counted exactly three weather
+tags as harmful (`cold`, `wet`, `severe`), a location was either `indoors` or
+not, and only endurance reduced the rate. docs/05 said clothing helped, but
+nothing in the engine did that. There was no sun, no heat, and no partial
+shelter. This section fills that gap; step 4d built the hazards, protection and
+the weighted rule, and the rest is listed under the decisions below.
 
 ### Hazards are content
 
@@ -1276,7 +1277,7 @@ rules:
 
 | Field | Type | Notes |
 |---|---|---|
-| `say` | str? | The reason shown when this hazard costs hitpoints: "−3 hitpoints (the sun)". Defaults to the tag. |
+| `say` | str? | The reason shown when this hazard costs hitpoints: "−3 hitpoints (the sun)". Defaults to the weather's own name ("light rain"), else "the cold". |
 | `when` | [Condition]? | When this hazard counts. The sun only burns in daylight. |
 | `weight` | number? | How hard it bites compared with the others. Default 1. |
 | `afflicts` | Ref? | A status given when exposure crosses the threshold with this hazard as the main cause: `sunburned`. See [Statuses](#statuses-parasites-curses-sunburn). |
@@ -1323,6 +1324,20 @@ Anything that keeps a hazard off says which, and how much:
 - id: palm-grove
   name: "The Palm Grove"
   shelter: {sun: 0.7}          # a location can give partial shelter too
+```
+
+**A fire is shelter.** The warmth of a fire needs no rule of its own: it is a
+fixture whose `shelter` keeps off the cold, for as long as it stands where the
+player is. It goes out (`lifespan`, or the rain in its `env`) and the
+protection goes with it.
+
+```yaml
+- id: campfire
+  kind: fixture
+  name: "Campfire"
+  tags: [heat, light]
+  shelter: {cold: 0.8}         # most of the cold, while you stand by it
+  lifespan: {minutes: 90, becomes: embers}
 ```
 
 | Where | Field | Means |
@@ -2072,6 +2087,44 @@ to do about it as an author:
   on a wrong guess made at the default `guided` help. `crafting.json`, the web
   client's recording of that pack, was regenerated for `junk` and `goesWith`.
   `tests/golden/` and `frames.json` are untouched.
+
+#### Decisions made building step 4d
+
+Fire and shelter reduce exposure in the engine (a subset of step 6). The model
+(`rules.exposure.hazards`, `worn.protects`, fixture and location `shelter`) and
+the rule (`mace.engine.protection`, used by `environment._exposure`) are built.
+
+- **The severity factor is `f(c)`.** With `c` the sum of
+  `weight × (1 − protection)` over the hazards present, `f(c) = c` up to 1 and
+  `1 + 0.5 × (c − 1)` beyond. It is continuous at 1, and for whole counts of
+  weight-1 unprotected hazards it is the old `1 + 0.5 × (n − 1)`, so no existing
+  golden file moved. `severity = intensity × f(c)`; endurance relief is
+  unchanged. When `c` is 0 exposure recovers by `SHELTER_RECOVERY` per tick.
+- **The damage reason is the biggest contributor's `say`.** Largest
+  `weight × (1 − protection)` wins, ties going to the hazard listed first.
+  A hazard with no `say` falls back to what was shown before: the weather's own
+  name, then "the cold". That is what keeps existing games' output identical.
+- **A fire's warmth is fixture `shelter`.** `campfire: shelter: {cold: 0.8}`,
+  not a heat mechanic. Protection is while it stands where the player is.
+- **A shelter simply stands where you are.** There is no sub-location to be
+  "inside" the lean-to, matching how `nearby: roof` already works.
+- **Authored `hazards` replace the defaults.** Writing any list means exactly
+  that list; the default is `cold`, `wet` and `severe`, weight 1, no `say`.
+  Protection sources combine as `1 − Π(1 − p)` in a fixed order (indoors,
+  location, fixtures by instance id, worn gear by item id), so a float product is
+  the same everywhere.
+- **`protection(context)` keeps a per-source breakdown** (kind, name, id,
+  shares) for the step that shows the player what protects them.
+- **A span is charged once, with its end-of-span state.** Over a multi-tick
+  wait or journey exposure is charged in one go from the state at the end of
+  it, so a fire that burns out mid-wait protects for none of it. That matches
+  weather being sampled once per span.
+- **Left for step 6 proper:** the derived `hot` and `freezing` tags, `afflicts`,
+  grades scaling protection, and worn-item wear (`uses.per: day`). Rest relief
+  (`_recover` and `OPEN_REST_RELIEF` in `step.py`) still looks only at
+  `indoors`, not at protection. Wizard steps for `shelter`, `worn.protects` and
+  `rules.exposure.hazards` are also missing; the wizard-coverage test allowlists
+  them until then.
 
 #### Decisions made building step 4c
 

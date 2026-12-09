@@ -22,6 +22,7 @@ from mace.model.base import (
     QuestRef,
     RegionRef,
     SceneRef,
+    Tag,
 )
 from mace.model.conditions import Conditions
 from mace.model.text import Say
@@ -30,8 +31,10 @@ __all__ = [
     "CombatMode",
     "CraftingHelp",
     "CraftingRules",
+    "ExposureRules",
     "Game",
     "GameRules",
+    "Hazard",
     "PlayerSetup",
     "WorldSetup",
 ]
@@ -64,6 +67,51 @@ class CraftingRules(ContentModel):
     think_minutes: int = Field(default=10, ge=0)
     try_minutes: int = Field(default=10, ge=0)
     nothing: str = "Nothing comes of it."
+
+
+class Hazard(ContentModel):
+    """One weather tag that exposure counts (`rules.exposure.hazards`).
+
+    Attributes
+    ----------
+    say : str or None
+        The reason shown when this hazard costs hitpoints. None shows the
+        weather's own name, else "the cold".
+    when : tuple of Condition
+        When the hazard counts at all: the sun only burns in daylight. All must
+        hold.
+    weight : float
+        How hard it bites compared with the others, above 0 and at most 10.
+    """
+
+    say: str | None = None
+    when: Conditions = ()
+    weight: float = Field(default=1.0, gt=0, le=10, allow_inf_nan=False)
+
+
+def _default_hazards() -> dict[str, Hazard]:
+    """The hazards a game gets when it does not list any.
+
+    Returns
+    -------
+    dict
+        `cold`, `wet` and `severe`, weight 1, in that order.
+    """
+    return {tag: Hazard() for tag in ("cold", "wet", "severe")}
+
+
+class ExposureRules(ContentModel):
+    """How the exposure survival system decides what hurts (docs/15 § Protection).
+
+    Attributes
+    ----------
+    hazards : dict of str to Hazard
+        The weather tags exposure counts. Listing any replaces the defaults
+        (`cold`, `wet`, `severe`) entirely. Order breaks ties when naming the
+        main cause of damage.
+    """
+
+    hazards: dict[Tag, Hazard] = Field(default_factory=_default_hazards)
 
 
 def _crafting_switch(value: Any) -> Any:
@@ -188,6 +236,9 @@ class GameRules(ContentModel):
         existing game grows one it does not need, even one that requires a
         library shipping recipes. `true` is on with the defaults; a mapping
         is on with those settings (docs/15-crafting.md § Engine shape).
+    exposure : ExposureRules
+        Which weather tags exposure counts, and how much each weighs
+        (docs/15-crafting.md § Protection).
     """
 
     vital_pool: Name = "hitpoints"
@@ -199,6 +250,7 @@ class GameRules(ContentModel):
     currency: EntityRef | None = None
     on_defeat: SceneRef | None = None
     crafting: CraftingSwitch = None
+    exposure: ExposureRules = ExposureRules()
 
 
 class Game(ContentModel):

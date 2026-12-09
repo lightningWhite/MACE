@@ -14,6 +14,7 @@ from mace.model.base import (
     Flag,
     Id,
     LocationRef,
+    Protection,
     Ref,
     RegionRef,
     RouteRef,
@@ -102,6 +103,9 @@ class Location(ContentModel):
     biome: Ref | None = None
     climate: ClimateOverride | None = None
     indoors: bool = False
+    #: Partial shelter anywhere in the place: the share of each exposure hazard
+    #: kept off. `indoors` stays, and means full shelter from everything.
+    shelter: Protection = {}
 
     visible: bool = True
     discovered: bool | None = None

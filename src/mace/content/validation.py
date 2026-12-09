@@ -456,6 +456,7 @@ def validate_library(library: Library) -> Report:
         problems.extend(_check_recipes(library, pack))
         problems.extend(_check_trying(library, pack))
         problems.extend(_check_alike(library, pack))
+        problems.extend(_check_protection(pack))
         problems.extend(_check_world_effects(library, pack))
         problems.extend(_check_notes(library, pack))
         problems.extend(_check_dependencies(library, pack))
@@ -745,6 +746,75 @@ def _check_alike(library: Library, pack: LoadedPack) -> Iterator[Problem]:
                     object_id=second_id,
                     field="verb",
                 )
+
+
+def _check_protection(pack: LoadedPack) -> Iterator[Problem]:
+    """Protection should name hazards the game counts, and the game should have some.
+
+    Only a game's own content is checked: a library's fixture may well protect
+    from a hazard this game never lists, and that is the game's choice.
+
+    Parameters
+    ----------
+    pack : LoadedPack
+        The pack to check.
+
+    Yields
+    ------
+    Problem
+        A warning per protected tag that is not one of the game's hazards, and
+        one for an exposure rule with no hazards at all.
+    """
+    game = pack.game
+    if game is None:
+        return
+    hazards = game.rules.exposure.hazards
+    if not hazards and "exposure" in game.rules.survival:
+        yield Problem(
+            severity=Severity.WARNING,
+            message=(
+                "`rules.exposure.hazards` is empty but `exposure` is a survival "
+                "system, so nothing can ever cost the player exposure"
+            ),
+            pack=pack.id,
+            field="rules.exposure.hazards",
+        )
+
+    def unknown(shares: Mapping[str, float]) -> list[str]:
+        return sorted(tag for tag in shares if tag not in hazards)
+
+    listed = ", ".join(f"`{tag}`" for tag in hazards) or "none"
+    for entity_id, entity in pack.entities.items():
+        worn = entity.item.worn if entity.item is not None else None
+        for field, shares in (
+            ("shelter", entity.shelter),
+            ("item.worn.protects", worn.protects if worn is not None else {}),
+        ):
+            for tag in unknown(shares):
+                yield Problem(
+                    severity=Severity.WARNING,
+                    message=(
+                        f"protects against `{tag}`, which is not one of the "
+                        f"game's exposure hazards ({listed})"
+                    ),
+                    pack=pack.id,
+                    collection="entities",
+                    object_id=entity_id,
+                    field=field,
+                )
+    for location_id, location in pack.locations.items():
+        for tag in unknown(location.shelter):
+            yield Problem(
+                severity=Severity.WARNING,
+                message=(
+                    f"shelters from `{tag}`, which is not one of the game's "
+                    f"exposure hazards ({listed})"
+                ),
+                pack=pack.id,
+                collection="locations",
+                object_id=location_id,
+                field="shelter",
+            )
 
 
 def _check_trying(library: Library, pack: LoadedPack) -> Iterator[Problem]:

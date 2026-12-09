@@ -194,10 +194,14 @@ the storm" a real decision with a real cost in days.
 
 Weather that only slows you down is scenery. **Exposure** is what makes it bite.
 
-While a character is outdoors in a condition tagged `cold`, `wet`, or `severe`,
-an `exposure` pool accumulates, scaled by the condition's intensity and reduced
-by clothing, shelter, and endurance. Past a threshold it begins draining the
-vital pool and applying penalties — the blizzard is genuinely trying to kill you.
+While a character is outdoors in a condition tagged with one of the game's
+hazards (by default `cold`, `wet` and `severe`; a game lists its own in
+`rules.exposure.hazards`), an `exposure` pool accumulates, scaled by the
+condition's intensity and reduced by clothing, shelter, a fire, and endurance:
+each hazard counts for `weight × (1 − protection)`. The rule and its YAML are in
+[docs/15 § Protection](15-crafting.md#protection-shelter-clothing-and-the-weather).
+Past a threshold it begins draining the vital pool and applying penalties — the
+blizzard is genuinely trying to kill you.
 
 **Rest** is its counterpart, and its cost is time. Resting clears exposure and
 restores pools, but advances the clock by hours — which runs down quest

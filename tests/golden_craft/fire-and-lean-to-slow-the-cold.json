@@ -1,0 +1,798 @@
+{
+  "name": "fire-and-lean-to-slow-the-cold",
+  "summary": "Exposure on an open shore in raw cold-and-wet weather. The wet hazard only counts at night (`when: dayPart`), so a wait that ends at dusk adds less than one that ends at night, and the damage is named by the hazard contributing most (the frost, or the spray once a fire has taken most of the cold off). Beside a campfire (fixture shelter, cold 0.8) it climbs far slower; wearing an oilskin (worn protects) as well combines with the fire (1 - 0.2 x 0.5); under a lean-to the worn protection combines with the roof's; and in a cave whose location shelter keeps off everything present, exposure recovers.",
+  "pack": "shelter-test",
+  "seed": "fire-and-lean-to-slow-the-cold",
+  "actions": [
+    {
+      "kind": "wait",
+      "ticks": 2
+    },
+    {
+      "kind": "wait",
+      "ticks": 4
+    },
+    {
+      "kind": "choose",
+      "prompt": "Travel to The Hearth"
+    },
+    {
+      "kind": "wait",
+      "ticks": 2
+    },
+    {
+      "kind": "choose",
+      "prompt": "Wear Oilskin Cloak"
+    },
+    {
+      "kind": "wait",
+      "ticks": 2
+    },
+    {
+      "kind": "choose",
+      "prompt": "Travel to The Ledge"
+    },
+    {
+      "kind": "wait",
+      "ticks": 2
+    },
+    {
+      "kind": "choose",
+      "prompt": "Travel to The Cave"
+    },
+    {
+      "kind": "wait",
+      "ticks": 4
+    }
+  ],
+  "packs": {
+    "mace.core": "0.1.0",
+    "shelter-test": "0.1.0"
+  },
+  "stream": [
+    {
+      "action": null,
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "A raw wind comes off the water, and there is nothing to stand behind.",
+          "pause": false,
+          "role": "introduction"
+        },
+        {
+          "kind": "moved",
+          "from": null,
+          "to": "shelter-test:shore",
+          "route": null,
+          "ticks": 0
+        },
+        {
+          "kind": "weather.changed",
+          "region": "shelter-test:coast",
+          "condition": "shelter-test:raw",
+          "name": "raw weather",
+          "intensity": 1.0,
+          "tags": [
+            "cold",
+            "wet"
+          ],
+          "visibility": 1.0,
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "text": null
+        },
+        {
+          "kind": "narrate",
+          "text": "The Shore",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "Open shingle, and the wind straight off the sea.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Hearth",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Wear Oilskin Cloak",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 37,
+          "day": 1,
+          "dayPart": "dusk",
+          "season": "spring",
+          "time": "18:30",
+          "location": "shelter-test:shore",
+          "place": "The Shore",
+          "region": "shelter-test:coast",
+          "weather": "shelter-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.5,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 2
+      },
+      "events": [
+        {
+          "kind": "world.time",
+          "tick": 39,
+          "day": 1,
+          "dayPart": "dusk",
+          "season": "spring",
+          "elapsed": 2,
+          "minutes": 60
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Hearth",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Wear Oilskin Cloak",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 39,
+          "day": 1,
+          "dayPart": "dusk",
+          "season": "spring",
+          "time": "19:30",
+          "location": "shelter-test:shore",
+          "place": "The Shore",
+          "region": "shelter-test:coast",
+          "weather": "shelter-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.5,
+          "indoors": false,
+          "exposure": 0.18
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 4
+      },
+      "events": [
+        {
+          "kind": "world.time",
+          "tick": 43,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 4,
+          "minutes": 120
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Hearth",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Wear Oilskin Cloak",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 43,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "21:30",
+          "location": "shelter-test:shore",
+          "place": "The Shore",
+          "region": "shelter-test:coast",
+          "weather": "shelter-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.585
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Travel to The Hearth"
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "shelter-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.306,
+          "value": 29.694,
+          "reason": "the spray"
+        },
+        {
+          "kind": "world.time",
+          "tick": 44,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "moved",
+          "from": "shelter-test:shore",
+          "to": "shelter-test:hearth",
+          "route": null,
+          "ticks": 1
+        },
+        {
+          "kind": "narrate",
+          "text": "The Hearth",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "A ring of stones with a fire in it.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Shore",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Travel to The Ledge",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Wear Oilskin Cloak",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 44,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "22:00",
+          "location": "shelter-test:hearth",
+          "place": "The Hearth",
+          "region": "shelter-test:coast",
+          "weather": "shelter-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.6255
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 2
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "shelter-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.792,
+          "value": 28.902,
+          "reason": "the spray"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "shelter-test:castaway",
+          "stat": "hitpoints",
+          "delta": -1.278,
+          "value": 27.624,
+          "reason": "the spray"
+        },
+        {
+          "kind": "world.time",
+          "tick": 46,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 2,
+          "minutes": 60
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Shore",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Travel to The Ledge",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Wear Oilskin Cloak",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 46,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "23:00",
+          "location": "shelter-test:hearth",
+          "place": "The Hearth",
+          "region": "shelter-test:coast",
+          "weather": "shelter-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.7065
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Wear Oilskin Cloak"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "shelter-test:castaway",
+          "item": "shelter-test:oilskin",
+          "delta": -1,
+          "quantity": 0
+        },
+        {
+          "kind": "narrate",
+          "text": "You put on the Oilskin Cloak.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Shore",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Travel to The Ledge",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Oilskin Cloak",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 46,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "23:00",
+          "location": "shelter-test:hearth",
+          "place": "The Hearth",
+          "region": "shelter-test:coast",
+          "weather": "shelter-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.7065
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 2
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "shelter-test:castaway",
+          "stat": "hitpoints",
+          "delta": -1.521,
+          "value": 26.103,
+          "reason": "the spray"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "shelter-test:castaway",
+          "stat": "hitpoints",
+          "delta": -1.764,
+          "value": 24.339,
+          "reason": "the spray"
+        },
+        {
+          "kind": "world.time",
+          "tick": 48,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 2,
+          "minutes": 60
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Shore",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Travel to The Ledge",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Oilskin Cloak",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 48,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:00",
+          "location": "shelter-test:hearth",
+          "place": "The Hearth",
+          "region": "shelter-test:coast",
+          "weather": "shelter-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.747
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Travel to The Ledge"
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "shelter-test:castaway",
+          "stat": "hitpoints",
+          "delta": -2.101,
+          "value": 22.238,
+          "reason": "the frost"
+        },
+        {
+          "kind": "world.time",
+          "tick": 49,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "moved",
+          "from": "shelter-test:hearth",
+          "to": "shelter-test:ledge",
+          "route": null,
+          "ticks": 1
+        },
+        {
+          "kind": "narrate",
+          "text": "The Ledge",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "A shelf of rock with a lean-to against it.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Hearth",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Travel to The Cave",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Oilskin Cloak",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 49,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "00:30",
+          "location": "shelter-test:ledge",
+          "place": "The Ledge",
+          "region": "shelter-test:coast",
+          "weather": "shelter-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.7751
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 2
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "shelter-test:castaway",
+          "stat": "hitpoints",
+          "delta": -2.439,
+          "value": 19.799,
+          "reason": "the frost"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "shelter-test:castaway",
+          "stat": "hitpoints",
+          "delta": -2.776,
+          "value": 17.022,
+          "reason": "the frost"
+        },
+        {
+          "kind": "world.time",
+          "tick": 51,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 2,
+          "minutes": 60
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Hearth",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Travel to The Cave",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Oilskin Cloak",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 51,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:30",
+          "location": "shelter-test:ledge",
+          "place": "The Ledge",
+          "region": "shelter-test:coast",
+          "weather": "shelter-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.8314
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Travel to The Cave"
+      },
+      "events": [
+        {
+          "kind": "world.time",
+          "tick": 52,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "moved",
+          "from": "shelter-test:ledge",
+          "to": "shelter-test:cave",
+          "route": null,
+          "ticks": 1
+        },
+        {
+          "kind": "narrate",
+          "text": "The Cave",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "A dry crack in the cliff, out of the wind altogether.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Ledge",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Oilskin Cloak",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 52,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "02:00",
+          "location": "shelter-test:cave",
+          "place": "The Cave",
+          "region": "shelter-test:coast",
+          "weather": "shelter-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.7114
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 4
+      },
+      "events": [
+        {
+          "kind": "world.time",
+          "tick": 56,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 4,
+          "minutes": 120
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Travel to The Ledge",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Oilskin Cloak",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 56,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "04:00",
+          "location": "shelter-test:cave",
+          "place": "The Cave",
+          "region": "shelter-test:coast",
+          "weather": "shelter-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.2314
+        }
+      ]
+    }
+  ]
+}

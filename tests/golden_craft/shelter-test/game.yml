@@ -1,0 +1,15 @@
+game:
+  name: "Shelter Test"
+  introduction:
+    - "A raw wind comes off the water, and there is nothing to stand behind."
+  player:
+    entity: castaway
+    startLocation: shore
+  world:
+    startRegion: coast
+    startTick: 37
+  rules:
+    exposure:
+      hazards:
+        cold: {say: "the frost"}
+        wet: {say: "the spray", weight: 0.25, when: [{dayPart: [night]}]}

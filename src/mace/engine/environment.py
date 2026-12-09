@@ -33,12 +33,16 @@ from __future__ import annotations
 from mace.engine.conditions import all_hold
 from mace.engine.context import RuleContext
 from mace.engine.events import Event, StatChanged
+from mace.engine.protection import (
+    HazardReading,
+    hazards_present,
+    severity_factor,
+)
 from mace.engine.state import EntityState, Modifier
 from mace.engine.world import Observation
 
 __all__ = [
     "ENVIRONMENT",
-    "EXPOSURE_TAGS",
     "EXPOSURE_THRESHOLD",
     "apply",
 ]
@@ -46,9 +50,6 @@ __all__ = [
 #: The `source` every environmental modifier carries, so the whole set can be
 #: dropped and rebuilt without disturbing a potion or a scene's own modifier.
 ENVIRONMENT = "environment"
-
-#: The weather tags that cost you something to stand out in.
-EXPOSURE_TAGS = frozenset({"cold", "wet", "severe"})
 
 #: Exposure runs 0 to 1. Past this, it starts taking the vital pool.
 EXPOSURE_THRESHOLD = 0.6
@@ -266,15 +267,16 @@ def _exposure(
     from mace.engine.stats import effective  # noqa: PLC0415
 
     player = context.state.protagonist
-    biting = set(observed.tags) & EXPOSURE_TAGS
+    present = hazards_present(context, observed) if not observed.sheltered else []
+    count = sum(reading.contribution for reading in present)
 
-    if not biting or observed.sheltered:
+    if count <= 0.0:
         player.exposure = max(0.0, player.exposure - SHELTER_RECOVERY * ticks)
         return
 
     endurance = effective(context.definition(player), player, "endurance")
     relief = max(0.15, 1.0 - endurance * ENDURANCE_RELIEF)
-    severity = observed.intensity * (1.0 + 0.5 * (len(biting) - 1))
+    severity = observed.intensity * severity_factor(count)
     player.exposure = min(
         1.0, player.exposure + EXPOSURE_PER_TICK * severity * relief * ticks
     )
@@ -297,9 +299,34 @@ def _exposure(
             stat=pool,
             delta=round(after - before, 3),
             value=round(after, 3),
-            reason=observed.label or "the cold",
+            reason=_reason(present, observed),
         )
     )
+
+
+def _reason(present: list[HazardReading], observed: Observation) -> str:
+    """Name what is doing the damage.
+
+    Parameters
+    ----------
+    present : list of HazardReading
+        The hazards counted this tick, in the game's order.
+    observed : Observation
+        The weather, whose own name is the fallback.
+
+    Returns
+    -------
+    str
+        The `say` of the hazard contributing most (the first listed wins a
+        tie), or else the weather's name, or else "the cold".
+    """
+    main: HazardReading | None = None
+    for reading in present:
+        if main is None or reading.contribution > main.contribution:
+            main = reading
+    if main is not None and main.say:
+        return main.say
+    return observed.label or "the cold"
 
 
 def _scaled(mult: float | None, intensity: float) -> float:
