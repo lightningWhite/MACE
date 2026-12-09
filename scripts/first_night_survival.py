@@ -11,6 +11,12 @@ that one who does neither dies. Each seed is played three times:
 - ``fire``: the same, with no lean-to, lighting the fire in the open.
 - ``lazy``: as ``win``, but never rekindles: the fire is left to sink to embers.
 - ``none``: gather nothing and make nothing; wait.
+- ``sleeper``: as ``win``, but passes the time with *Rest until morning*, which
+  wakes the player when the fire sinks to embers (or the cold bites); rekindles
+  on waking and goes back to sleep.
+- ``snoozer``: a fire and no roof, and never tends it: it just keeps going back
+  to sleep, and is woken each time something turns against it (the fire going
+  out, then the cold).
 
     python scripts/first_night_survival.py
     python scripts/first_night_survival.py --seeds 40 --verbose
@@ -36,6 +42,7 @@ from mace.session import Session
 PACK = "first-night"
 Q = f"{PACK}:"
 BAD_BAND = 3
+REST = "Rest until morning"
 
 
 @dataclass
@@ -54,6 +61,10 @@ class Night:
         Whether a squall came through at any point.
     squall_at : int
         The tick it began at (0 if none).
+    wakes : dict of str to int
+        How many times a rest was cut short, by the engine's reason code.
+    rests : int
+        How many times the player lay down to rest until morning.
     bad_ticks : int
         Ticks spent at band 3 or worse.
     ended : int
@@ -67,6 +78,8 @@ class Night:
     band: int = 0
     squall: bool = False
     squall_at: int = 0
+    wakes: dict[str, int] = field(default_factory=dict)
+    rests: int = 0
     bad_ticks: int = 0
     ended: int = 0
     notes: list[str] = field(default_factory=list)
@@ -84,6 +97,9 @@ class Player:
     def _watch(self, events: list[Event]) -> None:
         for event in events:
             record = event.record()
+            if record.get("kind") == "rest.interrupted":
+                why = str(record["reason"])
+                self.night.wakes[why] = self.night.wakes.get(why, 0) + 1
             if record.get("kind") == "weather.changed":
                 self.wet = "wet" in record.get("tags", ())
             if record.get("kind") == "weather.changed" and "squall" in str(
@@ -142,7 +158,7 @@ class Player:
         result = self.session.perform(Wait(1))
         events = list(result.events)
         self._watch(events)
-        if self.session.view().sheet.exposure_band or 0 >= BAD_BAND:
+        if (self.session.view().sheet.exposure_band or 0) >= BAD_BAND:
             self.night.bad_ticks += 1
 
     def gather(self, *, crabs: bool = False) -> None:
@@ -195,23 +211,48 @@ class Player:
                 break
             self._watch(list(self.session.perform(Use(f"{Q}roast-crab")).events))
 
-    def tend(self, *, rekindle: bool = True) -> None:
-        """Wait out the night, keeping the fire up.
+    def upkeep(self, *, rekindle: bool = True) -> None:
+        """Keep the fire up: rekindle embers, or strike afresh once it is dry.
 
         Down to embers, the fire is rekindled with twigs. Drowned by rain, it is
         struck afresh once the rain has stopped. Neither is done in the rain,
         where it would be wasted.
         """
+        here = self.here()
+        burning = here & {"campfire", "small-flame", "embers", "smouldering-tinder"}
+        if not rekindle:
+            return
+        if "embers" in here and (not self.wet or "lean-to" in here):
+            self.craft(["dry-twig"], ["embers"])
+        elif not burning and (not self.wet or "lean-to" in here):
+            self.light()
+
+    def tend(self, *, rekindle: bool = True) -> None:
+        """Wait out the night a tick at a time, keeping the fire up."""
         while self.playing and self.session.state.tick < 200:
-            here = self.here()
-            burning = here & {"campfire", "small-flame", "embers", "smouldering-tinder"}
-            if not rekindle:
-                pass
-            elif "embers" in here and (not self.wet or "lean-to" in here):
-                self.craft(["dry-twig"], ["embers"])
-            elif not burning and (not self.wet or "lean-to" in here):
-                self.light()
+            self.upkeep(rekindle=rekindle)
             self.wait()
+
+    def sleep(self, *, rekindle: bool = True) -> None:
+        """Pass the night with Rest until morning, tending the fire on waking.
+
+        Before dusk the option is not on the menu, so the day is waited out
+        a tick at a time.
+
+        Parameters
+        ----------
+        rekindle : bool
+            Whether to rekindle the fire when woken by it going out.
+        """
+        while self.playing and self.session.state.tick < 200:
+            self.upkeep(rekindle=rekindle)
+            if REST in self.session.offered:
+                self.night.rests += 1
+                self.choose(REST)
+                if (self.session.view().sheet.exposure_band or 0) >= BAD_BAND:
+                    self.night.bad_ticks += 1
+            else:
+                self.wait()
 
 
 def play(library: Library, seed: str, path: str) -> Night:
@@ -224,7 +265,7 @@ def play(library: Library, seed: str, path: str) -> Night:
     seed : str
         The session seed.
     path : str
-        ``win``, ``lazy``, ``fire`` or ``none``.
+        ``win``, ``lazy``, ``fire``, ``none``, ``sleeper`` or ``snoozer``.
 
     Returns
     -------
@@ -237,6 +278,15 @@ def play(library: Library, seed: str, path: str) -> Night:
         player.build_roof()
         player.light()
         player.tend(rekindle=path == "win")
+    elif path == "sleeper":
+        player.gather()
+        player.build_roof()
+        player.light()
+        player.sleep()
+    elif path == "snoozer":
+        player.gather()
+        player.light()
+        player.sleep(rekindle=False)
     elif path == "feast":
         player.gather(crabs=True)
         player.build_roof()
@@ -279,6 +329,8 @@ def main(argv: list[str] | None = None) -> int:
         "lazy": [],
         "fire": [],
         "none": [],
+        "sleeper": [],
+        "snoozer": [],
     }
     print(
         f"{'seed':>5} {'path':<5} {'outcome':<8} {'min hp':>6} {'band':>4} "
@@ -322,11 +374,36 @@ def main(argv: list[str] | None = None) -> int:
             n.outcome == "won" and n.lowest >= 18 for n in lazy
         ),
         "neither dies": all(n.outcome == "lost" for n in none),
+        "sleeper (fire+roof, rests, rekindles on waking) wins comfortably": all(
+            n.outcome == "won" and n.lowest >= 18 and n.band < 4
+            for n in rows["sleeper"]
+        ),
+        "sleeper is woken by the fire going out, and never by the cold": all(
+            n.wakes.get("protection", 0) >= 1
+            and not n.wakes.get("hurt", 0)
+            and not n.wakes.get("exposure", 0)
+            for n in rows["sleeper"]
+        ),
+        "snoozer (fire, no roof, never tends) is woken by the fire, then the cold": (
+            any(n.wakes.get("protection", 0) >= 1 for n in rows["snoozer"])
+            and any(n.wakes.get("hurt", 0) >= 1 for n in rows["snoozer"])
+        ),
     }
     print()
     for label, held in checks.items():
         print(f"{'ok  ' if held else 'FAIL'} {label}")
     print(f"squall hit {len(hit)} of {len(fire)} seeds")
+    for label in ("sleeper", "snoozer"):
+        woken: dict[str, int] = {}
+        for night in rows[label]:
+            for why, count in night.wakes.items():
+                woken[why] = woken.get(why, 0) + count
+        lost = sum(n.outcome != "won" for n in rows[label])
+        lows = [n.lowest for n in rows[label]]
+        print(
+            f"{label:<7} mean min hp {sum(lows) / len(lows):.1f}, lost {lost}, "
+            f"rests {sum(n.rests for n in rows[label])}, woken by {woken}"
+        )
     for label in ("win", "feast"):
         lows = [n.lowest for n in rows[label]]
         bands = [n.band for n in rows[label]]

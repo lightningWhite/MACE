@@ -1,0 +1,12 @@
+id: rest-test
+name: "Rest Test"
+version: 0.1.0
+kind: game
+maceVersion: "^0.1"
+license: CC-BY-4.0
+description: >
+  A bitter shore at dusk, flint and kindling, and a long night to get through.
+  A fixture for the rest-until-morning golden replay and its tests (ADR-0023);
+  it is not a game anyone is meant to play.
+requires:
+  - {id: mace.core, version: "^0.1"}

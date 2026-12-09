@@ -3800,7 +3800,7 @@
     },
     "GameRules": {
       "additionalProperties": false,
-      "description": "The structural choices a game makes about its own simulation.\n\nAttributes\n----------\nvital_pool : str\n    The pool whose exhaustion means death.\neffort_pool : str\n    The pool combat actions are paid from.\ncombat_mode : {'reflex', 'tactical', 'auto'}\n    The default combat presentation. The player may override it.\ndeath_is_permanent : bool\n    Whether death ends the playthrough or returns to a scene.\nsurvival : tuple of str\n    Which survival systems are on: `exposure`, `rest`, `hunger`, `thirst`.\n    Exposure and rest are on by default because they are what give the\n    weather model teeth; hunger and thirst are not, because not every\n    world wants to be about rations. `[]` disables them all.\neconomy : {'simple', 'market'}\n    `simple` prices from each item's `value`; `market` runs the full\n    supply-and-demand model.\non_defeat : str or None\n    A scene played after any lost fight that has no `onLose` of its own,\n    including a road encounter's `combat:`. The game is still lost when a\n    lose condition holds \u2014 usually the vital pool at zero \u2014 so this scene\n    has to restore it (`setStat`/`adjustStat` on the vital pool, or\n    `rest`) for a beaten player to carry on; `mace validate` warns when it\n    does not. Without it a lost fight leaves the player at zero.\ncurrency : str or None\n    The item trade is settled in. A `market` economy needs one, because a\n    price the engine works out has to be paid in something the player can\n    carry; a `simple` economy prices in whatever its scenes say it does\n    and never asks. Genre-neutral: gold here, ration chits somewhere else.\ncrafting : CraftingRules or None\n    Whether the game has a Workbench. Absent or `false` is off \u2014 so no\n    existing game grows one it does not need, even one that requires a\n    library shipping recipes. `true` is on with the defaults; a mapping\n    is on with those settings (docs/15-crafting.md \u00a7 Engine shape).\nexposure : ExposureRules\n    Which weather tags exposure counts, and how much each weighs\n    (docs/15-crafting.md \u00a7 Protection).",
+      "description": "The structural choices a game makes about its own simulation.\n\nAttributes\n----------\nvital_pool : str\n    The pool whose exhaustion means death.\neffort_pool : str\n    The pool combat actions are paid from.\ncombat_mode : {'reflex', 'tactical', 'auto'}\n    The default combat presentation. The player may override it.\ndeath_is_permanent : bool\n    Whether death ends the playthrough or returns to a scene.\nsurvival : tuple of str\n    Which survival systems are on: `exposure`, `rest`, `hunger`, `thirst`.\n    Exposure and rest are on by default because they are what give the\n    weather model teeth; hunger and thirst are not, because not every\n    world wants to be about rations. `[]` disables them all.\neconomy : {'simple', 'market'}\n    `simple` prices from each item's `value`; `market` runs the full\n    supply-and-demand model.\non_defeat : str or None\n    A scene played after any lost fight that has no `onLose` of its own,\n    including a road encounter's `combat:`. The game is still lost when a\n    lose condition holds \u2014 usually the vital pool at zero \u2014 so this scene\n    has to restore it (`setStat`/`adjustStat` on the vital pool, or\n    `rest`) for a beaten player to carry on; `mace validate` warns when it\n    does not. Without it a lost fight leaves the player at zero.\ncurrency : str or None\n    The item trade is settled in. A `market` economy needs one, because a\n    price the engine works out has to be paid in something the player can\n    carry; a `simple` economy prices in whatever its scenes say it does\n    and never asks. Genre-neutral: gold here, ration chits somewhere else.\ncrafting : CraftingRules or None\n    Whether the game has a Workbench. Absent or `false` is off \u2014 so no\n    existing game grows one it does not need, even one that requires a\n    library shipping recipes. `true` is on with the defaults; a mapping\n    is on with those settings (docs/15-crafting.md \u00a7 Engine shape).\nexposure : ExposureRules\n    Which weather tags exposure counts, and how much each weighs\n    (docs/15-crafting.md \u00a7 Protection).\nrest_prompt : str or None\n    The words of the menu option that rests until morning, offered at dusk\n    and at night out of a fight (ADR-0023). Absent means the game does not\n    offer it: existing games' menus stay as they were, and a game that\n    wants the night passed for it writes the prompt (\"Rest until\n    morning\").",
       "properties": {
         "vitalPool": {
           "default": "hitpoints",
@@ -3891,6 +3891,19 @@
         "exposure": {
           "$ref": "#/$defs/ExposureRules",
           "default": {}
+        },
+        "restPrompt": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Restprompt"
         }
       },
       "title": "GameRules",

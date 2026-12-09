@@ -2454,6 +2454,24 @@ finding 3 below).
   so each location's description is back to the one text per time of day. The
   lean-to's craft `say` and description stay.
 
+**Finding 7 (passing the night), [ADR-0023](decisions/0023-rest-until-morning.md).**
+
+- **Rest until morning is `Wait` with `until: dawn`**, not a new action: the same
+  tick loop that also asks, after each tick, whether the night has turned on
+  you. Reasons, in order: `ended`, `encounter`, `scene`, `hurt`,
+  `protection` (a fire or roof here fell, named: "Campfire"), `weather`,
+  `exposure`. On interruption the tick's own events, `world.time`, then
+  `rest.interrupted {reason, tick, slept, detail}`; on dawn `rest.ended`. Words
+  live in the front-ends, one table each.
+- **Offered from `rules.restPrompt`** (absent means not offered), at dusk and
+  night, out of a fight, after the exits in the general menu. Opt-in so no
+  existing golden's menu changed. First Night turns it on.
+- **Quests advance tick by tick during a rest**, so "at night" stages are seen.
+  The campfire sinking to embers under the lean-to wakes the player, who
+  rekindles and lies down again; `scripts/first_night_survival.py` has a
+  `sleeper` and a `snoozer` path for it. Golden: `tests/golden_craft/
+  rest-until-morning.json` (`rest-test`).
+
 #### Decisions made building step 4c
 
 [ADR-0022](decisions/0022-use-this-on-that.md) replaced "select things, pick a

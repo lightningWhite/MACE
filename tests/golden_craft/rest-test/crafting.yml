@@ -1,0 +1,26 @@
+recipes:
+  - id: campfire
+    name: "Campfire"
+    verb: strike
+    using:
+      - {tag: striker, label: "something to strike a spark"}
+    targets:
+      - {tag: tinder, label: "dry tinder"}
+      - {tag: kindling, qty: 3, label: "kindling"}
+    minutes: 30
+    output:
+      - {place: campfire}
+    say: "The tinder takes, and then the kindling does."
+
+  # Heaped with the whole stack, so it burns until the light comes back.
+  - id: bank-the-fire
+    name: "Bank the Fire"
+    verb: combine
+    using:
+      - {tag: kindling, qty: 6, label: "kindling", consumed: true}
+    targets:
+      - {item: embers, label: "the embers"}
+    minutes: 10
+    output:
+      - {place: banked-fire}
+    say: "You heap the embers with everything you have, and they climb."

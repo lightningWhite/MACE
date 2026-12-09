@@ -239,6 +239,12 @@ class GameRules(ContentModel):
     exposure : ExposureRules
         Which weather tags exposure counts, and how much each weighs
         (docs/15-crafting.md § Protection).
+    rest_prompt : str or None
+        The words of the menu option that rests until morning, offered at dusk
+        and at night out of a fight (ADR-0023). Absent means the game does not
+        offer it: existing games' menus stay as they were, and a game that
+        wants the night passed for it writes the prompt ("Rest until
+        morning").
     """
 
     vital_pool: Name = "hitpoints"
@@ -251,6 +257,7 @@ class GameRules(ContentModel):
     on_defeat: SceneRef | None = None
     crafting: CraftingSwitch = None
     exposure: ExposureRules = ExposureRules()
+    rest_prompt: str | None = Field(default=None, min_length=1)
 
 
 class Game(ContentModel):

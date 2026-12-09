@@ -392,7 +392,11 @@ and was away; revisit any of these at the next playtest):
 - [x] Place view "Here", "you're under it", map marks for what you made (5).
 - [x] Use from the pack, `use.verb`, pack groups; roast crab eaten from
       the pack (6).
-- [ ] Rest until morning, interrupted by danger; ADR-0023 (7).
+- [x] Rest until morning, interrupted by danger; ADR-0023 (7). `Wait` with
+      `until`, offered from `rules.restPrompt`; golden `rest-until-morning`.
+- [ ] Follow-up (ADR-0023): move quest stepping (`_advance_quests` and the
+      judging) into `_advance`, so `Wait(n)`, `advanceTime` and travel see every
+      day part they pass through, as a rest does today.
 - [ ] First Night re-checked with `scripts/first_night_survival.py` after
       the rule change, then a fifth playtest. ⏸
 

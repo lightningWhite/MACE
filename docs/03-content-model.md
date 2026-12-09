@@ -589,6 +589,7 @@ game:
     survival: [exposure, rest]    # the default; + hunger, thirst for a survival game, [] to disable
     economy: market               # market | simple
     onDefeat: you-came-to         # played after any lost fight with no onLose of its own
+    # restPrompt: "Rest until morning"   # offers a rest to dawn at dusk and night (ADR-0023); absent = not offered
   quests: [reach-the-castle]
   winConditions:
     - {questComplete: reach-the-castle}

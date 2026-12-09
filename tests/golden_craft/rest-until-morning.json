@@ -1,0 +1,491 @@
+{
+  "name": "rest-until-morning",
+  "summary": "Rest until morning at dusk on a bitter shore (the menu offers it at dusk and night). With no fire the sleeper is woken hurting by the night chill, a campfire (shelter, 6-tick lifespan) is built and the next rest is cut short the tick it sinks to embers (`protection`, naming the Campfire), then the embers are banked into a fire that lasts and the rest runs to dawn: `rest.ended`, with the world.time of the whole night and exposure shed. `wait` with `until` is recorded as such.",
+  "pack": "rest-test",
+  "seed": "rest-until-morning",
+  "actions": [
+    {
+      "kind": "choose",
+      "prompt": "Rest until morning"
+    },
+    {
+      "kind": "craft",
+      "using": [
+        "flint-and-steel"
+      ],
+      "targets": [
+        "tinder",
+        "stick"
+      ]
+    },
+    {
+      "kind": "choose",
+      "prompt": "Rest until morning"
+    },
+    {
+      "kind": "craft",
+      "using": [
+        "stick"
+      ],
+      "targets": [
+        "embers"
+      ]
+    },
+    {
+      "kind": "wait",
+      "until": "dawn"
+    }
+  ],
+  "packs": {
+    "mace.core": "0.1.0",
+    "rest-test": "0.1.0"
+  },
+  "stream": [
+    {
+      "action": null,
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "The light is going, and the cold is coming up off the water.",
+          "pause": false,
+          "role": "introduction"
+        },
+        {
+          "kind": "moved",
+          "from": null,
+          "to": "rest-test:camp",
+          "route": null,
+          "ticks": 0
+        },
+        {
+          "kind": "weather.changed",
+          "region": "rest-test:coast",
+          "condition": "rest-test:raw",
+          "name": "raw weather",
+          "intensity": 1.0,
+          "tags": [
+            "cold"
+          ],
+          "visibility": 1.0,
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "text": null
+        },
+        {
+          "kind": "narrate",
+          "text": "The Camp",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "A hollow above the shore, with the wind straight off the sea.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Rest until morning",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 36,
+          "day": 1,
+          "dayPart": "dusk",
+          "season": "spring",
+          "time": "18:00",
+          "location": "rest-test:camp",
+          "place": "The Camp",
+          "region": "rest-test:coast",
+          "weather": "rest-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.5,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Rest until morning"
+      },
+      "events": [
+        {
+          "kind": "stat.changed",
+          "actor": "rest-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.36,
+          "value": 29.64,
+          "reason": "the night chill"
+        },
+        {
+          "kind": "world.time",
+          "tick": 43,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 7,
+          "minutes": 210
+        },
+        {
+          "kind": "rest.interrupted",
+          "reason": "hurt",
+          "tick": 43,
+          "slept": 7,
+          "detail": null
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Rest until morning",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 43,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "21:30",
+          "location": "rest-test:camp",
+          "place": "The Camp",
+          "region": "rest-test:coast",
+          "weather": "rest-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.63
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "using": [
+          "flint-and-steel"
+        ],
+        "targets": [
+          "tinder",
+          "stick"
+        ]
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "rest-test:castaway",
+          "item": "rest-test:tinder",
+          "delta": -1,
+          "quantity": 1
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "rest-test:castaway",
+          "item": "rest-test:stick",
+          "delta": -3,
+          "quantity": 9
+        },
+        {
+          "kind": "entity.placed",
+          "entity": "rest-test:campfire",
+          "instance": "rest-test:campfire",
+          "at": "rest-test:camp"
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "rest-test:campfire",
+          "name": "Campfire",
+          "used": [
+            {
+              "item": "rest-test:tinder",
+              "qty": 1
+            },
+            {
+              "item": "rest-test:stick",
+              "qty": 3
+            }
+          ],
+          "made": [
+            {
+              "place": "rest-test:campfire",
+              "qty": 1
+            }
+          ],
+          "firstTime": true
+        },
+        {
+          "kind": "narrate",
+          "text": "The tinder takes, and then the kindling does.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "recipe.learned",
+          "recipe": "rest-test:campfire",
+          "name": "Campfire"
+        },
+        {
+          "kind": "world.time",
+          "tick": 44,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 1,
+          "minutes": 30
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Rest until morning",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 44,
+          "day": 1,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "22:00",
+          "location": "rest-test:camp",
+          "place": "The Camp",
+          "region": "rest-test:coast",
+          "weather": "rest-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.5415
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Rest until morning"
+      },
+      "events": [
+        {
+          "kind": "entity.expired",
+          "entity": "rest-test:campfire",
+          "definition": "rest-test:campfire",
+          "becomes": "rest-test:embers",
+          "at": "rest-test:camp"
+        },
+        {
+          "kind": "narrate",
+          "text": "The fire sinks to a bed of embers.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "world.time",
+          "tick": 50,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 6,
+          "minutes": 180
+        },
+        {
+          "kind": "rest.interrupted",
+          "reason": "protection",
+          "tick": 50,
+          "slept": 6,
+          "detail": "Campfire"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Rest until morning",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 50,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:00",
+          "location": "rest-test:camp",
+          "place": "The Camp",
+          "region": "rest-test:coast",
+          "weather": "rest-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.168
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "craft",
+        "using": [
+          "stick"
+        ],
+        "targets": [
+          "embers"
+        ]
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "rest-test:castaway",
+          "item": "rest-test:stick",
+          "delta": -6,
+          "quantity": 3
+        },
+        {
+          "kind": "entity.removed",
+          "entity": "rest-test:embers",
+          "instance": "rest-test:embers",
+          "at": "rest-test:camp",
+          "why": "consumed"
+        },
+        {
+          "kind": "entity.placed",
+          "entity": "rest-test:banked-fire",
+          "instance": "rest-test:banked-fire",
+          "at": "rest-test:camp"
+        },
+        {
+          "kind": "craft.made",
+          "recipe": "rest-test:bank-the-fire",
+          "name": "Bank the Fire",
+          "used": [
+            {
+              "item": "rest-test:stick",
+              "qty": 6
+            },
+            {
+              "item": "rest-test:embers",
+              "qty": 1
+            }
+          ],
+          "made": [
+            {
+              "place": "rest-test:banked-fire",
+              "qty": 1
+            }
+          ],
+          "firstTime": true
+        },
+        {
+          "kind": "narrate",
+          "text": "You heap the embers with everything you have, and they climb.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "recipe.learned",
+          "recipe": "rest-test:bank-the-fire",
+          "name": "Bank the Fire"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Rest until morning",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 50,
+          "day": 2,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:00",
+          "location": "rest-test:camp",
+          "place": "The Camp",
+          "region": "rest-test:coast",
+          "weather": "rest-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.168
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "until": "dawn"
+      },
+      "events": [
+        {
+          "kind": "world.time",
+          "tick": 58,
+          "day": 2,
+          "dayPart": "dawn",
+          "season": "spring",
+          "elapsed": 8,
+          "minutes": 240
+        },
+        {
+          "kind": "rest.ended",
+          "reason": "dawn",
+          "tick": 58,
+          "slept": 8
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": []
+        },
+        {
+          "kind": "world.status",
+          "tick": 58,
+          "day": 2,
+          "dayPart": "dawn",
+          "season": "spring",
+          "time": "05:00",
+          "location": "rest-test:camp",
+          "place": "The Camp",
+          "region": "rest-test:coast",
+          "weather": "rest-test:raw",
+          "sky": "raw weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.5,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    }
+  ]
+}

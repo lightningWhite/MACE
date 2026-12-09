@@ -50,6 +50,8 @@ __all__ = [
     "Narrated",
     "QuestUpdated",
     "RecipeLearned",
+    "RestEnded",
+    "RestInterrupted",
     "ResponseOffered",
     "RouteChanged",
     "RuleFailed",
@@ -330,6 +332,70 @@ class TravelLeg(Event):
             "text": self.text,
             "time": self.time,
         }
+
+
+@dataclass(frozen=True, slots=True)
+class RestInterrupted(Event):
+    """A rest until morning was cut short by something turning against you.
+
+    The events of the tick that did it come first, as usual. The engine says
+    *why* as a code; the words ("You wake shivering: the fire is out.") are a
+    front-end's.
+
+    Attributes
+    ----------
+    reason : str
+        Why. `hurt` (the vital pool took damage), `exposure` (exposure began to
+        bite), `protection` (a fire or roof here stopped keeping the weather
+        off), `weather` (a hazard now gets through with at least half its weight),
+        `encounter`, `scene` (something is asking the player a question), or
+        `ended` (the game is over). A world event wakes the sleeper only
+        through what it does, never by announcing itself.
+    tick : int
+        The tick it happened on.
+    slept : int
+        How many ticks of the rest had passed.
+    detail : str or None
+        What it was, where there is a name for it: the source of protection
+        that failed, or the weather that came in.
+    """
+
+    kind: ClassVar[str] = "rest.interrupted"
+    reason: str
+    tick: int
+    slept: int = 0
+    detail: str | None = None
+
+    def payload(self) -> dict[str, Any]:
+        return {
+            "reason": self.reason,
+            "tick": self.tick,
+            "slept": self.slept,
+            "detail": self.detail,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class RestEnded(Event):
+    """A rest ran its course and the day part it was waiting for began.
+
+    Attributes
+    ----------
+    reason : str
+        The day part reached (`dawn`).
+    tick : int
+        The tick it began on.
+    slept : int
+        How many ticks the rest took.
+    """
+
+    kind: ClassVar[str] = "rest.ended"
+    reason: str
+    tick: int
+    slept: int = 0
+
+    def payload(self) -> dict[str, Any]:
+        return {"reason": self.reason, "tick": self.tick, "slept": self.slept}
 
 
 @dataclass(frozen=True, slots=True)

@@ -881,6 +881,9 @@ class PendingChoice:
     trade : str or None
         Instance id of a merchant to open a stall with. Set on the menu the
         engine offers; a scene's own choices never trade.
+    rest : str or None
+        A day part this option rests until (a `wait` with `until`). Set on the
+        menu the engine offers at night; a scene's own choices never rest.
     haggle : bool
         Whether this option argues the price rather than moving anything.
     deal : tuple or None
@@ -905,6 +908,7 @@ class PendingChoice:
     equip: str | None = None
     unequip: str | None = None
     trade: str | None = None
+    rest: str | None = None
     haggle: bool = False
     deal: tuple[str, int, bool] | None = None
     effects: tuple[Any, ...] = ()

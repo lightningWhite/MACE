@@ -915,3 +915,25 @@ def test_play_shows_the_stamina_bread_gives_mid_fight() -> None:
         ]
     )
     assert out.getvalue().split("\n")[:-1] == ["  +6 stamina (bread)", "  -1 bread"]
+
+
+def test_the_cli_words_a_rest_that_ended_or_was_cut_short() -> None:
+    from mace.cli.play import _rest_line  # noqa: PLC0415, PLC2701
+    from mace.engine.events import RestEnded, RestInterrupted
+
+    assert _rest_line(RestEnded("dawn", 58, 22)) == "You sleep until first light."
+    assert (
+        _rest_line(RestInterrupted("protection", 50, 6, "Campfire"))
+        == "You wake shivering: the Campfire has given out."
+    )
+    assert (
+        _rest_line(RestInterrupted("protection", 50, 6))
+        == "You wake shivering: what was keeping the weather off has given out."
+    )
+    assert _rest_line(RestInterrupted("weather", 50, 6, "Squall")) == (
+        "You wake as the Squall comes in."
+    )
+    assert _rest_line(RestInterrupted("hurt", 43, 7)) == "You wake hurting."
+    # The game over says it; the waking says nothing.
+    assert _rest_line(RestInterrupted("ended", 43, 7)) is None
+    assert _rest_line(RestInterrupted("something-new", 43, 7)) == "You wake."

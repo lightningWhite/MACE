@@ -366,6 +366,18 @@ GAME = Flow(
             optional=True,
         ),
         Step(
+            id="game.rules.restPrompt",
+            title="What does the menu call resting until morning?",
+            binds="game.rules.restPrompt",
+            field=Text(placeholder="Rest until morning", optional=True),
+            help=(
+                "Writing this offers the option at dusk and at night: the "
+                "player lies down, and is woken early if the fire goes out, "
+                "the cold bites, or something turns up. Blank leaves it off."
+            ),
+            optional=True,
+        ),
+        Step(
             id="game.rules.currency",
             title="What is trade paid in?",
             binds="game.rules.currency",

@@ -137,13 +137,22 @@ class Wait(BaseAction):
     Attributes
     ----------
     ticks : int
-        How many ticks to wait.
+        How many ticks to wait. Ignored when `until` is set.
+    until : str or None
+        A day part to rest until (`"dawn"`, say; any part of the game's
+        calendar). The wait then runs tick by tick to the next time that part
+        begins, at most a day, and stops early if something turns against the
+        player (`rest.interrupted`). None is the plain wait: exactly `ticks`,
+        no questions asked.
     """
 
     kind: ClassVar[str] = "wait"
     ticks: int = 1
+    until: str | None = None
 
     def payload(self) -> dict[str, Any]:
+        if self.until is not None:
+            return {"until": self.until}
         return {"ticks": self.ticks}
 
 

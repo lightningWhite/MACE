@@ -24,6 +24,7 @@ game:
     vitalPool: hitpoints
     effortPool: stamina
     survival: [exposure]
+    restPrompt: "Rest until morning"   # offered at dusk and at night (ADR-0023)
     # What the night does to a person in the open, in the words the damage line
     # and the status line use: "-3 hitpoints (the night chill)", "being hurt by
     # it". A fire and a roof keep these off (things.yml, `shelter`).

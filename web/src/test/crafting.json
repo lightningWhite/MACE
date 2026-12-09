@@ -103,6 +103,11 @@
                   "prompt": "Climb up into the palm grove",
                   "available": true,
                   "hint": null
+                },
+                {
+                  "prompt": "Rest until morning",
+                  "available": true,
+                  "hint": null
                 }
               ]
             },
@@ -127,7 +132,8 @@
           ],
           "choices": [
             "Walk along the rocks to the tide pools",
-            "Climb up into the palm grove"
+            "Climb up into the palm grove",
+            "Rest until morning"
           ],
           "view": {
             "pack": "first-night",
@@ -565,6 +571,11 @@
                   "prompt": "Climb up into the palm grove",
                   "available": true,
                   "hint": null
+                },
+                {
+                  "prompt": "Rest until morning",
+                  "available": true,
+                  "hint": null
                 }
               ]
             },
@@ -589,7 +600,8 @@
           ],
           "choices": [
             "Walk along the rocks to the tide pools",
-            "Climb up into the palm grove"
+            "Climb up into the palm grove",
+            "Rest until morning"
           ],
           "view": {
             "pack": "first-night",
@@ -1100,6 +1112,11 @@
                   "prompt": "Climb up into the palm grove",
                   "available": true,
                   "hint": null
+                },
+                {
+                  "prompt": "Rest until morning",
+                  "available": true,
+                  "hint": null
                 }
               ]
             },
@@ -1124,7 +1141,8 @@
           ],
           "choices": [
             "Walk along the rocks to the tide pools",
-            "Climb up into the palm grove"
+            "Climb up into the palm grove",
+            "Rest until morning"
           ],
           "view": {
             "pack": "first-night",
@@ -1696,6 +1714,11 @@
                   "prompt": "Climb up into the palm grove",
                   "available": true,
                   "hint": null
+                },
+                {
+                  "prompt": "Rest until morning",
+                  "available": true,
+                  "hint": null
                 }
               ]
             },
@@ -1720,7 +1743,8 @@
           ],
           "choices": [
             "Walk along the rocks to the tide pools",
-            "Climb up into the palm grove"
+            "Climb up into the palm grove",
+            "Rest until morning"
           ],
           "view": {
             "pack": "first-night",

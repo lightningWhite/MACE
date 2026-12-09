@@ -205,6 +205,23 @@ export interface TravelInterrupted {
   reason: string;
 }
 
+/** A rest until morning was cut short. `reason` is a code; words are the client's. */
+export interface RestInterrupted {
+  kind: "rest.interrupted";
+  reason: string;
+  tick: number;
+  slept: number;
+  detail: string | null;
+}
+
+/** A rest ran to the day part it was waiting for. */
+export interface RestEnded {
+  kind: "rest.ended";
+  reason: string;
+  tick: number;
+  slept: number;
+}
+
 export interface WeatherChanged {
   kind: "weather.changed";
   region: string;
@@ -604,6 +621,8 @@ export type GameEvent =
   | TravelLeg
   | TimePassed
   | TravelInterrupted
+  | RestInterrupted
+  | RestEnded
   | WeatherChanged
   | Moved
   | StatChanged
@@ -990,6 +1009,7 @@ export type Action =
       moveBy?: number;
     }
   | { kind: "wait"; ticks: number }
+  | { kind: "wait"; until: string }
   | { kind: "trade"; good: string; qty: number; sell: boolean }
   | { kind: "haggle" }
   | { kind: "look" }

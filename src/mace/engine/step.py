@@ -15,7 +15,7 @@ the v0 model unreadable.
 from __future__ import annotations
 
 from collections.abc import Container, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, get_args
 
 from mace.content import ContentError, Library
@@ -64,6 +64,8 @@ from mace.engine.events import (
     Moved,
     Narrated,
     QuestUpdated,
+    RestEnded,
+    RestInterrupted,
     RuleFailed,
     SceneEntered,
     SpeedChanged,
@@ -77,6 +79,7 @@ from mace.engine.events import (
     WorldEvent,
     WorldStatus,
 )
+from mace.engine.protection import Protected, protection
 from mace.engine.rehearsal import SETUP_TAGS
 from mace.engine.rng import RandomSource
 from mace.engine.state import (
@@ -121,6 +124,21 @@ MAX_SCENE_CHAIN = 128
 
 #: The menu that is offered when nothing else is pending.
 OPTIONS_MENU = ""
+
+#: The day parts a night's rest is offered in, and the one it runs to.
+REST_OFFERED_IN = ("dusk", "night")
+REST_UNTIL = "dawn"
+
+#: How much of a hazard must get through what protects the player (`weight ×
+#: (1 − protection)`) before its arrival wakes a sleeper. A squall behind a
+#: roof that keeps off most of it does not; what does get through wakes them
+#: by `hurt` or `exposure` if it comes to that.
+WAKING_BITE = 0.5
+
+#: How many ticks of rest are a full one, for a game with the `rest` survival
+#: rule on: sleeping this long (or more) refills what `rest` refills, as the
+#: `rest` effect's own default does.
+FULL_REST_TICKS = 8
 
 #: How much of a rest's exposure relief a player gets with no roof over
 #: them. Sleeping in a blizzard is still sleeping in a blizzard.
@@ -423,7 +441,10 @@ def _perform(action: Action, context: RuleContext, events: list[Event]) -> bool:
         # Cleared first: `_advance` stops the wait short if something asks the
         # player a question, and last turn's menu is not that question.
         state.pending = None
-        _advance(context, action.ticks, events)
+        if action.until is not None:
+            _rest_until(action.until, context, events)
+        else:
+            _advance(context, action.ticks, events)
         return False
 
     if isinstance(action, Interact):
@@ -644,6 +665,10 @@ def _choose(action: Choose, context: RuleContext, events: list[Event]) -> bool:
     if option.unequip is not None:
         removed = unequip_worn(option.unequip, context, events)
         events.append(Narrated(f"You take off the {removed.name}.", pause=False))
+        return False
+
+    if option.rest is not None:
+        _rest_until(option.rest, context, events)
         return False
 
     if option.travel is not None:
@@ -2947,6 +2972,10 @@ def _offer_options(context: RuleContext, events: list[Event]) -> None:
             label = way.label or f"Travel to {target.name if target else destination}"
             options.append(PendingChoice(prompt=label, travel=destination))
 
+        prompt = context.game.rules.rest_prompt
+        if prompt is not None and _can_rest(context):
+            options.append(PendingChoice(prompt=prompt, rest=REST_UNTIL))
+
         # Last, because talking to people and walking down roads is what a
         # player came here to do and eating the bread is not. A UI with an
         # inventory panel will show these somewhere else entirely; the menu
@@ -3613,6 +3642,303 @@ def _advance(context: RuleContext, ticks: int, events: list[Event]) -> None:
             _announce_time(context, passing, events)
             return
     _announce_time(context, ticks, events)
+
+
+def _can_rest(context: RuleContext) -> bool:
+    """Whether the menu should offer to rest until morning.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    bool
+        True at dusk and at night, out of a fight, in a calendar that has a
+        dawn to rest until. (The caller has checked the game offers it.)
+    """
+    state = context.state
+    if state.combat is not None:
+        return False
+    parts = {part.id for part in context.clock.calendar.day_parts}
+    return REST_UNTIL in parts and context.clock.day_part(state.tick) in (
+        REST_OFFERED_IN
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class _Standing:
+    """How the player stands against the world at one tick of a rest.
+
+    Attributes
+    ----------
+    vital : float or None
+        The vital pool.
+    rank : int
+        How bad the exposure status is: 0 for anything but `exposed`, 1 for
+        `exposed`, 2 for `hurting`.
+    biting : frozenset of str
+        The hazard tags that bite through whatever protects the player.
+    protected : Protected
+        What is keeping the weather off.
+    weather : str or None
+        The weather's qualified id.
+    """
+
+    vital: float | None
+    rank: int
+    biting: frozenset[str]
+    protected: Protected
+    weather: str | None
+
+
+def _standing(context: RuleContext) -> _Standing:
+    """Read how the player stands, without changing anything.
+
+    The same functions the exposure rule and the character sheet use, so a rest
+    is woken by exactly what the player's status line would have shown.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    _Standing
+        The reading.
+    """
+    player = context.state.protagonist
+    vital = player.pools.get(context.game.rules.vital_pool)
+    observed = context.weather()
+    if "exposure" not in context.game.rules.survival:
+        return _Standing(vital, 0, frozenset(), Protected(), observed.qualified)
+    protected = protection(context)
+    present = environment.present_hazards(context, observed, protected)
+    trend = environment.exposure_trend(
+        player.exposure,
+        present,
+        observed.intensity,
+        environment.exposure_relief(context),
+    )
+    status = environment.exposure_status(
+        player.exposure, present, trend, indoors=observed.sheltered
+    )
+    return _Standing(
+        vital,
+        {"exposed": 1, "hurting": 2}.get(status, 0),
+        frozenset(
+            reading.tag for reading in present if reading.contribution >= WAKING_BITE
+        ),
+        protected,
+        observed.qualified,
+    )
+
+
+def _protection_lost(before: Protected, after: Protected) -> str | None:
+    """Name what stopped keeping the weather off, if anything did.
+
+    Parameters
+    ----------
+    before : Protected
+        Protection before the tick.
+    after : Protected
+        Protection after it.
+
+    Returns
+    -------
+    str or None
+        The name of the first source (in the order they combine) that is gone
+        or keeps off less of some hazard than it did, or None when protection
+        held. A source that fell is named even when something else makes up
+        for it: it is the *fire* going out the player is woken by.
+    """
+    now = {source.id: source for source in after.sources}
+    for source in before.sources:
+        left = now.get(source.id)
+        for tag, share in source.shares.items():
+            if left is None or left.shares.get(tag, 0.0) < share - 1e-9:
+                return source.name
+    return None
+
+
+def _why_rest_stopped(
+    context: RuleContext,
+    fresh: list[Event],
+    before: _Standing,
+    after: _Standing,
+    *,
+    final: bool = False,
+) -> tuple[str, str | None] | None:
+    """Decide whether the tick that just passed should wake the sleeper.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    fresh : list of Event
+        What this tick emitted.
+    before : _Standing
+        How the player stood before the tick. Its `rank` is the worst this rest
+        has seen, so a status that flickers does not wake them twice.
+    after : _Standing
+        How they stand now.
+    final : bool
+        Whether this tick reached the day part. Only the game ending, something
+        finding the player and a question being asked still stop the rest then:
+        the morning has come, and a little damage on the last tick does not
+        take it away.
+
+    Returns
+    -------
+    tuple of (str, str or None) or None
+        The reason code and a name for it, or None to sleep on. In order of
+        what the player most needs to know: the game ended, something found
+        them, something is asking them a question, they were hurt, a fire or
+        roof failed, a hazard now bites through whatever protects them, or
+        exposure began to bite. A world event announcing itself is not a reason
+        of its own: it wakes the sleeper only through what it does.
+    """
+    state = context.state
+    if state.outcome is not Outcome.PLAYING:
+        return "ended", None
+    if state.combat is not None or any(isinstance(e, EncounterFired) for e in fresh):
+        return "encounter", None
+    if state.pending is not None:
+        return "scene", None
+    if final:
+        return None
+    if (
+        before.vital is not None
+        and after.vital is not None
+        and after.vital < before.vital
+    ):
+        return "hurt", None
+    lost = _protection_lost(before.protected, after.protected)
+    if lost is not None:
+        return "protection", lost
+    if after.biting - before.biting:
+        named = next((e.name for e in fresh if isinstance(e, WeatherChanged)), None)
+        return "weather", named
+    if after.rank > before.rank:
+        return "exposure", None
+    return None
+
+
+def _lost(context: RuleContext, events: list[Event]) -> bool:
+    """End the game if a lose condition holds, and leave winning for later.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    events : list of Event
+        Accumulator.
+
+    Returns
+    -------
+    bool
+        Whether the game was lost.
+    """
+    game = context.game
+    if game.lose_conditions and any(
+        holds(condition, context) for condition in game.lose_conditions
+    ):
+        _end(context, "lost", "lost on the conditions the game sets", events)
+        return True
+    return False
+
+
+def _rest_until(until: str, context: RuleContext, events: list[Event]) -> None:
+    """Pass the time until a day part begins, and wake early if it turns bad.
+
+    A tick at a time, like any wait, with what an ordinary wait does not do:
+    after each tick the player's standing is read again, and the rest stops the
+    moment something turns against them (`_why_rest_stopped`). Quests are
+    advanced tick by tick too, because a night spent asleep must still pass
+    through "nightfall" on the way to the morning (a quest stage that moves the
+    clock counts toward the rest, which ends at the day part and never later
+    on its own account). At most one day, and the player is woken at the tick
+    that did it, never after.
+
+    On the last tick a lost game is judged before anything is refilled; a win
+    is left to the end of the action, so it is told after the morning.
+
+    A real night's rest (in a game that offers it with `restPrompt`, `until`
+    the dawn, begun at dusk or in the night, and reached with the vital pool not
+    dropping on the last tick) counts as rest in a game with the `rest`
+    survival rule, refilling pools in proportion to
+    how long it took. Any other rest until a day part is a plain wait, with
+    the same waking and no refill.
+
+    Parameters
+    ----------
+    until : str
+        The day part to rest until.
+    context : RuleContext
+        The playthrough.
+    events : list of Event
+        Accumulator.
+
+    Raises
+    ------
+    RuleError
+        If the calendar has no such day part.
+    """
+    state = context.state
+    clock = context.clock
+    if until not in {part.id for part in clock.calendar.day_parts}:
+        raise RuleError(f"there is no `{until}` to rest until")
+
+    start = state.tick
+    target = start + clock.ticks_until(start, day_parts=(until,))
+    at_night = (
+        until == REST_UNTIL
+        and clock.day_part(start) in REST_OFFERED_IN
+        and context.game.rules.rest_prompt is not None
+    )
+    standing = _standing(context)
+    worst = standing.rank
+    while state.tick < target:
+        mark = len(events)
+        state.tick += 1
+        _sync_weather(context, events)
+        _encounters(context, events)
+        _advance_quests(context, events)
+        final = state.tick >= target
+        if not final:
+            _judge(context, events)
+        else:
+            _lost(context, events)
+        fresh = events[mark:]
+
+        after = _standing(context)
+        why = _why_rest_stopped(
+            context, fresh, replace(standing, rank=worst), after, final=final
+        )
+        slept = state.tick - start
+        if why is not None:
+            _announce_time(context, slept, events)
+            events.append(RestInterrupted(why[0], state.tick, slept, why[1]))
+            return
+        worst = max(worst, after.rank)
+        dropped = (
+            standing.vital is not None
+            and after.vital is not None
+            and after.vital < standing.vital
+        )
+        standing = after
+
+    slept = state.tick - start
+    _announce_time(context, slept, events)
+    if at_night and not dropped and "rest" in context.game.rules.survival:
+        _recover(
+            Rest(ticks=slept, fraction=min(1.0, slept / FULL_REST_TICKS)),
+            context,
+            events,
+        )
+    events.append(RestEnded(until, state.tick, slept))
 
 
 def _tick(context: RuleContext, events: list[Event]) -> None:

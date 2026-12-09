@@ -1,0 +1,87 @@
+entities:
+  - id: castaway
+    kind: actor
+    name: "Castaway"
+    playable: true
+    stats:
+      hitpoints: {base: 30, max: 30}
+      stamina: {base: 10, max: 10}
+      endurance: {base: 0}
+    inventory:
+      - {item: tinder, qty: 2}
+      - {item: stick, qty: 12}
+      - {item: flint-and-steel}
+
+  - id: tinder
+    kind: item
+    name: "Tinder"
+    description: "Dry as a bone."
+    tags: [tinder]
+    item: {baseValue: 1}
+
+  - id: stick
+    kind: item
+    name: "Stick"
+    description: "Dry enough to burn."
+    tags: [kindling]
+    item: {baseValue: 1}
+
+  - id: flint-and-steel
+    kind: item
+    name: "Flint and Steel"
+    description: "Good for two fires, if you are careful."
+    tags: [striker]
+    item: {baseValue: 4, uses: 4}
+
+  - id: campfire
+    kind: fixture
+    name: "Campfire"
+    description: "A small, bright fire."
+    tags: [heat, light]
+    shelter: {cold: 0.85}
+    lifespan:
+      ticks: 6
+      becomes: embers
+      say: "The fire sinks to a bed of embers."
+
+  - id: banked-fire
+    kind: fixture
+    name: "Banked Fire"
+    description: "A fire built to last the night."
+    tags: [heat, light]
+    shelter: {cold: 0.85}
+    lifespan:
+      ticks: 40
+      becomes: embers
+      say: "The fire sinks to a bed of embers."
+
+  - id: embers
+    kind: fixture
+    name: "Embers"
+    description: "A red glow under the ash."
+    tags: [embers]
+    shelter: {cold: 0.1}
+    lifespan: {ticks: 24}
+
+locations:
+  - id: camp
+    name: "The Camp"
+    region: coast
+    description: "A hollow above the shore, with the wind straight off the sea."
+
+regions:
+  - {id: coast, climate: bitter}
+
+climates:
+  - id: bitter
+    seasons:
+      - id: spring
+        weights: [{condition: raw, weight: 1}]
+    transitions:
+      - {source: raw, target: raw, weight: 1}
+
+weatherConditions:
+  - id: raw
+    name: "raw weather"
+    intensityRange: {min: 1.0, max: 1.0}
+    tags: [cold]

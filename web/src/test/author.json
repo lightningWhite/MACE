@@ -2604,6 +2604,25 @@
           "entries": null
         },
         {
+          "id": "game.rules.restPrompt",
+          "title": "What does the menu call resting until morning?",
+          "help": "Writing this offers the option at dusk and at night: the player lies down, and is woken early if the fire goes out, the cold bites, or something turns up. Blank leaves it off.",
+          "optional": true,
+          "binds": "game.rules.restPrompt",
+          "value": null,
+          "described": "\u2014",
+          "answered": false,
+          "visible": true,
+          "field": {
+            "kind": "text",
+            "optional": true,
+            "interactive": false,
+            "hint": "e.g. Rest until morning",
+            "placeholder": "Rest until morning"
+          },
+          "entries": null
+        },
+        {
           "id": "game.rules.currency",
           "title": "What is trade paid in?",
           "help": "Only needed for a `market` economy, which has to settle a price the engine works out in something the player carries. Gold, ration chits, whatever your world spends.",

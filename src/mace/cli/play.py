@@ -88,6 +88,61 @@ ASIDES = {
 }
 
 
+#: Waking, in words: the engine's `rest.interrupted` codes. A code with no
+#: words says nothing (`ended`: the game over has said it). Each is the line
+#: with a blank for the detail, and the line for when there is none. The same as
+#: `WAKINGS` in `web/src/transcript.ts`; the engine only ever says the code.
+REST_WAKINGS: dict[str, tuple[str, str] | None] = {
+    "hurt": ("You wake hurting.", "You wake hurting."),
+    "exposure": (
+        "You wake shivering: the weather is getting to you.",
+        "You wake shivering: the weather is getting to you.",
+    ),
+    "protection": (
+        "You wake shivering: the {} has given out.",
+        "You wake shivering: what was keeping the weather off has given out.",
+    ),
+    "weather": (
+        "You wake as the {} comes in.",
+        "You wake: the weather has turned.",
+    ),
+    "encounter": ("Something wakes you.", "Something wakes you."),
+    "scene": ("You wake with a start.", "You wake with a start."),
+    "ended": None,
+}
+
+#: What a rest that ran its course says, by the day part it reached.
+RESTED = {"dawn": "You sleep until first light."}
+
+
+def _rest_line(event: Any) -> str | None:
+    """Say how a rest until morning ended.
+
+    Parameters
+    ----------
+    event : Event
+        A `rest.interrupted` or `rest.ended` event.
+
+    Returns
+    -------
+    str or None
+        The line, or None when there is nothing to add.
+    """
+    payload = event.payload()
+    if event.kind == "rest.ended":
+        reason = str(payload["reason"])
+        return RESTED.get(reason, f"You rest until {reason}.")
+    detail = payload["detail"]
+    code = str(payload["reason"])
+    if code not in REST_WAKINGS:
+        return "You wake."
+    words = REST_WAKINGS[code]
+    if words is None:
+        return None
+    named, plain = words
+    return plain if detail is None else named.format(str(detail))
+
+
 #: How many ticks a single action must move the clock before the transcript
 #: says so. One tick is the ordinary rhythm of play, not a skip.
 TIME_SKIP_TICKS = 2
@@ -307,6 +362,13 @@ class Renderer:
 
         if event.kind == "travel.interrupted":
             self.line("")
+            return
+
+        if event.kind in ("rest.interrupted", "rest.ended"):
+            words = _rest_line(event)
+            if words is not None:
+                self.line("")
+                self.line(words)
             return
 
         if event.kind == "weather.changed":

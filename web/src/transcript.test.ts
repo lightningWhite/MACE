@@ -377,3 +377,34 @@ describe("menuOf", () => {
     expect(menuOf(afterStep(2).events)).toBeNull();
   });
 });
+
+describe("rest until morning", () => {
+  const woken = (reason: string, detail: string | null): GameEvent => ({
+    kind: "rest.interrupted",
+    reason,
+    tick: 50,
+    slept: 6,
+    detail,
+  });
+
+  it("says why the sleeper woke, in words, as a warning", () => {
+    const [fire] = transcribe([woken("protection", "Campfire")]);
+    expect(fire?.text).toBe("You wake shivering: the Campfire has given out.");
+    expect(fire?.tone).toBe("warning");
+    expect(transcribe([woken("hurt", null)])[0]?.text).toBe("You wake hurting.");
+    expect(transcribe([woken("weather", "Squall")])[0]?.text).toBe(
+      "You wake as the Squall comes in.",
+    );
+    expect(transcribe([woken("protection", null)])[0]?.text).toContain("what was keeping");
+  });
+
+  it("says nothing for a game that ended, and plain words for a code it does not know", () => {
+    expect(transcribe([woken("ended", null)])).toEqual([]);
+    expect(transcribe([woken("never-heard-of-it", null)])[0]?.text).toBe("You wake.");
+  });
+
+  it("says a rest that ran its course slept until first light", () => {
+    const [line] = transcribe([{ kind: "rest.ended", reason: "dawn", tick: 58, slept: 22 }]);
+    expect(line?.text).toBe("You sleep until first light.");
+  });
+});

@@ -209,6 +209,23 @@ deadlines, moves weather fronts, and lets event pressure keep rising. So the
 decision "shelter here until it passes, or push on cold" is a real one with real
 stakes on both sides, and neither answer is always right.
 
+**Resting until morning.** `Wait` takes an optional `until` day part
+(`{kind: wait, until: dawn}`), and a game that writes `rules.restPrompt`
+("Rest until morning") offers it in the menu at dusk and at night, out of a
+fight. It passes the time tick by tick like any wait, but after each tick asks
+whether something has turned against the sleeper, and stops there if so:
+exposure hurting or newly biting, a fixture here that was keeping the weather
+off ending or being replaced by something with less (the fire sinking to
+embers), the weather turning to one whose hazard bites, an encounter, a scene
+asking a question, the game ending (a world event wakes you only through what it does). The
+engine emits `rest.interrupted` with a reason code (`hurt`, `exposure`,
+`protection`, `weather`, `encounter`, `scene`, `ended`) and, for
+`protection` and `weather`, the name of what changed; front-ends say it in
+words. Reaching the day part emits `rest.ended`, and with `survival: [rest]` a
+a real night's rest (offered, from dusk or night, to dawn, uninterrupted, no damage on the last tick) refills pools in proportion to the time slept; any other `Wait(until)` is a plain wait. It stops at
+the first tick that does it, never after, and is capped at a day. Same seed and
+log, same stopping point. See [ADR-0023](decisions/0023-rest-until-morning.md).
+
 **Waiting until.** `advanceTime` takes either a fixed `ticks` or an `until`:
 `{advanceTime: {until: {dayPart: [night]}}}` runs the clock to the next tick
 that *begins* a listed day part, so "wait for nightfall" is right whatever the

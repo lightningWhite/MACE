@@ -29,6 +29,7 @@ months later — and that if it *is* revisited, the reasons are on the table.
 | [0020](0020-exposure-hazards-and-protection.md) | Exposure hazards are content; clothing and shelter protect by degree | Accepted |
 | [0021](0021-discovery-by-feedback.md) | Discovery by feedback: the world explains itself, the recipes stay hidden | Accepted |
 | [0022](0022-use-this-on-that.md) | Use these on those: crafting by roles, not by verbs (supersedes the verb parts of 0017) | Accepted |
+| [0023](0023-rest-until-morning.md) | Rest until morning: a wait that wakes you when the night turns on you | Accepted |
 
 **Format:** Context (what problem), Decision (what we're doing), Alternatives
 (what we rejected and why), Consequences (what this costs us).

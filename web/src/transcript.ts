@@ -11,7 +11,14 @@
  * of those.
  */
 
-import type { CombatResolved, CombatStateChanged, GameEvent, TimePassed } from "./protocol";
+import type {
+  CombatResolved,
+  CombatStateChanged,
+  GameEvent,
+  RestEnded,
+  RestInterrupted,
+  TimePassed,
+} from "./protocol";
 import { isKind } from "./protocol";
 import { thought, warmth } from "./crafting";
 
@@ -199,6 +206,41 @@ export function timeMarker(stamp: TimePassed, road: boolean): string {
   return `— ${how} · Day ${stamp.day}, ${stamp.dayPart} —`;
 }
 
+/** Waking, in words: the engine's `rest.interrupted` codes. The same as `REST_WAKINGS` in `mace/cli/play.py`. */
+const WAKINGS: Record<string, (detail: string | null) => string | null> = {
+  hurt: () => "You wake hurting.",
+  exposure: () => "You wake shivering: the weather is getting to you.",
+  protection: (detail) =>
+    detail === null
+      ? "You wake shivering: what was keeping the weather off has given out."
+      : `You wake shivering: the ${detail} has given out.`,
+  weather: (detail) =>
+    detail === null
+      ? "You wake: the weather has turned."
+      : `You wake as the ${detail} comes in.`,
+  encounter: () => "Something wakes you.",
+  scene: () => "You wake with a start.",
+  ended: () => null,
+};
+
+/** What a rest that ran its course says, by the day part it reached. */
+const RESTED: Record<string, string> = {
+  dawn: "You sleep until first light.",
+};
+
+/**
+ * What a rest until morning says: why it stopped, or that it did not.
+ *
+ * Codes to words in one place; the engine only ever says the code.
+ */
+export function restLine(event: RestInterrupted | RestEnded): Line | null {
+  if (isKind(event, "rest.ended")) {
+    return line("prose", RESTED[event.reason] ?? `You rest until ${event.reason}.`);
+  }
+  const words = (WAKINGS[event.reason] ?? (() => "You wake."))(event.detail);
+  return words === null ? null : line("warning", words);
+}
+
 /**
  * Render one event, or decline to.
  *
@@ -225,6 +267,9 @@ function describe(event: GameEvent, names: Names, vital: string | null = null): 
   }
   if (isKind(event, "travel.interrupted")) {
     return line("journey", `The journey stops: ${event.reason}.`);
+  }
+  if (isKind(event, "rest.interrupted") || isKind(event, "rest.ended")) {
+    return restLine(event);
   }
   if (isKind(event, "weather.changed")) {
     return event.text === null ? null : line("weather", event.text);

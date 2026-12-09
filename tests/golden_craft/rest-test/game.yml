@@ -1,0 +1,17 @@
+game:
+  name: "Rest Test"
+  introduction:
+    - "The light is going, and the cold is coming up off the water."
+  player:
+    entity: castaway
+    startLocation: camp
+  world:
+    startRegion: coast
+    startTick: 36          # dusk; dawn is at tick 58
+  rules:
+    crafting: true
+    restPrompt: "Rest until morning"
+    survival: [exposure]
+    exposure:
+      hazards:
+        cold: {say: "the night chill"}
