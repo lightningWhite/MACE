@@ -399,7 +399,48 @@ and was away; revisit any of these at the next playtest):
       day part they pass through, as a rest does today.
 - [x] First Night re-checked with `scripts/first_night_survival.py` after
       the rule change (24 and 48 seeds; see docs/15).
-- [ ] A fifth playtest. ⏸
+- [x] A fifth playtest. ⏸ Findings in 4f.
+
+### 4f. ⏸ Fifth playtest: a Workbench a first-time player understands
+
+A first-time player got lost on the Workbench and thought it was broken.
+Findings:
+
+1. The list jumps. A picked thing got a bolder name, a thicker edge and an
+   extra USE/ON word, so it grew and everything after it reflowed.
+2. The colours read as random: picks, hints, the lit edge and Try all
+   changed colour in ways a newcomer could not follow.
+3. "Use" and "On" meant nothing to her, nor did their order. She expected
+   columns.
+4. Hints and picks look alike. A hint should be quieter than a pick.
+5. The ○/◇ ghosts crowd the tiles.
+6. It should make sense without help, and also have a help button.
+
+*Decisions* (prototyped first, in `docs/prototypes/workbench-4f.html`, a
+self-contained page with made-up things and recipes):
+
+- **A sentence of two boxes.** A pinned tray holds a Use box, an arrow, and
+  an On box, read back underneath in words ("Use the pocketknife on the
+  coconut husk."). Tapping a box makes it the one being filled; it replaces
+  the separate toggle and the ghosts.
+- **Tiles never change size.** Every thing has the same footprint and a
+  fixed slot at its right edge: empty, ● (in Use), ◆ (in On), or a faint ✦
+  (might go with what's picked). Names may wrap to two lines.
+- **Hints are quiet and explained.** A faint ✦ and a soft tint, with a key
+  line only while hints show: "✦ might go with the pocketknife".
+- **No automatic switch to On**, because using several things together is
+  common and switching would suggest nothing else fits. The one exception:
+  when nothing else could go with the Use picks and something could be the
+  target, the bench moves to On and says why ("Nothing else goes with the
+  vine. Now tap what to use it on.").
+- **A "?" explainer** in three steps, shown once by itself on first open.
+- Picks still clear only when something is made (4d).
+
+- [x] Clickable prototype, checked on a phone-sized screen.
+- [ ] The player and a first-time player try the prototype. ⏸
+- [ ] Build it into the web Workbench (and the auto-switch rule into
+      `mace.session.highlight` and `web/src/crafting.ts`, with the shared
+      fixture), after the prototype feedback.
 
 ### Resuming from a fresh session
 

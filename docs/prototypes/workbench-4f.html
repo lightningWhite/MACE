@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workbench prototype</title>
+<meta name="claude:search" content="A clickable phone prototype of a crafting workbench for a text adventure. Tap things from a list into two boxes, Use and On, which read as a sentence, then try the combination and see what happens. Looks like a mobile game screen with a scrolling list of items and a tray pinned at the bottom.">
+<style>
+/* VOICE everyday: a game screen, calm, the player's picks are the loudest thing
+   IDEA a sentence you build: [Use these] → [On those], read back in words
+   PICTURE the pinned tray of two boxes with chips, over a steady grid of things
+   COLOUR the game's own: parchment ground, amber for Use, hatched blue for On, violet Try
+   TYPE serif for the story's voice, system sans for controls (as the real client)
+   LAYOUT one phone column: header, scrolling list, tray pinned above the tab bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f2e8,#14130f);--raised:light-dark(#fff,#1d1b16);--ink:light-dark(#262219,#e8e3d9);
+--dim:light-dark(#6a6357,#9a9287);--edge:light-dark(#ded6c5,#322e26);--life:light-dark(#2f7d55,#6cc49a);
+--use:#f6d860;--use-edge:#8a6d00;--use-ink:#231b00;--on:#bcd8fb;--on-stripe:#8fb2e3;--on-edge:#1d4f9c;--on-ink:#0a1d3a;
+--try:#6b2fc0;--hint:light-dark(#1d6b34,#7fd29a);
+--serif:ui-serif,Georgia,"Iowan Old Style","Palatino Linotype",serif;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans);overflow:hidden}
+.app{height:100%;max-width:460px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;border-inline:1px solid var(--edge)}
+header{padding:10px 16px 8px;border-bottom:1px solid var(--edge);font-size:14px;color:var(--dim)}
+.hp{display:flex;gap:10px;align-items:center;margin-top:4px}.hp i{flex:1;height:8px;border-radius:4px;background:var(--life)}
+.list{overflow-y:auto;padding:12px 16px 16px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+h1{font:600 22px/1.1 var(--serif);margin:0;flex:1}
+.ghost{border:1px solid var(--edge);background:var(--raised);color:var(--ink);border-radius:999px;min-width:44px;height:44px;font:600 16px var(--sans);cursor:pointer;padding:0 14px}
+.proto{font-size:13px;color:var(--dim);margin:0 0 10px}
+h2{font:600 13px var(--sans);color:var(--dim);margin:14px 0 6px;display:flex;justify-content:space-between;gap:8px}
+h2 span{font-weight:500;color:var(--hint);text-align:right}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.thing{height:56px;display:flex;align-items:center;gap:6px;padding:0 6px 0 12px;border:2px solid var(--edge);border-radius:10px;background:var(--raised);color:var(--ink);font:500 15px var(--sans);text-align:left;cursor:pointer;touch-action:manipulation}
+.thing .n{flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
+.thing .q{color:var(--dim);font-size:13px;white-space:nowrap}
+.thing .s{width:30px;flex:none;text-align:center;font-size:15px}
+.thing.hint{background:color-mix(in srgb,var(--hint) 6%,var(--raised))}
+.thing.hint .s{color:var(--hint);opacity:.8}
+.thing.use{background:var(--use);border-color:var(--use-edge);color:var(--use-ink)}
+.thing.on{background:repeating-linear-gradient(135deg,var(--on) 0 8px,var(--on-stripe) 8px 11px);border-color:var(--on-edge);color:var(--on-ink)}
+.thing.both{background:linear-gradient(90deg,var(--use) 50%,transparent 50%),repeating-linear-gradient(135deg,var(--on) 0 8px,var(--on-stripe) 8px 11px);border-color:var(--on-edge);color:var(--on-ink)}
+.thing.use .q,.thing.on .q,.thing.both .q{color:inherit;opacity:.75}
+.new{font:700 11px var(--sans);background:var(--life);color:#fff;border-radius:6px;padding:1px 5px}
+.tray{border-top:1px solid var(--edge);background:var(--raised);padding:10px 12px 12px;box-shadow:0 -6px 14px color-mix(in srgb,#000 8%,transparent)}
+.said{font:15px/1.35 var(--serif);border:1px solid var(--edge);border-radius:10px;padding:8px 36px 8px 12px;margin-bottom:10px;position:relative;background:var(--bg)}
+.said b{font-family:var(--sans);font-size:13px;display:block;color:var(--life)}
+.said.miss b{color:var(--dim)}
+.said button{position:absolute;top:2px;right:2px;width:36px;height:36px;border:0;background:none;color:var(--dim);font-size:18px;cursor:pointer}
+.boxes{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:stretch}
+.arrow{display:grid;place-items:center;color:var(--dim);font-size:18px}
+.box{min-height:76px;border:2px solid var(--edge);border-radius:12px;padding:6px 8px 8px;background:var(--bg);text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;color:var(--ink);font:inherit}
+.box .lab{font:700 13px var(--sans);display:flex;align-items:center;gap:6px}
+.box .lab i{font-style:normal}
+.box .say{font-size:13px;color:var(--dim);line-height:1.3}
+.box.active.u{border-color:var(--use-edge);box-shadow:0 0 0 3px color-mix(in srgb,var(--use) 70%,transparent)}
+.box.active.o{border-color:var(--on-edge);box-shadow:0 0 0 3px color-mix(in srgb,var(--on) 90%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font:500 13px var(--sans);border-radius:6px;padding:2px 6px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.u .chip{background:var(--use);color:var(--use-ink)}
+.o .chip{background:repeating-linear-gradient(135deg,var(--on) 0 6px,var(--on-stripe) 6px 8px);color:var(--on-ink)}
+.sentence{font:16px/1.35 var(--serif);min-height:44px;margin:8px 2px 8px;display:flex;align-items:center}
+.sentence em{color:var(--dim)}
+.go{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.try{height:48px;border:0;border-radius:12px;background:var(--try);color:#fff;font:700 17px var(--sans);cursor:pointer}
+.try:disabled{background:var(--edge);color:var(--dim);cursor:default}
+.clear{height:48px}
+.note{font-size:13px;color:var(--on-edge);margin:6px 2px 0;min-height:0}
+:root[data-theme=dark] .note{color:var(--on)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .note{color:var(--on)}}
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--edge);font-size:12px;color:var(--dim);text-align:center;padding:8px 0 10px}
+nav b{color:var(--ink)}
+.sheet{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.open{display:flex}
+.card{background:var(--raised);max-width:460px;width:100%;border-radius:16px 16px 0 0;padding:18px 18px 20px;max-height:92%;overflow-y:auto}
+.card h3{font:600 22px/1.1 var(--serif);margin:0 0 12px}
+.step{display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:14px}
+.mini{display:flex;gap:4px;align-items:center;font-size:12px}
+.mini span{border-radius:6px;padding:4px 6px;border:2px solid var(--edge)}
+.mini .mu{background:var(--use);border-color:var(--use-edge);color:var(--use-ink)}
+.mini .mo{background:repeating-linear-gradient(135deg,var(--on) 0 6px,var(--on-stripe) 6px 8px);border-color:var(--on-edge);color:var(--on-ink)}
+.mini .mt{background:var(--try);color:#fff;border-color:var(--try)}
+.step p{margin:0;font-size:15px}
+.card .try{width:100%;margin-top:4px}
+button:focus-visible{outline:3px solid var(--try);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.flash{animation:fl .5s}@keyframes fl{from{transform:scale(1.04)}to{transform:none}}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>Day 1 · dusk · The Wreck Beach · 67°F<div class="hp">Hitpoints <i></i> 24/24</div></header>
+  <main class="list" id="list">
+    <div class="top"><h1>Workbench</h1><button class="ghost" id="reset" type="button">Reset</button><button class="ghost" id="help" type="button" aria-label="How the workbench works">?</button></div>
+    <p class="proto">A prototype with sample things from The First Night. Tap around; nothing is saved.</p>
+    <div id="things"></div>
+  </main>
+  <section class="tray" aria-label="What you are trying">
+    <div id="said"></div>
+    <div class="boxes">
+      <button class="box u" id="boxU" type="button"></button>
+      <div class="arrow" aria-hidden="true">→</div>
+      <button class="box o" id="boxO" type="button"></button>
+    </div>
+    <p class="note" id="note" aria-live="polite"></p>
+    <div class="sentence" id="sentence" aria-live="polite"></div>
+    <div class="go"><button class="try" id="try" type="button">Try it</button><button class="ghost clear" id="clear" type="button">Clear</button></div>
+  </section>
+  <nav aria-hidden="true"><span>Story</span><span>Map</span><span>Pack</span><span>Journal</span><b>Bench</b></nav>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="card">
+    <h3 id="helpTitle">How the workbench works</h3>
+    <div class="step"><div class="mini"><span class="mu">● Knife</span><span class="mu">● Flint</span></div><p><b>1. Pick what to use.</b> The Use box is ready first. Tap one thing, or a few that work together.</p></div>
+    <div class="step"><div class="mini"><span class="mo">◆ Dry grass</span></div><p><b>2. Pick what to use it on.</b> Tap the On box, then the thing you want to work on.</p></div>
+    <div class="step"><div class="mini"><span class="mt">Try it</span></div><p><b>3. Try it.</b> It reads as a sentence before you do. The island tells you if you're close.</p></div>
+    <div class="step"><div class="mini"><span>✦ Stick</span></div><p>A faint <b>✦</b> marks things that might go with what you've picked. It's a nudge, not a promise.</p></div>
+    <button class="try" id="gotit" type="button">Got it</button>
+  </div>
+</div>
+<script>
+{
+const START=[
+  {id:"knife",name:"Pocketknife",qty:1,w:"pack"},{id:"flint",name:"Flint",qty:1,w:"pack"},
+  {id:"husk",name:"Coconut Husk",qty:2,w:"pack"},{id:"grass",name:"Dry Grass",qty:4,w:"pack"},
+  {id:"twig",name:"Dry Twig",qty:10,w:"pack"},{id:"limb",name:"Driftwood Limb",qty:4,w:"pack"},
+  {id:"vine",name:"Vine",qty:2,w:"pack"},{id:"fronds",name:"Palm Fronds",qty:6,w:"pack"},
+  {id:"crab",name:"Crab",qty:2,w:"pack"},{id:"shirt",name:"Sodden Shirt",qty:1,w:"pack"}];
+const NAMES={fibres:"Husk Fibres",smoulder:"Smouldering Tinder",flame:"Small Flame",fire:"Campfire",leanto:"Lean-To",roast:"Roast Crab"};
+// A part is a list of things that can fill it, with a label for "it still wants...".
+const R=[
+  {u:[[["knife"],"a blade"]],o:[[["husk"],"something to cut"]],eat:{husk:1},out:["fibres",3,"pack"],say:"You saw the husk open and tease out a fist of coarse brown fibre."},
+  {u:[[["knife"],"something hard to strike"],[["flint"],"something to strike it with"]],o:[[["fibres","grass"],"dry tinder"]],eat:{fibres:1,grass:1},any:true,out:["smoulder",1,"around"],say:"Steel on flint, again and again. Then a spark lands, and the tinder breathes a thread of smoke."},
+  {u:[[["smoulder"],"a glow"]],o:[[["twig"],"something thin and dry"]],eat:{smoulder:1,twig:2},out:["flame",1,"around"],say:"You feed it twig by twig, and a little flame stands up."},
+  {u:[[["flame"],"a flame"]],o:[[["limb"],"something thick to burn"]],eat:{flame:1,limb:1},out:["fire",1,"around"],say:"The limb takes, slowly, then all at once. There is a fire, a real one."},
+  {u:[[["vine"],"something to bind with"]],o:[[["limb"],"poles"],[["fronds"],"a covering"]],eat:{vine:1,limb:2,fronds:4},out:["leanto",1,"around"],say:"Two poles, a ridge, a slope of fronds lashed tight. It will do for a roof."},
+  {u:[[["crab"],"food"]],o:[[["fire","flame"],"a fire"]],eat:{crab:1},out:["roast",1,"pack"],say:"You turn the crab over the flames until it goes red. It smells like the best idea anyone ever had."}];
+let things,U,O,role,said,tried,note;
+const $=id=>document.getElementById(id);
+const by=id=>things.find(t=>t.id===id);
+const has=(part,id)=>part[0].includes(id);
+const groups=(id,side)=>new Set(R.map((r,i)=>r[side].some(p=>has(p,id))?i:-1).filter(i=>i>=0));
+const inter=(sets)=>sets.reduce((a,b)=>new Set([...a].filter(x=>b.has(x))));
+function narrowed(){const s=[];if(U.length)s.push(inter(U.map(id=>groups(id,"u"))));if(O.length)s.push(inter(O.map(id=>groups(id,"o"))));return s.length?inter(s):null}
+function lit(id){
+  const S=narrowed();if(!S||!S.size)return false;
+  if(role==="u"){if(U.includes(id))return false;return [...groups(id,"u"),...groups(id,"o")].some(g=>S.has(g))}
+  if(O.includes(id))return false;return [...groups(id,"o")].some(g=>S.has(g));
+}
+const the=id=>"the "+by(id).name.toLowerCase();
+const join=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+function reset(){things=START.map(t=>({...t}));U=[];O=[];role="u";said=null;tried=new Set();note="";draw()}
+function tap(id){
+  const t=by(id),mine=role==="u"?U:O,other=role==="u"?O:U;
+  note="";
+  if(mine.includes(id)){mine.splice(mine.indexOf(id),1)}
+  else{if(other.includes(id)&&t.qty<2)other.splice(other.indexOf(id),1);mine.push(id)}
+  if(role==="u"&&U.includes(id)&&!O.length){
+    const S=narrowed();const more=S&&things.some(x=>!U.includes(x.id)&&[...groups(x.id,"u")].some(g=>S.has(g)));
+    const targets=S&&things.some(x=>[...groups(x.id,"o")].some(g=>S.has(g)));
+    if(!more&&targets){role="o";note="Nothing else goes with "+join(U.map(the))+". Now tap what to use it on."}
+  }
+  draw();
+}
+function fits(r){
+  if(!U.every(id=>r.u.some(p=>has(p,id))))return false;
+  if(!O.every(id=>r.o.some(p=>has(p,id))))return false;
+  return r.u.every(p=>U.some(id=>has(p,id)))&&r.o.every(p=>O.some(id=>has(p,id)));
+}
+function warmth(){
+  for(const r of R){
+    const uOk=U.every(id=>r.u.some(p=>has(p,id))),oOk=O.every(id=>r.o.some(p=>has(p,id)));
+    if(uOk&&oOk){const miss=[...r.u,...r.o].find(p=>![...U,...O].some(id=>has(p,id)));if(miss)return "You're onto something. It still wants "+miss[1]+"."}
+    const all=[...U,...O];
+    if(all.length&&all.every(id=>[...r.u,...r.o].some(p=>has(p,id)))&&[...r.u,...r.o].every(p=>all.some(id=>has(p,id))))return "These belong together, but the other way round.";
+  }
+  return null;
+}
+function attempt(){
+  const key=[...U].sort().join("+")+">"+[...O].sort().join("+");
+  const r=R.find(fits);
+  const short=r&&Object.entries(r.eat).find(([id,n])=>(U.includes(id)||O.includes(id)||!r.any)&&(by(id)?.qty||0)<n);
+  if(short){said={ok:false,head:"Not enough",text:"You'll need more "+by(short[0]).name.toLowerCase()+" than that ("+short[1]+")."}}
+  else if(r){
+    for(const [id,n] of Object.entries(r.eat)){const t=by(id);if(t&&(U.includes(id)||O.includes(id)||!r.any)){t.qty-=n}}
+    things=things.filter(t=>t.qty>0);
+    const [oid,n,w]=r.out;const ex=by(oid);
+    if(ex){ex.qty+=n;ex.fresh=true}else things.push({id:oid,name:NAMES[oid],qty:n,w,fresh:true});
+    said={ok:true,head:"Made: "+NAMES[oid],text:r.say};U=[];O=[];role="u";
+  }else if(tried.has(key)){said={ok:false,head:"Tried already",text:"You've tried that already. Change one thing and try again."}}
+  else{tried.add(key);said={ok:false,head:"Nothing yet",text:"You try it, and nothing comes of it. "+(warmth()||"The light slips a little further.")}}
+  note="";draw();
+}
+function draw(){
+  const tile=t=>{const u=U.includes(t.id),o=O.includes(t.id),h=!u&&!o&&lit(t.id);
+    const cls=u&&o?"both":u?"use":o?"on":h?"hint":"";
+    const s=u&&o?"●◆":u?"●":o?"◆":h?"✦":"";
+    const words=u&&o?", picked to use and to use on":u?", picked to use":o?", picked to use on":h?", might go with your picks":"";
+    return `<button type="button" class="thing ${cls}" data-id="${t.id}" aria-label="${t.name}${t.qty>1?" ×"+t.qty:""}${words}"><span class="n">${t.name}</span>${t.fresh?'<span class="new">new</span>':""}${t.qty>1?`<span class="q">×${t.qty}</span>`:""}<span class="s" aria-hidden="true">${s}</span></button>`};
+  const pick=[...U,...O];const key=pick.length&&things.some(t=>!pick.includes(t.id)&&lit(t.id))?`<span>✦ might go with ${join(pick.map(id=>by(id).name.toLowerCase()))}</span>`:"";
+  const sec=(w,title,k)=>{const l=things.filter(t=>t.w===w);return l.length?`<h2>${title}${k}</h2><div class="grid">${l.map(tile).join("")}</div>`:""};
+  $("things").innerHTML=sec("pack","In your pack",key)+sec("around","Around you","");
+  const box=(r,lab,glyph,list,ask)=>{const act=role===r;
+    return `<span class="lab"><i aria-hidden="true">${glyph}</i>${lab}</span>${list.length?`<span class="chips">${list.map(id=>`<span class="chip">${by(id).name}</span>`).join("")}</span>`:""}<span class="say">${act?ask:list.length?"":"Tap here, then pick"}</span>`};
+  $("boxU").innerHTML=box("u","Use","●",U,U.length?"Tap more to use with it":"Tap things to use");
+  $("boxO").innerHTML=box("o","On","◆",O,O.length?"Tap more to work on":"Tap what to use them on");
+  $("boxU").className="box u"+(role==="u"?" active":"");$("boxO").className="box o"+(role==="o"?" active":"");
+  $("boxU").setAttribute("aria-pressed",role==="u");$("boxO").setAttribute("aria-pressed",role==="o");
+  $("boxU").setAttribute("aria-label","Use box"+(U.length?": "+U.map(id=>by(id).name).join(", "):", empty")+(role==="u"?", picking now":""));
+  $("boxO").setAttribute("aria-label","On box"+(O.length?": "+O.map(id=>by(id).name).join(", "):", empty")+(role==="o"?", picking now":""));
+  const sU=U.length?join(U.map(the)):"nothing",sO=O.length?join(O.map(the)):"…";
+  $("sentence").innerHTML=pick.length?`Use ${sU} on ${O.length?sO+".":"…"}`:"<em>Pick something to use, then something to use it on.</em>";
+  $("try").disabled=!pick.length;$("clear").disabled=!pick.length;
+  $("note").textContent=note;
+  $("said").innerHTML=said?`<div class="said ${said.ok?"":"miss"} flash"><b>${said.head}</b>${said.text}<button type="button" id="closeSaid" aria-label="Close">×</button></div>`:"";
+}
+$("things").addEventListener("click",e=>{const b=e.target.closest(".thing");if(b){said=null;tap(b.dataset.id)}});
+$("boxU").addEventListener("click",()=>{role="u";note="";draw()});
+$("boxO").addEventListener("click",()=>{role="o";note="";draw()});
+$("try").addEventListener("click",attempt);
+$("clear").addEventListener("click",()=>{U=[];O=[];role="u";note="";said=null;draw()});
+$("said").addEventListener("click",e=>{if(e.target.id==="closeSaid"){said=null;draw()}});
+$("reset").addEventListener("click",reset);
+const open=()=>{$("sheet").classList.add("open");$("gotit").focus()};
+const shut=()=>{$("sheet").classList.remove("open");try{localStorage.setItem("wb-proto-help","1")}catch(e){}$("help").focus()};
+$("help").addEventListener("click",open);$("gotit").addEventListener("click",shut);
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")shut()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contains("open"))shut()});
+reset();
+let seen=false;try{seen=localStorage.getItem("wb-proto-help")==="1"}catch(e){}
+if(!seen)open();
+}
+</script>
+</body>
+</html>
