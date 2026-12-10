@@ -437,21 +437,132 @@ self-contained page with made-up things and recipes):
 - Picks still clear only when something is made (4d).
 
 - [x] Clickable prototype, checked on a phone-sized screen.
-- [ ] The player and a first-time player try the prototype. ⏸
-- [ ] Build it into the web Workbench (and the auto-switch rule into
-      `mace.session.highlight` and `web/src/crafting.ts`, with the shared
-      fixture), after the prototype feedback.
+- [x] The player and a first-time player try the prototype. ⏸ Both liked
+      it as it stands. One fix from it: the prototype had twigs and limb the
+      wrong way round (you use the twigs *on* the glow); First Night was
+      already right.
+
+#### Building 4f
+
+The prototype is the spec: match its layout, wording and behaviour, in the
+real client's styles and with real engine data. Open it in a browser beside
+the work. Only the presentation changes; no engine rule, action or wire
+field changes, so no golden or wire fixture should move (if one does,
+stop and find out why). Three commits, one Sonnet implementer at a time,
+each reviewed by Opus before the gate.
+
+**4f-1. The "only targets left" rule, both copies.** The automatic switch
+needs one new question answered from the bench's groups, beside the
+highlight rule so the web holds no rule of its own:
+
+- `only_targets_left(bench, using, targets) -> bool` in
+  `src/mace/session/highlight.py`, and its twin `onlyTargetsLeft` in
+  `web/src/crafting.ts`. True when something is picked to use, nothing is
+  picked to work on, no thing outside the Use picks has an `asUsing` group
+  in S (what the Use picks all share in `asUsing`), and at least one thing
+  has an `asTarget` group in S. False otherwise, including with nothing
+  picked. (The prototype's `tap()` has it in two lines.)
+- Cases in `web/src/test/highlight.json` (a new `onlyTargetsLeft` list of
+  `{using, targets, expect}` beside the existing cases), checked by
+  `tests/test_craft_roles.py` and `web/src/crafting.test.ts` as the lit
+  cases are. At least: nothing picked (false); the axe alone, if nothing
+  else is used with it (true); something with a partner still free (false);
+  something already with a target picked (false); a Use pick that shares no
+  group with anything (false: there is nothing to switch to).
+- Unit tests both sides. The CLI's ordered steps could later skip "anything
+  else to use?" on it; not in this step.
+
+**4f-2. The Workbench rebuilt to the prototype.** `web/src/panels/Workbench.tsx`,
+its test, and the Workbench block of `web/src/styles.css` (from
+`/* ── The Workbench` on). What stays as it is: the Try / Know-how views,
+Think, the Know-how cards and Make, `Which` for `craft.choose`, picks kept
+in `App` (`BenchPicks`), `tidy`, picks cleared only on `craft.made`, the
+interruptions, and the Result block's behaviour. What changes:
+
+- **Layout, top to bottom:** heading row (Workbench, a **?** button, the
+  Know-how switch); the things, scrolling (*In your pack*, *Around you*
+  headings kept, each a 2-column grid); then a **tray pinned** at the bottom
+  of the panel: the latest result, the two boxes, the note line, the
+  sentence, then **Try it** and **Clear**. The tray stays in view while the
+  list scrolls (the sticky role toggle goes).
+- **The two boxes replace the role toggle and the ghosts.** "Use" box, an
+  arrow, "On" box, side by side. The box being filled is outlined in its
+  colour and its empty text says what to do: "Tap things to use" /
+  "Now tap what to use them on" (the second only once Use has a pick,
+  otherwise "Tap what to use them on"). A box is a `role="radio"` in a
+  `radiogroup` labelled "Fill which box", arrow keys move between them
+  (keep the existing keyboard handling). Picks show as chips inside their
+  box; tapping a chip takes it out. `Role` and `BenchPicks.role` keep their
+  names and meaning.
+- **The sentence** under the boxes reads the picks back with names from
+  the bench: "Use the pocketknife and the flint on the dry grass." With
+  nothing in On: "Use the pocketknife on …"; with nothing in Use but
+  something in On: "Use nothing on the dry grass."; with nothing picked:
+  "Nothing picked yet." Lower-case names with "the", "a, b and c". It
+  replaces `bench-summary`. `aria-live="polite"`.
+- **Tiles never change size.** Each thing is a button of fixed height
+  (about 3.5rem) with a constant 2px border, the name on up to two lines
+  (line-clamped; ×qty and "(worn)" inside that text), and a fixed slot at
+  the right edge that shows nothing, ● (in Use, amber fill), ◆ (in On,
+  hatched blue), ●◆ (both, when qty allows), or a faint ✦ (hint). Nothing
+  else about a tile changes with picks: no bolder text, no USE/ON words,
+  no extra marks. "new" becomes a small corner badge positioned absolutely
+  so it takes no room. `aria-pressed` and a visually-hidden role and hint
+  text stay for screen readers.
+- **Colours, one meaning each:** amber `--use` for Use (box outline, chips,
+  picked tiles), hatched blue `--on` for On, violet `--try` for Try only,
+  a faint green `--hint` tint plus ✦ for hints and nothing else. The
+  current light/dark tokens stay; drop any other accent the old marks used.
+- **Hints:** lit things (`litForUsing` / `litForTargets` for the box being
+  filled, unchanged) get the faint tint and ✦. While any are lit, a key line
+  above the list: "✦ might go with the pocketknife" (the Use picks, or the
+  On picks when Use is empty).
+- **The automatic switch:** after a tap that adds to Use while On is empty,
+  if `onlyTargetsLeft` is true, the On box becomes active and the note line
+  says "Nothing else goes with the vine. Now tap what to use it on." ("them"
+  for several). The note clears on the next tap. Never switch otherwise.
+- **The ? explainer:** a sheet (a `dialog` or the app's existing sheet
+  pattern) with the prototype's three steps and the ✦ line, and a "Got it"
+  button. It opens by itself the first time the Workbench is opened on this
+  device: a `mace:bench-help` key in localStorage, read and written inside
+  try/catch as `storage.ts` does, so a browser without storage just shows it
+  each time. Focus moves into the sheet and back to **?** on close.
+- **Tests (`Workbench.test.tsx`, `App.test.tsx`):** tile classes and size
+  don't change when picked (check the class list and that no role words
+  appear); chips in boxes, and tapping a chip removes it; the sentence
+  wording; the box radios switch role; the auto-switch happens with an
+  only-target pick and not with a partnered one; the note text; the help
+  sheet opens on first visit and not on the second; Try off with nothing
+  picked; picks kept after a failure and cleared after `craft.made` (these
+  exist; keep them passing).
+- **Phone check:** `mace serve packs/` plus the Vite dev server,
+  Playwright with `devices['iPhone 13']`, light and dark, First Night from
+  the start: knife and flint on the dry grass, twigs on the glow, a long
+  name wrapping, the tray with the result in it. Compare with the
+  prototype and fix what differs.
+
+**4f-3. Docs.** docs/15's "Decisions made building the web Workbench":
+replace the step 4d layout paragraph with 4f's (boxes and sentence, fixed
+tiles, colour meanings, hints and the key line, the automatic switch and
+why it is rare, the help sheet), and name `only_targets_left` in the
+highlighting section. `web/README.md` if it describes the bench. Tick the
+boxes below.
+
+- [ ] 4f-1 `only_targets_left` / `onlyTargetsLeft`, shared cases.
+- [ ] 4f-2 Workbench rebuilt to the prototype; phone screenshots checked.
+- [ ] 4f-3 docs/15 updated.
+- [ ] A sixth playtest. ⏸ Ship to `main` only when the owner says so.
 
 ### Resuming from a fresh session
 
-Where things stand (2026-12-09): steps 1–3, 4, 4b, 4c and 4d's building are
-done, reviewed and committed, and on `main`. Step 4e's building (the fourth
-playtest's findings) is done and committed on the session branch; it waits on
-the owner's fifth playtest, which needs `main` fast-forwarded for Pages. All of crafting is documented in docs/15 (with a
-"Decisions made building step …" block per step) and ADRs 0017–0022. After
-the playtest, write its findings into 4d and docs/15, then go on to step 5
-(the rest of "what's affecting you") or step 6 (the rest of protection), as
-the owner prefers.
+Where things stand (2026-12-10): steps 1–3 and 4–4e are done, reviewed,
+committed and on `main` (the fifth playtest ran on 4e). The fifth playtest's
+findings, the Workbench prototype that answered them, and the owner's approval
+of it are in 4f. **Next: build 4f** ("Building 4f": 4f-1, 4f-2, 4f-3, in
+order), then wait for the sixth playtest. After that, step 5 (the rest of
+"what's affecting you") or step 6 (the rest of protection), as the owner
+prefers. All of crafting is documented in docs/15 (with a "Decisions made
+building step …" block per step) and ADRs 0017–0023.
 
 - Read `CLAUDE.md`, this plan's "How the work is run", ADR-0021 and ADR-0022,
   and docs/15's sections on the Workbench, highlighting and Think.
