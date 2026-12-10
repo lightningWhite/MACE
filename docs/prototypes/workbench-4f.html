@@ -132,8 +132,8 @@ const NAMES={fibres:"Husk Fibres",smoulder:"Smouldering Tinder",flame:"Small Fla
 const R=[
   {u:[[["knife"],"a blade"]],o:[[["husk"],"something to cut"]],eat:{husk:1},out:["fibres",3,"pack"],say:"You saw the husk open and tease out a fist of coarse brown fibre."},
   {u:[[["knife"],"something hard to strike"],[["flint"],"something to strike it with"]],o:[[["fibres","grass"],"dry tinder"]],eat:{fibres:1,grass:1},any:true,out:["smoulder",1,"around"],say:"Steel on flint, again and again. Then a spark lands, and the tinder breathes a thread of smoke."},
-  {u:[[["smoulder"],"a glow"]],o:[[["twig"],"something thin and dry"]],eat:{smoulder:1,twig:2},out:["flame",1,"around"],say:"You feed it twig by twig, and a little flame stands up."},
-  {u:[[["flame"],"a flame"]],o:[[["limb"],"something thick to burn"]],eat:{flame:1,limb:1},out:["fire",1,"around"],say:"The limb takes, slowly, then all at once. There is a fire, a real one."},
+  {u:[[["twig"],"something thin and dry"]],o:[[["smoulder"],"a glow"]],eat:{smoulder:1,twig:2},out:["flame",1,"around"],say:"You lay the twigs on the glow one at a time, and a little flame stands up."},
+  {u:[[["limb"],"something thick to burn"]],o:[[["flame"],"a flame"]],eat:{flame:1,limb:1},out:["fire",1,"around"],say:"You lay the limb on the flame. It takes, slowly, then all at once. There is a fire, a real one."},
   {u:[[["vine"],"something to bind with"]],o:[[["limb"],"poles"],[["fronds"],"a covering"]],eat:{vine:1,limb:2,fronds:4},out:["leanto",1,"around"],say:"Two poles, a ridge, a slope of fronds lashed tight. It will do for a roof."},
   {u:[[["crab"],"food"]],o:[[["fire","flame"],"a fire"]],eat:{crab:1},out:["roast",1,"pack"],say:"You turn the crab over the flames until it goes red. It smells like the best idea anyone ever had."}];
 let things,U,O,role,said,tried,note;
