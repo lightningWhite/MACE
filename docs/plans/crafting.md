@@ -550,7 +550,7 @@ boxes below.
 
 - [x] 4f-1 `only_targets_left` / `onlyTargetsLeft`, shared cases.
 - [x] 4f-2 Workbench rebuilt to the prototype; phone screenshots checked.
-- [ ] 4f-3 docs/15 updated.
+- [x] 4f-3 docs/15 updated.
 - [ ] A sixth playtest. ⏸ Ship to `main` only when the owner says so.
 
 ### Resuming from a fresh session
@@ -558,8 +558,9 @@ boxes below.
 Where things stand (2026-12-10): steps 1–3 and 4–4e are done, reviewed,
 committed and on `main` (the fifth playtest ran on 4e). The fifth playtest's
 findings, the Workbench prototype that answered them, and the owner's approval
-of it are in 4f. **Next: build 4f** ("Building 4f": 4f-1, 4f-2, 4f-3, in
-order), then wait for the sixth playtest. After that, step 5 (the rest of
+of it are in 4f. 4f is built (4f-1 to 4f-3) on the session branch, not yet
+on `main`. **Next: the sixth playtest**, shipped to `main` only when the owner
+says so. After that, step 5 (the rest of
 "what's affecting you") or step 6 (the rest of protection), as the owner
 prefers. All of crafting is documented in docs/15 (with a "Decisions made
 building step …" block per step) and ADRs 0017–0023.

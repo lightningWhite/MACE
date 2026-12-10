@@ -462,9 +462,10 @@ Either role may be empty but not both. The same thing may be picked in both
 roles when there is enough of it (flint struck on flint). As things are
 picked the bench lights up what goes with the picks ([below](#which-things-go-together)).
 The two *roles* are what the engine knows. The CLI asks for them as two prompts
-(`use:` then `on:`); the web has one list and a **Use / On toggle** (see
+(`use:` then `on:`); the web has one list and two boxes, **Use** and **On**,
+read back as a sentence (see
 [the web Workbench decisions](#decisions-made-building-the-web-workbench)).
-Tapping or toggling rather than a drag: dragging fights scrolling on a phone
+Tapping into a box rather than a drag: dragging fights scrolling on a phone
 and has no equivalent in a terminal.
 
 The engine then answers in this order:
@@ -604,9 +605,21 @@ still has a group in it. A narrowing with nothing picked behind it is dropped
 (with only `O` picked, the second alone applies), but with nothing picked in
 either role nothing lights: skipping the first step lights nothing.
 
+**Only targets left.** One more question is answered from the same groups,
+beside the rule above (`only_targets_left` in `mace.session.highlight`, and
+`onlyTargetsLeft` in the web client, checked against the same shared cases in
+`web/src/test/highlight.json`). It is true when something is picked to use,
+nothing is picked to work on, no thing outside the Use picks has an `asUsing`
+group in `S` (the intersection of the Use picks' `asUsing` lists), and at
+least one thing has an `asTarget` group in `S`; false otherwise, including
+with nothing picked. The web bench uses it for its one automatic move to the
+On box (step 4f). The target test looks at every thing, a Use pick included:
+a thing used and worked on in one recipe really can be the target.
+
 **Marks.** A picked thing is marked picked, which beats lit. The CLI draws `*`
-beside what is picked and `+` beside what is lit; the web uses colour, a pattern, a
-marker and a word, since colour alone is not enough.
+beside what is picked and `+` beside what is lit; the web uses a fill, a
+pattern and a mark in a fixed slot (● use, ◆ on, a faint ✦ lit), since colour
+alone is not enough (step 4f).
 
 The owner's scenario, with a recipe that uses the knife and the flint on the
 husk, and another that uses the axe on a branch: picking the **knife** lights
@@ -2003,7 +2016,7 @@ otherwise.
 11. **Quality and wear.** Grades, `game.grades`, the grade roll, materials,
     general `uses` with `per` and `breaksInto`.
 12. **Spoilage.** `spoils`, batches, warnings, spoil clocks and their rates.
-13. **The web Workbench** (built in 4c and reshaped in 4d: a role toggle, the
+13. **The web Workbench** (built in 4c and reshaped in 4d and 4f: two boxes and a sentence, the
     highlight rule, `craft.choose`), gathering in the place view, and the
     wizard forms;
     recipes, forage and statuses in the dependency chart and the brief.
@@ -2015,7 +2028,7 @@ otherwise.
 
 - **A tab, not a screen.** On the web the Workbench is a `Bench` tab beside Map
   and Pack (a sheet on a phone), present only when the view has a `workbench`.
-  Its two halves, trying things and Know-how, are views inside it, not columns (see step 4d below).
+  Its two halves, trying things and Know-how, are views inside it, not columns (see step 4f below).
 - **Disabled is printed.** A verb the engine disables, a card Make cannot do,
   and a `cannot` line are all shown as text under the button; nothing is
   hover-only. The Try button is also off until something is picked, which is
@@ -2051,54 +2064,68 @@ otherwise.
   `scene.entered`, `encounter`, `combat.begin` and `game.over`: the sheet comes
   down and the story column shows what is being asked.
 
-**Step 4d: one screen, one list, a role toggle.** The web Workbench's two tap
-steps (and their Next / Skip / Back buttons) are gone.
+**Step 4f: two boxes and a sentence.** The fifth playtest's first-time player
+got lost on the step 4d bench (one list, a Use/On toggle, ghosts) and thought
+it was broken: the list jumped as picks grew bolder, the colours read as
+random, and "Use" and "On" meant nothing on their own. The bench was rebuilt
+to a clickable prototype, `docs/prototypes/workbench-4f.html`, which both
+players approved; the prototype is the reference for its layout and wording.
 
-- **Layout, top to bottom:** the Use / On toggle; one list (the *In your pack*
-  and *Around you* headings stay, but it is one list the toggle applies to);
-  a summary line ("Use: knife, flint · On: dry grass", with "nothing" for an
-  empty side, or "Nothing picked yet."); the **Try it** button (and Clear)
-  directly under it; then **the result**, scrolled into view, then a row with
-  Think and Know-how. Know-how is a separate view with a "Back to the bench"
-  button.
-- **The toggle is a radio group** labelled "Role" (Use, On), moved with the
-  arrow keys as well as by tapping.
-- **The roles look different by colour and pattern.** Use is yellow with a
-  solid border and a ● mark; On is blue with a hatched fill, a dotted border
-  and a ◆ mark. Each picked thing also says "use" or "on" in words, which a
-  screen reader reads too (the thing buttons carry no pressed state; the words
-  are the state). The toggle and the summary line carry the same looks and
-  markers, so the summary reads as the chips do.
-  Compatible things stay green (✓; from step 4e the edge is solid under Use and dashed under On), by the same rule as before
-  for the role in hand: *choosing what to use* in Use, *choosing what to work
-  on* in On. A pick, in either role, beats a light.
-- **A tap:** marks the thing in the role in hand; tapping it again in that role
-  lets it go; tapping a thing marked in the *other* role moves it here.
-- **A thing in both roles:** if the thing is held in quantity (`qty` of 2 or
-  more) the tap *adds* the mark instead of moving it, so flint can be struck on
-  flint. It then shows both ● and ◆, the left half yellow and the right half
-  blue hatching. Each mark is let go on its own by tapping the thing in that
-  role. A single thing (or a fixture) can only be in one role at a time, and a
-  thing in both roles whose quantity drops below two keeps Use and loses On.
-  This is presentation: the
-  engine still refuses a pick it cannot honour.
-- **Selection:** both roles are cleared, and the toggle returns to Use, only
-  when the answer to a try contained `craft.made`. After a failure, a near
-  miss, a fallback that made nothing, "tried already", or a refusal the picks
-  stay so one thing can be changed and tried again. When the engine asks
-  `craft.choose` the picks stay and the answer re-sends them. A Make from a
-  card never touches the picks.
-  Only a frame that answers a `craft` action can clear them: a refused action,
-  a Make or a Think never does.
-- **Picks survive and go stale correctly.** The picks live in the app, so
-  opening another panel and coming back keeps them; a new game or load drops
-  them. A thing that goes from the bench is un-picked and does not return
-  picked. Things cannot be tapped (nor Clear used) while the engine is busy;
-  Try uses `aria-disabled` so it keeps keyboard focus when its answer clears
-  the picks.
-- **Highlight in the Use role respects the On picks** (see Which things go
-  together): the player may pick what to work on first.
-- **Strict help** highlights nothing, as before; picks still show.
+- **Layout, top to bottom:** a heading row (Workbench, a **?** button, the
+  Know-how switch); the things, scrolling (*In your pack*, *Around you*, each
+  a two-column grid), with Think at the end; then a **tray pinned** to the
+  bottom of the panel: the latest result (capped in height, scrolling), the
+  two boxes, a note line, the sentence, then **Try it** and **Clear**. The
+  tray stays in view while the list scrolls. Know-how is a separate view with
+  a "Back to the bench" button, as before.
+- **Two boxes are the role.** A **Use** box, an arrow, and an **On** box, side
+  by side, are a radio group labelled "Fill which box" (arrow keys move
+  between them). The box being filled is outlined in its colour and its empty
+  text says what to do: "Tap things to use", then "Now tap what to use them
+  on" once Use has a pick. Picks show as chips inside their box; tapping a
+  chip takes it out. The boxes replace 4d's toggle and 4e's ghosts.
+- **The sentence** under the boxes reads the picks back in words: "Use the
+  pocketknife and the flint nodule on the dry grass.", "Use the pocketknife on
+  …" with nothing in On, "Use nothing on the dry grass." with nothing in Use,
+  and "Nothing picked yet." It is a polite live region. It replaces 4d's
+  summary line.
+- **Tiles never change size.** Every thing is a button of the same height,
+  with a constant border, its name on up to two lines (×qty and "(worn)"
+  inside that text), and a fixed slot at the right edge: empty, ● (in Use), ◆
+  (in On), ●◆ (both, when the quantity allows), or a faint ✦ (a hint). A pick
+  changes only the fill and the slot: no bolder text, no role words, no extra
+  marks. "new" is a corner badge that takes no room. `aria-pressed` and
+  visually-hidden role and hint text carry the state for screen readers.
+- **One meaning per colour:** amber (`--use`) for Use, hatched blue (`--on`)
+  for On, violet (`--try`) for Try only, and a faint green tint with ✦
+  (`--hint`) for hints and nothing else.
+- **Hints are quieter than picks, and explained.** Lit things (by the rule in
+  "Which things go together", for the box being filled) get the tint and ✦.
+  While an unpicked thing is lit, a key line above the list says what it is
+  lit for: "✦ might go with the pocketknife" (the Use picks, or the On picks
+  when Use is empty).
+- **The automatic switch is rare on purpose.** The bench never moves to On by
+  itself after a pick, because using several things together is common and a
+  switch would suggest nothing else fits. The one exception: after a tap that
+  adds to Use, when On is empty, nothing else could be used with the Use picks
+  and something could be worked on with them (`only_targets_left`, see "Which
+  things go together"), the On box becomes the one being filled and the note
+  line says why: "Nothing else goes with the vine. Now tap what to use it
+  on." ("them" for several). The note clears on the next tap, box tap, Try or
+  Clear.
+- **The ? explainer** is a sheet with three steps (fill Use, fill On, Try it)
+  and the ✦ line, closed with "Got it". It opens by itself the first time the
+  Workbench is opened on a device (`mace:bench-help` in local storage; a
+  browser without storage shows it each time). Focus moves into it and back
+  to **?** on close.
+- **Kept from 4d:** a tap marks the thing in the box being filled, again lets
+  it go, and moves a single thing from the other box; a thing held in
+  quantity can be in both boxes. Picks are cleared, and Use becomes the box
+  being filled, only when the answer to a try contained `craft.made`; after a
+  failure, a near miss, a fallback, "tried already", a refusal or a
+  `craft.choose` question they stay. Picks live in the app, survive switching
+  panels, and are un-picked when a thing leaves the bench. Nothing can be
+  tapped while the engine is busy. Strict help lights nothing.
 
 #### What the first playtest taught
 
@@ -2380,7 +2407,7 @@ finding 3 below).
   `+` at the `(on) >` prompt until something is picked. The shared fixture
   `web/src/test/highlight.json` changed in one case: the `targets` step with
   nothing picked, which used to light the branch and the husk.
-- **The things show what a tap will do.** An unpicked thing carries a faint
+- *(Replaced in step 4f by the two boxes.)* **The things show what a tap will do.** An unpicked thing carries a faint
   ghost of the role in hand: `○` and a solid edge under Use
   (`bench-thing-ghost-use`), `◇` and a dashed edge under On
   (`bench-thing-ghost-on`). A lit thing keeps its green highlight and shows the
@@ -2388,7 +2415,7 @@ finding 3 below).
   Use, dashed under On). The ghost is `aria-hidden`: the role in hand is already the
   radio group, so a screen reader hears nothing extra per thing. There is no
   second control per thing, which would crowd a phone.
-- **The Use/On toggle is sticky** (`bench-roles-sticky`) at the top of the side
+- *(Replaced in step 4f by the two boxes.)* **The Use/On toggle is sticky** (`bench-roles-sticky`) at the top of the side
   panel's scroll, below the app's own bar, which sits outside the scrolling
   region. Things and the result keep a scroll margin the height of the toggle,
   so nothing focused or scrolled to ends up under it.
