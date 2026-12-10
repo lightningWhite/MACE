@@ -215,7 +215,11 @@ def test_the_web_clients_shared_scenario_is_what_this_engine_and_rule_say(
     """`web/src/test/highlight.json` is read by `crafting.test.ts` too."""
     import json
 
-    from mace.session.highlight import lit_for_targets, lit_for_using
+    from mace.session.highlight import (
+        lit_for_targets,
+        lit_for_using,
+        only_targets_left,
+    )
 
     path = Path(__file__).resolve().parent.parent / "web/src/test/highlight.json"
     shared = json.loads(path.read_text())
@@ -228,6 +232,11 @@ def test_the_web_clients_shared_scenario_is_what_this_engine_and_rule_say(
         else:
             lit = lit_for_targets(shared["bench"], case["using"], case["targets"])
         assert sorted(lit) == case["lit"], case
+    for case in shared["onlyTargetsLeft"]:
+        assert (
+            only_targets_left(shared["bench"], case["using"], case["targets"])
+            is case["expect"]
+        ), case
 
 
 def test_a_thing_picked_to_use_is_never_lit_and_roles_are_not_mixed_up(
@@ -357,3 +366,26 @@ def test_a_target_picked_first_lights_its_tools_in_the_use_role(
     }
     # Nothing in either role lights nothing.
     assert lit_for_using(bench_things, [], []) == set()
+
+
+def test_only_targets_left_on_plain_records() -> None:
+    from mace.session.highlight import only_targets_left
+
+    bench_things: list[dict[str, Any]] = [
+        {"item": "a", "asUsing": [0], "asTarget": []},
+        {"item": "b", "asUsing": [0], "asTarget": []},
+        {"item": "c", "asUsing": [], "asTarget": [0]},
+        {"item": "e"},
+    ]
+    # b is still a partner for a; with both picked only c is left.
+    assert only_targets_left(bench_things, ["a"], []) is False
+    assert only_targets_left(bench_things, ["a", "b"], []) is True
+    # Duplicates in `using` change nothing.
+    assert only_targets_left(bench_things, ["a", "b", "a"], []) is True
+    # Unknown ids share nothing, so there is nothing to switch to.
+    assert only_targets_left(bench_things, ["nope"], []) is False
+    assert only_targets_left(bench_things, ["a", "nope"], []) is False
+    # A target already picked, or nothing picked at all.
+    assert only_targets_left(bench_things, ["a", "b"], ["c"]) is False
+    assert only_targets_left(bench_things, [], []) is False
+    assert only_targets_left(bench_things, ["e"], []) is False

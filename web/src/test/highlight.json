@@ -1,5 +1,5 @@
 {
- "note": "The owner's scenario of tests/test_craft_roles.py: its bench as the engine projects it, and what mace.session.highlight lights for each pick. tests/test_craft_roles.py checks the Python side and web/src/crafting.test.ts the TypeScript side, so the two copies of the rule cannot drift. Regenerate by hand only if the rule changes.",
+ "note": "The owner's scenario of tests/test_craft_roles.py: its bench as the engine projects it, and what mace.session.highlight lights for each pick. tests/test_craft_roles.py checks the Python side and web/src/crafting.test.ts the TypeScript side, so the two copies of the rule cannot drift. Its onlyTargetsLeft list holds the cases of the \"nothing left to use, so switch to targets\" question (only_targets_left / onlyTargetsLeft). Regenerate by hand only if the rule changes.",
  "bench": [
   {
    "item": "tiny:axe",
@@ -228,6 +228,58 @@
     "tiny:husk"
    ],
    "lit": []
+  }
+ ],
+ "onlyTargetsLeft": [
+  {
+   "using": [],
+   "targets": [],
+   "expect": false
+  },
+  {
+   "using": [
+    "tiny:axe"
+   ],
+   "targets": [],
+   "expect": true
+  },
+  {
+   "using": [
+    "tiny:knife"
+   ],
+   "targets": [],
+   "expect": false
+  },
+  {
+   "using": [
+    "tiny:knife",
+    "tiny:flint"
+   ],
+   "targets": [],
+   "expect": true
+  },
+  {
+   "using": [
+    "tiny:knife"
+   ],
+   "targets": [
+    "tiny:husk"
+   ],
+   "expect": false
+  },
+  {
+   "using": [
+    "tiny:striker"
+   ],
+   "targets": [],
+   "expect": false
+  },
+  {
+   "using": [],
+   "targets": [
+    "tiny:husk"
+   ],
+   "expect": false
   }
  ]
 }

@@ -233,3 +233,27 @@ export function litForTargets(bench: BenchThing[], using: string[], targets: str
   }
   return lit;
 }
+
+/**
+ * Whether the only things left to pick are things to work on: something is
+ * picked to use, nothing to work on, no thing outside the Use picks has an
+ * `asUsing` group in S (what the Use picks all share in `asUsing`), and some
+ * thing has an `asTarget` group in S. The partner test skips the Use picks;
+ * the target test looks at every thing, as the Python twin does.
+ *
+ * @param bench - every bench thing.
+ * @param using - the item ids picked to use.
+ * @param targets - the item ids picked to work on.
+ * @returns true when the front-end should move on to choosing what to work on.
+ */
+export function onlyTargetsLeft(bench: BenchThing[], using: string[], targets: string[]): boolean {
+  const used = [...new Set(using)];
+  if (used.length === 0 || targets.length > 0) return false;
+  const things = byItem(bench);
+  const shared = common(things, used, "asUsing");
+  if (shared === null) return false;
+  for (const [item, one] of things) {
+    if (!used.includes(item) && shares(groupsOf(one, "asUsing"), shared)) return false;
+  }
+  return [...things.values()].some((one) => shares(groupsOf(one, "asTarget"), shared));
+}

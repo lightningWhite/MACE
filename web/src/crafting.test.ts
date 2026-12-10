@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { asked, way, interrupts, litForTargets, litForUsing, thought, warmth } from "./crafting";
+import { asked, way, interrupts, litForTargets, litForUsing, onlyTargetsLeft, thought, warmth } from "./crafting";
 import type { BenchThing, CraftThought } from "./protocol";
 import highlight from "./test/highlight.json";
 import { transcribe } from "./transcript";
@@ -226,6 +226,14 @@ describe("what goes with the pick", () => {
           ? litForUsing(bench, one.using, one.targets ?? [])
           : litForTargets(bench, one.using, one.targets ?? []);
       expect(sorted(lit)).toEqual(one.lit);
+    });
+  }
+
+  for (const [at, one] of highlight.onlyTargetsLeft.entries()) {
+    it(`only targets left, case ${at}: ${one.using.join("+") || "nothing"} on ${
+      one.targets.join("+") || "nothing"
+    }`, () => {
+      expect(onlyTargetsLeft(bench, one.using, one.targets)).toBe(one.expect);
     });
   }
 

@@ -548,7 +548,7 @@ why it is rare, the help sheet), and name `only_targets_left` in the
 highlighting section. `web/README.md` if it describes the bench. Tick the
 boxes below.
 
-- [ ] 4f-1 `only_targets_left` / `onlyTargetsLeft`, shared cases.
+- [x] 4f-1 `only_targets_left` / `onlyTargetsLeft`, shared cases.
 - [ ] 4f-2 Workbench rebuilt to the prototype; phone screenshots checked.
 - [ ] 4f-3 docs/15 updated.
 - [ ] A sixth playtest. ⏸ Ship to `main` only when the owner says so.

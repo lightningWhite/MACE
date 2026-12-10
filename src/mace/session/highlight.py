@@ -18,7 +18,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
-__all__ = ["lit_for_targets", "lit_for_using"]
+__all__ = ["lit_for_targets", "lit_for_using", "only_targets_left"]
 
 Thing = Mapping[str, Any]
 
@@ -165,3 +165,48 @@ def lit_for_targets(
         if groups:
             lit.add(item)
     return lit
+
+
+def only_targets_left(
+    bench: Sequence[Thing], using: Iterable[str], targets: Iterable[str]
+) -> bool:
+    """Whether the only things left to pick are things to work on.
+
+    True when something is picked to use, nothing is picked to work on, no
+    thing outside the Use picks has an `asUsing` group in S (what the Use picks
+    all share in `asUsing`), and at least one thing has an `asTarget` group in
+    S. The front-end then switches to picking targets by itself.
+
+    "Outside the Use picks" applies to the partner test only, as in the
+    prototype's `tap()`: a Use pick cannot be its own partner. The target test
+    looks at every thing on the bench, a Use pick included; a thing picked to
+    use shares an `asTarget` group with S only if one recipe uses it two ways,
+    and it then really can be worked on.
+
+    Parameters
+    ----------
+    bench : sequence of mapping
+        Every bench thing's record.
+    using : iterable of str
+        The item ids picked to use.
+    targets : iterable of str
+        The item ids picked to work on.
+
+    Returns
+    -------
+    bool
+        True when the front-end should move on to choosing what to work on;
+        False otherwise, including with nothing picked.
+    """
+    used = list(dict.fromkeys(using))
+    if not used or any(True for _ in targets):
+        return False
+    things = {one["item"]: one for one in bench}
+    shared = _common(things, used, "asUsing")
+    assert shared is not None
+    if any(
+        item not in used and _groups(one, "asUsing") & shared
+        for item, one in things.items()
+    ):
+        return False
+    return any(_groups(one, "asTarget") & shared for one in things.values())
