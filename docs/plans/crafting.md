@@ -553,6 +553,26 @@ boxes below.
 - [x] 4f-3 docs/15 updated.
 - [ ] A sixth playtest. ⏸ Ship to `main` only when the owner says so.
 
+### 4g. Sixth playtest: room to see the things
+
+The 4f bench went to `main` (15a03a6) for the sixth playtest. First
+findings from the owner, on a phone:
+
+1. **The tray crowds out the list.** With a long result in it (a recipe's
+   `say` plus a journal line), the tray took most of the screen and only
+   a row of things showed. *Decision:* a slim handle at the top of the tray
+   shrinks it to the sentence and Try it / Clear, with the result cut to one
+   line that reopens it; the boxes hide. The choice is remembered on the
+   device (`mace:bench-tray`). A `craft.choose` question always shows in
+   full, and the automatic switch to On opens the tray so its note is seen.
+   The open tray's result cap drops from 30vh to about 22vh.
+2. **The help sheet named the island.** The bench is the same in every
+   game, so its words must be too: "The game tells you if you're close."
+
+- [ ] Tray handle, shrunk state, remembered; result cap lowered (1).
+- [ ] Help sheet wording generic (2).
+- [ ] Any further sixth-playtest findings.
+
 ### Resuming from a fresh session
 
 Where things stand (2026-12-10): steps 1–3 and 4–4e are done, reviewed,
