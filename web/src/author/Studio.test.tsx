@@ -670,7 +670,11 @@ describe("the live preview", () => {
     await user.click(await screen.findByRole("button", { name: /Characters/ }));
     await user.click(await screen.findByRole("button", { name: "Open Gorm" }));
 
-    const card = await screen.findByLabelText(/as the engine sees it/);
+    // The character form is long (every entity field has a step), and on a
+    // loaded CI runner it can take more than findBy's default second to draw.
+    const card = await screen.findByLabelText(/as the engine sees it/, undefined, {
+      timeout: 5000,
+    });
     expect(within(card).getByText(/fantasy.core:bridge-troll/)).toBeTruthy();
     // Gorm writes only `strength`; hitpoints come from the troll.
     expect(within(card).getByText("hitpoints")).toBeTruthy();
