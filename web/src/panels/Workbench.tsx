@@ -18,7 +18,7 @@
  * size whatever is picked, so the list never jumps (docs/plans/crafting.md 4f).
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { litForTargets, litForUsing, onlyTargetsLeft, way } from "../crafting";
 import type { BenchThing, Card, CardPart, ChooseOption, Workbench as Bench } from "../protocol";
@@ -216,11 +216,12 @@ export function Workbench({
       return name === undefined ? [] : [{ item, name }];
     });
 
-  function shutHelp(): void {
+  // Stable, so the sheet adds its Escape listener once and not on every render.
+  const shutHelp = useCallback((): void => {
     helpShown();
     setHelp(false);
     helpButton.current?.focus();
-  }
+  }, []);
 
   // What lights up: the documented rule for the role being chosen, on the
   // engine's opaque groups.
@@ -228,6 +229,8 @@ export function Workbench({
     role === "use"
       ? litForUsing(things, usingNow, targetsNow)
       : litForTargets(things, usingNow, targetsNow);
+  // The key explains the ✦, which a picked thing never shows.
+  const hinting = [...lit].some((item) => !usingNow.includes(item) && !targetsNow.includes(item));
 
   /**
    * A tap. In the box the thing is already in, it is let go. In the other
@@ -240,9 +243,21 @@ export function Workbench({
    */
   function toggle(thing: BenchThing): void {
     setNote("");
-    const adding = role === "use" && !usingNow.includes(thing.item);
-    const nextUsing = [...usingNow, thing.item];
-    const over = adding && targetsNow.length === 0 && onlyTargetsLeft(things, nextUsing, []);
+    const mine = role === "use" ? usingNow : targetsNow;
+    const theirs = role === "use" ? targetsNow : usingNow;
+    const adding = role === "use" && !mine.includes(thing.item);
+    // Judged on what the bench will hold after this tap.
+    const nextMine = mine.includes(thing.item)
+      ? mine.filter((one) => one !== thing.item)
+      : [...mine, thing.item];
+    const nextTheirs =
+      !mine.includes(thing.item) && thing.qty < 2
+        ? theirs.filter((one) => one !== thing.item)
+        : theirs;
+    const nextUsing = role === "use" ? nextMine : nextTheirs;
+    const nextTargets = role === "use" ? nextTheirs : nextMine;
+    const over =
+      adding && nextTargets.length === 0 && onlyTargetsLeft(things, nextUsing, nextTargets);
     if (over) {
       const names = named(nextUsing).map(the);
       setNote(
@@ -286,6 +301,7 @@ export function Workbench({
   }
 
   function craft(choice?: number): void {
+    setNote("");
     setAt("try");
     if (choice === undefined) setSent({ using: usingNow, targets: targetsNow });
     const attempt =
@@ -379,7 +395,7 @@ export function Workbench({
           <div className="bench-list">
             {latest.length > 0 && !hostsResult && <Result lines={latest} />}
 
-            {lit.size > 0 && lead.length > 0 && (
+            {hinting && lead.length > 0 && (
               <p className="bench-key">
                 <span aria-hidden="true">✦ </span>might go with {join(named(lead).map(the))}
               </p>
@@ -440,6 +456,9 @@ export function Workbench({
               role="radiogroup"
               aria-label="Fill which box"
               onKeyDown={(event) => {
+                // Only the radios own the arrows; a chip keeps its own focus.
+                const target = event.target as HTMLElement;
+                if (target.getAttribute("role") !== "radio") return;
                 if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
                 event.preventDefault();
                 const next = role === "use" ? "on" : "use";
@@ -645,19 +664,25 @@ function Box({
 /** The three steps, and what the ✦ means. Closes with its button, Escape or the scrim. */
 function HelpSheet({ onClose }: { onClose: () => void }) {
   const done = useRef<HTMLButtonElement | null>(null);
+  // Once, when the sheet opens: a re-render must not pull focus back.
   useEffect(() => {
     done.current?.focus();
+  }, []);
+  // The latest close, so the listener below is added once and not per render.
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
     const pressed = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        onClose();
+        close.current();
       }
     };
     // Capture, so Escape closes the sheet before anything beneath it sees it.
     window.addEventListener("keydown", pressed, true);
     return () => window.removeEventListener("keydown", pressed, true);
-  }, [onClose]);
+  }, []);
   return (
     <div
       className="bench-help-scrim"
@@ -775,7 +800,7 @@ function Things({
                   {thing.qty > 1 && <span className="dim"> ×{thing.qty}</span>}
                   {thing.equipped && <span className="dim"> (worn)</span>}
                 </span>
-                {fresh.includes(thing.item) && <span className="bench-new">new</span>}
+                {fresh.includes(thing.item) && <span className="bench-new"> new</span>}
                 <span className="bench-slot" aria-hidden="true">
                   {slot}
                 </span>

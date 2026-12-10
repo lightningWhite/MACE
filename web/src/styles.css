@@ -326,13 +326,15 @@ h2 {
 /* ── The side panel ──────────────────────────────────────────────────────── */
 
 .sidebar {
+  /* One number: the Workbench tray's sticky offsets reach back out by it. */
+  --side-pad: 1.25rem;
   grid-area: side;
   min-block-size: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  padding: 1.25rem;
+  padding: var(--side-pad);
   background: var(--ground);
   border-inline-start: 1px solid var(--edge);
 }
@@ -4648,6 +4650,16 @@ button:disabled {
   opacity: 0.6;
 }
 
+/* A picked tile keeps its role ink while the engine works: dim on amber or
+   blue would not read. */
+.bench button:disabled.bench-thing-use {
+  color: var(--use-ink);
+}
+
+.bench button:disabled.bench-thing-on {
+  color: var(--on-ink);
+}
+
 .bench-things,
 .bench-options,
 .bench-cards,
@@ -4673,7 +4685,7 @@ button:disabled {
   gap: 0.4rem;
 }
 
-/* Think and Know-how: out of the main flow, a row below the result. */
+/* Think: out of the main flow, set apart by a rule under the list. */
 .bench-more {
   display: grid;
   grid-template-columns: 1fr;
@@ -4682,8 +4694,7 @@ button:disabled {
   border-block-start: 1px solid var(--edge);
 }
 
-.bench-more .bench-think,
-.bench-more .bench-know {
+.bench-more .bench-think {
   inline-size: 100%;
   font-size: 0.9rem;
 }
@@ -5042,11 +5053,11 @@ button:disabled {
 /* The tray, pinned to the foot of the panel while the list scrolls. */
 .bench > .bench-tray {
   position: sticky;
-  /* The side panel has 1.25rem of padding, which a sticky edge stays inside. */
-  inset-block-end: -1.25rem;
+  /* The side panel's padding, which a sticky edge stays inside. */
+  inset-block-end: calc(-1 * var(--side-pad, 0rem));
   z-index: 1;
-  margin-inline: -1.25rem;
-  margin-block-end: -1.25rem;
+  margin-inline: calc(-1 * var(--side-pad, 0rem));
+  margin-block-end: calc(-1 * var(--side-pad, 0rem));
   padding: 0.6rem 0.8rem 0.8rem;
   background: var(--ground-raised);
   border-block-start: 1px solid var(--edge);
@@ -5054,7 +5065,6 @@ button:disabled {
 }
 
 .bench-tray-said {
-  max-block-size: 38vh;
   overflow-y: auto;
   margin-block-end: 0.6rem;
 }
@@ -5267,7 +5277,6 @@ button:disabled {
 .bench-help .bench-go {
   inline-size: 100%;
 }
-
 
 /* In the tray the result is a note, not a page: smaller type, and it scrolls
    inside itself so the boxes and Try stay in reach on a phone. */

@@ -820,6 +820,11 @@ it("marks a thing that has just arrived on the bench as new", () => {
   const fresh = document.querySelectorAll(".bench-new");
   expect(fresh).toHaveLength(1);
   expect(fresh[0]?.closest("button")?.textContent).toContain(first.name);
+  // Said aloud, the badge is a word of its own and not run on to the name
+  // ("Sticknew"). The text carries its own space; dom-accessibility-api drops
+  // inline spaces, so the button's text is what can be checked here.
+  expect(fresh[0]?.textContent).toBe(" new");
+  expect(fresh[0]?.closest("button")?.textContent).toMatch(/\snew$/);
 });
 
 it("forgets a pick that has gone from the bench", async () => {
@@ -922,6 +927,97 @@ it("says them when several things are used", async () => {
   expect(document.querySelector(".bench-note")?.textContent).toBe(
     "Nothing else goes with the axe and the hatchet. Now tap what to use them on.",
   );
+});
+
+/** The axe with two more things that go with it, so three can be used at once. */
+function threeBench(): Bench {
+  const bench = tinyBench();
+  const axe = bench.pack.find((one) => one.name === "Axe");
+  if (axe === undefined) throw new Error("no axe");
+  const partner = (item: string, name: string) => ({ ...axe, item, name, asUsing: [1] });
+  return {
+    ...bench,
+    pack: [
+      ...bench.pack.filter((one) => !["Striker", "Knife", "Flint"].includes(one.name)),
+      partner("tiny:hatchet", "Hatchet"),
+      partner("tiny:mallet", "Mallet"),
+    ],
+  };
+}
+
+const note = () => document.querySelector(".bench-note")?.textContent;
+
+it("lists three names as a, b and c", async () => {
+  const user = userEvent.setup();
+  draw(threeBench());
+  await user.click(thing("Axe"));
+  await user.click(thing("Hatchet"));
+  await user.click(role("Use"));
+  await user.click(thing("Mallet"));
+  expect(role("On").getAttribute("aria-checked")).toBe("true");
+  expect(note()).toBe(
+    "Nothing else goes with the axe, the hatchet and the mallet. Now tap what to use them on.",
+  );
+});
+
+it("clears the note on a tap of a box, of a chip, and on Try", async () => {
+  const user = userEvent.setup();
+  const spies = draw(tinyBench());
+  const said = "Nothing else goes with the axe. Now tap what to use it on.";
+
+  await user.click(thing("Axe"));
+  expect(note()).toBe(said);
+  await user.click(role("Use"));
+  expect(note()).toBe("");
+
+  await user.click(thing("Axe"));
+  await user.click(thing("Axe"));
+  expect(note()).toBe(said);
+  await user.click(screen.getByRole("button", { name: "Take Axe out of Use" }));
+  expect(note()).toBe("");
+
+  await user.click(role("Use"));
+  await user.click(thing("Axe"));
+  expect(note()).toBe(said);
+  await user.click(tryIt());
+  expect(spies.onCraft).toHaveBeenCalled();
+  expect(note()).toBe("");
+});
+
+it("does not switch on a tap that takes something out of Use", async () => {
+  const user = userEvent.setup();
+  draw(threeBench());
+  await user.click(thing("Axe"));
+  await user.click(thing("Hatchet"));
+  await user.click(role("Use"));
+  await user.click(thing("Mallet"));
+  await user.click(role("Use"));
+  // Axe and hatchet alone would switch, but this tap only let go of the mallet.
+  await user.click(thing("Mallet"));
+  expect(role("Use").getAttribute("aria-checked")).toBe("true");
+  expect(note()).toBe("");
+  expect(chips("Use")).toEqual(["Axe", "Hatchet"]);
+});
+
+it("shows no key line when the only things lit are already picked", async () => {
+  const user = userEvent.setup();
+  const bench = tinyBench();
+  const axe = bench.pack.find((one) => one.name === "Axe");
+  if (axe === undefined) throw new Error("no axe");
+  // Only two things, each the other's partner and nothing to work on.
+  draw({
+    ...bench,
+    pack: [
+      { ...axe, asTarget: [] },
+      { ...axe, item: "tiny:hatchet", name: "Hatchet", asUsing: [1], asTarget: [] },
+    ],
+  });
+  await user.click(thing("Axe"));
+  expect(document.querySelector(".bench-thing-lit")).not.toBeNull();
+  expect(document.querySelector(".bench-key")).not.toBeNull();
+  await user.click(thing("Hatchet"));
+  expect(document.querySelector(".bench-thing-lit")).toBeNull();
+  expect(document.querySelector(".bench-key")).toBeNull();
 });
 
 it("stays on Use when something else goes with the pick, and never switches on a tap in On", async () => {
