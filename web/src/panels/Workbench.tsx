@@ -18,7 +18,7 @@
  * size whatever is picked, so the list never jumps (docs/plans/crafting.md 4f).
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { litForTargets, litForUsing, onlyTargetsLeft, way } from "../crafting";
 import type { BenchThing, Card, CardPart, ChooseOption, Workbench as Bench } from "../protocol";
@@ -133,6 +133,26 @@ function helpShown(): void {
   }
 }
 
+/** Whether the tray is shrunk on this device: "shrunk", or nothing stored for open. */
+const TRAY_KEY = "mace:bench-tray";
+
+function traySaved(): boolean {
+  try {
+    return window.localStorage.getItem(TRAY_KEY) === "shrunk";
+  } catch {
+    return false;
+  }
+}
+
+function traySave(shrunk: boolean): void {
+  try {
+    if (shrunk) window.localStorage.setItem(TRAY_KEY, "shrunk");
+    else window.localStorage.removeItem(TRAY_KEY);
+  } catch {
+    // No storage: the tray opens again next time, which is harmless.
+  }
+}
+
 export function Workbench({
   bench,
   busy,
@@ -189,6 +209,13 @@ export function Workbench({
   const [note, setNote] = useState("");
   // The explainer opens by itself the first time the bench is opened here.
   const [help, setHelp] = useState(() => !helpSeen());
+  // The tray shrunk to the sentence and Try, remembered on this device.
+  const [shrunk, setShrunk] = useState(traySaved);
+  const bodyId = useId();
+  function shrink(next: boolean): void {
+    setShrunk(next);
+    traySave(next);
+  }
   const helpButton = useRef<HTMLButtonElement | null>(null);
 
   const things = [...bench.pack, ...bench.around];
@@ -259,6 +286,8 @@ export function Workbench({
     const over =
       adding && nextTargets.length === 0 && onlyTargetsLeft(things, nextUsing, nextTargets);
     if (over) {
+      // The note is in the part that hides, so it must be seen.
+      setShrunk(false);
       const names = named(nextUsing).map(the);
       setNote(
         `Nothing else goes with ${join(names)}. Now tap what to use ${
@@ -442,63 +471,93 @@ export function Workbench({
           </div>
 
           <div className="bench-tray" role="group" aria-label="What you are trying">
-            {at === "try" && (asking !== null || latest.length > 0) && (
-              <div className="bench-tray-said">
-                {asking !== null && (
-                  <Which options={asking} busy={busy} onChoose={(index) => craft(index)} />
-                )}
-                {latest.length > 0 && <Result lines={latest} />}
+            <button
+              type="button"
+              className="bench-tray-handle"
+              aria-expanded={!shrunk}
+              aria-controls={bodyId}
+              onClick={() => shrink(!shrunk)}
+            >
+              <span aria-hidden="true">{shrunk ? "▴" : "▾"}</span>
+              <span className="bench-tray-handle-label">{shrunk ? "Show all" : "Shrink"}</span>
+            </button>
+
+            {/* The question is outside the part that hides: a player must always see it. */}
+            {at === "try" && asking !== null && (
+              <div className="bench-tray-which">
+                <Which options={asking} busy={busy} onChoose={(index) => craft(index)} />
               </div>
             )}
 
-            <div
-              className="bench-boxes"
-              role="radiogroup"
-              aria-label="Fill which box"
-              onKeyDown={(event) => {
-                // Only the radios own the arrows; a chip keeps its own focus.
-                const target = event.target as HTMLElement;
-                if (target.getAttribute("role") !== "radio") return;
-                if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
-                event.preventDefault();
-                const next = role === "use" ? "on" : "use";
-                setRole(next);
-                const radios = event.currentTarget.querySelectorAll<HTMLElement>("[role=radio]");
-                radios[next === "use" ? 0 : 1]?.focus();
-              }}
-            >
-              <Box
-                which="use"
-                active={role === "use"}
-                picked={chipsOf(usingNow)}
-                ask={usingNow.length > 0 ? "Tap more to use with it" : "Tap things to use"}
-                onFill={() => setRole("use")}
-                onLetGo={(item) => letGo("using", item)}
-                busy={busy}
-              />
-              <span className="bench-arrow" aria-hidden="true">
-                →
-              </span>
-              <Box
-                which="on"
-                active={role === "on"}
-                picked={chipsOf(targetsNow)}
-                ask={
-                  targetsNow.length > 0
-                    ? "Tap more to work on"
-                    : usingNow.length > 0
-                      ? "Now tap what to use them on"
-                      : "Tap what to use them on"
-                }
-                onFill={() => setRole("on")}
-                onLetGo={(item) => letGo("targets", item)}
-                busy={busy}
-              />
+            {shrunk && at === "try" && latest.length > 0 && (
+              <div role="status" aria-live="polite">
+                <button
+                  type="button"
+                  className="bench-tray-glance"
+                  onClick={() => shrink(false)}
+                >
+                  {latest[0]?.text}
+                </button>
+              </div>
+            )}
+
+            <div id={bodyId} className="bench-tray-body" hidden={shrunk}>
+              {!shrunk && at === "try" && latest.length > 0 && (
+                <div className="bench-tray-said">
+                  <Result lines={latest} />
+                </div>
+              )}
+
+              <div
+                className="bench-boxes"
+                role="radiogroup"
+                aria-label="Fill which box"
+                onKeyDown={(event) => {
+                  // Only the radios own the arrows; a chip keeps its own focus.
+                  const target = event.target as HTMLElement;
+                  if (target.getAttribute("role") !== "radio") return;
+                  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+                  event.preventDefault();
+                  const next = role === "use" ? "on" : "use";
+                  setRole(next);
+                  const radios = event.currentTarget.querySelectorAll<HTMLElement>("[role=radio]");
+                  radios[next === "use" ? 0 : 1]?.focus();
+                }}
+              >
+                <Box
+                  which="use"
+                  active={role === "use"}
+                  picked={chipsOf(usingNow)}
+                  ask={usingNow.length > 0 ? "Tap more to use with it" : "Tap things to use"}
+                  onFill={() => setRole("use")}
+                  onLetGo={(item) => letGo("using", item)}
+                  busy={busy}
+                />
+                <span className="bench-arrow" aria-hidden="true">
+                  →
+                </span>
+                <Box
+                  which="on"
+                  active={role === "on"}
+                  picked={chipsOf(targetsNow)}
+                  ask={
+                    targetsNow.length > 0
+                      ? "Tap more to work on"
+                      : usingNow.length > 0
+                        ? "Now tap what to use them on"
+                        : "Tap what to use them on"
+                  }
+                  onFill={() => setRole("on")}
+                  onLetGo={(item) => letGo("targets", item)}
+                  busy={busy}
+                />
+              </div>
+
+              <p className="bench-note" aria-live="polite">
+                {note}
+              </p>
             </div>
 
-            <p className="bench-note" aria-live="polite">
-              {note}
-            </p>
             <p className="bench-sentence" aria-live="polite">
               {empty ? (
                 <span className="dim">Nothing picked yet.</span>
@@ -720,7 +779,7 @@ function HelpSheet({ onClose }: { onClose: () => void }) {
             <span className="bench-help-try">Try it</span>
           </div>
           <p>
-            <b>3. Try it.</b> It reads as a sentence before you do. The island tells you if
+            <b>3. Try it.</b> It reads as a sentence before you do. The game tells you if
             you&rsquo;re close.
           </p>
         </div>

@@ -569,8 +569,8 @@ findings from the owner, on a phone:
 2. **The help sheet named the island.** The bench is the same in every
    game, so its words must be too: "The game tells you if you're close."
 
-- [ ] Tray handle, shrunk state, remembered; result cap lowered (1).
-- [ ] Help sheet wording generic (2).
+- [x] Tray handle, shrunk state, remembered; result cap lowered (1).
+- [x] Help sheet wording generic (2).
 - [ ] Any further sixth-playtest findings.
 
 ### Resuming from a fresh session

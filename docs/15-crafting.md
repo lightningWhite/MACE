@@ -2113,6 +2113,14 @@ players approved; the prototype is the reference for its layout and wording.
   line says why: "Nothing else goes with the vine. Now tap what to use it
   on." ("them" for several). The note clears on the next tap, box tap, Try or
   Clear.
+- **The tray shrinks** (step 4g). A slim handle at its top ("Shrink" /
+  "Show all", `aria-expanded`) hides the boxes and the note, keeping the
+  sentence and Try it / Clear, with the latest result cut to one line that
+  reopens the tray. The choice is kept on the device (`mace:bench-tray`).
+  A `craft.choose` question sits outside the part that hides, so it is
+  always shown in full, and the automatic switch to On opens the tray for
+  that once (without changing the kept choice) so its note is seen. The open
+  tray caps the result at about 22% of the screen.
 - **The ? explainer** is a sheet with three steps (fill Use, fill On, Try it)
   and the ✦ line, closed with "Got it". It opens by itself the first time the
   Workbench is opened on a device (`mace:bench-help` in local storage; a

@@ -5281,7 +5281,48 @@ button:disabled {
 /* In the tray the result is a note, not a page: smaller type, and it scrolls
    inside itself so the boxes and Try stay in reach on a phone. */
 .bench-tray-said {
-  max-block-size: 30vh;
+  max-block-size: 22vh;
+}
+
+/* A question to answer is never capped away or hidden by the handle. */
+.bench-tray-which {
+  max-block-size: 40vh;
+  overflow-y: auto;
+  margin-block-end: 0.6rem;
+}
+
+.bench-tray-body[hidden] {
+  display: none;
+}
+
+/* The handle: slim to look at, a full 2.75rem to hit. */
+.bench .bench-tray-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  margin-block: -0.6rem 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--ink-dim);
+  font-size: 0.8rem;
+}
+
+/* The latest result as one line; tapping it opens the tray. */
+.bench .bench-tray-glance {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  margin-block-end: 0.3rem;
+  padding: 0.4rem 0.7rem;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
 }
 
 .bench-tray .bench-latest {

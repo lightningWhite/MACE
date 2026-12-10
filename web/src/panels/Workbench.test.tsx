@@ -1105,3 +1105,133 @@ it("gives Try its own ready class, muted only when idle", async () => {
   expect(tryIt().className).toContain("bench-go-ready");
   expect(off(tryIt())).toBe(false);
 });
+
+// The tray can shrink to the sentence and Try, and the choice is kept on the device.
+const handle = () => document.querySelector(".bench-tray-handle") as HTMLButtonElement;
+const longResult: Line[] = [
+  { id: 1, tone: "aside", text: "The knife bites the flint and sparks fly." },
+  { id: 2, tone: "aside", text: "A second line that the one-line view leaves out." },
+];
+
+it("starts with the tray open", () => {
+  draw(benchOf(craftOpening));
+  expect(handle().getAttribute("aria-expanded")).toBe("true");
+  expect(handle().textContent).toContain("Shrink");
+  expect(screen.getByRole("radiogroup", { name: "Fill which box" })).toBeTruthy();
+  expect(handle().getAttribute("aria-controls")).toBe(
+    document.querySelector(".bench-tray-body")?.id,
+  );
+});
+
+it("shrinks to the sentence and Try, and expands again, keeping focus on the handle", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  await user.click(thing("Stick"));
+  await user.click(handle());
+  expect(handle().getAttribute("aria-expanded")).toBe("false");
+  expect(handle().textContent).toContain("Show all");
+  expect(screen.queryByRole("radiogroup", { name: "Fill which box" })).toBeNull();
+  expect(document.querySelector(".bench-note")?.closest("[hidden]")).not.toBeNull();
+  expect(sentence()).toBe("Use the stick on …");
+  expect(tryIt()).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Clear" })).toBeTruthy();
+  expect(document.activeElement).toBe(handle());
+  await user.click(handle());
+  expect(handle().getAttribute("aria-expanded")).toBe("true");
+  expect(screen.getByRole("radiogroup", { name: "Fill which box" })).toBeTruthy();
+  expect(document.activeElement).toBe(handle());
+});
+
+it("still fills the box in hand from the list while shrunk", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  await user.click(handle());
+  await user.click(thing("Stick"));
+  expect(sentence()).toBe("Use the stick on …");
+});
+
+it("shows a shrunk result as one line that opens the tray", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening), { latest: longResult });
+  await user.click(thing("Stick"));
+  await user.click(tryIt());
+  // Open: the whole result, in the tray.
+  expect(screen.getByText(/A second line/)).toBeTruthy();
+  await user.click(handle());
+  expect(screen.queryByText(/A second line/)).toBeNull();
+  const glance = screen.getByRole("button", { name: /The knife bites the flint/ });
+  expect(glance.className).toContain("bench-tray-glance");
+  await user.click(glance);
+  expect(handle().getAttribute("aria-expanded")).toBe("true");
+  expect(screen.getByText(/A second line/)).toBeTruthy();
+});
+
+it("remembers the choice across a remount", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  await user.click(handle());
+  expect(window.localStorage.getItem("mace:bench-tray")).toBe("shrunk");
+  cleanup();
+  draw(benchOf(craftOpening));
+  expect(handle().getAttribute("aria-expanded")).toBe("false");
+  await user.click(handle());
+  expect(window.localStorage.getItem("mace:bench-tray")).toBeNull();
+  cleanup();
+  draw(benchOf(craftOpening));
+  expect(handle().getAttribute("aria-expanded")).toBe("true");
+});
+
+it("opens, and still shrinks, where the browser has no storage", async () => {
+  const user = userEvent.setup();
+  const get = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    throw new Error("no storage");
+  });
+  const set = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("no storage");
+  });
+  const remove = vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+    throw new Error("no storage");
+  });
+  draw(benchOf(craftOpening));
+  expect(handle().getAttribute("aria-expanded")).toBe("true");
+  await user.click(handle());
+  expect(handle().getAttribute("aria-expanded")).toBe("false");
+  expect(screen.queryByRole("radiogroup", { name: "Fill which box" })).toBeNull();
+  get.mockRestore();
+  set.mockRestore();
+  remove.mockRestore();
+});
+
+it("keeps the Which question in full while shrunk", async () => {
+  const user = userEvent.setup();
+  window.localStorage.setItem("mace:bench-tray", "shrunk");
+  const bench = benchOf(craftOpening);
+  const spies = { onCraft: vi.fn(), onMake: vi.fn(), onThink: vi.fn() };
+  const { rerender } = render(<Workbench bench={bench} busy={false} latest={[]} {...spies} />);
+  await user.click(thing("Pebble"));
+  await user.click(tryIt());
+  rerender(
+    <Workbench
+      bench={bench}
+      busy={false}
+      latest={[]}
+      choose={[{ index: 0 }, { index: 1 }]}
+      {...spies}
+    />,
+  );
+  expect(handle().getAttribute("aria-expanded")).toBe("false");
+  const question = screen.getByRole("group", { name: "Which did you mean?" });
+  expect(within(question).getAllByRole("button")).toHaveLength(2);
+});
+
+it("expands the tray when the bench moves to On by itself, so the note is seen", async () => {
+  const user = userEvent.setup();
+  window.localStorage.setItem("mace:bench-tray", "shrunk");
+  draw(tinyBench());
+  expect(handle().getAttribute("aria-expanded")).toBe("false");
+  await user.click(thing("Axe"));
+  expect(handle().getAttribute("aria-expanded")).toBe("true");
+  expect(document.querySelector(".bench-note")?.textContent).toBe(
+    "Nothing else goes with the axe. Now tap what to use it on.",
+  );
+});
