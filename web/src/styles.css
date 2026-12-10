@@ -4552,7 +4552,44 @@ button:disabled {
 
 /* ── The Workbench ───────────────────────────────────────────────────────── */
 
+/* The heading row, the list that scrolls, and a tray pinned under it. */
 .bench {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1 0 auto;
+}
+
+.bench-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bench-top h2 {
+  flex: 1;
+  margin: 0;
+}
+
+.bench-top .bench-know,
+.bench-help-button {
+  min-block-size: 2.75rem;
+}
+
+.bench-help-button {
+  min-inline-size: 2.75rem;
+  padding: 0 0.8rem;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: var(--ground-raised);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.bench-list {
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -4579,7 +4616,6 @@ button:disabled {
 }
 
 /* Everything on the bench is a button a thumb can hit. */
-.bench-role,
 .bench-know,
 .bench-thing,
 .bench-go,
@@ -4623,13 +4659,14 @@ button:disabled {
   padding: 0;
 }
 
+/* Two columns, every tile the same size. */
 .bench-things {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
 }
 
-/* Try, straight under the summary of what it will try. */
+/* Try, straight under the sentence it will try. */
 .bench-actions {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -4639,7 +4676,7 @@ button:disabled {
 /* Think and Know-how: out of the main flow, a row below the result. */
 .bench-more {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 0.4rem;
   padding-block-start: 0.5rem;
   border-block-start: 1px solid var(--edge);
@@ -4649,37 +4686,6 @@ button:disabled {
 .bench-more .bench-know {
   inline-size: 100%;
   font-size: 0.9rem;
-}
-
-/* The role toggle: a two-option segmented control, each side in its own
-   colour and pattern so the choice reads without colour. */
-.bench-roles {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.4rem;
-}
-
-.bench-role {
-  text-align: center;
-  font-weight: 600;
-}
-
-.bench-hint {
-  margin: 0;
-}
-
-/* What will be tried, in words, right above the button. */
-.bench-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0.25rem 0 0;
-  font-weight: 600;
-}
-
-/* Each side is a chip of its own; the "·" is for the text-only reading. */
-.bench-summary > .dim {
-  display: none;
 }
 
 .bench-actions button {
@@ -4861,26 +4867,23 @@ button:disabled {
 }
 
 /*
- * Yellow is picked to use, blue to work on, green goes with what is picked
- * (guided and open help). All keep dark text on a light fill in either
- * theme, and none is colour alone: use has a solid border and ●, on a hatched
- * fill and ◆, a lit one green with a tick (its edge solid or dashed with the
- * role in hand), and each pick says
- * "use" or "on" in words.
+ * One meaning per colour. Amber is Use (its box, its chips, a picked tile),
+ * hatched blue is On, violet is Try and nothing else, and a faint green with
+ * a ✦ is a hint and nothing else. Amber and blue keep dark text on a light
+ * fill in either theme, and none is colour alone: a picked tile says ● or ◆
+ * in its slot and in words for a screen reader, and a hint says ✦.
  */
 .bench {
-  --pick: #f6d860;
-  --pick-edge: #8a6a00;
-  --pick-ink: #231b00;
-  --lit: #b7ecc4;
-  --lit-edge: #1d6b34;
-  --lit-ink: #07290f;
+  --use: #f6d860;
+  --use-edge: #8a6a00;
+  --use-ink: #231b00;
   --on: #bcd8fb;
   --on-stripe: #7fa9e0;
   --on-edge: #1d4f9c;
   --on-ink: #0a1d3a;
-  /* Try: its own colour, a strong violet, apart from Use yellow, On blue and
-     lit green; white text on it clears 7:1 in both themes. */
+  --hint: #1d6b34;
+  /* Try: its own colour, a strong violet, apart from Use amber and On blue;
+     white text on it clears 7:1 in both themes. */
   --try: #6b2fc0;
   --try-edge: #3f1380;
   --try-ink: #ffffff;
@@ -4891,6 +4894,7 @@ button:disabled {
 @media not (prefers-color-scheme: light) {
   .bench {
     --try-edge: #b08cf0;
+    --hint: #7fd29a;
   }
 }
 
@@ -4909,133 +4913,6 @@ button:disabled {
   color: var(--ink-dim);
   border: 1px solid var(--edge);
   opacity: 0.6;
-}
-
-/* The toggle stays at the top of the side panel's scroll, under the app's own
-   bar (which sits outside the scrolling region). */
-.bench-roles-sticky {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
-  padding-block: 0.4rem;
-  background: var(--ground);
-}
-
-/* A ghost of the role in hand on things not yet picked: ○ and a solid edge
-   to use, ◇ and a dashed edge to work on. Faint, so a pick still stands out. */
-.bench-thing-ghost-use {
-  border: 1px solid color-mix(in srgb, var(--pick-edge) 60%, var(--edge));
-}
-
-.bench-thing-ghost-on {
-  border: 1px dashed color-mix(in srgb, var(--on-edge) 60%, var(--edge));
-}
-
-.bench-ghost {
-  opacity: 0.45;
-}
-
-/* Nothing focused or scrolled to should end up under the sticky toggle. */
-.bench-thing,
-.bench-latest {
-  scroll-margin-block-start: 4.5rem;
-}
-
-.bench-thing-picked {
-  font-weight: 600;
-}
-
-/* Use: yellow, solid border, ●. */
-.bench-thing-use {
-  background: var(--pick);
-  color: var(--pick-ink);
-  border: 2px solid var(--pick-edge);
-}
-
-/* On: blue, hatched, ◆. A thing in both roles is hatched with the yellow
-   border: it is being used and worked on. */
-.bench-thing-on {
-  background:
-    repeating-linear-gradient(135deg, transparent 0 0.4rem, var(--on-stripe) 0.4rem 0.6rem),
-    var(--on);
-  color: var(--on-ink);
-  border: 2px dotted var(--on-edge);
-}
-
-/* Both: the left half is the Use yellow, the right half the On hatching. */
-.bench-thing-use.bench-thing-on {
-  background:
-    linear-gradient(90deg, var(--pick) 0 50%, transparent 50%),
-    repeating-linear-gradient(135deg, transparent 0 0.4rem, var(--on-stripe) 0.4rem 0.6rem),
-    var(--on);
-  border: 2px solid var(--pick-edge);
-  border-inline-end: 2px dotted var(--on-edge);
-}
-
-/* The summary wears the roles' colours, so it reads as the chips do. */
-.bench-summary-use,
-.bench-summary-on {
-  padding: 0.1rem 0.45rem;
-  border-radius: 0.3rem;
-}
-
-.bench-summary-use {
-  background: var(--pick);
-  color: var(--pick-ink);
-  border: 2px solid var(--pick-edge);
-}
-
-.bench-summary-on {
-  background:
-    repeating-linear-gradient(135deg, transparent 0 0.4rem, var(--on-stripe) 0.4rem 0.6rem),
-    var(--on);
-  color: var(--on-ink);
-  border: 2px dotted var(--on-edge);
-}
-
-.bench-role-use[aria-checked="true"] {
-  background: var(--pick);
-  color: var(--pick-ink);
-  border: 2px solid var(--pick-edge);
-}
-
-.bench-role-on[aria-checked="true"] {
-  background:
-    repeating-linear-gradient(135deg, transparent 0 0.4rem, var(--on-stripe) 0.4rem 0.6rem),
-    var(--on);
-  color: var(--on-ink);
-  border: 2px dotted var(--on-edge);
-}
-
-.bench-role-tag {
-  margin-inline-start: 0.25rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.bench-thing-lit {
-  background: var(--lit);
-  color: var(--lit-ink);
-  border: 2px solid var(--lit-edge);
-}
-
-/* A lit thing's edge follows the role in hand, like the ghosts: solid while
-   choosing what to use, dashed while choosing what to work on. */
-.bench-thing-lit.bench-thing-ghost-on {
-  border-style: dashed;
-}
-
-.bench-thing-picked .dim,
-.bench-thing-lit .dim {
-  color: inherit;
-  opacity: 0.75;
-}
-
-.bench-mark {
-  margin-inline-end: 0.35rem;
-  font-weight: 700;
 }
 
 .card-roles {
@@ -5060,20 +4937,352 @@ button:disabled {
   color: var(--ink-dim);
 }
 
-.bench-thing-picked .bench-new,
-.bench-thing-lit .bench-new {
-  color: inherit;
-}
-
-.bench-new {
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--life);
-}
-
 /* A result drawn where the player tapped sits just under the control. */
 .card .bench-latest {
   margin-block-start: 0.5rem;
+}
+
+/* A hint's key, only while something is hinted: quieter than a pick. */
+.bench-key {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--hint);
+}
+
+/*
+ * A tile never changes size. Fixed height, a constant 2px border, the name on
+ * up to two lines, and a slot at the right edge that is empty, ●, ◆, ●◆ or a
+ * faint ✦. Picking changes colour and the slot, nothing else.
+ */
+.bench-thing {
+  position: relative;
+  inline-size: 100%;
+  block-size: 3.5rem;
+  min-block-size: 3.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.25rem 0 0.75rem;
+  border: 2px solid var(--edge);
+  border-radius: 0.6rem;
+  font-weight: 500;
+  line-height: 1.15;
+  touch-action: manipulation;
+}
+
+.bench-thing-name {
+  flex: 1;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+
+.bench-slot {
+  flex: none;
+  inline-size: 2rem;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+/* New: a corner badge that takes no room. */
+.bench-new {
+  position: absolute;
+  inset-block-start: -0.35rem;
+  inset-inline-end: 0.4rem;
+  padding: 0 0.3rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #fff;
+  background: var(--life);
+  border-radius: 0.35rem;
+}
+
+/* A hint: a soft green tint and a faint ✦, quieter than any pick. */
+.bench-thing-lit {
+  background: color-mix(in srgb, var(--hint) 8%, var(--ground-raised));
+}
+
+.bench-thing-lit .bench-slot {
+  color: var(--hint);
+  opacity: 0.8;
+}
+
+/* Use: amber. */
+.bench-thing-use {
+  background: var(--use);
+  color: var(--use-ink);
+  border-color: var(--use-edge);
+}
+
+/* On: hatched blue. In both, the left half is amber and the right hatched. */
+.bench-thing-on {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--on) 0 0.5rem,
+    var(--on-stripe) 0.5rem 0.7rem
+  );
+  color: var(--on-ink);
+  border-color: var(--on-edge);
+}
+
+.bench-thing-use.bench-thing-on {
+  background:
+    linear-gradient(90deg, var(--use) 50%, transparent 50%),
+    repeating-linear-gradient(135deg, var(--on) 0 0.5rem, var(--on-stripe) 0.5rem 0.7rem);
+}
+
+.bench-thing-picked .dim {
+  color: inherit;
+  opacity: 0.75;
+}
+
+/* The tray, pinned to the foot of the panel while the list scrolls. */
+.bench > .bench-tray {
+  position: sticky;
+  /* The side panel has 1.25rem of padding, which a sticky edge stays inside. */
+  inset-block-end: -1.25rem;
+  z-index: 1;
+  margin-inline: -1.25rem;
+  margin-block-end: -1.25rem;
+  padding: 0.6rem 0.8rem 0.8rem;
+  background: var(--ground-raised);
+  border-block-start: 1px solid var(--edge);
+  box-shadow: 0 -0.4rem 0.9rem rgb(0 0 0 / 0.12);
+}
+
+.bench-tray-said {
+  max-block-size: 38vh;
+  overflow-y: auto;
+  margin-block-end: 0.6rem;
+}
+
+.bench-boxes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.1rem minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.bench-arrow {
+  display: grid;
+  place-items: center;
+  color: var(--ink-dim);
+}
+
+.bench-box {
+  position: relative;
+  min-block-size: 4.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.4rem 0.5rem 0.5rem;
+  background: var(--ground);
+  border: 2px solid var(--edge);
+  border-radius: 0.75rem;
+}
+
+/* The radio is the label, stretched over the whole box; chips sit above it. */
+.bench-box .bench-box-radio {
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-align: start;
+}
+
+.bench-box-radio::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.bench-box-radio:focus-visible {
+  outline: none;
+}
+
+.bench-box:has(.bench-box-radio:focus-visible) {
+  outline: 3px solid var(--try);
+  outline-offset: 2px;
+}
+
+.bench-box-say {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--ink-dim);
+}
+
+.bench-box-active.bench-box-use {
+  border-color: var(--use-edge);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--use) 70%, transparent);
+}
+
+.bench-box-active.bench-box-on {
+  border-color: var(--on-edge);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--on) 90%, transparent);
+}
+
+.bench-chips {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+/* A chip is small, but its tap reaches further than it looks. */
+.bench .bench-chip {
+  position: relative;
+  min-block-size: 0;
+  max-inline-size: 100%;
+  padding: 0.15rem 0.4rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  border: 0;
+  border-radius: 0.4rem;
+}
+
+.bench-chip::before {
+  content: "";
+  position: absolute;
+  inset: -0.4rem -0.2rem;
+}
+
+.bench-box-use .bench-chip {
+  background: var(--use);
+  color: var(--use-ink);
+}
+
+.bench-box-on .bench-chip {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--on) 0 0.4rem,
+    var(--on-stripe) 0.4rem 0.55rem
+  );
+  color: var(--on-ink);
+}
+
+.bench-note {
+  margin: 0.4rem 0.1rem 0;
+  min-block-size: 0;
+  font-size: 0.85rem;
+  color: var(--on-edge);
+}
+
+@media not (prefers-color-scheme: light) {
+  .bench-note {
+    color: var(--on);
+  }
+}
+
+.bench-sentence {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  margin: 0.3rem 0.1rem;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+/* The explainer: a sheet over the bench. */
+.bench-help-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.bench-help {
+  inline-size: min(100%, 28rem);
+  max-block-size: 92%;
+  overflow-y: auto;
+  padding: 1.1rem 1.1rem 1.25rem;
+  background: var(--ground-raised);
+  color: var(--ink);
+  border-radius: 1rem 1rem 0 0;
+}
+
+.bench .bench-help h3 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font);
+  font-size: 1.35rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.bench-help-step {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  margin-block-end: 0.9rem;
+}
+
+.bench-help-step p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.bench-help-mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.bench-help-mini span {
+  padding: 0.25rem 0.4rem;
+  border: 2px solid var(--edge);
+  border-radius: 0.4rem;
+}
+
+.bench-help-mini .bench-help-use {
+  background: var(--use);
+  border-color: var(--use-edge);
+  color: var(--use-ink);
+}
+
+.bench-help-mini .bench-help-on {
+  background: repeating-linear-gradient(135deg, var(--on) 0 0.4rem, var(--on-stripe) 0.4rem 0.55rem);
+  border-color: var(--on-edge);
+  color: var(--on-ink);
+}
+
+.bench-help-mini .bench-help-try {
+  background: var(--try);
+  border-color: var(--try);
+  color: var(--try-ink);
+}
+
+.bench-help .bench-go {
+  inline-size: 100%;
+}
+
+
+/* In the tray the result is a note, not a page: smaller type, and it scrolls
+   inside itself so the boxes and Try stay in reach on a phone. */
+.bench-tray-said {
+  max-block-size: 30vh;
+}
+
+.bench-tray .bench-latest {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.bench-tray .bench-latest .line {
+  margin: 0.15rem 0;
+  font-size: inherit;
+  line-height: inherit;
 }

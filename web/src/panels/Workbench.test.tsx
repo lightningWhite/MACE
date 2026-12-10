@@ -9,12 +9,20 @@
 
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { ChooseOption, Workbench as Bench } from "../protocol";
+import highlight from "../test/highlight.json";
 import { afterCraft, craftOpening } from "../test/wire";
 import type { Line } from "../transcript";
 import { Workbench } from "./Workbench";
+
+// The explainer opens by itself the first time; the tests that are not about
+// it have seen it.
+beforeEach(() => {
+  window.localStorage.clear();
+  window.localStorage.setItem("mace:bench-help", "1");
+});
 
 afterEach(cleanup);
 
@@ -49,6 +57,10 @@ const blue = (name: string) => thing(name).className.includes("bench-thing-on");
 const role = (name: "Use" | "On") =>
   screen.getByRole("radio", { name: new RegExp(`^(. )?${name}$`) });
 const tryIt = () => screen.getByRole("button", { name: "Try it" });
+const sentence = () => document.querySelector(".bench-sentence")?.textContent ?? "";
+const box = (name: "Use" | "On") => role(name).closest(".bench-box") as HTMLElement;
+const chips = (name: "Use" | "On") =>
+  [...box(name).querySelectorAll(".bench-chip")].map((one) => one.textContent);
 const off = (button: HTMLElement) => button.getAttribute("aria-disabled") === "true";
 
 // The spear-test recording at its opening, at guided help. Groups, as the
@@ -62,7 +74,7 @@ it("lists the pack with quantities on one screen, with the Use role in hand", ()
   expect(role("Use").getAttribute("aria-checked")).toBe("true");
   expect(role("On").getAttribute("aria-checked")).toBe("false");
   expect(screen.getByRole("button", { name: /Flint Shard\s*×3/ })).toBeTruthy();
-  expect(screen.getByText(/Tap what to use:/)).toBeTruthy();
+  expect(screen.getByText("Tap things to use")).toBeTruthy();
   expect(screen.getByText("Nothing picked yet.")).toBeTruthy();
   expect(off(tryIt())).toBe(true);
 });
@@ -73,10 +85,10 @@ it("switches the role with the toggle", async () => {
   await user.click(role("On"));
   expect(role("On").getAttribute("aria-checked")).toBe("true");
   expect(role("Use").getAttribute("aria-checked")).toBe("false");
-  expect(screen.getByText(/Tap what to use it on/)).toBeTruthy();
+  expect(screen.getByText("Tap what to use them on")).toBeTruthy();
 });
 
-it("marks in the role in hand, with a pattern, a mark and a word for each role", async () => {
+it("marks a pick in its slot and in words for a reader, never in the tile's words", async () => {
   const user = userEvent.setup();
   draw(benchOf(craftOpening));
   await user.click(thing("Obsidian Blade"));
@@ -86,10 +98,98 @@ it("marks in the role in hand, with a pattern, a mark and a word for each role",
   expect(yellow("Obsidian Blade")).toBe(true);
   expect(blue("Obsidian Blade")).toBe(false);
   expect(blue("Stick")).toBe(true);
-  expect(thing("Obsidian Blade").textContent).toContain("●");
-  expect(thing("Obsidian Blade").textContent).toMatch(/\buse\b/);
-  expect(thing("Stick").textContent).toContain("◆");
-  expect(thing("Stick").textContent).toMatch(/\bon\b/);
+  const slot = (name: string) => thing(name).querySelector(".bench-slot");
+  expect(slot("Obsidian Blade")?.textContent).toBe("●");
+  expect(slot("Stick")?.textContent).toBe("◆");
+  expect(slot("Stick")?.getAttribute("aria-hidden")).toBe("true");
+  expect(thing("Obsidian Blade").getAttribute("aria-pressed")).toBe("true");
+  expect(thing("Obsidian Blade").querySelector(".visually-hidden")?.textContent).toMatch(
+    /picked to use/i,
+  );
+  expect(thing("Stick").querySelector(".visually-hidden")?.textContent).toMatch(/to use on/i);
+  expect(thing("Pebble").getAttribute("aria-pressed")).toBe("false");
+});
+
+it("never changes the size of a tile when it is picked: same classes but its colour, no extra words", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  const stable = (name: string) =>
+    thing(name)
+      .className.split(" ")
+      .filter((one) => !/^bench-thing-(use|on|picked|lit)$/.test(one))
+      .join(" ");
+  const before = { stick: stable("Stick"), text: thing("Stick").querySelector(".bench-thing-name")?.textContent };
+  await user.click(thing("Stick"));
+  await user.click(role("On"));
+  await user.click(thing("Stick"));
+  expect(stable("Stick")).toBe(before.stick);
+  expect(thing("Stick").querySelector(".bench-thing-name")?.textContent).toBe(before.text);
+  // No USE/ON word, no ghost mark, no tick: only the slot at the right edge.
+  const seen = [...thing("Stick").children]
+    .filter((one) => !one.className.includes("visually-hidden"))
+    .map((one) => one.textContent)
+    .join(" ");
+  expect(seen).not.toMatch(/\b(use|on)\b/i);
+  expect(document.querySelector(".bench-ghost, .bench-role-tag, .bench-mark")).toBeNull();
+  expect(thing("Stick").querySelector(".bench-slot")?.textContent).toBe("●◆");
+});
+
+it("keeps what is picked as chips in its box, and a chip takes it out", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  await user.click(thing("Obsidian Blade"));
+  await user.click(thing("Flint Shard"));
+  await user.click(role("On"));
+  await user.click(thing("Stick"));
+  expect(chips("Use")).toEqual(["Obsidian Blade", "Flint Shard"]);
+  expect(chips("On")).toEqual(["Stick"]);
+
+  await user.click(screen.getByRole("button", { name: "Take Flint Shard out of Use" }));
+  expect(chips("Use")).toEqual(["Obsidian Blade"]);
+  expect(yellow("Flint Shard")).toBe(false);
+  // Taking a chip out does not change which box is being filled.
+  expect(role("On").getAttribute("aria-checked")).toBe("true");
+  await user.click(screen.getByRole("button", { name: "Take Stick out of On" }));
+  expect(chips("On")).toEqual([]);
+  expect(blue("Stick")).toBe(false);
+});
+
+it("reads the picks back as a sentence", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  expect(sentence()).toBe("Nothing picked yet.");
+  await user.click(thing("Obsidian Blade"));
+  expect(sentence()).toBe("Use the obsidian blade on …");
+  await user.click(thing("Flint Shard"));
+  expect(sentence()).toBe("Use the obsidian blade and the flint shard on …");
+  await user.click(role("On"));
+  await user.click(thing("Stick"));
+  expect(sentence()).toBe("Use the obsidian blade and the flint shard on the stick.");
+  await user.click(thing("Vine"));
+  expect(sentence()).toBe(
+    "Use the obsidian blade and the flint shard on the stick and the vine.",
+  );
+  expect(document.querySelector(".bench-sentence")?.getAttribute("aria-live")).toBe("polite");
+  await user.click(screen.getByRole("button", { name: "Clear" }));
+  expect(sentence()).toBe("Nothing picked yet.");
+
+  // Something to work on and nothing to use.
+  await user.click(role("On"));
+  await user.click(thing("Pebble"));
+  expect(sentence()).toBe("Use nothing on the pebble.");
+});
+
+it("says what to do in the box being filled", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  expect(screen.getByText("Tap things to use")).toBeTruthy();
+  await user.click(role("On"));
+  // Nothing in Use yet.
+  expect(screen.getByText("Tap what to use them on")).toBeTruthy();
+  await user.click(role("Use"));
+  await user.click(thing("Pebble"));
+  await user.click(role("On"));
+  expect(screen.getByText("Now tap what to use them on")).toBeTruthy();
 });
 
 it("lets go of a thing tapped twice in the same role", async () => {
@@ -112,7 +212,7 @@ it("moves a thing held singly to the other role when it is tapped there", async 
   await user.click(thing("Pebble"));
   expect(yellow("Pebble")).toBe(false);
   expect(blue("Pebble")).toBe(true);
-  expect(screen.getByText(/Use: nothing/)).toBeTruthy();
+  expect(sentence()).toBe("Use nothing on the pebble.");
 });
 
 it("lets a thing held in quantity carry both marks, and each is let go on its own", async () => {
@@ -124,17 +224,16 @@ it("lets a thing held in quantity carry both marks, and each is let go on its ow
   await user.click(thing("Flint Shard"));
   expect(yellow("Flint Shard")).toBe(true);
   expect(blue("Flint Shard")).toBe(true);
-  expect(thing("Flint Shard").textContent).toContain("●");
-  expect(thing("Flint Shard").textContent).toContain("◆");
-  expect(screen.getByText(/Use: Flint Shard/)).toBeTruthy();
-  expect(screen.getByText(/On: Flint Shard/)).toBeTruthy();
+  expect(thing("Flint Shard").querySelector(".bench-slot")?.textContent).toBe("●◆");
+  expect(chips("Use")).toEqual(["Flint Shard"]);
+  expect(chips("On")).toEqual(["Flint Shard"]);
 
   await user.click(thing("Flint Shard"));
   expect(blue("Flint Shard")).toBe(false);
   expect(yellow("Flint Shard")).toBe(true);
 });
 
-it("turns what goes with a use pick green with a mark of its own", async () => {
+it("hints what goes with a use pick with a faint ✦ of its own", async () => {
   const user = userEvent.setup();
   draw(benchOf(craftOpening));
   expect(document.querySelectorAll(".bench-thing-lit")).toHaveLength(0);
@@ -145,10 +244,14 @@ it("turns what goes with a use pick green with a mark of its own", async () => {
   expect(lit("Stick")).toBe(true);
   expect(lit("Vine")).toBe(true);
   expect(lit("Pebble")).toBe(false);
-  // Colour is not the only cue: a tick, and words for a screen reader.
-  expect(thing("Flint Shard").textContent).toContain("✓");
-  expect(thing("Flint Shard").textContent).toContain("goes with what you picked");
-  expect(thing("Pebble").textContent).not.toContain("✓");
+  // Colour is not the only cue: a ✦, and words for a screen reader.
+  expect(thing("Flint Shard").querySelector(".bench-slot")?.textContent).toBe("✦");
+  expect(thing("Flint Shard").textContent).toContain("Might go with your picks");
+  expect(thing("Pebble").querySelector(".bench-slot")?.textContent).toBe("");
+  // The key line says whose hint it is.
+  expect(document.querySelector(".bench-key")?.textContent).toBe(
+    "✦ might go with the obsidian blade",
+  );
   // A pick beats a light.
   expect(lit("Obsidian Blade")).toBe(false);
 });
@@ -198,21 +301,20 @@ it("lights nothing at strict help, where the engine sends no groups", async () =
   expect(document.querySelectorAll(".bench-thing-lit")).toHaveLength(0);
 });
 
-it("sums up the picks under the list, with Try directly beneath", async () => {
+it("pins the tray under the list, with the sentence above Try", async () => {
   const user = userEvent.setup();
   draw(benchOf(craftOpening));
   await user.click(thing("Obsidian Blade"));
-  expect(screen.getByText("Use: Obsidian Blade").parentElement?.textContent).toContain(
-    "On: nothing",
-  );
   await user.click(role("On"));
   await user.click(thing("Stick"));
-  await user.click(thing("Vine"));
-  const summary = screen.getByText("Use: Obsidian Blade").parentElement as HTMLElement;
-  expect(summary.textContent).toBe("● Use: Obsidian Blade · ◆ On: Stick, Vine");
   const list = screen.getByText("In your pack");
-  expect(list.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(summary.compareDocumentPosition(tryIt()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const tray = document.querySelector(".bench-tray") as HTMLElement;
+  const follows = (a: Node, b: Node) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  expect(follows(list, tray)).toBe(true);
+  expect(tray.contains(role("Use"))).toBe(true);
+  expect(tray.contains(tryIt())).toBe(true);
+  expect(follows(role("On"), document.querySelector(".bench-sentence") as Node)).toBe(true);
+  expect(follows(document.querySelector(".bench-sentence") as Node, tryIt())).toBe(true);
   expect(off(tryIt())).toBe(false);
 });
 
@@ -243,7 +345,7 @@ it("can try with only things to work on, and sends nothing to use", async () => 
     [],
     ["spear-test:pebble", "spear-test:vine"].sort(),
   ]);
-  expect(screen.getByText(/Use: nothing/)).toBeTruthy();
+  expect(sentence()).toBe("Use nothing on the pebble and the vine.");
 });
 
 it("Clear drops every pick and goes back to Use", async () => {
@@ -324,7 +426,7 @@ it("keeps the picks when the engine asks which was meant", async () => {
     />,
   );
   expect(blue("Pebble")).toBe(true);
-  expect(screen.getByText("On: Pebble")).toBeTruthy();
+  expect(chips("On")).toEqual(["Pebble"]);
 });
 
 it("thinks, and says what it costs", async () => {
@@ -468,7 +570,7 @@ it("does not send a remembered choice that is no longer on offer", async () => {
   expect(spies.onMake).toHaveBeenCalledWith("spear-test:crude-spear", {});
 });
 
-it("draws the result under Try, with the list and summary above it, and scrolls it into view", async () => {
+it("draws the result at the top of the tray, over the boxes, and scrolls it into view", async () => {
   const user = userEvent.setup();
   const scroll = vi.fn();
   window.HTMLElement.prototype.scrollIntoView = scroll;
@@ -493,10 +595,15 @@ it("draws the result under Try, with the list and summary above it, and scrolls 
   const list = screen.getByText("In your pack");
   const think = screen.getByRole("button", { name: /^Think/ });
   const follows = (a: Node, b: Node) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-  expect(follows(list, tryIt())).toBe(true);
-  expect(follows(tryIt(), result)).toBe(true);
-  // Think and Know-how sit below the result, out of the main flow.
-  expect(follows(result, think)).toBe(true);
+  const tray = document.querySelector(".bench-tray") as HTMLElement;
+  expect(tray.contains(result)).toBe(true);
+  expect(follows(list, result)).toBe(true);
+  expect(follows(result, role("Use"))).toBe(true);
+  expect(follows(result, tryIt())).toBe(true);
+  // Think stays with the list, and Know-how is in the heading row above it.
+  expect(follows(list, think)).toBe(true);
+  expect(tray.contains(think)).toBe(false);
+  expect(follows(screen.getByRole("button", { name: /^Know-how/ }), list)).toBe(true);
   expect(scroll).toHaveBeenCalledWith({ behavior: "smooth", block: "nearest" });
   expect(screen.getAllByRole("status")).toHaveLength(1);
 });
@@ -540,9 +647,7 @@ it("keeps the picks after a failure, so one thing can be changed and tried again
   const { user, spies } = await tryThenAnswer({ text: "You're onto something." });
   expect(yellow("Obsidian Blade")).toBe(true);
   expect(blue("Stick")).toBe(true);
-  expect(screen.getByText("Use: Obsidian Blade").parentElement?.textContent).toBe(
-    "● Use: Obsidian Blade · ◆ On: Stick",
-  );
+  expect(sentence()).toBe("Use the obsidian blade on the stick.");
   await user.click(thing("Vine"));
   await user.click(tryIt());
   expect(spies.onCraft).toHaveBeenCalledTimes(2);
@@ -670,10 +775,10 @@ it("lights a target's tools in the Use role when the target is picked first", as
   expect(lit("Stick")).toBe(false);
 });
 
-it("gives the toggle radio semantics and moves it with the arrow keys", async () => {
+it("gives the boxes radio semantics and moves between them with the arrow keys", async () => {
   const user = userEvent.setup();
   draw(benchOf(craftOpening));
-  expect(screen.getByRole("radiogroup", { name: "Role" })).toBeTruthy();
+  expect(screen.getByRole("radiogroup", { name: "Fill which box" })).toBeTruthy();
   role("Use").focus();
   await user.keyboard("{ArrowRight}");
   expect(role("On").getAttribute("aria-checked")).toBe("true");
@@ -734,41 +839,165 @@ it("forgets a pick that has gone from the bench", async () => {
   expect(off(tryIt())).toBe(true);
 });
 
-it("ghosts the role in hand on unpicked things, and lights nothing with nothing picked", async () => {
+it("has no ghosts: an unpicked thing looks the same in either box", async () => {
   const user = userEvent.setup();
   draw(benchOf(craftOpening));
-  expect(thing("Stick").className).toContain("bench-thing-ghost-use");
-  expect(thing("Stick").textContent).toContain("○");
+  const before = thing("Stick").className;
+  expect(thing("Stick").querySelector(".bench-slot")?.textContent).toBe("");
   await user.click(role("On"));
-  expect(thing("Stick").className).toContain("bench-thing-ghost-on");
-  expect(thing("Stick").className).not.toContain("bench-thing-ghost-use");
-  expect(thing("Stick").textContent).toContain("◇");
-  expect(lit("Stick")).toBe(false);
+  expect(thing("Stick").className).toBe(before);
+  expect(thing("Stick").textContent).not.toMatch(/[○◇]/);
   expect(document.querySelectorAll(".bench-thing-lit").length).toBe(0);
-  // The ghost is decoration: the radio group is what a reader hears.
-  expect(thing("Stick").querySelector(".bench-ghost")?.getAttribute("aria-hidden")).toBe("true");
 });
 
-it("drops the ghost from a picked thing and keeps it on a lit one", async () => {
+it("keeps a hint on a thing while its box is being filled and drops it once it is picked", async () => {
   const user = userEvent.setup();
   draw(benchOf(craftOpening));
   await user.click(thing("Obsidian Blade"));
-  expect(thing("Obsidian Blade").className).not.toContain("bench-thing-ghost");
-  expect(thing("Obsidian Blade").textContent).not.toContain("○");
   const lights = [...document.querySelectorAll<HTMLElement>(".bench-thing-lit")];
   expect(lights.length).toBeGreaterThan(0);
-  for (const one of lights) {
-    expect(one.className).toContain("bench-thing-ghost-use");
-    expect(one.textContent).toContain("○");
-    expect(one.textContent).toContain("✓");
-  }
+  for (const one of lights) expect(one.querySelector(".bench-slot")?.textContent).toBe("✦");
+  expect(thing("Obsidian Blade").querySelector(".bench-slot")?.textContent).toBe("●");
 });
 
-// jsdom has no layout, so this pins the hook the sticky CSS hangs on, not
-// the stickiness itself; the phone screenshots in the 4e review checked that.
-it("keeps the toggle in view while the list scrolls", () => {
+it("has no key line while nothing is hinted, and the On picks lead it when Use is empty", async () => {
+  const user = userEvent.setup();
   draw(benchOf(craftOpening));
-  expect(role("Use").parentElement?.className).toContain("bench-roles-sticky");
+  expect(document.querySelector(".bench-key")).toBeNull();
+  await user.click(role("On"));
+  await user.click(thing("Pebble"));
+  expect(document.querySelector(".bench-key")?.textContent).toBe("✦ might go with the pebble");
+});
+
+// jsdom has no layout, so this pins the hooks the sticky CSS hangs on, not
+// the stickiness itself; the phone screenshots (4f-2) checked that.
+it("keeps the tray outside the list that scrolls, in the panel", () => {
+  draw(benchOf(craftOpening));
+  const tray = document.querySelector(".bench-tray") as HTMLElement;
+  const list = document.querySelector(".bench-list") as HTMLElement;
+  expect(tray.parentElement).toBe(list.parentElement);
+  expect(list.contains(tray)).toBe(false);
+  expect(document.querySelector(".bench-roles-sticky")).toBeNull();
+});
+
+// The highlight cases' own bench (also checked by tests/test_craft_roles.py):
+// the axe is used on the branch and nothing else goes with it; the knife has
+// the flint and the striker to go with it.
+function tinyBench(): Bench {
+  return { ...benchOf(craftOpening), pack: highlight.bench as Bench["pack"], around: [] };
+}
+
+it("moves to On by itself, and says why, when only things to work on are left", async () => {
+  const user = userEvent.setup();
+  draw(tinyBench());
+  await user.click(thing("Axe"));
+  expect(role("On").getAttribute("aria-checked")).toBe("true");
+  expect(document.querySelector(".bench-note")?.textContent).toBe(
+    "Nothing else goes with the axe. Now tap what to use it on.",
+  );
+  expect(document.querySelector(".bench-note")?.getAttribute("aria-live")).toBe("polite");
+  // The note goes with the next tap.
+  await user.click(thing("Branch"));
+  expect(document.querySelector(".bench-note")?.textContent).toBe("");
+  expect(sentence()).toBe("Use the axe on the branch.");
+});
+
+it("says them when several things are used", async () => {
+  const user = userEvent.setup();
+  const bench = tinyBench();
+  // Two axes' worth: the second thing shares the axe's group and nothing else does.
+  const axe = bench.pack.find((one) => one.name === "Axe");
+  if (axe === undefined) throw new Error("no axe");
+  draw({
+    ...bench,
+    pack: [...bench.pack.filter((one) => one.name !== "Striker" && one.name !== "Knife" && one.name !== "Flint"), { ...axe, item: "tiny:hatchet", name: "Hatchet" }].map(
+      (one) => (one.name === "Hatchet" ? { ...one, asUsing: [1] } : one),
+    ),
+  });
+  await user.click(thing("Axe"));
+  // The hatchet is a partner in group 1, so the bench stays on Use.
+  expect(role("Use").getAttribute("aria-checked")).toBe("true");
+  await user.click(thing("Hatchet"));
+  expect(role("On").getAttribute("aria-checked")).toBe("true");
+  expect(document.querySelector(".bench-note")?.textContent).toBe(
+    "Nothing else goes with the axe and the hatchet. Now tap what to use them on.",
+  );
+});
+
+it("stays on Use when something else goes with the pick, and never switches on a tap in On", async () => {
+  const user = userEvent.setup();
+  draw(tinyBench());
+  await user.click(thing("Knife"));
+  expect(role("Use").getAttribute("aria-checked")).toBe("true");
+  expect(document.querySelector(".bench-note")?.textContent).toBe("");
+  // Tapping the box itself, then a thing, never moves it again.
+  await user.click(role("On"));
+  await user.click(thing("Husk"));
+  expect(role("On").getAttribute("aria-checked")).toBe("true");
+  await user.click(role("Use"));
+  await user.click(thing("Flint"));
+  expect(role("Use").getAttribute("aria-checked")).toBe("true");
+});
+
+it("does not switch when something to work on is already picked", async () => {
+  const user = userEvent.setup();
+  draw(tinyBench());
+  await user.click(role("On"));
+  await user.click(thing("Branch"));
+  await user.click(role("Use"));
+  await user.click(thing("Axe"));
+  expect(role("Use").getAttribute("aria-checked")).toBe("true");
+});
+
+it("opens the explainer by itself the first time, and not the second", async () => {
+  const user = userEvent.setup();
+  window.localStorage.removeItem("mace:bench-help");
+  const first = draw(benchOf(craftOpening));
+  void first;
+  const sheet = screen.getByRole("dialog", { name: "How the workbench works" });
+  expect(sheet).toBeTruthy();
+  // Focus is in the sheet.
+  const gotIt = within(sheet).getByRole("button", { name: "Got it" });
+  expect(document.activeElement).toBe(gotIt);
+  expect(sheet.textContent).toContain("✦");
+  await user.click(gotIt);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  // And back to the ? that opens it.
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "How the workbench works" }));
+  expect(window.localStorage.getItem("mace:bench-help")).toBe("1");
+
+  cleanup();
+  draw(benchOf(craftOpening));
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("opens the explainer from the ? and closes it with Escape", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  const help = screen.getByRole("button", { name: "How the workbench works" });
+  await user.click(help);
+  expect(screen.getByRole("dialog", { name: "How the workbench works" })).toBeTruthy();
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(help);
+});
+
+it("shows the explainer every time where the browser has no storage", () => {
+  const broken = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    throw new Error("no storage");
+  });
+  draw(benchOf(craftOpening));
+  expect(screen.getByRole("dialog", { name: "How the workbench works" })).toBeTruthy();
+  broken.mockRestore();
+});
+
+it("leaves Try off with nothing picked, and on once something is", async () => {
+  const user = userEvent.setup();
+  draw(benchOf(craftOpening));
+  expect(off(tryIt())).toBe(true);
+  expect(off(screen.getByRole("button", { name: "Clear" }))).toBe(true);
+  await user.click(thing("Stick"));
+  expect(off(tryIt())).toBe(false);
 });
 
 it("gives Try its own ready class, muted only when idle", async () => {

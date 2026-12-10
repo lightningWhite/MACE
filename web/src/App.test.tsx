@@ -962,6 +962,12 @@ describe("a playtest the wizard opened", () => {
 // ── The Workbench ─────────────────────────────────────────────────────────────
 
 describe("the workbench", () => {
+  // The explainer opens by itself the first time; the tests that are not about
+  // it have seen it.
+  beforeEach(() => {
+    window.localStorage.setItem("mace:bench-help", "1");
+  });
+
   it("is absent from a game without crafting", async () => {
     const user = userEvent.setup();
     stub(fakeService());
@@ -1065,6 +1071,19 @@ describe("the workbench", () => {
     expect(picked()).toBe(2);
     expect(document.querySelector(".bench-thing-on")?.textContent).toContain("Stick");
     expect(document.querySelector(".bench-thing-use")?.textContent).toContain("Pebble");
+  });
+
+  it("opens its explainer the first time the bench is opened, and not the next", async () => {
+    const user = userEvent.setup();
+    window.localStorage.removeItem("mace:bench-help");
+    await toBench(user, fakeService({ opening: craftOpening, script: craftSteps }));
+    const sheet = await screen.findByRole("dialog", { name: "How the workbench works" });
+    await user.click(within(sheet).getByRole("button", { name: "Got it" }));
+    expect(screen.queryByRole("dialog", { name: "How the workbench works" })).toBeNull();
+
+    await user.click(screen.getByRole("tab", { name: "Pack" }));
+    await user.click(screen.getByRole("tab", { name: "Bench" }));
+    expect(screen.queryByRole("dialog", { name: "How the workbench works" })).toBeNull();
   });
 
   it("comes down for what the world asks of the player", async () => {
