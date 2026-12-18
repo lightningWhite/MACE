@@ -45,6 +45,22 @@ KNOWN_UNBOUND: dict[tuple[str, str], str] = {
         "has no step for it yet (docs/15, left for step 6 proper)"
     ),
     (
+        "entities",
+        "item.worn.protects",
+    ): (
+        "a garment's protection (Island Escape's palm cape) is the worn half "
+        "of the same step 4d exposure work as fixture `shelter`; no wizard "
+        "step yet (docs/15, left for step 6 proper)"
+    ),
+    (
+        "locations",
+        "shelter",
+    ): (
+        "a place's own shelter (Island Escape's caves) is the location half "
+        "of the same step 4d exposure work as fixture `shelter`; no wizard "
+        "step yet (docs/15, left for step 6 proper)"
+    ),
+    (
         "game",
         "rules.exposure",
     ): (

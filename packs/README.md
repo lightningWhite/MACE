@@ -9,6 +9,7 @@ Content. No code lives here.
 | `scifi.core` | library | Station decks, hard vacuum, ion storms, drones, and a counter matrix of `duck` and `jam`. The genre-neutrality proof. |
 | `games/peasants-quest` | game | Four locations, a troll who wants paying, and seven days to reach the castle. |
 | `games/dead-air` | game | A dead relay, a failing station, one corridor, and a drone that has stopped taking orders. Built on `scifi.core` alone. |
+| `games/island-escape` | game | Castaway on a waking volcano in the Philippine Sea, December 2026. Survive, find a silent 1944 Navy float plane in a sea cave, charge it from the mountain, find where you are by the stars, and fly it home. About eighty minutes. |
 
 ```bash
 mace validate packs/                              # what CI runs
