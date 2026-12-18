@@ -34,6 +34,7 @@ from typing import Any
 
 from mace.content import Library
 from mace.engine.actions import Choose, Respond
+from mace.engine.combat.roster import fighter_for
 from mace.engine.conditions import RuleError
 from mace.engine.stats import pool_bounds
 from mace.engine.step import begin, context_for, step
@@ -406,6 +407,31 @@ def _arena(library: Library, pack_id: str, fights: Sequence[Sequence[str]]) -> L
     return Library(tuple(packs))
 
 
+def _answers(state: Any, library: Library) -> list[str]:
+    """The defense types the player can answer with in the fight under way.
+
+    Parameters
+    ----------
+    state : GameState
+        A playthrough with a fight in progress.
+    library : Library
+        The loaded content.
+
+    Returns
+    -------
+    list of str
+        The player's answers, in a stable order; empty if there is no fight.
+    """
+    fight = state.combat
+    if fight is None:
+        return []
+    context = context_for(library, state)
+    for combatant in fight.combatants:
+        if combatant.actor == state.player:
+            return list(fighter_for(combatant, context, cache={}).responses)
+    return []
+
+
 def _fight(
     library: Library,
     pack_id: str,
@@ -480,10 +506,16 @@ def _fight(
             continue
         pack, local = fight.tell.move.split(":")
         counters = list(library.pack(pack).moves[local].counters)
+        owned = _answers(result.state, library)
         if counters and dice.random() < reads:
             response = dice.choice(counters)
         else:
-            response = dice.choice(["block", "parry", "jump", "dodge", "strike"])
+            # A guess among the answers this player actually has, so a game
+            # whose answers are its own (a paddle's, a cockpit's) is measured
+            # by its own wrong reads and not by a fantasy pack's.
+            response = dice.choice(
+                owned or ["block", "parry", "jump", "dodge", "strike"]
+            )
         ideal = (3 * fight.tell.window_ms) // 4
         slop = int((1.0 - aims) * fight.tell.window_ms * 0.5)
         elapsed = max(0, ideal + (dice.randint(-slop, slop) if slop else 0))
@@ -492,7 +524,7 @@ def _fight(
         except RuleError:  # a response this player cannot afford or lacks
             result = step(
                 result.state,
-                Respond(dice.choice(["block", "dodge", "strike"]), ideal),
+                Respond(dice.choice(owned or ["block", "dodge", "strike"]), ideal),
                 library,
             )
     ended = [e for e in result.events if e.kind == "combat.end"]

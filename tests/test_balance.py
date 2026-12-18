@@ -210,3 +210,95 @@ def test_a_short_sweet_band_is_noted_not_warned(tmp_path: Path) -> None:
     found = [p for p in report.problems if "rarely land" in p.message]
     assert [p.object_id for p in found] == ["wallop"]
     assert found[0].severity is Severity.NOTE
+
+
+def answer_pack(root: Path, guard: str, duck: str) -> Path:
+    """The brute's arena again, with the hero's two answers renamed.
+
+    Parameters
+    ----------
+    root : Path
+        Where to write it.
+    guard, duck : str
+        The defense types of the answer that beats the brute's swing and of
+        the one that does not.
+
+    Returns
+    -------
+    Path
+        The pack directory.
+    """
+    content: dict[str, Any] = {
+        "moves": [
+            {"id": "guard", "kind": "defense", "type": guard, "cost": 4},
+            {"id": "duck", "kind": "defense", "type": duck, "cost": 3},
+            {
+                "id": "wallop",
+                "type": "slash",
+                "tell": "It swings.",
+                "windupMs": 1000,
+                "counters": [guard],
+                "cost": 5,
+                "damage": {"min": 12, "max": 12},
+            },
+        ],
+        "combatProfiles": [
+            {"id": "hero-style", "moves": ["guard", "duck"]},
+            {
+                "id": "brute-style",
+                "moves": ["wallop"],
+                "patterns": [{"sequence": ["wallop"]}],
+            },
+        ],
+        "entities": [
+            {
+                "id": "hero",
+                "kind": "actor",
+                "name": "Hero",
+                "playable": True,
+                "stats": {
+                    "hitpoints": {"base": 40, "max": 40},
+                    "stamina": {"base": 40, "max": 40},
+                    "strength": {"base": 50},
+                    "speed": {"base": 50},
+                },
+                "combat": {"profile": "hero-style"},
+                "equipment": {"mainHand": "club"},
+            },
+            fighter("brute", 40),
+            {
+                "id": "club",
+                "kind": "item",
+                "name": "Club",
+                "item": {"equipSlot": "mainHand", "damage": {"min": 4, "max": 4}},
+            },
+        ],
+        "locations": [{"id": "yard", "name": "The Yard", "exits": []}],
+    }
+    manifest = {
+        "name": "Arena",
+        "player": {"entity": "hero", "startLocation": "yard"},
+        "rules": {"combatMode": "reflex"},
+        "winConditions": [{"flag": {"entity": "hero", "flag": "done"}}],
+    }
+    return write_pack(
+        root,
+        "arena",
+        kind="game",
+        files={"world.yml": content, "game.yml": {"game": manifest}},
+    )
+
+
+def test_a_wrong_read_is_one_of_the_players_own_answers(tmp_path: Path) -> None:
+    """Renaming a game's answers must not change what a fight measures.
+
+    The simulated player's wrong reads used to come from a fixed list of
+    fantasy answers, so a game whose answers were its own (a paddle's
+    `bow-into-it`, a cockpit's `ease-back`) had every wrong read refused and
+    retried for free, and a novice looked as good as an expert.
+    """
+    plain = load_library(answer_pack(tmp_path / "plain", "block", "dodge"))
+    own = load_library(answer_pack(tmp_path / "own", "tack", "jibe"))
+    first = measure(plain, "arena", [["brute"]], runs=20).record()
+    second = measure(own, "arena", [["brute"]], runs=20).record()
+    assert first["fights"] == second["fights"]
