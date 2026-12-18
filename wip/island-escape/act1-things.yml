@@ -9,9 +9,12 @@ entities:
     playable: true
     description: "Bruised, soaked, alive, and a long way from where you were going."
     tags: [human]
+    # Act II (act2b-combat.yml): the castaway has no moves of their own. Every
+    # answer in a fight comes from what is in the hand.
+    combat: {profile: castaway-profile}
     stats:
       hitpoints: {base: 34, max: 34}
-      stamina:   {base: 24, max: 24}
+      stamina:   {base: 34, max: 34}
       endurance: {base: 15}
       speed:     {base: 50}
       strength:  {base: 40}
@@ -26,7 +29,14 @@ entities:
     name: "Pocketknife"
     description: "One good edge for cutting, and a spine of honest steel that would throw a spark off something hard enough to strike it on. You have carried it for ten years and never once needed it like this."
     tags: [blade, steel]
-    item: {baseValue: 3}
+    # Held, it is what the python fight starts with (act2b-combat.yml): a dodge,
+    # a jump and a jab, and no reach to speak of.
+    item:
+      baseValue: 3
+      equipSlot: mainHand
+      damage: {min: 0, max: 1, type: pierce}
+      range: {min: 0, max: 3, sweetMin: 0.5, sweetMax: 2}
+      moves: [dodge, jump, knife-jab]
 
   - id: wet-shirt
     kind: item

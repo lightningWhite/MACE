@@ -90,3 +90,81 @@ rest until morning
 # DAY 5 (tick 205): the mountain.
 GOTO volcano-flank
 study the vents
+# The quest hands on to A Way Round here (day 5, early afternoon).
+
+# ── Act II, part two: A Way Round (days 5-8) ──────────────────────────────────
+# The dry grass ran out on the fourth fire; from here on tinder is husk, shredded
+# with the knife. Gather husks and fuel on the way down, then a banked fire.
+GOTO palm-grove
+gather some coconut husks
+gather some coconut husks
+GOTO driftwood-cove
+gather what the tide has left
+gather what the tide has left
+CRAFT pocketknife ON dry-husk
+CRAFT pocketknife flint-nodule dry-twig dry-twig dry-twig driftwood-limb ON tinder-bundle
+CRAFT driftwood-limb driftwood-limb ON campfire
+rest until morning
+?rest until morning
+# DAY 6. The swamp, with a knife. The python wins; that is the story. (Fights run
+# in auto mode here, and without the spear the knife cannot win.)
+gather what the tide has left
+gather what the tide has left
+GOTO swamp-edge
+wade in towards the bamboo
+# Carried out onto the swamp edge. Green poles while we are here, then home to the fire.
+cut a straight green pole
+cut a straight green pole
+GOTO driftwood-cove
+# The spear: a point cut with the knife, and hardened in the embers of a fire.
+CRAFT pocketknife ON dry-husk
+CRAFT pocketknife flint-nodule dry-twig dry-twig dry-twig driftwood-limb ON tinder-bundle
+CRAFT pocketknife green-limb ON campfire
+CRAFT driftwood-limb driftwood-limb ON campfire
+rest until morning
+?rest until morning
+# DAY 7. The spear in hand (the fight equips it). Fights run in auto mode, so if it
+# is lost (a novice's coin-toss) the python is still there: sleep it off at the
+# beach fire if need be, and go in again, up to three times in all. Once it is
+# beaten the swamp's arrival scene does not play, and the choice lines are skipped.
+gather what the tide has left
+gather what the tide has left
+GOTO swamp-edge
+wade in towards the bamboo
+?go in, spear first
+?wade in towards the bamboo
+?go in, spear first
+?wade in towards the bamboo
+?go in, spear first
+# Bamboo, rattan and resin once the python is gone.
+?cut some bamboo
+?cut some bamboo
+?cut some bamboo
+?cut some rattan
+?cut some rattan
+?scrape some resin
+GOTO lagoon-beach
+# A paddle from a driftwood limb (the knife's job), and the raft where it will launch.
+CRAFT pocketknife ON driftwood-limb
+CRAFT pocketknife rattan rattan rattan rattan ON bamboo-pole bamboo-pole bamboo-pole bamboo-pole bamboo-pole bamboo-pole
+# The surf. Watch the sets once more, rest for the stamina the day has cost, then
+# push off. Fights run in auto mode, so if the sea wins (capsized, back on the
+# beach) try again, up to three times; once it is won, the raft is not here to push.
+# Raw oysters for the hitpoints a python takes (a lost fight leaves you at 8).
+USE oyster
+USE oyster
+USE oyster
+USE oyster
+USE oyster
+USE oyster
+watch the breakers
+?rest a while
+?rest a while
+?push the raft off
+?push off, and paddle
+?rest a while
+?push the raft off
+?push off, and paddle
+?rest a while
+?push the raft off
+?push off, and paddle

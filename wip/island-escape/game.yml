@@ -54,8 +54,8 @@ game:
   winConditions:
     # TEMPORARY until Act IV: the-last-flight
     # (the real win is {questComplete: the-last-flight}; change onWin too).
-    # Act IIb moves it on to a-way-round, and so on.
-    - {questComplete: the-lay-of-the-land}
+    # Act IIb moved it on to a-way-round; Act III moves it on again, and so on.
+    - {questComplete: a-way-round}
 
   loseConditions:
     - {expr: "player.pools.hitpoints.current <= 0"}

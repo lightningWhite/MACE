@@ -57,12 +57,14 @@ story:
       after: [warm-enough-to-explore]
     - id: the-python
       title: The python in the swamp guards the bamboo
+      realizedBy: [quests/a-way-round, entities/the-python, entities/fire-hardened-spear, recipes/fire-hardened-spear, scenes/python-ambush, scenes/python-wins, scenes/python-defeated]
       notes: >
         You need bamboo and rattan from the swamp for a raft. A huge python.
         Fight it and lose (but live), make a fire-hardened spear, and beat it.
       after: [see-the-cave]
     - id: the-raft
       title: Build a raft and fight the breakers to get round to the cave
+      realizedBy: [recipes/raft, entities/raft, entities/bamboo-paddle, recipes/bamboo-paddle, entities/the-breakers, scenes/push-off-the-raft, scenes/round-the-headland]
       after: [the-python]
     - id: the-nightjar
       title: The plane in the cave, the pilot, and his journal
@@ -97,7 +99,7 @@ story:
   stubs:
     - {id: castaway, kind: character, name: "You, the castaway", becomes: entities/castaway}
     - {id: eli-marsh, kind: character, name: "Lt. (jg) Eli Marsh, USNR"}
-    - {id: the-python-stub, kind: character, name: "The python"}
+    - {id: the-python-stub, kind: character, name: "The python", becomes: entities/the-python}
     - {id: nightjar, kind: item, name: "The XN-1 Nightjar"}
     - {id: journal, kind: item, name: "Eli Marsh's journal"}
     - {id: sea-cave, kind: place, name: "The sea cave under the cliffs", becomes: locations/sea-cave}

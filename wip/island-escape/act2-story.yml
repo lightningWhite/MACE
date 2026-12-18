@@ -46,12 +46,11 @@ quests:
         journal: "There is something in a cave at the foot of the cliff, and there is no way down to it. That is a problem for tomorrow. The mountain, though, is a problem for today: the thread of smoke you saw from the knoll is a plume now, and the ground is warm. Go up on the flank and look at it properly. Find out how long you have."
         complete:
           - {flag: {entity: player, flag: saw-the-volcano}}
-    # SEAM (Act IIb): add `{advanceQuest: {quest: a-way-round}}` here when that
-    # quest exists. a-way-round is the swamp (bamboo, rattan, the python), the
-    # spear, the raft and the breakers. Until then, the temporary win in
-    # game.yml is questComplete: the-lay-of-the-land.
+    # Act IIb (act2b-story.yml): a-way-round is the swamp (bamboo, rattan, the
+    # python), the spear, the raft and the breakers.
     onComplete:
       - {playScene: what-you-know-now}
+      - {advanceQuest: {quest: a-way-round}}
 
 scenes:
 
@@ -138,7 +137,7 @@ scenes:
   - id: saddle-omens-early
     once: true
     when:
-      - {expr: "world.day <= 5"}
+      - {expr: "world.day <= 6"}
     else: saddle-omens-mid
     say:
       - "From up here the plume on the mountain stops looking like cloud. A cloud goes somewhere. This stands in one place, a long white thread from high on the north-eastern slope, going on being made. Grit has gathered in the lee of every stone, and it is grey, not black."
@@ -146,7 +145,7 @@ scenes:
   - id: saddle-omens-mid
     once: true
     when:
-      - {expr: "world.day >= 6 and world.day <= 9"}
+      - {expr: "world.day >= 7 and world.day <= 12"}
     else: saddle-omens-late
     say:
       - "The thread has grown into a plume. It goes straight up for a hundred metres before the wind catches it, and the wind carries a smell: eggs, matches, a struck stone. The grit is deeper in the lee of the rocks, and finer, and when you put your hand on the ground it is warm."
@@ -154,14 +153,14 @@ scenes:
   - id: saddle-omens-late
     once: true
     when:
-      - {expr: "world.day >= 10"}
+      - {expr: "world.day >= 13"}
     say:
       - "The plume is a column now, and the sun comes through it brown. The ground trembles every few minutes, a hum in the soles of your feet that you stop noticing and then notice. Ash lies on your shoulders. The whole north-eastern sky has a bruise in it. You are running out of days."
 
   - id: cliff-omens-early
     once: true
     when:
-      - {expr: "world.day <= 5"}
+      - {expr: "world.day <= 6"}
     else: cliff-omens-mid
     say:
       - "At the foot of the cliff, where the sea works at the rock, the water has a faint milky tinge, as if somebody had stirred ash into it."
@@ -169,7 +168,7 @@ scenes:
   - id: cliff-omens-mid
     once: true
     when:
-      - {expr: "world.day >= 6 and world.day <= 9"}
+      - {expr: "world.day >= 7 and world.day <= 12"}
     else: cliff-omens-late
     say:
       - "The milky stain has spread from the foot of the cliff in a long green tongue down the current, and the swell carries dead fish in it, pale bellies up, a hundred of them, a thousand. Nothing that lives in the sea likes what the sea is doing here."
@@ -177,14 +176,14 @@ scenes:
   - id: cliff-omens-late
     once: true
     when:
-      - {expr: "world.day >= 10"}
+      - {expr: "world.day >= 13"}
     say:
       - "The sea at the foot of the cliff is steaming. Not from cold: where the swell goes into the rock it comes back hot, and a thin white veil rises from the surf and sticks to the cliff-face. The air above the edge smells of burning."
 
   - id: flank-omens-early
     once: true
     when:
-      - {expr: "world.day <= 5"}
+      - {expr: "world.day <= 6"}
     else: flank-omens-mid
     say:
       - "Heat comes up through the soles of your feet, a gentle, steady warmth, like standing on a stone that has been in the sun all afternoon. Except that the sun is not on it."
@@ -192,7 +191,7 @@ scenes:
   - id: flank-omens-mid
     once: true
     when:
-      - {expr: "world.day >= 6 and world.day <= 9"}
+      - {expr: "world.day >= 7 and world.day <= 12"}
     else: flank-omens-late
     say:
       - "The cracks have widened since you first noticed them, and some of them have begun to hiss in earnest. Fresh yellow crystal is growing on the lips of the vents, bright as paint. The plume above you has a roar in it, now, like a river in the sky."
@@ -200,7 +199,7 @@ scenes:
   - id: flank-omens-late
     once: true
     when:
-      - {expr: "world.day >= 10"}
+      - {expr: "world.day >= 13"}
     say:
       - "The ground is not still. It shifts and settles under your boots, with small, ugly noises, and from the bottom of the deepest cracks comes a dull orange light that makes the steam above it glow. The mountain is awake, and it knows where you are. You should not be here for long."
 
@@ -248,9 +247,9 @@ scenes:
     say:
       - "You go slowly from crack to crack with your hand held out in front of you like a man feeling for a wall in the dark. The cinder is warm. Steam stands up out of a dozen fissures, white and wet and smelling of bad eggs, and where it comes out the rock is crusted with yellow crystals, sulphur, bright as custard and fresh. One crack, bigger than the rest, is hissing like a kettle."
       - "You do not know much about volcanoes. You know what you have seen on television. Gas and heat do not come out of a mountain that is asleep. A plume that grows. Warm streams. Warm stones. A grey dust on the leaves. Dead fish in the sea. This mountain was cold, once, and it is not now, and it is getting warmer."
-      - {text: "You try to think what a vulcanologist would say, and you cannot, but you can guess at what they would think. Not tomorrow. Not this week, probably. A week, maybe two. Not more.", when: {expr: "world.day <= 5"}}
-      - {text: "You do the sum again, and it is shorter than it was. A few days, perhaps; a week, at the very most. The plume has doubled since you first saw it. Whatever you mean to do, you had better be doing it.", when: {expr: "world.day >= 6 and world.day <= 9"}}
-      - {text: "You do not need to do the sum. It is now. It is today, or tomorrow, or the day after. Whatever you have been meaning to do with this island, it has to be done before the mountain finishes what it started.", when: {expr: "world.day >= 10"}}
+      - {text: "You try to think what a vulcanologist would say, and you cannot, but you can guess at what they would think. Not tomorrow. Not this week, probably. A week, maybe two. Not more.", when: {expr: "world.day <= 6"}}
+      - {text: "You do the sum again, and it is shorter than it was. A few days, perhaps; a week, at the very most. The plume has doubled since you first saw it. Whatever you mean to do, you had better be doing it.", when: {expr: "world.day >= 7 and world.day <= 12"}}
+      - {text: "You do not need to do the sum. It is now. It is today, or tomorrow, or the day after. Whatever you have been meaning to do with this island, it has to be done before the mountain finishes what it started.", when: {expr: "world.day >= 13"}}
     effects:
       - {setFlag: {entity: player, flag: saw-the-volcano}}
       - {advanceTime: {ticks: 1}}
@@ -289,12 +288,12 @@ scenes:
       - "You sit on the warm black ground, out of the wind, and put it together. There is a cave at the foot of the windward cliff, and in the cave there is something that a person made. You cannot get down to it, and you cannot get at it from the sea on the windward side. You could from the lagoon, though: from the east, round the point, past the surf, on something that floats. For that you will need something to build with, long straight things, and something to bind them. You have seen bamboo, in the swamp, and rattan hanging from the trees. And you have seen the track in the mud."
       - "And behind you, the mountain. A week, maybe two."
 
-  # TEMPORARY until Act IIb: the quest a-way-round starts here. The real win is
-  # the rescue and the epilogue (the-last-flight); this is a stand-in so the
-  # part has an end of its own.
+  # TEMPORARY until Act III: the quest the-nightjar starts after a-way-round.
+  # The real win is the rescue and the epilogue (the-last-flight); this is a
+  # stand-in so the part has an end of its own.
   - id: to-be-continued
     say:
-      - "Here the second part of the story ends, for now. You have found water, food and warmth, and you have seen what is in the cave and what the mountain is doing. The raft, the swamp and the sea are still ahead. (The rest of Island Escape is still being built.)"
+      - "Here the second part of the story ends, for now. You have found water, food and warmth, a spear and a raft, you have beaten a python and a reef, and you are in the cave under the cliff with something pale and strange on the shingle in front of you. The plane, the pilot, and the mountain are still ahead. (The rest of Island Escape is still being built.)"
 
   # ── A little of the island's own life (flavour, rolled by the tables below) ──
 

@@ -1,0 +1,126 @@
+# ── Act II, part two: A Way Round — the swamp, the spear, the raft, the surf ──
+# Same rule as before: a description makes the player think of the tag, the
+# recipe (act2b-crafting.yml) asks for the tag.
+entities:
+
+  # ── The swamp's three gifts (gatherable only once the python is beaten) ────
+  # The python is the reason there are scenes here and not just a gather: the
+  # swamp's `onArrive` (act2b-story.yml) starts the fight until `python-beaten`
+  # is set, and these scenes only show after it.
+  - id: bamboo-stand
+    kind: fixture
+    name: "The Bamboo"
+    description:
+      - "Clumps of giant bamboo as thick as a thigh at the foot, sixty feet tall, creaking and clacking against each other in the wind like a ship's timbers. The poles are green, straight, hollow, and light: there is no better material on this island for something that must float."
+    scenes: [cut-bamboo]
+
+  - id: rattan-tangle
+    kind: fixture
+    name: "The Rattan"
+    description:
+      - "Thorned, olive-green cables as thick as your finger hang in loops and hanks from the trees, the climbing palm that has the habit of strangling whatever it climbs. Peeled, it is the toughest, longest cordage the forest makes: the people of the Philippines have lashed houses and boats with it for ever."
+    scenes: [cut-rattan]
+
+  - id: resin-tree
+    kind: fixture
+    name: "The Resin Tree"
+    description:
+      - "One tree, grey and straight, weeping a pale amber-white resin from a split in its bark: thick as honey where it is fresh and hard as glass where it has set. It smells like a church. Nothing on this island sticks like it does."
+    scenes: [tap-resin]
+
+  # ── What the swamp gives ──────────────────────────────────────────────────
+  - id: bamboo-pole
+    kind: item
+    name: "Bamboo Pole"
+    description: "Four metres of green bamboo, straight as a mast and hollow, so light you could carry six. It floats like a cork, and it is strong, and that is exactly the problem a raft has."
+    tags: [bamboo, pole, float]
+    item: {baseValue: 2}
+
+  - id: rattan
+    kind: item
+    name: "Rattan"
+    description: "A long cable of peeled cane, pale and supple, as strong as rope and a good deal better in water. It holds a knot, and it tightens as it dries."
+    tags: [cordage, rattan, tough]
+    item: {baseValue: 2}
+
+  - id: tree-resin
+    kind: item
+    name: "Tree Resin"
+    description: "A fist of pale amber gum, sticky as tar. Warmed, it would run and seal a seam. Set, it is hard and waterproof. It is not, however, going to be a raft."
+    tags: [resin, sealant]
+    item: {baseValue: 2}
+
+  # ── The spear ─────────────────────────────────────────────────────────────
+  # A green pole with a point cut on it and hardened in the embers: the oldest
+  # weapon there is, and for this fight the right one. Held, it grants a dodge,
+  # a jump and a real thrust, and a reach of seven feet; the python's coil needs
+  # you inside three.
+  - id: fire-hardened-spear
+    kind: item
+    name: "Fire-Hardened Spear"
+    description: "A straight pole as long as you are tall and a half again, cut to a point and blackened in the embers, the tip gone dark and glassy-hard. The point is not stone and not steel, and it will go through a pig. It gives you seven feet between you and whatever you point it at. That is a great deal."
+    tags: [weapon, spear, pole]
+    item:
+      baseValue: 4
+      equipSlot: mainHand
+      damage: {min: 5, max: 9, type: pierce}
+      range: {min: 1, max: 9, sweetMin: 3.5, sweetMax: 6.5}
+      moves: [dodge, jump, spear-thrust]
+
+  # ── The paddle ────────────────────────────────────────────────────────────
+  - id: bamboo-paddle
+    kind: item
+    name: "Bamboo Paddle"
+    description: "A pole with a blade cut into one end: light, stiff, and not at all pretty. Held, it is the difference between a raft that is carried by the sea and one that goes where you point it: it lets you bow the raft into a wave, brace against one from the side, and drive hard when the sea gives you a gap."
+    tags: [tool, paddle]
+    item:
+      baseValue: 3
+      equipSlot: mainHand
+      damage: {min: 3, max: 5, type: way}
+      range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+      moves: [bow-into-it, lean-and-brace, paddle-hard]
+
+  # ── The raft ──────────────────────────────────────────────────────────────
+  # Placed at the lagoon beach by a recipe (act2b-crafting.yml), and waiting
+  # there. Six poles side by side and two cross-spars, lashed with rattan in
+  # the Philippine way (a *balsa*), and a good deal more seaworthy than it
+  # looks.
+  - id: raft
+    kind: fixture
+    stand: beside
+    name: "The Raft"
+    description:
+      - "Six bamboo poles side by side, two cross-spars across them, every crossing lashed with rattan in a tight diagonal. It is not a big raft: you can lie on it with your arms out and touch both rails. It floats, and it does not take on water through the deck, and it has the look of something that will go where you push it. It lies at the water's edge, ready."
+    tags: [vehicle]
+    scenes: [push-off-the-raft]
+
+  # ── The python and the sea ────────────────────────────────────────────────
+  # The python is not placed anywhere. The swamp's arrival scene starts the
+  # fight, and the engine spawns it for the fight.
+  - id: the-python
+    kind: actor
+    name: "The Python"
+    description: "A reticulated python, the longest snake on earth, and this one is a big one: seven metres of it, as thick as a man's thigh, patterned in the broken diamonds that give the species its name, and so well matched to the mud and the reeds that you saw it only when it moved. It does not hurry. It has never needed to."
+    tags: [snake, monster]
+    disposition: hostile
+    combat: {profile: python-profile}
+    stats:
+      hitpoints: {base: 85, max: 85}
+      stamina:   {base: 60, max: 60}
+      strength:  {base: 60}
+      speed:     {base: 45}
+
+  # The reef: not a creature, but it takes a turn like one. Its hitpoints are the
+  # distance to the other side of the surf.
+  - id: the-breakers
+    kind: actor
+    name: "The Breakers"
+    description: "The monsoon surf on the reef: sets of three and four, each bigger than the last, and then a lull. A hundred metres of white water between you and the open sea."
+    tags: [sea]
+    disposition: hostile
+    combat: {profile: breakers-profile}
+    stats:
+      hitpoints: {base: 45, max: 45}
+      stamina:   {base: 60, max: 60}
+      strength:  {base: 50}
+      speed:     {base: 50}

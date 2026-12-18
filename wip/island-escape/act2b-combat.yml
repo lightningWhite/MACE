@@ -1,0 +1,249 @@
+# ── Act II, part two: the two fights (the python, the breakers) ───────────────
+# Tempo combat (docs/07-combat.md). Two things to know about how this game
+# uses it:
+#
+#  * The castaway has no moves of their own (`castaway-profile` is empty).
+#    Every ANSWER comes from what is in the hand: the pocketknife grants a
+#    dodge, a jump and a jab; the fire-hardened spear grants the same dodge
+#    and jump and a real thrust; the bamboo paddle grants the three answers to
+#    the sea. A player who walks into the swamp with a knife has the right
+#    answers and no reach to use them with, and loses. That is the story.
+#  * Every defeat is a setback and not a death (the scenes that follow a loss
+#    leave you at a few hitpoints, somewhere safe, with the time gone).
+#
+# The counter matrix, as content:
+#
+#   python-strike  (lunge)    <- dodge      python-lash (sweep) <- jump
+#   python-coil    (grapple)  <- strike     python-sway (feint) <- strike
+#
+#   breaker-... (head sea)    <- bow-into-it     side-wave (beam sea) <- lean-and-brace
+#   the-lull    (feint)       <- paddle-hard
+moves:
+
+  # ── The answers (held items grant these) ──────────────────────────────────
+  # Cheap and total, or dear and partial. The knife and the spear share the
+  # dodge and the jump; what they differ in is the strike.
+  - id: dodge
+    kind: defense
+    name: "Dodge"
+    type: dodge
+    cost: 2
+    mitigation: 0.35
+
+  - id: jump
+    kind: defense
+    name: "Jump"
+    type: jump
+    cost: 3
+    mitigation: 0.40
+
+  # The knife's strike: a jab with three centimetres of steel. It interrupts a
+  # coil, in principle; in practice you are stabbing a drainpipe.
+  - id: knife-jab
+    kind: defense
+    name: "Jab"
+    type: strike
+    cost: 4
+    mitigation: 0.15
+    damage: {min: 0, max: 1, type: pierce}
+
+  # The spear's strike: the whole length of the shaft behind the point.
+  - id: spear-thrust
+    kind: defense
+    name: "Thrust"
+    type: strike
+    cost: 6
+    mitigation: 0.20
+    damage: {min: 2, max: 5, type: pierce}
+
+  # ── The paddle's answers ──────────────────────────────────────────────────
+  - id: bow-into-it
+    kind: defense
+    name: "Bow into it"
+    type: bow-into-it
+    cost: 2
+    mitigation: 0.55
+
+  - id: lean-and-brace
+    kind: defense
+    name: "Lean and brace"
+    type: lean-and-brace
+    cost: 3
+    mitigation: 0.55
+
+  # The damage-dealing answer, as `strike` is on land: when the sea gives you a
+  # gap, drive the paddle through it and make real way.
+  - id: paddle-hard
+    kind: defense
+    name: "Paddle hard"
+    type: paddle-hard
+    cost: 5
+    mitigation: 0.35
+    damage: {min: 1, max: 3, type: way}
+
+  # ── The python ────────────────────────────────────────────────────────────
+  # A reticulated python (Malayopython reticulatus): the longest snake there
+  # is, and native to the Philippines. Seven metres of it, as thick as a
+  # man's thigh. It does not poison and it does not chase; it ambushes, strikes
+  # to take hold, and coils. Real ones are slow to start and appallingly quick
+  # to finish. Four things it does, and a habit to each.
+  - id: python-strike
+    name: "Strike"
+    type: lunge
+    tell: "The head draws back into an S-curve, the neck cocked like a spring, the tongue flickering. It is going to strike."
+    vagueTell: "The great head draws back and goes still."
+    windupMs: 3000
+    counters: [dodge]
+    range: {min: 1, max: 10, sweetMin: 3.5, sweetMax: 7}
+    damage: {min: 3, max: 6, type: bite}
+    cost: 5
+
+  - id: python-coil
+    name: "Coil"
+    type: grapple
+    tell: "The head goes over your shoulder, and the body behind it begins to flow: loop on loop of muscle, round your legs, round your waist, thick as a thigh, and it is closing. It means to crush."
+    vagueTell: "Something thick slides across your feet and begins to rise."
+    windupMs: 4200
+    counters: [strike]
+    range: {min: 0, max: 5, sweetMin: 0.5, sweetMax: 3}
+    damage: {min: 4, max: 7, type: crush}
+    cost: 6
+
+  - id: python-lash
+    name: "Tail lash"
+    type: sweep
+    tell: "The tail comes up out of the black water behind it, thick as your arm and fast, scything round low through the reeds at your knees."
+    vagueTell: "The reeds behind the python thrash, and something comes round low."
+    windupMs: 3300
+    counters: [jump]
+    range: {min: 1, max: 9, sweetMin: 2.5, sweetMax: 7}
+    damage: {min: 2, max: 4, type: bludgeon}
+    cost: 5
+
+  # It sways, side to side, slow and hypnotic, and means nothing by it. A
+  # frightened person dodges it, and wastes the breath. The answer is to stand
+  # your ground and hit what is in front of you.
+  - id: python-sway
+    name: "Sway"
+    type: feint
+    feint: true
+    tell: "The head begins to sway, slow, side to side, the black eyes fixed on you. It is not coiled. It is not going to strike. It wants you to flinch."
+    vagueTell: "The head begins to sway."
+    windupMs: 3300
+    counters: [strike]
+    range: {min: 1, max: 10, sweetMin: 3, sweetMax: 7}
+    cost: 2
+
+  # ── The sea (the breakers) ────────────────────────────────────────────────
+  # A set of waves is a pattern, and so is a lull: three or four waves, each
+  # bigger than the last, and then a long slack in which the swell is only
+  # swell. Real surf does exactly this, which is why a person who has watched
+  # the reef for ten minutes can do what a person who has not cannot. The
+  # ranges are wide on purpose: the sea is not a thing you stand a spear's
+  # length from.
+  - id: small-breaker
+    name: "Small breaker"
+    type: head-sea
+    tell: "A short green ridge stands up ahead, dead on the bow, crested with white. It is not big. It is not going to be the last."
+    vagueTell: "A ridge of water stands up ahead."
+    windupMs: 3300
+    counters: [bow-into-it]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    damage: {min: 1, max: 2, type: water}
+    cost: 3
+
+  - id: breaker-dead-ahead
+    name: "Breaker dead ahead"
+    type: head-sea
+    tell: "A breaker stands up dead ahead, green and glassy and taller than the raft is long, the lip beginning to curl. It is coming straight at the bow."
+    vagueTell: "A wall of water stands up dead ahead."
+    windupMs: 3600
+    counters: [bow-into-it]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    damage: {min: 2, max: 3, type: water}
+    cost: 4
+
+  - id: the-big-one
+    name: "The big one"
+    type: head-sea
+    tell: "The last of the set, and the biggest: the sea draws up and up, black-green and hollow in front, until it blots out the sky. It is dead ahead, and it is going to break right on you."
+    vagueTell: "The horizon goes. There is only a wall."
+    windupMs: 4000
+    counters: [bow-into-it]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    damage: {min: 3, max: 5, type: water}
+    cost: 5
+
+  # A wave from the side tips a raft over; you lean into it and take the
+  # weight on the paddle, as a canoeist does a brace.
+  - id: side-wave
+    name: "Wave on the beam"
+    type: beam-sea
+    tell: "A swell lifts and comes at you from the side, the raft tilting, the near edge going down towards the water. It is going to roll you."
+    vagueTell: "The raft heels. Something is coming from the side."
+    windupMs: 3400
+    counters: [lean-and-brace]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    damage: {min: 2, max: 3, type: water}
+    cost: 4
+
+  # The pause that comes after the big one. It is the sea's own feint: the
+  # urge is to relax, or to go broadside, and the right thing is to put your
+  # back into the paddle and make way while it lasts.
+  - id: the-lull
+    name: "The lull"
+    type: feint
+    feint: true
+    tell: "The sea goes slack. The swell is only swell, and the reef a line of black rock, and every nerve says rest. It is a lull, not a rescue. Put your back into it."
+    vagueTell: "The sea goes strangely quiet."
+    windupMs: 3400
+    counters: [paddle-hard]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    cost: 2
+
+
+combatProfiles:
+
+  # You, with nothing in your hand. A person who has never fought a snake.
+  # Everything you can do, you do with what you are holding.
+  - id: castaway-profile
+    name: "The castaway"
+    moves: []
+    aggression: 0.5
+    tellClarity: 1.0
+
+  # The python. Every pattern has one signature a player can say out loud
+  # after two fights: it sways before it coils; it lashes, then strikes; and
+  # the sway-strike-strike is the opening, where the two bites are the dodge.
+  # The reach decides the rest: it has to close to coil (a spear keeps it at
+  # the end of the shaft, where its strike is strong but its coil is not).
+  - id: python-profile
+    name: "The python"
+    moves: [python-strike, python-coil, python-lash, python-sway]
+    aggression: 0.7
+    feintChance: 0.05
+    tellClarity: 0.8
+    fleeThreshold: 0.25
+    windedText: "The python's coils pump, and its tongue works. For a moment it is only a very large, very tired animal."
+    tiredText: "Its strikes are slowing; the head sways lower."
+    patterns:
+      - {sequence: [python-sway, python-strike, python-strike], weight: 40}
+      - {sequence: [python-lash, python-strike, python-coil], weight: 35}
+      - {sequence: [python-sway, python-coil, python-strike], weight: 25}
+
+  # The reef. A set (small, bigger, biggest), a beam sea, and the lull that
+  # follows. Three waves and a lull is the shape; a player who has watched the
+  # reef knows it.
+  - id: breakers-profile
+    name: "The breakers"
+    moves: [small-breaker, breaker-dead-ahead, the-big-one, side-wave, the-lull]
+    aggression: 0.75
+    feintChance: 0.0
+    tellClarity: 0.85
+    fleeThreshold: 0.0
+    windedText: "The set runs out, and for a few breaths the sea is only a long slow heave under the raft."
+    tiredText: "The sets are coming further apart."
+    patterns:
+      - {sequence: [small-breaker, breaker-dead-ahead, the-big-one, the-lull], weight: 55}
+      - {sequence: [small-breaker, side-wave, breaker-dead-ahead, the-big-one, the-lull], weight: 30}
+      - {sequence: [side-wave, breaker-dead-ahead, the-lull], weight: 15}

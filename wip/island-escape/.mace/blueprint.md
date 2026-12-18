@@ -18,8 +18,8 @@ setback and not a death (except the volcano, which is the clock). Four acts:
 | III | The Nightjar | 5–8 | The sea cave, the plane, the pilot, the journal, the lava tube, the steam vent, building a generator from the plane's own parts, charging the batteries. |
 | IV | Where in the World | 8–10 | Latitude from Polaris, longitude from the noon sun and your watch, plotting on a 1944 chart, choosing a heading; takeoff, the storm, the landing; wrong headings send you back. Rescue and epilogue. |
 
-The volcano erupts somewhere between day 13 and day 15 (a lose). A player who
-plays steadily leaves around day 8–10; wrong headings cost a day or so each.
+The volcano erupts on day 19 or 20 (a lose), with its last warning a day or two before. A player who
+plays steadily leaves around day 10–12; wrong headings cost a day or so each.
 
 ## Setting and history (keep it straight)
 
@@ -255,7 +255,7 @@ Flags (on `player`): `saw-the-cave`, `python-beaten`, `breakers-beaten`,
 `volcano-erupted`. A flag per wrong heading tried is fine.
 
 The volcano: pressure event `the-mountain-wakes`, scope region, both regions,
-`earliestDay: 13`, `latestDay: 15`, omens rising through the game (warm
+`latestDay: 20` (rate tuned so it erupts on day 19–20), omens rising through the game (warm
 ground, sulphur, tremors, ash fall, a glow at night, the sea steaming at the
 cliff foot), `imminent` on the last day, `onset` sets `volcano-erupted`; the
 game's `loseConditions` include that flag. Its `onLose` scene is the eruption.

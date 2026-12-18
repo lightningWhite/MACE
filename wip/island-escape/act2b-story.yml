@@ -1,0 +1,314 @@
+# ── Act II, part two: A Way Round (game days 4-6) ────────────────────────────
+# The cave cannot be reached from the cliff, and it cannot be reached from the
+# windward sea, so it has to be reached from the lagoon, round the headland, on
+# something that floats. Something that floats is bamboo; the bamboo is in a
+# swamp; and in the swamp is a reticulated python seven metres long.
+#
+# The shape of the part (the order of the stages is the order a first-time
+# player meets them; all of the conditions are facts that stay true, so a
+# player who builds the spear before the swamp, or the paddle before the raft,
+# loses nothing):
+#
+#   1. The swamp: the python wins. (A knife is not enough, on purpose.)
+#   2. A better weapon: a spear, hardened in the fire (act2b-crafting.yml).
+#   3. The python again, this time at a spear's length. (Reach decides it.)
+#   4. The raft and a paddle, at the lagoon beach.
+#   5. The breakers: three waves, a lull, and the way round to the cave.
+#
+# Both fights are tempo combat (act2b-combat.yml). A fight lost here is a
+# setback and never a death: every onLose leaves the player alive and moved
+# somewhere safe, with a few hitpoints and some hours gone.
+quests:
+  - id: a-way-round
+    name: "A Way Round"
+    summary: "Bamboo, a spear, a raft, and a sea to cross to reach the cave under the cliff."
+    stages:
+      - id: get-bamboo
+        journal: "The cave can only be reached from the sea, from the lagoon, round the point; and for that you need something that floats, and long, straight, hollow poles float better than anything. The bamboo is in the swamp, past the mangroves, and so is whatever made that trough in the mud. You have a pocketknife. Go and take a look, carefully."
+        complete:
+          - any:
+              - {flag: {entity: player, flag: lost-to-the-python}}
+              - {flag: {entity: player, flag: fled-the-python}}
+              - {flag: {entity: player, flag: python-beaten}}
+      - id: a-better-weapon
+        journal: "A python as long as a bus and thick as your thigh lives in the bamboo, and a pocketknife is a tool for cutting string. You need reach: a spear, long enough to keep its head at a pole's length. A straight, green pole (there are young mangroves at the swamp's edge), a point cut on it with the knife, and the point hardened in the embers: that is how it has always been done."
+        aims: [fire-hardened-spear, spear-from-driftwood]
+        complete:
+          - any:
+              - {holding: {item: fire-hardened-spear}}
+              - {flag: {entity: player, flag: python-beaten}}
+      - id: beat-the-python
+        journal: "You have your spear. Go back in. You have seen it work: it sways, and it means nothing; it strikes, twice, quick as a whip; it lashes low with its tail; and when it coils, it has you. Each of those has an answer, and the spear gives you the means: keep it at the end of the shaft, and when it coils, stab it. Seven feet is a great deal of distance."
+        complete:
+          - {flag: {entity: player, flag: python-beaten}}
+      - id: build-the-raft
+        journal: "The swamp is yours, and the python is somewhere deep in the water, nursing a wound and a grudge. Bring out six bamboo poles and four lengths of rattan. Build a raft, down on the lagoon beach where the water is calm, and cut a paddle (a driftwood limb will do; so will a spare pole): you will be steering, and there is a surf between you and the cave."
+        aims: [raft, bamboo-paddle]
+        complete:
+          - {flag: {entity: player, flag: raft-built}}
+          - {holding: {item: bamboo-paddle}}
+      - id: beat-the-breakers
+        journal: "The raft rides at the water's edge. Past the reef is the headland; round the headland, under the cliff, is the arch of the cave. Between you and the open sea is the notch in the reef, where the water goes through white, and the sets of breakers that come in threes and fours, each one bigger than the last, and then the lull. Watch the reef. Go through in the lull, and meet the waves bow-on."
+        complete:
+          - {flag: {entity: player, flag: breakers-beaten}}
+    # SEAM (Act III): the quest `the-nightjar` starts here (add
+    # `{advanceQuest: {quest: the-nightjar}}`). The player is in the sea cave
+    # (breakers-beaten, sea-cave revealed) with the raft left at lagoon-beach;
+    # the exits lagoon-beach <-> sea-cave are both gated on `breakers-beaten`,
+    # and the sea cave's own scenes (the plane, the pilot, the journal) are
+    # Act III's. Until then, the temporary win in game.yml is
+    # questComplete: a-way-round.
+    onComplete:
+      - {playScene: the-way-is-through}
+
+scenes:
+
+  # ── The swamp's edge: a pole to cut ───────────────────────────────────────
+  # A young mangrove makes a straight, dense, heavy pole, and the swamp edge
+  # grows them in rows. Renewable, because the green limbs from the broken
+  # bough may have gone into the lean-to, and a spear wants green wood.
+  - id: cut-mangrove-pole
+    prompt: "Cut a straight green pole from the young mangroves"
+    say:
+      - "You pick a sapling as thick as your wrist, grey-barked, ruler-straight, and saw through it at the root with the knife. It is heavy for its size, and as dense and hard as any wood on the island. Green, and full of sap. It would stay straight in the hand."
+    effects:
+      - {giveItem: {actor: player, item: green-limb, qty: 1}}
+      - {advanceTime: {ticks: 1}}
+
+  # ── The swamp ─────────────────────────────────────────────────────────────
+  # Played when the player arrives (`onArrive` on bamboo-swamp) until the
+  # python is beaten. The first time it is an ambush; after that, if the
+  # python is still there, a choice, so a player who has lost is not thrown
+  # back in by a mis-click. A python is a patient animal: it has not gone.
+  - id: python-ambush
+    when:
+      - {not: {flag: {entity: player, flag: python-beaten}}}
+      - {not: {flag: {entity: player, flag: met-the-python}}}
+    else: python-again
+    say:
+      - "You wade in with the black water to your shins, then your knees, and the bamboo closes over your head and the whole swamp creaks like a ship at sea. The poles are everything you hoped: green, straight, hollow, thick as your thigh. You choose one. You set the knife to it."
+      - "A bird goes up out of the reeds, squawking. A second. The frogs, which have been shouting since you came in, stop all at once."
+      - "And the mud in front of you, which you took for a log, lifts its head."
+      - "It is seven metres long and as thick as a man's thigh, patterned in broken diamonds the exact colour of mud and shadow, and you did not see it, and it did not need you to. A reticulated python, the longest snake on earth, in the one place on the island you needed to be. It tastes the air. And it comes for you."
+    effects:
+      - {setFlag: {entity: player, flag: met-the-python}}
+    goto: python-arm
+
+  - id: python-again
+    when:
+      - {not: {flag: {entity: player, flag: python-beaten}}}
+    say:
+      - "You stop at the edge of the bamboo. The trough through the reeds is fresh, and wet, and runs straight into the clumps ahead, where the shadows are darkest and the poles you need are thickest. Something shifts in the mud, a long, slow, heavy movement, and goes still. It is still here. It has been here all along."
+      - {text: "You have the spear. You can feel the weight of it in your hand, and the length of it, and a hand's breadth of nothing between you and whatever you point it at.", when: {holding: {item: fire-hardened-spear}}}
+      - {text: "You have a knife. The last time, it did not even scratch it.", when: {not: {holding: {item: fire-hardened-spear}}}}
+    choices:
+      - prompt: "Go in, spear first"
+        when: [{holding: {item: fire-hardened-spear}}]
+        goto: python-arm
+      - prompt: "Go in anyway, with only the knife"
+        when: [{not: {holding: {item: fire-hardened-spear}}}]
+        goto: python-arm
+      - prompt: "Back out, quietly, the way you came"
+        effects:
+          - {move: {to: swamp-edge}}
+          - {say: ["You back out with the mud sucking at your feet, one step at a time, and do not turn your back on the reeds until the mangroves close behind you. A better weapon, and then you will come again."]}
+
+  # What is in the hand when the fight starts is what answers (act2b-combat.yml),
+  # so the fight has to START with the right thing in it. The spear, if there is
+  # one in the pack; the spear, if it is already in the hand; otherwise the
+  # knife, and a python that has had the first strike.
+  # (`unequip` by slot first, so it works whether the thing is in the hand or in
+  # the pack, and `equip` then puts the right one there.)
+  - id: python-arm
+    when: [{holding: {item: fire-hardened-spear}}]
+    else: python-arm-knife
+    say:
+      - "You swing the spear up and level it. The point is steady. You plant your feet in the mud. The head draws back."
+    effects:
+      - {unequip: {actor: player, slot: mainHand}}
+      - {equip: {actor: player, item: fire-hardened-spear}}
+    goto: python-fight
+
+  - id: python-arm-knife
+    effects:
+      - {unequip: {actor: player, slot: mainHand}}
+      - {equip: {actor: player, item: pocketknife}}
+    goto: python-bitten
+
+  # With only a knife you do not get the chance to be careful. The first strike
+  # lands before you have your balance: a bite (it does not poison, and it does
+  # not need to) and a blow that knocks you off your feet, and then the fight is
+  # on, with you already hurt.
+  - id: python-bitten
+    say:
+      - "You get the knife up. You get it up a half-second after the head arrives, and the blow of it, a ram of muscle, takes you in the side and knocks you flat in the water. Rows of backward-curved teeth rake your arm. The knife, in your fist, goes into the python's neck and bounces off. It is like stabbing a car tyre."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 14}}
+      - {adjustStat: {actor: player, stat: stamina, delta: -6, reason: "the first blow"}}
+    goto: python-fight
+
+  - id: python-fight
+    effects:
+      - startCombat:
+          against: [the-python]
+          canFlee: true
+          onWin: python-defeated
+          onLose: python-wins
+          onFlee: python-flees
+
+  # LOSE: a setback, not a death. A python kills by squeezing, and it tightens
+  # each time you breathe out; the trick of getting free is to make it let go,
+  # which a hurt one will. The player gets out half-drowned, moved to the edge,
+  # at 8 hitpoints, with the best part of a morning gone.
+  - id: python-wins
+    visible: false
+    say:
+      - "The coils close. You feel them, the long, warm, muscular loops of it, one round your legs, one round your waist, and then your ribs, and each time you let out a breath it takes up the slack. The bamboo, and the sky, go dark and then pale, and then you are underwater."
+      - "You do not know how you get free. You remember the knife, and a place on the snake's flank where the pattern ran thin, and the grip changing, as a hold does when its owner shifts it. You remember mud. You crawl for a very long time."
+      - "You wake on the sand at the edge of the mangroves, on your face, with the water lapping at your feet and your whole chest an ache. You are alive. That is the whole of the good news. Your arm is torn from the wrist to the elbow, and there is a bruise the shape of a coil all the way round you."
+      - "The knife is still in your hand. It is not much of a weapon. It never was one. What you need is distance: something with a point on it, and a hand's breadth of nothing between you and the thing at the other end of it."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 8}}
+      - {setFlag: {entity: player, flag: lost-to-the-python}}
+      - {move: {to: swamp-edge}}
+      - {advanceTime: {ticks: 6}}
+
+  - id: python-flees
+    visible: false
+    say:
+      - "You break for the mangroves with the reeds whipping your face and the mud pulling at your legs and do not look round. It does not follow. A python that has missed its ambush seldom does: it settles back into the mud to wait for the next thing that wades in, and you have got out, with a torn sleeve, a thumping heart, and the idea that you will be back."
+    effects:
+      - {setFlag: {entity: player, flag: fled-the-python}}
+      - {move: {to: swamp-edge}}
+      - {advanceTime: {ticks: 2}}
+
+  # WIN: kind, and true to a snake. A hurt python does not fight on: it wants only
+  # to be gone, and it goes, into the deep water beyond the bamboo, and it does not come back.
+  - id: python-defeated
+    visible: false
+    say:
+      - "The spear takes it in the neck, a hand behind the head, and goes through the muscle and out of the far side. It does not die. It does the thing that a hurt snake does, which is to stop fighting and want only to leave. The coils pour off the reeds. The head, with the spear still caught in the scales, swings away from you, and then the whole long wounded length of it is moving: through the bamboo, through the reeds, down the trough in the mud, and into the deep water beyond, where it slides under with hardly a ripple and is gone."
+      - "You stand in the knee-deep water with the spear in your hands and your pulse in your ears, and slowly the frogs begin again. It does not come back. It will not. A python that has been hurt keeps away from the thing that hurt it. The bamboo is yours."
+    effects:
+      - {setFlag: {entity: player, flag: python-beaten}}
+      - {advanceTime: {ticks: 1}}
+
+  # ── The swamp's gifts, once it is safe ────────────────────────────────────
+  - id: cut-bamboo
+    prompt: "Cut some bamboo"
+    visible: [{flag: {entity: player, flag: python-beaten}}]
+    say:
+      - "You choose three poles, straight and long and as thick as your leg, and cut each through low with the knife, and let it fall, and trim the leaves. Bamboo is hollow, and light, and floats like cork, which is exactly what a raft is made of. You drag the poles out to the dry mud in a bundle. A raft wants six."
+    effects:
+      - {giveItem: {actor: player, item: bamboo-pole, qty: 3}}
+      - {adjustStat: {actor: player, stat: stamina, delta: -4, reason: "hard work"}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: cut-rattan
+    prompt: "Cut some rattan"
+    visible: [{flag: {entity: player, flag: python-beaten}}]
+    say:
+      - "You hack through the thorned cables and haul them down out of the trees, and strip the thorny sheath from them with the knife, working carefully, because the spines go through skin. What is left is a long, pale, supple cane. A raft's worth of lashing is four lengths."
+    effects:
+      - {giveItem: {actor: player, item: rattan, qty: 2}}
+      - {adjustStat: {actor: player, stat: stamina, delta: -3, reason: "hard work"}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: tap-resin
+    prompt: "Scrape some resin from the tree"
+    visible: [{flag: {entity: player, flag: python-beaten}}]
+    say:
+      - "You scrape the pale gum down into the crook of a palm frond with the back of the knife, and roll it into a fist-sized ball. It is warm from the sun, and sticks to everything but itself. A person might want that, for sealing a seam. You put it away carefully, in a place you will remember."
+    effects:
+      - {giveItem: {actor: player, item: tree-resin, qty: 2}}
+      - {advanceTime: {ticks: 1}}
+
+  # ── The raft, and the breakers ────────────────────────────────────────────
+  # The raft is a placed fixture at the lagoon beach (the recipe puts it there).
+  # Offered from the beach once it exists; pushing off needs the paddle.
+  - id: push-off-the-raft
+    prompt: "Push the raft off through the gap in the reef"
+    visible: [{not: {flag: {entity: player, flag: breakers-beaten}}}]
+    say:
+      - "You stand knee-deep with a hand on the raft's rail and look at the reef. It is exactly as you watched it: a set, a lull, a set. Three waves, or four, each one bigger than the last, standing up green and glassy and bursting white the length of the reef. And then the long slack, in which the swell is only swell. The notch is a hundred metres to the north. Past it the sea is only the sea."
+      - "There is a pattern to it. There is a pattern to everything, if you watch long enough. The waves come from the front, and you meet them bow-on, and you cannot take them from the side. And in the lull, the thing to do is not to rest."
+    choices:
+      - prompt: "Push off, and paddle for the gap"
+        when: [{holding: {item: bamboo-paddle}}]
+        showWhenUnavailable: true
+        unavailableHint: "(You would need a paddle. Cut one from a pole.)"
+        goto: breakers-arm
+      - prompt: "Not yet"
+        effects:
+          - {say: ["You wait with a hand on the rail and the water around your knees. There is no hurry, except that there is, and it is the mountain."]}
+
+  # The paddle must be in the hand: it is where the answers come from.
+  - id: breakers-arm
+    say:
+      - "You settle the paddle in your hands, and wade the raft out until the water lifts it, and kneel on the poles."
+    effects:
+      - {unequip: {actor: player, slot: mainHand}}
+      - {equip: {actor: player, item: bamboo-paddle}}
+    goto: breakers-fight
+
+  - id: breakers-fight
+    say:
+      - "The first of the set rears up in front of the notch. You dig in the paddle, and the raft, which is lighter than you thought, leaps."
+    effects:
+      - startCombat:
+          against: [the-breakers]
+          canFlee: true
+          onWin: through-the-breakers
+          onLose: capsized
+          onFlee: paddled-back-in
+
+  # LOSE: capsized. The raft is lashed with rattan and does not come apart: it
+  # drifts in on the next set, upside down and a bit battered, and is still a
+  # raft. So are you, very nearly.
+  - id: capsized
+    visible: false
+    say:
+      - "The sea takes the raft out from under you. One moment you are kneeling on the poles with the paddle in your hands, and the next you are underwater, and green, and turning, with the roar of it all around, and no up. You come up, eventually. You are on the reef, or what is under it, or against it, and then in the white water behind, and then the next set picks you up and puts you down like a parcel on the sand."
+      - "You lie on the beach and cough up the lagoon. The raft comes in with the next wave, upside down, one pole scraped bare, and grounds itself gently beside you, exactly as if it had meant to. The rattan held. It is the lashing of a people who have been crossing worse seas than this for a thousand years, and you are very glad of it."
+      - "You have lost nothing but an hour or two, and a little skin. The reef will still be there. It has a pattern. You will want to watch it again."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 8}}
+      - {advanceTime: {ticks: 4}}
+
+  - id: paddled-back-in
+    visible: false
+    say:
+      - "You back-paddle hard and the next wave lifts the raft and carries it, protesting, all the way back into the lagoon, and runs it up the sand. You lie on your back on the poles with your heart going. The reef has not moved. It will wait."
+    effects:
+      - {advanceTime: {ticks: 1}}
+
+  # WIN: the way through, and the way round. Two scenes: the surf, then the
+  # cliffs and the cave mouth. The second reveals the sea cave on the map and
+  # puts the player in it. SEAM (Act III): the sea cave has no `onArrive` yet.
+  # This scene gives the first dark impression; Act III builds the interior
+  # (the plane, the pilot's remains, the shingle shelf, the lava tube).
+  - id: through-the-breakers
+    visible: false
+    say:
+      - "The last wave of the set breaks behind you, and in the lull you put your back into the paddle and the raft goes through the gap like a seed through a thumb and forefinger. White water on either side, a long green swell underneath, and then nothing: the open water, rolling and big and empty, and the sky above it."
+      - "You are through. You are laughing, a little, and you are shaking, and the raft is still under you."
+    goto: round-the-headland
+
+  - id: round-the-headland
+    visible: false
+    say:
+      - "You keep the headland to your left and paddle north-east, close in, for an hour, with the swell lifting the raft and setting it down. The black wall of the island rises on your left, and then the cliffs. The surf goes off the foot of them like cannon-fire. The seabirds go round and round the face. There is a green stain in the foam where the sea has been milky, and a faint smell of eggs on the wind."
+      - "And there, under the overhang at the foot of the cliff, where you looked down at it from above: an arch. A cave mouth, high as a church door, with the swell booming in and out of it like a breath. You catch a swell and let it take you. It lifts the raft and carries it, rushing, into the dark."
+      - "The roar drops away behind you. The sound changes. Green light moves on a high black ceiling. The swell slides you in and sets you down on a bank of shingle, gently, as if it were putting a child to bed, and the raft grounds. It is quiet. It is very quiet."
+      - {text: "And on the shelf above you, in the dim, something big and pale stands on the shingle, under a skin of dust, with a sweep of curved wings.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: breakers-beaten}}
+      - {reveal: {location: sea-cave}}
+      - {move: {to: sea-cave}}
+      - {advanceTime: {ticks: 4}}
+
+  # The end of this part. Played by the quest's onComplete. The temporary win in
+  # game.yml (questComplete: a-way-round) follows it, until Act III takes over.
+  - id: the-way-is-through
+    say:
+      - "You have done it. You are in the cave. You can take the raft back round to the lagoon, and out again, whenever you like: the way round is known now, and the breakers are a thing you have beaten. And the pale shape on the shelf in the dark has been waiting for you a great deal longer than that."

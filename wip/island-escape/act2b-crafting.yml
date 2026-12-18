@@ -1,0 +1,114 @@
+# ── Act II, part two: what the swamp and the sea ask of your hands ────────────
+# "Use THESE on THOSE", as before. Three makes: a spear (a green pole, a point
+# cut with the knife, hardened in the fire), a paddle (the knife on a pole),
+# and a raft (rattan on bamboo, at the water's edge). The spear has a worse,
+# luckier twin that works from dry driftwood, because the player may have
+# burned the green limbs on a lean-to (and the swamp edge grows more).
+recipes:
+
+  # ── The spear ─────────────────────────────────────────────────────────────
+  # Fire-hardening is the oldest trick in the book: green wood, sap driven out
+  # and the fibres dried and set, in the embers (not the flame: char is not
+  # hardness). The fire is stood beside, never used up; the pole is.
+  - id: fire-hardened-spear
+    name: "Fire-Hardened Spear"
+    verb: heat
+    using:
+      - {tag: blade, label: "something with an edge, to cut a point"}
+      - {tag: green-wood, label: "a green pole, straight and living", consumed: true}
+    targets:
+      - {anyOf: [heat, embers], label: "a fire to harden the point in", consumed: false}
+    minutes: 60
+    output: [{item: fire-hardened-spear}]
+    tags: [weapon]
+    hint: "You could cut a point on it, and turn the point in the embers."
+    say: "You cut the pole to a long taper and pare the point to a needle, and then you sit beside the fire and turn the tip in the embers, patiently, a hand's breadth from the flame, until the sap hisses out of it and the green goes honey-brown, then dark. It takes an hour. It is the oldest weapon there is, and when you rap the point on a stone it rings. Seven feet of reach. You feel, for the first time since you went into the swamp, that you might be something other than food."
+    nearMisses:
+      - missing: [heat]
+        say: "You cut a point on the pole, long and clean. It is a sharp green stick, and no more: the tip is soft with sap and would bend on anything tougher than mud. It wants the sap driven out of it. Fire does that."
+      - missing: [blade]
+        extraUsing: [{tag: sharp-stone}]
+        say: "You scratch at the end of the pole with the chip of stone, and in a quarter of an hour you have a ragged, splintered end and a sore thumb. Something with a proper edge would put a clean point on it."
+      - missing: [blade]
+        say: "You hold the end of the pole in the embers. It hisses and steams and chars into a black stub, and has no point to harden. The point has to be cut first, with something sharp."
+      - extraUsing: [{tag: sharp-stone}, {tag: cordage}]
+        say: "You lash the chip of stone to the end of the pole with a turn of cordage. It looks the part. It would come off at the first thrust. The point of the wood itself, hardened, is a better point than a chip tied on."
+
+  # The same, from dry wood: driftwood is already hard, and brittle, and it
+  # burns where a green pole would harden. It can be done, if you are patient
+  # and lucky, and usually the point cracks.
+  - id: spear-from-driftwood
+    name: "Spear from Driftwood"
+    verb: heat
+    using:
+      - {tag: blade, label: "something with an edge, to cut a point"}
+      - {item: driftwood-limb, label: "a straight limb", consumed: true}
+    targets:
+      - {anyOf: [heat, embers], label: "a fire to harden the point in", consumed: false}
+    minutes: 60
+    chance: 0.5
+    output: [{item: fire-hardened-spear}]
+    hint: "You could cut a point on it, and turn the point in the embers."
+    say: "You cut the limb to a point and turn it in the embers with great care, and for once the wood does not crack. The tip goes dark and dense, and it rings when you rap it. It is not a pretty spear. It will go through a pig."
+    failsWhen:
+      - lose: [driftwood-limb]
+        say: "The dry wood was never going to take a hardening: the point chars and splits down the grain with a crack like a gunshot, and half the limb goes with it. Green wood hardens; dry wood only burns. The swamp's edge grows green poles by the dozen."
+
+  # ── The paddle ────────────────────────────────────────────────────────────
+  # A pole (bamboo, or a limb), the knife, and the patience to cut a flat
+  # blade into one end. Paddles are very old, and very simple.
+  - id: bamboo-paddle
+    name: "Bamboo Paddle"
+    verb: cut
+    using:
+      - {tag: blade, label: "something with an edge"}
+    targets:
+      - {anyOf: [{item: bamboo-pole}, {item: driftwood-limb}], label: "a long, light pole"}
+    minutes: 45
+    output: [{item: bamboo-paddle}]
+    tags: [tool]
+    hint: "You could cut a blade into the end of it."
+    say: "You split the end of the pole down a hand's length and pare the two halves flat, and bind them back with a twist of the bamboo's own skin to make a wide blade, and round off the grip. It is not elegant. It is light and stiff and there is a good deal of sea ahead of it, and you would like to meet that sea with something in your hand."
+    nearMisses:
+      - missing: [blade]
+        say: "You break the end of the pole off on a rock and it splits in three directions. Without an edge, you cannot cut a blade."
+      - missing: [blade]
+        extraTargets: [{tag: green-wood}]
+        say: "The green limb is too heavy and too wet to make a paddle: the water would only make it heavier. Something dry and light would be better: bamboo, or a driftwood limb."
+
+  # ── The raft ──────────────────────────────────────────────────────────────
+  # Six poles, two cross-spars (cut from a pole's spare length), every crossing
+  # lashed. Philippine rafts (balsa) are exactly this. It is built here, on
+  # the lagoon beach, because here the water is calm, and a raft too big to
+  # carry has to be built where it will launch.
+  - id: raft
+    name: "The Raft"
+    verb: lash
+    using:
+      - {item: rattan, qty: 4, label: "rattan, to lash it", consumed: true}
+      - {tag: blade, label: "something with an edge, to cut the spars"}
+    targets:
+      - {item: bamboo-pole, qty: 6, label: "six bamboo poles"}
+    when:
+      - {atLocation: {location: lagoon-beach}}
+    cannot: "A raft this size cannot be carried: you want to build it at the water's edge where you will launch it. The lagoon beach is calm water, and sand."
+    minutes: 150
+    output: [{place: raft}]
+    effects:
+      - {setFlag: {entity: player, flag: raft-built}}
+    tags: [vessel]
+    hint: "You could lash them together, side by side."
+    say: "You lay six poles side by side on the sand with a hand's breadth between them, lay two cross-spars over them, and lash every crossing, rattan wound tight in a diagonal and a half-hitch at the end, the way a man in Mindoro once showed a crewmate over a beer. It takes the better part of the afternoon. The rattan will tighten as it dries. You wade it down to the water and it rides high and stiff, and does not take a drop on the deck. It is a raft."
+    nearMisses:
+      - missing: [rattan]
+        extraUsing: [{tag: cordage}]
+        say: "You lash it with what you have, and it looks like a raft until you lean on it, and then the knots slide and a pole drifts free. Vine and cloth stretch and rot in salt water. Rattan does not."
+      - missing: [bamboo-pole]
+        extraTargets: [{item: driftwood-limb}]
+        say: "You lay the driftwood out and try to lash it, but the limbs are crooked and heavy and half-waterlogged, and the thing that results floats like a plank and rolls like a log. What a raft wants is long, straight, hollow poles that are all the same: bamboo."
+      - missing: [blade]
+        say: "The lashings are the easy part. Without an edge you cannot cut the spars, or trim the rattan, and it goes nowhere."
+      - missing: [rattan, bamboo-pole]
+        extraUsing: [{tag: cordage}]
+        extraTargets: [{item: driftwood-limb}]
+        say: "A heap of limbs and a pile of vine. It is not a raft, and it is not going to be one. Bamboo, and rattan."

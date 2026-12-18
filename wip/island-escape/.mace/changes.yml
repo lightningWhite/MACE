@@ -139,4 +139,138 @@ changeLog:
           why: "Now hands on to The Lay of the Land at dawn."
         - ref: scenes/gather-drift
           why: "Gives two limbs, not one, so banking a fire each night is affordable."
+  
+    - title: Act II part two, A Way Round
+      summary: "The python in the swamp (lose with a knife, win with a spear), the bamboo and rattan, a paddle and a raft, and the breakers that guard the way round to the sea cave, over days five to seven."
+      objects:
+        - ref: quests/a-way-round
+          why: "Act IIb's quest: the swamp and the python, a spear, the raft, and the breakers, with a SEAM for Act III's the-nightjar."
+        - ref: scenes/python-ambush
+          why: 'Plays on arrival at the swamp until the python is beaten; the first meeting is the ambush.'
+        - ref: scenes/python-again
+          why: 'A choice for a returning player (go in, or back out) so a lost fight is not repeated by a mis-click.'
+        - ref: scenes/python-arm
+          why: 'Puts the spear in the hand before the fight (the answers come from what is held).'
+        - ref: scenes/python-arm-knife
+          why: 'Puts the knife in the hand when there is no spear.'
+        - ref: scenes/python-bitten
+          why: 'The knife path: the python has the first strike, so the forced loss is short.'
+        - ref: scenes/python-fight
+          why: 'Starts the fight with the flee, win and lose scenes.'
+        - ref: scenes/python-wins
+          why: 'A non-lethal loss: crawl out half drowned to the swamp edge, 8 hitpoints, six ticks gone, and a clear steer to a spear.'
+        - ref: scenes/python-flees
+          why: 'The player runs; the python lets them go.'
+        - ref: scenes/python-defeated
+          why: 'The win: the hurt python slides into the deep water and does not return; sets python-beaten.'
+        - ref: scenes/cut-bamboo
+          why: 'Repeatable: three poles a cut, the raft needs six.'
+        - ref: scenes/cut-rattan
+          why: 'Repeatable: two lengths a cut, the raft needs four.'
+        - ref: scenes/tap-resin
+          why: 'Gives tree-resin, which Act III needs to patch a float.'
+        - ref: scenes/cut-mangrove-pole
+          why: 'A renewable green pole at the swamp edge for the spear.'
+        - ref: scenes/push-off-the-raft
+          why: 'From the raft: the way into the breakers (needs the paddle in hand).'
+        - ref: scenes/breakers-arm
+          why: 'Puts the paddle in the hand.'
+        - ref: scenes/breakers-fight
+          why: 'Starts the breakers fight.'
+        - ref: scenes/capsized
+          why: 'A non-lethal loss: washed back on the beach, raft intact, 8 hitpoints, four ticks gone.'
+        - ref: scenes/paddled-back-in
+          why: 'Fleeing the surf.'
+        - ref: scenes/through-the-breakers
+          why: 'The win, the surf.'
+        - ref: scenes/round-the-headland
+          why: 'The way round the cliffs to the cave; sets breakers-beaten, reveals and moves the player to sea-cave; first dark impression only.'
+        - ref: scenes/the-way-is-through
+          why: 'The end of the part, played when the quest completes.'
+        - ref: entities/the-python
+          why: 'The reticulated python, spawned for the fight (95 hitpoints, a profile of four moves).'
+        - ref: entities/the-breakers
+          why: "The reef's surf as a fighter."
+        - ref: entities/fire-hardened-spear
+          why: 'Held, grants dodge, jump and a real thrust, with a seven-foot reach.'
+        - ref: entities/bamboo-paddle
+          why: 'Held, grants the three answers to the sea.'
+        - ref: entities/raft
+          why: 'Placed at the lagoon beach by the recipe; the scene that starts the surf is on it.'
+        - ref: entities/bamboo-stand
+          why: 'The bamboo fixture of the swamp.'
+        - ref: entities/rattan-tangle
+          why: 'The rattan fixture.'
+        - ref: entities/resin-tree
+          why: 'The resin fixture.'
+        - ref: entities/bamboo-pole
+          why: 'Raft material (six), and a paddle blank.'
+        - ref: entities/rattan
+          why: 'Raft lashing (four).'
+        - ref: entities/tree-resin
+          why: 'For Act III.'
+        - ref: entities/pocketknife
+          why: 'Now equippable: grants dodge, jump and a jab, with tiny damage and a short reach, so the knife fight cannot be won.'
+        - ref: entities/castaway
+          why: 'Gains the empty castaway-profile (every answer comes from the held item) and 34 stamina, so the fights can be balanced.'
+        - ref: moves/dodge
+          why: 'Shared answer.'
+        - ref: moves/jump
+          why: 'Shared answer.'
+        - ref: moves/knife-jab
+          why: "The knife's strike."
+        - ref: moves/spear-thrust
+          why: "The spear's strike."
+        - ref: moves/bow-into-it
+          why: 'Answer to a head sea.'
+        - ref: moves/lean-and-brace
+          why: 'Answer to a beam sea.'
+        - ref: moves/paddle-hard
+          why: 'The damage-dealing answer to the lull.'
+        - ref: moves/python-strike
+          why: 'Lunge, answered by a dodge.'
+        - ref: moves/python-coil
+          why: 'Grapple, answered by a strike.'
+        - ref: moves/python-lash
+          why: 'Tail sweep, answered by a jump.'
+        - ref: moves/python-sway
+          why: 'The feint, answered by a strike.'
+        - ref: moves/small-breaker
+          why: 'First wave of a set.'
+        - ref: moves/breaker-dead-ahead
+          why: 'Second wave of a set.'
+        - ref: moves/the-big-one
+          why: 'The biggest wave of a set.'
+        - ref: moves/side-wave
+          why: 'A beam sea.'
+        - ref: moves/the-lull
+          why: "The sea's feint."
+        - ref: combatProfiles/castaway-profile
+          why: 'No moves of its own.'
+        - ref: combatProfiles/python-profile
+          why: 'Three learnable patterns.'
+        - ref: combatProfiles/breakers-profile
+          why: 'The set (small, bigger, biggest) and the lull.'
+        - ref: recipes/fire-hardened-spear
+          why: 'A green pole, the knife and the embers, with near misses for the chip lashed on and the unhardened point.'
+        - ref: recipes/spear-from-driftwood
+          why: 'The same from dry wood, a 50% chance; the failure points at green wood.'
+        - ref: recipes/bamboo-paddle
+          why: 'The knife on a bamboo pole or a driftwood limb.'
+        - ref: recipes/raft
+          why: 'Six bamboo poles and four rattan, only at the lagoon beach, 2.5 hours.'
+        - ref: locations/bamboo-swamp
+          why: 'Gains the three fixtures and the arrival scene.'
+        - ref: locations/swamp-edge
+          why: 'Gains the green-pole scene and a rest.'
+        - ref: locations/lagoon-beach
+          why: 'Gains a rest and the gated exit to the sea cave.'
+        - ref: locations/sea-cave
+          why: 'Gains the gated exit back to the lagoon and a note for Act III.'
+        - ref: routes/lagoon-to-sea-cave
+          why: 'Four ticks by raft, both ways.'
+        - ref: scenes/to-be-continued
+          why: 'Reworded: the stand-in ending now follows the breakers.'
+        - ref: quests/the-lay-of-the-land
+          why: 'Now hands on to a-way-round.'
   rejected: []
