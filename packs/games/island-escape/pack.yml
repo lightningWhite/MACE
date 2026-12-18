@@ -6,11 +6,10 @@ maceVersion: "^0.1"
 license: CC-BY-4.0
 description: >
   A castaway survival game in the Philippine Sea, December 2026. You wash up
-  on an uncharted volcanic islet with a knife, a wet shirt and a dive watch.
-  Survive the monsoon night, learn the tides, and find what the sea cave under
-  the cliffs is hiding: a silent electric float plane of 1944, and the journal
-  of the pilot who could never charge her. The mountain was cold then. It is
-  not cold now, and it is getting worse by the day.
-tags: [survival, castaway, historical, wwii, aviation, crafting, navigation]
+  on an uncharted volcanic island with a knife, a wet shirt and a dive watch,
+  and a storm coming in. Get through the night, learn the island and what it
+  will give you, and explore every corner of it for a way off. Nobody knows
+  you are here. The mountain is smoking, and it is getting worse by the day.
+tags: [survival, castaway, crafting, exploration, volcano]
 requires:
   - {id: mace.core, version: "^0.1"}
