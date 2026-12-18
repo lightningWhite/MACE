@@ -1,0 +1,525 @@
+# ── Act IV, part one: Where in the World (game days 9-10) ────────────────────
+# The plane is charged and mended and you have no idea where on Earth you are.
+# This act is the puzzle the author asked for: use the old equipment, the stars
+# and the sun, to find out. Everything a player needs is in the game: the
+# pilot's navigation page in the journal (act3-story.yml, `journal-nav`), the
+# almanac in the chart case, the watch (still on UTC+8), the plane's octant,
+# and what the castaway remembers (the radio, the exercise round Taiwan).
+#
+#   latitude   at night, on a clear sky, in the open: the bubble octant on
+#              Polaris. Its height IS your latitude: 19½° N.
+#   longitude  by day, a stick and a level piece of ground: the shadow's
+#              shortest moment, by the watch (UTC+8, zone meridian 120° E),
+#              corrected by the almanac's equation of time, falls 11½ minutes
+#              before twelve. Four minutes of time to a degree: 2.9° east of
+#              120: 122.9° E.
+#   plot       the 1944 chart, with the castaway's 2026 knowledge laid over it.
+#   heading    four ways to fly; one of them is right.
+#
+# PACING: one night (Polaris), one noon (the shadow), an hour or so at the
+# chart. The act starts at about three in the afternoon of day 9 and should
+# end in the forenoon of day 10 or 11.
+#
+# HOW THE HEADING IS RECORDED (read this, Act IV part two):
+#   Flags on `player`. Exactly one of these is true after a choice:
+#       heading-santa-ana     south-west, 214 degrees true, 75 nm   (RIGHT)
+#       heading-taiwan        north-west, 321 degrees true, ~185 nm (wrong)
+#       heading-west          due west, 270 degrees                 (wrong)
+#       heading-east          east, 090 degrees                     (wrong)
+#   and `heading-chosen` is true while any of them is. Test one with
+#       {flag: {entity: player, flag: heading-santa-ana}}
+#   To send the player back to choose again, clear `heading-chosen` and the one
+#   heading flag with `setFlag: {entity: player, flag: X, value: false}`. The
+#   scene `decide-heading` ("Decide where to fly") is on offer from the plane
+#   and from the chart for as long as `position-plotted` is set, so the player
+#   can change their mind before takeoff; every choice scene clears the other
+#   three flags first.
+#
+# SEAM for Act IV part two: the quest's onComplete (below) plays
+# `the-heading-is-set`; start `the-last-flight` there with
+# `{advanceQuest: {quest: the-last-flight}}` and move the TEMPORARY win in
+# game.yml on to `questComplete: the-last-flight`.
+quests:
+
+  - id: where-in-the-world
+    name: "Where in the World"
+    summary: "A plane that will fly, and no idea where in the world to fly it. The sky and the sun will tell you, if you let them."
+    stages:
+      - id: latitude
+        journal: "You can fly, and you do not know where you are. A man's journal says how to find out: the height of the pole star over the horizon is your latitude. His bubble octant, which makes its own horizon, is in the cockpit with the chart case. Take it somewhere with a clear sky and no roof over it (the flank, the cliff top, the open beach), after dark, on a night with the cloud broken: and wait for a gap if you have to."
+        complete:
+          - {flag: {entity: player, flag: knows-latitude}}
+      - id: longitude
+        journal: "That is how far north. How far east is a matter of time: the sun is highest at your noon, and your watch is set to Taiwan. A straight stick on level ground, and a patient morning, will find the sun's highest moment by the watch. The Air Almanac in the chart case gives the small correction for the week."
+        aims: [shadow-stick]
+        complete:
+          - {flag: {entity: player, flag: knows-longitude}}
+      - id: plot
+        journal: "Latitude and longitude: you have the two numbers that name a place on Earth. Open the chart and put them on it."
+        complete:
+          - {flag: {entity: player, flag: position-plotted}}
+      - id: heading
+        journal: "You know where you are. Now think about what is around you: how far each shore is, which way the wind blows, how far the plane will go on a charge, and whose hands each coast is in. Then decide where to fly. You may change your mind until you take off."
+        complete:
+          - {flag: {entity: player, flag: heading-chosen}}
+    # SEAM (Act IV part two): add {advanceQuest: {quest: the-last-flight}} here
+    # and move the TEMPORARY win in game.yml on to the-last-flight.
+    onComplete:
+      - {playScene: the-heading-is-set}
+
+scenes:
+
+  # ═══ LATITUDE: POLARIS AND THE BUBBLE OCTANT ════════════════════════════
+  # Offered from the open places (the flank, the cliff top, the lagoon beach)
+  # at dusk and at night, to anyone holding the octant who does not yet know
+  # their latitude. A chain: the good sky, then the excuses. The excuses wait
+  # the player along (an hour for a gap in the cloud), so asking again and
+  # again just works, and clear spells are common enough (the climates, world.yml)
+  # that a night is usually enough.
+  - id: shoot-polaris
+    prompt: "Shoot Polaris with the octant"
+    visible:
+      - {hasItem: {item: bubble-octant}}
+      - {dayPart: [dusk, night]}
+      - {not: {flag: {entity: player, flag: knows-latitude}}}
+    when:
+      - {dayPart: [night]}
+      - {weather: [clear]}
+    else: polaris-gap
+    goto: polaris-reading
+
+  # Cloud, but not solid: now and then the scud tears open to the north for a
+  # minute (one chance in six an attempt), so a night with no clear spell at all
+  # is rare enough that a player who keeps trying gets their star.
+  - id: polaris-gap
+    visible: false
+    when:
+      - {dayPart: [night]}
+      - {chance: 0.17}
+    else: polaris-not-yet
+    say:
+      - "The sky is shut, a low grey lid, and you have the octant half packed when the wind does what the wind does, and the scud tears open to the north for the space of a few breaths, and there is a hole of stars in it."
+    goto: polaris-reading
+
+  - id: polaris-reading
+    visible: false
+    say:
+      - "You take the octant out of its case and wake the bubble: a pinprick lamp glows under the glass, and the bubble in it swims about and settles, a little round eye of air. That is the whole trick of the instrument. On a ship you measure a star above the sea's edge. In the dark there is no edge, so the octant carries its own: the bubble is level, and level is the horizon."
+      - {text: "First the star itself. It is not bright; what it is, is alone. Cassiopeia stands high in the north, a great flung W. From the middle point of the W, run your eye straight out across the dark, about three fists at arm's length, to the one middling star with nothing else near it. That is Polaris.", when: {expr: "world.tick % 48 >= 36 and world.tick % 48 <= 42"}}
+      - {text: "First the star itself. It is not bright; what it is, is alone. The Big Dipper has dragged itself up out of the north-north-east sea and stands on its handle: take the two stars on the outer edge of the bowl, the pointers, and follow them away from the bowl, five times the gap between them, to the one middling star with nothing else near it. That is Polaris.", when: {expr: "world.tick % 48 >= 43 or world.tick % 48 <= 12"}}
+      - {text: "Orion is climbing the eastern sky on his side, belt first, and nothing in the south is up yet but the stars you do not know.", when: {expr: "world.tick % 48 >= 36 and world.tick % 48 <= 42"}}
+      - {text: "Orion has made it to the top of the southern sky, his belt a row of three, the brightest thing in the whole dome. You have seen him ten thousand times from other latitudes, and never so nearly overhead.", when: {expr: "world.tick % 48 >= 43 or world.tick % 48 <= 4"}}
+      - {text: "Orion is going down the western sky, sideways, tired, and low in the south, just clearing the sea, four bright stars in a leaning kite and a smaller one off to one side of them: the Southern Cross. You have never seen it from this far north. You could not, from home. That, by itself, tells you that you are a long way south of any place with winter.", when: {expr: "world.tick % 48 >= 8 and world.tick % 48 <= 12"}}
+      - "You bring the star into the eyepiece and turn the drum until it sits on the bubble, dead centre, a bright point in a small round eye. The bubble swims. The star swims with it. The octant does the sensible thing and averages the reading over a minute or so, to take out the roll of your own hands, and you hold your breath like a man threading a needle."
+      - "The counter reads nineteen degrees and thirty minutes. The Air Almanac has a little table for Polaris, a correction of a few tenths of a degree, either way, depending on the hour: it is smaller than the error in your own hands. You let it go."
+      - {text: "Nineteen and a half degrees. You write it down on the back of your hand, with the pilot's pencil, because there is nothing else to write on.", pause: true}
+    effects:
+      - {advanceTime: {ticks: 1}}
+    goto: latitude-ask
+
+  # Waiting for the dark in the open places. Two scenes, one or the other: the
+  # first names what you are waiting for while you still need the pole star, the
+  # second is the plain wait once you do not (the core wait would double it up).
+  - id: wait-for-the-stars
+    prompt: "Wait for dark, and for the stars"
+    visible:
+      - {dayPart: [dawn, day, dusk]}
+      - {hasItem: {item: bubble-octant}}
+      - {not: {flag: {entity: player, flag: knows-latitude}}}
+    say:
+      - "You find a place out of the worst of the wind, and put the octant in your lap, and let the day go. The light goes yellow, and then red, and then it is gone from the west in one long breath, and the first stars come out above the sea, one by one, hard and close."
+    effects:
+      - {advanceTime: {until: {dayPart: night}}}
+
+  - id: wait-until-dark-here
+    prompt: "Wait until dark"
+    visible:
+      - {dayPart: [dawn, day, dusk]}
+      - {flag: {entity: player, flag: knows-latitude}}
+    say:
+      - "You let the hours go by until the light has gone."
+    effects:
+      - {advanceTime: {until: {dayPart: night}}}
+
+  # The excuses. Dusk: wait a tick. Otherwise it is the cloud: wait an hour.
+  - id: polaris-not-yet
+    visible: false
+    when: [{dayPart: [dusk]}]
+    else: polaris-cloud
+    say:
+      - "The west is still the colour of a bruise. You hold the octant up and nothing in the sky is bright enough yet: a star or two, and not the one you want. You wait for the dark to finish coming."
+    effects:
+      - {advanceTime: {ticks: 1}}
+
+  - id: polaris-cloud
+    visible: false
+    say:
+      - "You hold the octant up and there is nothing to measure: the cloud has taken the north, a low grey lid with no stars in it, and the pole star is behind it somewhere, exactly where it always is, and no use to you. A star does not move; the sky has to move out of the way. You pack the instrument and sit with your back to a rock and watch the dark for a gap. The wind pushes the cloud along, as it does, and an hour goes by."
+    effects:
+      - {advanceTime: {ticks: 2}}
+
+  - id: latitude-ask
+    visible: false
+    say:
+      - "The reading is nineteen degrees and thirty minutes. What does it tell you about where in the world you are?"
+    choices:
+      - prompt: "I am at 70½° north: ninety minus the reading"
+        goto: latitude-70
+      - prompt: "I am at 19½° north: the star's height is the latitude"
+        goto: latitude-found
+      - prompt: "I am at about 9¾° north: half the reading"
+        goto: latitude-9
+      - prompt: "I cannot tell without knowing the date"
+        goto: latitude-date
+
+  - id: latitude-70
+    visible: false
+    say:
+      - "You have taken the reading away from ninety. That is a useful sum: it gives the star's distance from straight overhead. But it is not what the page says. The pilot wrote that the height of the pole star IS your latitude, not its distance from the top of the sky."
+      - "And look at what the answer would mean. At seventy and a half degrees north you would be on the Arctic coast of Alaska or Norway, in the polar night of December, the star standing high over your head and the sea freezing under it. You are wet through, and there are palm trees. The answer cannot be right."
+    goto: latitude-ask
+
+  - id: latitude-9
+    visible: false
+    say:
+      - "You have halved it. The octant is graduated in true degrees: the instrument already counts the angle between the star and the bubble's level, and no one has to halve it, whatever you may have read about mirror-type sextants and their double angles. The figure on the drum is the figure."
+      - "And a quick check says the same: at ten degrees north you would be in the deep tropics, a good deal closer to the equator than a December night as cold as this one. Not that cold, and not that far south. Try again."
+    goto: latitude-ask
+
+  - id: latitude-date
+    visible: false
+    say:
+      - "The date matters for a great many things, but not for this. Polaris sits within a degree of the celestial pole: it barely moves through the night, and not at all through the year, which is why it has been the navigator's star for as long as there have been navigators. The Almanac's small table for it corrects that one degree, depending on the hour, and the correction is smaller than the error in your hands."
+      - "What the date would matter for is the sun, and the sun is tomorrow's problem. For tonight, the star's height is your latitude, and you have measured it."
+    goto: latitude-ask
+
+  - id: latitude-found
+    visible: false
+    say:
+      - "Nineteen and a half degrees north. The pole star stands over the pole itself, and the pole is as far above your horizon as the equator is below it, to the degree: Eli Marsh's father's trick, and Eli's, and every navigator's. You are a little under a quarter of the way from the equator to the pole. It is the latitude of Hawaii's Big Island and of the far north of the Philippines: warm seas, a winter monsoon, volcanoes. It fits everything you have seen."
+      - "You think of a rowboat on Lake Superior and a man's voice in the dark, a thing you never heard, and wish you had. You draw the nineteen-and-a-half parallel on the chart in your head. You are somewhere on it. It is a long line, and it goes right round the world."
+      - {text: "Which part of it, you will have to ask the sun.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: knows-latitude}}
+
+  # ═══ LONGITUDE: THE NOON SHADOW AND THE WATCH ═══════════════════════════
+  # Offered from the flank and the lagoon beach (level and open) in the
+  # daytime, to anyone with a stick who does not yet know their longitude.
+  # The sun has to show: a clear sky or a hard dry wind, not cloud or rain.
+  # The watch from mid-morning (09:00 to 10:30) to well past noon, eight ticks.
+  # A chain: the right hour and sky; the sun hiding; too early; too late.
+  - id: noon-shadow
+    prompt: "Watch the noon shadow of a stick"
+    visible:
+      - any:
+          - {questStage: {quest: where-in-the-world, stage: latitude}}
+          - {questStage: {quest: where-in-the-world, stage: longitude}}
+      - {dayPart: [dawn, day]}
+      - {not: {flag: {entity: player, flag: knows-longitude}}}
+    # (the flag is set by the recipe that makes the stick; the stick is never used up)
+    when:
+      - {flag: {entity: player, flag: made-a-shadow-stick}}
+    else: noon-no-stick
+    goto: noon-watch
+
+  - id: noon-no-stick
+    visible: false
+    say:
+      - "You stand on the level ground and look at the sun and think about shadows. You have the idea, and nothing to cast one: a straight stick, trimmed true and hung with a plumb, to stand upright and shade the ground. Make one, and come back."
+
+  - id: noon-watch
+    visible: false
+    when:
+      - {expr: "world.tick % 48 >= 18 and world.tick % 48 <= 21"}
+      - {weather: [clear, high-wind]}
+    else: noon-no-sun
+    say:
+      - "You pick the flattest piece of ground you can find and plant the stick upright, and wedge it with stones until the plumb-line hangs along it dead true. Then you take pebbles from your pocket and set one at the tip of the shadow, and look at the watch, and set another with a mark."
+      - "The sun does not stand still for a navigator. The shadow is long and thin to the west, and it creeps, and as you watch it shortens and swings, a little at a time, like the hand of a slow clock. Every half hour you set a pebble at the tip. You sit with your back against a rock and your eyes on it, and the day goes by."
+      - "The trick of it is that the shadow is shortest at the sun's highest, and shortest is hard to see, for the shadow is nearly still near its shortest. So you do not try. You mark a tip in the morning, and wait for the shadow to shrink and then to lengthen back to exactly the same length, and mark that, in the afternoon. The sun's noon is the middle of the two times, by the watch."
+      - "Your marks agree. The shadow was the same length at the morning mark and at the afternoon mark, and the middle of those two moments, by your watch, comes to eleven forty-six and a half."
+      - "That is the sun's own noon, and the sun is not a perfect clock: it runs fast in some weeks of the year and slow in others, by as much as a quarter of an hour (the equation of time), and the Air Almanac has the figure for each week. You take it out of the chart case and find the page. This week the sun runs about two minutes fast, so its own noon comes two minutes before the even, average noon that a longitude is worked from. You add the two minutes. Eleven forty-six and a half and two minutes is eleven forty-eight and a half."
+      - {text: "The sun crossed your meridian at eleven forty-eight and a half by your watch: eleven and a half minutes before twelve. And your watch, you remember, keeps Taiwan time, UTC plus eight. The earth turns fifteen degrees an hour, so eight hours east of Greenwich is a hundred and twenty degrees east, the middle of the watch's zone, where the watch and the sun agree at twelve. You are not on that line. The sun says so.", pause: true}
+    effects:
+      - {advanceTime: {ticks: 8}}
+    goto: longitude-ask
+
+  - id: noon-no-sun
+    visible: false
+    when:
+      - {expr: "world.tick % 48 >= 18 and world.tick % 48 <= 21"}
+    else: noon-too-early
+    say:
+      - "You plant the stick and wedge it true, and the sun does not come. A shadow wants a sun with an edge to it. What you have is a pale, even light from nowhere in particular, and under it the stick's shadow is a smudge with no end, and a pebble set at a smudge is a guess. You wait an hour, and then another, and the sky does not do what you want. The sun is surer on the heights, where the wind scours the cloud off the ridge, than down on the shore."
+    effects:
+      - {advanceTime: {ticks: 2}}
+
+  - id: noon-too-early
+    visible: false
+    when:
+      - {expr: "world.tick % 48 < 18"}
+    else: noon-too-late
+    say:
+      - "It is too early in the day. The sun is still low, and the shadow it throws is long and thin, and moves too fast to set a pebble by. You need the watching to run from the middle of the morning to well past noon, with the shadow shrinking through the first half and growing through the second. You sit down and give it an hour."
+    effects:
+      - {advanceTime: {ticks: 2}}
+
+  - id: noon-too-late
+    visible: false
+    say:
+      - "You are too late. The sun has gone over, and the shadow is already growing: you would have the afternoon half of the observation and none of the morning, and the middle of nothing and something is not a noon. The sun will come round again tomorrow, and be on time. Be at the stick by the middle of the morning, with a clear sky."
+
+  - id: longitude-ask
+    visible: false
+    say:
+      - "The sun's noon fell eleven and a half minutes before twelve by your watch, and your watch is set to the zone whose middle meridian is 120° east. The page says the sun crosses the meridian four minutes sooner for every degree of longitude east of the zone's middle. Where are you?"
+    choices:
+      - prompt: "117.1° E: 120 minus 2.9"
+        goto: longitude-117
+      - prompt: "122.9° E: 120 plus 2.9"
+        goto: longitude-found
+      - prompt: "125.8° E: 120 plus 5.8"
+        goto: longitude-125
+      - prompt: "120.0° E: right on the zone's meridian"
+        goto: longitude-120
+
+  - id: longitude-117
+    visible: false
+    say:
+      - "You took the 2.9 degrees away from 120. Think about which way the sun travels. It rises in the east and sets in the west, so it reaches a place in the east before it reaches one in the west. Your noon came early: eleven and a half minutes before the clock said noon. The sun got to you before it got to the middle of your watch's zone, and so you are east of that middle, not west."
+      - "At 117.1° east you would be in the South China Sea, off the coast of Guangdong, and the sun would reach you late, not early: after twelve by the watch, not before. Your noon came before twelve."
+    goto: longitude-ask
+
+  - id: longitude-125
+    visible: false
+    say:
+      - "Right direction, wrong amount. Five and eight-tenths is eleven and a half divided by two, and it is four minutes of time to a degree, not two. The earth turns three hundred and sixty degrees in twenty-four hours: fifteen degrees every hour, which is one degree every four minutes, and the sum is eleven and a half divided by four."
+      - "Eleven and a half over four is not far short of three: two and nine-tenths. Try again."
+    goto: longitude-ask
+
+  - id: longitude-120
+    visible: false
+    say:
+      - "That would be right if the sun had crossed your meridian at exactly twelve by the watch, which it does only on the zone's own middle line. It came eleven and a half minutes before twelve. That is a measurement: you saw the shadow turn, and counted. It has to be put into the answer, not left out. Four minutes to the degree."
+    goto: longitude-ask
+
+  - id: longitude-found
+    visible: false
+    say:
+      - "Eleven and a half minutes, four minutes to a degree: two and nine-tenths, or near enough. East of the middle of Taiwan's zone, by that much, which is a hundred and twenty-two and nine-tenths degrees east of Greenwich."
+      - "A hundred and twenty-two and nine-tenths east, and nineteen and a half north. You say it out loud, to hear it, and it sounds like an address."
+      - {text: "You have your latitude and your longitude, and you are, for the first time since the wave took you, somewhere. All that remains is to find out where that is.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: knows-longitude}}
+
+  # ═══ THE CHART ══════════════════════════════════════════════════════════
+  # The chart case's `use` plays this. The hub lets the player plot, think and
+  # decide in any order they can, as soon as each is possible.
+  - id: study-the-chart
+    visible: false
+    say:
+      - {text: "You unfold the chart on a flat stone and weight the corners with pebbles. It is a big chart, and a handsome one: LUZON STRAIT AND APPROACHES, in the engraver's copperplate, U.S. Navy Hydrographic Office, with a red overprint added in 1944 for the Fleet. Formosa lies across the top left corner, Luzon across the bottom, and between them, the Bashi Channel and the Babuyan Islands; to the right, the long blue emptiness of the Philippine Sea.", when: {not: {flag: {entity: player, flag: studied-the-chart}}}}
+      - {text: "Someone has been over it with a pencil. A small cross, far over on the right, with the letters T.B. and the figures 0425. A neat line going away from it to the north-west, to Formosa's south, and a ring round Takao. A line coming away again; and then a dotted line that wanders and loops and ends in the middle of the sea at a question mark. Beside that, in the same hand, much smaller: lat.? long.?", when: {not: {flag: {entity: player, flag: studied-the-chart}}}}
+      - {text: "It is the war on a sheet of paper. APARRI (JAP. A.F.), it says at the mouth of the Cagayan River, and TAKAO (JAP.) at Formosa's southern end; there is a hatching of reported minefields, and a dotted convoy track from Takao down to Manila, and a note in the red: ENEMY SUBMARINES REPORTED. Every name on the chart is in the language of 1944, and every name you know is from another century.", when: {not: {flag: {entity: player, flag: studied-the-chart}}}}
+      - {text: "The chart lies open on the stone, as before: the pencilled track, the red overprint of 1944, and nothing yet to say where you are.", when: [{flag: {entity: player, flag: studied-the-chart}}, {not: {flag: {entity: player, flag: position-plotted}}}]}
+      - {text: "The chart lies open on the stone, with your own pencil cross on it, at a speck marked VOL.", when: {flag: {entity: player, flag: position-plotted}}}
+    effects:
+      - {setFlag: {entity: player, flag: studied-the-chart}}
+    goto: chart-hub
+
+  - id: chart-hub
+    visible: false
+    say:
+      - "What do you want to do with the chart?"
+    choices:
+      - prompt: "Plot your position on the chart"
+        when:
+          - {flag: {entity: player, flag: knows-latitude}}
+          - {flag: {entity: player, flag: knows-longitude}}
+          - {not: {flag: {entity: player, flag: position-plotted}}}
+        goto: plot-position
+      - prompt: "Try to plot your position on the chart"
+        when:
+          - {not: {all: [{flag: {entity: player, flag: knows-latitude}}, {flag: {entity: player, flag: knows-longitude}}]}}
+        goto: plot-needs-both
+      - prompt: "Think it through: what is around you"
+        when: [{flag: {entity: player, flag: position-plotted}}]
+        goto: think-it-through
+      - prompt: "Decide where to fly"
+        when: [{flag: {entity: player, flag: position-plotted}}]
+        goto: decide-heading
+      - prompt: "Fold the chart away"
+        effects:
+          - {say: ["You fold the chart along its old creases and buckle it into the case."]}
+
+  - id: plot-needs-both
+    visible: false
+    say:
+      - "You lay the plotter on the chart and stop. A position on the Earth is two numbers, one for how far north and one for how far east, and a line on a chart is only half of a place."
+      - {text: "You have neither yet. The pole star will give you the first, after dark on a clear night, with the octant. The noon sun and your watch will give you the second.", when: [{not: {flag: {entity: player, flag: knows-latitude}}}, {not: {flag: {entity: player, flag: knows-longitude}}}]}
+      - {text: "You have how far north: the pole star gave you that. What you do not have is how far east, which is a matter of the sun, a stick, and your watch, in the middle of a clear day.", when: [{flag: {entity: player, flag: knows-latitude}}, {not: {flag: {entity: player, flag: knows-longitude}}}]}
+      - {text: "You have how far east: the sun and the watch gave you that. What you do not have is how far north, which is a matter of the pole star and the octant, after dark on a clear night.", when: [{not: {flag: {entity: player, flag: knows-latitude}}}, {flag: {entity: player, flag: knows-longitude}}]}
+    goto: chart-hub
+
+  - id: plot-position
+    visible: false
+    say:
+      - "You lay the plotter on the chart and draw the latitude in pencil: a line right across the sheet, a little under a third of the way up from the foot, at nineteen and a half degrees north. Then the longitude, up the sheet, a hundred and twenty-two and nine-tenths east, a little short of the next fifteen-minute tick of the border. You draw the two lines and look for where they cross."
+      - "They cross in the sea, off the north-eastern tip of Luzon and a good way out. In the middle of nothing. Except that in the middle of nothing, at the exact place where your lines meet, there is a speck on the paper: a ring of black, a small sounding in fathoms, and next to it a single abbreviation in small italic type. VOL."
+      - "It is the island. Of course it is. The 1944 chart had it, a volcanic islet, uncharted but for its shape, and no name: the cartographers had seen it from the air, or from a ship's deck, once. Beside it, in pencil, in the same neat hand as the track, someone has written: LAZARUS ROCK. And under that, smaller: Will not guess, with no figure to go with it. He never had a longitude to put on the chart."
+      - "You put a cross through it, in your own pencil. That is where you are, to within a few miles: seventy-five nautical miles off the north-east tip of Luzon, where the Philippines end and the open sea begins. You sit and look at it. You have been somewhere, all this time, and the somewhere has been on a chart the whole while."
+      - {text: "It is not the end of the problem, though. It is only the beginning of the next. You have a place. What you need now is to decide where to go from it.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: position-plotted}}
+    goto: chart-hub
+
+  # ═══ THINK IT THROUGH ═══════════════════════════════════════════════════
+  # The decision, laid out. A hub so the player reads what they want: each
+  # shore, the range and the wind, and why it matters who ends up with her.
+  - id: think-it-through
+    visible: false
+    say:
+      - "You sit with the chart on your knee, a pencil in your hand and your own pencilled cross in the middle of the sea. A compass rose is printed in the corner, and a scale of nautical miles. The plotter is clear plastic scored with lines. Two minutes with them and you have what you came for."
+    goto: think-menu
+
+  - id: think-menu
+    visible: false
+    say:
+      - "What do you want to think through?"
+    choices:
+      - prompt: "South-west: Luzon, and a naval base"
+        goto: think-south-west
+      - prompt: "North-west: Taiwan"
+        goto: think-north-west
+      - prompt: "West: along your own latitude"
+        goto: think-west
+      - prompt: "East: the open sea"
+        goto: think-east
+      - prompt: "The range, and the monsoon"
+        goto: think-range
+      - prompt: "Why it matters whose hands she ends up in"
+        goto: think-who
+      - prompt: "That is enough thinking: back to the chart"
+        effects:
+          - {say: ["You put the pencil down. You know the shape of it. What is left is to choose."]}
+        goto: chart-hub
+
+  - id: think-south-west
+    visible: false
+    say:
+      - "You lay the plotter's edge from your cross to the north-eastern tip of Luzon, and read the bearing: two hundred and fourteen degrees true, and the scale says seventy-five nautical miles. Magnetic variation round here is a degree or so, and you let it go."
+      - "The tip of Luzon is Santa Ana, in Cagayan province. On the 1944 chart it is hardly a name: a cape, a few huts, a fishing hamlet, and thirty miles of coast to the Japanese field at Aparri. That was then. You know what is there now, because you read the charts and the notices before you sailed: Port San Vicente and Camilo Osias Naval Base, a Philippine Navy base at the far north of the country, one of the sites where American forces work alongside the Philippines under the defence agreement they signed. A friendly coast, with a runway near it, a pier, and people with radios who would know what to do with a stranger in the sky."
+      - "With the north-east monsoon behind you, seventy-five miles is well inside what the plane can do."
+    goto: think-menu
+
+  - id: think-north-west
+    visible: false
+    say:
+      - "The plotter says three hundred and twenty-one degrees true, and the scale says about a hundred and eighty-five nautical miles, to the south of Formosa, across the Bashi Channel. It is the nearest place on the chart that anyone would call a country, and it is almost twice as far as the plane will go."
+      - "And you remember what it was that you heard, on the radio, the last night before the gale, in the minutes before it went dead. A big People's Liberation Army exercise, all round Taiwan, and especially the Bashi Channel: ships, aircraft, live fire, closure areas. An unidentified aircraft, flying silent from the south-east towards the middle of it, is exactly the thing that is not wanted there, and it would not be welcomed."
+      - "The wind, which is from the north-east, would be on your right-hand side all the way, pushing you off the line towards the south-west. It gives you nothing, and it hardly matters: the distance is nearly twice the range."
+    goto: think-menu
+
+  - id: think-west
+    visible: false
+    say:
+      - "You lay a line due west, along your own latitude, and it is a very straight line. It does not go anywhere. The first thing it meets is a bare volcanic cone, Babuyan Claro, fifty-odd miles off and with nowhere to put a seaplane down. Beyond it are the Babuyan Islands, a scatter of small, steep islets with fishing hamlets and no fuel, no runway for a seaplane, nobody with a radio to receive a plane no one has heard of; the coast of Luzon lies sixty or seventy miles to the south of the line, and the line misses it. Beyond them the South China Sea begins, which is a very big place, and empty."
+      - "A heading is not a place. Flying along your own latitude gets you nowhere, except further from where you started."
+    goto: think-menu
+
+  - id: think-east
+    visible: false
+    say:
+      - "East is the Philippine Sea: the whole width of it. You lay the plotter's edge along ninety degrees and read it out to the edge of the sheet, and then you remember that the sheet ends. There is nothing out there for a thousand miles, past the edge of the chart: Palau to the south-east, the Marianas to the east-south-east, a long way beyond even them. A ship might cross your track, if you were lucky, and it might not. A plane that will go a hundred miles does not go to look for luck."
+    goto: think-menu
+
+  - id: think-range
+    visible: false
+    say:
+      - "The pilot wrote it down. About a hundred nautical miles in still air, at ninety knots, on a full charge. A headwind takes it off you at once. A tailwind gives it back with interest. And you have felt the wind every day of the week: the north-east monsoon, twenty knots, steady, October to March. It blows from the north-east, towards the south-west."
+      - "To the south-west it is behind you, and you will do more than a hundred miles on the charge, and arrive with some of it in hand. To the north-west it is on your right-hand side: it will push you off the line, and gives you nothing. To the west it comes over your right shoulder and helps a little. To the east it comes in over your left bow, and you will do eighty-odd miles and not a mile more."
+    goto: think-menu
+
+  - id: think-who
+    visible: false
+    say:
+      - "The pilot had a briefing, and the briefing was clear: if she was ever down in the wrong place, they were to burn her. He could not do it. And he said why it mattered, in the one line of his page that was not about navigation: two B-29 Superfortresses had come down in Siberia that summer and the Russians had kept them. They were our allies. They kept them."
+      - "That is a true thing, and it went further than he knew. Three American B-29s made emergency landings in the Soviet Far East in the summer and autumn of 1944. The Soviet Union kept all of them, and Stalin ordered Tupolev's design bureau to copy one, rivet for rivet, down to the patches on the skin. It flew in 1947 as the Tu-4, and it became the bomber of the Soviet atomic arsenal. The Navy had seen exactly that happen, and was afraid of exactly that for Nightjar."
+      - "She is eighty-two years out of date, and nothing like her has been built since. A silent aircraft with a drive that makes no sound: the loop of a helical propeller, the electric motors, a battery chemistry that is still not common. Studied by anyone with the means, in an age of quiet drones and quiet submarines and sensors that listen for the sound of everything, she would be worth a very great deal. The people running that exercise in the Bashi Channel would give a great deal to look inside her. To whom she goes matters more than how quickly. You want her in the hands of people who will look after her, and look after what Eli Marsh did, and tell his daughter."
+    goto: think-menu
+
+  # ═══ THE DECISION ═══════════════════════════════════════════════════════
+  # Offered from the plane and from the chart's hub. Each choice clears the
+  # other three heading flags first, so choosing again is always clean.
+  - id: decide-heading
+    prompt: "Sit down with the chart and decide where to fly"
+    visible:
+      - {flag: {entity: player, flag: position-plotted}}
+    say:
+      - "You sit with the chart on your knee and the four pencilled lines going out from your cross."
+      - "South-west, two hundred and fourteen degrees, seventy-five miles: Santa Ana, the tip of Luzon, and the monsoon on your tail. North-west, three hundred and twenty-one degrees, a hundred and eighty-five miles: Formosa, across the Bashi Channel, with an exercise running. Due west, two hundred and seventy: your own latitude, over open sea and a few islets. East, ninety: nothing, for a thousand miles."
+      - "You can change your mind until you take off."
+    choices:
+      - prompt: "South-west, 214 degrees, for Santa Ana (75 nautical miles, wind behind you)"
+        goto: choose-santa-ana
+      - prompt: "North-west, 321 degrees, for Taiwan (185 nautical miles, across the Bashi Channel)"
+        goto: choose-taiwan
+      - prompt: "Due west, 270 degrees, along your own latitude"
+        goto: choose-west
+      - prompt: "East, 090 degrees, out to sea to look for a ship"
+        goto: choose-east
+      - prompt: "Not yet"
+        effects:
+          - {say: ["You fold the chart again. It does not get any easier by being looked at, but it does not get any harder either."]}
+
+  - id: choose-santa-ana
+    visible: false
+    say:
+      - "You pencil it in the margin of the chart and underline it twice: 214. Santa Ana. A friendly coast, seventy-five miles, the wind behind you."
+    effects:
+      - {setFlag: {entity: player, flag: heading-taiwan, value: false}}
+      - {setFlag: {entity: player, flag: heading-west, value: false}}
+      - {setFlag: {entity: player, flag: heading-east, value: false}}
+      - {setFlag: {entity: player, flag: heading-santa-ana}}
+      - {setFlag: {entity: player, flag: heading-chosen}}
+
+  - id: choose-taiwan
+    visible: false
+    say:
+      - "You pencil it in the margin of the chart and underline it twice: 321. Formosa. It looks a long way on the paper, and the pencil goes across it quickly."
+    effects:
+      - {setFlag: {entity: player, flag: heading-santa-ana, value: false}}
+      - {setFlag: {entity: player, flag: heading-west, value: false}}
+      - {setFlag: {entity: player, flag: heading-east, value: false}}
+      - {setFlag: {entity: player, flag: heading-taiwan}}
+      - {setFlag: {entity: player, flag: heading-chosen}}
+
+  - id: choose-west
+    visible: false
+    say:
+      - "You pencil it in the margin of the chart and underline it twice: 270. West. It is the easiest line on the chart to draw."
+    effects:
+      - {setFlag: {entity: player, flag: heading-santa-ana, value: false}}
+      - {setFlag: {entity: player, flag: heading-taiwan, value: false}}
+      - {setFlag: {entity: player, flag: heading-east, value: false}}
+      - {setFlag: {entity: player, flag: heading-west}}
+      - {setFlag: {entity: player, flag: heading-chosen}}
+
+  - id: choose-east
+    visible: false
+    say:
+      - "You pencil it in the margin of the chart and underline it twice: 090. East. The chart has no edge of its own that way, only the margin."
+    effects:
+      - {setFlag: {entity: player, flag: heading-santa-ana, value: false}}
+      - {setFlag: {entity: player, flag: heading-taiwan, value: false}}
+      - {setFlag: {entity: player, flag: heading-west, value: false}}
+      - {setFlag: {entity: player, flag: heading-east}}
+      - {setFlag: {entity: player, flag: heading-chosen}}
+
+  # Played once, when the quest completes: the first heading chosen. The flight
+  # (Act IV part two) picks up from here.
+  - id: the-heading-is-set
+    visible: false
+    say:
+      - "The pencilled number in the margin looks very small, for what it has to carry. You have a plane that will fly, a place on the Earth, and a direction to take her. You have a mountain that grows louder every day, and a tide that will lift her out of the arch twice in a day, and not for long."
+      - {text: "All that is left is to climb in and go. (The flight itself is still being built.)", pause: true}

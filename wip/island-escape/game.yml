@@ -52,11 +52,12 @@ game:
   # Every later act begins the next quest from the one before (`advanceQuest`
   # in an `onComplete`), so the journal fills as the story does.
   winConditions:
-    # TEMPORARY until Act IV: the-last-flight
+    # TEMPORARY until Act IV part two: the-last-flight
     # (the real win is {questComplete: the-last-flight}; change onWin too).
     # Act IIb moved it on to a-way-round; Act III moved it on to
-    # fire-in-the-mountain; Act IV moves it on again.
-    - {questComplete: fire-in-the-mountain}
+    # fire-in-the-mountain; Act IV part one moved it on to where-in-the-world;
+    # the flight moves it on again.
+    - {questComplete: where-in-the-world}
 
   loseConditions:
     - {expr: "player.pools.hitpoints.current <= 0"}

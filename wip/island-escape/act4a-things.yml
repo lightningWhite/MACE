@@ -1,0 +1,17 @@
+# ── Act IV, part one: Where in the World — the things ────────────────────────
+# The navigator's kit. Most of it already exists: the pilot's octant and chart
+# case (act3-things.yml, where they now carry their `use`) and your own dive
+# watch (act1-things.yml, which keeps Taiwan time, UTC+8: that is the whole
+# trick of the longitude). All Act IV part one adds is a stick.
+entities:
+
+  # A noon-shadow stick: gnomon, in the old word. The oldest instrument there
+  # is. Plant it upright on level ground, plumbed with a stone on a thread, and
+  # mark where the tip of its shadow falls; the shadow is shortest at the
+  # moment the sun crosses your meridian.
+  - id: shadow-stick
+    kind: item
+    name: "Shadow Stick"
+    description: "A straight stick as long as your arm, trimmed of its twigs and pared square at one end so that it will stand. A thread is knotted round the top with a small stone on the end of it for a plumb. It is not much to look at. The Babylonians did a great deal with less."
+    tags: [instrument, navigation]
+    item: {baseValue: 0}

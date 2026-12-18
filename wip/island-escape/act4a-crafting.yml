@@ -1,0 +1,29 @@
+# ── Act IV, part one: the one thing that is made ─────────────────────────────
+# Everything else in this act is read, shot, worked out or decided. The stick
+# for the noon shadow is the single recipe, and it is deliberately easy: the
+# puzzle is in what you do with it, not in finding one.
+recipes:
+
+  # A gnomon from any straight stick (driftwood or green limbs are tagged
+  # `straight-stick`; a bamboo pole will do), and a beach cobble for the plumb
+  # weight. The stone is the extra part that keeps this from fitting the paddle
+  # or the raft guesses (several recipes fitting asks the player a question).
+  - id: shadow-stick
+    name: "Shadow Stick"
+    verb: shape
+    using:
+      - {tag: blade, label: "something with an edge, to trim it true"}
+      - {item: beach-cobble, label: "a stone for a plumb-weight", consumed: false}
+    targets:
+      - {anyOf: [straight-stick, pole], label: "a long straight stick"}
+    minutes: 20
+    output: [{item: shadow-stick}]
+    effects:
+      - {setFlag: {entity: player, flag: made-a-shadow-stick}}
+    hint: "You could trim a straight stick, and hang a plumb from the top of it."
+    say: "You choose the straightest, trim it clean of knots and twigs, and pare one end square so that it will stand on its own. Round the top you knot a thread teased out of the shirt hem, and tie the stone to the end of it for a plumb: stand the stick up and the thread hangs down along it, true, so you will know it is upright. A shadow stick. It is the oldest instrument in the world, and all it knows is one thing: when the sun is highest."
+    nearMisses:
+      - missing: [beach-cobble]
+        say: "You trim the stick, and it stands, after a fashion, but you have no way to tell whether it is upright, and a stick that leans a few degrees tells lies about the sun. It wants a plumb: a weight on a thread, to hang down beside it. A stone would do for the weight."
+      - missing: [blade]
+        say: "You break the twigs off with your hands and the stick comes out knobbed and crooked. It wants trimming clean, with something that has an edge."

@@ -55,9 +55,11 @@ photograph what the enemy had, without being heard.
 His mission (12–13 October 1944): launched from a seaplane tender, the
 fictional **USS Tolland Bay**, east of Luzon, to photograph Takao harbour and
 the airfields of southern Formosa at dawn, the morning Halsey's carriers
-opened the **Formosa air battle** (real: 12–16 October 1944) and while
-**Operation Causeway**, the planned invasion of Formosa, was still on the
-table (real; cancelled that month in favour of Luzon and Okinawa). He got his
+opened the **Formosa air battle** (real: 12–16 October 1944), nine days
+after the Joint Chiefs set aside **Operation Causeway**, the planned invasion
+of Formosa, in favour of Luzon and then Okinawa (real: the directive of 3
+October 1944). The planners still wanted the pictures; nobody yet knew the
+plan was dead for good. He got his
 photographs. A typhoon caught him on the way back; he fought it south and east
 for hours, burned through his charge, and put down beside this islet on the
 last of it. He got her into the sea cave on a high tide and never got her out.
@@ -95,8 +97,9 @@ your own country's (and its allies'). This is the reason the heading matters.
   Philippines (real, named 2023). **The right answer.** With the monsoon
   behind you, it is the easy flight.
 - North-west, 321°, about 185 nm: southern Taiwan, across the Bashi Channel,
-  where the PLA exercise is running. Beyond the Nightjar's range into the
-  wind, and the wrong place to arrive unannounced in an unidentified aircraft.
+  where the PLA exercise is running. Beyond the Nightjar's range (and the
+  monsoon, from the north-east, is on the right beam on that heading, not a
+  headwind: it only pushes you off line to the south-west), and the wrong place to arrive unannounced in an unidentified aircraft.
   **Wrong: intercepted, warning shots, turn back.**
 - Due west, 270°: the latitude runs north of Luzon's coast; you pass over
   empty sea and scattered islets with no runway and no light and out towards

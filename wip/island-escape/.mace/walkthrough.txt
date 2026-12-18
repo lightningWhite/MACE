@@ -221,3 +221,150 @@ draw it back by half
 oil the bearing
 draw the stone across a hair
 shut it down now
+
+# ── Act IV, part one: Where in the World (days 9-10) ──────────────────────────
+# The plane is charged and mended (about three in the afternoon of day 9) and
+# you do not know where on Earth you are. Latitude first: the open flank, after
+# dark, on a clear sky. Each failed shot (cloud) waits an hour by itself, so the
+# same lines repeat until a gap comes; the wrong answers are tried once each on
+# the first success to prove they teach and return, then the right one.
+USE bubble-octant
+USE dive-watch
+GOTO volcano-flank
+?wait for dark, and for the stars
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+# Longitude: through the night to the morning, a stick, and the noon shadow.
+# Any straight stick will do (the cave drift gave driftwood limbs); a beach
+# cobble is the plumb weight. Early attempts wait two ticks by themselves.
+?wait until morning
+CRAFT pocketknife beach-cobble ON driftwood-limb
+?watch the noon shadow
+?watch the noon shadow
+?watch the noon shadow
+?watch the noon shadow
+?watch the noon shadow
+?watch the noon shadow
+?117.1° e
+?125.8° e
+?120.0° e
+?122.9° e
+?watch the noon shadow
+?122.9° e
+?watch the noon shadow
+?122.9° e
+?watch the noon shadow
+?122.9° e
+# A cloudy first night (the walkthrough's own bad luck): the same again tonight,
+# only while the pole star is still unknown; none of these lines show otherwise.
+?wait for dark, and for the stars
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?wait until morning
+# The chart: plot, think it through (every page), and decide: south-west.
+USE chart-case
+plot your position
+think it through
+south-west: luzon
+north-west: taiwan
+west: along
+east: the open
+the range
+why it matters
+that is enough thinking
+decide where to fly
+south-west, 214

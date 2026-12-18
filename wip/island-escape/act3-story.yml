@@ -77,11 +77,10 @@ quests:
         complete:
           - {flag: {entity: player, flag: batteries-charged}}
           - {flag: {entity: player, flag: float-patched}}
-    # SEAM (Act IV): add {advanceQuest: {quest: where-in-the-world}} after the
-    # scene below. Until then the temporary win in game.yml is
-    # questComplete: fire-in-the-mountain.
+    # Act IV part one starts here (act4a-story.yml).
     onComplete:
       - {playScene: the-nightjar-is-ready}
+      - {advanceQuest: {quest: where-in-the-world}}
 
 scenes:
 
@@ -367,7 +366,7 @@ scenes:
   - id: journal-mission
     visible: false
     say:
-      - "12 October 1944. USS Tolland Bay, east of the Luzon Strait, 0230. We have been steaming all night with the fast carriers a day's run to the north-east of us, and nobody on the tender has said it out loud, but every man aboard knows what they are for. Task Force 38 hits Formosa at first light. Three days of it, they say. The Fleet is looking hard at Formosa because Operation Causeway, the plan to invade it, is still on the table, and nobody yet has been shown a picture of what would be waiting for the Marines at Takao and on the airfields behind it. That is my job."
+      - "12 October 1944. USS Tolland Bay, east of the Luzon Strait, 0230. We have been steaming all night with the fast carriers a day's run to the north-east of us, and nobody on the tender has said it out loud, but every man aboard knows what they are for. Task Force 38 hits Formosa at first light. Three days of it, they say. For a year the planners have talked about Operation Causeway, the plan to invade it. Word on the tender is that the Joint Chiefs set it aside at the start of the month in favour of Luzon, but nobody who flies for a living believes a plan is dead until it is buried, and nobody yet has been shown a picture of what would be waiting for the Marines at Takao and on the airfields behind it. That is my job."
       - "They swung me over the side on the crane at 0425, in the dark. The swell was long and easy. I took her up on the step, and she lifted at fifty-five knots with a sound like a held breath. There is no engine noise, because there is no engine: only the motors, and a whisper off the props, and the wind. I could hear my own heart. That is a thing I have never been able to say about an aeroplane."
       - "I came in over the coast at nine hundred feet, with the sun not yet up, and Takao lay under me in the half-light, a harbour jammed with shipping, transports and tankers and escorts nose to tail at the quays. I put the K-17 on it and ran the length of the harbour with the camera going. Then the airfields at Okayama and at Heito: lines of aircraft, wing to wing, hundreds of them, nothing dispersed. Nobody looked up. Nobody on that whole coast knew I was there until the first Hellcats came in over the hills, and then every gun in Takao opened up, at something else."
       - "I came out over the sea with the magazine full, two hundred exposures, and the fighters going in all round me like hornets. They did not hear me either. If the pictures reach Admiral Halsey's staff I think they may have something to say about whether the Marines go to Formosa at all. I should be very glad to have had a hand in that."

@@ -32,6 +32,7 @@ entities:
       - open-the-canopy
       - open-the-camera-bay
       - search-the-cockpit
+      - decide-heading
       - wire-the-bus
       - throw-the-master-switch
 
@@ -142,14 +143,27 @@ entities:
     name: "Bubble Octant"
     description: "A navigator's octant in a fitted aluminium case: eyepiece, a floating bubble for an artificial horizon, a drum and a counter that reads out degrees and minutes of altitude. Made for a man in a cockpit at night with no horizon to see. The bubble is still in it, and still, when you tilt the case, wanders to the level."
     tags: [instrument, navigation]
-    item: {baseValue: 5}
+    item:
+      baseValue: 5
+      use:
+        verb: "Look at the octant"
+        consumed: false
+        effects:
+          - say:
+              - "A Navy bubble octant, no bigger than a bread-and-butter plate, in a case of aluminium that has kept the salt out. You turn the drum and the counter ticks over: degrees and minutes. You find the little switch, and a faint, pale light comes on under the glass, so that the bubble swims there like a spirit-level in an old man's eye. It averages a minute of readings so that a shaky hand and a rolling sea do not matter. Made for a man in a cockpit at night with no horizon in sight, which is why airmen liked it: there is no need to see the edge of the sea. It needs only the sky. Take it somewhere open, after dark, on a clear night."
 
   - id: chart-case
     kind: item
     name: "Chart Case"
     description: "A canvas-and-leather case, the size of a pillow, with a brass buckle. Inside: a chart of the Western Pacific folded into quarters, a plotting sheet, a pair of dividers, a plotter, three pencils, and a thick, soft-covered book, the 1944 Air Almanac, with the small print of a hundred tables and the sun's and the stars' positions by the hour."
     tags: [instrument, navigation, document]
-    item: {baseValue: 4}
+    item:
+      baseValue: 4
+      use:
+        verb: "Study the chart"
+        consumed: false
+        effects:
+          - {playScene: study-the-chart}
 
   - id: tool-roll
     kind: item

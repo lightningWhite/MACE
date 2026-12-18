@@ -474,4 +474,111 @@ changeLog:
           why: 'The quest-end scene that lays out the plan.'
         - ref: scenes/the-nightjar-is-ready
           why: 'The end of Act III: the plane is charged and mended, and the question is where.'
+    - title: Act IV part one, Where in the World
+      summary: The navigation puzzle. Polaris and the bubble octant for latitude, a stick's noon shadow and the dive watch for longitude, the 1944 chart, and a choice of heading that the flight (Act IV part two) will read.
+      objects:
+        - ref: quests/where-in-the-world
+          why: The four stages of the puzzle (latitude, longitude, plot, heading), each with its own journal text; started by fire-in-the-mountain and ending the game for now.
+        - ref: entities/shadow-stick
+          why: The one thing made in this act: an upright stick with a plumb, for watching the noon shadow.
+        - ref: recipes/shadow-stick
+          why: Knife, a cobble for a plumb weight, and a straight stick make the shadow stick; near misses teach the plumb.
+        - ref: scenes/shoot-polaris
+          why: The menu entry at the open places after dark: Polaris with the bubble octant, on a clear sky.
+        - ref: scenes/polaris-gap
+          why: Cloud with a gap now and then (one chance in six) so a cloudy night is not a dead end.
+        - ref: scenes/polaris-reading
+          why: Finding the pole star by Cassiopeia or the Dipper, Orion and the Southern Cross by the hour, and reading 19 and a half degrees.
+        - ref: scenes/polaris-not-yet
+          why: Dusk: not dark enough, wait a tick.
+        - ref: scenes/polaris-cloud
+          why: Cloud over the pole: an hour passes, try again.
+        - ref: scenes/latitude-ask
+          why: The question after the reading, with four answers.
+        - ref: scenes/latitude-70
+          why: Wrong answer (90 minus the reading), and why it cannot be: the Arctic, not palm trees.
+        - ref: scenes/latitude-9
+          why: Wrong answer (half the reading), and why it cannot be.
+        - ref: scenes/latitude-date
+          why: Wrong answer (cannot tell without the date): Polaris barely moves.
+        - ref: scenes/latitude-found
+          why: Right answer: 19 and a half north; sets knows-latitude.
+        - ref: scenes/noon-shadow
+          why: The menu entry at the flank and the lagoon beach by day; checks for the stick and starts the watch.
+        - ref: scenes/noon-no-stick
+          why: What to say without a stick.
+        - ref: scenes/noon-watch
+          why: The noon shadow: mid-morning to past noon, the midpoint of two equal shadows by the watch, the equation of time; takes eight ticks.
+        - ref: scenes/noon-no-sun
+          why: Cloud or rain at the right hour: an hour passes.
+        - ref: scenes/noon-too-early
+          why: Before mid-morning: wait an hour and try again.
+        - ref: scenes/noon-too-late
+          why: Noon has gone: come back tomorrow.
+        - ref: scenes/longitude-ask
+          why: The question after the observation, with four answers.
+        - ref: scenes/longitude-117
+          why: Wrong answer (subtracting), and why the sun says east.
+        - ref: scenes/longitude-125
+          why: Wrong answer (two minutes a degree, not four).
+        - ref: scenes/longitude-120
+          why: Wrong answer (ignoring the measurement).
+        - ref: scenes/longitude-found
+          why: Right answer: 122.9 east; sets knows-longitude.
+        - ref: scenes/study-the-chart
+          why: The chart case's use: the 1944 chart, its war annotations and the pilot's pencil; leads to the hub.
+        - ref: scenes/chart-hub
+          why: Plot, think it through, decide, or fold it away.
+        - ref: scenes/plot-needs-both
+          why: Tells the player which of the two numbers is missing.
+        - ref: scenes/plot-position
+          why: Plotting 19.5 N 122.9 E finds the speck marked VOL.; sets position-plotted.
+        - ref: scenes/think-it-through
+          why: Introduces the hub where each shore, the range and the reason are laid out.
+        - ref: scenes/think-menu
+          why: The hub of the thinking scenes.
+        - ref: scenes/think-south-west
+          why: Santa Ana, Camilo Osias Naval Base and EDCA, the friendly coast.
+        - ref: scenes/think-north-west
+          why: Taiwan: the PLA exercise, the crosswind, and nearly twice the range.
+        - ref: scenes/think-west
+          why: Along the latitude: Babuyan Claro and the Babuyans, then the open sea.
+        - ref: scenes/think-east
+          why: The open Philippine Sea.
+        - ref: scenes/think-range
+          why: The pilot's range and the north-east monsoon on each heading.
+        - ref: scenes/think-who
+          why: The B-29s and the Tu-4, and why whose hands the Nightjar ends up in matters.
+        - ref: scenes/decide-heading
+          why: The choice of heading, on offer from the plane and the chart; can be redone before takeoff.
+        - ref: scenes/choose-santa-ana
+          why: Records the right heading (heading-santa-ana).
+        - ref: scenes/choose-taiwan
+          why: Records heading-taiwan (wrong; the flight will play it out).
+        - ref: scenes/choose-west
+          why: Records heading-west (wrong).
+        - ref: scenes/choose-east
+          why: Records heading-east (wrong).
+        - ref: scenes/the-heading-is-set
+          why: Played once when the quest completes; the seam for the flight.
+        - ref: entities/bubble-octant
+          why: Gained a use (Look at the octant) that says how it works and where to take it.
+        - ref: entities/chart-case
+          why: Gained a use (Study the chart) that opens the chart hub.
+        - ref: entities/the-nightjar
+          why: Gained the scene decide-heading in its menu.
+        - ref: entities/dive-watch
+          why: Description and use now say it keeps UTC+8 and that the moment of the sun's noon is the clue.
+        - ref: quests/fire-in-the-mountain
+          why: onComplete now starts where-in-the-world (the SEAM).
+        - ref: locations/volcano-flank
+          why: Open level ground: gained shoot-polaris, noon-shadow and the waits.
+        - ref: locations/lagoon-beach
+          why: Open beach: gained shoot-polaris, noon-shadow and the waits.
+        - ref: locations/cliff-top
+          why: The pilot's own place for Polaris: gained shoot-polaris and the waits.
+        - ref: climates/amihan-heights
+          why: Clear spells on the heights are now common (about three hours in ten, nearly every night), so a night's wait nearly always gives a clear sky.
+        - ref: scenes/to-be-continued
+          why: Temporary ending text now describes the end of Act IV part one.
   rejected: []

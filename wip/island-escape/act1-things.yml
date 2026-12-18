@@ -51,7 +51,7 @@ entities:
   - id: dive-watch
     kind: item
     name: "Dive Watch"
-    description: "A heavy steel diver, rated to two hundred metres, with a lume dial and a ratchet bezel. It is still ticking, and still on Taiwan time, because you never reset it."
+    description: "A heavy steel diver, rated to two hundred metres, with a lume dial and a ratchet bezel. It is still ticking, and still on Taiwan time, because you never reset it: UTC plus eight, the time of Taipei and Manila and Hong Kong, eight hours ahead of Greenwich. A clock like this goes right round the world and tells you, always, what the time is somewhere else."
     tags: [instrument, watch]
     item:
       baseValue: 5
@@ -63,7 +63,7 @@ entities:
               - {text: "You tilt the dial towards the sky. It is still ticking, still on Taiwan time, an hour ahead of where the sun thinks you are, or behind, or neither: you have no idea which. The sun is well down the west.", when: {dayPart: [dusk]}}
               - {text: "The lume glows a ghostly green in the dark. Still ticking. Still on Taiwan time, and the only thing you have that remembers where you were going.", when: {dayPart: [night]}}
               - {text: "The first grey of morning. The watch shows a time that agrees with it about as well as you would expect. Still on Taiwan time, still ticking.", when: {dayPart: [dawn]}}
-              - {text: "Still ticking, still on Taiwan time. The sun is high enough that you could, if you cared to, compare the two. You file the thought away.", when: {dayPart: [day]}}
+              - {text: "Still ticking, still on Taiwan time, UTC plus eight. The sun is high enough that you could, if you cared to, compare the two: the moment the sun is highest, by this watch, would say something about where you are. You file the thought away.", when: {dayPart: [day]}}
 
   # ── Lying about ───────────────────────────────────────────────────────────
   - id: dry-twig

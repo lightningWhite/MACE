@@ -83,6 +83,7 @@ story:
       after: [the-nightjar]
     - id: where-in-the-world
       title: Work out where you are, and which way to fly
+      realizedBy: [quests/where-in-the-world, scenes/shoot-polaris, scenes/latitude-ask, scenes/noon-shadow, scenes/longitude-ask, scenes/study-the-chart, scenes/plot-position, scenes/think-it-through, scenes/decide-heading, recipes/shadow-stick, entities/shadow-stick, entities/bubble-octant, entities/chart-case]
       notes: >
         The pilot's octant and Polaris for latitude, the noon sun and your
         watch for longitude, the 1944 chart. Then a heading that keeps the

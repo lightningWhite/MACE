@@ -16,7 +16,11 @@ regions:
 
   # Higher, so colder (the lapse rate does the work), and always windy: the
   # heights have their own climate, with no condition that is not windy
-  # except a brief lull now and then that is clear enough to see stars by.
+  # except a lull now and then that is clear enough to see stars by (and to
+  # cast a shadow). Act IV leans on the lulls: the sky is clear up here about
+  # three hours in ten (a season's `weights` multiply the transition rows, so
+  # `clear` 3 against `high-wind` 4 is what makes the lulls common), and a
+  # night's wait nearly always gives a gap. The shore is clear about half the time.
   - id: the-heights
     name: "The Heights"
     climate: amihan-heights
@@ -101,9 +105,9 @@ climates:
       - id: winter
         temperature: {min: 20, max: 27}
         weights:
-          - {condition: high-wind, weight: 6}
-          - {condition: windblown-rain, weight: 1.5}
-          - {condition: clear, weight: 1.5}
+          - {condition: high-wind, weight: 4}
+          - {condition: windblown-rain, weight: 1}
+          - {condition: clear, weight: 3}
       - id: spring
         temperature: {min: 22, max: 29}
         weights: [{condition: high-wind, weight: 4}, {condition: clear, weight: 2}]
@@ -115,10 +119,10 @@ climates:
         weights: [{condition: high-wind, weight: 4}, {condition: clear, weight: 2}]
     transitions:
       - {source: high-wind, target: high-wind, weight: 6}
-      - {source: high-wind, target: clear, weight: 2}
+      - {source: high-wind, target: clear, weight: 3}
       - {source: high-wind, target: windblown-rain, weight: 1.5}
       - {source: clear, target: high-wind, weight: 4}
-      - {source: clear, target: clear, weight: 3}
+      - {source: clear, target: clear, weight: 4}
       - {source: windblown-rain, target: high-wind, weight: 4}
       - {source: windblown-rain, target: windblown-rain, weight: 1}
 
@@ -330,7 +334,9 @@ locations:
     region: the-shore
     description:
       - "On the east side of the island a reef curls out and shuts the sea off from a lagoon, and inside it the water is still and green as bottle-glass. The beach is white coral sand. The monsoon surf breaks white along the reef, and beyond the reef it is a long way to anywhere."
-    scenes: [watch-the-sets, mace.core:rest-a-while]
+    # Act IV: the open beach is a place to shoot Polaris and to watch a noon shadow
+    # (act4a-story.yml), so the waits are here to get to the dark and the morning.
+    scenes: [watch-the-sets, shoot-polaris, noon-shadow, mace.core:rest-a-while, wait-for-the-stars, wait-until-dark-here, mace.core:wait-until-morning]
     # Act IIb: the raft is a placed fixture (recipe `raft`, built here). The
     # exit to the sea cave is gated on `breakers-beaten`, so the fight (the
     # scene `push-off-the-raft`, on the raft) is the only way in the first time.
@@ -390,7 +396,8 @@ locations:
       - {text: "The windward cliffs: a sheer black wall, a hundred metres down to a sea that heaves and bursts white along the foot of it. The wind pushes at your chest. Far below, at the waterline, there is a darker mouth in the rock, a cave, and in the mouth of the cave something once caught the light with a flat metallic glint. There is no way down that you can see.", when: {flag: {entity: player, flag: saw-the-cave}}}
       - "The windward cliffs: a sheer black wall, a hundred metres down to a sea that heaves and bursts white along the foot of it. The wind pushes at your chest, and the edge is not a place to stand. It would be a good place to lie down and look."
     # `look-over-the-edge` sets `saw-the-cave` (act2-story.yml).
-    scenes: [look-over-the-edge, try-the-climb]
+    # Act IV: the pilot took Polaris from here four nights in five (his journal).
+    scenes: [look-over-the-edge, try-the-climb, shoot-polaris, wait-for-the-stars, wait-until-dark-here, mace.core:wait-until-morning]
     onArrive: cliff-omens-early
     mapPosition: {x: 115, y: -215}
     exits:
@@ -406,9 +413,10 @@ locations:
       - {text: "Black cinder and yellow-crusted rock, the ground hot enough now to feel through your soles, and the cracks wider than they were, some of them hissing hard. Fresh sulphur is growing on the lips of the vents. The plume above has a roar in it. Down here is the only level ground on the mountain: a shelf of old lava, wide and bare, with the whole sky over it.", when: {expr: "world.day >= 7"}}
       - "Black cinder and yellow-crusted rock, and the ground warm under your boots. Steam leaks out of cracks all over the slope, stinking of sulphur. The summit is a long grey climb above you, and a thin plume stands up from it. Down here is the only level ground on the mountain: a shelf of old lava, wide and bare, with the whole sky over it."
     # `study-the-mountain` sets `saw-the-volcano`. The noon-shadow and star-sight
-    # scenes come in Act IV (this is the clear-sky place). Act III adds the exit
-    # down to fern-skylight once the skylight is cleared from inside.
-    scenes: [study-the-mountain]
+    # scenes are Act IV's (act4a-story.yml): this is the clear-sky place and the
+    # level ground. Act III adds the exit down to fern-skylight once the
+    # skylight is cleared from inside.
+    scenes: [study-the-mountain, shoot-polaris, noon-shadow, wait-for-the-stars, wait-until-dark-here, mace.core:wait-until-morning]
     onArrive: flank-omens-early
     mapPosition: {x: 75, y: -260}
     exits:
