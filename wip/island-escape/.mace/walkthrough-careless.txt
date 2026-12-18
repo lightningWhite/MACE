@@ -1,0 +1,2 @@
+# Island Escape, Act I: a careless player who does nothing at all but wait.
+WAIT 34

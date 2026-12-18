@@ -1,0 +1,471 @@
+# ── The world of Island Escape ───────────────────────────────────────────────
+# An uncharted volcanic islet in the Philippine Sea, about 19.5 N, 122.9 E,
+# some seventy-five nautical miles north-east of the tip of Luzon. December:
+# the northeast monsoon (amihan). The island runs south-west (the lee: calm,
+# where you wash up) to north-east (the windward side: cliffs, and the volcano
+# rising to about 1,100 m). Positions are for the map view; north is up
+# (negative y), east is right.
+
+regions:
+  - id: the-shore
+    name: "The Shore"
+    climate: amihan
+    neighbors: [the-heights]
+    description:
+      - "The low ground of the island: black rock, pale sand, palm and mangrove, and the sea on every side."
+
+  # Higher, so colder (the lapse rate does the work), and always windy: the
+  # heights have their own climate, with no condition that is not windy
+  # except a brief lull now and then that is clear enough to see stars by.
+  - id: the-heights
+    name: "The Heights"
+    climate: amihan-heights
+    elevation: 900
+    neighbors: [the-shore]
+    description:
+      - "The ridge and the mountain above it: bare, steaming, and scoured by the wind."
+
+# ── Weather ─────────────────────────────────────────────────────────────────
+# December in the Philippine Sea. The northeast monsoon (amihan) blows a
+# steady, cool wind most days, with showers and, now and then, a squall line.
+# The air is not cold on a thermometer (lows about 20 C, highs 26-27 C at sea
+# level) but a soaked person in that wind is, and every condition is tagged
+# `cold`; the exposure rule (game.yml) only lets `cold` bite after dark.
+#
+# Day 1 is deliberately unkind: a squall line is likely to come through at
+# dusk or in the first part of the night, so the first night has real weather
+# pressure and a fire out in the open can be drowned.
+climates:
+  - id: amihan
+    name: "The Northeast Monsoon"
+    stepTicks: 2
+    temperatureUnit: celsius
+    lapseRate: 0.65
+    seasons:
+      - id: winter
+        temperature: {min: 20, max: 27}
+        weights:
+          - {condition: clear, weight: 4}
+          - {condition: overcast, weight: 3}
+          - {condition: showers, weight: 1}
+          - {condition: squall, weight: 0.3}
+      # Other seasons are present so the calendar can turn over without the
+      # climate running out of weather; the game is set in winter.
+      - id: spring
+        temperature: {min: 22, max: 29}
+        weights: [{condition: clear, weight: 4}, {condition: overcast, weight: 2}]
+      - id: summer
+        temperature: {min: 25, max: 32}
+        weights: [{condition: clear, weight: 4}, {condition: showers, weight: 2}]
+      - id: autumn
+        temperature: {min: 23, max: 30}
+        weights: [{condition: clear, weight: 4}, {condition: overcast, weight: 2}]
+    transitions:
+      - {source: clear, target: clear, weight: 6}
+      - {source: clear, target: overcast, weight: 3}
+      - {source: clear, target: showers, weight: 0.5}
+      - {source: overcast, target: clear, weight: 4}
+      - {source: overcast, target: overcast, weight: 4}
+      - {source: overcast, target: showers, weight: 1.5}
+      - {source: showers, target: overcast, weight: 4}
+      - {source: showers, target: clear, weight: 2}
+      - {source: showers, target: showers, weight: 1}
+      - {source: squall, target: clear, weight: 4}
+      - {source: squall, target: overcast, weight: 2}
+    sequences:
+      # The first dusk and night: very likely, and the reason a roof matters.
+      - id: squall-line-first-night
+        weight: 0.3
+        when:
+          - {dayPart: [dusk, night]}
+          - {expr: "world.tick < 60"}   # dusk on day 1 to first light on day 2 (the night crosses midnight)
+        steps:
+          - {condition: squall, ticks: 5}
+          - {condition: clear, ticks: 2}
+      # After that, a squall at dusk or in the night is only now and then.
+      - id: squall-line
+        weight: 0.04
+        when:
+          - {dayPart: [dusk, night]}
+          - {expr: "world.tick >= 60"}
+        steps:
+          - {condition: squall, ticks: 4}
+          - {condition: clear, ticks: 2}
+
+  - id: amihan-heights
+    name: "The Windward Heights"
+    stepTicks: 2
+    temperatureUnit: celsius
+    lapseRate: 0.65
+    seasons:
+      - id: winter
+        temperature: {min: 20, max: 27}
+        weights:
+          - {condition: high-wind, weight: 6}
+          - {condition: windblown-rain, weight: 1.5}
+          - {condition: clear, weight: 1.5}
+      - id: spring
+        temperature: {min: 22, max: 29}
+        weights: [{condition: high-wind, weight: 4}, {condition: clear, weight: 2}]
+      - id: summer
+        temperature: {min: 25, max: 32}
+        weights: [{condition: high-wind, weight: 4}, {condition: clear, weight: 2}]
+      - id: autumn
+        temperature: {min: 23, max: 30}
+        weights: [{condition: high-wind, weight: 4}, {condition: clear, weight: 2}]
+    transitions:
+      - {source: high-wind, target: high-wind, weight: 6}
+      - {source: high-wind, target: clear, weight: 2}
+      - {source: high-wind, target: windblown-rain, weight: 1.5}
+      - {source: clear, target: high-wind, weight: 4}
+      - {source: clear, target: clear, weight: 3}
+      - {source: windblown-rain, target: high-wind, weight: 4}
+      - {source: windblown-rain, target: windblown-rain, weight: 1}
+
+weatherConditions:
+  # `clear` is the one Act IV looks for at night ({weather: [clear]}): a sky
+  # clear enough to shoot Polaris and to see the Southern Cross low in the
+  # small hours. Define it in both climates so it can come on the heights too.
+  - id: clear
+    name: "a clear sky"
+    intensityRange: {min: 1.0, max: 1.0}
+    tags: [cold]
+    description:
+      - {text: "The cloud tears away from the east, and the stars come out hard and close, more of them than you have ever seen from a shipping lane.", when: {dayPart: [dusk, night, dawn]}}
+      - "The cloud thins, and the sky behind it is a hard, scoured blue."
+
+  - id: overcast
+    name: "overcast"
+    visibility: 0.8
+    intensityRange: {min: 0.4, max: 0.6}
+    tags: [cold]
+    description:
+      - "Low grey cloud slides in from the north-east, and the wind with it. The light flattens."
+
+  - id: showers
+    name: "monsoon showers"
+    visibility: 0.7
+    intensityRange: {min: 0.4, max: 0.7}
+    tags: [wet, cold]
+    description:
+      - "A shower comes across the water in a grey curtain, cold and fine, and hangs about as if it has nowhere better to be."
+
+  - id: squall
+    name: "a squall"
+    visibility: 0.4
+    intensityRange: {min: 0.9, max: 0.9}
+    tags: [wet, windy, cold]
+    description:
+      - "A black wall of cloud comes down the wind at speed, and the first fat drops hit the sand like thrown coins. Then the wind arrives."
+
+  # The heights' ordinary weather: the monsoon with nothing between it and you.
+  - id: high-wind
+    name: "a hard wind"
+    visibility: 0.9
+    intensityRange: {min: 0.6, max: 0.8}
+    tags: [windy, cold]
+    description:
+      - "The wind finds the ridge and leans on it. Loose grit hisses across the rock."
+
+  - id: windblown-rain
+    name: "wind-driven rain"
+    visibility: 0.5
+    intensityRange: {min: 0.7, max: 0.9}
+    tags: [wet, windy, cold]
+    description:
+      - "Rain comes in flat along the ridge, stinging, and there is nothing up here to be out of it."
+
+# ── The mountain ────────────────────────────────────────────────────────────
+# The clock. A pressure event: a hidden accumulator that rises every tick, and
+# omens that get more frequent and more alarming as it climbs, so the player
+# can read how close it is without ever seeing a number.
+#
+# Timing (checked against the engine, src/mace/engine/world/events.py):
+#  - The accumulator rises from the very first tick, 0.00155 a tick with
+#    +-30% jitter. It reaches the `imminent` rung (0.9) no earlier than about
+#    tick 590 (day 13) and the eruption (1.0) no earlier than about tick 650
+#    (day 14), so it CANNOT fire before day 13.
+#  - `latestDay: 15` forces the last rungs on the first tick of day 15
+#    (imminent, then onset the tick after), so it WILL fire by day 15.
+#  - `earliestDay` is deliberately NOT used: the engine does not accumulate
+#    pressure, or show omens, before earliestDay, and the omens must build
+#    from the first day. The rate does the job earliestDay would have done.
+pressureEvents:
+  - id: the-mountain-wakes
+    name: "The Mountain Wakes"
+    scope: region
+    regions: [the-shore, the-heights]
+    epicenter: volcano-flank
+    latestDay: 15
+    pressure:
+      start: {min: 0.0, max: 0.03}
+      ratePerTick: 0.00155
+      variance: 0.3
+      threshold: 1.0
+    omens:
+      # Faint: easy to put down to the island being strange.
+      - {id: warm-ground, atPressure: 0.03, weight: 30, regions: [the-shore, the-heights],
+         text: "You sit on a stone and find it warm, in a way the sun alone cannot account for."}
+      - {id: whiff-of-sulphur, atPressure: 0.06, weight: 30, regions: [the-shore, the-heights],
+         text: "The wind swings for a moment, and with it comes a whiff of bad eggs, gone as quickly as it came."}
+      - {id: warm-stream, atPressure: 0.12, weight: 25, regions: [the-shore],
+         text: "The water in the little streams has a faint, unwholesome warmth to it, like a bath someone else has used."}
+      # Middling: the island is plainly doing something.
+      - {id: tremor, atPressure: 0.25, weight: 30, regions: [the-shore, the-heights],
+         text: "A tremor, small enough to doubt. A pebble walks across the flat of a rock, and stops, and you wait for it to do it again."}
+      - {id: plume, atPressure: 0.35, weight: 30, regions: [the-shore, the-heights],
+         text: "Above the ridge, a thin plume of white vapour stands up from the mountain and leans away on the wind. It was not there yesterday."}
+      - {id: ash-on-the-leaves, atPressure: 0.45, weight: 30, regions: [the-shore],
+         text: "A fine grey dust lies on the palm fronds and on the backs of your hands. Not sand: it is too soft, and too light."}
+      - {id: dead-fish, atPressure: 0.5, weight: 25, regions: [the-heights],
+         text: "Far below the cliff, the sea has gone a milky green, and the water is dotted with the pale bellies of dead fish."}
+      - {id: birds-leave, atPressure: 0.6, weight: 40, regions: [the-shore, the-heights],
+         text: "Every sea bird on the island goes up at once, wheels twice, and leaves, all in the same direction, without a sound."}
+      # Severe: no one could mistake these.
+      - {id: red-glow, atPressure: 0.7, weight: 50, regions: [the-shore, the-heights],
+         text: "The underside of the cloud over the mountain is stained a dull red. It is not sunset, and it is not in the right place for one."}
+      - {id: ground-jumps, atPressure: 0.8, weight: 70, regions: [the-shore, the-heights],
+         text: "The ground gives one hard jump, like a struck drum, and every loose stone on the slope answers it. A long way off, something large slides and falls."}
+      - {id: dry-thunder, atPressure: 0.88, weight: 90, regions: [the-shore, the-heights],
+         text: "A long low rumble rolls down from the mountain, thunder with no cloud to make it, and does not quite stop."}
+    imminentAtPressure: 0.9
+    imminent:
+      announce:
+        - "The mountain draws a long breath. Every bird is gone, the sea at the foot of the cliffs is steaming, and the ground has not been still for an hour. You have very little time left."
+    onset:
+      announce:
+        - "The mountain opens."
+      effects:
+        - {setFlag: {entity: player, flag: volcano-erupted}}
+    activeTicks: 6
+
+# ── The tide ────────────────────────────────────────────────────────────────
+# There is no tide engine, so the tide is a rule over the clock, written once
+# here and reused wherever the game needs water: the oysters (Act II) and the
+# float-out from the sea cave (Act III) both ask it.
+#
+#   Low water lasts 5 ticks out of every 25: a 12.5-hour cycle that slips
+#   about half an hour later each day, as real tides do.
+#     low water:   {expr: "(world.tick - 10) % 25 < 5"}
+#   High water is the 8 ticks in the middle of the cycle:
+#     high water:  {expr: "(world.tick - 10) % 25 >= 12 and (world.tick - 10) % 25 < 20"}
+#
+# Oysters can only be gathered at low water; the Nightjar can only be floated
+# out of the cave at high water. Anything between is simply "the tide is
+# making" or "the tide is ebbing". The Tide Shelf's description below shows
+# the water two ways, as a worked example of the rule.
+
+# ── The places ──────────────────────────────────────────────────────────────
+# Fourteen places, three of them (the Sea Cave, the Lava Tube, the Vent
+# Chamber and the Fern Skylight) in a cluster that nothing connects to the
+# rest of the island yet. Act II adds the raft route into the cave; Act III
+# adds the exit from the volcano's flank down to the skylight. They are
+# `visible: false` and `discovered: false` until then so the validator does not
+# call them unreachable; the act that opens them reveals them.
+locations:
+
+  # ── Act I ─────────────────────────────────────────────────────────────────
+  - id: driftwood-cove
+    name: "Driftwood Cove"
+    type: wilderness
+    region: the-shore
+    description:
+      - {text: "A small crescent of pale sand in the lee of a black headland, with a tideline of bleached timber at the top of it and palms behind. The surf is lazy here. The wind, you notice, is not: it goes over the headland above your head like a train.", when: {dayPart: [dawn, day]}}
+      - {text: "The sand has gone the colour of ash and the sea the colour of lead. The timber along the tideline is a black tangle against the last of the light, and the wind has found the cove after all.", when: {dayPart: [dusk]}}
+      - {text: "Black surf, blacker sand, and a wind that goes through a wet shirt as if it were not there. Somewhere out in the dark the sea is working at the reef.", when: {dayPart: [night]}}
+    entities: [driftwood-heap, drift-line]
+    onArrive: wake-on-the-sand
+    mapPosition: {x: 0, y: 0}
+    exits:
+      - {to: tide-shelf, route: cove-to-tide-shelf, label: "Along the rocks to the tide shelf"}
+      - {to: palm-grove, route: cove-to-palm-grove, label: "Up the sand into the palm grove"}
+
+  - id: tide-shelf
+    name: "The Tide Shelf"
+    type: wilderness
+    region: the-shore
+    # The tide rule from the comment above, used here to vary the sight of the
+    # place. The oyster bed (Act II) will hang off the same rule.
+    description:
+      - {text: "A shelf of black rock runs out into the sea, and the sea has gone out from it. Water stands in every crack, and small things are moving in it. Out on the very edge, the rock is crusted with something grey and ridged.", when: {expr: "(world.tick - 10) % 25 < 5"}}
+      - {text: "A shelf of black rock, half under the sea, with the water slopping in over the lip of it and out again. A few pools are left in the high cracks, and nothing else is dry.", when: {expr: "(world.tick - 10) % 25 >= 12 and (world.tick - 10) % 25 < 20"}}
+      - "A shelf of black rock, with the tide working at the edge of it. Pools stand in the cracks, brimful, and the rock is slick underfoot."
+    entities: [pool-stones, tidal-rocks, dry-grass-tuft]
+    mapPosition: {x: 55, y: 25}
+    exits:
+      - {to: driftwood-cove, route: cove-to-tide-shelf, label: "Back along the rocks to the cove"}
+      - {to: lagoon-beach, route: tide-shelf-to-lagoon, label: "Follow the rocks round to the east"}
+
+  - id: palm-grove
+    name: "The Palm Grove"
+    type: wilderness
+    region: the-shore
+    description:
+      - "Palms lean over a floor of old husks and fallen fronds. It is dim and still under them, and the surf sounds like something in another room. The wind is a roar in the crowns, and none of it reaches the ground."
+    entities: [husk-litter, fallen-fronds, hanging-vines, broken-bough]
+    scenes: [look-from-the-knoll]
+    mapPosition: {x: -35, y: -55}
+    exits:
+      - {to: driftwood-cove, route: cove-to-palm-grove, label: "Down to the cove"}
+      - {to: the-freshet, route: palm-grove-to-freshet, label: "Uphill, towards the sound of running water"}
+
+  # ── Act II: the lee and the windward side ─────────────────────────────────
+  - id: the-freshet
+    name: "The Freshet"
+    type: wilderness
+    region: the-shore
+    description:
+      - "A stream comes down off the mountain in a chain of small falls and pools, loud over the stones. The water is clear and, when you cup it, only a little warm. The bank on the far side is a smooth grey-yellow, wet and heavy: clay."
+    # Act II adds: stream-pool, clay-bank.
+    mapPosition: {x: -30, y: -115}
+    exits:
+      - {to: palm-grove, route: palm-grove-to-freshet, label: "Back down through the palms"}
+      - {to: the-saddle, route: freshet-to-saddle, label: "Climb the stream-bed towards the saddle"}
+
+  - id: lagoon-beach
+    name: "Lagoon Beach"
+    type: wilderness
+    region: the-shore
+    description:
+      - "On the east side of the island a reef curls out and shuts the sea off from a lagoon, and inside it the water is still and green as bottle-glass. The beach is white coral sand. The monsoon surf breaks white along the reef, and beyond the reef it is a long way to anywhere."
+    # Act II adds: the raft (placed fixture) and the lagoon-to-sea-cave route,
+    # which is only passable by raft once the breakers are beaten. Do NOT add
+    # a plain exit to sea-cave: the fight is the way in.
+    mapPosition: {x: 125, y: 5}
+    exits:
+      - {to: tide-shelf, route: tide-shelf-to-lagoon, label: "Back along the rocks to the tide shelf"}
+      - {to: swamp-edge, route: lagoon-to-swamp-edge, label: "Along the back of the beach to the mangroves"}
+
+  - id: swamp-edge
+    name: "The Swamp Edge"
+    type: wilderness
+    region: the-shore
+    description:
+      - "The beach gives up and a belt of mangrove begins, roots arching out of black mud like the legs of something wading. The air is thick, warm and rank, and the mud holds a good many tracks, none of them human. Beyond the first rank of trees, tall green poles stand against the sky: bamboo."
+    mapPosition: {x: 150, y: -55}
+    exits:
+      - {to: lagoon-beach, route: lagoon-to-swamp-edge, label: "Back to the lagoon beach"}
+      - {to: bamboo-swamp, route: swamp-edge-to-bamboo-swamp, label: "Wade in towards the bamboo"}
+
+  - id: bamboo-swamp
+    name: "The Bamboo Swamp"
+    type: wilderness
+    region: the-shore
+    description:
+      - "Bamboo in great clumps, creaking, and the black water between them is knee-deep and warm. Rattan hangs in thorny coils from the trees, and in one place a pale resin weeps down a trunk. Something has made a long smooth trough through the mud and the reeds. It is wider than you are."
+    # Act II adds: bamboo-stand, rattan-tangle, resin-tree, the-python.
+    mapPosition: {x: 195, y: -100}
+    exits:
+      - {to: swamp-edge, route: swamp-edge-to-bamboo-swamp, label: "Back out through the mangroves"}
+
+  - id: the-saddle
+    name: "The Saddle"
+    type: wilderness
+    region: the-heights
+    description:
+      - "The ridge between the lee and the weather side of the island, a bare saddle of black rock and wiry grass. The wind that went over your head at the cove is here at full strength and there is no hiding from it. The cold has a bite you did not expect to find so near the equator. To the north-east the mountain stands up, a long way up, wearing a wisp of cloud."
+    mapPosition: {x: 25, y: -175}
+    exits:
+      - {to: the-freshet, route: freshet-to-saddle, label: "Back down the stream-bed"}
+      - {to: cliff-top, route: saddle-to-cliff-top, label: "Along the ridge to the windward cliffs"}
+      - {to: volcano-flank, route: saddle-to-flank, label: "Up towards the mountain"}
+
+  - id: cliff-top
+    name: "The Cliff Top"
+    type: wilderness
+    region: the-heights
+    description:
+      - "The windward cliffs: a sheer black wall, a hundred metres down to a sea that heaves and bursts white along the foot of it. The wind pushes at your chest. Far below, at the waterline, there is a darker mouth in the rock, a cave, and in the mouth of the cave something catches the light with a flat metallic glint. There is no way down that you can see."
+    # Act II adds the scene that sets `saw-the-cave`.
+    mapPosition: {x: 115, y: -215}
+    exits:
+      - {to: the-saddle, route: saddle-to-cliff-top, label: "Back along the ridge"}
+
+  - id: volcano-flank
+    name: "The Volcano's Flank"
+    type: wilderness
+    region: the-heights
+    description:
+      - "Black cinder and yellow-crusted rock, and the ground warm under your boots. Steam leaks out of cracks all over the slope, stinking of sulphur. The summit is a long grey climb above you, and a thin plume stands up from it. Down here is the only level ground on the mountain: a shelf of old lava, wide and bare, with the whole sky over it."
+    # Act II adds omens-as-scenes and the noon-shadow / star-sight scenes come
+    # in Act IV (this is the clear-sky place). Act III adds the exit down to
+    # fern-skylight once the skylight is cleared from inside.
+    mapPosition: {x: 75, y: -260}
+    exits:
+      - {to: the-saddle, route: saddle-to-flank, label: "Back down to the saddle"}
+      # {to: fern-skylight}: added by Act III, only once `skylight-cleared`.
+
+  # ── Act III: the cave cluster (unreachable until Acts II and III) ─────────
+  - id: sea-cave
+    name: "The Sea Cave"
+    type: cave
+    region: the-shore
+    visible: false
+    discovered: false
+    shelter: [cold, wet, windy]
+    description:
+      - "A cathedral of black rock open to the sea at one end. Green light moves on the ceiling, and a shingle shelf runs back into the dark. Something large and pale lies on it under a skin of dust."
+    # Act III adds the-nightjar, pilots-remains and the first scenes.
+    mapPosition: {x: 185, y: -160}
+    exits:
+      - {to: lava-tube, route: sea-cave-to-lava-tube, label: "Into the dark at the back of the cave"}
+      # {to: lagoon-beach}: added by Act II, by raft only, after the breakers.
+
+  - id: lava-tube
+    name: "The Lava Tube"
+    type: cave
+    region: the-heights
+    visible: false
+    discovered: false
+    shelter: [cold, wet, windy]
+    description:
+      - "A round tunnel of black glass, high enough to stand in, climbing away into the mountain. The floor is ropey and warm, and the walls glitter."
+    mapPosition: {x: 150, y: -260}
+    exits:
+      - {to: sea-cave, route: sea-cave-to-lava-tube, label: "Down towards the sea"}
+      - {to: vent-chamber, route: lava-tube-to-vent, label: "Further in, towards the warmth"}
+      - {to: fern-skylight, route: skylight-to-lava-tube, label: "Up towards a patch of grey light"}
+
+  - id: vent-chamber
+    name: "The Vent Chamber"
+    type: cave
+    region: the-heights
+    visible: false
+    discovered: false
+    shelter: [cold, wet, windy]
+    description:
+      - "A round chamber with a chimney of black rock in the middle of it, and steam coming out of the chimney in a steady, hissing breath. The whole room throbs gently, like something asleep. It is warm as a kitchen."
+    mapPosition: {x: 185, y: -300}
+    exits:
+      - {to: lava-tube, route: lava-tube-to-vent, label: "Back down the tube"}
+
+  - id: fern-skylight
+    name: "The Fern Skylight"
+    type: wilderness
+    region: the-heights
+    visible: false
+    discovered: false
+    description:
+      - "The tube breaks open here into a shaft of daylight, choked with a fall of rubble and, over the rubble, a thick green fountain of fern. You can feel the wind from the other side."
+    # Act III adds `rubble-choke` and the scene that clears it; clearing sets
+    # `skylight-cleared`, and that adds the exit from volcano-flank.
+    mapPosition: {x: 100, y: -300}
+    exits:
+      - {to: lava-tube, route: skylight-to-lava-tube, label: "Back down into the tube"}
+
+# ── Routes ──────────────────────────────────────────────────────────────────
+# One tick is half an hour. Walking the lee is quick (a tick or two); the
+# heights are slow going (two or three). All are bidirectional.
+routes:
+  - {id: cove-to-tide-shelf, from: driftwood-cove, to: tide-shelf, ticks: 1, bidirectional: true}
+  - {id: cove-to-palm-grove, from: driftwood-cove, to: palm-grove, ticks: 1, bidirectional: true}
+  - {id: palm-grove-to-freshet, from: palm-grove, to: the-freshet, ticks: 2, bidirectional: true}
+  - {id: freshet-to-saddle, from: the-freshet, to: the-saddle, ticks: 3, bidirectional: true}
+  - {id: tide-shelf-to-lagoon, from: tide-shelf, to: lagoon-beach, ticks: 2, bidirectional: true}
+  - {id: lagoon-to-swamp-edge, from: lagoon-beach, to: swamp-edge, ticks: 2, bidirectional: true}
+  - {id: swamp-edge-to-bamboo-swamp, from: swamp-edge, to: bamboo-swamp, ticks: 1, bidirectional: true}
+  - {id: saddle-to-cliff-top, from: the-saddle, to: cliff-top, ticks: 2, bidirectional: true}
+  - {id: saddle-to-flank, from: the-saddle, to: volcano-flank, ticks: 3, bidirectional: true}
+  - {id: sea-cave-to-lava-tube, from: sea-cave, to: lava-tube, ticks: 2, bidirectional: true}
+  - {id: lava-tube-to-vent, from: lava-tube, to: vent-chamber, ticks: 1, bidirectional: true}
+  - {id: skylight-to-lava-tube, from: fern-skylight, to: lava-tube, ticks: 1, bidirectional: true}

@@ -1,0 +1,62 @@
+game:
+  name: "Island Escape"
+  tagline: "A knife, a wet shirt, a dive watch, and a mountain that is waking up."
+  authors: ["lightningWhite"]
+  difficulty: standard
+  estimatedMinutes: 80
+
+  introduction:
+    - "Two days of the northeast monsoon, running before it under bare poles with the electronics dead. Halcyon is a forty-four-foot sloop and you were delivering her from Kaohsiung to Subic Bay, and somewhere in the second night a wave took you over the side."
+    - "The last thing the radio said, before it too went dark, was news of a big People's Liberation Army exercise all round Taiwan and the Bashi Channel. You remember it because it was the last human voice you heard."
+    - "You do not remember the swim. You remember the cold, and a roar that turned out to be surf."
+    - "You have a pocketknife, a shirt that weighs twice what it should, and a dive watch that is still, absurdly, running."
+    - {text: "The sea gives you up on the sand like something it has finished with. It is already afternoon, and the light has a long way to go and not much time to do it in.", pause: true}
+
+  player:
+    entity: castaway
+    startLocation: driftwood-cove
+
+  world:
+    minutesPerTick: 30
+    calendar: mace.core:standard-year
+    startTick: 27          # half past one in the afternoon, day 1: dusk at 36, dark at 37 (winter)
+    startSeason: winter    # winter shifts dawn to tick 13 and night to tick 37
+    startRegion: the-shore
+
+  rules:
+    vitalPool: hitpoints
+    effortPool: stamina
+    combatMode: reflex
+    deathIsPermanent: false
+    survival: [exposure]
+    restPrompt: "Rest until morning"   # offered at dusk and at night (ADR-0023)
+    # What the weather does to a person in the open, in the words the damage
+    # line and the status line use. The air is not cold on a thermometer
+    # (20 degrees C at night), but a soaked person in a twenty-knot wind loses
+    # heat fast, and the text says so honestly. Cold only bites after dark.
+    # A fire, a roof, and later a cape keep these off (`shelter`, `worn.protects`).
+    exposure:
+      hazards:
+        cold:  {say: "the night chill", when: {dayPart: [night]}, weight: 0.65}
+        wet:   {say: "the rain", weight: 0.5}
+        windy: {say: "the wind", weight: 0.25}
+    crafting:
+      help: guided
+      nothing: "You try it, and nothing comes of it. The light slips a little further."
+
+  quests: [the-first-night]
+
+  # Every later act begins the next quest from the one before (`advanceQuest`
+  # in an `onComplete`), so the journal fills as the story does.
+  winConditions:
+    # TEMPORARY until Act IV: the-last-flight
+    # (the real win is {questComplete: the-last-flight}; change onWin too)
+    - {questComplete: the-first-night}
+
+  loseConditions:
+    - {expr: "player.pools.hitpoints.current <= 0"}
+    - {flag: {entity: player, flag: volcano-erupted}}
+
+  # TEMPORARY until Act IV: the real ending is the rescue and the epilogue.
+  onWin: act-one-ends
+  onLose: the-mountain-blows

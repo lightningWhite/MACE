@@ -63,13 +63,18 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("steps", type=Path, help="the walkthrough file")
     parser.add_argument("--pack", required=True, help="the game's pack id")
-    parser.add_argument("--packs", type=Path, default=Path("packs"))
+    parser.add_argument(
+        "--packs",
+        type=Path,
+        action="append",
+        help="a directory of packs; repeat for more (default: packs/)",
+    )
     parser.add_argument("--seed", default="walk")
     parser.add_argument("--god", action="store_true", help="keep hitpoints full")
     parser.add_argument("--quiet", action="store_true", help="hide narration")
     options = parser.parse_args(argv)
 
-    library = load_library(options.packs)
+    library = load_library(*(options.packs or [Path("packs")]))
     session = Session.begin(
         library, options.pack, seed=options.seed, combat_mode="auto"
     )

@@ -1,0 +1,101 @@
+story:
+  formatVersion: 1
+  pitch: >
+    You wash up on a small volcanic island in the Philippine Sea with a knife,
+    a wet shirt and a dive watch, as a cold monsoon storm comes in. Survive
+    the first night, learn the island, and find what the sea cave under the
+    windward cliffs is hiding: a silent electric float plane of 1944, secret,
+    perfect, and dead, with its pilot's bones in the cockpit and his journal in
+    his hands. He could never charge her. The mountain was cold then. It is
+    not cold now, and it is getting worse by the day.
+  goal: >
+    Charge the Nightjar from the waking volcano, work out where on Earth you
+    are with the pilot's octant, chart and your watch, and fly her home to
+    friendly hands before the mountain blows.
+  notes: >
+    Medium length (60 to 90 minutes, about a week of game days), not too hard,
+    survivaly, historical, techy, fun. Modern day (December 2026) with a cross
+    over back to the Second World War. Historical fiction that is accurate
+    where it can be: the place, the monsoon, the stars, the enemies in the
+    right places, the history of 1944, and the flying (ailerons the right way
+    in a crosswind, speeds, stalls). The full plan, facts and answers are in
+    .mace/blueprint.md. Builds on the First Night playtest's crafting by
+    discovery (fire in stages, the lean-to, crabs over the fire). Every fight
+    lost is a setback, not a death; the volcano is the clock.
+  beats:
+    - id: wash-up
+      title: Wash up on the beach as the storm comes in
+      realizedBy: [locations/driftwood-cove, scenes/wake-on-the-sand, recipes/campfire, recipes/lean-to]
+      notes: >
+        Late afternoon, getting cold, a squall coming. Make fire and a shelter
+        from what lies about to stay warm and out of the storm. Crabs to eat.
+    - id: the-first-night
+      title: Survive the first night
+      realizedBy: [quests/the-first-night, scenes/dawn-of-day-two]
+      after: [wash-up]
+    - id: warm-enough-to-explore
+      title: Make something warmer to wear
+      notes: >
+        The heights and the nights are too cold for a wet shirt. A woven palm
+        cape, like the rain capes the Ivatan make in Batanes, keeps the wind
+        and the wet off.
+      after: [the-first-night]
+    - id: learn-the-tides
+      title: Learn the tides and gather oysters at low water
+      after: [the-first-night]
+    - id: see-the-cave
+      title: See a cave at the base of the cliffs, with no way down
+      notes: Something glints in it, like metal.
+      after: [warm-enough-to-explore]
+    - id: the-volcano-wakes
+      title: The volcano is active and getting worse
+      realizedBy: [pressureEvents/the-mountain-wakes, scenes/the-mountain-blows]
+      notes: A week or two away from erupting. Omens build all game.
+      after: [warm-enough-to-explore]
+    - id: the-python
+      title: The python in the swamp guards the bamboo
+      notes: >
+        You need bamboo and rattan from the swamp for a raft. A huge python.
+        Fight it and lose (but live), make a fire-hardened spear, and beat it.
+      after: [see-the-cave]
+    - id: the-raft
+      title: Build a raft and fight the breakers to get round to the cave
+      after: [the-python]
+    - id: the-nightjar
+      title: The plane in the cave, the pilot, and his journal
+      notes: >
+        A WWII experimental float plane with long helical propellers, electric
+        motors and batteries far beyond their time. The pilot's bones, the
+        journal clasped in his hands: a silent reconnaissance plane, a storm,
+        dead batteries, the cave. He tried to recharge her and could not. The
+        mountain was dormant.
+      after: [the-raft]
+    - id: fire-in-the-mountain
+      title: Build a steam generator at the waking vent and charge the plane
+      notes: Geothermal energy, the plane's own spare motor as a dynamo.
+      after: [the-nightjar]
+    - id: where-in-the-world
+      title: Work out where you are, and which way to fly
+      notes: >
+        The pilot's octant and Polaris for latitude, the noon sun and your
+        watch for longitude, the 1944 chart. Then a heading that keeps the
+        plane out of the wrong hands.
+      after: [fire-in-the-mountain]
+    - id: the-last-flight
+      title: Take off, fly through the storm, and land
+      notes: >
+        Takeoff, the storm and the landing are fights against the sea and the
+        air. A wrong heading gets you shot at or lost, and the storm carries
+        you back to the island to try again.
+      after: [where-in-the-world]
+    - id: home
+      title: Rescued, and the pilot's story told
+      after: [the-last-flight]
+  stubs:
+    - {id: castaway, kind: character, name: "You, the castaway", becomes: entities/castaway}
+    - {id: eli-marsh, kind: character, name: "Lt. (jg) Eli Marsh, USNR"}
+    - {id: the-python-stub, kind: character, name: "The python"}
+    - {id: nightjar, kind: item, name: "The XN-1 Nightjar"}
+    - {id: journal, kind: item, name: "Eli Marsh's journal"}
+    - {id: sea-cave, kind: place, name: "The sea cave under the cliffs", becomes: locations/sea-cave}
+    - {id: the-volcano, kind: place, name: "The volcano", becomes: locations/volcano-flank}

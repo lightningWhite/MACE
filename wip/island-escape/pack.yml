@@ -1,0 +1,16 @@
+id: island-escape
+name: "Island Escape"
+version: 0.1.0
+kind: game
+maceVersion: "^0.1"
+license: CC-BY-4.0
+description: >
+  A castaway survival game in the Philippine Sea, December 2026. You wash up
+  on an uncharted volcanic islet with a knife, a wet shirt and a dive watch.
+  Survive the monsoon night, learn the tides, and find what the sea cave under
+  the cliffs is hiding: a silent electric float plane of 1944, and the journal
+  of the pilot who could never charge her. The mountain was cold then. It is
+  not cold now, and it is getting worse by the day.
+tags: [survival, castaway, historical, wwii, aviation, crafting, navigation]
+requires:
+  - {id: mace.core, version: "^0.1"}

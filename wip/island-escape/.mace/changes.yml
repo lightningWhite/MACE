@@ -1,0 +1,57 @@
+changeLog:
+  formatVersion: 1
+  sets:
+    - title: Foundation and Act I, Washed Up
+      summary: The manifest, the world (fourteen places, weather, the waking mountain and the tide rule), and the whole of the first night.
+      objects:
+        - ref: locations/driftwood-cove
+          why: Where the castaway washes up and builds the first camp.
+        - ref: locations/tide-shelf
+          why: Crabs, flint and dry grass, and the tide rule shown in its description.
+        - ref: locations/palm-grove
+          why: Husks, fronds, vines and a broken bough, and a knoll that shows the smoking mountain.
+        - ref: locations/the-freshet
+          why: Placeholder for Act II (water and clay); connected now so the map is whole.
+        - ref: locations/lagoon-beach
+          why: Placeholder for Act II, where the raft is built; the by-raft exit to the sea cave is left out on purpose.
+        - ref: locations/swamp-edge
+          why: Placeholder for Act II, the way into the python's ground.
+        - ref: locations/bamboo-swamp
+          why: Placeholder for Act II, the python's ground.
+        - ref: locations/the-saddle
+          why: Placeholder for Act II, the cold, windy ridge.
+        - ref: locations/cliff-top
+          why: Placeholder for Act II, where the sea cave is first seen.
+        - ref: locations/volcano-flank
+          why: The mountain's own ground (the volcano stub); the exit to the fern skylight is left for Act III.
+        - ref: locations/sea-cave
+          why: Stub "the sea cave"; hidden and unreachable until the raft route is added.
+        - ref: locations/lava-tube
+          why: Placeholder for Act III, hidden until then.
+        - ref: locations/vent-chamber
+          why: Placeholder for Act III, hidden until then.
+        - ref: locations/fern-skylight
+          why: Placeholder for Act III, hidden until then.
+        - ref: pressureEvents/the-mountain-wakes
+          why: The clock: omens build from day one, and the mountain erupts between days 13 and 15.
+        - ref: climates/amihan
+          why: The northeast monsoon on the shore, with a likely squall on the first night.
+        - ref: climates/amihan-heights
+          why: The heights' own weather, always windy.
+        - ref: weatherConditions/clear
+          why: The clear sky Act IV needs for the stars.
+        - ref: entities/castaway
+          why: Stub "You, the castaway"; the player, with knife, shirt and dive watch.
+        - ref: entities/dive-watch
+          why: Still on Taiwan time, which the longitude puzzle will need.
+        - ref: quests/the-first-night
+          why: Fire, a roof, and a survivable night until dawn of day two.
+        - ref: recipes/campfire
+          why: The staged fire and the lean-to, adapted from the First Night playtest.
+        - ref: scenes/wake-on-the-sand
+          why: Opens the game on the beach.
+        - ref: scenes/look-from-the-knoll
+          why: Shows the smoking mountain and the empty sea.
+        - ref: scenes/the-mountain-blows
+          why: The ending for an eruption, or for dying of the cold.
+  rejected: []

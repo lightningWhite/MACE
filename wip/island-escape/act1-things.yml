@@ -1,0 +1,333 @@
+# ── Act I: Washed Up — the castaway, what lies about, and the stages of a fire ─
+# Items carry tags, and recipes (act1-crafting.yml) ask for tags: a
+# description's job is to make a player think of the tag without saying it.
+entities:
+
+  - id: castaway
+    kind: actor
+    name: "The Castaway"
+    playable: true
+    description: "Bruised, soaked, alive, and a long way from where you were going."
+    tags: [human]
+    stats:
+      hitpoints: {base: 34, max: 34}
+      stamina:   {base: 24, max: 24}
+      endurance: {base: 15}
+      speed:     {base: 50}
+      strength:  {base: 40}
+    inventory:
+      - {item: pocketknife}
+      - {item: wet-shirt}
+      - {item: dive-watch}
+
+  # ── What you start with ───────────────────────────────────────────────────
+  - id: pocketknife
+    kind: item
+    name: "Pocketknife"
+    description: "One good edge for cutting, and a spine of honest steel that would throw a spark off something hard enough to strike it on. You have carried it for ten years and never once needed it like this."
+    tags: [blade, steel]
+    item: {baseValue: 3}
+
+  - id: wet-shirt
+    kind: item
+    name: "Sodden Shirt"
+    description: "Cotton, heavy with the sea. It will not be warm again tonight."
+    tags: [cloth]
+    item: {baseValue: 1}
+
+  # Act IV leans on this: the watch keeps Taiwan time (UTC+8, zone meridian
+  # 120 E), and the difference between it and the sun is how you find your
+  # longitude. It cannot print the real clock, so it speaks in the light.
+  - id: dive-watch
+    kind: item
+    name: "Dive Watch"
+    description: "A heavy steel diver, rated to two hundred metres, with a lume dial and a ratchet bezel. It is still ticking, and still on Taiwan time, because you never reset it."
+    tags: [instrument, watch]
+    item:
+      baseValue: 5
+      use:
+        verb: "Check the watch"
+        consumed: false
+        effects:
+          - say:
+              - {text: "You tilt the dial towards the sky. It is still ticking, still on Taiwan time, an hour ahead of where the sun thinks you are, or behind, or neither: you have no idea which. The sun is well down the west.", when: {dayPart: [dusk]}}
+              - {text: "The lume glows a ghostly green in the dark. Still ticking. Still on Taiwan time, and the only thing you have that remembers where you were going.", when: {dayPart: [night]}}
+              - {text: "The first grey of morning. The watch shows a time that agrees with it about as well as you would expect. Still on Taiwan time, still ticking.", when: {dayPart: [dawn]}}
+              - {text: "Still ticking, still on Taiwan time. The sun is high enough that you could, if you cared to, compare the two. You file the thought away.", when: {dayPart: [day]}}
+
+  # ── Lying about ───────────────────────────────────────────────────────────
+  - id: dry-twig
+    kind: item
+    name: "Dry Twig"
+    description: "Thin, grey, and sun-baked. It snaps clean. Twigs like these would catch from a small flame."
+    tags: [kindling]
+    item: {baseValue: 0}
+
+  - id: driftwood-limb
+    kind: item
+    name: "Driftwood Limb"
+    description: "Straight as a rule, bleached pale, and thick as your wrist. Thick enough to burn a long while, once a fire is going; or to build with."
+    tags: [straight-stick, branch, fuel]
+    item: {baseValue: 1}
+
+  - id: green-limb
+    kind: item
+    name: "Green Limb"
+    description: "Torn from a living tree. It bends and weeps sap, and smells of cut grass."
+    tags: [straight-stick, branch, green-wood]
+    item: {baseValue: 1}
+
+  - id: dry-husk
+    kind: item
+    name: "Dry Coconut Husk"
+    description: "A brown, bearded thing, dry as paper. All hair and tangle, too coarse to take a spark as it is; it would, if it were finer."
+    tags: [dry-fibre]
+    item: {baseValue: 0}
+
+  - id: dry-grass
+    kind: item
+    name: "Dry Grass"
+    description: "Bleached, fine, and crisp as straw. A spark would catch in it."
+    tags: [tinder]
+    item: {baseValue: 0}
+
+  - id: palm-frond
+    kind: item
+    name: "Palm Frond"
+    description: "Broad, green, and overlapping. Lay a few side by side and the rain would run off them."
+    tags: [thatch]
+    item: {baseValue: 0}
+
+  - id: vine
+    kind: item
+    name: "Vine"
+    description: "Tough and stringy. It would hold a knot."
+    tags: [cordage]
+    item: {baseValue: 1}
+
+  - id: flint-nodule
+    kind: item
+    name: "Flint Nodule"
+    description: "Glassy grey under a skin like old bone. It rings when you knock it, and it would throw a spark against steel."
+    tags: [flint, hard]
+    item: {baseValue: 2}
+
+  - id: beach-cobble
+    kind: item
+    name: "Beach Cobble"
+    description: "Hard, grey, and the size of a fist. It might crack if you struck it against another stone."
+    tags: [stone, hard]
+    item: {baseValue: 0}
+
+  - id: crab
+    kind: item
+    name: "Rock Crab"
+    description: "It clacks its claws at you, outraged, and goes on doing it."
+    tags: [food, shellfish]
+    item: {baseValue: 1}
+
+  # ── What you make ─────────────────────────────────────────────────────────
+  - id: tinder-bundle
+    kind: item
+    name: "Tinder Bundle"
+    description: "A bird's nest of fine brown fibre, soft as hair. A spark would be very welcome in it."
+    tags: [tinder]
+    item: {baseValue: 1}
+
+  - id: cloth-strip
+    kind: item
+    name: "Strip of Cloth"
+    description: "Salty, ragged, and strong. It holds a knot as well as anything."
+    tags: [cordage]
+    item: {baseValue: 0}
+
+  # The sharp chip exists in Act I, as a knapping by-product; Act II makes the
+  # fire-hardened spear out of it (the crude spear is NOT made here).
+  - id: sharp-chip
+    kind: item
+    name: "Sharp Chip"
+    description: "A flake of stone with an edge you would not test with a thumb."
+    tags: [sharp-stone]
+    item: {baseValue: 1}
+
+  - id: roast-crab
+    kind: item
+    name: "Roast Crab"
+    description: "Red, split, and steaming. It smells like the best idea anyone ever had."
+    tags: [food]
+    item:
+      baseValue: 3
+      use:
+        verb: Eat
+        consumed: true
+        effects:
+          - say: "You crack it open and eat it with your fingers, hot, and burn your mouth, and do not care. It is the best thing you have eaten in three days. The warmth goes all the way down."
+          - {adjustStat: {actor: player, stat: hitpoints, delta: 4, reason: "a hot meal"}}
+          - {applyModifier: {actor: player, stat: endurance, add: 20, ticks: 6, stacks: false, label: "a hot meal"}}
+
+  - id: charred-mess
+    kind: item
+    name: "Charred Mess"
+    description: "It was food. You would rather not think about what it is now."
+    item: {baseValue: 0}
+
+  # ── Standing about: fixtures with something to offer ──────────────────────
+  # The first gathering of each is the big armful and goes in a single scene;
+  # the ones that must last all game (twigs, husks, fronds, vines, crabs) can
+  # be gathered again, at the cost of half an hour or an hour, so no night is
+  # ever without fuel for want of trying.
+  - id: driftwood-heap
+    kind: fixture
+    name: "Driftwood Heap"
+    description: "A bleached tangle of timber, piled by some earlier storm well above the tideline."
+    scenes: [search-driftwood]
+
+  # What is left along the tideline once the heap is picked over: a small,
+  # repeatable gather, so fuel is never a dead end on a later night.
+  - id: drift-line
+    kind: fixture
+    name: "The Tideline"
+    description: "A scatter of sticks and the odd limb along the wrack line, restocked by every tide."
+    scenes: [gather-drift]
+
+  - id: husk-litter
+    kind: fixture
+    name: "Husk Litter"
+    description: "A drift of old coconut husks under the palms, rustling dry."
+    scenes: [gather-husks]
+
+  - id: fallen-fronds
+    kind: fixture
+    name: "Fallen Fronds"
+    description: "A palm has shed its crown. The fronds lie like green oars, and more will come down in the next gale."
+    scenes: [gather-fronds]
+
+  - id: hanging-vines
+    kind: fixture
+    name: "Hanging Vines"
+    description: "Creepers hang from the highest trunk in ropy curtains."
+    scenes: [pull-down-vines]
+
+  - id: broken-bough
+    kind: fixture
+    name: "Broken Bough"
+    description: "A bough has half-torn from its trunk, hanging by a strip of bark."
+    scenes: [break-off-limbs]
+
+  # The flint and the cobbles are a one-time find; the crabs come back.
+  - id: pool-stones
+    kind: fixture
+    name: "Pool Stones"
+    description: "A scatter of rounded stones along the edge of the pools, most of them grey and plain."
+    scenes: [turn-over-stones]
+
+  - id: tidal-rocks
+    kind: fixture
+    name: "Tidal Rocks"
+    description: "Black rocks, crusted white, with water standing in every crack. Something inside the cracks is moving."
+    scenes: [catch-crabs]
+
+  - id: dry-grass-tuft
+    kind: fixture
+    name: "Dry Grass"
+    description: "Salt-grass grows in the cracks at the top of the shelf, bleached and crisp as straw, fine enough to take a spark."
+    scenes: [pull-grass]
+
+  # The stages of the fire. Each says what it wants next, and the first two
+  # are fragile: they go out if the player dithers (lifespan in minutes).
+  - id: smouldering-tinder
+    kind: fixture
+    stand: beside
+    name: "Smouldering Tinder"
+    description: "A thread of smoke in the nest of fibres, and a red eye at its heart. It wants feeding, gently, and soon: something thin and dry to catch from it."
+    lifespan:
+      minutes: 15
+      becomes: spent-tinder
+      say: "The red eye in the tinder dims, blinks, and is gone. A last thread of smoke, and then nothing. You will have to strike a new spark."
+    env:
+      - when:
+          - {weatherTag: [wet]}
+          - {not: {nearby: {tag: roof}}}
+        effects:
+          - {replaceEntity: {with: spent-tinder}}
+          - {say: "The first fat drops land on the glow, and it is gone."}
+
+  - id: spent-tinder
+    kind: fixture
+    name: "Spent Tinder"
+    description: "A grey nest of ash. The spark that was in it is gone."
+    tags: [ash]
+
+  - id: small-flame
+    kind: fixture
+    stand: beside
+    name: "Small Flame"
+    description: "A little flame, leaning over the twigs. It is catching, but it needs something bigger and thicker before the twigs are gone."
+    tags: [heat]
+    shelter: {cold: 0.3}
+    lifespan:
+      minutes: 20
+      becomes: dead-embers
+      say: "The twigs burn down to nothing and the small flame sinks with them. It wanted something bigger, and sooner."
+    env:
+      - when:
+          - {weatherTag: [wet]}
+          - {not: {nearby: {tag: roof}}}
+        effects:
+          - {replaceEntity: {with: doused-fire}}
+          - {say: "The rain hammers down and the little flame drowns in a hiss of steam."}
+
+  - id: dead-embers
+    kind: fixture
+    name: "Dead Embers"
+    description: "Grey ash and a few black twigs, still faintly warm. Nothing left to feed."
+    tags: [ash]
+
+  - id: campfire
+    kind: fixture
+    stand: beside
+    name: "Campfire"
+    description: "A small fire, bright against the dusk. Stay beside it and the cold keeps off; wander away and it does not."
+    tags: [heat, light]
+    shelter: {cold: 0.85}
+    lifespan:
+      ticks: 10
+      becomes: embers
+      say: "The fire sinks to a bed of red embers, and the dark leans in."
+    env:
+      - when:
+          - {weatherTag: [wet]}
+          - {not: {nearby: {tag: roof}}}
+        effects:
+          - {replaceEntity: {with: doused-fire}}
+          - {say: "The squall hammers down and the fire dies in a hiss of steam. Black water runs through the ash."}
+
+  - id: embers
+    kind: fixture
+    stand: beside
+    name: "Embers"
+    description: "A red glow under grey ash. It still keeps off some of the cold, and twigs laid on it would bring it back."
+    tags: [embers]
+    shelter: {cold: 0.5}
+    lifespan: {ticks: 12}
+    env:
+      - when:
+          - {weatherTag: [wet]}
+          - {not: {nearby: {tag: roof}}}
+        effects:
+          - {replaceEntity: {with: doused-fire}}
+          - {say: "The rain finds the embers, and puts them out."}
+
+  - id: doused-fire
+    kind: fixture
+    name: "Doused Fire"
+    description: "Black, wet, and cold. There is nothing to rekindle."
+    tags: [ash]
+
+  - id: lean-to
+    kind: fixture
+    stand: under
+    name: "Lean-To"
+    description: "Poles and palm fronds, bound and sloping. It stands right here, and you are under it: out of the rain and most of the wind, with a little less of the cold. You can work under it, and a fire lit here is out of the rain."
+    tags: [roof]
+    shelter: {wet: 0.95, windy: 0.9, cold: 0.05}

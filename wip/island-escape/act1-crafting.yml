@@ -1,0 +1,286 @@
+# ── Act I: how things are made, in the owner's own words: "use THESE on THOSE" ──
+# The knife is used on the husk. The knife and the flint are used on the
+# tinder. Twigs are used on the glow. Driftwood is used on the flame. What is
+# used is kept unless it says `consumed: true`; what it is used on is used up
+# unless it says `consumed: false` (ADR-0022). Adapted from the First Night
+# playtest, with this game's own prose.
+#
+# `cut`, `strike` and `heat` come from mace.core; the three below are ours.
+verbs:
+  - id: shred
+    name: "Shred"
+    prompt: "Pull them apart into fine fibres"
+  - id: feed
+    name: "Feed"
+    prompt: "Feed it to the fire"
+  - id: lash
+    name: "Lash"
+    prompt: "Bind them together"
+
+# What a wrong guess turns into, by what it is made of and the role each thing
+# plays. Pack-level because a mistake no longer belongs to a verb.
+craftFallbacks:
+
+  # Cobbles only: the flint is not a `stone` here, so striking it can never
+  # crack it by accident and cost the one thing the fire needs. (This is where
+  # the sharp chip comes from; Act II lashes one onto a spear.)
+  - id: knapped-stone
+    name: "Cobble struck on cobble"
+    using: {ifAll: {tag: stone}}
+    targets: {ifAll: {tag: stone}}
+    output: [{item: sharp-chip, qty: 2}]
+    lose: {using: one}
+    say: "One of them cracks along a hidden flaw. Two sharp chips skitter away across the rock."
+
+  - id: spark-in-the-air
+    name: "Hard on hard, nothing to catch it"
+    using: {ifAll: {tag: hard}}
+    targets: {ifAll: {tag: hard}}
+    say: "Stone on stone: a clack, and a bright spark that is gone before it lands on anything. Something to catch it, and steel to strike it with, would do better."
+
+  # Roles matter. Food is held *over* a fire, so a crab used on a fire is a
+  # recipe (roast-crab, below). The other way about, a fire "used on" food, is
+  # not a thing a person can do: you rake it over the food and spoil it.
+  - id: fire-on-food
+    name: "A fire used on food"
+    using: {ifAny: {tag: heat}}
+    targets: {ifAll: {tag: food}}
+    output: [{item: charred-mess}]
+    lose: {targets: one}
+    say: "You rake the flames over it and it spits, blackens, and fuses into something you would rather not look at. Held over the flames on a stick would have done it."
+
+  - id: food-in-the-coals
+    name: "Food used on a fire that no recipe wants"
+    using: {ifAll: {tag: food}}
+    targets: {ifAny: {tag: heat}}
+    output: [{item: charred-mess}]
+    lose: {using: all}
+    say: "It spits, blackens, and fuses into something you would rather not look at."
+
+  - id: shirt-in-the-fire
+    name: "The wet shirt on a flame"
+    using: {ifAll: {tag: cloth}}
+    targets: {ifAny: {tag: heat}}
+    say: "The wet cotton hisses and steams and will not burn. You snatch it back. A pity: it would have been a little warmth."
+
+recipes:
+
+  # ── Fibre and cloth: the knife is used on them ─────────────────────────────
+  - id: tinder-bundle
+    name: "Tinder Bundle"
+    verb: shred
+    using:
+      - {tag: blade, label: "something with an edge"}
+    targets:
+      - {tag: dry-fibre, label: "something dry and fibrous"}
+    minutes: 15
+    output: [{item: tinder-bundle}]
+    hint: "You could take its edge to something fibrous."
+    say: "You rake the knife through the husk until it comes apart in a soft brown nest of hair. It would take a spark like a kiss."
+    nearMisses:
+      - missing: [blade]
+        say: "You tug at the husk with your bare hands. It is all knots, and it wins. An edge would get in between the fibres."
+
+  - id: cloth-strips
+    name: "Cloth Strips"
+    verb: cut
+    using:
+      - {tag: blade, label: "something with an edge"}
+    targets:
+      - {tag: cloth, label: "cloth"}
+    minutes: 10
+    output: [{item: cloth-strip, qty: 3}]
+    say: "You will miss the shirt, a little. You cut it into three long strips, and they hold a knot beautifully."
+
+  # ── The staged fire ──────────────────────────────────────────────────────
+  # Three small steps instead of one big guess. Each stage is a placed fixture
+  # whose description says what it wants next (act1-things.yml), and the first
+  # two are fragile: they have a short `lifespan` in minutes, so dithering lets
+  # the glow die and the player starts the stage again.
+  #
+  # Stage 1: "use the pocketknife and the flint on the tinder".
+  - id: smoulder
+    name: "Smouldering Tinder"
+    verb: strike
+    using:
+      - {tag: steel, label: "steel to strike it with"}
+      - {tag: flint, label: "something hard to strike a spark from"}
+    targets:
+      - {tag: tinder, label: "something fine and dry to catch the spark"}
+    when:
+      - any:
+          - {not: {weatherTag: [wet]}}
+          - {nearby: {tag: roof}}
+    cannot: "Too wet out here to catch a spark. A roof, perhaps."
+    minutes: 10
+    output: [{place: smouldering-tinder}]
+    hint: "You could strike a spark with it, into something fine and dry."
+    say: "The knife rasps down the flint and a spark drops into the tinder. It sulks, and then a thread of smoke curls up out of the fibres. It wants feeding, and soon."
+    failsWhen:
+      - when: [{weatherTag: [wet]}]
+        lose: [tinder]
+        say: "Rain beads on the fibres and every spark drowns. The tinder is a sodden clump and no use to anyone. You will need dry stuff, and a roof over it."
+    nearMisses:
+      - missing: [tinder]
+        say: "Sparks skitter and die. They want something finer to catch in."
+      - missing: [tinder]
+        extraTargets: [{tag: dry-fibre}]
+        say: "The sparks bounce off the coarse husk and go out. It is too tough and tangled to catch; it would have to be pulled fine first."
+      - missing: [steel]
+        say: "Flint against fibres makes a faint click and no spark. Hard stone wants steel to bite on."
+      - missing: [flint]
+        say: "The knife skates over the fibres without a spark. Steel wants something hard to strike."
+      - missing: [flint]
+        extraUsing: [{tag: stone}]
+        say: "You strike the knife on the cobble and get a dull scrape. It is not hard enough to throw a spark."
+      - missing: [flint]
+        extraTargets: [{tag: stone}]
+        say: "You scrape the knife along the cobble and over the tinder. A dull scrape: the stone is not hard enough to throw a spark."
+      - missing: [flint, tinder]
+        extraTargets: [{tag: flint}]
+        say: "You rasp the knife down the flint and a bright spark leaps off it, and dies on the sand. There was nothing fine and dry there to catch it."
+      - missing: [steel, tinder]
+        extraTargets: [{tag: steel}]
+        say: "A spark leaps off the steel and dies on the sand. Strike them together over something fine and dry."
+      - missing: [steel]
+        extraTargets: [{tag: steel}]
+        say: "You scrape the flint down the knife beside the tinder, and the spark misses it. The knife and the flint strike together; the tinder is what they are used on."
+      - missing: [flint]
+        extraTargets: [{tag: dry-fibre}]
+        say: "The knife skates over the coarse husk and the fine stuff, and there is no spark. The husk would only smother one if there were."
+      - extraTargets: [{tag: dry-fibre}]
+        say: "The coarse husk lies in the nest and smothers the spark. The fine stuff alone would catch."
+      - swapped: true
+        say: "You hold the tinder up to the knife and the flint, as if they were the ones to be lit. They are what strikes the spark; the tinder is what it falls into."
+      - missing: [steel, flint]
+        extraUsing: [{tag: kindling}]
+        say: "You lay twigs on a cold nest of fibres. Nothing is burning to catch them: a spark has to come first."
+      - missing: [steel, flint]
+        extraUsing: [{tag: kindling}, {tag: fuel}]
+        say: "A heap of sticks on a nest of fibres, and nothing to light it. Start small, and start with a spark."
+
+  # Stage 2: "use dry twigs on the smouldering tinder".
+  - id: small-flame
+    name: "Small Flame"
+    verb: feed
+    using:
+      - {tag: kindling, qty: 3, label: "thin dry twigs", consumed: true}
+    targets:
+      - {item: smouldering-tinder, label: "the smouldering tinder"}
+    minutes: 10
+    output: [{place: small-flame}]
+    hint: "You could lay them on the glow."
+    say: "You lay the twigs on the glow one at a time and breathe on it, and a small flame climbs up through them. It is catching. It will need something bigger soon."
+    nearMisses:
+      - missing: [kindling]
+        extraUsing: [{tag: fuel}]
+        say: "You lay a heavy limb on the thread of smoke and it sits there, smothering it. Something thin and dry has to go first."
+      - missing: [kindling]
+        extraUsing: [{tag: green-wood}]
+        say: "The green limb is far too wet. The glow shrinks from it. Something thin and dry, first."
+      - swapped: true
+        say: "You press the glowing tinder to the twigs. It is the glow that wants feeding, not the other way about: lay the sticks on it."
+
+  # Stage 3: "use the driftwood on the small flame".
+  - id: campfire
+    name: "Campfire"
+    verb: feed
+    using:
+      - {tag: fuel, label: "something thicker to burn", consumed: true}
+    targets:
+      - {item: small-flame, label: "the small flame"}
+    minutes: 15
+    output: [{place: campfire}]
+    hint: "You could lay it across the flame."
+    say: "You lean the limb across the flame and it takes: slowly, then all at once. There is a fire, a real one, and you are not alone."
+    nearMisses:
+      - missing: [fuel]
+        extraUsing: [{tag: kindling}]
+        say: "The twigs flare and are gone in a breath. It needs something with more body to it."
+      - missing: [fuel]
+        extraUsing: [{tag: green-wood}]
+        say: "The green limb hisses and smokes and the flame sulks under it. It wants wood that is dry, and thick."
+      - swapped: true
+        say: "You hold the flame to the limb. It will not take that way: the limb has to lie across the flame."
+
+  # The impatient shortcut: twigs and driftwood together, on a thread of smoke.
+  # It can work (a lucky 40%), and often smothers the glow instead.
+  - id: heap-it-on
+    name: "Heaped-On Fire"
+    verb: feed
+    using:
+      - {tag: kindling, qty: 3, label: "thin dry twigs", consumed: true}
+      - {tag: fuel, label: "something thicker to burn", consumed: true}
+    targets:
+      - {item: smouldering-tinder, label: "the smouldering tinder"}
+    minutes: 10
+    chance: 0.4
+    output: [{place: campfire}]
+    hint: "You could pile them all on the glow at once."
+    say: "You pile it all on and hold your breath. Smoke, a crackle, and then fire all at once, and you are lucky as well as clever."
+    failsWhen:
+      - lose: [smouldering-tinder]
+        say: "You pile on everything at once and the thread of smoke chokes under the weight. The glow is gone. Smaller things first, and give it time."
+
+  - id: rekindle
+    name: "Rekindle the Fire"
+    verb: feed
+    using:
+      - {tag: kindling, qty: 2, label: "thin dry twigs", consumed: true}
+    targets:
+      - {item: embers, label: "the embers"}
+    minutes: 10
+    output: [{place: campfire}]
+    hint: "You could lay them on the embers."
+    say: "You lay the twigs on the glow and breathe on it, and it remembers what it was."
+
+  # ── A roof ────────────────────────────────────────────────────────────────
+  - id: lean-to
+    name: "Lean-To"
+    verb: lash
+    using:
+      - {tag: cordage, qty: 2, label: "something to bind with", consumed: true}
+    targets:
+      - {tag: branch, qty: 2, label: "long branches"}
+      - {tag: thatch, qty: 3, label: "broad fronds"}
+    minutes: 60
+    output: [{place: lean-to}]
+    hint: "You could bind them together."
+    say: "Two poles, a ridge, a slope of fronds lashed tight. It is not a house. It will do for a roof. You duck in under it, out of the wind, and the rain would run off it. A fire lit here would be out of the rain, and so would you."
+    nearMisses:
+      - missing: [cordage]
+        say: "You lean the fronds on the poles and they slide off, one by one. Nothing is holding any of it."
+      - missing: [thatch]
+        say: "A frame of bare poles. It keeps the rain off nothing."
+
+  # ── Food ──────────────────────────────────────────────────────────────────
+  # Food is held over a fire, so the crab is *used* on it, and the fire is only
+  # stood beside, never used up. A stick to hold it on is used too, and kept.
+  # The heat is "a fire, or embers": two kinds that each do for one part.
+  - id: roast-crab
+    name: "Roast Crab"
+    verb: heat
+    using:
+      - {tag: shellfish, label: "something to eat", consumed: true}
+      - {tag: straight-stick, label: "a stick to hold it with"}
+    targets:
+      - {anyOf: [heat, embers], label: "a fire to hold it over", consumed: false}
+    minutes: 20
+    output: [{item: roast-crab}]
+    say: "You spit the crab on the stick and turn it over the flames until the shell goes red and the smell comes up. It wants eating while it is hot."
+
+  # The same, bare-handed: it works, and costs a burnt hand. A recipe of its
+  # own, so the stick is a better idea and not a lock.
+  - id: scorch-crab
+    name: "Scorched Crab"
+    verb: heat
+    using:
+      - {tag: shellfish, label: "something to eat", consumed: true}
+    targets:
+      - {anyOf: [heat, embers], label: "a fire to hold it over", consumed: false}
+    minutes: 20
+    output: [{item: roast-crab}]
+    effects:
+      - {adjustStat: {actor: player, stat: hitpoints, delta: -2, reason: "a burnt hand"}}
+    hint: "You could hold it over the fire."
+    say: "You hold the crab in your fingers over the flames until it goes red. It is cooked, and so, a little, is your hand. A stick would have been kinder."

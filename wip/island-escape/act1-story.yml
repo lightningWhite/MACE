@@ -1,0 +1,152 @@
+# ── Act I: Washed Up — the first night, and what you do with the light left ──
+quests:
+  - id: the-first-night
+    name: "The First Night"
+    summary: "Be warm, and awake, and still here when the sun comes up."
+    stages:
+      - id: make-fire
+        journal: "The sun is going down, and a wet shirt in a twenty-knot wind is no way to meet the dark. You need a fire, and there is nothing to make one from but what you can find and what you can think of. Small things first: a spark, then a flame, then a fire."
+        aims: [campfire]
+        complete:
+          - any:
+              - {nearby: {tag: light}}
+              - {dayPart: [night]}
+      - id: before-dark
+        journal: "You have a fire, or you will have to. The wind has the smell of rain in it, and a squall can drown a fire in the open. A roof of some kind, built where you mean to light it, would keep the rain off the fire and off you."
+        aims: [campfire, lean-to]
+        complete:
+          - {dayPart: [night]}
+      - id: the-night
+        journal: "It is night, and cold: not cold the way a thermometer would say, but cold the way a wet body in a steady wind is cold. A fire only warms the place it burns in, so stay beside it. Keep it fed when it sinks to embers, and keep it dry, under a roof if you have one, until the light comes back. With a fire and a roof made, you can rest until morning, and the island will wake you if the fire needs you. A hot crab, eaten, helps a little."
+        aims: [campfire, lean-to]
+        onEnter:
+          - say:
+              - "The light goes. The warmth goes with it, all at once, as if someone had opened a door on the dark."
+        complete:
+          - {dayPart: [dawn]}
+    # SEAM (Act II): add `onComplete: [{advanceQuest: {quest: the-lay-of-the-land}}]`
+    # here, and the quest itself. For now the dawn plays and the game ends.
+    onComplete:
+      - {playScene: dawn-of-day-two}
+
+scenes:
+
+  - id: wake-on-the-sand
+    once: true
+    say:
+      - "You lie on your face for some time, letting the world stop turning."
+      - "Timber is scattered up the sand, a wreck's worth of it, and no wreck. Palms behind. Black rock to the east. No smoke, no footprints, no sail. The wind is going over the top of the cove, and you are not in it, which may be the only reason you are still alive."
+      - "The watch on your wrist is still running, still on a time that has nothing to do with where you are. Whatever the hour, the light is going, and you are soaked to the bone. You will want a fire, and a roof, before dark."
+      - {text: "You will have to work out how.", pause: true}
+
+  # A look-out, near the start, that seeds the rest of the game: the island's
+  # own mountain, smoking, and the empty sea.
+  - id: look-from-the-knoll
+    prompt: "Climb the knoll above the palms and look round"
+    say:
+      - "A rocky knoll rises above the crowns of the palms, and from the top of it you can see the island entire, which takes no time at all. It is a small island, a few hours across."
+      - "To the north-east the land climbs, a long ragged slope of black and green, up to a bare grey peak. A thread of white smoke stands up from the summit and leans away on the wind. Volcanic, then, and not entirely asleep."
+      - "Everywhere else, sea. No sail, no smoke, no line of land. The monsoon is piling cloud up against the north-east, bruise-purple at the foot, and the sea is white with it."
+      - "You take a good long look. Then you think about what you can do before the light goes."
+
+  # ── Things lying about ────────────────────────────────────────────────────
+  - id: search-driftwood
+    prompt: "Pick through the driftwood heap"
+    say:
+      - "You work through the heap, tossing out what is green or rotted. What is left is silver-grey and weightless, and rattles."
+      - "Twigs, mostly, thin and brittle as bone. And four thick limbs, straight enough to burn or to build with."
+    effects:
+      - {giveItem: {actor: player, item: dry-twig, qty: 10}}
+      - {giveItem: {actor: player, item: driftwood-limb, qty: 4}}
+      - {advanceTime: {ticks: 1}}
+      - {removeEntity: driftwood-heap}
+
+  # The tideline restocks. Smaller than the heap, and costs an hour.
+  - id: gather-drift
+    prompt: "Gather what the tide has left along the tideline"
+    say:
+      - "You walk the wrack line with your head down, picking up what the sea has dropped: a few dry sticks, a limb the size of your arm."
+    effects:
+      - {giveItem: {actor: player, item: dry-twig, qty: 4}}
+      - {giveItem: {actor: player, item: driftwood-limb, qty: 1}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: gather-husks
+    prompt: "Gather some coconut husks"
+    say:
+      - "Under the nuts is a mat of husks, brown and bearded and bone dry. You take an armful."
+    effects:
+      - {giveItem: {actor: player, item: dry-husk, qty: 2}}
+
+  - id: gather-fronds
+    prompt: "Drag some fronds out of the litter"
+    say:
+      - "Green, broad, and long as you are tall. They are heavier than they look, and the wind plucks at them as you drag."
+    effects:
+      - {giveItem: {actor: player, item: palm-frond, qty: 4}}
+
+  - id: pull-down-vines
+    prompt: "Pull down some of the vines"
+    say:
+      - "You haul on the nearest until it comes down in a long wet whip, and then you haul on another."
+    effects:
+      - {giveItem: {actor: player, item: vine, qty: 2}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: break-off-limbs
+    prompt: "Wrestle a couple of limbs off the broken bough"
+    say:
+      - "The bark tears like cloth and the green wood groans. You come away with two limbs, sticky with sap."
+    effects:
+      - {giveItem: {actor: player, item: green-limb, qty: 2}}
+      - {advanceTime: {ticks: 1}}
+      - {removeEntity: broken-bough}
+
+  - id: turn-over-stones
+    prompt: "Turn over the stones along the pools"
+    say:
+      - "Most of them are plain grey cobbles, rounded by the water. One is not: glassy, grey, with a skin like old bone."
+    effects:
+      - {giveItem: {actor: player, item: flint-nodule, qty: 1}}
+      - {giveItem: {actor: player, item: beach-cobble, qty: 2}}
+      - {removeEntity: pool-stones}
+
+  # Crabs are not a one-off: they come back, at the cost of a wet hour.
+  - id: catch-crabs
+    prompt: "Hunt among the rocks for something to eat"
+    say:
+      - "Patience, a slow hand, and a lot of wet knees. Two rock crabs come away from the crack, furious."
+    effects:
+      - {giveItem: {actor: player, item: crab, qty: 2}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: pull-grass
+    prompt: "Pull up the dry grass"
+    say:
+      - "It comes up in crisp handfuls, pale and crackling, fine as hair. You cram a good wad of it into your pockets."
+    effects:
+      - {giveItem: {actor: player, item: dry-grass, qty: 4}}
+      - {removeEntity: dry-grass-tuft}
+
+  # ── Endings ───────────────────────────────────────────────────────────────
+  # The dawn of day two, played when the first night is survived.
+  - id: dawn-of-day-two
+    say:
+      - "The sky goes grey, then pink, then something you have no word for. The cold lets go of you like a hand."
+      - "You are alive, and fed, or nearly, and you have made fire from nothing. The wind has not dropped, and neither has the memory of how far you are from anywhere. But the island has a mountain, and the mountain has smoke on it, and where there is a mountain there is a stream."
+      - "You will want water. After that, you will want to know where you are."
+
+  # TEMPORARY until Act IV: the-last-flight. The real win is the rescue and
+  # the epilogue; this is a stand-in so Act I has an end of its own.
+  - id: act-one-ends
+    say:
+      - "Here the first act ends. You have survived the night, and the island is waiting. (The rest of Island Escape is still being built.)"
+
+  # The one lose scene: an eruption, or, if you simply ran out of hitpoints,
+  # the island's other ending.
+  - id: the-mountain-blows
+    say:
+      - {text: "The ground jumps. The mountain does not so much erupt as come apart, in a single flat roar that is felt in the teeth before it is heard, and the whole north-eastern sky goes black and orange at once.", when: {flag: {entity: player, flag: volcano-erupted}}}
+      - {text: "You run, and it does not matter. What comes down the slope comes down faster than anything you have ever seen move. The last thing you notice is how bright it is.", when: {flag: {entity: player, flag: volcano-erupted}}}
+      - {text: "Whatever the island was, it is not that any more. Nobody will find what is left, because there is nothing there to find.", when: {flag: {entity: player, flag: volcano-erupted}}}
+      - {text: "The cold gets into you slowly, and then all at once, and then it does not seem to matter. The surf goes on, and the wind with it, and somewhere above the island the smoke from the mountain goes on rising, thin and white, as if nothing had happened.", when: {not: {flag: {entity: player, flag: volcano-erupted}}}}

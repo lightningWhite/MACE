@@ -1,0 +1,29 @@
+# Island Escape, Act I: Washed Up. A good player's first night.
+# Driftwood first (twigs + limbs), then the shelf (flint, cobbles, grass, crabs),
+# the grove (husk, fronds, vines, bough), then build the camp at the cove.
+pick through the driftwood heap
+USE dive-watch
+GOTO tide-shelf
+turn over the stones
+pull up the dry grass
+hunt among the rocks
+GOTO palm-grove
+climb the knoll
+gather some coconut husks
+drag some fronds
+pull down some of the vines
+GOTO driftwood-cove
+# Roof first so the fire is out of the rain.
+CRAFT vine vine ON driftwood-limb driftwood-limb palm-frond palm-frond palm-frond
+CRAFT pocketknife flint-nodule ON dry-grass
+CRAFT dry-twig dry-twig dry-twig ON smouldering-tinder
+CRAFT driftwood-limb ON small-flame
+CRAFT crab driftwood-limb ON campfire
+USE roast-crab
+rest until morning
+CRAFT dry-twig dry-twig ON embers
+rest until morning
+CRAFT dry-twig dry-twig ON embers
+rest until morning
+CRAFT dry-twig dry-twig ON embers
+rest until morning
