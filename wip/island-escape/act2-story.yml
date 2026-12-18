@@ -288,12 +288,12 @@ scenes:
       - "You sit on the warm black ground, out of the wind, and put it together. There is a cave at the foot of the windward cliff, and in the cave there is something that a person made. You cannot get down to it, and you cannot get at it from the sea on the windward side. You could from the lagoon, though: from the east, round the point, past the surf, on something that floats. For that you will need something to build with, long straight things, and something to bind them. You have seen bamboo, in the swamp, and rattan hanging from the trees. And you have seen the track in the mud."
       - "And behind you, the mountain. A week, maybe two."
 
-  # TEMPORARY until Act III: the quest the-nightjar starts after a-way-round.
-  # The real win is the rescue and the epilogue (the-last-flight); this is a
-  # stand-in so the part has an end of its own.
+  # TEMPORARY until Act IV: the quest where-in-the-world starts after
+  # fire-in-the-mountain. The real win is the rescue and the epilogue
+  # (the-last-flight); this is a stand-in so the part has an end of its own.
   - id: to-be-continued
     say:
-      - "Here the second part of the story ends, for now. You have found water, food and warmth, a spear and a raft, you have beaten a python and a reef, and you are in the cave under the cliff with something pale and strange on the shingle in front of you. The plane, the pilot, and the mountain are still ahead. (The rest of Island Escape is still being built.)"
+      - "Here the third part of the story ends, for now. A dead man's airplane stands on the shingle with her cells full and her float mended, and you have the pilot's notebook, and his octant, and his chart, and a watch that has never once stopped. The mountain is a little louder than it was this morning. Which way to fly, and from where, is still to be worked out. (The rest of Island Escape is still being built.)"
 
   # ── A little of the island's own life (flavour, rolled by the tables below) ──
 

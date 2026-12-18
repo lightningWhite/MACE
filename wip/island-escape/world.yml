@@ -413,9 +413,15 @@ locations:
     mapPosition: {x: 75, y: -260}
     exits:
       - {to: the-saddle, route: saddle-to-flank, label: "Back down to the saddle"}
-      # {to: fern-skylight}: added by Act III, only once `skylight-cleared`.
+      - {to: fern-skylight, route: flank-to-skylight, label: "Across the cinder to the fern-filled shaft in the rock", hiddenUntil: [{flag: {entity: player, flag: skylight-cleared}}]}
 
-  # ── Act III: the cave cluster (unreachable until Acts II and III) ─────────
+  # ── Act III: the cave cluster ─────────────────────────────────────────────
+  # Four places the raft route and the skylight open. The three caves are
+  # sheltered (shelter 1.0 from cold, wet and wind), so sleeping in any of
+  # them is safe, and the vent chamber is warm as well. Each stays
+  # `visible: false` / `discovered: false` until a scene `reveal`s it
+  # (act3-story.yml), and the exits between them are `hiddenUntil` the
+  # discovery that opens them.
   - id: sea-cave
     name: "The Sea Cave"
     type: cave
@@ -423,15 +429,19 @@ locations:
     visible: false
     discovered: false
     shelter: [cold, wet, windy]
+    # The tide rule (see the comment at the top of this file), as the cave shows
+    # it: the rock bar across the arch's lip is a sill at low water, a fathom
+    # under at high water, and the plane can only be floated out over it at
+    # high water.
     description:
-      - "A cathedral of black rock open to the sea at one end. Green light moves on the ceiling, and a shingle shelf runs back into the dark. Something large and pale lies on it under a skin of dust."
-    # Act III adds the-nightjar, pilots-remains and the first scenes. (Act IIb's
-    # scene `round-the-headland` gives the first dark impression and moves the
-    # player here; there is no `onArrive` yet, and Act III may add one for
-    # return trips by the lagoon route.)
+      - {text: "A cathedral of black rock, open to the sea at one end, and the sea is high in it. The water has come up the shingle to the foot of the shelf and lifts and settles there, green and clear, a fathom deep over the rock bar across the lip of the arch, and the whole cave is washed in a moving green light. At the back, on the shelf, above the water, under eighty years of dust and salt, lies the Nightjar: olive drab and white, with her canopy toward the dark.", when: {expr: "(world.tick - 10) % 25 >= 12 and (world.tick - 10) % 25 < 20"}}
+      - {text: "A cathedral of black rock, open to the sea at one end, and the sea has drawn out of it. The rock bar across the lip of the arch stands clear of the water like the sill of a door, and the swell breaks white on it and spills over in a scalloped line. The shingle slopes down wet and bare to the sill. At the back, on the shelf above, under eighty years of dust and salt, lies the Nightjar: olive drab and white, with her canopy toward the dark.", when: {expr: "(world.tick - 10) % 25 < 5"}}
+      - "A cathedral of black rock, open to the sea at one end, with the tide working at the arch: a long swell comes in over the rock bar across its lip and sucks back out of it over the shingle with a hush like a breath held and let go. Green light moves on the ceiling. At the back, on a shelf of shingle above the water, under eighty years of dust and salt, lies the Nightjar: olive drab and white, with her canopy toward the dark. There is a smell of salt and old metal, and, very faintly, of eggs."
+    entities: [the-nightjar, pilots-remains, windmill-rig, flotsam-heap]
+    scenes: [watch-the-arch, explore-the-back, mace.core:rest-a-while]
     mapPosition: {x: 185, y: -160}
     exits:
-      - {to: lava-tube, route: sea-cave-to-lava-tube, label: "Into the dark at the back of the cave"}
+      - {to: lava-tube, route: sea-cave-to-lava-tube, label: "Into the dark at the back of the cave", hiddenUntil: [{flag: {entity: player, flag: found-the-tube}}]}
       - {to: lagoon-beach, route: lagoon-to-sea-cave, label: "Take the raft out of the cave and round the headland to the lagoon", when: [{flag: {entity: player, flag: breakers-beaten}}]}
 
   - id: lava-tube
@@ -442,12 +452,15 @@ locations:
     discovered: false
     shelter: [cold, wet, windy]
     description:
-      - "A round tunnel of black glass, high enough to stand in, climbing away into the mountain. The floor is ropey and warm, and the walls glitter."
+      - {text: "A round tunnel of black glass, high enough to stand in, climbing away into the mountain. The floor is ropy and warm and the walls glitter. A grey daylight comes down the tube from above, where the rubble has been cleared from the top, and with it a cold clean wind that meets the warm sulphur air and swirls. Chalk arrows on the wall point up, and a side passage runs off to the right, towards a low hiss.", when: {flag: {entity: player, flag: skylight-cleared}}}
+      - "A round tunnel of black glass, high enough to stand in, climbing away into the mountain. The floor is ropy and warm and the walls glitter, and a steady breath of warm air flows up it from the sea. Far above, the tube is stopped with fallen rock, and a grey chink of daylight shows through the gaps. Chalk arrows on the wall point up, and a side passage runs off to the right, towards a low hiss."
+    entities: [rubble-choke]
+    onArrive: tube-first-climb
     mapPosition: {x: 150, y: -260}
     exits:
       - {to: sea-cave, route: sea-cave-to-lava-tube, label: "Down towards the sea"}
-      - {to: vent-chamber, route: lava-tube-to-vent, label: "Further in, towards the warmth"}
-      - {to: fern-skylight, route: skylight-to-lava-tube, label: "Up towards a patch of grey light"}
+      - {to: vent-chamber, route: lava-tube-to-vent, label: "Along the side passage, towards the warmth and the hiss", hiddenUntil: [{flag: {entity: player, flag: knows-the-vent-way}}]}
+      - {to: fern-skylight, route: skylight-to-lava-tube, label: "Up towards the patch of grey light", hiddenUntil: [{flag: {entity: player, flag: skylight-cleared}}]}
 
   - id: vent-chamber
     name: "The Vent Chamber"
@@ -457,7 +470,11 @@ locations:
     discovered: false
     shelter: [cold, wet, windy]
     description:
-      - "A round chamber with a chimney of black rock in the middle of it, and steam coming out of the chimney in a steady, hissing breath. The whole room throbs gently, like something asleep. It is warm as a kitchen."
+      - {text: "The generator stands over the vent, a frame of bamboo and rattan with a bright wheel in the mouth of a hard white jet, and the whole chamber hums with it. The room is as warm as a kitchen, and wet with it: the walls stream, and the floor is hot to the hand. It is the warmest place on the island, and the only one that will keep a sleeper warm all night.", when: {flag: {entity: player, flag: generator-built}}}
+      - "A round chamber with a chimney of black rock in the middle of it, and the steam pouring out of the chimney in a roaring white column. The whole room throbs, and streams with condensation. It is warm as a kitchen, and the floor is hot to the hand. Chalk marks on the wall by the chimney. It is the warmest place on the island, and the only one that will keep a sleeper warm all night."
+    entities: [steam-vent]
+    onArrive: vent-first-sight
+    scenes: [mace.core:rest-a-while]
     mapPosition: {x: 185, y: -300}
     exits:
       - {to: lava-tube, route: lava-tube-to-vent, label: "Back down the tube"}
@@ -469,12 +486,13 @@ locations:
     visible: false
     discovered: false
     description:
-      - "The tube breaks open here into a shaft of daylight, choked with a fall of rubble and, over the rubble, a thick green fountain of fern. You can feel the wind from the other side."
-    # Act III adds `rubble-choke` and the scene that clears it; clearing sets
-    # `skylight-cleared`, and that adds the exit from volcano-flank.
+      - "The tube breaks open here into a wide shaft of daylight, a fountain of green fern over a litter of fallen rock, and the wind is back, steady and cold, as you step out of the warm into it. Above you the shaft opens to the sky. To the north-east, through a gap in the lip, you can see the black slope of the volcano's flank, and the steam standing on it."
+    # `rubble-choke` is in the lava tube, below. Clearing it (act3-story.yml)
+    # sets `skylight-cleared`, reveals this place and opens both exits to it.
     mapPosition: {x: 100, y: -300}
     exits:
       - {to: lava-tube, route: skylight-to-lava-tube, label: "Back down into the tube"}
+      - {to: volcano-flank, route: flank-to-skylight, label: "Up out of the shaft and across to the volcano's flank", hiddenUntil: [{flag: {entity: player, flag: skylight-cleared}}]}
 
 # ── Routes ──────────────────────────────────────────────────────────────────
 # One tick is half an hour. Walking the lee is quick (a tick or two); the
@@ -495,3 +513,5 @@ routes:
   - {id: sea-cave-to-lava-tube, from: sea-cave, to: lava-tube, ticks: 2, bidirectional: true}
   - {id: lava-tube-to-vent, from: lava-tube, to: vent-chamber, ticks: 1, bidirectional: true}
   - {id: skylight-to-lava-tube, from: fern-skylight, to: lava-tube, ticks: 1, bidirectional: true}
+  # Act III: the way home on foot once the rubble is cleared, over the cinder.
+  - {id: flank-to-skylight, from: fern-skylight, to: volcano-flank, ticks: 2, bidirectional: true, encounters: heights-doings}

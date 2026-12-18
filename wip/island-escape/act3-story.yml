@@ -1,0 +1,776 @@
+# ── Act III: The Nightjar (game days 8-11) ───────────────────────────────────
+# The player is in the sea cave with a dead aircraft and a mountain that is not
+# dead, and the whole act is those two facts finding each other.
+#
+#   the-nightjar          explore: the plane, the man, the journal, the tube,
+#                         the vent.
+#   fire-in-the-mountain  build: a wheel, a nozzle, a generator, a wire, a
+#                         careful charge, a patched float.
+#
+# Both quests are tolerant of order (every condition is a fact that stays
+# true), so a player who goes up the tube before opening the canopy loses
+# nothing. The pacing target is two or three game days: the first quest is
+# about an afternoon, the second is the rest.
+#
+# SEAMS for Act IV (see also the report in .mace/changes.yml):
+#  * quest `where-in-the-world` should be started from this file's quest
+#    `fire-in-the-mountain` onComplete (the marked SEAM below).
+#  * items given here for Act IV to use: bubble-octant, chart-case,
+#    film-magazine, dog-tags, pilots-journal (nav page already read-able).
+#  * flags set here Act IV may read: read-the-journal, read-the-letter,
+#    read-the-nav-notes, taken-the-journal, laid-eli-to-rest, skylight-cleared,
+#    float-patched, batteries-charged, cell-vented, studied-the-arch.
+#  * boarding: Act IV gives and equips `nightjar-controls` when the player
+#    climbs in. If `laid-eli-to-rest` is not set, play scene `lay-him-to-rest`
+#    first (it is a menu scene with no hidden state, safe to playScene).
+quests:
+
+  - id: the-nightjar
+    name: "The Nightjar"
+    summary: "A plane in a cave, a man in the plane, and a notebook in his hands."
+    stages:
+      - id: the-plane
+        journal: "She is real. Something large, pale and curved stands on a shelf of shingle at the back of the cave, under eighty years of dust: a float plane, with a stencil on her side. Go round her. Look at her propellers, at her floats. Open the canopy. Someone must have been flying her."
+        complete:
+          - {flag: {entity: player, flag: canopy-open}}
+      - id: the-journal
+        journal: "There is a man in her cockpit, and a book in his hands. Take it from him gently, and read it. He was a pilot; he came here; he will have written down how."
+        complete:
+          - {flag: {entity: player, flag: read-the-journal}}
+      - id: the-vent
+        journal: "The pilot wrote of a tunnel at the back of the cave, and a chamber at the top of it, and a chimney in the rock where the mountain used to breathe. It was cold when he found it. Go up the tube and see what it is now."
+        complete:
+          - {flag: {entity: player, flag: found-the-vent}}
+    onComplete:
+      - {playScene: the-idea}
+      - {advanceQuest: {quest: fire-in-the-mountain}}
+
+  - id: fire-in-the-mountain
+    name: "Fire in the Mountain"
+    summary: "A motor spun backwards is a generator, a vent is a jet, and a dead man's batteries are waiting for a charge."
+    stages:
+      - id: the-dynamo
+        journal: "A motor, turned from the outside, makes current: that is all a dynamo is. The pilot's spare motor is still bolted to the broken windmill, in the cave, and his tool roll is in a crate beside it. Take them both. The motor, the vent and a wire will get you the rest of the way, but first you want to know how the thing goes together."
+        complete:
+          - any:
+              - {flag: {entity: player, flag: nozzle-seated}}
+              - all:
+                  - {holding: {item: spare-motor}}
+                  - {holding: {item: tool-roll}}
+      - id: the-jet
+        journal: "A roar does no work; a jet does. The vent has the steam, and what the steam needs is one small hole to come out of, and a wheel in its way. The windmill's vanes can be cut down into cups for a wheel. A length of bamboo with the walls knocked through is a nozzle, and clay seals it into the vent's throat."
+        aims: [turbine-wheel, bamboo-nozzle, seat-the-nozzle]
+        complete:
+          - {flag: {entity: player, flag: nozzle-seated}}
+      - id: the-frame
+        journal: "The nozzle is seated and the vent screams through it. Now the generator itself: a frame over the jet, the motor on one end of the shaft and the wheel on the other. A wrench, rattan, and two bamboo poles."
+        aims: [mount-the-generator]
+        complete:
+          - {flag: {entity: player, flag: generator-built}}
+      - id: the-wire
+        journal: "The generator spins, and so far it has nothing to give its current to. The battery bus is at the plane, behind the pilot's seat; the generator is up the tube. The pilot's antenna reel has a few hundred feet of copper wire on it, and his journal says that is enough."
+        complete:
+          - {flag: {entity: player, flag: bus-wired}}
+      - id: the-last-jobs
+        journal: "Two jobs left, in either order. The charge: slowly. The pilot's journal says silver-zinc cells hate overcharge, so no more than twenty-five amperes, and stop each cell at about two volts, which is twenty-eight on the voltmeter; the ammeter has a red line at twenty-five. Open the steam a little at a time, and watch the needle. The float: the port float is holed, and a rag will not do. Resin warmed on cloth, as pitch, will hold the sea out for a day, and a day is all she needs. The tree weeps it in the swamp; the vent is hot enough to melt it, and the patch only stays soft for an hour, so melt it in the chamber and run down."
+        aims: [melt-the-pitch, patch-the-float]
+        complete:
+          - {flag: {entity: player, flag: batteries-charged}}
+          - {flag: {entity: player, flag: float-patched}}
+    # SEAM (Act IV): add {advanceQuest: {quest: where-in-the-world}} after the
+    # scene below. Until then the temporary win in game.yml is
+    # questComplete: fire-in-the-mountain.
+    onComplete:
+      - {playScene: the-nightjar-is-ready}
+
+scenes:
+
+  # ═══ THE CAVE ═══════════════════════════════════════════════════════════
+  # Looking at the cave: the plane, the arch, the back of the shelf.
+  - id: watch-the-arch
+    prompt: "Watch the sea at the arch"
+    say:
+      - "You stand at the foot of the shelf and watch the swell go in and out of the arch, and, if you watch long enough, you see what it does."
+      - {text: "Low water. The rock bar across the lip of the arch stands clear of the sea like the sill of a door, black and weeded, and every swell breaks white on it and spills over into the cave in a scalloped line. You could not float a bath-tub over it, let alone an aeroplane.", when: {expr: "(world.tick - 10) % 25 < 5"}}
+      - {text: "High water. The sill has gone under a fathom of green water, and the swell comes through the arch smooth and deep, lifts to the shelf and falls back. This is the only time a thing with floats could cross the lip. There is plenty of headroom, and not a rock in sight.", when: {expr: "(world.tick - 10) % 25 >= 12 and (world.tick - 10) % 25 < 20"}}
+      - {text: "The tide is on the move. The rock bar is awash, and the swell is working over it in fits, sometimes clear and sometimes not. It is not deep enough yet, or not deep enough now.", when: {expr: "((world.tick - 10) % 25 >= 5 and (world.tick - 10) % 25 < 12) or (world.tick - 10) % 25 >= 20"}}
+      - "The pilot came in on a top of the tide. That was not luck. It was the only moment he could have done it, and it is the only moment anyone could take her out again: when the sea is up and the bar is deep under it, for a few hours twice a day, and an hour later every day."
+    effects:
+      - {setFlag: {entity: player, flag: studied-the-arch}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: explore-the-back
+    prompt: "Explore the back of the cave"
+    visible: [{not: {flag: {entity: player, flag: found-the-tube}}}]
+    say:
+      - "Behind the aircraft the shingle climbs in a long slope to the back wall, and you follow it, past a heap of weed and a heap of timber, with your hand on the cold rock. It is not cold, you realise. It is faintly, definitely, warm."
+      - "There is a path in the shingle. It is not much of one: a faint groove, worn smooth by someone walking the same way several hundred times, and it goes straight to the back wall and into a crack, and the crack is not a crack but a doorway. A round black mouth in the rock, the height of a man and a little more, and out of it comes a slow, steady breath of air, warm as a held hand, with a whiff of bad eggs in it."
+      - "A tube. It climbs away into the dark."
+    effects:
+      - {setFlag: {entity: player, flag: found-the-tube}}
+      - {reveal: {location: lava-tube}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: pick-over-the-drift
+    prompt: "Pick over the drift at the back of the shelf"
+    visible: [{not: {flag: {entity: player, flag: picked-the-drift}}}]
+    say:
+      - "You turn it over with your boot and then your hands. Most of it is the usual wreck of the sea: weed, a plastic bottle gone white, a broken crate. Some of it is not. A bundle of bamboo poles, silver and sound, as thick as your wrist, brought in on a swell from somewhere; a coil of rattan, stiff with salt but strong; a few limbs of driftwood, straight and dry. The sea is a generous scavenger. It has been bringing things to this cave since long before the pilot, and it has not stopped."
+    effects:
+      - {giveItem: {actor: player, item: bamboo-pole, qty: 3}}
+      - {giveItem: {actor: player, item: rattan, qty: 2}}
+      - {giveItem: {actor: player, item: driftwood-limb, qty: 2}}
+      - {setFlag: {entity: player, flag: picked-the-drift}}
+      - {advanceTime: {ticks: 1}}
+
+  # ═══ THE AIRCRAFT ═══════════════════════════════════════════════════════
+  - id: walk-round-the-nightjar
+    prompt: "Walk slowly round the aircraft"
+    visible: [{not: {flag: {entity: player, flag: saw-the-nightjar}}}]
+    say:
+      - "You go round her the way you would go round a horse: slowly, at an angle, so as not to startle her. Under the dust the paint is whole. Olive drab on top, sea-salt white below, and the line between them as clean as a ruler. She is not a big airplane: one seat under a bubble canopy, a long straight wing set high on a slim body, and under it two floats, long and narrow, riding on struts like the legs of a heron."
+      - "There is a star-and-bar on the fuselage in a blue border, a Navy marking out of a history book. Under the canopy, in black stencil, plain as a shipping crate: XN-1, NAVY, NIGHTJAR. The X is for experimental. The N is for Navy. The 1 is for one."
+      - "On each wing, a nacelle, smooth as an egg at the front and tapering behind. You walk back along one looking for the exhaust, because every engine you have ever seen has one, a stack, a pipe, a scorch-mark. There is nothing. You walk the other. There is nothing. No ports, no scoops, no louvres for cooling air. There is no place on this machine for a thing to breathe out."
+      - "She has been standing here since 1944, and she looks as if she were waiting for the tide."
+      - {text: "She is like nothing in your head. She is the right shape for an aircraft, and not the right shape for any aircraft you have ever heard of, and the more you look at her the more you realise that the strangeness is not in her shape. It is that she is quiet. Even asleep. Even dead.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: saw-the-nightjar}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: study-the-props
+    prompt: "Look closely at the propellers"
+    visible: [{flag: {entity: player, flag: saw-the-nightjar}}]
+    say:
+      - "A propeller is a stick with two blades. You know that. These are not that. The blade leaves the hub and sweeps outward in a long, smooth twist, and at the place where a blade should end, it does not. It turns back, curves round on itself, and returns to the hub from the other side. A loop. Two loops, a pair of them, like a long ribbon that has been folded and twisted into a figure, so that from the front the whole prop is a flat oval ring, and from the side, a spiral."
+      - "You run a finger along one. Black laminated wood, resin-bonded, hard as horn, and as smooth as a river stone. There is no tip. There is no sharp edge for the air to scream round. A normal propeller screams because each tip tears a little whirlwind out of the air; this one has no tips to tear it with. The vortex is folded back into the loop, and the noise went with it. You find that you are speaking quietly."
+      - "There is a kind of aircraft propeller you have heard of in the last few years, in the news, from a university lab, and it looks like this. They are called toroidal propellers, and the people who have built them say they are a revolution. This one was made in 1944."
+    effects:
+      - {setFlag: {entity: player, flag: studied-the-props}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: look-at-the-floats
+    prompt: "Look at the floats"
+    visible: [{flag: {entity: player, flag: saw-the-nightjar}}]
+    say:
+      - "The starboard float is sound: a long narrow hull of riveted aluminium, black with grease at the keel and spotted with salt. The port float is not. It lies a little lower on its struts, canted on a ledge of rock like a shoe on a stair, and in the side of it, just forward of the step, a hole has been torn in the metal the size of two hands, the rim bent inward in petals. The water inside slops when you thump it. It has been half full since the thirteenth of October, 1944."
+      - "He did that. He came in on the last of his charge, on a high tide, to a cave he had never seen, and he got her under the roof and on to the shingle with nothing worse than that. A float is a boat. A boat with a hole in it is a thing that fills with water and sinks, and the Nightjar will want two sound floats to take the sea."
+      - "A patch would do it. A rag would not hold; but cloth soaked in hot resin, pitch, would set as hard as the aluminium itself. The resin tree in the swamp wept the stuff by the fist."
+    effects:
+      - {setFlag: {entity: player, flag: saw-the-holed-float}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: look-under-the-fuselage
+    prompt: "Look under the fuselage"
+    visible:
+      - {flag: {entity: player, flag: saw-the-nightjar}}
+      - {not: {flag: {entity: player, flag: took-the-antenna}}}
+    say:
+      - "You lie on your back on the shingle and slide in under the belly, where she is white and a lot cleaner than the top. A little way aft of the wing a small hatch hangs on a spring. Behind it, a reel: a bronze crank, a drum the size of a dinner plate, wound with fine, stiff, bright copper wire and ending in a teardrop of lead. A trailing antenna, the kind that radio operators on every long-range aircraft of the Second World War wound out behind them like a fishing line, so that the radio could hear a long way. The lead keeps it hanging down and trailing."
+      - "There are a good few hundred feet of it. You wind a yard out and run it through your fingers. It is as strong as it is bright, and thick enough for something more than the radio: it will carry current, and plenty, if there is any to carry."
+      - "You wind it back, and take the reel, which comes away from its bracket with a pull and a click."
+    effects:
+      - {giveItem: {actor: player, item: antenna-wire, qty: 1}}
+      - {setFlag: {entity: player, flag: took-the-antenna}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: open-the-camera-bay
+    prompt: "Open the camera bay in the nose"
+    visible:
+      - {flag: {entity: player, flag: saw-the-nightjar}}
+      - {not: {flag: {entity: player, flag: took-the-film}}}
+    say:
+      - "A flat hatch in the belly of the nose, held by four quick-release fasteners. Behind it, in a padded cradle, a camera: a squat grey box with a big lens, the kind with a cast metal label, FAIRCHILD K-17. It is pointed at the floor. The thing it took pictures of was whatever lay beneath her."
+      - "The film magazine is still in it. It has a lid taped down at the seam with Navy tape, and someone has written on the tape in pencil: TAKAO, OKAYAMA, HEITO. 12 OCT 44. DO NOT OPEN IN LIGHT. You do not open it. You slide it out of the camera as gently as an egg, and put it away where nothing can reach it."
+    effects:
+      - {giveItem: {actor: player, item: film-magazine, qty: 1}}
+      - {setFlag: {entity: player, flag: took-the-film}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: open-the-canopy
+    prompt: "Open the canopy"
+    visible:
+      - {flag: {entity: player, flag: saw-the-nightjar}}
+      - {not: {flag: {entity: player, flag: canopy-open}}}
+    say:
+      - "The canopy is a clear bubble, streaked with salt and dust, and you cannot see anything through it but your own face. You find the handle, a little recessed lever with a red knob. It is stiff, and you lean on it, and it gives with a crack like a dry stick, and the canopy slides back on its rails in a long, grinding shudder."
+      - "There is a smell, or rather there is not: it is dry in the cockpit, and the air in it is still and cool and faintly metallic, like a drawer shut for a very long time. The instrument panel is a grey slab of dials. A leather helmet, with the goggles pushed up on it, hangs on the stick. And in the seat, in a flight suit, with his head against the headrest, is a man."
+      - "He has been here a long time. There is nothing to be afraid of in him. He sits as a man sits who has stopped to think, with his hands in his lap, one over the other, and between his hands there is a notebook. On the collar of the suit, a silver bar, tarnished. Lieutenant, junior grade."
+      - "You stand there with your hand on the canopy rail. It does not seem a moment you ought to hurry."
+    effects:
+      - {setFlag: {entity: player, flag: canopy-open}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: search-the-cockpit
+    prompt: "Look in the cockpit for his instruments"
+    visible:
+      - {flag: {entity: player, flag: taken-the-journal}}
+      - {not: {flag: {entity: player, flag: searched-the-cockpit}}}
+    say:
+      - "There is more in the cockpit than you would think. A bubble octant in a bracket on the starboard side, in its fitted case, with the eyepiece pointing up through a little hatch in the canopy rail. A canvas-and-leather chart case, wedged behind the seat, with a brass buckle. A parachute pack, folded flat as a cushion, on which he had been sitting."
+      - "You take the octant and the chart case, and with your knife you cut a piece of the silk from the corner of the pack, the size of a dinner napkin, and a few feet of its white shroud line, and leave the rest. Silk does not rot as cotton does. It is nothing a man will miss."
+      - "There is nothing else. Everything in the cockpit has been put away neatly, in its place: it is the cockpit of a man who expected to go on using it."
+    effects:
+      - {giveItem: {actor: player, item: bubble-octant, qty: 1}}
+      - {giveItem: {actor: player, item: chart-case, qty: 1}}
+      - {giveItem: {actor: player, item: parachute-silk, qty: 1}}
+      - {setFlag: {entity: player, flag: searched-the-cockpit}}
+      - {advanceTime: {ticks: 1}}
+
+  # ═══ THE MAN ════════════════════════════════════════════════════════════
+  - id: take-the-journal
+    prompt: "Take the book from his hands"
+    visible:
+      - {flag: {entity: player, flag: canopy-open}}
+      - {not: {flag: {entity: player, flag: taken-the-journal}}}
+    say:
+      - "You say, aloud, because it seems to need saying, that you will look after it. You feel foolish, and you do not mind."
+      - "His hands are the hands of a man holding a book that he did not want to lose. They are light, and cold, and brittle as old paper, and they open at the touch as if they had been waiting to. You lift the book out with both of yours, and the thing under it, a pencil, on a thread of cord, comes with it. You close the cover. The pencil goes into the spine."
+      - "It is a black Navy notebook, swollen with damp and salt. There is a name on it, in pencil, in a neat hand: E. J. MARSH, LTJG, USNR."
+    effects:
+      - {giveItem: {actor: player, item: pilots-journal, qty: 1}}
+      - {setFlag: {entity: player, flag: taken-the-journal}}
+      - {advanceTime: {ticks: 1}}
+    choices:
+      - prompt: "Read it now"
+        goto: journal-hub
+      - prompt: "Put it away, for now"
+        effects:
+          - {say: ["You wrap it in the corner of your shirt and put it inside your clothes, against your chest, where it is dry. It will keep. It has kept for eighty-two years."]}
+
+  # He is moved because it is the right thing to do and because the seat is the
+  # only place in the aircraft a pilot can sit. Optional, but Act IV expects it
+  # done (or plays this scene) before the player climbs in.
+  - id: lay-him-to-rest
+    prompt: "Lay him to rest"
+    visible:
+      - {flag: {entity: player, flag: taken-the-journal}}
+      - {not: {flag: {entity: player, flag: laid-eli-to-rest}}}
+    say:
+      - "You cannot leave him there, and you could not fly her with him there, and those are two different reasons, and you do not know which of them it is that moves you. You take the flight jacket from the back of the seat, a leather one with a fleece collar and his name stencilled inside it, and lay it out on the shingle."
+      - "He weighs almost nothing. You lift him out as you would lift a sleeping child, with one arm under the shoulders and one under the knees, and the flight suit has kept its shape so well that you have to remind yourself that it is not holding anything. You lay him on the jacket, and fold it over."
+      - "At the back of the shelf, above the line of the highest tide, the shingle is deep. You dig with a driftwood limb, and the stones slide in on themselves and have to be dug twice. It takes you a long time. You put him in on his side, with his knees drawn up a little, the way a man lies when he is tired. The silver bar has come off the collar, and you put it in his hand. You cover him with stones, round, grey, hand-sized, one at a time, and put the biggest flat one on top."
+      - "The only words you can find are the Navy hymn's, which you remember from somewhere, from a school assembly, in a gymnasium, a long time ago: Eternal Father, strong to save. For those in peril on the sea. You say as many of them as you remember. It is not many. It is enough."
+      - "In your hand are the things he was wearing round his neck: a pair of thin plates on a chain. His name is stamped on them. You keep them, to take home."
+    effects:
+      - {giveItem: {actor: player, item: dog-tags, qty: 1}}
+      - {setFlag: {entity: player, flag: laid-eli-to-rest}}
+      - {removeEntity: pilots-remains}
+      - {place: cairn}
+      - {adjustStat: {actor: player, stat: stamina, delta: -6, reason: "the digging"}}
+      - {advanceTime: {ticks: 3}}
+
+  - id: stand-by-the-cairn
+    prompt: "Stand by the cairn a moment"
+    say:
+      - "You stand at the head of the stones with your hands at your sides. The cave breathes in and out behind you, and the green light moves on the ceiling, and somewhere deep in the mountain, very faintly, something grumbles. It is a good place. He had good company, in the end: the sea, and the light, and, eventually, you."
+
+  # ═══ WHAT HE LEFT BEHIND ════════════════════════════════════════════════
+  - id: read-the-chalk
+    prompt: "Read the chalk on the windmill"
+    say:
+      - "On a plank lashed to one leg of the tripod, in a block hand that was written in a hurry and with a cold hand, a few lines of chalk have survived the damp of eighty years by the grace of the dry, salt air."
+      - "MOTOR TO DYNAMO. SPIN IT CLOCKWISE FROM THE COMMUTATOR END. ABOUT 1800 TURNS A MINUTE. BRUSHES OUT TO THE BUS: RED BRUSH TO BUS PLUS, BLACK TO BUS MINUS. MAX CHARGE TO THE CELLS 25 AMPS. KEEP THE CONNECTIONS DRY."
+      - "It is the sort of note a man writes when he has spent a week thinking and wants to be sure he will not do something stupid when he is tired. Under it, in a neater hand, a sketch: a wheel, a motor, a line, a box with a plus sign on it."
+    effects:
+      - {setFlag: {entity: player, flag: read-the-chalk}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: open-the-tool-crate
+    prompt: "Open the tool crate"
+    visible: [{not: {flag: {entity: player, flag: took-the-tools}}}]
+    say:
+      - "A wooden crate stencilled TOOLS, SPECIAL, NIGHTJAR, its lid held down by two wooden turn-buttons. Inside, in the straw, a canvas roll tied with tape. You untie it and unroll it across your knee, and the pockets show their contents: a wrench, a pair of pliers, a screwdriver, a coil of safety wire, an oil can with a spout, and a pair of tin snips with red handles. The steel has gone brown. When you work the snips, they close with a small, clean, steely bite. They have been waiting."
+    effects:
+      - {giveItem: {actor: player, item: tool-roll, qty: 1}}
+      - {setFlag: {entity: player, flag: took-the-tools}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: unbolt-the-spare-motor
+    prompt: "Unbolt the spare motor from the windmill"
+    visible:
+      - {not: {flag: {entity: player, flag: took-the-motor}}}
+    when: [{holding: {item: tool-roll}}]
+    else: unbolt-needs-tools
+    say:
+      - "The wrench goes round the four bolts one at a time, with a squeal of rust and a sudden give. The motor comes away from the hub in your arms, heavy as a child, a drum of copper and steel with a nameplate that reads MOTOR, D.C., 28 V., N-1 (SPARE). The chalked plank comes with it when you pull it off the leg, to keep."
+    effects:
+      - {giveItem: {actor: player, item: spare-motor, qty: 1}}
+      - {giveItem: {actor: player, item: chalked-plank, qty: 1}}
+      - {setFlag: {entity: player, flag: took-the-motor}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: unbolt-needs-tools
+    visible: false
+    say:
+      - "You try the bolts with your fingers, and then your knife, and they do not move. They have rusted into their threads and into the hub. You will want something with a proper grip: a wrench. There is a crate beside the windmill, stencilled TOOLS."
+
+  - id: strip-the-rotor
+    prompt: "Strip the vanes off the windmill's rotor"
+    visible:
+      - {not: {flag: {entity: player, flag: took-the-vanes}}}
+    when: [{holding: {item: tool-roll}}]
+    else: strip-needs-tools
+    say:
+      - "The rotor is a hub plate with six curved vanes of thin aluminium sheet riveted round it, bent and creased by the gale that broke the windmill. You work the rivets out with the pliers and the screwdriver, and lift the hub off its shaft, vanes and all. The metal is as bright on the cut edges as the day he cut it. He did it with the snips, out of the cowling of the left nacelle, which you see now has a long neat gap in its side."
+    effects:
+      - {giveItem: {actor: player, item: windmill-vanes, qty: 1}}
+      - {setFlag: {entity: player, flag: took-the-vanes}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: strip-needs-tools
+    visible: false
+    say:
+      - "The vanes are riveted on tight, and you have a knife. Rivets want a screwdriver, a pair of pliers, a bit of leverage: the sort of thing that would come in a tool roll."
+
+  # ═══ THE JOURNAL ════════════════════════════════════════════════════════
+  # A reading scene: a hub of pages, each a short scene that goes back to the hub.
+  # Pencil, upright, small, clear. The voice of an engineer from the Middle West
+  # in 1944: dry, exact, funny when he can manage it, and honest. No anachronism,
+  # no slang a Duluth man would not use. Dates are the real calendar.
+  - id: journal-hub
+    visible: false
+    say:
+      - {text: "You open it on your knee. The pages have swollen and dried and swollen again, and they part reluctantly, like something being woken. The writing is pencil, small and upright and very clear, the hand of a man who was taught to make himself understood in a hurry. A good deal of it is a log: dates, weather, and sums. The first and the last pages are written to somebody.", when: {not: {flag: {entity: player, flag: opened-the-journal}}}}
+      - {text: "You turn the pages.", when: {flag: {entity: player, flag: opened-the-journal}}}
+    effects:
+      - {setFlag: {entity: player, flag: opened-the-journal}}
+    choices:
+      - prompt: "The flyleaf: who he was"
+        goto: journal-who
+      - prompt: "12 October: the mission"
+        goto: journal-mission
+      - prompt: "13 October: the storm, and the landing"
+        goto: journal-storm
+      - prompt: "October to December: Lazarus Rock, and the windmill"
+        goto: journal-rock
+      - prompt: "January: the tube, and the vent"
+        goto: journal-vent
+      - prompt: "A note on the cells and the charging"
+        goto: journal-cells
+      - prompt: "Notes on navigation"
+        goto: journal-nav
+      - prompt: "The last pages: a letter"
+        goto: journal-letter
+      - prompt: "Close the journal"
+        effects:
+          - {say: ["You close it, carefully, and put your hand flat on the cover for a moment."]}
+
+  - id: journal-who
+    visible: false
+    say:
+      - "Inside the cover, in pencil, in capitals: LT. (JG) ELI J. MARSH, USNR. PROJECT NIGHTJAR, ANACOSTIA, D.C. IF FOUND RETURN TO BUREAU OF AERONAUTICS, NAVY DEPT., WASHINGTON. And under it, smaller: SECRET. Not to be read by anyone not cleared. I am sorry about that. I have written it all down anyway."
+      - "Lieutenant, junior grade, is not much of a rank, and I did not earn it by flying. I am an electrical engineer from Duluth, Minnesota, and the Navy taught me to fly because the people who built the Nightjar wanted a pilot who understood why she worked, so that when she did something strange he would know whether to worry. I have worried a good many times. She has never once done anything I could blame on her."
+      - "My father fished Lake Superior at night for lake trout and took me with him from the time I was nine. He taught me Polaris from the stern of a rowboat: the one star that does not move, and the height of it above the water is how far north you are. I thought it the best trick there was. I have had cause since to think it may be the only one I need."
+      - "I married Ruth in June of 1943. She teaches school. She can find her way out of any room in the dark and has never in her life been lost, which is a quality I admire and do not share. We are expecting in September. If it is a girl, we will call her June, for the month. If it is a boy, Eli, which I hope is a joke."
+    goto: journal-hub
+
+  - id: journal-mission
+    visible: false
+    say:
+      - "12 October 1944. USS Tolland Bay, east of the Luzon Strait, 0230. We have been steaming all night with the fast carriers a day's run to the north-east of us, and nobody on the tender has said it out loud, but every man aboard knows what they are for. Task Force 38 hits Formosa at first light. Three days of it, they say. The Fleet is looking hard at Formosa because Operation Causeway, the plan to invade it, is still on the table, and nobody yet has been shown a picture of what would be waiting for the Marines at Takao and on the airfields behind it. That is my job."
+      - "They swung me over the side on the crane at 0425, in the dark. The swell was long and easy. I took her up on the step, and she lifted at fifty-five knots with a sound like a held breath. There is no engine noise, because there is no engine: only the motors, and a whisper off the props, and the wind. I could hear my own heart. That is a thing I have never been able to say about an aeroplane."
+      - "I came in over the coast at nine hundred feet, with the sun not yet up, and Takao lay under me in the half-light, a harbour jammed with shipping, transports and tankers and escorts nose to tail at the quays. I put the K-17 on it and ran the length of the harbour with the camera going. Then the airfields at Okayama and at Heito: lines of aircraft, wing to wing, hundreds of them, nothing dispersed. Nobody looked up. Nobody on that whole coast knew I was there until the first Hellcats came in over the hills, and then every gun in Takao opened up, at something else."
+      - "I came out over the sea with the magazine full, two hundred exposures, and the fighters going in all round me like hornets. They did not hear me either. If the pictures reach Admiral Halsey's staff I think they may have something to say about whether the Marines go to Formosa at all. I should be very glad to have had a hand in that."
+      - "I will say it plainly, in case I am not the man to say it. The pictures are still in the camera, in the nose, in the magazine. I did not take them out. They are the reason I flew."
+    goto: journal-hub
+
+  - id: journal-storm
+    visible: false
+    say:
+      - "13 October. Written later, with my back against a float."
+      - "The tender's recall came at 0610: a typhoon building to the south-east that the weather people had not found, and every aircraft to come back at once. I turned for Tolland Bay and did not worry. I had a hundred nautical miles in her on a full charge, in still air, and I had used forty."
+      - "It was not enough. The storm came up behind me faster than anything the Navy has ever flown, and where I went into it it was not a wind, it was a floor, moving. The Nightjar is the most stable airplane I have ever sat in. For four hours I did not fly her. I held her, and the wind flew us. I lost the horizon and the compass and the ship, in that order, and I did the only sensible thing, which was to let the wind carry me, and keep the nose up and the wings level, and wait."
+      - "I worked it out afterwards, on the shingle. It took me two hundred and forty miles from where I started on a charge that was good for a hundred, with a wind behind that did half the work. That is what a storm can do with something that does not fight it. Then the cloud broke up, and the sea under me was white and enormous, and the voltmeter on the panel lay down on its pin."
+      - "At 1520 I saw this island: a black cone with a cap of cloud on it and not a thread of smoke. A cliff, and at the foot of the cliff an arch, with the swell running into it. I could not put her on that sea, and I had no other. So I put her into the arch. On the top of a high tide, with the last two amperes in the cells, in an aeroplane that makes no sound, I went in under a roof of rock at fifty knots and put her on the shingle. The port float found a ledge."
+      - "It was the best landing I have ever made and I shall never be able to tell anyone. I got out and was sick, and sat down."
+    goto: journal-hub
+
+  - id: journal-rock
+    visible: false
+    say:
+      - "20 October. One week. I have named the place Lazarus Rock, because something here ought to get up and walk, and it is not going to be me."
+      - "Food: crabs on the rocks, which are a great deal of fight for very little meat. Then I worked out that the sea goes out, regular as a clock, and about every twelve hours leaves a shelf of black rock bare for a couple of hours, and on it there are oysters packed thick as cobbles. I do not like oysters. I eat them. Fresh water: a stream on the lee side, a little warm and tasting faintly of a struck match. I have not been past the mangroves on the south-east side, where there is a bamboo swamp and a track in the mud as wide as my thigh that I did not like the look of. I am not so desperate yet that I will argue with it."
+      - "5 November. Dead flat. The motors want twenty-eight volts and the cells have none. If I could put current back into them, I could fly home, and all that wants is a generator, and a motor is a generator if you turn it from the wrong end. I have a spare motor in the crate (the Navy shipped one spare, being the Navy). It is a direct-current machine. A direct-current machine needs no rectifier: it will give direct current into direct-current cells. I have only to find something to turn it."
+      - "The wind. I built a windmill on the cliff-top, a tripod of aluminium tube from the spares crate, six vanes cut out of the left nacelle cowling with the snips, and the motor on the shaft. 28 November: the first gale broke it. It gave me four amperes for three hours in the best of the blow, and the cells want twenty-five for days. I worked it on the back of a chart. At four amperes, it is eleven weeks of ideal wind. There is no such thing as ideal wind. I dragged the pieces down into the cave."
+      - "Christmas. I ate an oyster and sang to myself, which is a mercy, because the cave is a very good place for singing."
+    goto: journal-hub
+
+  - id: journal-vent
+    visible: false
+    say:
+      - "9 January 1945. I have been up the tube at the back of the cave. I should have gone sooner. It is a lava tube, a round tunnel in the black glass, wide enough to walk in, climbing away into the mountain, which is an old volcano, and which I had decided from the look of it to be indifferent to. The tube goes up about two hundred feet and ends in a fall of rock that has choked it, with a gap through which you can see a patch of grey sky. A little before that, a passage turns off, and ends in a round chamber, and in the middle of the chamber there is a chimney in the rock: a dead vent. A place where this mountain used to breathe. It is cold as a church."
+      - "I do not know why I stood there so long. I think I knew."
+      - "14 January. I put my hand to the rock every week to see. Cold, 14 January. Cold, 2 February. Cold, 20 February. I chalk it on the wall so as not to have to remember. The old men of the Navy say these Pacific cones sleep ten thousand years and wake in a morning. Mine is sleeping and I do not think it is going to be a morning."
+      - "I wish to put the thought on paper that has been in my head since the ninth, so that I can stop having it. If this mountain had a breath of fire left in it, steam would turn the dynamo, and I would be home for June's first birthday."
+      - "That is all. It is the simplest machine there is. A nozzle, a wheel, and the motor turned round. I could build it in two days with what I have. It would be the easiest thing in the world, and the mountain is cold. A man can make a great many things, and a mountain warm is not one of them."
+      - {text: "You have stood in that chamber. You have felt the heat of it on your face, and put your hand on a rock that was too hot to touch. He was right. He was only eighty-two years early.", when: {flag: {entity: player, flag: found-the-vent}}}
+      - {text: "You look up from the page. Somewhere in the dark above you, there is a chimney in the rock, and a pilot who came to it every week to see if it had changed. You wonder what it is doing now.", when: {not: {flag: {entity: player, flag: found-the-vent}}}}
+    effects:
+      - {setFlag: {entity: player, flag: read-the-journal}}
+    goto: journal-hub
+
+  - id: journal-cells
+    visible: false
+    say:
+      - "A note on the cells, in case there is anyone to read it. Silver-zinc. Fourteen of them in series: the bus is twenty-eight volts. They are beautiful things, and will give you three times as much out of a given weight as anything else the Navy has, and they hate being overcharged. Past their full they do not take any more: they gas, and swell, and vent through their seals with a hiss, and a cell that has vented is never the same cell again. Charge them slow. No more than twenty-five amperes. Stop each cell at about two volts, which on the panel is twenty-eight. Watch the needle. Do not walk away."
+      - "The charging panel is behind the seat: ammeter, voltmeter, two leads. It unbolts, and the leads reach the bus. The antenna reel under the belly has three hundred feet of copper wire. From the plane to the chamber at the top of the tube is a hundred and forty feet, by my count. I paced it. A circuit wants a wire out and a wire back, which is two hundred and eighty. The reel has three hundred. There is enough, with a little over."
+      - "The port float is holed. The patching I would have done is pitch and silk: the silk is in the parachute pack under the seat, and the pitch is a tree, and the tree is in the swamp. The tree weeps it. It is about as far from here, by raft, as the moon."
+    effects:
+      - {setFlag: {entity: player, flag: read-the-cells}}
+    goto: journal-hub
+
+  - id: journal-nav
+    visible: false
+    say:
+      - "Notes on finding where one is. I have done it so often in my head that I mean to get it down, in case it is wanted."
+      - "LATITUDE. Polaris stands over the pole to within a degree, and its height above the horizon is your latitude, north. The bubble octant gives you the height, with the bubble for the horizon, so you can do it at night. The Air Almanac gives the little correction, which is under a degree. I took Polaris from the cliff-top four nights in five. I do not trust my figure: the bubble sticks in the cold, and my hands shake. I will not write it. A man ought not to go by a number he does not believe."
+      - "LONGITUDE. I never had it. The chronometer drowned in the typhoon, and its hands stopped at 4:12. A man with a good watch could do it, and it is nothing but arithmetic: the sun is at its highest at local noon, and the earth turns fifteen degrees in an hour, which is four minutes of time to a degree of longitude. Every watch is set to some zone, and every zone has a middle meridian, a multiple of fifteen degrees. If the sun is highest before the watch says noon, you are east of that meridian, by four minutes a degree. If after, west. The almanac gives the small correction for the date (the equation of time), a few minutes either way, and you take that off first. A stick and a level piece of ground will do for the noon. You need only patience and a watch you trust."
+      - "RANGE. The Nightjar will go about a hundred nautical miles in still air at ninety knots on a full charge. A headwind takes it off you at once. A tailwind gives it back with interest. She lifts off at about fifty-five knots. The north-east monsoon blows from October to March, steady, and was blowing when I came: plan on a fair wind or none."
+      - "HEADING. Find where you are, find the nearest friendly shore, and fly there. I do not know who is on which side by the time anyone reads this. Choose people who will look after her. At the briefing the Skipper told us that if she were ever down in the wrong place we were to burn her. Two Superfortresses have come down in Siberia this summer and the Russians have kept them, and we are told they will not give them back. They are our allies. They kept them."
+      - "I could not bring myself to burn her. I should have. I will tell you why, in the last pages."
+    effects:
+      - {setFlag: {entity: player, flag: read-the-nav-notes}}
+    goto: journal-hub
+
+  - id: journal-letter
+    visible: false
+    say:
+      - "2 March 1945. A fever since the weekend. It comes in the afternoon and leaves me like a wrung rag. I have been sleeping in the cockpit. It is the only dry place the right size, and it is, besides, a kind of company."
+      - "17 March. To my daughter, whose name is June, if she is a girl. I will not know until I know."
+      - "This is a letter, and I have been trying to write it for four months, and I have been afraid to. I am going to say it as plainly as I can, which is the only way I have."
+      - "You are six months old this week. I do not know what you look like. Your mother will have said that you have my chin, and it is the one thing she will have been wrong about, because you have hers, and I am glad. I have not met you and I know you perfectly. I have had a great deal of time to think."
+      - "I flew the quietest aeroplane that has ever been built, and I could not make a sound loud enough to be heard. I have thought about that a good deal. It is a joke, and it is not funny, and I mean it as a lesson, which is the only thing I have to hand on to you that I am sure of: it is better to be heard than to be perfect."
+      - "Your grandfather taught me the one star that does not move. I should have liked to teach you. If you are ever lost, and it is dark, find the Dipper, and follow the two stars on the edge of the bowl, and the next bright star you come to, the one that does not go round, is north. And the height of it above the horizon is how far north you are. You will never be lost, then: you will only be unsure. Unsure is a thing a person can fix."
+      - "I tried to get home. I tried as hard as I knew how. I want you to know that it was not for want of trying, and that the mountain had not the breath in it, and that I did not blame it. It is a hard thing to be angry at a mountain."
+      - "I could not burn her. I told myself it was because the Navy had a right to the machine. It was because if I burned the Nightjar there would be nothing left on this rock to say that a man had tried. So I have left her to whoever finds her, and you with her, and I think she is in good hands, if you are reading this."
+      - "To whoever you are. Take this book to Ruth Marsh of Duluth, Minnesota, or to anyone who knows her, and to June. Take the aeroplane home. And if you are able, please do not leave me in this cave."
+      - "Be good to your mother. Be kind. Be loud."
+      - "Your father, Eli."
+      - {text: "There is one more line, below it, in a different pencil, much fainter, with the letters running downhill: 19 March. The sea is very loud this morning and the light on the roof has gone green and gold, the way it does at high water. I am going to sit in her a while. It is the only place the right size.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: read-the-letter}}
+    goto: journal-hub
+
+  # ═══ THE TUBE ═══════════════════════════════════════════════════════════
+  - id: tube-first-climb
+    when: [{not: {flag: {entity: player, flag: knows-the-vent-way}}}]
+    say:
+      - "The tube is a round tunnel in the black glass, high enough to walk in, and the floor is ropy and warm and beaded like a great rope pulled out and left to cool. The walls glitter in the light from the arch, and then the light is behind you and the tunnel is dark, and there is a smell of sulphur that clears your sinuses. You climb. The warm air is moving past you, up the tube and away into the dark, and it is a long way to go."
+      - "There are marks on the wall, chalked at shoulder height, as a man marks a path he is going to walk again: arrows, and a tally of strokes in bundles of five. A long way up the tunnel, the roof comes down into a slope of fallen stones, ten feet thick, stuffed into the throat of the passage like a cork. Through the gaps in it, at the very top, comes a grey chink of daylight, and now and then a breath of cold wind. The light falls on a frond of fern."
+      - "Before that, on your right, the chalk arrows turn off down a side passage, a short stoop and a ramp, ten paces long, and there is warmth in that, and a noise: a low, steady, soft hissing, like a long breath."
+    effects:
+      - {setFlag: {entity: player, flag: knows-the-vent-way}}
+      - {reveal: {location: vent-chamber}}
+
+  - id: clear-the-rubble
+    prompt: "Clear the rubble at the top of the tube"
+    visible:
+      - {not: {flag: {entity: player, flag: skylight-cleared}}}
+    say:
+      - "The stones are wedged in the throat of the passage in a heap that looks as if one wrong pull would bring all of it down on your head, and as if one right pull might let a lot of it fall away. You climb the slope with your hands and look at it from close to. There is one slab as big as a door lying across the heap, wedged at the top, and holding the rest. Take it out and the heap would lose its keystone and go."
+      - "You would want a lever, a good long one, and something to put under the slab: a pole or a bar. You would also want to be standing well clear when it goes."
+    choices:
+      - prompt: "Lever the slab out with the spear"
+        when: [{holding: {item: fire-hardened-spear}}]
+        goto: rubble-goes
+      - prompt: "Lever the slab out with a driftwood limb, the wrench for a fulcrum"
+        when: [{holding: {item: tool-roll}}, {holding: {item: driftwood-limb}}]
+        goto: rubble-goes
+      - prompt: "Pull at the small stones by hand"
+        goto: rubble-by-hand
+      - prompt: "Leave it, for now"
+        effects:
+          - {say: ["You back down the slope with your eyes on the keystone. It will keep."]}
+
+  - id: rubble-by-hand
+    visible: false
+    say:
+      - "You pull at the small stones, and a little rattle of them runs down the slope past your boots, and a little dust drifts, and the slab sits exactly where it was. You scrape your knuckles, and get a mouthful of grit, and find nothing at all that you can do with your hands that a lever would not do better."
+    effects:
+      - {adjustStat: {actor: player, stat: stamina, delta: -4, reason: "wasted effort"}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: rubble-goes
+    visible: false
+    say:
+      - "You jam the end of the lever under the slab and lean on it, with your feet braced and your back to the wall, and nothing happens. You lean harder, and the lever bows, and there is a little grinding noise from the stones, and the slab shifts a finger's breadth and stops. You throw your whole weight on it, and it goes."
+      - "You are already running. Behind you the whole heap goes at once, with a roar, in a long, heavy, bouncing slide, and a cloud of dust fills the tube from wall to wall and chases you down the slope as far as the bend. You stand there coughing, with your hands on your knees, and your ears ringing, until the last rock has settled."
+      - "When the dust clears, there is light. It is not much of it, a grey square at the top of the tube, a long way up. But it is real daylight, and a green dazzle of fern against it, and a cold, clean wind flowing down the tube from the top, mixing with the warm sulphur air. It is a way out. It is a way home, on foot, over the mountain."
+    effects:
+      - {setFlag: {entity: player, flag: skylight-cleared}}
+      - {reveal: {location: fern-skylight}}
+      - {adjustStat: {actor: player, stat: stamina, delta: -10, reason: "heavy work"}}
+      - {advanceTime: {ticks: 3}}
+
+  # ═══ THE VENT ═══════════════════════════════════════════════════════════
+  # Two arrival scenes, one a player who has read the lament and one who has
+  # not. Each fires once (the first of them to hold sets found-the-vent, and
+  # the second holds for neither). The line "He was only eighty-two years early"
+  # is said exactly once either way: here, or on the journal page (journal-vent).
+  - id: vent-first-sight
+    when:
+      - {not: {flag: {entity: player, flag: found-the-vent}}}
+      - {flag: {entity: player, flag: read-the-journal}}
+    else: vent-first-sight-unread
+    say:
+      - "You duck under a lip of rock and the sound hits you like a shove: a steady, shrieking, hissing roar, a locomotive blowing off steam. Heat comes after it, like opening a door on a kitchen. The chamber is round, thirty feet across, glassy-walled and streaming with condensation, and in the middle of it, rising out of the floor, a chimney of black rock as wide as your shoulders, and out of the chimney, in a solid white column that hits the roof and spreads and drains away through a hundred cracks, comes the steam."
+      - "On the wall by the chimney, in chalk gone yellow with age, a column of marks in a neat upright hand: COLD 14 JAN. COLD 2 FEB. COLD 20 FEB. COLD. COLD. COLD. The last one has been written, and crossed through, and written again a little larger."
+      - "You know this room. You have never been here, and you know it, because you read it, on your knee, an hour ago, in his words: a chimney in the rock where this mountain used to breathe, cold as a church. He stood where you are standing. He put his hand out to the rock where yours is going, and it was cold."
+      - "It is not cold now. It is too hot to touch, and it shakes the air."
+      - "If this mountain had a breath of fire left in it, steam would turn the dynamo."
+      - {text: "It has. It does. He was right. He was only eighty-two years early.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: found-the-vent}}
+
+  - id: vent-first-sight-unread
+    visible: false
+    when: [{not: {flag: {entity: player, flag: found-the-vent}}}]
+    say:
+      - "You duck under a lip of rock and the sound hits you like a shove: a steady, shrieking, hissing roar, a locomotive blowing off steam. Heat comes after it, like opening a door on a kitchen. The chamber is round, thirty feet across, glassy-walled and streaming with condensation, and in the middle of it, rising out of the floor, a chimney of black rock as wide as your shoulders, and out of the chimney, in a solid white column that hits the roof and spreads and drains away through a hundred cracks, comes the steam."
+      - "On the wall by the chimney, in chalk gone yellow with age, a column of marks in a neat upright hand: COLD 14 JAN. COLD 2 FEB. COLD 20 FEB. COLD. COLD. COLD. The last one has been written, and crossed through, and written again a little larger."
+      - "Someone came here every few weeks to put his hand on this rock and see if it had changed. It has. It is the opposite of cold. And the whole of this mountain is breathing through it."
+    effects:
+      - {setFlag: {entity: player, flag: found-the-vent}}
+
+  - id: study-the-vent
+    prompt: "Study the vent, and think it through"
+    visible: [{not: {flag: {entity: player, flag: studied-the-vent}}}]
+    say:
+      - "You crouch at a respectful distance and look at it. Steam is a lot of energy standing about with nothing to do. In a column as wide as your shoulders it moves slowly and does nothing but hiss. A steam engine does not work like that. A steam engine makes the steam come out of a small hole, hard, at a great speed, and puts something in its way."
+      - "You think: a jet. A pipe to catch the whole of the vent and narrow it to a hole, so the same steam leaves faster. Something in the way of the jet to catch it, with cups for it to push on: you have seen that, in a children's book, a toy of Hero of Alexandria's two thousand years ago, a ball on a jet of steam, spinning round. And then the turning has to go somewhere. A motor turned from the outside is a generator. That is the whole of it, and it is a good deal less than you feared."
+      - "It would not last for ever: a bamboo nozzle will char in the steam in a few weeks. It need not last for ever. It needs to last a day."
+    effects:
+      - {setFlag: {entity: player, flag: studied-the-vent}}
+      - {advanceTime: {ticks: 1}}
+
+  # ═══ THE GENERATOR ══════════════════════════════════════════════════════
+  - id: look-at-the-generator
+    prompt: "Watch the generator run"
+    visible:
+      - {flag: {entity: player, flag: generator-built}}
+      - {not: {flag: {entity: player, flag: bus-wired}}}
+    say:
+      - "The wheel is a bright haze at the end of the shaft, and the motor at the other end of it is turning, and humming, a low steady note over the roar of the vent, and every few seconds the commutator throws a little ring of faint blue sparks. It is making current. You can feel it in the frame when you touch it: a very slight tingle at the bolts. It has nowhere to go."
+      - "The pilot's batteries are down the tube, behind the seat of a dead aeroplane, a hundred and forty feet of dark away. Between them there is nothing but rock, and the reel of wire in your pack."
+
+  # THE WIRE: a scene, not a recipe, because it is something you do and not
+  # something you make. At the plane, once the generator stands. Unbolts the
+  # charge panel from behind the seat, clips the wire to the bus, and paying the
+  # wire out behind you, carries the panel up the tube to the generator, so that
+  # the ammeter is at the throttle. Ends with the player at the vent chamber.
+  - id: wire-the-bus
+    prompt: "Wire the plane's battery bus to the generator"
+    visible:
+      - {flag: {entity: player, flag: generator-built}}
+      - {not: {flag: {entity: player, flag: bus-wired}}}
+    when:
+      - {holding: {item: antenna-wire}}
+      - {holding: {item: tool-roll}}
+    else: wire-needs-things
+    say:
+      - "There is a panel on a hinge behind the pilot's seat. You fold it back and the bus is under it: two fat copper bars, red and black, with the cells' leads going to them, and next to them a flat grey box on four wing-nuts with two dials in it: the charge panel. A red line is painted across the ammeter at twenty-five. The voltmeter has a tick at twenty-eight. The pilot has written, in pencil, on the front of the box: DO NOT EXCEED."
+      - "You undo the four wing-nuts with the pliers and take the box in your arms. A circuit wants a wire out and a wire back, so you cut the reel's wire in half with the snips, a hundred and fifty feet to a length, and clip one length to the red bus-bar with the crocodile clip off the panel's own leads, and the other to the black. Then you start up the tube, paying the wires out together behind you, over your shoulder, and pegging them along the foot of the wall every few yards with a stone so that no one, and nothing, will tread on them."
+      - "It is a long, climbing hundred and forty feet in the dark, with the box in your arms and the reel bumping on your hip. The warmth comes to meet you. The sound of the vent comes down the tube in a long, steady, sighing roar, and then you are in the chamber, and the generator is there, humming in its frame, with its commutator throwing blue sparks."
+      - "You hang the panel from a hook on the frame, where you can see the dials from the throttle, and clip the wire to the brush leads, red to red and black to black. The ammeter needle gives a little shiver, and lifts a hair off the stop. It is connected. It has not been connected to anything in eighty-two years."
+    effects:
+      - {takeItem: {actor: player, item: antenna-wire, qty: 1}}
+      - {setFlag: {entity: player, flag: bus-wired}}
+      - {move: {to: vent-chamber}}
+      - {advanceTime: {ticks: 4}}
+
+  - id: wire-needs-things
+    visible: false
+    say:
+      - "You stand at the open panel behind the seat and look at the bus, and the box, and you do not have what you need to do it. You want the wire, off its reel (from under the belly), and the tool roll's pliers for the wing-nuts."
+
+  # THE THROTTLE: a flat stone on a rattan bridle slides across the nozzle's
+  # mouth. The pilot said no more than 25 amperes. The player has an ammeter, a
+  # voltmeter, a stone, and some time.
+  - id: set-the-throttle
+    prompt: "Set the throttle and bring the generator up to speed"
+    visible:
+      - {flag: {entity: player, flag: bus-wired}}
+      - {not: {flag: {entity: player, flag: batteries-charged}}}
+    say:
+      - "The throttle is a flat slab of basalt on a rattan bridle, hanging in front of the nozzle's mouth: slide it across and the jet is cut, slide it back and it comes at the wheel full-bore. You grip the bridle. The charge panel hangs at your shoulder, and the ammeter has a red line on it at twenty-five. A needle on its stop, a hair above nothing. The pilot's note, in pencil, on the front of the box: DO NOT EXCEED."
+      - "How far you draw the stone is a decision, and everything about the next day hangs on it."
+    choices:
+      - prompt: "Throw it wide open, all the steam you can get"
+        goto: charge-wide
+      - prompt: "Crack it open, just a thread of steam"
+        goto: charge-trickle
+      - prompt: "Draw it back by half and watch the needle for the red line"
+        goto: charge-leg-1
+      - prompt: "Not yet"
+        effects:
+          - {say: ["You take your hand off the bridle. The wheel keeps its distance, shrieking. It will wait."]}
+
+  - id: charge-wide
+    visible: false
+    say:
+      - "You haul the stone clear of the nozzle, and the jet hits the wheel full on, and the whole frame shudders. The wheel goes from a haze to a blur to a scream. The note of the motor climbs like a siren. The ammeter needle swings up the dial, through ten and fifteen and twenty, and does not stop at the red line: it goes through it, shaking against the pin."
+      - "You grab the bridle and slam the stone back, a second too late. From away down the tube, very faint, there is a long hiss, and a pop. A smell comes up it, a sour, sweetish smell, like rotten apples. You do not need to be told what it is. A cell has let go, and vented, with its seals blown. You sit down on the rock for a minute."
+      - "The pilot warned you in two lines and you read them. It is a different matter to hear it. A vented cell is not the same cell, and the plane has one fewer than it had. There are thirteen left, and it will do, but you have thrown away some of the range you will need."
+    effects:
+      - {setFlag: {entity: player, flag: cell-vented}}
+      - {adjustStat: {actor: player, stat: stamina, delta: -8, reason: "the fright and the stairs"}}
+      - {advanceTime: {ticks: 3}}
+
+  - id: charge-trickle
+    visible: false
+    say:
+      - "You slide the stone across until only a thread of steam gets past it, and the wheel turns lazily, with a soft whistling, and the motor hums at the bottom of its range. The ammeter needle lifts off its stop and settles at two amperes, and hangs there, a hair's breadth off nothing. It is safe. It is as safe as a snail."
+      - "You do the sum. Two amperes will fill nothing before the mountain is finished with the island. It will take weeks. The pilot's own windmill gave four, and he gave up. The needle must come a great deal further up the dial than this, to just short of the red, and the stone must come a great deal further back."
+    effects:
+      - {advanceTime: {ticks: 2}}
+
+  # The three legs of a good charge, with a decision at the end of each: the
+  # bearings, the mountain, the stop. The whole run is 6 + 5 + 5 ticks of run
+  # time and a tick or so of tending (17-18 ticks, nine hours), a night.
+  - id: charge-leg-1
+    visible: false
+    say:
+      - "You draw the stone back by half, a hand's width, slowly, watching the needle. It climbs: eight, twelve, eighteen, twenty, twenty-two. You hold the stone where it is. The needle trembles at twenty-three and settles. A hair below the red line: that is where the pilot wanted it. The voltmeter creeps from twenty-four volts to twenty-five. It is charging."
+      - "You sit down on the rock with your back to the warm wall and your eyes on the dial, and listen to the wheel sing."
+      - "Three hours go by like that. The vent roars and the wheel hums and the needle sits, and you start to believe in it."
+    effects:
+      - {advanceTime: {ticks: 6}}
+    goto: tend-the-bearings
+
+  - id: tend-the-bearings
+    visible: false
+    say:
+      - "A new sound creeps in under the wheel's hum: a thin, dry squeal, rising and falling with the turn. It is coming from the motor's front bearing, the one nearest the wheel, which has been spinning hard in a warm, wet room for three hours, with eighty-year-old grease in it."
+    choices:
+      - prompt: "Oil the bearing from the pilot's can"
+        goto: oil-the-bearing
+      - prompt: "Let it run: the needle is steady"
+        goto: bearing-seizes
+
+  - id: oil-the-bearing
+    visible: false
+    say:
+      - "You take the little spouted can out of the tool roll and, with your sleeve wrapped round your hand, put three drops on the bearing as it spins. The squeal goes up a note, and breaks, and is gone. It is the only sound a bearing makes when it is happy: none."
+    effects:
+      - {advanceTime: {ticks: 1}}
+    goto: charge-leg-2
+
+  - id: bearing-seizes
+    visible: false
+    say:
+      - "The squeal climbs, and climbs, and then it is a shriek, and then there is a smell of hot metal, and the wheel stops dead in the jet with a clang. The frame jumps. The ammeter falls to nothing. You have to shut the steam off with the stone, wait for the bearing to cool, and work the shaft free with the wrench by hand. Then oil it, which you ought to have done in the first place, and start it up again."
+    effects:
+      - {adjustStat: {actor: player, stat: stamina, delta: -4, reason: "wrestling the shaft"}}
+      - {advanceTime: {ticks: 3}}
+    goto: charge-leg-2
+
+  - id: charge-leg-2
+    visible: false
+    say:
+      - "The night goes. You do not sleep, though you nod. Now and then you get up and put a hand on the warm rock and listen to the vent. It has a voice, and the voice has changed: it has come up a note in the last hours, rough and deeper, a sound like a big wind in a small chimney. The mountain is breathing harder."
+    effects:
+      - {advanceTime: {ticks: 5}}
+    goto: tend-the-needle
+
+  - id: tend-the-needle
+    visible: false
+    say:
+      - "The ammeter needle has crept. It was at twenty-three. It is at twenty-four, and trembling, and moving the way a clock's hand moves. The stone has not shifted. The steam has. More is coming up the throat of the vent than there was at dusk, and the nozzle is passing it, and the wheel has a harder jet to push on. You have a few minutes before it goes through the red."
+      - "The same thing that is giving you a generator is the thing that will, in a week or so, end the island. You think about that. You do not think about it for long."
+    choices:
+      - prompt: "Draw the stone across a hair, to take the pressure off"
+        goto: ease-the-stone
+      - prompt: "Leave it: another hour will not matter"
+        goto: needle-over
+
+  - id: ease-the-stone
+    visible: false
+    say:
+      - "You slide the stone back across the nozzle's mouth by the width of a finger, no more. The jet narrows. The wheel's song drops a half-tone, and the needle sinks, shivering, to twenty-three, and sits. It will want doing again, you suspect, before morning."
+    effects:
+      - {advanceTime: {ticks: 1}}
+    goto: charge-leg-3
+
+  - id: needle-over
+    visible: false
+    say:
+      - "You let it run. A little later you look up at the dial, and the needle is through the red line and leaning on the pin, and from down the tube comes a long, sour hiss, and the smell. You slam the stone across. It was a cell, as before. It was one thing you had to watch, and you let your eye go."
+    effects:
+      - {setFlag: {entity: player, flag: cell-vented}}
+      - {adjustStat: {actor: player, stat: stamina, delta: -5, reason: "the fright"}}
+      - {advanceTime: {ticks: 2}}
+    goto: charge-leg-3
+
+  - id: charge-leg-3
+    visible: false
+    say:
+      - "The last hours. Light comes into the chamber at some point, a grey pallor from far above, which is morning arriving by some route you cannot guess. The voltmeter climbs: twenty-six, twenty-six and a half. The needle of the ammeter, which was at twenty-three for so long, has begun to fall of its own accord, as the cells fill and can take less. That is how it goes with a full battery: it stops taking. The voltmeter crawls toward the tick the pilot made."
+    effects:
+      - {advanceTime: {ticks: 5}}
+    goto: charge-finish
+
+  - id: charge-finish
+    visible: false
+    say:
+      - "27.6. The needle sits just under the tick. A little more, perhaps. The pilot's note comes into your head, as you stand with your hand on the stone: stop each cell at about two volts."
+    choices:
+      - prompt: "Shut it down now, at the tick"
+        goto: charge-done
+      - prompt: "Let it run a little longer, to be sure"
+        goto: charge-overrun
+
+  - id: charge-overrun
+    visible: false
+    say:
+      - "You give it another quarter of an hour. At the end of it there is a hiss from down the tube, a pop, and the smell. You shut the stone across, too late, and put your head in your hands. The pilot told you in a single line, and you had read it twice."
+      - "The cells will recover. They are tough. But the one that vented is not the same, and you have lost another of the plane's miles, and an hour that you would have liked to have."
+    effects:
+      - {setFlag: {entity: player, flag: cell-vented}}
+      - {adjustStat: {actor: player, stat: stamina, delta: -5, reason: "the fright"}}
+      - {advanceTime: {ticks: 2}}
+    goto: charge-finish
+
+  - id: charge-done
+    visible: false
+    say:
+      - "You slide the stone across the nozzle's mouth until there is no jet left to cross it, and the wheel runs down in a long falling note, and the motor hums, and stops. The ammeter sinks to nothing. The voltmeter, with nothing left to push it, settles at twenty-eight, exactly on the pilot's mark, and stays."
+      - "You look at the dial, and look again, and it has not moved. They are full."
+      - {text: "Thirteen cells are full, and one is dead, and the plane will have a little less in her than she had on the day she was built, though still a good deal more than she needs.", when: {flag: {entity: player, flag: cell-vented}}}
+      - "You sit with your back against the wall of the chamber, and shut your eyes, and a little cold wind comes up the tube from the cave and goes past you into the roar. You have charged the batteries of a dead man's airplane with the breath of a mountain."
+    effects:
+      - {setFlag: {entity: player, flag: batteries-charged}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 4, reason: "a job well done"}}
+
+  # ═══ THE SWITCH ═════════════════════════════════════════════════════════
+  # The moment the plane wakes. Optional, and the last thing in the act that
+  # needs the player at the aircraft. Needs the charge and the panel back on.
+  - id: throw-the-master-switch
+    prompt: "Throw the master switch"
+    visible:
+      - {flag: {entity: player, flag: batteries-charged}}
+      - {not: {flag: {entity: player, flag: woke-the-nightjar}}}
+    say:
+      - {text: "You lean in over the cockpit coaming, with the empty seat in front of you, and put your hand on the switch. It is a big red-guarded toggle on the left console, the kind that a man lifts the guard of when he means it.", when: {flag: {entity: player, flag: laid-eli-to-rest}}}
+      - {text: "You lean in over the cockpit coaming. He is there, in the seat, with the silver bar on his collar, and you reach in past him, as carefully as you can, the way you would lean past a sleeping man on a train, and put your hand on the switch.", when: {not: {flag: {entity: player, flag: laid-eli-to-rest}}}}
+      - "You lift the guard and throw it. Nothing for a second, and then, very softly, as if a long way off, a hum: the turn-and-bank gyro, spooling up. Needles rise on the panel from their pins, one by one, in the shadow of the cockpit: the voltmeter to twenty-eight, and the charge gauge, where on another aeroplane there would be a fuel gauge, to FULL. A little amber light comes on over the stick. Then, out on the wing, with no sound whatever, only a faint stir in the dust, the left propeller makes a quarter-turn on its shaft, and settles, and the loop of its blade catches the green light from the arch and holds it."
+      - "She is awake. She has been waiting for this for eighty-two years, and she is very quiet about it."
+    effects:
+      - {setFlag: {entity: player, flag: woke-the-nightjar}}
+      - {advanceTime: {ticks: 1}}
+
+  # ═══ END OF THE ACT ═════════════════════════════════════════════════════
+  # Played when the first quest finishes (the journal read, the vent found).
+  - id: the-idea
+    visible: false
+    say:
+      - "You sit in the vent chamber, with the heat on your face and the pilot's words in your head, and the whole thing lays itself out, as clear as a diagram."
+      - "A motor turned from the wrong end makes current. That is not a trick, it is physics: the spare motor is a direct-current machine, and it will give direct current, which is what the cells want, and no more than a wire is needed between them. Something has to turn it. A wheel with cups, in a hard jet of steam. The steam is here: all of it, coming out of a hole in the ground the width of your shoulders, with a noise like the end of the world. A nozzle of bamboo in the throat of the vent will make the jet. A frame, a wheel, a motor, and a wire down the tube to the plane."
+      - "Then the charge, which must be slow: twenty-five amperes, no more, and stop at twenty-eight volts. And the float, which has a hole in it."
+      - "The man who wrote it down had everything but the mountain. You have the mountain. What you do not have is much time: the same breath that will turn the wheel is coming up the vent a little stronger each day."
+
+  - id: the-nightjar-is-ready
+    visible: false
+    say:
+      - "Two hundred and eighty feet of copper wire goes down the tube in the dark, humming nothing now, and at the end of it fourteen silver-zinc cells, the finest in the world in 1944, are full to the brim. The port float has a black glaze of pitch on its flank, and sits dry. The Nightjar stands on her shelf of shingle with her canopy open and her props silent, and the green light on the ceiling moves with the tide."
+      - "She will fly. You are as sure of that as you are of anything. What you are not sure of is where. You sit with your back against a float and look at the arch, the shape of a church door, with the light coming through it. The world is out there. You know that. You do not know which part of it is nearest, or which direction. You do not know where you are."
+      - {text: "You have a watch, a chart, a bubble octant, a clear night and a day with a sun in it, and a man's notes on how to use them. You will have to work out where you are.", pause: true}

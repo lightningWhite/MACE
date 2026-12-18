@@ -51,15 +51,14 @@ quests:
         journal: "The raft rides at the water's edge. Past the reef is the headland; round the headland, under the cliff, is the arch of the cave. Between you and the open sea is the notch in the reef, where the water goes through white, and the sets of breakers that come in threes and fours, each one bigger than the last, and then the lull. Watch the reef. Go through in the lull, and meet the waves bow-on."
         complete:
           - {flag: {entity: player, flag: breakers-beaten}}
-    # SEAM (Act III): the quest `the-nightjar` starts here (add
-    # `{advanceQuest: {quest: the-nightjar}}`). The player is in the sea cave
-    # (breakers-beaten, sea-cave revealed) with the raft left at lagoon-beach;
-    # the exits lagoon-beach <-> sea-cave are both gated on `breakers-beaten`,
-    # and the sea cave's own scenes (the plane, the pilot, the journal) are
-    # Act III's. Until then, the temporary win in game.yml is
-    # questComplete: a-way-round.
+    # Act III: the quest `the-nightjar` starts here. The player is in the sea
+    # cave (breakers-beaten, sea-cave revealed) with the raft left at
+    # lagoon-beach; the exits lagoon-beach <-> sea-cave are both gated on
+    # `breakers-beaten`, and the cave's scenes (the plane, the pilot, the
+    # journal) are in act3-story.yml.
     onComplete:
       - {playScene: the-way-is-through}
+      - {advanceQuest: {quest: the-nightjar}}
 
 scenes:
 

@@ -273,4 +273,205 @@ changeLog:
           why: 'Reworded: the stand-in ending now follows the breakers.'
         - ref: quests/the-lay-of-the-land
           why: 'Now hands on to a-way-round.'
+    - title: Act III, The Nightjar
+      summary: The sea cave, the plane, the pilot and his journal, the lava tube and the roaring vent, a steam generator built from the plane's own spare motor, a careful charge, and a patched float.
+      objects:
+        - ref: quests/the-nightjar
+          why: 'Beat the-nightjar: the plane, the journal, the vent, in three order-tolerant stages that hand on to fire-in-the-mountain.'
+        - ref: quests/fire-in-the-mountain
+          why: 'Beat fire-in-the-mountain: the dynamo, jet, frame, wire and the last two jobs (charge and patch); its onComplete is the seam for Act IV.'
+        - ref: entities/the-nightjar
+          why: 'Stub nightjar: the XN-1 float plane on the shingle, a fixture with the scenes for walking round her, her props, her floats and her canopy.'
+        - ref: entities/pilots-remains
+          why: 'Stub eli-marsh: the pilot in the seat, found only when the canopy is opened; the journal and the burial hang off him.'
+        - ref: entities/cairn
+          why: 'Where the player lays the pilot to rest (a flag for the epilogue).'
+        - ref: entities/float-patch
+          why: 'What the patch recipe puts on the holed port float.'
+        - ref: entities/windmill-rig
+          why: 'The pilot''s broken windmill with the spare motor, the chalked wiring note, the vanes and the tool crate.'
+        - ref: entities/flotsam-heap
+          why: 'A safety net: bamboo, rattan and driftwood washed into the cave so the generator is never short of a pole.'
+        - ref: entities/rubble-choke
+          why: 'The fall of rock at the top of the tube; clearing it opens the walk home over the mountain.'
+        - ref: entities/steam-vent
+          why: 'The mountain''s throat as it is now: roaring, hot, a heat source for melting resin.'
+        - ref: entities/nozzled-vent
+          why: 'The vent with the bamboo nozzle sealed into its throat: the jet.'
+        - ref: entities/steam-generator
+          why: 'The finished machine (wheel, motor, frame), with the scenes for watching it and setting the throttle.'
+        - ref: entities/pilots-journal
+          why: 'Stub journal: the readable journal, which plays the reading hub.'
+        - ref: entities/dog-tags
+          why: 'Taken when the pilot is laid to rest, for the epilogue.'
+        - ref: entities/bubble-octant
+          why: 'For Act IV''s latitude from Polaris.'
+        - ref: entities/chart-case
+          why: 'For Act IV: the 1944 chart and the Air Almanac.'
+        - ref: entities/tool-roll
+          why: 'Wrench, pliers, screwdriver, oil can and the tin snips that cut the wheel.'
+        - ref: entities/spare-motor
+          why: 'A DC motor: turned from outside it is the generator.'
+        - ref: entities/antenna-wire
+          why: 'The trailing-antenna reel: the wire between the dynamo and the battery bus.'
+        - ref: entities/windmill-vanes
+          why: 'Sheet aluminium to cut down into the wheel''s cups.'
+        - ref: entities/turbine-wheel
+          why: 'The impulse wheel the steam jet turns.'
+        - ref: entities/bamboo-nozzle
+          why: 'The pipe that turns a fat plume into a hard jet.'
+        - ref: entities/parachute-silk
+          why: 'Silk and shroud line from the seat-pack parachute, so the float patch and the cordage never run out.'
+        - ref: entities/film-magazine
+          why: 'The photographs of Takao and the Formosa airfields, for the epilogue.'
+        - ref: entities/pitch-patch
+          why: 'Cloth soaked in hot resin: an hour to get it on the float.'
+        - ref: entities/chalked-plank
+          why: 'The pilot''s wiring note, re-readable.'
+        - ref: recipes/turbine-wheel
+          why: 'Tin snips on the windmill vanes: cups, not blades (an impulse wheel).'
+        - ref: recipes/bamboo-nozzle
+          why: 'Knife and screwdriver on a bamboo pole: nodes knocked through, mouth narrowed.'
+        - ref: recipes/seat-the-nozzle
+          why: 'Nozzle and clay in the vent''s throat, at the vent: all the steam out of one small hole.'
+        - ref: recipes/mount-the-generator
+          why: 'Motor, wheel, frame and rattan over the jet: the DC dynamo, with near misses for each missing part.'
+        - ref: recipes/melt-the-pitch
+          why: 'Resin and cloth at a heat: the vent will do.'
+        - ref: recipes/patch-the-float
+          why: 'The soft patch on the holed float at the plane; sets float-patched.'
+        - ref: craftFallbacks/strip-the-motor
+          why: 'Stops a player taking the one motor to pieces.'
+        - ref: verbs/shape
+          why: 'A verb of its own so the nozzle is not confused with the paddle.'
+        - ref: verbs/fit
+          why: 'The verb for seating and mounting.'
+        - ref: locations/sea-cave
+          why: 'The plane''s cave, now with its three tide-dependent descriptions, its fixtures and scenes, and a hidden exit up the tube.'
+        - ref: locations/lava-tube
+          why: 'The climb to the vent, with the rubble and the first-climb scene.'
+        - ref: locations/vent-chamber
+          why: 'Where the generator stands; its first sight is the lament made real.'
+        - ref: locations/fern-skylight
+          why: 'The upper mouth, opened by the rubble scene; now joins the volcano''s flank.'
+        - ref: locations/volcano-flank
+          why: 'Gains the exit down to the skylight, gated on skylight-cleared.'
+        - ref: routes/flank-to-skylight
+          why: 'The way home on foot, two ticks, both ways.'
+        - ref: quests/a-way-round
+          why: 'onComplete now starts the-nightjar (the Act IIb seam).'
+        - ref: scenes/to-be-continued
+          why: 'Reworded for the new temporary ending after Act III.'
+        - ref: scenes/watch-the-arch
+          why: 'The tide at the arch: why the plane can only leave at high water (for Act IV).'
+        - ref: scenes/explore-the-back
+          why: 'Finds the lava tube behind the plane; reveals it.'
+        - ref: scenes/pick-over-the-drift
+          why: 'Bamboo, rattan and driftwood from the drift.'
+        - ref: scenes/walk-round-the-nightjar
+          why: 'Walk round the plane: the first look at her.'
+        - ref: scenes/study-the-props
+          why: 'The looped, helical propellers, seen close.'
+        - ref: scenes/look-at-the-floats
+          why: 'The holed port float, and the idea of a patch.'
+        - ref: scenes/look-under-the-fuselage
+          why: 'Finds the antenna reel.'
+        - ref: scenes/open-the-camera-bay
+          why: 'The K-17 and the film magazine.'
+        - ref: scenes/open-the-canopy
+          why: 'Opens the cockpit and reveals the pilot.'
+        - ref: scenes/search-the-cockpit
+          why: 'The octant, the chart case and the parachute silk.'
+        - ref: scenes/take-the-journal
+          why: 'Takes the journal from the pilot''s hands.'
+        - ref: scenes/lay-him-to-rest
+          why: 'The burial: optional, sets laid-eli-to-rest, and gives the dog tags.'
+        - ref: scenes/stand-by-the-cairn
+          why: 'A moment at the grave.'
+        - ref: scenes/read-the-chalk
+          why: 'The pilot''s wiring note.'
+        - ref: scenes/open-the-tool-crate
+          why: 'The tool roll.'
+        - ref: scenes/unbolt-the-spare-motor
+          why: 'Takes the spare motor.'
+        - ref: scenes/unbolt-needs-tools
+          why: 'What the player is told if they have no tool roll.'
+        - ref: scenes/strip-the-rotor
+          why: 'Takes the windmill vanes.'
+        - ref: scenes/strip-needs-tools
+          why: 'The same for the vanes.'
+        - ref: scenes/journal-hub
+          why: 'The reading hub: the pages, each a short scene that returns here.'
+        - ref: scenes/journal-who
+          why: 'Page: who he was.'
+        - ref: scenes/journal-mission
+          why: 'Page: the mission over Takao.'
+        - ref: scenes/journal-storm
+          why: 'Page: the typhoon and the landing.'
+        - ref: scenes/journal-rock
+          why: 'Page: Lazarus Rock and the windmill.'
+        - ref: scenes/journal-vent
+          why: 'Page: the vent and the lament; sets read-the-journal.'
+        - ref: scenes/journal-cells
+          why: 'Page: the cells and the charging limits.'
+        - ref: scenes/journal-nav
+          why: 'Page: navigation notes for Act IV.'
+        - ref: scenes/journal-letter
+          why: 'Page: the letter to June.'
+        - ref: scenes/tube-first-climb
+          why: 'First arrival in the lava tube; reveals the vent chamber.'
+        - ref: scenes/clear-the-rubble
+          why: 'Clears the skylight with a lever; sets skylight-cleared and reveals the fern skylight.'
+        - ref: scenes/rubble-by-hand
+          why: 'The wasted effort when no lever is used.'
+        - ref: scenes/rubble-goes
+          why: 'The slab goes; the skylight opens.'
+        - ref: scenes/vent-first-sight
+          why: 'The first sight of the roaring vent, played when the lament is read.'
+        - ref: scenes/vent-first-sight-unread
+          why: 'The same, for a player who found the vent first.'
+        - ref: scenes/study-the-vent
+          why: 'The physics of the plan, taught.'
+        - ref: scenes/look-at-the-generator
+          why: 'Watch the dynamo spin with nowhere to send its current.'
+        - ref: scenes/wire-the-bus
+          why: 'The wire from the generator down the tube to the plane''s bus; ends at the vent chamber.'
+        - ref: scenes/wire-needs-things
+          why: 'What is missing for the wire.'
+        - ref: scenes/set-the-throttle
+          why: 'The charging scene: wide (vents a cell), a trickle (weeks), or half (the right way).'
+        - ref: scenes/charge-wide
+          why: 'Too much: a cell vents.'
+        - ref: scenes/charge-trickle
+          why: 'Too little: weeks.'
+        - ref: scenes/charge-leg-1
+          why: 'First three hours, needle just under the red line.'
+        - ref: scenes/tend-the-bearings
+          why: 'A squealing bearing.'
+        - ref: scenes/oil-the-bearing
+          why: 'Oil it (right).'
+        - ref: scenes/bearing-seizes
+          why: 'Ignore it (it seizes).'
+        - ref: scenes/charge-leg-2
+          why: 'The night; the mountain is louder.'
+        - ref: scenes/tend-the-needle
+          why: 'The needle creeps as the vent strengthens.'
+        - ref: scenes/ease-the-stone
+          why: 'Ease the stone (right).'
+        - ref: scenes/needle-over
+          why: 'Leave it (a cell vents).'
+        - ref: scenes/charge-leg-3
+          why: 'The last hours.'
+        - ref: scenes/charge-finish
+          why: 'Stop at the tick, or not.'
+        - ref: scenes/charge-overrun
+          why: 'One more quarter hour (a cell vents).'
+        - ref: scenes/charge-done
+          why: 'The correct stop at 28 volts; sets batteries-charged.'
+        - ref: scenes/throw-the-master-switch
+          why: 'The plane wakes.'
+        - ref: scenes/the-idea
+          why: 'The quest-end scene that lays out the plan.'
+        - ref: scenes/the-nightjar-is-ready
+          why: 'The end of Act III: the plane is charged and mended, and the question is where.'
   rejected: []

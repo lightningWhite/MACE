@@ -68,6 +68,7 @@ story:
       after: [the-python]
     - id: the-nightjar
       title: The plane in the cave, the pilot, and his journal
+      realizedBy: [quests/the-nightjar, entities/the-nightjar, entities/pilots-remains, entities/pilots-journal, scenes/walk-round-the-nightjar, scenes/open-the-canopy, scenes/take-the-journal, scenes/journal-hub, scenes/lay-him-to-rest, scenes/explore-the-back, scenes/clear-the-rubble, scenes/vent-first-sight, locations/sea-cave, locations/lava-tube, locations/vent-chamber, locations/fern-skylight]
       notes: >
         A WWII experimental float plane with long helical propellers, electric
         motors and batteries far beyond their time. The pilot's bones, the
@@ -77,6 +78,7 @@ story:
       after: [the-raft]
     - id: fire-in-the-mountain
       title: Build a steam generator at the waking vent and charge the plane
+      realizedBy: [quests/fire-in-the-mountain, recipes/turbine-wheel, recipes/bamboo-nozzle, recipes/seat-the-nozzle, recipes/mount-the-generator, recipes/melt-the-pitch, recipes/patch-the-float, entities/steam-generator, scenes/wire-the-bus, scenes/set-the-throttle, scenes/charge-done]
       notes: Geothermal energy, the plane's own spare motor as a dynamo.
       after: [the-nightjar]
     - id: where-in-the-world
@@ -98,9 +100,9 @@ story:
       after: [the-last-flight]
   stubs:
     - {id: castaway, kind: character, name: "You, the castaway", becomes: entities/castaway}
-    - {id: eli-marsh, kind: character, name: "Lt. (jg) Eli Marsh, USNR"}
+    - {id: eli-marsh, kind: character, name: "Lt. (jg) Eli Marsh, USNR", becomes: entities/pilots-remains}
     - {id: the-python-stub, kind: character, name: "The python", becomes: entities/the-python}
-    - {id: nightjar, kind: item, name: "The XN-1 Nightjar"}
-    - {id: journal, kind: item, name: "Eli Marsh's journal"}
+    - {id: nightjar, kind: item, name: "The XN-1 Nightjar", becomes: entities/the-nightjar}
+    - {id: journal, kind: item, name: "Eli Marsh's journal", becomes: entities/pilots-journal}
     - {id: sea-cave, kind: place, name: "The sea cave under the cliffs", becomes: locations/sea-cave}
     - {id: the-volcano, kind: place, name: "The volcano", becomes: locations/volcano-flank}

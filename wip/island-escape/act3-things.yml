@@ -1,0 +1,231 @@
+# ── Act III: The Nightjar — the plane, the pilot, the tube and the vent ──────
+# Everything Act III puts in the world: the aircraft and the man in it, what
+# his months on the island left lying about, the mountain's own throat, and the
+# parts a steam generator is made of. Same rule as before: a description makes
+# the player think of the tag, the recipe (act3-crafting.yml) asks for the tag.
+#
+# Facts every line here keeps straight (blueprint, "Setting and history"):
+#  * Lt. (jg) Eli J. Marsh, USNR, of Duluth. Project Nightjar, Anacostia.
+#  * The XN-1: one seat, two electric motors, looped helical propellers,
+#    silver-zinc cells, no exhaust anywhere. Landed on the last of her charge
+#    on 13 October 1944; he lived here until March 1945 and called it
+#    Lazarus Rock.
+#  * Real WWII practice: a trailing-wire antenna on a reel, tin snips in an
+#    aircraft tool roll, a Fairchild K-17 aerial camera, the Air Almanac.
+entities:
+
+  # ═══ THE AIRCRAFT AND THE MAN ═══════════════════════════════════════════
+  # The location's own description shows her whole; the scenes on her
+  # (act3-story.yml) are for walking round her and looking closely. She is a
+  # crafting target (`consumed: false`) for the float patch.
+  - id: the-nightjar
+    kind: fixture
+    name: "The XN-1 Nightjar"
+    description:
+      - "A single-seat float plane, olive drab above and sea-salt white below, with two slim nacelles on a straight high wing and not an exhaust stack, flame-hider or cooling scoop anywhere on her. Her propellers are long, looped ribbons of black wood that curve round and rejoin themselves. Stencilled on the fuselage in plain black block letters: XN-1, NAVY, NIGHTJAR. The canopy is shut."
+    tags: [aircraft, vehicle]
+    scenes:
+      - walk-round-the-nightjar
+      - study-the-props
+      - look-at-the-floats
+      - look-under-the-fuselage
+      - open-the-canopy
+      - open-the-camera-bay
+      - search-the-cockpit
+      - wire-the-bus
+      - throw-the-master-switch
+
+  # He is in the cockpit and he stays there until the player decides what to do
+  # about it. The scenes are gated on the canopy being open, so the bones are a
+  # discovery and not a decoration.
+  - id: pilots-remains
+    kind: fixture
+    name: "Lt. (jg) Eli Marsh"
+    description:
+      - "A man in a flight suit, in the seat of the aircraft he flew, with his hands in his lap and a book held in them. The cloth has kept its shape longer than he did. On the collar there is a single silver bar."
+    tags: [remains]
+    scenes: [take-the-journal, lay-him-to-rest]
+
+  # What the patch makes: a fixture, so the repair shows (and the recipe has
+  # something to put in the world). The pilot's float, mended eighty years late.
+  - id: float-patch
+    kind: fixture
+    name: "The Patched Float"
+    description:
+      - "A wide black glaze of pitch over the tear in the port float, hard as a boot-sole and rough at the edges where your thumbs worked it. The float rides its bed of shingle as if it had never been holed."
+    tags: [repair]
+
+  - id: cairn
+    kind: fixture
+    name: "The Cairn"
+    description:
+      - "A low mound of shingle at the back of the shelf, above the line of the highest tide, with a flat slab on top. The slab has been laid with care."
+    scenes: [stand-by-the-cairn]
+
+  # ═══ WHAT HE LEFT LYING ABOUT ═══════════════════════════════════════════
+  # Fixture and what comes off it. The motor, the vanes and the tool roll were
+  # the whole of his plan to get home, and the plan broke in the first gale.
+  - id: windmill-rig
+    kind: fixture
+    name: "The Pilot's Windmill"
+    description:
+      - "A tripod of aluminium tube, toppled and dragged against the cave wall, with a six-bladed rotor on one leg of it, bent. A heavy cylindrical machine is still bolted to the hub: the shaft goes straight through the rotor. Beside it, a wooden crate stencilled TOOLS, SPECIAL, NIGHTJAR. Chalked on a plank lashed to one leg, in letters a hand's height, a few lines of writing."
+    tags: [wreck]
+    scenes: [read-the-chalk, open-the-tool-crate, unbolt-the-spare-motor, strip-the-rotor]
+
+  - id: flotsam-heap
+    kind: fixture
+    name: "The Drift"
+    description:
+      - "The swell has been piling things in at the back of the cave since before there were ships to lose them: weed, a tangle of stranded timber, coconuts, and, jammed in the crotch of the shingle, a few poles of bamboo and a coil of rattan, silvered by salt."
+    tags: [drift]
+    scenes: [pick-over-the-drift]
+
+  # ═══ THE MOUNTAIN'S THROAT ══════════════════════════════════════════════
+  - id: rubble-choke
+    kind: fixture
+    name: "The Rubble"
+    description:
+      - "Overhead the tube is stopped with a fall of rock: boulders and gravel wedged in the throat of the passage, ten feet thick or more. Through the gaps a grey chink of daylight shows, and a fern frond, and, now and then, the wind."
+    tags: [rubble]
+    scenes: [clear-the-rubble]
+
+  # The vent as the pilot found it (cold, silent) is a thing of the past. This
+  # is what it is now. A recipe (seat-the-nozzle) swaps it for the nozzled vent,
+  # and that for the steam generator. `heat` so that resin can be melted at it.
+  - id: steam-vent
+    kind: fixture
+    name: "The Vent"
+    description:
+      - "A chimney of black rock, round as a well-head and as wide across as your shoulders, with steam pouring out of it in a solid, hissing column that hits the roof and spreads. The air shakes with the sound. The rock at the lip is crusted with yellow sulphur and too hot to touch."
+    tags: [heat, steam]
+    scenes: [study-the-vent]
+
+  - id: nozzled-vent
+    kind: fixture
+    name: "The Vent, Nozzled"
+    description:
+      - "The vent's throat has been stopped with clay round a length of bamboo, and the whole column of steam now comes out of the bamboo's small end as a hard, thin, shrieking jet, a yard long and white at its heart. The rest of the chamber is quiet by comparison. A wheel would be the right thing to stand in the way of it."
+    tags: [heat, steam]
+
+  - id: steam-generator
+    kind: fixture
+    name: "The Steam Generator"
+    description:
+      - "A frame of bamboo and rattan, standing over the vent. A bright little wheel of aluminium cups is bolted to its shaft in the mouth of the jet, spinning so fast it is only a haze, and on the other end of the shaft the pilot's spare motor, turned by something other than electricity, is humming. The charge panel hangs from the frame on a hook, with its wire running away down the tube into the dark."
+    tags: [heat, steam, generator]
+    scenes: [look-at-the-generator, set-the-throttle]
+
+  # ═══ WHAT YOU TAKE AWAY ═════════════════════════════════════════════════
+  - id: pilots-journal
+    kind: item
+    name: "Eli Marsh's Journal"
+    description: "A black Navy notebook, its cover warped and bloomed with salt, the pages swollen and stiff. U.S. NAVY on the cover; under it, in pencil, in a neat engineer's hand, E. J. MARSH, LTJG, USNR. A man's whole last six months are in it, and a good many of the answers."
+    tags: [book, document]
+    item:
+      baseValue: 0
+      use:
+        verb: Read
+        consumed: false
+        effects:
+          - {playScene: journal-hub}
+
+  - id: dog-tags
+    kind: item
+    name: "Dog Tags"
+    description: "Two thin stainless plates on a chain gone green, stamped in the Navy's fashion: MARSH ELI J, LTJG USNR, T-43, a blood group, and the letter P. They are a good deal lighter than they ought to be."
+    tags: [keepsake]
+    item: {baseValue: 0}
+
+  - id: bubble-octant
+    kind: item
+    name: "Bubble Octant"
+    description: "A navigator's octant in a fitted aluminium case: eyepiece, a floating bubble for an artificial horizon, a drum and a counter that reads out degrees and minutes of altitude. Made for a man in a cockpit at night with no horizon to see. The bubble is still in it, and still, when you tilt the case, wanders to the level."
+    tags: [instrument, navigation]
+    item: {baseValue: 5}
+
+  - id: chart-case
+    kind: item
+    name: "Chart Case"
+    description: "A canvas-and-leather case, the size of a pillow, with a brass buckle. Inside: a chart of the Western Pacific folded into quarters, a plotting sheet, a pair of dividers, a plotter, three pencils, and a thick, soft-covered book, the 1944 Air Almanac, with the small print of a hundred tables and the sun's and the stars' positions by the hour."
+    tags: [instrument, navigation, document]
+    item: {baseValue: 4}
+
+  - id: tool-roll
+    kind: item
+    name: "Tool Roll"
+    description: "A canvas roll tied with tape, in pockets: an adjustable wrench, long-nosed pliers, a screwdriver, a coil of safety wire, a small spouted oil can with a few drops still in it, and a pair of aviation tin snips, the handles painted red for a left-hand cut. The steel has a skin of rust. It all works."
+    tags: [toolkit, snips, wrench, pliers, tool]
+    item: {baseValue: 5}
+
+  - id: spare-motor
+    kind: item
+    name: "Spare Motor"
+    description: "A heavy drum of copper and steel the size of a nail keg, with a splined shaft out of one end and a ring of brush-holders and a ribbed, glossy commutator at the other. The nameplate: MOTOR, D.C., 28 V., N-1 (SPARE). It is the same machine that turns the Nightjar's propellers. Turn the shaft, and the commutator gives back a little ghost of a whine: a motor spun backwards is a machine for making current."
+    tags: [motor, machine]
+    item: {baseValue: 8}
+
+  - id: antenna-wire
+    kind: item
+    name: "Antenna Reel"
+    description: "A hand-cranked reel the size of a dinner plate, wound with a few hundred feet of bare, stiff copper wire and ending in a teardrop of lead, the weight that kept the wire trailing behind the aircraft in flight. Radio men used it to catch the sky. It would carry current just as well."
+    tags: [wire, copper, conductor]
+    item: {baseValue: 4}
+
+  - id: windmill-vanes
+    kind: item
+    name: "Windmill Vanes"
+    description: "Six thin curved vanes of aluminium sheet, riveted round a hub plate with the shaft hole still in the middle, bent and creased where the gale had them. He cut them from the nacelle cowling with a pair of tin snips, and the edges are still bright."
+    tags: [sheet-metal, aluminium]
+    item: {baseValue: 3}
+
+  - id: turbine-wheel
+    kind: item
+    name: "Turbine Wheel"
+    description: "A hub plate with six cups of thin aluminium set round the rim, each bent into a little scoop like a ladle with a lip. It weighs almost nothing. Flick one of the cups with a fingernail and the whole wheel spins on the table, and goes on spinning a long time."
+    tags: [wheel, turbine]
+    item: {baseValue: 4}
+
+  - id: bamboo-nozzle
+    kind: item
+    name: "Bamboo Nozzle"
+    description: "A forearm's length of thick bamboo with its inner walls punched through, hollow end to end, and the small end pared down to a mouth no wider than your thumb. What goes in the wide end must come out the narrow one, a great deal faster."
+    tags: [nozzle, bamboo-tube]
+    item: {baseValue: 2}
+
+  - id: parachute-silk
+    kind: item
+    name: "Parachute Silk"
+    description: "A fistful of olive silk cut from the seat-pack parachute, and a skein of white shroud line, fine as thread and strong as wire. Silk does not rot as cotton does, and the shroud lines are as good a cordage as you will find."
+    tags: [cloth, cordage, silk]
+    item: {baseValue: 3}
+
+  # The camera's film magazine: the photographs of Takao and the southern
+  # Formosa airfields, 12 October 1944. Act IV's epilogue hands it over.
+  - id: film-magazine
+    kind: item
+    name: "Film Magazine"
+    description: "A squat black magazine from a Fairchild K-17 aerial camera, light-tight, taped at the seam by someone who meant it to be kept. It is heavy: it is full. Two hundred exposures, taken at dawn on the twelfth of October 1944, of a harbour and some airfields. It has waited eighty-two years in the dark to be developed."
+    tags: [film, document]
+    item: {baseValue: 0}
+
+  - id: pitch-patch
+    kind: item
+    name: "Pitch Patch"
+    description: "A pad of cloth, soaked through with hot resin and black with it, soft and sticky as warm toffee. It will stay soft for about an hour. After that it sets as hard as a brick and holds as long as one."
+    tags: [patch, sealant]
+    item: {baseValue: 1}
+
+  - id: chalked-plank
+    kind: item
+    name: "Chalked Plank"
+    description: "A short length of crate-lid, chalk-written in a hurry by a man with a cold hand and a good idea: his notes for turning a motor into a generator."
+    tags: [document]
+    item:
+      baseValue: 0
+      use:
+        verb: Read
+        consumed: false
+        effects:
+          - say:
+              - "MOTOR TO DYNAMO. Spin it clockwise from the commutator end. About 1800 turns a minute. Brushes out to the bus: red brush to BUS +, black to BUS –. Do not let it run away. Max charge to the cells 25 A. Keep the connections dry."

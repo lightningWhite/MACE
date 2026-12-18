@@ -1,0 +1,219 @@
+# ── Act III: what a mountain's breath and a dead man's tools are good for ─────
+# "Use THESE on THOSE", as before. Six makes, in the order a player will meet
+# them, each with its own idea of physics inside it:
+#
+#   1. turbine-wheel     tin snips on the windmill's vanes: cups, not blades
+#                        (an impulse wheel: the jet pushes a cup, as Hero's
+#                        engine and every Pelton wheel since).
+#   2. bamboo-nozzle     a pole with its nodes knocked through (the tool roll's
+#                        screwdriver) and one end narrowed (the knife) (a nozzle trades pressure for speed).
+#   3. seat-the-nozzle   the nozzle sealed into the vent's throat with clay,
+#                        at the vent: all the steam out of one small hole.
+#   4. mount-the-generator   the motor (a DC motor spun from outside is a DC
+#                        generator, no rectifier wanted) and the wheel, on a
+#                        frame, lashed with rattan, over the jet.
+#   5. melt-the-pitch    resin and cloth at a heat: a patch.
+#   6. patch-the-float   the patch on the holed float, at the plane.
+#
+# Wiring and charging are scenes (act3-story.yml): they are not made, they are
+# done, and the charging has choices that matter.
+verbs:
+  - id: shape
+    name: "Shape"
+    prompt: "Work it into shape"
+  - id: fit
+    name: "Fit"
+    prompt: "Fit it into place"
+
+craftFallbacks:
+  # The one thing a player will try with the tool roll and the motor: strip it
+  # down for parts. Do not let them waste the one machine the game needs.
+  - id: strip-the-motor
+    name: "The tool roll on the motor"
+    using: {ifAll: {tag: toolkit}}
+    targets: {ifAll: {tag: motor}}
+    say: "You lay the wrench on the motor's bolts, and stop. It is a good machine, sound and whole, and everything about it says that the way to get the most out of it is to leave it exactly as it is. What it wants is not taking apart: it wants something to turn it."
+
+recipes:
+
+  # ── 1. The wheel ──────────────────────────────────────────────────────────
+  # A windmill vane is a blade, built to be pushed by a wide, slow wind. A jet
+  # of steam is narrow, fast and wants a cup to catch it, so the vane is cut
+  # down and bent over into a scoop. Six cups on a hub is a wheel.
+  - id: turbine-wheel
+    name: "Turbine Wheel"
+    verb: cut
+    using:
+      - {tag: snips, label: "tin snips", consumed: false}
+    targets:
+      - {item: windmill-vanes, label: "the windmill's vanes"}
+    minutes: 120
+    output: [{item: turbine-wheel}]
+    hint: "You could cut each vane down and bend it into a cup."
+    say: "A blade is made for a wide, slow wind and will not do for a thin, hard jet. You cut each vane down with the snips to a hand's length and bend it over double in the pliers' jaws, into a scoop with a lip, and set six of them round the hub. The aluminium sings under the snips and the cuts curl away like ribbon. Hero of Alexandria spun a ball on a jet of steam two thousand years ago and never found a use for it. A stream of steam hits a cup and pushes, and a ring of cups turns that push into a spin: the whole of it fits in your two hands."
+    nearMisses:
+      - missing: [snips]
+        extraUsing: [{tag: blade}]
+        say: "You saw at the aluminium with the pocketknife, and the knife skids and screeches and loses a piece of its edge. Sheet metal wants shears: something that cuts it like paper, with a bite at both sides."
+      - missing: [snips]
+        say: "You bend the vanes with your hands, and they fold wherever they like. They want cutting down first. A pair of tin snips would do it."
+      - missing: [windmill-vanes]
+        extraTargets: [{tag: motor}]
+        say: "That is not the thing for the snips. The wheel wants thin, bendable metal, and something with plenty of it."
+
+  # ── 2. The nozzle ─────────────────────────────────────────────────────────
+  # Bamboo is hollow but it is not open: a wall, a node, stops it every
+  # hand's length. Knock the nodes through and it is a pipe. A pipe that
+  # narrows to a small hole at one end is a nozzle: the same steam, a smaller
+  # hole, a faster jet. Bamboo will stand up to a steam jet for weeks, which is
+  # what the plan needs, and is not for ever, which is true.
+  - id: bamboo-nozzle
+    name: "Bamboo Nozzle"
+    verb: shape
+    using:
+      - {tag: blade, label: "something with an edge, to pare the mouth"}
+      - {tag: toolkit, label: "something long to punch the nodes through"}
+    targets:
+      - {item: bamboo-pole, label: "a bamboo pole"}
+    minutes: 45
+    output: [{item: bamboo-nozzle}]
+    hint: "You could knock the walls through it and pare one end narrow."
+    say: "You cut a length as long as your forearm, and take the screwdriver to the nodes from the inside, one wall at a time, until you can see daylight down the length of it. Then you pare the outside of one end into a taper with the knife, and the inside of the mouth thinner and thinner, until the hole at the end is no wider than your thumb. Blow down the fat end. It comes out the thin end as a hard cold jet, and the candle-flame on your cheek bends away. A wide pipe, a narrow mouth: the steam will have no choice but to hurry."
+    nearMisses:
+      - missing: [blade]
+        say: "The screwdriver punches the nodes through well enough, and you have a length of pipe. But the mouth is as wide as the pole, and a pipe as wide at one end as the other is no nozzle: it wants an edge to pare the end down narrow."
+      - missing: [toolkit]
+        extraUsing: [{tag: sharp-stone}]
+        say: "You work at the nodes with the point of the chip and break the walls through, a little at a time, splitting the pole as you go. A long, strong, blunt thing would punch them through cleanly."
+      - missing: [blade, toolkit]
+        say: "You break a length off against a rock and it splits down the grain. Bamboo wants cutting clean, and the walls inside want knocking out one by one: an edge, and something long to punch with."
+
+  # ── 3. The seat ───────────────────────────────────────────────────────────
+  # A vent as wide as a man's shoulders lets steam out in a slow, fat column.
+  # To do work it must come out of one narrow hole. So the nozzle is stood in
+  # the throat and the gap round it stopped with clay (wet, plastic, and baked
+  # by the vent itself into a plug). Clay is the pack's own answer to heat.
+  - id: seat-the-nozzle
+    name: "Seat the Nozzle"
+    verb: fit
+    using:
+      - {item: bamboo-nozzle, label: "a bamboo nozzle", consumed: true}
+      - {item: clay, qty: 2, label: "clay, to seal it", consumed: true}
+    targets:
+      - {item: steam-vent, label: "the vent", consumed: true}
+    when:
+      - {atLocation: {location: vent-chamber}}
+    cannot: "The vent is in the chamber at the top of the tube, and that is where the nozzle must go."
+    minutes: 60
+    output: [{place: nozzled-vent}]
+    effects:
+      - {setFlag: {entity: player, flag: nozzle-seated}}
+      - {adjustStat: {actor: player, stat: stamina, delta: -4, reason: "working in the steam"}}
+    hint: "You could stand it in the throat and stop the gap with clay."
+    say: "You wrap your arm to the elbow in a sodden strip of cloth, kneel upwind at the vent's lip with your face turned away, and drive the nozzle's wide end down into the roar. It goes in a hand's length and sticks. The steam goes mad round it: it screams out of every gap, hot as a kettle, and you pack the clay in round the pipe with the flat of your hand, fast, in fistfuls, a layer at a time, and each fistful bakes dry on the stone in front of your eyes. Then the last gap closes, and the vent's roar changes note and climbs, and stops being a column and becomes a spear: one white, hard jet out of a hole the width of your thumb, straight across the chamber. The rest of the room is almost quiet."
+    nearMisses:
+      - missing: [clay]
+        extraUsing: [{item: tree-resin}]
+        say: "You work the resin in round the nozzle and it melts at once on the hot stone and runs, a black gum bubbling down the throat of the vent, and the nozzle slides out of its seat on a jet of steam and is thrown across the chamber. Resin runs. What stands up to a vent is clay, which sets."
+      - missing: [clay]
+        extraUsing: [{tag: cordage}]
+        say: "You bind the nozzle in with a turn of cordage and it chars and parts at once. Hot rock wants something that does not burn or melt: something from the ground."
+      - missing: [clay]
+        say: "You stand the nozzle in the vent and let go, and the steam finds the gaps all round it and blows it out of the throat like a cork. The steam wants a seal."
+      - missing: [bamboo-nozzle]
+        extraUsing: [{item: bamboo-pole}]
+        say: "You jam a whole green pole into the vent and pack it with clay. The nodes are closed, and the steam has nowhere to go but round the outside, and it takes the clay out in a single burst. A pole is not a pipe, yet: the walls inside have to be knocked through, and the mouth narrowed."
+      - missing: [steam-vent]
+        say: "There is nothing here to seat it in. The vent is the throat of the mountain, in the chamber at the top of the tube."
+
+  # ── 4. The generator ──────────────────────────────────────────────────────
+  # The hub of the wheel goes on the motor's own shaft: no gearing, no belt. A
+  # DC motor spun from outside is a DC generator and gives DC, which a battery
+  # wants, so nothing between the dynamo and the cells but wire. Two bamboo
+  # uprights and a cross-piece, the motor's feet wrenched down to them, every
+  # joint lashed in rattan, which tightens as it dries and stands the heat of
+  # the room.
+  - id: mount-the-generator
+    name: "Steam Generator"
+    verb: fit
+    using:
+      - {tag: wrench, label: "a wrench", consumed: false}
+      - {item: spare-motor, label: "the spare motor", consumed: true}
+      - {item: turbine-wheel, label: "the turbine wheel", consumed: true}
+      - {item: rattan, qty: 2, label: "rattan, to lash the frame", consumed: true}
+      - {item: bamboo-pole, qty: 2, label: "two bamboo poles, for a frame", consumed: true}
+    targets:
+      - {item: nozzled-vent, label: "the nozzled vent", consumed: true}
+    when:
+      - {atLocation: {location: vent-chamber}}
+    cannot: "The generator has to stand over the vent, and the vent is in the chamber at the top of the tube."
+    minutes: 180
+    output: [{place: steam-generator}]
+    effects:
+      - {setFlag: {entity: player, flag: generator-built}}
+      - {adjustStat: {actor: player, stat: stamina, delta: -6, reason: "heavy work"}}
+    hint: "You could lash the motor and the wheel to a frame over the jet."
+    say: "Two bamboo uprights stood on the rock either side of the jet, a cross-piece lashed on at the height of the nozzle's mouth, and the motor lifted up and wrenched down to it by its feet, with its shaft sticking out over the jet. You press the wheel's hub on to the shaft and tighten the grub-screw with the wrench until it will not slip. Then the rattan: every crossing, in the diagonal the raft taught you, drawn up tight as a drum. You stand back with the roar of the jet in your ears. The wheel is a hand's breadth out of the jet, a little to one side so that it catches the edge of it. You nudge it with a finger. It leaps away round the hub, and is a blur, and you take your hand back, with some haste, and watch the commutator at the motor's other end begin to shimmer. It has come to life. It has not been alive in eighty years, and it is not even running the way it was made to run."
+    nearMisses:
+      - missing: [turbine-wheel]
+        say: "The motor on its frame, shaft out over the jet, and nothing to catch the steam but the bare shaft, which turns a lazy quarter-turn in the draught and stops. The steam wants a wheel to push."
+      - missing: [spare-motor]
+        say: "The wheel on a bamboo frame, spinning furiously in the jet and doing nothing at all. It is a very good toy. Something has to take the turning away from it, and make current of it."
+      - missing: [nozzled-vent]
+        extraTargets: [{item: steam-vent}]
+        say: "You stand the frame over the raw vent and the steam goes up round the wheel in a fat, wet cloud. The wheel stirs, and turns, and slows, and sags. The steam wants to come out of one small hole, hard, and not out of a wide one, softly. It wants a nozzle."
+      - missing: [rattan]
+        extraUsing: [{tag: cordage}]
+        say: "You lash the frame in vine and it looks sound, until the heat gets at it. The vine chars, and creeps, and the first joint lets go with a snap. Vine and cloth burn and stretch. Rattan, tightening as it dries, does not."
+      - missing: [wrench]
+        say: "The motor will not stay on the frame, and the hub will not stay on the shaft, however hard you push. A wrench would hold them."
+      - missing: [bamboo-pole]
+        say: "Nothing to hold them: a motor and a wheel on the rock, and no frame to stand them over the jet. Two stout uprights and a cross-piece would do it, and bamboo is what you have."
+
+  # ── 5. The pitch ──────────────────────────────────────────────────────────
+  # Resin is hard in the lump and runs when it is warm. Soaked into cloth, it
+  # is a patch. The vent will melt it as well as a fire will, and takes less
+  # tending.
+  - id: melt-the-pitch
+    name: "Pitch Patch"
+    verb: heat
+    using:
+      - {item: tree-resin, label: "tree resin", consumed: true}
+      - {anyOf: [{item: cloth-strip}, {item: parachute-silk}], label: "a piece of cloth, to carry it", consumed: true}
+    targets:
+      - {tag: heat, label: "something hot to melt it by", consumed: false}
+    minutes: 30
+    output: [{item: pitch-patch}]
+    hint: "You could warm the resin on the cloth until it runs."
+    say: "You lay the resin on the cloth and hold the whole of it over the heat until the amber goes dark and runs and soaks right through, black and glossy and smelling like a pine forest on fire. It is a pad of pitch. You have about an hour before it sets, so you want to be at the thing you mean to mend, and quickly."
+    nearMisses:
+      - missing: [heat]
+        say: "The resin is hard and brittle in the lump. It will not soak into anything cold. Warm it, by a fire, or at the vent, and it runs."
+      - missing: [tree-resin]
+        extraUsing: [{tag: sealant}]
+        say: "That is not the right stuff. You want the weeping resin from the tree, which runs when it is warm and sets when it is cold."
+
+  # ── 6. The patch ──────────────────────────────────────────────────────────
+  - id: patch-the-float
+    name: "Patch the Float"
+    verb: fit
+    using:
+      - {item: pitch-patch, label: "a soft pitch patch", consumed: true}
+    targets:
+      - {item: the-nightjar, label: "the holed float", consumed: false}
+    when:
+      - {atLocation: {location: sea-cave}}
+    cannot: "The float is on the shingle in the sea cave. The patch is only soft for an hour; take it there."
+    minutes: 45
+    output: [{place: float-patch}]
+    effects:
+      - {setFlag: {entity: player, flag: float-patched}}
+    hint: "You could press it over the hole."
+    say: "You work the pad into the hole in the float with your thumbs, and out the other side, and flatten it over the torn edge of the aluminium in a wide black seal, and smooth it down. You bail the float dry with a shell and watch the hole for a quarter of an hour. Nothing comes through it. The pitch is hardening to a black glaze as you watch. It would not stop the sea. It is a patch on a float, and a float need only keep the sea out for the time it takes to fly away."
+    nearMisses:
+      - missing: [pitch-patch]
+        extraUsing: [{tag: sealant}]
+        say: "The resin is cold and brittle and flakes off the hole in crumbs. It would not hold a drop. It wants warming into something soft, and soaking into cloth."
+      - missing: [pitch-patch]
+        extraUsing: [{tag: cloth}]
+        say: "You tie a rag over the hole, and the sea would go through it like a sieve. Cloth alone is no seal. It wants something that sets."

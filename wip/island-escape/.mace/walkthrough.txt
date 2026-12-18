@@ -168,3 +168,56 @@ watch the breakers
 ?rest a while
 ?push the raft off
 ?push off, and paddle
+
+# ── Act III: The Nightjar (days 8-10) ─────────────────────────────────────────
+# In the sea cave. Walk round her, open the canopy, take the journal and read
+# every page (the vent page sets read-the-journal), lay him to rest, search the
+# cockpit, then the windmill (tools, motor, vanes), the drift (bamboo, rattan).
+walk slowly round the aircraft
+look closely at the propellers
+look at the floats
+look under the fuselage
+open the camera bay
+open the canopy
+take the book from his hands
+read it now
+the flyleaf
+12 october
+13 october
+october to december
+a note on the cells
+notes on navigation
+january: the tube
+the last pages
+close the journal
+lay him to rest
+look in the cockpit
+read the chalk
+open the tool crate
+unbolt the spare motor
+strip the vanes
+pick over the drift
+watch the sea at the arch
+# The tube: the back of the cave, up the warm air, the rubble (the spear is the lever).
+explore the back of the cave
+GOTO lava-tube
+clear the rubble
+lever the slab out with the spear
+GOTO vent-chamber
+study the vent
+# The wheel and the nozzle, then seat the nozzle and mount the generator.
+CRAFT tool-roll ON windmill-vanes
+CRAFT pocketknife tool-roll ON bamboo-pole
+CRAFT bamboo-nozzle clay clay ON steam-vent
+CRAFT tool-roll spare-motor turbine-wheel rattan rattan bamboo-pole bamboo-pole ON nozzled-vent
+# Melt the pitch at the vent, run down and patch the float while it is soft.
+CRAFT tree-resin parachute-silk ON steam-generator
+GOTO sea-cave
+CRAFT pitch-patch ON the-nightjar
+# The wire, which carries the player back up to the generator, and the charge.
+wire the plane's battery bus
+set the throttle
+draw it back by half
+oil the bearing
+draw the stone across a hair
+shut it down now
