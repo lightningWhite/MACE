@@ -1,0 +1,406 @@
+# ── Act II, part one: The Lay of the Land (game days 2-5) ─────────────────────
+# Water, the tide, a cape, the heights, the mountain. The player learns the
+# island and what is on it, and by the end knows three things that Act IIb
+# (the way round) and Act III (the cave) are about: that something in the sea
+# cave under the windward cliff is made of metal, that no one can reach it from
+# the land, and that the mountain is waking up.
+#
+# The stages are tolerant of order. The conditions are all facts about the
+# player (a flag, a place) that stay true once they are true, so a player who
+# goes up the heights before the cape, or sees the mountain before the oysters,
+# loses nothing: the quest catches up as soon as the earlier stages are done.
+# Nothing is locked behind the cape; the cold and the wind on the heights, and
+# the night, are the pressure.
+quests:
+  - id: the-lay-of-the-land
+    name: "The Lay of the Land"
+    summary: "Water, food, something warm to wear, and a look at what the island has on its far side."
+    stages:
+      - id: find-water
+        journal: "Dawn of the second day, and you are thirsty in a way you did not notice yesterday: the sea is no help and your mouth tastes of it. Where there is a mountain there is a stream. The palm grove climbs towards the sound of running water; follow it."
+        aims: [strike-a-fire, bank-fire]
+        onEnter:
+          - {learnRecipe: strike-a-fire}
+          - {learnRecipe: bank-fire}
+          - say:
+              - "A night in the open teaches your hands what a book never could. Lighting a fire is no longer a ritual: you know the order of it, and could do it again in the dark. And a fire need not be fed every hour. Two thick limbs laid close and the ash raked over them will burn slowly through a night, if you keep the rain off."
+        complete:
+          - any:
+              - {atLocation: {location: the-freshet}}
+              - {flag: {entity: player, flag: drank-at-the-stream}}
+      - id: keep-fed
+        journal: "Crabs will not do for ever: they are a great deal of fight for very little meat. The shelf by the cove goes under the sea and comes out again, and out on the lip of it grows something grey and ridged that you could reach only when the water is out. Find out when that is. Watch the tide, mark it; it comes in and goes out on a rhythm, and rhythms can be learned. Then fill your pockets."
+        aims: [roast-oysters]
+        complete:
+          - {flag: {entity: player, flag: gathered-oysters}}
+      - id: warm-enough
+        journal: "The nights are cold enough down here for a person in a wet shirt. Higher up, in a wind that never stops, it will be a great deal worse. You need something to wear: fronds, husk, vine, and a knife. The people of the northern islands made capes of leaf that shed the monsoon off a fisherman's shoulders, and nothing about the idea needs a loom. Make one, and put it on."
+        aims: [palm-cape]
+        complete:
+          - {flag: {entity: player, flag: made-the-cape}}
+      - id: the-heights
+        journal: "The stream comes down off a saddle in the mountain, and beyond the saddle the ridge runs out to the windward side of the island, which you have not seen. Climb up and look. Dress for it. The wind up there does not stop."
+        complete:
+          - {flag: {entity: player, flag: saw-the-cave}}
+      - id: the-mountain
+        journal: "There is something in a cave at the foot of the cliff, and there is no way down to it. That is a problem for tomorrow. The mountain, though, is a problem for today: the thread of smoke you saw from the knoll is a plume now, and the ground is warm. Go up on the flank and look at it properly. Find out how long you have."
+        complete:
+          - {flag: {entity: player, flag: saw-the-volcano}}
+    # SEAM (Act IIb): add `{advanceQuest: {quest: a-way-round}}` here when that
+    # quest exists. a-way-round is the swamp (bamboo, rattan, the python), the
+    # spear, the raft and the breakers. Until then, the temporary win in
+    # game.yml is questComplete: the-lay-of-the-land.
+    onComplete:
+      - {playScene: what-you-know-now}
+
+scenes:
+
+  # ── The stream ───────────────────────────────────────────────────────────
+  - id: drink-at-the-stream
+    prompt: "Drink from the pool"
+    say:
+      - {text: "You lie on your belly on the stones with your face in the pool and drink until you have to stop to breathe, and then you drink some more. It is cold, and clean, and just a little warm, in the way of water that has come a long way through rock. You find you are not thinking about that. Nothing has ever tasted this good.", when: {not: {flag: {entity: player, flag: drank-at-the-stream}}}}
+      - {text: "You drink again, kneeling at the edge. It is a little warm, a little sulphurous, perhaps, if you let yourself think about it. You do not let yourself think about it.", when: {flag: {entity: player, flag: drank-at-the-stream}}}
+    effects:
+      - {setFlag: {entity: player, flag: drank-at-the-stream}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 8, reason: "a good drink"}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 1, reason: "a good drink"}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: dig-clay
+    prompt: "Dig out some clay from the bank"
+    say:
+      - "You wade across and dig it out in lumps with your hands, grey and heavy and cold, and carry them back across the stones. It stains you to the elbows. A potter would be glad of it. You are not a potter, but you keep some, on the principle that a heavy, plastic, waterproof thing that sets hard in a fire is bound to be useful sooner or later."
+    effects:
+      - {giveItem: {actor: player, item: clay, qty: 3}}
+      - {advanceTime: {ticks: 1}}
+
+  # ── The tide and the oysters ─────────────────────────────────────────────
+  # The tide rule is in world.yml. In this game a low water lasts five ticks
+  # (two and a half hours) and the sea is out again about twelve and a half
+  # hours later, so the next low is about an hour later the next day, and the
+  # day after that, as real tides are. Every state of the sea has a sentence.
+  - id: mark-the-tide
+    prompt: "Set a stone at the water's edge to mark the tide"
+    visible:
+      - {not: {flag: {entity: player, flag: marked-the-tide}}}
+    say:
+      - "You pick the flattest stone you can lift and wedge it upright into a crack at the very edge of the water, where it can be read from the rock. A mark, to be measured against."
+      - {text: "The sea is at its lowest, just now: the stone stands high and dry, and the rock beyond it is uncovered all the way out to the lip.", when: {expr: "(world.tick - 10) % 25 < 5"}}
+      - {text: "The sea is coming in. Wavelets already lick the foot of the stone.", when: {expr: "(world.tick - 10) % 25 >= 5 and (world.tick - 10) % 25 < 12"}}
+      - {text: "The sea is high. The water stands over the foot of the stone, and the shelf is mostly under it.", when: {expr: "(world.tick - 10) % 25 >= 12 and (world.tick - 10) % 25 < 20"}}
+      - {text: "The sea is going out. The water has left a wet line a hand's breadth below the top of the shelf and is still drawing off.", when: {expr: "(world.tick - 10) % 25 >= 20"}}
+      - "You sit and watch, and think about what you remember. The sea rises and falls twice a day: low water, then high, then low again about twelve hours later. It is the moon's doing. The moon rises a little later every night, and so does the tide, by about an hour a day. So if the sea is out at breakfast today, it will be out at about breakfast tomorrow, and a little after. A mark and a watch are all you need. Come back and read it."
+    effects:
+      - {setFlag: {entity: player, flag: marked-the-tide}}
+      - {setFlag: {entity: player, flag: knows-the-tide}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: read-the-tide-mark
+    prompt: "Read the tide against your mark"
+    visible:
+      - {flag: {entity: player, flag: marked-the-tide}}
+    say:
+      - {text: "Low water. The stone stands clear, and the oysters are bare along the outer lip. It will not last: the sea is out for two or three hours and then it turns.", when: {expr: "(world.tick - 10) % 25 < 5"}}
+      - {text: "The tide is making. The water is already up the stone, and every minute you look it is a finger higher. The oysters are gone under it. The sea will be out again in about seven to ten hours.", when: {expr: "(world.tick - 10) % 25 >= 5 and (world.tick - 10) % 25 < 12"}}
+      - {text: "High water. The stone is half under and the whole shelf is awash, and the oysters are somewhere under the swell. The next low is three or four hours off, or up to six.", when: {expr: "(world.tick - 10) % 25 >= 12 and (world.tick - 10) % 25 < 20"}}
+      - {text: "The tide is falling, fast. A hand's breadth of the stone has come out of the water since you came, and the shelf is coming out of the sea. Low water is not far off: two hours, perhaps, or less.", when: {expr: "(world.tick - 10) % 25 >= 20"}}
+
+  - id: gather-oysters
+    prompt: "Gather oysters off the bared rock"
+    visible:
+      - {expr: "(world.tick - 10) % 25 < 5"}
+    say:
+      - {text: "You find the tide has drawn right back off the outer lip of the shelf, and what it has uncovered is a bed of oysters, grey and ridged and packed shoulder to shoulder, a whole slope of them. It is not a bit like a crab. It cannot run. It does not need to: it is shut, and heavy, and the sea has put it here for you to find, and has given you about two hours to take it. You see what the sea does: it comes, and it goes, and what lives in the gap is available at the going. Here, now, is the gap.", when: {not: {flag: {entity: player, flag: gathered-oysters}}}}
+      - "You prise them off the rock with the heel of the knife, as many as you can carry, until your knuckles bleed from the shells, and stuff them into the front of your shirt. They clink as you move."
+    effects:
+      - {giveItem: {actor: player, item: oyster, qty: 5}}
+      - {setFlag: {entity: player, flag: gathered-oysters}}
+      - {setFlag: {entity: player, flag: knows-the-tide}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: look-for-oysters
+    prompt: "Look for the oyster bed"
+    visible:
+      - {expr: "(world.tick - 10) % 25 >= 5"}
+    say:
+      - "You look out along the lip of the shelf for the grey, ridged crust you saw when you first came here. There is water there, a hand's depth and moving. The sea has the oysters, and will give them back when it goes out again."
+      - {text: "You have no idea when. Set a stone to mark the tide, and read it: the beds will be there at low water, and not before.", when: {not: {flag: {entity: player, flag: knows-the-tide}}}}
+      - {text: "You know the rhythm now. Read the mark, and come back when the sea is out.", when: {flag: {entity: player, flag: knows-the-tide}}}
+
+  # ── The omens, as places, not dice ───────────────────────────────────────
+  # The mountain's random omens (world.yml) are rare early on, and the player
+  # has to feel the mountain getting worse, so the high places have their own
+  # arrival scenes, one for each stage of the mountain's waking. A scene that is
+  # `once` plays one time; if it was already played, or the day is wrong, the
+  # chain moves on (`else`). The result is one line of the right stage on the
+  # first arrival of that stage, and silence after that.
+  - id: saddle-omens-early
+    once: true
+    when:
+      - {expr: "world.day <= 5"}
+    else: saddle-omens-mid
+    say:
+      - "From up here the plume on the mountain stops looking like cloud. A cloud goes somewhere. This stands in one place, a long white thread from high on the north-eastern slope, going on being made. Grit has gathered in the lee of every stone, and it is grey, not black."
+
+  - id: saddle-omens-mid
+    once: true
+    when:
+      - {expr: "world.day >= 6 and world.day <= 9"}
+    else: saddle-omens-late
+    say:
+      - "The thread has grown into a plume. It goes straight up for a hundred metres before the wind catches it, and the wind carries a smell: eggs, matches, a struck stone. The grit is deeper in the lee of the rocks, and finer, and when you put your hand on the ground it is warm."
+
+  - id: saddle-omens-late
+    once: true
+    when:
+      - {expr: "world.day >= 10"}
+    say:
+      - "The plume is a column now, and the sun comes through it brown. The ground trembles every few minutes, a hum in the soles of your feet that you stop noticing and then notice. Ash lies on your shoulders. The whole north-eastern sky has a bruise in it. You are running out of days."
+
+  - id: cliff-omens-early
+    once: true
+    when:
+      - {expr: "world.day <= 5"}
+    else: cliff-omens-mid
+    say:
+      - "At the foot of the cliff, where the sea works at the rock, the water has a faint milky tinge, as if somebody had stirred ash into it."
+
+  - id: cliff-omens-mid
+    once: true
+    when:
+      - {expr: "world.day >= 6 and world.day <= 9"}
+    else: cliff-omens-late
+    say:
+      - "The milky stain has spread from the foot of the cliff in a long green tongue down the current, and the swell carries dead fish in it, pale bellies up, a hundred of them, a thousand. Nothing that lives in the sea likes what the sea is doing here."
+
+  - id: cliff-omens-late
+    once: true
+    when:
+      - {expr: "world.day >= 10"}
+    say:
+      - "The sea at the foot of the cliff is steaming. Not from cold: where the swell goes into the rock it comes back hot, and a thin white veil rises from the surf and sticks to the cliff-face. The air above the edge smells of burning."
+
+  - id: flank-omens-early
+    once: true
+    when:
+      - {expr: "world.day <= 5"}
+    else: flank-omens-mid
+    say:
+      - "Heat comes up through the soles of your feet, a gentle, steady warmth, like standing on a stone that has been in the sun all afternoon. Except that the sun is not on it."
+
+  - id: flank-omens-mid
+    once: true
+    when:
+      - {expr: "world.day >= 6 and world.day <= 9"}
+    else: flank-omens-late
+    say:
+      - "The cracks have widened since you first noticed them, and some of them have begun to hiss in earnest. Fresh yellow crystal is growing on the lips of the vents, bright as paint. The plume above you has a roar in it, now, like a river in the sky."
+
+  - id: flank-omens-late
+    once: true
+    when:
+      - {expr: "world.day >= 10"}
+    say:
+      - "The ground is not still. It shifts and settles under your boots, with small, ugly noises, and from the bottom of the deepest cracks comes a dull orange light that makes the steam above it glow. The mountain is awake, and it knows where you are. You should not be here for long."
+
+  # ── The cliff: the cave you cannot reach ─────────────────────────────────
+  - id: look-over-the-edge
+    prompt: "Lie down and look over the edge"
+    say:
+      - {text: "You get down on your belly and crawl the last few metres, because the wind will not let you stand, and look over.", when: {not: {flag: {entity: player, flag: saw-the-cave}}}}
+      - {text: "You get down on your belly again and crawl to the edge.", when: {flag: {entity: player, flag: saw-the-cave}}}
+      - "A hundred metres of black, undercut cliff, and at the bottom of it the sea, working. The swell comes out of the north-east in long grey ridges, stands up on the rocks, and bursts, and the burst climbs the face in a white sheet and falls back. You feel each one through your chest, a slow boom, like a door slammed in a cellar."
+      - "And in the foot of the cliff, dead centre, there is an arch: a black cave-mouth, tall as a church door. Each swell runs into it, and the cliff shudders, and the sea comes out again the colour of tea."
+      - "You wait. You wait through four, five, six swells, with your eyes streaming, until the foam draws back off the mouth of the arch and for a few seconds you can see into it. Inside the arch there is a glint. It is not wet rock. It is flat, and straight-edged, and a dull blue-grey, with a curve to it, and it does not belong to the cave. Rock does not make that shape. Somebody did."
+      - "You have to blink. The foam comes back. The arch swallows it. When you can see again, the glint is gone."
+      - "There is no way down. The face is sheer, and has been eaten from beneath, and the wind would have you off it in a minute. The windward sea is hardly water at all, it is a wall: no boat could come at that cave from out there. Whatever it was, it came in, and you would have to come in from the sea, from somewhere calm, round the point. The lagoon, on the east side of the island, behind its reef, is the only still water you have seen. Something that floats, then, and a way to get it round the island and past the surf."
+    effects:
+      - {setFlag: {entity: player, flag: saw-the-cave}}
+
+  - id: try-the-climb
+    prompt: "Try to climb down to the cave"
+    visible:
+      - {flag: {entity: player, flag: saw-the-cave}}
+    say:
+      - "You walk the edge, looking for a way. You find a crack, a chimney in the face, with holds in it, or what look like holds."
+    choices:
+      - prompt: "Go over the edge"
+        goto: the-climb-goes-wrong
+      - prompt: "Think better of it"
+        goto: the-climb-refused
+
+  - id: the-climb-goes-wrong
+    say:
+      - "You get twenty feet down, with the wind pulling at your back like a hand, and a hold comes away in your fingers, and then another. For a long, bright moment there is nothing under your feet, and then a ledge hits you in the ribs and you hold on to it."
+      - "You climb back up, shaking, and lie on the grass for some time with your face in it, bleeding a little from the palms. The cave is exactly where it was. The cliff has not been persuaded."
+    effects:
+      - {adjustStat: {actor: player, stat: hitpoints, delta: -4, reason: "a fall on the cliff"}}
+      - {advanceTime: {ticks: 2}}
+
+  - id: the-climb-refused
+    say:
+      - "You look at it for a long time, and the wind looks at you, and in the end you step back from the crack. The face is rotten and loose, and a fall from a hundred metres has one outcome. There is a better way, you think. There has to be."
+
+  # ── The mountain: a week, maybe two ──────────────────────────────────────
+  - id: study-the-mountain
+    prompt: "Study the vents, the cracks and the ground"
+    say:
+      - "You go slowly from crack to crack with your hand held out in front of you like a man feeling for a wall in the dark. The cinder is warm. Steam stands up out of a dozen fissures, white and wet and smelling of bad eggs, and where it comes out the rock is crusted with yellow crystals, sulphur, bright as custard and fresh. One crack, bigger than the rest, is hissing like a kettle."
+      - "You do not know much about volcanoes. You know what you have seen on television. Gas and heat do not come out of a mountain that is asleep. A plume that grows. Warm streams. Warm stones. A grey dust on the leaves. Dead fish in the sea. This mountain was cold, once, and it is not now, and it is getting warmer."
+      - {text: "You try to think what a vulcanologist would say, and you cannot, but you can guess at what they would think. Not tomorrow. Not this week, probably. A week, maybe two. Not more.", when: {expr: "world.day <= 5"}}
+      - {text: "You do the sum again, and it is shorter than it was. A few days, perhaps; a week, at the very most. The plume has doubled since you first saw it. Whatever you mean to do, you had better be doing it.", when: {expr: "world.day >= 6 and world.day <= 9"}}
+      - {text: "You do not need to do the sum. It is now. It is today, or tomorrow, or the day after. Whatever you have been meaning to do with this island, it has to be done before the mountain finishes what it started.", when: {expr: "world.day >= 10"}}
+    effects:
+      - {setFlag: {entity: player, flag: saw-the-volcano}}
+      - {advanceTime: {ticks: 1}}
+
+  # ── The lagoon and the swamp: things to be seen, not done, yet ────────────
+  # Foreshadowing for Act IIb. The lagoon's breakers come in sets, with lulls
+  # between: the raft fight is about meeting each set and driving through the
+  # lull. The swamp's track is the python's.
+  - id: watch-the-sets
+    prompt: "Watch the breakers beyond the reef"
+    say:
+      - {text: "You sit and watch the reef again. It has not changed its habits: a set, a lull, a set.", when: {flag: {entity: player, flag: watched-the-sets}}}
+      - {text: "You sit on the white sand and watch the sea come in on the reef. It does not come evenly. There are three waves, or four, each one bigger than the last, standing up high and green and bursting white along the whole length of the reef, and then a lull: a long, slow quiet, in which the swell is only swell and the reef is only a line of black rock with the water lapping over it. And then a set again.", when: {not: {flag: {entity: player, flag: watched-the-sets}}}}
+      - {text: "You count. Five or six minutes between the sets, and the lull in the middle of them lasts about two. There is a gap in the reef, a notch, a hundred metres off to the north, where the water goes through white even in the lulls. It would be wide enough for a small boat. It would be over in a few strokes, if you timed it right, and a long way to swim if you did not.", when: {not: {flag: {entity: player, flag: watched-the-sets}}}}
+      - {text: "North of the notch, the reef curls back against a black headland, and beyond it, out of sight, is the windward coast: the cliffs, and the arch. A person on a raft who got through the notch and round the headland would come to the foot of the cliff. It is not very far. It looks like a long way.", when: {not: {flag: {entity: player, flag: watched-the-sets}}}}
+    effects:
+      - {setFlag: {entity: player, flag: watched-the-sets}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: study-the-track
+    prompt: "Study the trough in the mud"
+    say:
+      - {text: "You look at the trough again. It has not got any smaller. A little more of it is dry, at the edges, and a little more of it has been used.", when: {flag: {entity: player, flag: saw-the-track}}}
+      - {text: "You crouch at the edge of the mangroves and look at the mud. It is tracked all over, with the prints of small birds and a crab or two, and, across all of it, a trough: a smooth, shallow groove as wide as your thigh, running from the reeds on your left to the reeds on your right, with the mud pushed up on each side of it. Something heavy has dragged itself along here, without legs.", when: {not: {flag: {entity: player, flag: saw-the-track}}}}
+      - {text: "It is fresh. The water in the bottom of the trough has not yet cleared. And, a little way into the reeds, where the track bends and goes towards the bamboo, there is a patch of flattened grass the size of a bed. Somebody slept there. Or ate.", when: {not: {flag: {entity: player, flag: saw-the-track}}}}
+      - {text: "The bamboo is what you need, but you are not going in there with a pocketknife.", when: {not: {flag: {entity: player, flag: saw-the-track}}}}
+    effects:
+      - {setFlag: {entity: player, flag: saw-the-track}}
+      - {advanceTime: {ticks: 1}}
+
+  # ── The end of this part ─────────────────────────────────────────────────
+  # What the player now knows. Played when the quest ends. The temporary win in
+  # game.yml follows it, until Act IIb takes over.
+  - id: what-you-know-now
+    say:
+      - "You sit on the warm black ground, out of the wind, and put it together. There is a cave at the foot of the windward cliff, and in the cave there is something that a person made. You cannot get down to it, and you cannot get at it from the sea on the windward side. You could from the lagoon, though: from the east, round the point, past the surf, on something that floats. For that you will need something to build with, long straight things, and something to bind them. You have seen bamboo, in the swamp, and rattan hanging from the trees. And you have seen the track in the mud."
+      - "And behind you, the mountain. A week, maybe two."
+
+  # TEMPORARY until Act IIb: the quest a-way-round starts here. The real win is
+  # the rescue and the epilogue (the-last-flight); this is a stand-in so the
+  # part has an end of its own.
+  - id: to-be-continued
+    say:
+      - "Here the second part of the story ends, for now. You have found water, food and warmth, and you have seen what is in the cave and what the mountain is doing. The raft, the swamp and the sea are still ahead. (The rest of Island Escape is still being built.)"
+
+  # ── A little of the island's own life (flavour, rolled by the tables below) ──
+
+  - id: a-monitor-lizard
+    say:
+      - "A water monitor as long as you are, and a good deal heavier, is lying across the path with its chin on a rock, and it does not move. It considers you with one cold, yellow eye. It flicks its tongue at you, once, and you feel yourself weighed and found uninteresting. After a minute it gets up, without hurry, and goes down into the water like a log, and is gone."
+      - "There is something on this island that eats crabs by the dozen, and that does not mind a person."
+
+  - id: frigatebirds
+    say:
+      - "A frigatebird hangs motionless in the wind above the path, black as a scrap of burnt paper, with its long forked tail twitching. They live out of sight of land, you remember, for weeks at a time, riding the monsoon a thousand miles and never getting wet. This one does not look at all troubled by the sea or by the gap between you and anywhere. You envy it."
+
+  - id: a-squall-goes-by
+    say:
+      - "A squall goes by a mile out to sea, a grey rope hung from the cloud to the water, and with it a cold wind and a smell of rain. It hisses away down the coast to the south-west and does not turn. You watch it go. You would not have wanted to be under that."
+
+  - id: a-coconut-crab
+    say:
+      - "Something moves in the roots of the palms: a body the size of a dinner plate, in a mail of blue and orange, on legs that raise it clear of the sand. A coconut crab. It has a claw as big as your hand and is carrying a nut as if it had won it. It stops. It regards you, with its eye-stalks, in no hurry at all."
+    choices:
+      - prompt: "Back away slowly"
+        goto: the-crab-is-left-alone
+      - prompt: "Try to catch it"
+        goto: the-crab-is-caught
+
+  - id: the-crab-is-left-alone
+    say:
+      - "You back away. It watches you go, and then it goes back to the nut, and the sound of the shell breaking follows you down the path, loud as a dropped plate."
+
+  - id: the-crab-is-caught
+    say:
+      - "It is much faster than it looks, and a great deal stronger. It takes you across the wrist with the big claw and holds, and you shout, and shake your arm, and in the end you have to hit it on the head with a stone to get it off. It is the most food you have seen on the island in two days. It is also heavy, and bleeding on you, and you may never trust crabs again."
+    effects:
+      - {adjustStat: {actor: player, stat: hitpoints, delta: -3, reason: "a coconut crab's claw"}}
+      - {giveItem: {actor: player, item: crab, qty: 3}}
+
+  - id: a-tremor
+    say:
+      - "The ground gives a shiver, like the skin of a horse, and a few small stones come down the slope, loudly. And then nothing. You stand there with your heart going and wait for it to do it again, and it does not, and you walk on, a little faster."
+
+  - id: tropicbirds
+    say:
+      - "A pair of tropicbirds sail the updraft along the ridge, white, with a long streamer of tail each, so close you could almost touch them. They wheel, and turn, and cry like a creaking gate, and go out over the edge of the cliff, and do not come back. It is an odd thing to be pleased by."
+
+  - id: a-grit-devil
+    say:
+      - "The wind picks up a handful of the grey grit off the ridge and twirls it into a little whirling column, ankle-high, then knee-high, then head-high, and lets it walk across the path in front of you, hissing, and drop. Grit. Not sand: it is too fine, and it is the colour of ash."
+
+  - id: a-slide
+    say:
+      - "A long way off, on the flank of the mountain, a whole slope lets go. You hear it before you see it: a low, grinding rumble, and then a cloud of grey dust going up and a long, slow tumble of rock into some hollow out of sight. It is a long time before it stops. The mountain is shrugging in its sleep."
+
+# ── A little of the island's own life ─────────────────────────────────────────
+# Flavour only: nothing here is a fight and nothing is a lock. Rolled per leg of
+# a journey (06-travel-and-encounters.md), with cooldowns so none repeats like a
+# stuck record, and with a floor between any two.
+encounterTables:
+
+  - id: shore-doings
+    name: "The Shore"
+    chance: 0.2
+    minGapTicks: 6
+    entries:
+      - id: a-monitor-lizard
+        weight: 5
+        cooldownTicks: 50
+        when: [{expr: "world.day >= 2"}, {dayPart: [dawn, day]}]
+        scene: a-monitor-lizard
+      - id: frigatebirds
+        weight: 5
+        cooldownTicks: 50
+        when: [{expr: "world.day >= 2"}, {dayPart: [dawn, day, dusk]}]
+        scene: frigatebirds
+      - id: a-squall-goes-by
+        weight: 4
+        cooldownTicks: 60
+        when: [{expr: "world.day >= 2"}]
+        scene: a-squall-goes-by
+      - id: a-coconut-crab
+        weight: 5
+        cooldownTicks: 60
+        when: [{expr: "world.day >= 2"}, {dayPart: [dusk, night]}]
+        scene: a-coconut-crab
+
+  - id: heights-doings
+    name: "The Heights"
+    chance: 0.2
+    minGapTicks: 6
+    entries:
+      - id: a-tremor
+        weight: 4
+        cooldownTicks: 60
+        when: [{expr: "world.day >= 3"}]
+        scene: a-tremor
+      - id: tropicbirds
+        weight: 5
+        cooldownTicks: 50
+        when: [{expr: "world.day >= 2"}, {dayPart: [dawn, day]}]
+        scene: tropicbirds
+      - id: a-grit-devil
+        weight: 4
+        cooldownTicks: 50
+        when: [{expr: "world.day >= 2"}]
+        scene: a-grit-devil
+      - id: a-slide
+        weight: 3
+        cooldownTicks: 80
+        when: [{expr: "world.day >= 5"}]
+        scene: a-slide

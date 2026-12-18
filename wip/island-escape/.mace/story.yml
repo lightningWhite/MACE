@@ -35,6 +35,7 @@ story:
       after: [wash-up]
     - id: warm-enough-to-explore
       title: Make something warmer to wear
+      realizedBy: [quests/the-lay-of-the-land, recipes/palm-cape, entities/palm-cape]
       notes: >
         The heights and the nights are too cold for a wet shirt. A woven palm
         cape, like the rain capes the Ivatan make in Batanes, keeps the wind
@@ -42,14 +43,16 @@ story:
       after: [the-first-night]
     - id: learn-the-tides
       title: Learn the tides and gather oysters at low water
+      realizedBy: [scenes/mark-the-tide, scenes/read-the-tide-mark, scenes/gather-oysters, entities/oyster-bed, recipes/roast-oysters]
       after: [the-first-night]
     - id: see-the-cave
       title: See a cave at the base of the cliffs, with no way down
+      realizedBy: [scenes/look-over-the-edge, scenes/try-the-climb, locations/cliff-top]
       notes: Something glints in it, like metal.
       after: [warm-enough-to-explore]
     - id: the-volcano-wakes
       title: The volcano is active and getting worse
-      realizedBy: [pressureEvents/the-mountain-wakes, scenes/the-mountain-blows]
+      realizedBy: [pressureEvents/the-mountain-wakes, scenes/the-mountain-blows, scenes/saddle-omens-early, scenes/cliff-omens-early, scenes/flank-omens-early, scenes/study-the-mountain]
       notes: A week or two away from erupting. Omens build all game.
       after: [warm-enough-to-explore]
     - id: the-python

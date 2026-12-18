@@ -24,10 +24,11 @@ quests:
               - "The light goes. The warmth goes with it, all at once, as if someone had opened a door on the dark."
         complete:
           - {dayPart: [dawn]}
-    # SEAM (Act II): add `onComplete: [{advanceQuest: {quest: the-lay-of-the-land}}]`
-    # here, and the quest itself. For now the dawn plays and the game ends.
+    # Act II starts at dawn: the-lay-of-the-land is begun by `advanceQuest`
+    # (act2-story.yml).
     onComplete:
       - {playScene: dawn-of-day-two}
+      - {advanceQuest: {quest: the-lay-of-the-land}}
 
 scenes:
 
@@ -65,10 +66,10 @@ scenes:
   - id: gather-drift
     prompt: "Gather what the tide has left along the tideline"
     say:
-      - "You walk the wrack line with your head down, picking up what the sea has dropped: a few dry sticks, a limb the size of your arm."
+      - "You walk the wrack line with your head down, picking up what the sea has dropped: a few dry sticks, and a couple of limbs the size of your arm."
     effects:
       - {giveItem: {actor: player, item: dry-twig, qty: 4}}
-      - {giveItem: {actor: player, item: driftwood-limb, qty: 1}}
+      - {giveItem: {actor: player, item: driftwood-limb, qty: 2}}
       - {advanceTime: {ticks: 2}}
 
   - id: gather-husks
@@ -135,12 +136,6 @@ scenes:
       - "The sky goes grey, then pink, then something you have no word for. The cold lets go of you like a hand."
       - "You are alive, and fed, or nearly, and you have made fire from nothing. The wind has not dropped, and neither has the memory of how far you are from anywhere. But the island has a mountain, and the mountain has smoke on it, and where there is a mountain there is a stream."
       - "You will want water. After that, you will want to know where you are."
-
-  # TEMPORARY until Act IV: the-last-flight. The real win is the rescue and
-  # the epilogue; this is a stand-in so Act I has an end of its own.
-  - id: act-one-ends
-    say:
-      - "Here the first act ends. You have survived the night, and the island is waiting. (The rest of Island Escape is still being built.)"
 
   # The one lose scene: an eruption, or, if you simply ran out of hitpoints,
   # the island's other ending.

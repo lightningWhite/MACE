@@ -1,0 +1,118 @@
+# ── Act II, part one: The Lay of the Land — water, oysters, a cape, a fire that lasts ─
+# What the second day teaches you: where the water is, what the tide gives, how to
+# dress for a mountain, and how to get through a night without rebuilding the world
+# every time the light goes. Same rule as Act I: a description makes the player
+# think of the tag, the recipe (act2-crafting.yml) asks for the tag.
+entities:
+
+  # ── The stream and the clay ───────────────────────────────────────────────
+  - id: stream-pool
+    kind: fixture
+    name: "The Pool Under the Falls"
+    description:
+      - "A pool the size of a bath at the foot of the lowest fall, with the stream pouring into it and out of it. The water is clear to the stones and, to the hand, only a little warm."
+    scenes: [drink-at-the-stream]
+
+  # Clay is Act III's: it seals the steam joints of the generator. Gathering it
+  # is cheap and repeatable here so the player never has to come back for it.
+  - id: clay-bank
+    kind: fixture
+    name: "The Clay Bank"
+    description:
+      - "The far bank of the stream has slumped, and what has slid is smooth, heavy, grey-yellow stuff that takes the print of your thumb and keeps it. It holds its shape; it would hold a good deal more."
+    scenes: [dig-clay]
+
+  - id: clay
+    kind: item
+    name: "Clay"
+    description: "A wet, cold, heavy lump that smells of the stream-bed. It takes a thumb-print and keeps it. Left to dry, or put in the fire, it would set hard."
+    tags: [clay, earth]
+    item: {baseValue: 1}
+
+  # ── The tide and what it uncovers ─────────────────────────────────────────
+  # The oyster bed is only there at low water. The tide rule is in world.yml;
+  # the description changes with it so the player can read the state of the sea
+  # off the rock, and the scenes that go with it come and go with it.
+  - id: oyster-bed
+    kind: fixture
+    name: "The Oyster Bed"
+    description:
+      - {text: "Out on the lip of the shelf, where the sea has drawn back, the rock is plated with oysters: grey, ridged, ugly as old boots, and packed so tight it is hard to say where one stops. There are hundreds. Every one of them is shut, and every one of them is food.", when: {expr: "(world.tick - 10) % 25 < 5"}}
+      - "The outer lip of the shelf, where something grey and ridged grows. It is under a hand's depth of moving water, and the sea is not going to be talked out of it."
+    scenes: [gather-oysters, look-for-oysters]
+
+  - id: oyster
+    kind: item
+    name: "Oyster"
+    description: "Grey outside, a seam of wet pearl inside, if you can find the hinge. The knife would find it. Raw is food; hot would be better."
+    tags: [food, mollusc]
+    item:
+      baseValue: 1
+      use:
+        verb: "Eat raw"
+        consumed: true
+        effects:
+          - say:
+              - {text: "You work the knife into the hinge, twist, and tip it back. Cold, salt, alive, gone. It is not a meal. It is, though, a start.", when: {holding: {tag: blade}}}
+              - {text: "You find the hinge with a thumbnail, after some effort and some language, and tip it back. Cold, salt, alive. It is not a meal.", when: {not: {holding: {tag: blade}}}}
+          - {adjustStat: {actor: player, stat: hitpoints, delta: 2, reason: "a raw oyster"}}
+
+  # Three roasted oysters are a proper meal: clearly better than a crab, which
+  # is why you came to the shelf at low water in the first place.
+  - id: roast-oysters
+    kind: item
+    name: "Roast Oysters"
+    description: "Three of them, gaping on the shell, fat and steaming and smelling of woodsmoke and the sea. This is food."
+    tags: [food]
+    item:
+      baseValue: 5
+      use:
+        verb: Eat
+        consumed: true
+        effects:
+          - say: "You eat them straight off the shell, too hot, burning your lip, with the juice running down your wrist, and do not stop until there is nothing left but a heap of grey. You feel, for the first time since the sea gave you up, almost like a person."
+          - {adjustStat: {actor: player, stat: hitpoints, delta: 9, reason: "a hot meal of oysters"}}
+          - {adjustStat: {actor: player, stat: stamina, delta: 6, reason: "a hot meal of oysters"}}
+          - {applyModifier: {actor: player, stat: endurance, add: 20, ticks: 10, stacks: false, label: "a hot meal"}}
+
+  # ── What you wear ─────────────────────────────────────────────────────────
+  # The Ivatan of Batanes, the islands just north of Luzon, wear the vakul: a
+  # hooded cape of stripped palm leaf that sheds rain, and the monsoon, off the
+  # shoulders of a fisherman on a cliff. This is a lesser relation of it, made
+  # by someone with a pocketknife and a bad afternoon. The yacht put in at
+  # Basco once, a long time ago, and you remember a man in one, on the quay,
+  # eating his lunch in a gale as if it were nothing.
+  - id: palm-cape
+    kind: item
+    name: "Palm Cape"
+    description: "Fronds plaited shingle-fashion over a lining of coarse husk fibre, with a hood, tied at the throat with a twist of vine. It looks like a haystack with ambitions. A man in Basco once wore a better one, in a worse gale, eating his lunch. It sheds the rain and cuts the wind, and the husk makes it, if not warm, then not wet and cold at once."
+    tags: [cloth, cape]
+    item:
+      baseValue: 4
+      equipSlot: body
+      worn:
+        protects: {cold: 0.6, wet: 0.6, windy: 0.5}
+
+  # ── A fire that lasts the night ───────────────────────────────────────────
+  # The stages of Act I (spark, flame, fire) are for the first time; after
+  # that your hands know the shortcut (strike-a-fire), and a banked fire is how
+  # you leave one burning while you sleep. It is the campfire's big brother: two
+  # thick limbs laid close, ash drawn over, burning slowly all night.
+  - id: banked-fire
+    kind: fixture
+    stand: beside
+    name: "Banked Fire"
+    description: "Two thick limbs laid close and half buried in their own ash, burning from the inside, slow and red and steady. It will see you to the morning, if the rain stays off it."
+    tags: [heat, light]
+    shelter: {cold: 0.85}
+    lifespan:
+      ticks: 27
+      becomes: embers
+      say: "The banked limbs have burned right through, and the fire sinks to a bed of embers. It has done what you asked of it."
+    env:
+      - when:
+          - {weatherTag: [wet]}
+          - {not: {nearby: {tag: roof}}}
+        effects:
+          - {replaceEntity: {with: doused-fire}}
+          - {say: "The squall finds the fire and drowns it, ash and limbs and all, in a long black hiss."}

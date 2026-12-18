@@ -290,7 +290,9 @@ locations:
       - {text: "A shelf of black rock runs out into the sea, and the sea has gone out from it. Water stands in every crack, and small things are moving in it. Out on the very edge, the rock is crusted with something grey and ridged.", when: {expr: "(world.tick - 10) % 25 < 5"}}
       - {text: "A shelf of black rock, half under the sea, with the water slopping in over the lip of it and out again. A few pools are left in the high cracks, and nothing else is dry.", when: {expr: "(world.tick - 10) % 25 >= 12 and (world.tick - 10) % 25 < 20"}}
       - "A shelf of black rock, with the tide working at the edge of it. Pools stand in the cracks, brimful, and the rock is slick underfoot."
-    entities: [pool-stones, tidal-rocks, dry-grass-tuft]
+    entities: [pool-stones, tidal-rocks, dry-grass-tuft, oyster-bed]
+    # Mark the tide, and read it: the "learn the tides" beat (act2-story.yml).
+    scenes: [mark-the-tide, read-the-tide-mark]
     mapPosition: {x: 55, y: 25}
     exits:
       - {to: driftwood-cove, route: cove-to-tide-shelf, label: "Back along the rocks to the cove"}
@@ -316,7 +318,7 @@ locations:
     region: the-shore
     description:
       - "A stream comes down off the mountain in a chain of small falls and pools, loud over the stones. The water is clear and, when you cup it, only a little warm. The bank on the far side is a smooth grey-yellow, wet and heavy: clay."
-    # Act II adds: stream-pool, clay-bank.
+    entities: [stream-pool, clay-bank]
     mapPosition: {x: -30, y: -115}
     exits:
       - {to: palm-grove, route: palm-grove-to-freshet, label: "Back down through the palms"}
@@ -328,7 +330,8 @@ locations:
     region: the-shore
     description:
       - "On the east side of the island a reef curls out and shuts the sea off from a lagoon, and inside it the water is still and green as bottle-glass. The beach is white coral sand. The monsoon surf breaks white along the reef, and beyond the reef it is a long way to anywhere."
-    # Act II adds: the raft (placed fixture) and the lagoon-to-sea-cave route,
+    scenes: [watch-the-sets]
+    # Act IIb adds: the raft (placed fixture) and the lagoon-to-sea-cave route,
     # which is only passable by raft once the breakers are beaten. Do NOT add
     # a plain exit to sea-cave: the fight is the way in.
     mapPosition: {x: 125, y: 5}
@@ -342,6 +345,7 @@ locations:
     region: the-shore
     description:
       - "The beach gives up and a belt of mangrove begins, roots arching out of black mud like the legs of something wading. The air is thick, warm and rank, and the mud holds a good many tracks, none of them human. Beyond the first rank of trees, tall green poles stand against the sky: bamboo."
+    scenes: [study-the-track]
     mapPosition: {x: 150, y: -55}
     exits:
       - {to: lagoon-beach, route: lagoon-to-swamp-edge, label: "Back to the lagoon beach"}
@@ -353,7 +357,7 @@ locations:
     region: the-shore
     description:
       - "Bamboo in great clumps, creaking, and the black water between them is knee-deep and warm. Rattan hangs in thorny coils from the trees, and in one place a pale resin weeps down a trunk. Something has made a long smooth trough through the mud and the reeds. It is wider than you are."
-    # Act II adds: bamboo-stand, rattan-tangle, resin-tree, the-python.
+    # Act IIb adds: bamboo-stand, rattan-tangle, resin-tree, the-python.
     mapPosition: {x: 195, y: -100}
     exits:
       - {to: swamp-edge, route: swamp-edge-to-bamboo-swamp, label: "Back out through the mangroves"}
@@ -364,6 +368,9 @@ locations:
     region: the-heights
     description:
       - "The ridge between the lee and the weather side of the island, a bare saddle of black rock and wiry grass. The wind that went over your head at the cove is here at full strength and there is no hiding from it. The cold has a bite you did not expect to find so near the equator. To the north-east the mountain stands up, a long way up, wearing a wisp of cloud."
+    # The omens of the mountain's waking are deterministic here (one stage per
+    # span of days: act2-story.yml), so the player clearly feels it worsening.
+    onArrive: saddle-omens-early
     mapPosition: {x: 25, y: -175}
     exits:
       - {to: the-freshet, route: freshet-to-saddle, label: "Back down the stream-bed"}
@@ -375,8 +382,11 @@ locations:
     type: wilderness
     region: the-heights
     description:
-      - "The windward cliffs: a sheer black wall, a hundred metres down to a sea that heaves and bursts white along the foot of it. The wind pushes at your chest. Far below, at the waterline, there is a darker mouth in the rock, a cave, and in the mouth of the cave something catches the light with a flat metallic glint. There is no way down that you can see."
-    # Act II adds the scene that sets `saw-the-cave`.
+      - {text: "The windward cliffs: a sheer black wall, a hundred metres down to a sea that heaves and bursts white along the foot of it. The wind pushes at your chest. Far below, at the waterline, there is a darker mouth in the rock, a cave, and in the mouth of the cave something once caught the light with a flat metallic glint. There is no way down that you can see.", when: {flag: {entity: player, flag: saw-the-cave}}}
+      - "The windward cliffs: a sheer black wall, a hundred metres down to a sea that heaves and bursts white along the foot of it. The wind pushes at your chest, and the edge is not a place to stand. It would be a good place to lie down and look."
+    # `look-over-the-edge` sets `saw-the-cave` (act2-story.yml).
+    scenes: [look-over-the-edge, try-the-climb]
+    onArrive: cliff-omens-early
     mapPosition: {x: 115, y: -215}
     exits:
       - {to: the-saddle, route: saddle-to-cliff-top, label: "Back along the ridge"}
@@ -386,10 +396,15 @@ locations:
     type: wilderness
     region: the-heights
     description:
+      # The mountain, by how far gone it is (the first line that holds is shown).
+      - {text: "Black cinder, ash and a yellow crust, and a slope that has stopped pretending. New cracks run across the shelf, glowing a dull orange at the bottom, and the steam comes out of them in jets with a noise like a railway yard. The summit is lost in its own column, and the ground does not stay still. Down here is the only level ground on the mountain, and it is no longer the place to be.", when: {expr: "world.day >= 10"}}
+      - {text: "Black cinder and yellow-crusted rock, the ground hot enough now to feel through your soles, and the cracks wider than they were, some of them hissing hard. Fresh sulphur is growing on the lips of the vents. The plume above has a roar in it. Down here is the only level ground on the mountain: a shelf of old lava, wide and bare, with the whole sky over it.", when: {expr: "world.day >= 6"}}
       - "Black cinder and yellow-crusted rock, and the ground warm under your boots. Steam leaks out of cracks all over the slope, stinking of sulphur. The summit is a long grey climb above you, and a thin plume stands up from it. Down here is the only level ground on the mountain: a shelf of old lava, wide and bare, with the whole sky over it."
-    # Act II adds omens-as-scenes and the noon-shadow / star-sight scenes come
-    # in Act IV (this is the clear-sky place). Act III adds the exit down to
-    # fern-skylight once the skylight is cleared from inside.
+    # `study-the-mountain` sets `saw-the-volcano`. The noon-shadow and star-sight
+    # scenes come in Act IV (this is the clear-sky place). Act III adds the exit
+    # down to fern-skylight once the skylight is cleared from inside.
+    scenes: [study-the-mountain]
+    onArrive: flank-omens-early
     mapPosition: {x: 75, y: -260}
     exits:
       - {to: the-saddle, route: saddle-to-flank, label: "Back down to the saddle"}
@@ -457,15 +472,15 @@ locations:
 # One tick is half an hour. Walking the lee is quick (a tick or two); the
 # heights are slow going (two or three). All are bidirectional.
 routes:
-  - {id: cove-to-tide-shelf, from: driftwood-cove, to: tide-shelf, ticks: 1, bidirectional: true}
+  - {id: cove-to-tide-shelf, from: driftwood-cove, to: tide-shelf, ticks: 1, bidirectional: true, encounters: shore-doings}
   - {id: cove-to-palm-grove, from: driftwood-cove, to: palm-grove, ticks: 1, bidirectional: true}
-  - {id: palm-grove-to-freshet, from: palm-grove, to: the-freshet, ticks: 2, bidirectional: true}
-  - {id: freshet-to-saddle, from: the-freshet, to: the-saddle, ticks: 3, bidirectional: true}
-  - {id: tide-shelf-to-lagoon, from: tide-shelf, to: lagoon-beach, ticks: 2, bidirectional: true}
+  - {id: palm-grove-to-freshet, from: palm-grove, to: the-freshet, ticks: 2, bidirectional: true, encounters: shore-doings}
+  - {id: freshet-to-saddle, from: the-freshet, to: the-saddle, ticks: 3, bidirectional: true, encounters: heights-doings}
+  - {id: tide-shelf-to-lagoon, from: tide-shelf, to: lagoon-beach, ticks: 2, bidirectional: true, encounters: shore-doings}
   - {id: lagoon-to-swamp-edge, from: lagoon-beach, to: swamp-edge, ticks: 2, bidirectional: true}
   - {id: swamp-edge-to-bamboo-swamp, from: swamp-edge, to: bamboo-swamp, ticks: 1, bidirectional: true}
-  - {id: saddle-to-cliff-top, from: the-saddle, to: cliff-top, ticks: 2, bidirectional: true}
-  - {id: saddle-to-flank, from: the-saddle, to: volcano-flank, ticks: 3, bidirectional: true}
+  - {id: saddle-to-cliff-top, from: the-saddle, to: cliff-top, ticks: 2, bidirectional: true, encounters: heights-doings}
+  - {id: saddle-to-flank, from: the-saddle, to: volcano-flank, ticks: 3, bidirectional: true, encounters: heights-doings}
   - {id: sea-cave-to-lava-tube, from: sea-cave, to: lava-tube, ticks: 2, bidirectional: true}
   - {id: lava-tube-to-vent, from: lava-tube, to: vent-chamber, ticks: 1, bidirectional: true}
   - {id: skylight-to-lava-tube, from: fern-skylight, to: lava-tube, ticks: 1, bidirectional: true}

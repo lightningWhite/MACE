@@ -1,0 +1,108 @@
+# ── Act II, part one: what the second day teaches your hands ───────────────
+# Same rule as Act I: "use THESE on THOSE". New here is a way to hold a fire
+# through the night without rebuilding it from a spark, and the cape that makes
+# the heights survivable. The strike-a-fire and bank-fire recipes are taught to
+# the player by the quest (a first night makes you competent), so by the second
+# dusk building a fire is one action and not a ritual.
+verbs:
+  - id: weave
+    name: "Weave"
+    prompt: "Plait them together into one piece"
+
+recipes:
+
+  # ── Fire, the quick way ──────────────────────────────────────────────────
+  # Everything the three stages of Act I asked for, in one go, now you know
+  # how. Same ingredients, same weather rule: a spark will not take in the rain
+  # unless there is a roof.
+  - id: strike-a-fire
+    name: "Strike a Fire"
+    verb: strike
+    using:
+      - {tag: steel, label: "steel to strike it with"}
+      - {tag: flint, label: "something hard to strike a spark from"}
+      - {tag: kindling, qty: 3, label: "thin dry twigs", consumed: true}
+      - {tag: fuel, label: "something thicker to burn", consumed: true}
+    targets:
+      - {tag: tinder, label: "something fine and dry to catch the spark"}
+    when:
+      - any:
+          - {not: {weatherTag: [wet]}}
+          - {nearby: {tag: roof}}
+    cannot: "Too wet out here to catch a spark. A roof, perhaps."
+    minutes: 15
+    output: [{place: campfire}]
+    tags: [fire]
+    hint: "You could make a fire the quick way: spark, twigs and a limb, all at once."
+    say: "Spark into the tinder, twigs on the glow, a limb across the flame, one smooth movement and no dithering. A week ago you could not have lit a fire if your life depended on it. It does depend on it, and here it is."
+
+  # A fire that will see you to morning: the whole night in one lay of wood.
+  # Used on the campfire or on the embers, whichever is there; it replaces
+  # them. It burns slowly (27 ticks, thirteen and a half hours) and keeps off most of the
+  # cold, but it is as fragile as any fire to rain: a roof still matters.
+  - id: bank-fire
+    name: "Bank the Fire"
+    verb: feed
+    using:
+      - {tag: fuel, qty: 2, label: "two thick limbs", consumed: true}
+    targets:
+      - {anyOf: [{item: campfire}, {item: embers}], label: "a fire to bank", consumed: true}
+    minutes: 15
+    output: [{place: banked-fire}]
+    tags: [fire]
+    hint: "You could lay two thick limbs on it and draw the ash over."
+    say: "You lay two thick limbs on the fire, close, side by side, and rake the ash over them so that only a line of red shows. It sulks a moment, and then settles down to burn slowly from the inside, as quiet as a sleeping animal. That should see you to morning."
+    nearMisses:
+      - missing: [fuel]
+        extraUsing: [{tag: kindling}]
+        say: "Twigs on a fire flare and are gone. To last the night it wants two thick limbs, laid close, and the ash drawn over."
+
+  # ── Food: the sea's, at low water ────────────────────────────────────────
+  # Oysters in the coals. They open when they are done, which is also how you
+  # know. Three of them are a better meal than two crabs, and you can gather a
+  # dozen of them in the time it takes to catch one.
+  - id: roast-oysters
+    name: "Roast Oysters"
+    verb: heat
+    using:
+      - {tag: mollusc, qty: 3, label: "oysters", consumed: true}
+    targets:
+      - {anyOf: [heat, embers], label: "a fire to set them on", consumed: false}
+    minutes: 15
+    output: [{item: roast-oysters}]
+    hint: "You could lay them on the coals."
+    say: "You set the oysters flat on the hot stones at the edge of the fire, and wait. One by one they sigh, and gape, and give up their juice into the shell. Done. You pull them out with two sticks."
+    nearMisses:
+      - missing: [mollusc]
+        extraUsing: [{tag: shellfish}]
+        say: "A crab on the coals is a crab roasted badly. The oysters want laying flat on the stones, and they cook in their own shell."
+
+  # ── The cape ──────────────────────────────────────────────────────────────
+  # A relation of the Ivatan vakul: fronds shingled over a lining of fibre,
+  # with a hood, tied at the throat. Everything is renewable (fronds, husks,
+  # vines), nothing is a lock, and the knife is the only tool.
+  - id: palm-cape
+    name: "Palm Cape"
+    verb: weave
+    using:
+      - {tag: blade, label: "something with an edge to split the fronds"}
+      - {tag: cordage, qty: 2, label: "something to bind it with", consumed: true}
+    targets:
+      - {tag: thatch, qty: 5, label: "broad fronds, plenty of them"}
+      - {tag: dry-fibre, qty: 2, label: "coarse husk fibre for a lining"}
+    minutes: 90
+    output: [{item: palm-cape}]
+    effects:
+      - {setFlag: {entity: player, flag: made-the-cape}}
+    tags: [clothing]
+    hint: "You could plait them into something to wear."
+    say: "You split the fronds down the rib and plait them in overlapping rows, the way a roof is shingled, with the husk fibre packed underneath, and a hood, and a twist of vine at the throat. It takes the better part of the morning. It looks like a haystack with ambitions. It sheds water, though, and it cuts the wind, and that is two things your shirt could not do."
+    nearMisses:
+      - missing: [thatch]
+        say: "A few fronds will not cover a person. It wants a lot of them, and shingled."
+      - missing: [dry-fibre]
+        say: "Fronds alone are thin, and the wind goes through them. A lining of something coarse and fibrous would stop it."
+      - missing: [cordage]
+        say: "Without something to bind it, the cape falls to pieces as fast as you weave it."
+      - missing: [blade]
+        say: "You tear at the fronds with your hands, and they split wherever they like. A blade would put the cuts where you want them."

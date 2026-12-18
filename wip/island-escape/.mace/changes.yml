@@ -33,7 +33,7 @@ changeLog:
         - ref: locations/fern-skylight
           why: Placeholder for Act III, hidden until then.
         - ref: pressureEvents/the-mountain-wakes
-          why: The clock: omens build from day one, and the mountain erupts between days 13 and 15.
+          why: "The clock: omens build from day one, and the mountain erupts between days 13 and 15."
         - ref: climates/amihan
           why: The northeast monsoon on the shore, with a likely squall on the first night.
         - ref: climates/amihan-heights
@@ -54,4 +54,89 @@ changeLog:
           why: Shows the smoking mountain and the empty sea.
         - ref: scenes/the-mountain-blows
           why: The ending for an eruption, or for dying of the cold.
+    - title: Act II part one, The Lay of the Land
+      summary: "Water, the tide and oysters, a palm cape, a fire that lasts the night, the cliff and the cave you cannot reach, and the waking mountain, over days two to five."
+      objects:
+        - ref: quests/the-lay-of-the-land
+          why: "The second day's goals, in an order that tolerates a player who goes to the heights first."
+        - ref: scenes/drink-at-the-stream
+          why: "Fresh water at the freshet, a little warm, the first hint that the mountain is not asleep."
+        - ref: scenes/dig-clay
+          why: "Gathers the clay that Act III will need to seal the steam joints."
+        - ref: entities/stream-pool
+          why: "The fixture you drink from."
+        - ref: entities/clay-bank
+          why: "The fixture you dig clay from."
+        - ref: entities/clay
+          why: "The item Act III asks for."
+        - ref: entities/oyster-bed
+          why: "Only there at low water, so the player learns the tide to eat well."
+        - ref: entities/oyster
+          why: "Eaten raw for a little, or roasted for a proper meal."
+        - ref: entities/roast-oysters
+          why: "A meal clearly better than crab."
+        - ref: scenes/mark-the-tide
+          why: "The \"learn the tides\" beat: mark the water and learn that it comes later each day."
+        - ref: scenes/read-the-tide-mark
+          why: "Tells you where the sea is and when it will be out again."
+        - ref: scenes/gather-oysters
+          why: "The repeatable harvest at low water; completes the keep-fed stage."
+        - ref: scenes/look-for-oysters
+          why: "At high water, tells you the bed is under the sea and to come back."
+        - ref: recipes/roast-oysters
+          why: "Oysters on the coals."
+        - ref: entities/palm-cape
+          why: "Worn gear against cold, wet and wind, after the Ivatan vakul."
+        - ref: recipes/palm-cape
+          why: "Plaited from fronds, husk fibre and vine with the knife; completes the warm-enough stage."
+        - ref: verbs/weave
+          why: "The word for making the cape."
+        - ref: recipes/strike-a-fire
+          why: "The quick fire the player's hands now know, so later dusks are one action."
+        - ref: recipes/bank-fire
+          why: "A fire that lasts all night, so nights are not tedious."
+        - ref: entities/banked-fire
+          why: "The slow fire that burns until morning if the rain stays off it."
+        - ref: scenes/saddle-omens-early
+          why: "The saddle's first omen of the mountain waking (the next two follow by day)."
+        - ref: scenes/cliff-omens-early
+          why: "The sea at the cliff foot, milky, then dead fish, then steaming."
+        - ref: scenes/flank-omens-early
+          why: "The ground warm, then cracking, then lit from below."
+        - ref: scenes/look-over-the-edge
+          why: "The cave at the foot of the cliff, a glint of metal in it, and why only the lagoon will do."
+        - ref: scenes/try-the-climb
+          why: "Lets the player try the cliff and fail without dying."
+        - ref: scenes/study-the-mountain
+          why: "The player realises the volcano is waking: a week, maybe two."
+        - ref: scenes/watch-the-sets
+          why: "The breakers come in sets with lulls; foreshadows the raft fight."
+        - ref: scenes/study-the-track
+          why: "Something large has flattened a track; foreshadows the python."
+        - ref: scenes/what-you-know-now
+          why: "Draws the cave, the lagoon and the swamp together at the end of the part."
+        - ref: scenes/to-be-continued
+          why: "Stand-in ending until Act IIb takes over; replaces act-one-ends."
+        - ref: encounterTables/shore-doings
+          why: "A monitor lizard, frigatebirds, a squall going by and a coconut crab, for flavour."
+        - ref: encounterTables/heights-doings
+          why: "A tremor, tropicbirds, a grit devil and a slide on the mountain, for flavour."
+        - ref: locations/tide-shelf
+          why: "Gains the oyster bed and the two tide scenes."
+        - ref: locations/the-freshet
+          why: "Gains the pool and the clay bank."
+        - ref: locations/lagoon-beach
+          why: "Gains a look at the breakers, with the raft left for Act IIb."
+        - ref: locations/swamp-edge
+          why: "Gains a look at the trough, with the python left for Act IIb."
+        - ref: locations/the-saddle
+          why: "Arrival omens by day."
+        - ref: locations/cliff-top
+          why: "Its description now keeps the cave back until you have looked; gains the look and climb scenes."
+        - ref: locations/volcano-flank
+          why: "Its description worsens with the days; gains arrival omens and the study scene."
+        - ref: quests/the-first-night
+          why: "Now hands on to The Lay of the Land at dawn."
+        - ref: scenes/gather-drift
+          why: "Gives two limbs, not one, so banking a fire each night is affordable."
   rejected: []

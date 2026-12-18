@@ -28,7 +28,10 @@ game:
     effortPool: stamina
     combatMode: reflex
     deathIsPermanent: false
-    survival: [exposure]
+    # `rest`: a whole night's sleep ("Rest until morning", uninterrupted) refills
+    # hitpoints and stamina, so a day's bruises are mended by a night by a fire.
+    # Eating mends things in the day; sleeping mends the rest.
+    survival: [exposure, rest]
     restPrompt: "Rest until morning"   # offered at dusk and at night (ADR-0023)
     # What the weather does to a person in the open, in the words the damage
     # line and the status line use. The air is not cold on a thermometer
@@ -50,13 +53,14 @@ game:
   # in an `onComplete`), so the journal fills as the story does.
   winConditions:
     # TEMPORARY until Act IV: the-last-flight
-    # (the real win is {questComplete: the-last-flight}; change onWin too)
-    - {questComplete: the-first-night}
+    # (the real win is {questComplete: the-last-flight}; change onWin too).
+    # Act IIb moves it on to a-way-round, and so on.
+    - {questComplete: the-lay-of-the-land}
 
   loseConditions:
     - {expr: "player.pools.hitpoints.current <= 0"}
     - {flag: {entity: player, flag: volcano-erupted}}
 
   # TEMPORARY until Act IV: the real ending is the rescue and the epilogue.
-  onWin: act-one-ends
+  onWin: to-be-continued
   onLose: the-mountain-blows

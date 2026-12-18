@@ -25,5 +25,68 @@ CRAFT dry-twig dry-twig ON embers
 rest until morning
 CRAFT dry-twig dry-twig ON embers
 rest until morning
-CRAFT dry-twig dry-twig ON embers
+
+# ── Act II, part one: The Lay of the Land (days 2-5) ──────────────────────────
+# Dawn of day two (tick 61). Low water is ticks 60-64, 85-89, 110-114, 135-139,
+# 160-164, ... so the sea is out at breakfast for the first few days.
+#
+# DAY 2: learn the tide, take oysters, eat; a cape; the stream; fuel; a night.
+GOTO tide-shelf
+set a stone at the water
+gather oysters
+gather oysters
+read the tide against
+GOTO driftwood-cove
+CRAFT oyster oyster oyster ON campfire
+CRAFT oyster oyster oyster ON embers
+USE roast-oysters
+GOTO palm-grove
+drag some fronds
+drag some fronds
+gather some coconut husks
+pull down some of the vines
+CRAFT pocketknife vine vine ON palm-frond palm-frond palm-frond palm-frond palm-frond dry-husk dry-husk
+wear palm cape
+GOTO the-freshet
+drink from the pool
+dig out some clay
+GOTO driftwood-cove
+gather what the tide has left
+gather what the tide has left
+# Dusk. A fire the quick way, banked, and a night under the lean-to.
+CRAFT pocketknife flint-nodule dry-twig dry-twig dry-twig driftwood-limb ON dry-grass
+CRAFT driftwood-limb driftwood-limb ON campfire
 rest until morning
+# DAY 3 (tick 109): the sea is out again, an hour later. Oysters, then the lagoon
+# and the swamp edge (things to be seen, not done, yet).
+GOTO tide-shelf
+WAIT 1
+gather oysters
+GOTO lagoon-beach
+watch the breakers
+GOTO swamp-edge
+study the trough
+GOTO driftwood-cove
+gather what the tide has left
+gather what the tide has left
+WAIT 5
+CRAFT pocketknife flint-nodule dry-twig dry-twig dry-twig driftwood-limb ON dry-grass
+CRAFT driftwood-limb driftwood-limb ON campfire
+CRAFT oyster oyster oyster ON banked-fire
+USE roast-oysters
+rest until morning
+# DAY 4 (tick 157): up to the windward cliffs and back before dark.
+GOTO cliff-top
+lie down and look over the edge
+try to climb down
+go over the edge
+GOTO driftwood-cove
+gather what the tide has left
+gather what the tide has left
+WAIT 3
+CRAFT pocketknife flint-nodule dry-twig dry-twig dry-twig driftwood-limb ON dry-grass
+CRAFT driftwood-limb driftwood-limb ON campfire
+rest until morning
+# DAY 5 (tick 205): the mountain.
+GOTO volcano-flank
+study the vents
