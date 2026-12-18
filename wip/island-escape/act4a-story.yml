@@ -237,7 +237,7 @@ scenes:
     else: noon-no-sun
     say:
       - "You pick the flattest piece of ground you can find and plant the stick upright, and wedge it with stones until the plumb-line hangs along it dead true. Then you take pebbles from your pocket and set one at the tip of the shadow, and look at the watch, and set another with a mark."
-      - "The sun does not stand still for a navigator. The shadow is long and thin to the west, and it creeps, and as you watch it shortens and swings, a little at a time, like the hand of a slow clock. Every half hour you set a pebble at the tip. You sit with your back against a rock and your eyes on it, and the day goes by."
+      - "The sun does not stand still for a navigator. The shadow is long and thin to the north-west, and it creeps, and as you watch it shortens and swings, a little at a time, like the hand of a slow clock. Every half hour you set a pebble at the tip. You sit with your back against a rock and your eyes on it, and the day goes by."
       - "The trick of it is that the shadow is shortest at the sun's highest, and shortest is hard to see, for the shadow is nearly still near its shortest. So you do not try. You mark a tip in the morning, and wait for the shadow to shrink and then to lengthen back to exactly the same length, and mark that, in the afternoon. The sun's noon is the middle of the two times, by the watch."
       - "Your marks agree. The shadow was the same length at the morning mark and at the afternoon mark, and the middle of those two moments, by your watch, comes to eleven forty-six and a half."
       - "That is the sun's own noon, and the sun is not a perfect clock: it runs fast in some weeks of the year and slow in others, by as much as a quarter of an hour (the equation of time), and the Air Almanac has the figure for each week. You take it out of the chart case and find the page. This week the sun runs about two minutes fast, so its own noon comes two minutes before the even, average noon that a longitude is worked from. You add the two minutes. Eleven forty-six and a half and two minutes is eleven forty-eight and a half."
@@ -289,7 +289,7 @@ scenes:
     visible: false
     say:
       - "You took the 2.9 degrees away from 120. Think about which way the sun travels. It rises in the east and sets in the west, so it reaches a place in the east before it reaches one in the west. Your noon came early: eleven and a half minutes before the clock said noon. The sun got to you before it got to the middle of your watch's zone, and so you are east of that middle, not west."
-      - "At 117.1° east you would be in the South China Sea, off the coast of Guangdong, and the sun would reach you late, not early: after twelve by the watch, not before. Your noon came before twelve."
+      - "At 117.1° east you would be out in the South China Sea, well to the west of Luzon, and the sun would reach you late, not early: after twelve by the watch, not before. Your noon came before twelve."
     goto: longitude-ask
 
   - id: longitude-125
@@ -321,7 +321,7 @@ scenes:
     visible: false
     say:
       - {text: "You unfold the chart on a flat stone and weight the corners with pebbles. It is a big chart, and a handsome one: LUZON STRAIT AND APPROACHES, in the engraver's copperplate, U.S. Navy Hydrographic Office, with a red overprint added in 1944 for the Fleet. Formosa lies across the top left corner, Luzon across the bottom, and between them, the Bashi Channel and the Babuyan Islands; to the right, the long blue emptiness of the Philippine Sea.", when: {not: {flag: {entity: player, flag: studied-the-chart}}}}
-      - {text: "Someone has been over it with a pencil. A small cross, far over on the right, with the letters T.B. and the figures 0425. A neat line going away from it to the north-west, to Formosa's south, and a ring round Takao. A line coming away again; and then a dotted line that wanders and loops and ends in the middle of the sea at a question mark. Beside that, in the same hand, much smaller: lat.? long.?", when: {not: {flag: {entity: player, flag: studied-the-chart}}}}
+      - {text: "Someone has been over it with a pencil. A small cross, off the south-west coast of Formosa, with the letters T.B. and the figures 0425. A short, neat line going away from it to the north-east, and a ring round Takao. A line coming away again; and then a dotted line that wanders and loops, south and east, across the Bashi Channel and out over the Philippine Sea, and ends in the middle of the sea at a question mark. Beside that, in the same hand, much smaller: lat.? long.?", when: {not: {flag: {entity: player, flag: studied-the-chart}}}}
       - {text: "It is the war on a sheet of paper. APARRI (JAP. A.F.), it says at the mouth of the Cagayan River, and TAKAO (JAP.) at Formosa's southern end; there is a hatching of reported minefields, and a dotted convoy track from Takao down to Manila, and a note in the red: ENEMY SUBMARINES REPORTED. Every name on the chart is in the language of 1944, and every name you know is from another century.", when: {not: {flag: {entity: player, flag: studied-the-chart}}}}
       - {text: "The chart lies open on the stone, as before: the pencilled track, the red overprint of 1944, and nothing yet to say where you are.", when: [{flag: {entity: player, flag: studied-the-chart}}, {not: {flag: {entity: player, flag: position-plotted}}}]}
       - {text: "The chart lies open on the stone, with your own pencil cross on it, at a speck marked VOL.", when: {flag: {entity: player, flag: position-plotted}}}
@@ -411,8 +411,8 @@ scenes:
   - id: think-south-west
     visible: false
     say:
-      - "You lay the plotter's edge from your cross to the north-eastern tip of Luzon, and read the bearing: two hundred and fourteen degrees true, and the scale says seventy-five nautical miles. Magnetic variation round here is a degree or so, and you let it go."
-      - "The tip of Luzon is Santa Ana, in Cagayan province. On the 1944 chart it is hardly a name: a cape, a few huts, a fishing hamlet, and thirty miles of coast to the Japanese field at Aparri. That was then. You know what is there now, because you read the charts and the notices before you sailed: Port San Vicente and Camilo Osias Naval Base, a Philippine Navy base at the far north of the country, one of the sites where American forces work alongside the Philippines under the defence agreement they signed. A friendly coast, with a runway near it, a pier, and people with radios who would know what to do with a stranger in the sky."
+      - "You lay the plotter's edge from your cross to the north-eastern tip of Luzon, and read the bearing: two hundred and fourteen degrees true, and the scale says seventy-five nautical miles. Magnetic variation round here is a degree or two, west, and at seventy-five miles you let it go."
+      - "The tip of Luzon is Santa Ana, in Cagayan province. On the 1944 chart it is hardly a name: a cape, a few huts, a fishing hamlet, and thirty miles of coast to the Japanese field at Aparri. That was then. You know what is there now, because you read the charts and the notices before you sailed: Port San Vicente and Camilo Osias Naval Base, a Philippine Navy base at the far north of the country, one of the sites where American forces work alongside the Philippines under the defence agreement they signed. A friendly coast, with a sheltered bay, a pier, and people with radios who would know what to do with a stranger in the sky."
       - "With the north-east monsoon behind you, seventy-five miles is well inside what the plane can do."
     goto: think-menu
 
@@ -427,7 +427,7 @@ scenes:
   - id: think-west
     visible: false
     say:
-      - "You lay a line due west, along your own latitude, and it is a very straight line. It does not go anywhere. The first thing it meets is a bare volcanic cone, Babuyan Claro, fifty-odd miles off and with nowhere to put a seaplane down. Beyond it are the Babuyan Islands, a scatter of small, steep islets with fishing hamlets and no fuel, no runway for a seaplane, nobody with a radio to receive a plane no one has heard of; the coast of Luzon lies sixty or seventy miles to the south of the line, and the line misses it. Beyond them the South China Sea begins, which is a very big place, and empty."
+      - "You lay a line due west, along your own latitude, and it is a very straight line. It does not go anywhere. The first thing it meets is a bare volcanic cone, Babuyan Claro, fifty-odd miles off and with nowhere to put a seaplane down. Beyond it are the Babuyan Islands, a scatter of small, steep islands with fishing hamlets and no fuel, no slipway, nobody with a radio to receive a plane no one has heard of; the coast of Luzon lies sixty or seventy miles to the south of the line, and the line misses it. Beyond them the South China Sea begins, which is a very big place, and empty."
       - "A heading is not a place. Flying along your own latitude gets you nowhere, except further from where you started."
     goto: think-menu
 

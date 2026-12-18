@@ -34,7 +34,7 @@ recipes:
     output: [{place: campfire}]
     tags: [fire]
     hint: "You could make a fire the quick way: spark, twigs and a limb, all at once."
-    say: "Spark into the tinder, twigs on the glow, a limb across the flame, one smooth movement and no dithering. A week ago you could not have lit a fire if your life depended on it. It does depend on it, and here it is."
+    say: "Spark into the tinder, twigs on the glow, a limb across the flame, one smooth movement and no dithering. Not so long ago you could not have lit a fire if your life depended on it. It does depend on it, and here it is."
 
   # A fire that will see you to morning: the whole night in one lay of wood.
   # Used on the campfire or on the embers, whichever is there; it replaces

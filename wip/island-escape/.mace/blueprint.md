@@ -53,7 +53,9 @@ exhaust, no prop buzz. Built for one thing: to glide in at first light and
 photograph what the enemy had, without being heard.
 
 His mission (12–13 October 1944): launched from a seaplane tender, the
-fictional **USS Tolland Bay**, east of Luzon, to photograph Takao harbour and
+fictional **USS Tolland Bay**, slipped in through the Bashi Channel by night to
+thirty-five miles south-west of Takao (the Nightjar's hundred-mile range
+allows nothing further off; review fix), to photograph Takao harbour and
 the airfields of southern Formosa at dawn, the morning Halsey's carriers
 opened the **Formosa air battle** (real: 12–16 October 1944), nine days
 after the Joint Chiefs set aside **Operation Causeway**, the planned invasion
@@ -66,8 +68,10 @@ last of it. He got her into the sea cave on a high tide and never got her out.
 
 He lived on the island about five months (October 1944 – March 1945). He tried
 to recharge her: he rigged the spare motor as a dynamo on a windmill (the
-first gale broke it), and found the lava tube at the back of the cave and the
-dead vent in it: "a chimney where this mountain used to breathe, cold as a
+first gale broke it). The lava tube at the back of the cave was his way in and
+out from the first week (it comes out in the fern skylight on the flank; the
+rubble that chokes it now fell later, as the mountain woke). In January he
+found the side passage off it to the chamber and the dead vent: "a chimney where this mountain used to breathe, cold as a
 church." He knew a motor turned backwards is a generator (true, and these are
 DC machines, so no rectifier is needed: true). He wrote: *if this mountain
 had a breath of fire left in it, steam would turn the dynamo, and I would be

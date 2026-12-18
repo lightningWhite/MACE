@@ -26,7 +26,7 @@ entities:
   - id: the-takeoff-run
     kind: actor
     name: "The Takeoff Run"
-    description: "A mile of open water south-east of the arch, in the lee of the cliffs and not out of the monsoon: a short, steep sea, a crosswind from your left, and about fifty-five knots of speed to find before she will leave it."
+    description: "A mile of open water south-east of the arch, where the headland breaks the worst of the swell and nothing breaks the monsoon: a short, steep sea, a crosswind from your left, and about fifty-five knots of speed to find before she will leave it."
     tags: [sea, air]
     disposition: hostile
     combat: {profile: takeoff-profile}

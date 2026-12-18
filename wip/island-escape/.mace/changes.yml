@@ -763,4 +763,125 @@ changeLog:
           why: Gained recharge-the-cells - a quicker second charge after a wrong heading.
         - ref: game.yml
           why: winConditions is questComplete the-last-flight; onWin is epilogue-last; TEMPORARY comments removed.
+    - title: Review fixes
+      summary: Fresh-eyes review - continuity, plot holes, 1944 history, flying and navigation accuracy, softlock insurance for the pitch cloth.
+      objects:
+        - ref: scenes/journal-rock
+          why: Plot hole - the tube is now his way in and out from the first week; windmill arithmetic made consistent with an overnight geothermal charge.
+        - ref: scenes/journal-vent
+          why: Rewritten to the side passage he had walked past, not a choked tube he could not have climbed.
+        - ref: scenes/journal-mission
+          why: Tender range (35 mi SW of Takao, via Bashi Channel at night) made consistent with the plane's 100 nm range.
+        - ref: scenes/journal-storm
+          why: Fuel/range numbers match journal-mission.
+        - ref: scenes/journal-cells
+          why: Chamber location and pitch-tree line fit the swamp and the python.
+        - ref: scenes/journal-who
+          why: Eli's 1944 voice uses American spelling (airplane, favor, harbor, aluminum).
+        - ref: scenes/journal-nav
+          why: American spelling; 'allow for that first'.
+        - ref: scenes/journal-letter
+          why: American spelling in Eli's voice.
+        - ref: scenes/tube-first-climb
+          why: Chalk arrows under the new rubble - the roof fell after him.
+        - ref: scenes/charge-trickle
+          why: 'Four days and nights' instead of weeks.
+        - ref: scenes/the-nightjar-is-ready
+          why: 13- vs 14-cell variants; location-neutral wording.
+        - ref: scenes/walk-round-the-nightjar
+          why: Navy 1944 sea blue and white, not olive drab.
+        - ref: scenes/study-the-vent
+          why: Hero's aeolipile described correctly; Branca's 1629 wheel.
+        - ref: scenes/pick-over-the-drift
+          why: Barefoot (no boots).
+        - ref: scenes/rubble-by-hand
+          why: Barefoot (no boots).
+        - ref: quests/the-nightjar
+          why: Stage journals point to the chamber off the tube and say where clay is.
+        - ref: scenes/python-defeated
+          why: The spear comes back out of the snake - it is needed later.
+        - ref: scenes/python-wins
+          why: Separate knife and spear variants of the last line.
+        - ref: scenes/study-the-mountain
+          why: Omens no longer describe things not yet seen.
+        - ref: scenes/flank-omens-late
+          why: Barefoot.
+        - ref: recipes/strike-a-fire
+          why: 'A week ago' was wrong on day 2 and repeats nightly.
+        - ref: recipes/cloth-strips
+          why: Neutral text - recipe can cut cape or silk too.
+        - ref: recipes/bamboo-paddle
+          why: Neutral binding text (driftwood paddle allowed).
+        - ref: recipes/raft
+          why: Tone of the Mindoro aside.
+        - ref: recipes/turbine-wheel
+          why: Hero's aeolipile described correctly.
+        - ref: recipes/bamboo-nozzle
+          why: Jet description physically plausible.
+        - ref: recipes/melt-the-pitch
+          why: Also accepts the wet shirt as cloth - insurance against using up silk and strips.
+        - ref: entities/the-nightjar
+          why: Sea blue and white.
+        - ref: entities/parachute-silk
+          why: White silk.
+        - ref: entities/the-takeoff-run
+          why: Headland shelters the swell, not the wind.
+        - ref: locations/driftwood-cove
+          why: Night text no longer assumes clothing.
+        - ref: locations/the-saddle
+          why: 19.5 N is the tropics, not 'near the equator'.
+        - ref: locations/volcano-flank
+          why: Barefoot.
+        - ref: locations/sea-cave
+          why: Sea blue and white paint.
+        - ref: scenes/study-the-chart
+          why: Pencil track matches the tender's position.
+        - ref: scenes/longitude-117
+          why: 117 E is in the South China Sea west of Luzon.
+        - ref: scenes/think-south-west
+          why: Magnetic variation is a degree or two west.
+        - ref: scenes/think-west
+          why: Santa Ana described without an unverified runway; Babuyans accurate.
+        - ref: scenes/noon-watch
+          why: At 19.5 N in the dry season the noon shadow points north-west-ish/north.
+        - ref: scenes/preflight
+          why: Voltmeter reads 28; vented-cell variant at 26.
+        - ref: scenes/preflight-checks
+          why: Why she runs south-east into the wind in the headland's lee.
+        - ref: scenes/cast-off
+          why: No mooring lines exist; headland wording.
+        - ref: scenes/cruise-taiwan
+          why: Crabbing costs charge.
+        - ref: scenes/cruise-east
+          why: Heading change wording.
+        - ref: scenes/taiwan-fighters
+          why: 1944-era framing of the drive; Soviet Far East.
+        - ref: scenes/taiwan-break-away
+          why: Monsoon side corrected.
+        - ref: scenes/after-storm
+          why: Luzon is an island; lighthouse dead ahead on 214; no runway.
+        - ref: scenes/back-in-the-cave
+          why: Barefoot.
+        - ref: scenes/arrival-bangka
+          why: Blue-and-white paint.
+        - ref: scenes/arrival-navy
+          why: Marine Corps uniform described correctly.
+        - ref: scenes/arrival-handover
+          why: Film line depends on whether the magazine was taken.
+        - ref: scenes/epilogue-hangar
+          why: Airfield placement; 'dawn mission'; Lunar Rover.
+        - ref: scenes/epilogue-nightjar
+          why: Historian's telegram/letters line.
+        - ref: scenes/epilogue-photographs
+          why: Timing relative to Leyte Gulf.
+        - ref: scenes/epilogue-volcano
+          why: Timeline - eruption seen a week later; P-8 crew.
+        - ref: scenes/epilogue-cairn
+          why: Past tense - the cairn ask could not come after the eruption.
+        - ref: scenes/epilogue-honours
+          why: Epitaph wording.
+        - ref: scenes/epilogue-last
+          why: Duluth/Taiwan time difference; Polaris due north.
+        - ref: world.yml
+          why: Tide comment - real tides slip about fifty minutes a day.
   rejected: []

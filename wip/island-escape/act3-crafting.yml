@@ -50,7 +50,7 @@ recipes:
     minutes: 120
     output: [{item: turbine-wheel}]
     hint: "You could cut each vane down and bend it into a cup."
-    say: "A blade is made for a wide, slow wind and will not do for a thin, hard jet. You cut each vane down with the snips to a hand's length and bend it over double in the pliers' jaws, into a scoop with a lip, and set six of them round the hub. The aluminium sings under the snips and the cuts curl away like ribbon. Hero of Alexandria spun a ball on a jet of steam two thousand years ago and never found a use for it. A stream of steam hits a cup and pushes, and a ring of cups turns that push into a spin: the whole of it fits in your two hands."
+    say: "A blade is made for a wide, slow wind and will not do for a thin, hard jet. You cut each vane down with the snips to a hand's length and bend it over double in the pliers' jaws, into a scoop with a lip, and set six of them round the hub. The aluminium sings under the snips and the cuts curl away like ribbon. Hero of Alexandria spun a ball on its own jets of steam two thousand years ago and never found a use for it. A stream of steam hits a cup and pushes, and a ring of cups turns that push into a spin: the whole of it fits in your two hands."
     nearMisses:
       - missing: [snips]
         extraUsing: [{tag: blade}]
@@ -78,7 +78,7 @@ recipes:
     minutes: 45
     output: [{item: bamboo-nozzle}]
     hint: "You could knock the walls through it and pare one end narrow."
-    say: "You cut a length as long as your forearm, and take the screwdriver to the nodes from the inside, one wall at a time, until you can see daylight down the length of it. Then you pare the outside of one end into a taper with the knife, and the inside of the mouth thinner and thinner, until the hole at the end is no wider than your thumb. Blow down the fat end. It comes out the thin end as a hard cold jet, and the candle-flame on your cheek bends away. A wide pipe, a narrow mouth: the steam will have no choice but to hurry."
+    say: "You cut a length as long as your forearm, and take the screwdriver to the nodes from the inside, one wall at a time, until you can see daylight down the length of it. Then you pare the outside of one end into a taper with the knife, and the inside of the mouth thinner and thinner, until the hole at the end is no wider than your thumb. Blow down the fat end. It comes out the thin end as a hard, thin jet that you can feel on the back of your hand a yard away. A wide pipe, a narrow mouth: the steam will have no choice but to hurry."
     nearMisses:
       - missing: [blade]
         say: "The screwdriver punches the nodes through well enough, and you have a length of pipe. But the mouth is as wide as the pole, and a pipe as wide at one end as the other is no nozzle: it wants an edge to pare the end down narrow."
@@ -179,7 +179,7 @@ recipes:
     verb: heat
     using:
       - {item: tree-resin, label: "tree resin", consumed: true}
-      - {anyOf: [{item: cloth-strip}, {item: parachute-silk}], label: "a piece of cloth, to carry it", consumed: true}
+      - {anyOf: [{item: cloth-strip}, {item: parachute-silk}, {item: wet-shirt}], label: "a piece of cloth, to carry it", consumed: true}
     targets:
       - {tag: heat, label: "something hot to melt it by", consumed: false}
     minutes: 30

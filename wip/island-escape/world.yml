@@ -248,8 +248,9 @@ pressureEvents:
 # here and reused wherever the game needs water: the oysters (Act II) and the
 # float-out from the sea cave (Act III) both ask it.
 #
-#   Low water lasts 5 ticks out of every 25: a 12.5-hour cycle that slips
-#   about half an hour later each day, as real tides do.
+#   Low water lasts 5 ticks out of every 25: a 12.5-hour cycle, so the same
+#   tide comes about an hour later each day (real tides slip about fifty
+#   minutes).
 #     low water:   {expr: "(world.tick - 10) % 25 < 5"}
 #   High water is the 8 ticks in the middle of the cycle:
 #     high water:  {expr: "(world.tick - 10) % 25 >= 12 and (world.tick - 10) % 25 < 20"}
@@ -276,7 +277,7 @@ locations:
     description:
       - {text: "A small crescent of pale sand in the lee of a black headland, with a tideline of bleached timber at the top of it and palms behind. The surf is lazy here. The wind, you notice, is not: it goes over the headland above your head like a train.", when: {dayPart: [dawn, day]}}
       - {text: "The sand has gone the colour of ash and the sea the colour of lead. The timber along the tideline is a black tangle against the last of the light, and the wind has found the cove after all.", when: {dayPart: [dusk]}}
-      - {text: "Black surf, blacker sand, and a wind that goes through a wet shirt as if it were not there. Somewhere out in the dark the sea is working at the reef.", when: {dayPart: [night]}}
+      - {text: "Black surf, blacker sand, and a wind that goes through whatever you are wearing as if it were not there. Somewhere out in the dark the sea is working at the reef.", when: {dayPart: [night]}}
     entities: [driftwood-heap, drift-line]
     onArrive: wake-on-the-sand
     mapPosition: {x: 0, y: 0}
@@ -378,7 +379,7 @@ locations:
     type: wilderness
     region: the-heights
     description:
-      - "The ridge between the lee and the weather side of the island, a bare saddle of black rock and wiry grass. The wind that went over your head at the cove is here at full strength and there is no hiding from it. The cold has a bite you did not expect to find so near the equator. To the north-east the mountain stands up, a long way up, wearing a wisp of cloud."
+      - "The ridge between the lee and the weather side of the island, a bare saddle of black rock and wiry grass. The wind that went over your head at the cove is here at full strength and there is no hiding from it. The cold has a bite you did not expect to find this far into the tropics. To the north-east the mountain stands up, a long way up, wearing a wisp of cloud."
     # The omens of the mountain's waking are deterministic here (one stage per
     # span of days: act2-story.yml), so the player clearly feels it worsening.
     onArrive: saddle-omens-early
@@ -411,7 +412,7 @@ locations:
       # The mountain, by how far gone it is (the first line that holds is shown).
       - {text: "Black cinder, ash and a yellow crust, and a slope that has stopped pretending. New cracks run across the shelf, glowing a dull orange at the bottom, and the steam comes out of them in jets with a noise like a railway yard. The summit is lost in its own column, and the ground does not stay still. Down here is the only level ground on the mountain, and it is no longer the place to be.", when: {expr: "world.day >= 13"}}
       - {text: "Black cinder and yellow-crusted rock, the ground hot enough now to feel through your soles, and the cracks wider than they were, some of them hissing hard. Fresh sulphur is growing on the lips of the vents. The plume above has a roar in it. Down here is the only level ground on the mountain: a shelf of old lava, wide and bare, with the whole sky over it.", when: {expr: "world.day >= 7"}}
-      - "Black cinder and yellow-crusted rock, and the ground warm under your boots. Steam leaks out of cracks all over the slope, stinking of sulphur. The summit is a long grey climb above you, and a thin plume stands up from it. Down here is the only level ground on the mountain: a shelf of old lava, wide and bare, with the whole sky over it."
+      - "Black cinder and yellow-crusted rock, and the ground warm under your bare feet. Steam leaks out of cracks all over the slope, stinking of sulphur. The summit is a long grey climb above you, and a thin plume stands up from it. Down here is the only level ground on the mountain: a shelf of old lava, wide and bare, with the whole sky over it."
     # `study-the-mountain` sets `saw-the-volcano`. The noon-shadow and star-sight
     # scenes are Act IV's (act4a-story.yml): this is the clear-sky place and the
     # level ground. Act III adds the exit down to fern-skylight once the
@@ -442,9 +443,9 @@ locations:
     # under at high water, and the plane can only be floated out over it at
     # high water.
     description:
-      - {text: "A cathedral of black rock, open to the sea at one end, and the sea is high in it. The water has come up the shingle to the foot of the shelf and lifts and settles there, green and clear, a fathom deep over the rock bar across the lip of the arch, and the whole cave is washed in a moving green light. At the back, on the shelf, above the water, under eighty years of dust and salt, lies the Nightjar: olive drab and white, with her canopy toward the dark.", when: {expr: "(world.tick - 10) % 25 >= 12 and (world.tick - 10) % 25 < 20"}}
-      - {text: "A cathedral of black rock, open to the sea at one end, and the sea has drawn out of it. The rock bar across the lip of the arch stands clear of the water like the sill of a door, and the swell breaks white on it and spills over in a scalloped line. The shingle slopes down wet and bare to the sill. At the back, on the shelf above, under eighty years of dust and salt, lies the Nightjar: olive drab and white, with her canopy toward the dark.", when: {expr: "(world.tick - 10) % 25 < 5"}}
-      - "A cathedral of black rock, open to the sea at one end, with the tide working at the arch: a long swell comes in over the rock bar across its lip and sucks back out of it over the shingle with a hush like a breath held and let go. Green light moves on the ceiling. At the back, on a shelf of shingle above the water, under eighty years of dust and salt, lies the Nightjar: olive drab and white, with her canopy toward the dark. There is a smell of salt and old metal, and, very faintly, of eggs."
+      - {text: "A cathedral of black rock, open to the sea at one end, and the sea is high in it. The water has come up the shingle to the foot of the shelf and lifts and settles there, green and clear, a fathom deep over the rock bar across the lip of the arch, and the whole cave is washed in a moving green light. At the back, on the shelf, above the water, under eighty years of dust and salt, lies the Nightjar: sea blue and white, with her canopy toward the dark.", when: {expr: "(world.tick - 10) % 25 >= 12 and (world.tick - 10) % 25 < 20"}}
+      - {text: "A cathedral of black rock, open to the sea at one end, and the sea has drawn out of it. The rock bar across the lip of the arch stands clear of the water like the sill of a door, and the swell breaks white on it and spills over in a scalloped line. The shingle slopes down wet and bare to the sill. At the back, on the shelf above, under eighty years of dust and salt, lies the Nightjar: sea blue and white, with her canopy toward the dark.", when: {expr: "(world.tick - 10) % 25 < 5"}}
+      - "A cathedral of black rock, open to the sea at one end, with the tide working at the arch: a long swell comes in over the rock bar across its lip and sucks back out of it over the shingle with a hush like a breath held and let go. Green light moves on the ceiling. At the back, on a shelf of shingle above the water, under eighty years of dust and salt, lies the Nightjar: sea blue and white, with her canopy toward the dark. There is a smell of salt and old metal, and, very faintly, of eggs."
     entities: [the-nightjar, pilots-remains, windmill-rig, flotsam-heap]
     scenes: [watch-the-arch, explore-the-back, mace.core:rest-a-while]
     mapPosition: {x: 185, y: -160}

@@ -165,7 +165,8 @@ scenes:
       - "The coils close. You feel them, the long, warm, muscular loops of it, one round your legs, one round your waist, and then your ribs, and each time you let out a breath it takes up the slack. The bamboo, and the sky, go dark and then pale, and then you are underwater."
       - "You do not know how you get free. You remember the knife, and a place on the snake's flank where the pattern ran thin, and the grip changing, as a hold does when its owner shifts it. You remember mud. You crawl for a very long time."
       - "You wake on the sand at the edge of the mangroves, on your face, with the water lapping at your feet and your whole chest an ache. You are alive. That is the whole of the good news. Your arm is torn from the wrist to the elbow, and there is a bruise the shape of a coil all the way round you."
-      - "The knife is still in your hand. It is not much of a weapon. It never was one. What you need is distance: something with a point on it, and a hand's breadth of nothing between you and the thing at the other end of it."
+      - {text: "The knife is still in your hand. It is not much of a weapon. It never was one. What you need is distance: something with a point on it, and a hand's breadth of nothing between you and the thing at the other end of it.", when: {not: {holding: {item: fire-hardened-spear}}}}
+      - {text: "The spear is lying in the shallows beside you, where you dropped it. It was not the spear that failed. Each thing the python does has its answer: step aside from the strike, jump the tail, and when it sways or when it coils, drive the point in. Rest, eat, and go back.", when: {holding: {item: fire-hardened-spear}}}
     effects:
       - {setStat: {actor: player, stat: hitpoints, value: 8}}
       - {setFlag: {entity: player, flag: lost-to-the-python}}
@@ -186,7 +187,7 @@ scenes:
   - id: python-defeated
     visible: false
     say:
-      - "The spear takes it in the neck, a hand behind the head, and goes through the muscle and out of the far side. It does not die. It does the thing that a hurt snake does, which is to stop fighting and want only to leave. The coils pour off the reeds. The head, with the spear still caught in the scales, swings away from you, and then the whole long wounded length of it is moving: through the bamboo, through the reeds, down the trough in the mud, and into the deep water beyond, where it slides under with hardly a ripple and is gone."
+      - "The spear takes it in the neck, a hand behind the head, and goes through the muscle and out of the far side. It does not die. It does the thing that a hurt snake does, which is to stop fighting and want only to leave. The coils pour off the reeds. The head wrenches back off the point, and the spear comes free in your hands, and then the whole long wounded length of it is moving: through the bamboo, through the reeds, down the trough in the mud, and into the deep water beyond, where it slides under with hardly a ripple and is gone."
       - "You stand in the knee-deep water with the spear in your hands and your pulse in your ears, and slowly the frogs begin again. It does not come back. It will not. A python that has been hurt keeps away from the thing that hurt it. The bamboo is yours."
     effects:
       - {setFlag: {entity: player, flag: python-beaten}}

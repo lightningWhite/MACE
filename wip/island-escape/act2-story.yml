@@ -201,7 +201,7 @@ scenes:
     when:
       - {expr: "world.day >= 13"}
     say:
-      - "The ground is not still. It shifts and settles under your boots, with small, ugly noises, and from the bottom of the deepest cracks comes a dull orange light that makes the steam above it glow. The mountain is awake, and it knows where you are. You should not be here for long."
+      - "The ground is not still. It shifts and settles under your feet, with small, ugly noises, and from the bottom of the deepest cracks comes a dull orange light that makes the steam above it glow. The mountain is awake, and it knows where you are. You should not be here for long."
 
   # ── The cliff: the cave you cannot reach ─────────────────────────────────
   - id: look-over-the-edge
@@ -245,8 +245,8 @@ scenes:
   - id: study-the-mountain
     prompt: "Study the vents, the cracks and the ground"
     say:
-      - "You go slowly from crack to crack with your hand held out in front of you like a man feeling for a wall in the dark. The cinder is warm. Steam stands up out of a dozen fissures, white and wet and smelling of bad eggs, and where it comes out the rock is crusted with yellow crystals, sulphur, bright as custard and fresh. One crack, bigger than the rest, is hissing like a kettle."
-      - "You do not know much about volcanoes. You know what you have seen on television. Gas and heat do not come out of a mountain that is asleep. A plume that grows. Warm streams. Warm stones. A grey dust on the leaves. Dead fish in the sea. This mountain was cold, once, and it is not now, and it is getting warmer."
+      - "You go slowly from crack to crack with your hand held out in front of you like someone feeling for a wall in the dark. The cinder is warm. Steam stands up out of a dozen fissures, white and wet and smelling of bad eggs, and where it comes out the rock is crusted with yellow crystals, sulphur, bright as custard and fresh. One crack, bigger than the rest, is hissing like a kettle."
+      - "You do not know much about volcanoes. You know what you have seen on television. Gas and heat do not come out of a mountain that is asleep. A plume that grows. Warm streams. Warm stones. A grey grit on the ridge. A milky stain in the sea. This mountain was cold, once, and it is not now, and it is getting warmer."
       - {text: "You try to think what a vulcanologist would say, and you cannot, but you can guess at what they would think. Not tomorrow. Not this week, probably. A week, maybe two. Not more.", when: {expr: "world.day <= 6"}}
       - {text: "You do the sum again, and it is shorter than it was. A few days, perhaps; a week, at the very most. The plume has doubled since you first saw it. Whatever you mean to do, you had better be doing it.", when: {expr: "world.day >= 7 and world.day <= 12"}}
       - {text: "You do not need to do the sum. It is now. It is today, or tomorrow, or the day after. Whatever you have been meaning to do with this island, it has to be done before the mountain finishes what it started.", when: {expr: "world.day >= 13"}}

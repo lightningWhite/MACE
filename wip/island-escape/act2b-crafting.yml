@@ -68,7 +68,7 @@ recipes:
     output: [{item: bamboo-paddle}]
     tags: [tool]
     hint: "You could cut a blade into the end of it."
-    say: "You split the end of the pole down a hand's length and pare the two halves flat, and bind them back with a twist of the bamboo's own skin to make a wide blade, and round off the grip. It is not elegant. It is light and stiff and there is a good deal of sea ahead of it, and you would like to meet that sea with something in your hand."
+    say: "You split the end of the pole down a hand's length and pare the two halves flat, and bind them back with a twist of fibre to make a wide blade, and round off the grip. It is not elegant. It is light and stiff and there is a good deal of sea ahead of it, and you would like to meet that sea with something in your hand."
     nearMisses:
       - missing: [blade]
         say: "You break the end of the pole off on a rock and it splits in three directions. Without an edge, you cannot cut a blade."
@@ -98,7 +98,7 @@ recipes:
       - {setFlag: {entity: player, flag: raft-built}}
     tags: [vessel]
     hint: "You could lash them together, side by side."
-    say: "You lay six poles side by side on the sand with a hand's breadth between them, lay two cross-spars over them, and lash every crossing, rattan wound tight in a diagonal and a half-hitch at the end, the way a man in Mindoro once showed a crewmate over a beer. It takes the better part of the afternoon. The rattan will tighten as it dries. You wade it down to the water and it rides high and stiff, and does not take a drop on the deck. It is a raft."
+    say: "You lay six poles side by side on the sand with a hand's breadth between them, lay two cross-spars over them, and lash every crossing, rattan wound tight in a diagonal and a half-hitch at the end, the way a fisherman in Mindoro once showed you, over a beer, on a delivery years ago. It takes the better part of the afternoon. The rattan will tighten as it dries. You wade it down to the water and it rides high and stiff, and does not take a drop on the deck. It is a raft."
     nearMisses:
       - missing: [rattan]
         extraUsing: [{tag: cordage}]

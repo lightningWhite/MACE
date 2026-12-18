@@ -90,7 +90,7 @@ recipes:
       - {tag: cloth, label: "cloth"}
     minutes: 10
     output: [{item: cloth-strip, qty: 3}]
-    say: "You will miss the shirt, a little. You cut it into three long strips, and they hold a knot beautifully."
+    say: "You cut it into three long strips. You will miss it, a little; but they hold a knot beautifully."
 
   # ── The staged fire ──────────────────────────────────────────────────────
   # Three small steps instead of one big guess. Each stage is a placed fixture

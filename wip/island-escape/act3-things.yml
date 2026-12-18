@@ -22,7 +22,7 @@ entities:
     kind: fixture
     name: "The XN-1 Nightjar"
     description:
-      - "A single-seat float plane, olive drab above and sea-salt white below, with two slim nacelles on a straight high wing and not an exhaust stack, flame-hider or cooling scoop anywhere on her. Her propellers are long, looped ribbons of black wood that curve round and rejoin themselves. Stencilled on the fuselage in plain black block letters: XN-1, NAVY, NIGHTJAR. The canopy is shut."
+      - "A single-seat float plane, sea blue above and white below, with two slim nacelles on a straight high wing and not an exhaust stack, flame-hider or cooling scoop anywhere on her. Her propellers are long, looped ribbons of black wood that curve round and rejoin themselves. Stencilled on the fuselage in plain black block letters: XN-1, NAVY, NIGHTJAR. The canopy is shut."
     tags: [aircraft, vehicle]
     scenes:
       - walk-round-the-nightjar
@@ -211,7 +211,7 @@ entities:
   - id: parachute-silk
     kind: item
     name: "Parachute Silk"
-    description: "A fistful of olive silk cut from the seat-pack parachute, and a skein of white shroud line, fine as thread and strong as wire. Silk does not rot as cotton does, and the shroud lines are as good a cordage as you will find."
+    description: "A fistful of white silk cut from the seat-pack parachute, and a skein of white shroud line, fine as thread and strong as wire. Silk does not rot as cotton does, and the shroud lines are as good a cordage as you will find."
     tags: [cloth, cordage, silk]
     item: {baseValue: 3}
 
