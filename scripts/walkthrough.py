@@ -15,6 +15,9 @@ Lines:
 - ``GOTO brackwater`` — walk the exits there, following the shortest path
   through the pack's own locations.
 - ``WAIT 4`` — let four ticks pass.
+- ``CRAFT knife flint ON tinder`` — try the things before ``ON`` on the things
+  after it at the Workbench (ids, bare or qualified); either side may be empty.
+- ``USE roast-crab`` — use something from the pack: eat it, read it, wear it.
 - ``# ...`` — a comment.
 
 Random encounters that interrupt a step get a cautious answer (back away,
@@ -34,7 +37,7 @@ from pathlib import Path
 from typing import Any
 
 from mace.content import load_library
-from mace.engine.actions import Choose, Wait
+from mace.engine.actions import Choose, Craft, Use, Wait
 from mace.engine.state import Outcome
 from mace.engine.stats import pool_bounds
 from mace.model import Entity
@@ -162,6 +165,21 @@ def main(argv: list[str] | None = None) -> int:
             continue
         if line.upper().startswith("WAIT "):
             show(session.perform(Wait(int(line.split()[1]))).events)
+            continue
+        if line.upper().startswith("CRAFT "):
+            words = line.split()[1:]
+            split = next(
+                (i for i, word in enumerate(words) if word.upper() == "ON"),
+                len(words),
+            )
+            using, targets = tuple(words[:split]), tuple(words[split + 1 :])
+            print(f"> craft {' '.join(using)} on {' '.join(targets)}")
+            show(session.perform(Craft(using=using, targets=targets)).events)
+            continue
+        if line.upper().startswith("USE "):
+            item = line.split()[1]
+            print(f"> use {item}")
+            show(session.perform(Use(item)).events)
             continue
         optional = line.startswith("?")
         text = line.lstrip("?").lower()
