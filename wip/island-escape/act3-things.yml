@@ -35,6 +35,7 @@ entities:
       - decide-heading
       - wire-the-bus
       - throw-the-master-switch
+      - climb-in-and-fly
 
   # He is in the cockpit and he stays there until the player decides what to do
   # about it. The scenes are gated on the canopy being open, so the bones are a
@@ -115,7 +116,7 @@ entities:
     description:
       - "A frame of bamboo and rattan, standing over the vent. A bright little wheel of aluminium cups is bolted to its shaft in the mouth of the jet, spinning so fast it is only a haze, and on the other end of the shaft the pilot's spare motor, turned by something other than electricity, is humming. The charge panel hangs from the frame on a hook, with its wire running away down the tube into the dark."
     tags: [heat, steam, generator]
-    scenes: [look-at-the-generator, set-the-throttle]
+    scenes: [look-at-the-generator, set-the-throttle, recharge-the-cells]
 
   # ═══ WHAT YOU TAKE AWAY ═════════════════════════════════════════════════
   - id: pilots-journal

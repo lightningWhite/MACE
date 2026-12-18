@@ -1,0 +1,322 @@
+# ── Act IV, part two: the three flights (takeoff, squall line, landing) ──────
+# Tempo combat (docs/07-combat.md) against the air and the water, not against a
+# creature, the way the breakers were (act2b-combat.yml). Three fights, ONE set
+# of answers: the same five things the hands can do, whatever the sea or the sky
+# is trying. A player who learns them on the takeoff is better in the storm and
+# best on the landing. That is the whole design.
+#
+#   * The castaway has no moves of their own. The answers come from an item
+#     held in the hand: `nightjar-controls` (act4b-things.yml), given and
+#     equipped when you climb into the cockpit and taken away when you climb
+#     out. Its damage is "progress": every clean answer is a little more speed
+#     built, or a little more storm got through, or a little more height shed.
+#   * The opponents are not creatures. Their hitpoints are how far you have to
+#     go (speed to lift, storm to get through, height to lose); their moves are
+#     the things the air and the water do to a small float plane; their tells
+#     are what a pilot actually feels and sees.
+#   * Every defeat is a setback and not a death (the scenes that follow a lost
+#     fight leave you alive, hurt, and somewhere to try again or carry on).
+#
+# THE FIVE ANSWERS (defense `type` equals the move id, because `counters` name
+# defense TYPES; the damage-dealing one has the type `hold-steady`):
+#
+#   aileron-left    stick left:    left wing down, right wing up
+#   aileron-right   stick right:   right wing down, left wing up
+#   ease-back       stick back:    nose up
+#   nose-down       stick forward: nose down
+#   hold-her-steady power on, attitude held, keep going (the progress-maker,
+#                   and the only right answer to a feint)
+#
+# THE COUNTER MATRIX, as content (the physics the tells must respect):
+#
+#   Takeoff (south-east run, the monsoon from the north-east: on the LEFT)
+#     crosswind-lifts-left-wing  <- aileron-left   (into the wind)
+#     nose-digs-into-a-swell     <- ease-back
+#     porpoising                 <- nose-down      (ease the stick forward)
+#     feels-light (feint)        <- hold-steady (pulling up now would stall her)
+#
+#   The squall line
+#     downdraft                  <- ease-back
+#     updraft                    <- nose-down
+#     gust-lifts-right-wing      <- aileron-right  (stick right, right wing down)
+#     gust-lifts-left-wing       <- aileron-left
+#     lightning-dazzle (feint)   <- hold-her-steady (trust the gyro, not the eye)
+#
+#   The landing (Port San Vicente, the monsoon over the left shoulder)
+#     crosswind-drift            <- aileron-left   (into the wind)
+#     eddy-off-the-hill          <- aileron-right  (the right wing lifts)
+#     sinking-fast               <- ease-back      (flare)
+#     ballooning                 <- nose-down      (a touch)
+#     glassy-water (feint)       <- hold-her-steady
+moves:
+
+  # ── The answers (the controls grant these) ────────────────────────────────
+  - id: aileron-left
+    kind: defense
+    name: "Stick left"
+    type: aileron-left
+    cost: 2
+    mitigation: 0.5
+
+  - id: aileron-right
+    kind: defense
+    name: "Stick right"
+    type: aileron-right
+    cost: 2
+    mitigation: 0.5
+
+  - id: ease-back
+    kind: defense
+    name: "Stick back"
+    type: ease-back
+    cost: 2
+    mitigation: 0.5
+
+  - id: nose-down
+    kind: defense
+    name: "Stick forward"
+    type: nose-down
+    cost: 2
+    mitigation: 0.5
+
+  # The progress-maker, as `strike` is on land and `paddle-hard` was on the
+  # reef: power on, attitude held, and make way.
+  - id: hold-her-steady
+    kind: defense
+    name: "Hold her steady"
+    type: hold-steady
+    cost: 4
+    mitigation: 0.3
+    damage: {min: 1, max: 3, type: speed}
+
+  # ── The takeoff run ───────────────────────────────────────────────────────
+  # The Nightjar lifts off at about 55 knots. The run is made to the south-east
+  # from the arch, in the lee of the cliffs but not out of the monsoon, which
+  # comes from the north-east: on the left. A wind from the left lifts the left
+  # wing and heels her to the right; the answer is stick INTO the wind, left.
+  - id: crosswind-lifts-left-wing
+    name: "Gust under the left wing"
+    type: crosswind
+    tell: "A gust comes down the water from the north-east, on your left hand, a dark streak flattening the swell, and gets under the left wing. It lifts. The whole machine begins to heel to the right, and the right float bites into the water."
+    vagueTell: "A dark streak runs across the water towards you, and the left wing stirs."
+    windupMs: 4000
+    counters: [aileron-left]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    damage: {min: 1, max: 2, type: water}
+    cost: 3
+
+  - id: nose-digs-into-a-swell
+    name: "Nose into a swell"
+    type: nose-dig
+    tell: "The floats are ploughing, throwing a wall of spray, and the bow goes down into the back of a swell. Green water sweeps up the windscreen and she checks, dragged as if by a rope. The nose is too low."
+    vagueTell: "A swell stands up ahead, and the bow is going down towards it."
+    windupMs: 4000
+    counters: [ease-back]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    damage: {min: 1, max: 2, type: water}
+    cost: 3
+
+  - id: porpoising
+    name: "Porpoising"
+    type: porpoise
+    tell: "She is up on the step, and the floats begin to bounce: bump, bump, bump, the nose see-sawing, each bounce a little higher than the last. She is porpoising, and it is getting worse."
+    vagueTell: "She bounces. And bounces again."
+    windupMs: 3800
+    counters: [nose-down]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    damage: {min: 1, max: 3, type: water}
+    cost: 3
+
+  # The feint. At forty-five knots she goes light on the water and every
+  # instinct says pull her off. She is not flying yet; pulled off now she would
+  # stall and slam back. Hold her steady and let the speed build.
+  - id: feels-light
+    name: "She feels light"
+    type: feint
+    feint: true
+    tell: "She feels light. The stick has gone soft in your hand, the floats are skipping, and the airspeed needle is at forty-five. Every nerve says pull her off. She is not at flying speed yet. Pulled off now, she would stall."
+    vagueTell: "She goes light, and the stick goes soft."
+    windupMs: 3800
+    counters: [hold-steady]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    cost: 2
+
+  # ── The squall line ───────────────────────────────────────────────────────
+  # A line of cumulonimbus across the monsoon, as they are in the amihan: a
+  # black wall with a shelf cloud, rain in grey ropes, a downdraft and an
+  # updraft either side of every cell, and lightning.
+  - id: downdraft
+    name: "Downdraft"
+    type: sink
+    tell: "The nose drops, and the altimeter begins to unwind: eight hundred, seven-fifty, seven hundred. A downdraft has you by the belly and the sea is coming up."
+    vagueTell: "The altimeter starts to unwind."
+    windupMs: 3600
+    counters: [ease-back]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    damage: {min: 3, max: 5, type: air}
+    cost: 4
+
+  - id: updraft
+    name: "Updraft"
+    type: lift
+    tell: "A hand under the belly: she balloons up into the cloud, the climb needle pinned, and the airspeed bleeds off: ninety, eighty, seventy. The nose is rising and she is slowing, towards a stall."
+    vagueTell: "She balloons, and the airspeed begins to fall."
+    windupMs: 3600
+    counters: [nose-down]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    damage: {min: 3, max: 5, type: air}
+    cost: 4
+
+  - id: gust-lifts-right-wing
+    name: "Gust under the right wing"
+    type: gust-right
+    tell: "A gust slams into the right wing and lifts it. The horizon swings, the left wing dropping, and she begins to roll to the left."
+    vagueTell: "A thump on the right wing, and the horizon tilts."
+    windupMs: 3400
+    counters: [aileron-right]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    damage: {min: 3, max: 5, type: air}
+    cost: 4
+
+  - id: gust-lifts-left-wing
+    name: "Gust under the left wing"
+    type: gust-left
+    tell: "A gust slams into the left wing and lifts it. The horizon swings, the right wing dropping, and she begins to roll to the right."
+    vagueTell: "A thump on the left wing, and the horizon tilts."
+    windupMs: 3400
+    counters: [aileron-left]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    damage: {min: 3, max: 5, type: air}
+    cost: 4
+
+  # The feint. Lightning at close range dazzles you, and in the cloud, with the
+  # sky and the sea the same grey, the inner ear is a liar: it says you are in
+  # a bank. The turn-and-bank says wings level. The answer is not to do
+  # anything to the controls: hold the attitude, trust the instruments.
+  - id: lightning-dazzle
+    name: "Lightning, and the horizon tilts"
+    type: feint
+    feint: true
+    tell: "A white flash, close enough that you feel it. The world goes out, and when it comes back the horizon seems to tilt, forty degrees, and every inner-ear nerve says you are in a bank. The gyro says wings level. Believe the gyro."
+    vagueTell: "A flash, and the horizon seems to lean."
+    windupMs: 3400
+    counters: [hold-steady]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    cost: 2
+
+  # ── The landing ───────────────────────────────────────────────────────────
+  # Port San Vicente, inside Palaui Island, a sheltered reach, but the monsoon
+  # still comes over the hill: from the left, in gusts, with eddies in the lee.
+  # A landing is a controlled descent, a flare, and a hold-off; each of those
+  # can go wrong in one way, and the water gives its own illusion.
+  - id: crosswind-drift
+    name: "Crosswind drift"
+    type: drift
+    tell: "The wind is on your left, and the shore, through the left side of the canopy, is sliding sideways: you are being blown off your line. The left wing lifts as the wind gets under it, and the right float will touch first."
+    vagueTell: "The shoreline begins to slide sideways."
+    windupMs: 3600
+    counters: [aileron-left]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    damage: {min: 2, max: 3, type: water}
+    cost: 3
+
+  - id: eddy-off-the-hill
+    name: "Eddy off the hill"
+    type: eddy
+    tell: "The wind curls round the shoulder of Palaui and takes you from the other side, a thump under the right wing. The right wing lifts, and the left float drops towards the water."
+    vagueTell: "A thump under the right wing."
+    windupMs: 3400
+    counters: [aileron-right]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    damage: {min: 2, max: 3, type: water}
+    cost: 3
+
+  - id: sinking-fast
+    name: "Too steep, too fast"
+    type: sink-rate
+    tell: "You are sinking too fast and the nose is low. The water is rushing up at you, white-flecked, with the floats pointing at it like a pair of knives. It is time to flare."
+    vagueTell: "The water begins to rush up."
+    windupMs: 3600
+    counters: [ease-back]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    damage: {min: 2, max: 4, type: water}
+    cost: 4
+
+  - id: ballooning
+    name: "Ballooning"
+    type: balloon
+    tell: "You flared too hard. She climbs, floating, ten feet above the water, the speed bleeding off, the nose high. In a moment she will stall and drop the whole ten feet."
+    vagueTell: "She floats up off the water, and the speed falls."
+    windupMs: 3600
+    counters: [nose-down]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    damage: {min: 2, max: 4, type: water}
+    cost: 4
+
+  # The feint. A sheltered bay at the lee of an island can lie as flat as
+  # glass, and glass has no texture: there is nothing to judge a height by.
+  # The urge is to keep poking at the controls. The answer is to hold the
+  # attitude and let her settle.
+  - id: glassy-water
+    name: "Glassy water"
+    type: feint
+    feint: true
+    tell: "The water goes to glass. There is no ripple and no texture, and the height of the floats above it is anyone's guess. Every instinct says to poke at the stick. Hold the attitude, and let her settle."
+    vagueTell: "The water goes flat as glass."
+    windupMs: 3600
+    counters: [hold-steady]
+    range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+    cost: 2
+
+
+combatProfiles:
+
+  # The run. A tutorial: clear tells, one thing at a time, in the order a real
+  # takeoff throws them: the floats ploughing, the gust, the porpoise, and the
+  # false lightness before the lift.
+  - id: takeoff-profile
+    name: "The takeoff run"
+    moves: [crosswind-lifts-left-wing, nose-digs-into-a-swell, porpoising, feels-light]
+    aggression: 0.7
+    feintChance: 0.0
+    tellClarity: 1.0
+    fleeThreshold: 0.0
+    windedText: "The swell eases, and for a few seconds the water is only water, and she gathers way."
+    tiredText: "The sea is flattening as the speed comes on."
+    patterns:
+      - {sequence: [nose-digs-into-a-swell, crosswind-lifts-left-wing, porpoising, feels-light], weight: 50}
+      - {sequence: [crosswind-lifts-left-wing, nose-digs-into-a-swell, porpoising, feels-light], weight: 30}
+      - {sequence: [nose-digs-into-a-swell, porpoising, crosswind-lifts-left-wing, feels-light], weight: 20}
+
+  # The line. Both gusts, both vertical drafts and the dazzle, in an order a
+  # player can learn: sink then lift (the cell's two halves), a roll either way,
+  # and the lightning.
+  - id: squall-profile
+    name: "The squall line"
+    moves: [downdraft, updraft, gust-lifts-right-wing, gust-lifts-left-wing, lightning-dazzle]
+    aggression: 0.75
+    feintChance: 0.0
+    tellClarity: 0.85
+    fleeThreshold: 0.0
+    windedText: "The cell passes, and for a few breaths the air is only rough."
+    tiredText: "The cloud is thinning ahead, a bar of lighter grey."
+    patterns:
+      - {sequence: [downdraft, gust-lifts-right-wing, updraft, lightning-dazzle], weight: 40}
+      - {sequence: [gust-lifts-left-wing, updraft, downdraft, lightning-dazzle], weight: 35}
+      - {sequence: [updraft, gust-lifts-right-wing, gust-lifts-left-wing, downdraft, lightning-dazzle], weight: 25}
+
+  # The approach. A drift, an eddy, the sink and the balloon, and the glassy
+  # water at the end of it: a flare, a hold-off and a touch.
+  - id: landing-profile
+    name: "The landing"
+    moves: [crosswind-drift, eddy-off-the-hill, sinking-fast, ballooning, glassy-water]
+    aggression: 0.7
+    feintChance: 0.0
+    tellClarity: 0.9
+    fleeThreshold: 0.0
+    windedText: "The gusts ease, and the bay opens out ahead, long and sheltered."
+    tiredText: "The water is coming up to meet you."
+    patterns:
+      - {sequence: [crosswind-drift, sinking-fast, ballooning, glassy-water], weight: 45}
+      - {sequence: [eddy-off-the-hill, crosswind-drift, sinking-fast, glassy-water], weight: 30}
+      - {sequence: [crosswind-drift, eddy-off-the-hill, sinking-fast, ballooning, glassy-water], weight: 25}

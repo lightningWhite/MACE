@@ -91,6 +91,7 @@ story:
       after: [fire-in-the-mountain]
     - id: the-last-flight
       title: Take off, fly through the storm, and land
+      realizedBy: [quests/the-last-flight, scenes/climb-in-and-fly, scenes/preflight, scenes/takeoff-fight, scenes/squall-arm, scenes/landing-fight, scenes/back-in-the-cave, scenes/recharge-the-cells, entities/nightjar-controls, entities/the-takeoff-run, entities/the-squall-line, entities/the-landing]
       notes: >
         Takeoff, the storm and the landing are fights against the sea and the
         air. A wrong heading gets you shot at or lost, and the storm carries
@@ -98,6 +99,7 @@ story:
       after: [where-in-the-world]
     - id: home
       title: Rescued, and the pilot's story told
+      realizedBy: [scenes/arrival-bangka, scenes/arrival-navy, scenes/arrival-handover, scenes/epilogue-hangar, scenes/epilogue-nightjar, scenes/epilogue-photographs, scenes/epilogue-volcano, scenes/epilogue-duluth, scenes/epilogue-honours, scenes/epilogue-cairn, scenes/epilogue-last]
       after: [the-last-flight]
   stubs:
     - {id: castaway, kind: character, name: "You, the castaway", becomes: entities/castaway}

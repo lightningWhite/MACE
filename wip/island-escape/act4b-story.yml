@@ -1,0 +1,741 @@
+# ── Act IV, part two: The Last Flight (game days 10-14) ──────────────────────
+# The plane is charged and mended and you know where you are and which way you
+# mean to go. This part is the flight, and what comes after it.
+#
+# THE SHAPE (a chain of scenes, one fight each, so nothing in the menu can be
+# used mid-flight; every beat is a `goto`):
+#
+#   climb in -> (Eli) -> high water and daylight? -> pre-flight -> cast off
+#     -> THE TAKEOFF RUN (fight 1)  win: airborne   lose: abort, back to the cave
+#     -> the first leg, by heading
+#     -> THE SQUALL LINE (fight 2; every heading meets it; a lost one is a
+#        battered passage, not a retry)
+#     -> by heading:
+#          santa-ana  the coast, then THE LANDING (fight 3), then the rescue,
+#                     and the win (game.yml `onWin`: the epilogue)
+#          taiwan / west / east  the wrong coast, then turn back, a ditching,
+#                     a night adrift, the cave; the batteries are flat, the
+#                     heading flags are cleared, and the rig is run again.
+#
+# THE TIDE. Floating her out of the arch needs HIGH WATER and DAYLIGHT. The
+# tide is a rule over the clock (world.yml): phase = (world.tick - 10) % 25;
+# high water is phase 12 to 19; the four waits below (a bucket of phases each)
+# bring any phase into the window. Daylight is the day parts dawn and day.
+#
+# THE FLAGS (all on `player`):
+#   in-flight        set at cast-off, cleared on every way out of the air; the
+#                    chart's "decide where to fly" is hidden while it is set
+#                    (act4a-story.yml), so a heading cannot be changed in the air
+#   eli-aboard       Eli's remains came home in the plane (wrapped in silk,
+#                    behind the seat): the epilogue has an honour guard
+#   tried-taiwan / tried-west / tried-east    a wrong heading has been flown
+#   needs-recharge   the batteries are flat after a wrong heading: the
+#                    generator's quick re-run (`recharge-the-cells`) is on offer
+#                    in place of the first long charge
+#   battered         the squall was lost
+#   rough-landing    the landing was lost: she is down, and damaged
+#   landed, rescued  the two stages of the quest
+#
+# VOLCANO. Lose conditions are judged before win conditions (engine `_judge`),
+# so an eruption at the exact moment of a win still loses; nothing after the
+# landing advances the clock, so a player who has landed has won.
+quests:
+
+  - id: the-last-flight
+    name: "The Last Flight"
+    summary: "A plane that will fly, a heading, a squall line, and a bay on the coast of Luzon."
+    stages:
+      - id: fly
+        journal: "She is charged, her float is mended, and the pencilled number in the margin of the chart is the way home. Climb in and fly. She can only leave the cave on a top of the tide, in daylight: the arch has a rock bar across its lip, and at low water she would sit on it. The run will be made to the south-east, with the monsoon on your left hand. If she comes back flat, the rig up the tube is still standing; run it again and choose again."
+        complete:
+          - {flag: {entity: player, flag: landed}}
+      - id: come-home
+        journal: "You are down, and alive, and the Nightjar is on the water in a bay on the coast of Luzon. Hand her over to people who will look after her, and the pilot's book, and the pilot."
+        complete:
+          - {flag: {entity: player, flag: rescued}}
+    # The epilogue is played from here, before the win is judged, because a
+    # game that has ended follows no `goto` (engine `_settle`): the long chain
+    # (hangar, history, photographs, the mountain, Duluth) is this quest's
+    # onComplete, and the single closing scene is game.yml's `onWin`.
+    onComplete:
+      - {playScene: epilogue-hangar}
+
+scenes:
+
+  # ═══ CLIMBING IN ════════════════════════════════════════════════════════
+  # Offered from the plane. Needs the charge, the patch and a chosen heading.
+  # The rest (Eli, the tide, the light) is checked on the way, with a scene to
+  # explain each thing that is not right yet.
+  - id: climb-in-and-fly
+    prompt: "Climb in and fly"
+    visible:
+      - {flag: {entity: player, flag: batteries-charged}}
+      - {flag: {entity: player, flag: float-patched}}
+      - {flag: {entity: player, flag: heading-chosen}}
+    when: [{flag: {entity: player, flag: laid-eli-to-rest}}]
+    else: eli-in-the-seat
+    goto: flight-check
+
+  # He is in the seat, and she cannot fly with him in it. Two ways to keep both
+  # of the things the letter asked: take the aeroplane home, and do not leave him
+  # in this cave. One is the cairn already built (lay-him-to-rest, act3-story.yml);
+  # the other is to bring him.
+  - id: eli-in-the-seat
+    visible: false
+    say:
+      - "You put a hand on the canopy rail, and stop. He is still in the seat, with his hands in his lap and the silver bar on his collar. You could not fly her with him there, and you could not leave him, and the only way to do both is to give him a better place."
+      - "The letter said two things. Take the aeroplane home. And, if you are able, please do not leave me in this cave."
+    choices:
+      - prompt: "Wrap him in the parachute silk and take him home"
+        goto: take-him-home
+      - prompt: "Lay him to rest here, in the cave, with stones over him"
+        effects:
+          - {playScene: lay-him-to-rest}
+        goto: climb-in-and-fly
+      - prompt: "Not yet"
+        effects:
+          - {say: ["You take your hand off the canopy rail. There is no hurry, except that there is, and it is the mountain."]}
+
+  - id: take-him-home
+    visible: false
+    say:
+      - "You take the flight jacket from the back of the seat, the leather one with the fleece collar, and lay it out on the shingle. He weighs almost nothing. You lift him out the way you would lift a sleeping child, one arm under the shoulders and one under the knees, and lay him on the jacket, and fold it over him."
+      - "What is left of the parachute pack is still in the cockpit, a great swathe of white silk folded flat as a cushion. You shake it out in the green light, and the whole cave seems to fill with a soft, shifting whiteness, as if the arch had let in a cloud. You wrap him in it, and bind it with the white shroud lines, round and round, the way sailors used to bind one of their own for the sea, except that you are binding him for the air."
+      - "There is a narrow compartment behind the seat, where the chart case was wedged. She was built to carry one man and a camera, and the man has hardly any weight left. You lay him in, and strap him down, and you say what you can remember of the hymn, and it is not many words, and it is enough. In your hand are the things he wore round his neck: a pair of thin plates on a chain. You keep them, to hand over."
+      - "He is coming home. That was what he asked for, in the end. It was not much to ask."
+    effects:
+      - {giveItem: {actor: player, item: dog-tags, qty: 1}}
+      - {setFlag: {entity: player, flag: eli-aboard}}
+      - {setFlag: {entity: player, flag: laid-eli-to-rest}}
+      - {removeEntity: pilots-remains}
+      - {adjustStat: {actor: player, stat: stamina, delta: -3, reason: "lifting him"}}
+      - {advanceTime: {ticks: 2}}
+    goto: climb-in-and-fly
+
+  # ── The tide and the light ────────────────────────────────────────────────
+  - id: flight-check
+    visible: false
+    when:
+      - {dayPart: [dawn, day]}
+      - {expr: "(world.tick - 10) % 25 >= 12 and (world.tick - 10) % 25 < 20"}
+    else: flight-wait
+    goto: preflight
+
+  # The explanation, and the waits. Phase = (world.tick - 10) % 25, high water
+  # at 12 to 19. From 8-11 four ticks bring it on, from 4-7 eight, from 0-3
+  # twelve, from 20-24 eighteen, and each lands inside the window. (Ticks are
+  # half hours.)
+  - id: flight-wait
+    visible: false
+    say:
+      - "You stand at the foot of the shelf and look out through the arch, and do the sum that the pilot did, and he did it with his life in it."
+      - {text: "It is dark, or very nearly, and she was built to go out at first light. A silent aircraft, a strange sea, and a rock bar you cannot see: no. Not in the dark.", when: {dayPart: [dusk, night]}}
+      - {text: "Low water. The rock bar across the lip of the arch stands clear of the sea, black and weeded, and every swell breaks on it. You could not float a bath-tub over it, let alone a float plane.", when: [{dayPart: [dawn, day]}, {expr: "(world.tick - 10) % 25 < 5"}]}
+      - {text: "The tide is on the move. The bar is awash, and the swell works over it in fits, sometimes clear and sometimes not. It is not deep enough yet, or it is no longer deep enough.", when: [{dayPart: [dawn, day]}, {expr: "((world.tick - 10) % 25 >= 5 and (world.tick - 10) % 25 < 12) or (world.tick - 10) % 25 >= 20"}]}
+      - "She can only leave on a top of the tide, in daylight, when the bar is a fathom under and the arch has all the headroom she needs. That is a few hours at a time, twice a day, and an hour later every day."
+    choices:
+      - prompt: "Wait for first light"
+        when: [{dayPart: [dusk, night]}]
+        effects:
+          - {advanceTime: {until: {dayPart: [dawn]}}}
+        goto: climb-in-and-fly
+      - prompt: "Wait for the tide to make (about two hours)"
+        when:
+          - {dayPart: [dawn, day]}
+          - {expr: "(world.tick - 10) % 25 >= 8 and (world.tick - 10) % 25 < 12"}
+        effects:
+          - {advanceTime: {ticks: 4}}
+        goto: climb-in-and-fly
+      - prompt: "Wait for the tide to make (about four hours)"
+        when:
+          - {dayPart: [dawn, day]}
+          - {expr: "(world.tick - 10) % 25 >= 4 and (world.tick - 10) % 25 < 8"}
+        effects:
+          - {advanceTime: {ticks: 8}}
+        goto: climb-in-and-fly
+      - prompt: "Wait for the tide to make (about six hours)"
+        when:
+          - {dayPart: [dawn, day]}
+          - {expr: "(world.tick - 10) % 25 < 4"}
+        effects:
+          - {advanceTime: {ticks: 12}}
+        goto: climb-in-and-fly
+      - prompt: "Wait for the next tide (about nine hours)"
+        when:
+          - {dayPart: [dawn, day]}
+          - {expr: "(world.tick - 10) % 25 >= 20"}
+        effects:
+          - {advanceTime: {ticks: 18}}
+        goto: climb-in-and-fly
+      - prompt: "Not now"
+        effects:
+          - {say: ["You turn away from the arch. It will be there at the next high water, and so, God willing, will she."]}
+
+  # ═══ THE COCKPIT ════════════════════════════════════════════════════════
+  - id: preflight
+    visible: false
+    say:
+      - "You go down the shingle to her and put a hand on the float strut, and then on the cold, smooth skin of the wing, and stand there a moment with the whole of the cave in your ears: the swell going in and out of the arch, and the drip of the roof, and nothing from her at all."
+      - "The sea is up. It is a fathom deep over the rock bar, green and clear, and the swell comes through the arch smooth and slow, and lifts the shingle at the foot of the shelf and sets it down. The light is the light of morning at high water: green and gold, moving on the roof. This is the moment he wrote about."
+      - "You climb up on the float and over the coaming, and settle into the seat. It is a very small cockpit, built for a man a good deal smaller than you, and it is dry, and cool, and smells of leather and old metal, and a little of the sea. The stick is under your hand. The harness buckles in a single heavy clasp. You tighten it."
+      - {text: "You lift the red guard on the master switch, and throw it.", when: {not: {flag: {entity: player, flag: woke-the-nightjar}}}}
+      - {text: "You lift the red guard on the master switch. It is still on, from the last time.", when: {flag: {entity: player, flag: woke-the-nightjar}}}
+      - "A hum: the turn-and-bank gyro, spooling up. The voltmeter rises to twenty-eight. The charge gauge, where on any other aircraft there would be a fuel gauge, stands at FULL, or very nearly. There is a strip of masking tape across the top of the panel, and on it, in pencil, in capitals, in a hand you know very well: TAKEOFF: NOSE DIGS = BACK. PORPOISE = FORWARD, NEVER BACK. LIGHT BEFORE 55 = HOLD HER. X-WIND = STICK INTO IT. LANDING: FLARE = BACK. BALLOON = FORWARD, A TOUCH. GLASS = HOLD HER."
+      - {text: "You read it twice. He wrote that for himself, and left it for whoever came next.", pause: true}
+    choices:
+      - prompt: "Run the pre-flight checks"
+        goto: preflight-checks
+      - prompt: "Cast off"
+        goto: cast-off
+      - prompt: "Climb out for now"
+        effects:
+          - {say: ["You undo the harness, and climb out on to the float, and down on to the shingle, and stand looking at her, with the tide going out of the arch in a long green sigh."]}
+
+  # The checklist, done properly: a great deal is learnt here, and only once,
+  # and every line of it is the answer to something in the next hour.
+  - id: preflight-checks
+    visible: false
+    say:
+      - "You go through it the way he would have, aloud, because it is a thing a person says aloud. Master switch: on. Voltage: twenty-eight. Pitot: cover off, and the airspeed needle sits at zero where it should. Altimeter: you turn the knob until it reads nothing at all, because you are sitting on the sea."
+      - "Controls, free and correct. Stick left, and you look out along the wing: the left aileron on the trailing edge goes up, the right goes down, and the left wing wants to go down and the right to come up. Right. Stick right, and they swap. Stick back, and over your shoulder the elevator on the tail comes up and her nose will follow it. Stick forward, and the reverse. Rudder pedals: the water rudders, one on the back of each float, answer."
+      - "Trim: neutral. Floats: the port one has a black glaze of pitch on its flank, and sits as high on the water as the other. The compass swings and settles, the card steady in its fluid. The wind: you look at the water through the arch. Twenty knots, from the north-east, and the cliffs will take the worst of it off the water. The run will be made out of the arch to the south-east, a mile of open sea, with the monsoon coming across the run from your left hand."
+      - "What a crosswind does: it gets under the wing it is blowing on, and lifts it. A wind from the left lifts the left wing, and the whole machine heels to the right, and the right float digs. You bring the lifted wing down with the stick: into the wind. That is the rule, and it is the rule for takeoff and for landing and for every gust there is. Whichever wing goes up, the stick goes that way to bring it down."
+      - "Nose into a swell, or sinking too fast: back. A nose too high, ballooning, slowing: forward. Porpoising: the floats bouncing, the nose see-sawing: forward, never back. And the last one, the hardest, which is not to do anything at all: when she goes light before she is flying, or the horizon tilts in a flash of lightning and the gyro says level, you hold her steady, and you trust the instruments."
+      - "She will lift off at about fifty-five knots. Cruise is ninety. Your whole life, from here, is the number on the dial."
+    goto: preflight-ready
+
+  - id: preflight-ready
+    visible: false
+    say:
+      - "The motors are a faint hum, and the two big loops of the propellers are turning, and you cannot hear them."
+    choices:
+      - prompt: "Cast off"
+        goto: cast-off
+      - prompt: "Climb out for now"
+        effects:
+          - {say: ["You undo the harness, and climb out on to the float, and down on to the shingle."]}
+
+  # ═══ THE TAKEOFF ════════════════════════════════════════════════════════
+  # What is in the hand when the fight starts is what answers: the stick. The
+  # spear, if it was in the hand, goes back to the pack.
+  - id: cast-off
+    visible: false
+    say:
+      - "You cast off the two mooring lines, and the swell takes her at once and lifts her off the shingle, and for a moment she floats free in the cave with nothing holding her but the sea. You ease the throttle forward. The two motors take up with a rising hiss, and there is no other sound. The Nightjar glides across the green water of the cave towards the arch, with the light getting brighter, and you duck, instinctively, though you do not need to. She goes under the lip of the arch with a foot to spare. And then you are out."
+      - "The open sea. A mile of it, to the south-east, in the lee of the cliffs and not out of the monsoon: a short, steep sea, white-flecked, and across it, from your left hand, the wind. You turn her round into the long water, and settle your hand on the stick. The island is behind you. The airspeed needle lies on the pin. You put the throttle to the stop."
+    effects:
+      - {setFlag: {entity: player, flag: in-flight}}
+      - {setFlag: {entity: player, flag: woke-the-nightjar}}
+      - {unequip: {actor: player, slot: mainHand}}
+      - {giveItem: {actor: player, item: nightjar-controls, qty: 1}}
+      - {equip: {actor: player, item: nightjar-controls}}
+      - {setStat: {actor: player, stat: stamina, value: 34}}
+      - {advanceTime: {ticks: 1}}
+    goto: takeoff-fight
+
+  - id: takeoff-fight
+    visible: false
+    say:
+      - "She accelerates, and the floats plough, and the spray comes up in sheets on either side. Ten knots. Twenty. The sea is making a good deal more of her than you would like."
+    effects:
+      - startCombat:
+          against: [the-takeoff-run]
+          canFlee: false
+          onWin: takeoff-won
+          onLose: takeoff-aborted
+
+  # LOSE: chop the power. She settles, a float strut groans, and you are back
+  # at the cave mouth with the tide still up (or not). No charge is lost to
+  # speak of, and you may try again.
+  - id: takeoff-aborted
+    visible: false
+    say:
+      - "You chop the power. The note of the motors falls away, and she settles off the step with a long hissing slide, and the spray comes down on the canopy like rain. Somewhere in the left float a strut groans, a deep, sick, metal note, and goes on groaning, and stops. You sit with your heart going, and let the swell carry her back to the arch."
+      - "She is not damaged. Not much. A strut has taken a hard knock, and a seam has wept, and you have a sore shoulder where the harness took you. She is not hurt in the way that matters, and neither are you. You nose her back under the lip of the arch, and into the green light of the cave, and tie her to the shingle with hands that are not entirely steady."
+      - "A takeoff you abort is a takeoff you can fly again. The sea will still be there. It has a pattern, and so does she."
+    effects:
+      - {unequip: {actor: player, slot: mainHand}}
+      - {takeItem: {actor: player, item: nightjar-controls, qty: 1}}
+      - {setFlag: {entity: player, flag: in-flight, value: false}}
+      - {setStat: {actor: player, stat: hitpoints, value: 20}}
+      - {advanceTime: {ticks: 3}}
+
+  # WIN: she lifts. The last look at the island.
+  - id: takeoff-won
+    visible: false
+    say:
+      - "The needle crosses forty. Forty-five: she feels light, and the stick goes soft in your hand, and you hold it, and you do not pull. Fifty. The spray thins, and the floats hum, and then they stop humming, and there is nothing under you but a wind. Fifty-five knots. She lifts."
+      - "She lifts, and the sea goes away from under her, quietly, with no noise of an engine, no thunder, only the sound of the wind in the wires and the click of the instruments. You hold her low until the speed comes up to seventy, and then you ease the stick back, and she climbs. Two hundred feet. Five hundred. A thousand."
+      - "You bank to the right, gently, with the stick a little to the right and a little back, and the island swings round beneath the wing. Lazarus Rock. A black cone, steep-sided, green at the foot, bare at the top, with the cliffs on the windward side white with surf. Above the crater a plume of white stands up out of the mountain, thicker than it was, and leans away to the south-west on the monsoon. The arch is a black thumbprint at the foot of the cliff. You cannot see the cairn. You cannot see anything of him, and you look for a long time, anyway."
+      - {text: "Eighty-two years. He wrote: if this mountain had a breath of fire left in it. It had. You are in the air on it.", pause: true}
+    effects:
+      - {advanceTime: {ticks: 1}}
+    goto: cruise-santa-ana
+
+  # ═══ THE FIRST LEG ══════════════════════════════════════════════════════
+  # Dispatch by heading. Each leg ends at the squall line, which every heading
+  # meets: the monsoon's squall lines run across the whole of the sea.
+  - id: cruise-santa-ana
+    visible: false
+    when: [{flag: {entity: player, flag: heading-santa-ana}}]
+    else: cruise-taiwan
+    say:
+      - "You settle her on two-one-four, with the chart folded on your knee and the pencilled number in the margin. The monsoon is behind you now, on your tail, twenty knots of it, and the groundspeed is a hundred and ten: the dive watch says thirty-seven minutes to the coast. The whole sky ahead is blue and grey, with a great deal of white, and the sea below is the colour of slate, striped with streaks of foam."
+      - "Twenty minutes out, you see the wall."
+    goto: squall-arm
+
+  - id: cruise-taiwan
+    visible: false
+    when: [{flag: {entity: player, flag: heading-taiwan}}]
+    else: cruise-west
+    say:
+      - "You turn left, through east and north, to three-two-one. The monsoon, which was on your left when you took off, comes round to your right: a steady twenty knots on the right beam, pushing you off the line towards the south-west, and you crab into it, with the nose a little to the right of where you want to go. It gives you nothing. It takes a little off your groundspeed and nothing off your charge, and the gauge, which stood at FULL, is not standing quite so high."
+      - "Half an hour out, you see the wall."
+    goto: squall-arm
+
+  - id: cruise-west
+    visible: false
+    when: [{flag: {entity: player, flag: heading-west}}]
+    else: cruise-east
+    say:
+      - "You turn right, through south, to two-seven-zero. The monsoon, which was on your left when you took off, comes over your right shoulder, a quartering tailwind, and takes a little weight off the stick. The groundspeed, by the dive watch, is a little over a hundred. It is the easiest line on the chart. The sea is empty, and the sky above it is wide."
+      - "Half an hour out, you see the wall."
+    goto: squall-arm
+
+  - id: cruise-east
+    visible: false
+    say:
+      - "You turn left, a little less than a quarter turn, to zero-nine-zero. The monsoon, which was on your left, comes in over your left bow, a headwind of fourteen knots and a crosswind of fourteen, and the groundspeed, by the dive watch and the clock, is not ninety but seventy-six. The sea is a long, slow, empty slate. Nothing. Not a ship. Not a bird."
+      - "Half an hour out, you see the wall."
+    goto: squall-arm
+
+  # ═══ THE SQUALL LINE ════════════════════════════════════════════════════
+  - id: squall-arm
+    visible: false
+    say:
+      - "It is a squall line, as the monsoon makes in the winter: a long black bar across the whole of the sky from left to right, with a shelf of cloud like a lid on the top of it, and under the shelf the rain hanging in grey ropes, and in the ropes, now and then, a flicker. There is no way round. It runs to the horizon on both hands. Fifteen miles through, the pilots say, or less if you are lucky."
+      - "You tighten the harness, and put your hand a little lighter on the stick. She goes in, and the light goes out."
+    effects:
+      - {setStat: {actor: player, stat: stamina, value: 34}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 8, reason: "a quiet half hour"}}
+      - startCombat:
+          against: [the-squall-line]
+          canFlee: false
+          onWin: squall-won
+          onLose: squall-lost
+
+  # WIN: through, into clear air.
+  - id: squall-won
+    visible: false
+    say:
+      - "And then, with no warning, there is light. The rain stops as if a door had shut behind you, and she comes out of the back of the cloud into a clear, rinsed, washed blue air, with a bar of sunlight lying across the sea ahead like a road. You are wet through, and shaking, and she is whole. You look back. The wall is a black cliff standing on the water, flickering, and getting smaller."
+    goto: after-storm
+
+  # LOSE: a storm you cannot retry mid-air. She is thrown about like a leaf, and
+  # you come out the far side hurt, shaken, and lower than you would like, with
+  # the sea a few hundred feet below. But she holds.
+  - id: squall-lost
+    visible: false
+    say:
+      - "It takes you. There is no other word for it. Something enormous takes the Nightjar in its fist and throws her down, and up, and over, and for a time you do not know which way is which, or what the instruments say, or whether there is a sea. You hang in the harness with your hands locked on the stick and your teeth shut on your tongue, and the cloud lights up white and goes black and lights up again."
+      - "And then you are out of it. Low, a few hundred feet over the sea, with your head ringing and your mouth full of blood, and the wings level, because she is a better aircraft than you are a pilot, and she has flown herself out of it, and you realise that she was built by someone who was trying to keep a man alive. She is whole. You are not, quite, but you will do."
+    effects:
+      - {setStat: {actor: player, stat: hitpoints, value: 8}}
+      - {setFlag: {entity: player, flag: battered}}
+    goto: after-storm
+
+  # ═══ AFTER THE STORM: the right coast, or the wrong ones ════════════════
+  - id: after-storm
+    visible: false
+    when: [{flag: {entity: player, flag: heading-santa-ana}}]
+    else: after-storm-taiwan
+    say:
+      - "A faint grey line comes up ahead, low and long, with a green wall behind it: the Sierra Madre, the mountains of Luzon, rising out of the haze like the back of a sleeping animal. There is no mistaking it. A coast. A real, solid, continental coast, with rivers and roads and trees, and, if you did the sum right, a bay."
+      - "You turn a little to the left, along the line of the coast, and there, out to your left, small and white on a green hill on a green island, stands a lighthouse. Palaui Island, and on its seaward point the Cape Engaño lighthouse, a Spanish tower of the eighteen-nineties, built to guard this coast against everything the sea sends. It is the oldest thing you have seen since you came ashore, apart from the aeroplane you are flying. You could cry."
+      - "Between the island and the mainland, a long, wide reach of sheltered water opens out, with a little town on the shore, a cluster of roofs and a pier, and a grey ship at anchor, and a runway beyond, by the water. Port San Vicente. Camilo Osias Naval Base. You have found the one place on this coast where there is someone who will know what to do with you."
+      - {text: "And the wind is going round the hill.", pause: true}
+    goto: landing-arm
+
+  # ── The way in: the landing ───────────────────────────────────────────────
+  - id: landing-arm
+    visible: false
+    say:
+      - "You throttle back. The roar of the wind in the wires drops to a hiss, and she begins to sink. Two thousand feet. One thousand. Below you the water of the bay goes from slate to green, and the reach lies open, long and calm, with the little rafts of the fish-pens in rows. Flaps, if she had them. Trim. You line up on the long axis of the reach, heading about south-east, with the monsoon coming over the hill, from your left, and a good deal gustier than it was at sea."
+    effects:
+      - {setStat: {actor: player, stat: stamina, value: 34}}
+      - {adjustStat: {actor: player, stat: hitpoints, delta: 8, reason: "a few quiet minutes"}}
+      - {advanceTime: {ticks: 1}}
+    goto: landing-fight
+
+  - id: landing-fight
+    visible: false
+    say:
+      - "Four hundred feet. The shore, on your left, goes sliding sideways."
+    effects:
+      - startCombat:
+          against: [the-landing]
+          canFlee: false
+          onWin: landing-won
+          onLose: landing-rough
+
+  # WIN: down.
+  - id: landing-won
+    visible: false
+    say:
+      - "She comes down out of the air as gently as a leaf on a pond. The floats kiss the water, a long hiss and a heave, and a wake rolls out on either side, and she settles. She is on the water. She has a bow wave. You are floating, in a bay, on the coast of the Philippines, in a plane that has been waiting eighty-two years to put down on water that was not in a cave."
+      - "You throttle back to nothing. The motors run down, and the loops of the propellers slow, and stop. For the first time since you climbed out of the sea on to a black beach with a wet shirt and a knife, there is nothing to do. You sit with your hands in your lap, in the seat of a dead man's aeroplane, with the canopy streaked with spray, and let the bay rock you."
+    effects:
+      - {unequip: {actor: player, slot: mainHand}}
+      - {takeItem: {actor: player, item: nightjar-controls, qty: 1}}
+      - {setFlag: {entity: player, flag: in-flight, value: false}}
+      - {setFlag: {entity: player, flag: landed}}
+      - {advanceQuest: {quest: the-last-flight}}
+    goto: arrival-bangka
+
+  # LOSE: a heavy, bounced landing, still a landing. She is down, damaged, and
+  # so are you; the rescue follows all the same.
+  - id: landing-rough
+    visible: false
+    say:
+      - "You put her on the water too fast and too hard. She bounces, a long sick lurch, and comes down again on the right float, and something in it gives with a crack like a rifle, and the whole machine slews round in a cloud of spray and ends up side-on to the wind with her right wing in the water and her left in the air. You are thrown against the harness, and your head hits the canopy."
+      - "She does not sink. The left float holds, with the patch of pitch on its flank, and she lies over on her side in the bay, rocking, with the right wingtip trailing in the water. A strut is bent. A float is stove in. The aeroplane is hurt, and so are you, and neither of you is dead."
+      - "You sit in the harness with your head ringing, and the bay lapping at the canopy, and begin, a little hysterically, to laugh. It was never going to be elegant. It was going to be a landing."
+    effects:
+      - {unequip: {actor: player, slot: mainHand}}
+      - {takeItem: {actor: player, item: nightjar-controls, qty: 1}}
+      - {setFlag: {entity: player, flag: in-flight, value: false}}
+      - {setFlag: {entity: player, flag: landed}}
+      - {setFlag: {entity: player, flag: rough-landing}}
+      - {setStat: {actor: player, stat: hitpoints, value: 9}}
+      - {advanceQuest: {quest: the-last-flight}}
+    goto: arrival-bangka
+
+  # ═══ THE WRONG COASTS ═══════════════════════════════════════════════════
+  # Each is a specific, realistic place, then the same way home: turn back, run
+  # out of charge short of the island, put down on the sea, drift through a
+  # night, and come back to the arch at high water with the batteries flat.
+  - id: after-storm-taiwan
+    visible: false
+    when: [{flag: {entity: player, flag: heading-taiwan}}]
+    else: after-storm-west
+    say:
+      - "You come out of the back of the squall into a clear, hard, brilliant sky, and a sea the colour of steel. Sixty miles out, by the watch. The monsoon is steady on your right. There is nothing ahead of you but the horizon, and then, quite suddenly, there is something."
+      - "A ship. A grey ship, long and low, a thin white wake behind it, with a tall mast and a dome on the mast, a gun on the foredeck, and a haze of heat over the stack. It is not a fishing boat. You have been in an aircraft for an hour, and you have had no notion that anyone was looking for you, and you realise that you are exactly where they would expect to find a very slow aircraft with no radio, no transponder and no business, on the eastern edge of the largest naval exercise of the year."
+      - "You have no warning receiver in this cockpit. You do not know that the radar on that mast has been looking at you for four minutes, and you do not know what it is called. What you see, from the right hand side of the cockpit, is a flicker on the foredeck, and a line of orange beads climbing up into the sky across your nose, one after the other, quite slowly, like a string of lamps being pulled up a wall."
+      - "Tracer. Warning shots. The beads go over your nose, fifty feet in front of the propeller disc, and burn out. A second string follows it. A frigate of the People's Liberation Army Navy is telling you, in the only language that does not need a radio, to go away, or to come to it. You find that your hands have gone quite cold."
+    effects:
+      - {setFlag: {entity: player, flag: tried-taiwan}}
+    goto: taiwan-fighters
+
+  - id: taiwan-fighters
+    visible: false
+    say:
+      - "They come up out of the haze behind you, two of them, grey, swept-wing, quick, with a red star on the fin. They cannot fly as slowly as you can. They go past you at three hundred knots with a noise like tearing sky, which you hear through the canopy and not from the Nightjar, and climb, and turn, and come back. The second time, one of them has its flaps down, and its wheels, hanging on its engines at the very edge of a stall, the only way a fast jet can hold station on a slow aircraft: it slides in off your right wing, thirty feet away, so close that you can see the pilot's helmet, the visor, the oxygen hose, the gloved hand."
+      - "He rocks his wings. It is the signal, in every language: follow me. He points, down, at the water, and then ahead, at the south-west of Formosa, which is somewhere under the haze. Then he points at you, and makes a motion with his hand, flat, palm down: land."
+      - "You know where that would end. A grey ship, a grey jetty, and a long, quiet, careful room, and in it a silent aeroplane of 1944 with batteries of a chemistry that is eighty years ahead of what the people in the room have, and a pair of looped, helical propellers that a laboratory is only now working out how to make. You think of three American bombers that came down in Siberia, and a design bureau, and the speed with which an aeroplane can be copied. You think: whatever else, not that."
+      - "He is very close. He looks, you think, a little puzzled. It is not, you think, an order he was given for."
+    goto: taiwan-break-away
+
+  - id: taiwan-break-away
+    visible: false
+    say:
+      - "You do the one thing she can do that he cannot. You push the stick forward, hard, and put the throttle to the stop, and go down. The jet cannot follow: at that speed, with his flaps and his wheels out, he overshoots in a roar and a wash of heat and is gone. You are at two hundred feet. At a hundred. At fifty, with the spray coming up under the floats, in the grey, rain-washed murk at the back of the squall, flat out, at ninety knots, in a silent aeroplane with no exhaust, no heat, no engine-note and no radar signature worth the name, in the clutter of the sea."
+      - "They lose you. You watch them do it. The first one goes over, high, at an angle, and the second one goes right over you, wide, and they climb, and circle, and circle, and then, a long way off to the north, they go away. You hold her at fifty feet for twenty minutes by the watch, and then you ease her up, and look at the gauge. It is at half. Not a quarter off. Half. You have spent half of everything she had on getting away, and there is nothing you could have done about that. The island is sixty miles behind you, and the monsoon will be on your nose."
+    goto: turn-back
+
+  - id: after-storm-west
+    visible: false
+    when: [{flag: {entity: player, flag: heading-west}}]
+    else: after-storm-east
+    say:
+      - "You come out of the back of the squall into a clear, hard sky, with the sea below you the colour of slate, and something, a long way ahead, stands up out of it: a cone, dark and steep and bare, with a thin white plume leaning off the top. A volcano, a little smaller than your own. Babuyan Claro, the chart would say, if you looked, and you do not look: you have seen it. It is exactly like Lazarus Rock. It has no beach. It has no light, and no pier, and no runway, and no one on it that you can see. It is a rock, in the sea, with steam on it."
+      - "You go by it on the left, a mile off, and look at it for a long time. Then it is behind you, and there is nothing ahead of you but sea and cloud. You fly on. Ten minutes, twenty, thirty, an hour by the watch, with the monsoon over your right shoulder, helping, and the needle of the gauge sinking slowly down the dial. The chart in your lap says that somewhere ahead, to the south-west, there should be a coast."
+      - "There is no coast. There is a haze, and a sea, and a haze. You take out the plotter and do the sum again, with the pencil, and the plume of the little volcano behind you, and the watch. And you see it. It is a simple thing, and you have been sitting on it for a day. You flew west, along your own latitude, nineteen and a half degrees north. The north coast of Luzon is at eighteen and a half. It was sixty miles south of you all the way, and you went straight past it, and it never rose above the horizon, and it is not going to."
+    effects:
+      - {setFlag: {entity: player, flag: tried-west}}
+    goto: turn-back
+
+  - id: after-storm-east
+    visible: false
+    say:
+      - "You come out of the back of the squall into a clear, hard sky, with the sea the colour of slate below you, and a swell running in it, long and slow and far apart, from the east: the swell of some storm a thousand miles away, rolling in across the whole width of the Philippine Sea to break on a coast that is behind you. You fly into it. It is the loneliest thing you have ever seen."
+      - "An hour. Two. There is nothing: no ship, no wake, no island, no bird, no line of cloud that might be a coast, only the sea, and the sky, and the sun swinging round. The needle of the gauge falls. It falls faster than it ought. The monsoon is coming in over your left bow, fourteen knots of it dead against you, and she is eating the charge to make seventy-six knots over the ground. The chart in your lap, when you look at it, simply stops, at the edge of the sheet, a little to the right of your pencilled cross."
+      - "You do the sum. It is not hard. It does not come out well. East is the width of an ocean, and your plane will go ninety miles. You are going to the Marianas on a charge that will not take you a tenth of the way."
+    effects:
+      - {setFlag: {entity: player, flag: tried-east}}
+    goto: turn-back
+
+  # ── Turning back ──────────────────────────────────────────────────────────
+  - id: turn-back
+    visible: false
+    say:
+      - "There is no argument to be had with a gauge. You haul her round in a long, flat, honest turn, and the compass swings, and settles on the line back to the island. It is not so far, if you look at it one way, and not so near, if you look at it the other. You have what you have, and you do not use a single amp more than you need."
+      - "And, a long way ahead, in the clear air, over the horizon, you see it: a pale thread standing straight up out of the sea and leaning away on the wind. The plume. The island itself is under the curve of the earth, but the smoke of the mountain stands thousands of feet over it, and it rises on the horizon like a finger, and it is the best landmark you have ever steered by."
+      - "The gauge falls. You nurse her. You throttle back to the speed that gives the most miles to the amp, seventy knots, and no more, and you hold her low and steady and do not touch anything that does not need touching. It is not enough. You knew it would not be, a little before the gauge told you. The needle touches the bottom of the dial and lies there, trembling."
+    goto: down-on-the-sea
+
+  - id: down-on-the-sea
+    visible: false
+    say:
+      - "The motors fade. They do not stop: they run down, a long falling note, and then a long silence, with only the wind in the wires, and you are a glider, with a thousand feet of sky and a glide of ten to one, which is two miles of air and not an inch more. You make the most of it. You pick a long swell, a good one, and let her down on it into the wind, with the stick back and the nose high and the speed bleeding off, and the floats touch, and the sea takes her, with a hiss and a heave and a long, deep shudder, and she is down."
+      - "You are on the sea. A long swell, the monsoon whipping the tops off the crests, and a grey, heaving, endless horizon, and a plume of smoke standing on it, a long way off, and not nearly near enough. The float with the patch on it holds, and does not leak. You sit in the cockpit and listen to the sea, and to the silence of the aeroplane, and understand that you are not going to fly any more today."
+    effects:
+      - {unequip: {actor: player, slot: mainHand}}
+      - {takeItem: {actor: player, item: nightjar-controls, qty: 1}}
+      - {setFlag: {entity: player, flag: in-flight, value: false}}
+      - {advanceTime: {ticks: 2}}
+    goto: night-adrift
+
+  # The sea brings you back. It is plausible: the Kuroshio, the Black Current,
+  # runs north up this coast at a knot or two; the monsoon falters (the
+  # tail of a surge) and a front passing north of Luzon swings the wind round to
+  # the south-west for a night, as they do; and an aeroplane with a high wing
+  # and two floats is as good a raft as any. She drifts home.
+  - id: night-adrift
+    visible: false
+    say:
+      - "You do not paddle. There is no point: she weighs more than a ton, and the sea is bigger than you are. You sit in the cockpit and watch the sun go down, red, behind a bank of haze, and, low down on the horizon, a long way off, the underside of the plume take on a colour that is not the colour of the sun: a small dull red, like a banked fire seen through a keyhole. It is the mountain. You have never been so glad to see something you are afraid of."
+      - "Night. The stars come out, hard and clear: Orion, high in the south; the Dipper, low in the north-north-east; and, exactly as high above the horizon as you were told it would be, the one star that does not move. You find it, and you hold it in your eye, and it is the only still thing in the world. You tell it where you are. You are somewhere on the sea, a little north of where you were yesterday, and a little west, and unsure. Unsure is a thing a person can fix."
+      - "Some time after midnight the wind drops. The monsoon, which has blown without a break since you came ashore, fails, with a long, tired sigh, in the tail of a surge, and for the first time there is a smell on the air that is not the sea. A cold front is passing, a long way to the north, over the Luzon Strait, and in front of it the wind comes round to the south-west, soft and warm, and begins to push. The Kuroshio is under you, the great warm river that runs north up this coast at a knot or two, and you feel it take you, steadily, the whole of the aeroplane, in the dark. Under the wing you are a sail. Under the floats, you are a raft."
+      - "You sleep, in the end, in the cockpit, with the harness slack and the canopy shut, and the plane rocking, and the stars wheeling slowly overhead round the one that does not."
+    effects:
+      - {advanceTime: {until: {dayPart: [dawn]}}}
+    goto: night-chill
+
+  # A cold night in a wet cockpit costs something, if there was anything to
+  # lose. (Only if the player has hitpoints to spare: nothing here may kill.)
+  - id: night-chill
+    visible: false
+    when: [{statAtLeast: {stat: hitpoints, value: 12}}]
+    else: drift-home
+    say:
+      - "You wake stiff, and wet, and cold to the bone, with a sore neck and a taste of salt. A night in the open in a wet flying suit in a twenty-knot wind is not nothing, however warm the thermometer says it is."
+    effects:
+      - {adjustStat: {actor: player, stat: hitpoints, delta: -5, reason: "a night adrift"}}
+    goto: drift-home
+
+  # Dawn shows the island. The tide decides how long she waits outside the arch;
+  # four scenes, one for each stretch of the cycle, bring her in at high water.
+  - id: drift-home
+    visible: false
+    say:
+      - "Dawn. A grey light, and a line on the horizon, and the line is black, and steep, and it has a plume of white standing up out of it and leaning to the south-west. The whole island, small and exact and unmistakable, a mile off, with the cliffs white with surf. The current has brought you to the foot of it, and set you down."
+      - "You take the loose floorboard from behind the seat and kneel on the float, and paddle her the last quarter-mile with it, along the foot of the cliffs, to the arch."
+    goto: drift-home-high
+
+  - id: drift-home-high
+    visible: false
+    when: [{expr: "(world.tick - 10) % 25 >= 12 and (world.tick - 10) % 25 < 20"}]
+    else: drift-home-a
+    say:
+      - "It is high water. The sea has come up in the arch, a fathom deep over the bar, and the swell takes her in, lifting her, easing her, carrying her through under the lip of the stone with a foot to spare, as if she knew the way, and into the green, moving, familiar twilight of the cave."
+    goto: back-in-the-cave
+
+  - id: drift-home-a
+    visible: false
+    when: [{expr: "(world.tick - 10) % 25 >= 8 and (world.tick - 10) % 25 < 12"}]
+    else: drift-home-b
+    say:
+      - "The tide is making. The bar is awash, and the swell works over it in fits. You lie off the arch with the floorboard for an anchor-warp, and the stone for a kedge, for two hours, with the sea lifting her and setting her down, and then, with a long, soft heave, it is deep enough, and she goes in."
+    effects:
+      - {advanceTime: {ticks: 4}}
+    goto: back-in-the-cave
+
+  - id: drift-home-b
+    visible: false
+    when: [{expr: "(world.tick - 10) % 25 >= 4 and (world.tick - 10) % 25 < 8"}]
+    else: drift-home-c
+    say:
+      - "The tide is still low. The bar stands clear of the water, black and weeded, and the swell breaks on it in a scalloped line. There is nothing to do but wait. You tie her to the rock outside the arch with the shroud-line and a fistful of weed, and sit on the float in the early sun, and wait four hours for the sea to come up. It does, in the end, and she goes in."
+    effects:
+      - {advanceTime: {ticks: 8}}
+    goto: back-in-the-cave
+
+  - id: drift-home-c
+    visible: false
+    when: [{expr: "(world.tick - 10) % 25 < 4"}]
+    else: drift-home-d
+    say:
+      - "It is dead low water. The bar stands out of the sea like the sill of a door, and the whole of the arch is a black mouth with its lip dry. There is nothing to do but wait, and you wait six hours, tied up off the cliffs in the sun, and the tide, in its own good time, turns, and fills, and she goes in."
+    effects:
+      - {advanceTime: {ticks: 12}}
+    goto: back-in-the-cave
+
+  - id: drift-home-d
+    visible: false
+    say:
+      - "The tide has just gone out, and you have missed it. The bar is high and dry. You have no choice but to lie off the cliffs for the best part of a day, and watch the swell go in and out of the arch, with the gulls going round you, and the volcano's plume growing visibly thicker as the afternoon goes on, until, at last, at the very top of the evening tide, she goes in."
+    effects:
+      - {advanceTime: {ticks: 18}}
+    goto: back-in-the-cave
+
+  # The way back to the start: batteries flat, the heading unchosen, the rig
+  # up the tube still standing, the clock still running.
+  - id: back-in-the-cave
+    visible: false
+    say:
+      - "She goes in over the bar and under the roof, and the swell sets her down on the shingle, as gently as a mother putting a child to bed, and the cave closes round her, and it is quiet. You climb out on to the float and the shingle, and stand with your hands on your knees, and your head down, for a long time."
+      - "You have flown, and you have come back. The charge is gone: every amp of it. The needle of the gauge lies flat on its pin. She is whole, and so are you, more or less, and the patch on the float held. What you do not have is any more time than you had yesterday. You do not feel the mountain through the soles of your boots. It is, you think, getting louder."
+      - "And you have learned something that you did not know. You now know a great deal about where you cannot go. The cross on the chart is where it was. The pencilled number in the margin is not the number you want. Somewhere on the chart, there is another."
+      - {text: "Formosa is not for you. It is nearly twice what she will do, and there is a navy between you and it, and an exercise, and a great many people who would very much like to know what she is.", when: {flag: {entity: player, flag: tried-taiwan}}}
+      - {text: "A heading is not a place. Your own latitude takes you past everything. The coast you want is not on it: it lies to the south-west of the island, where the monsoon will be at your back.", when: {flag: {entity: player, flag: tried-west}}}
+      - {text: "East is an ocean. The only coast within reach is behind the tail of the wind, and it lies to the south-west of the island, not to the east.", when: {flag: {entity: player, flag: tried-east}}}
+      - {text: "The wire from the plane still runs up the tube to the generator in the vent chamber, and the rig is still standing. A motor can be turned backwards twice as easily as once. She will want charging again, and it will be quicker than the first time, because you know how.", pause: true}
+    effects:
+      - {setFlag: {entity: player, flag: heading-taiwan, value: false}}
+      - {setFlag: {entity: player, flag: heading-west, value: false}}
+      - {setFlag: {entity: player, flag: heading-east, value: false}}
+      - {setFlag: {entity: player, flag: heading-santa-ana, value: false}}
+      - {setFlag: {entity: player, flag: heading-chosen, value: false}}
+      - {setFlag: {entity: player, flag: batteries-charged, value: false}}
+      - {setFlag: {entity: player, flag: needs-recharge}}
+      - {setFlag: {entity: player, flag: in-flight, value: false}}
+      - {adjustStat: {actor: player, stat: stamina, delta: -6, reason: "the paddling"}}
+
+  # ═══ RUNNING THE RIG AGAIN ══════════════════════════════════════════════
+  # Offered at the generator, in place of the first long charge (set-the-throttle
+  # is hidden while `needs-recharge` is set). Everything is built; what is left
+  # is the knowing. About five hours, against nine.
+  - id: recharge-the-cells
+    prompt: "Run the generator again, to charge her back up"
+    visible:
+      - {flag: {entity: player, flag: bus-wired}}
+      - {flag: {entity: player, flag: needs-recharge}}
+      - {not: {flag: {entity: player, flag: batteries-charged}}}
+    say:
+      - "The generator is where you left it, a frame of bamboo and rattan over a roaring vent, with its wheel in the mouth of the jet and the charge panel hanging on its hook. The wire still runs away down the dark tube to the bus. Everything you built is standing. All that is missing is the charge."
+      - "You know what to do now. You know the stone, and the bearing, and the needle. You know the number on the dial that the pilot wrote on the panel in pencil, and you know the way the needle creeps, and you know what a cell sounds like when it lets go."
+    choices:
+      - prompt: "Oil the bearing, draw the stone back by half, and run her at twenty-three amperes"
+        goto: recharge-run
+      - prompt: "Not yet"
+        effects:
+          - {say: ["You take your hand off the bridle. The wheel keeps its distance, shrieking. It will wait. The mountain, however, will not."]}
+
+  - id: recharge-run
+    visible: false
+    say:
+      - "You take the little spouted can out of the tool roll and put three drops on the bearing before it can squeal. You draw the stone back by half, a hand's width, and watch the needle climb: eight, twelve, eighteen, twenty-two, twenty-three. It settles. You hold it there, a hair under the red, with the voltmeter creeping up from twenty-three to twenty-four, and it is charging."
+      - "You sit down with your back to the warm wall. The wheel sings. The needle holds. Every little while, you ease the stone a finger's breadth across the nozzle, to take the pressure off, as the vent gets stronger, and the needle holds. It is not boring. It is the opposite of boring. It is a kind of music."
+      - "Five hours, a little less: not the whole of the night. The ammeter begins to sink of its own accord, as the cells fill, and the voltmeter creeps up towards the tick the pilot made, and stops, at twenty-eight, exactly on his mark. You shut the stone across the nozzle, and the wheel runs down in a long falling note, and the motor hums, and stops. They are full."
+    effects:
+      - {setFlag: {entity: player, flag: batteries-charged}}
+      - {setFlag: {entity: player, flag: needs-recharge, value: false}}
+      - {advanceTime: {ticks: 10}}
+    goto: recharge-done
+
+  - id: recharge-done
+    visible: false
+    say:
+      - "They are full. You sit and look at the dial for a minute, to be sure of it. A dead man's batteries, charged from the breath of a mountain: twice. It is, you decide, the second time that makes it a method."
+      - "Choose again, and be right. The number on the chart is the thing that matters. Choose it with your head."
+
+  # ═══ THE RESCUE ═════════════════════════════════════════════════════════
+  # The landing, and the way it is told: fishermen first, then the Navy. This is
+  # all played in one go by the landing's win or loss; the last scene sets
+  # `rescued`, which completes the quest, which wins the game.
+  - id: arrival-bangka
+    visible: false
+    say:
+      - "The first people to reach you are fishermen. A bangka comes out from the pier, a long, narrow outrigger boat with a bamboo outrigger on either side like a pair of wings, painted blue and red, with two men aboard and a boy, and a small outboard motor putting. They come alongside slowly, and stop, and look. They look at the strange, silent, olive-and-white aeroplane with its floats and its looped propellers, and at the American star on her side. They look at the canopy."
+      - "You slide the canopy back. The man in the bow is about sixty, in a faded shirt and a straw hat, and he takes his hat off. It is not a thing you expect. He says something in Ilocano, and then, in careful English, Are you all right? The boy has already got a phone out. You look at the three of them, and at the bay, and at the green hills over it, and the roofs of the town, and the sun on the water, and you find that you cannot say anything at all, and that you do not have to."
+      - {text: "You give the man your hand. He takes it and holds it a good deal longer than he need.", pause: true}
+    goto: arrival-navy
+
+  - id: arrival-navy
+    visible: false
+    say:
+      - "The next boat is grey. It has a number on the bow, and a gun on a pedestal, and a crowd of sailors in the grey-and-blue camouflage of the Philippine Navy, from the base at the head of the bay: Camilo Osias Naval Base. A petty officer with a rifle across his chest, and a young officer, and a corpsman with a bag. They have come out in a hurry, and they are trying not to show it. They stop twenty feet away. They look at the aeroplane. They look at the star. They look at you."
+      - "There are two Americans with them, in desert-coloured uniforms: Marines, from the rotational force that works from this base. One of them, a sergeant, has taken off his sunglasses. He looks at the Nightjar for a long time, and then at you. He says, quietly, to nobody in particular, What in the hell is that. The young officer says, in English, with great politeness, Are you hurt? Can you tell us who you are?"
+      - {text: "You tell them. You say your name, and the name of a sailing yacht called Halcyon, and that you went over the side of her somewhere between Taiwan and Subic Bay, and that you have been on an island since, and that you have flown out of it in an aeroplane that is eighty-two years old. The corpsman has stopped taking your pulse. The sergeant says, very gently, Say that again?", pause: true}
+      - {text: "The corpsman notices how badly you are shaking, and puts a second blanket round you. You tell him about the squall line, in pieces. He says you were lucky. You say the aeroplane was luckier.", when: {flag: {entity: player, flag: battered}}}
+      - {text: "You are lifted out, and wrapped in a blanket, and given a bottle of water, and a banana, and a piece of bread with fish on it, and they are the best things you have ever tasted. Somebody has found you a pair of rubber sandals.", when: {not: {flag: {entity: player, flag: rough-landing}}}}
+      - {text: "You are lifted out, carefully, because of the arm, and the head, and wrapped in a blanket, and the corpsman does things to your scalp that you do not look at, and gives you water, and a banana, and tells you in two languages not to move. Somebody has found you a pair of rubber sandals.", when: {flag: {entity: player, flag: rough-landing}}}
+    goto: arrival-handover
+
+  - id: arrival-handover
+    visible: false
+    say:
+      - "You do not let the aeroplane out of your sight. You tell them, as plainly as you can, what she is, and what is in her, and what she is worth, and to whom, and that she is to be guarded and covered and moved on a landing-craft with a tarpaulin on her and no photographs. The young officer, who is, you notice, about twenty-four, goes very quiet, and speaks urgently into a radio in Tagalog, and then in English, to a number of people who are suddenly a good deal further up the chain than they were a minute ago."
+      - "And you give them what you have brought. The film magazine, taped at the seam, in your hands: TAKAO, OKAYAMA, HEITO. 12 OCT 44. DO NOT OPEN IN LIGHT. The journal, the black Navy notebook, with a name in pencil on the cover. And Eli."
+      - {text: "You give them the plates on the chain, a name stamped in each, and the sergeant takes them from you in both hands, and says, very quietly, Lieutenant, junior grade, and does not say anything else for a minute. Behind the seat, in a white silk shroud bound with white line, there is a man who has been waiting for this for a great deal longer than you have. You tell them who he is. You say that he is to go home. The sergeant takes his cap off. So, one after another, do all of them.", when: {flag: {entity: player, flag: eli-aboard}}}
+      - {text: "You keep the plates on their chain: those you mean to put into the right hand yourself. You tell them where he is: in a cave under a cliff, on an island seventy-five miles to the north-east, under a cairn of round grey stones with a flat one on top, and that his name is Marsh, and that he is to be told about. The sergeant says, We will do what we can. I promise you. We will do what we can.", when: {not: {flag: {entity: player, flag: eli-aboard}}}}
+      - "There is a long white bar of sun on the water, and a hill behind, and a lighthouse on an island out beyond. A cooking-fire smells of coconut and fish from the pier. You are alive. You have done it. You are, for the first time since the yacht, exactly where you meant to be."
+    effects:
+      - {setFlag: {entity: player, flag: rescued}}
+
+  # ═══ THE EPILOGUE (game.yml onWin) ══════════════════════════════════════
+  # The ending: a hangar, a briefing, the film, the mountain, a kitchen in
+  # Duluth. Played after the game is won; narration only, no choices.
+  - id: epilogue-hangar
+    visible: false
+    say:
+      - "They keep you a day in the hospital at the base, and put a drip in you, and it is the first real bed you have slept in since the yacht. When you wake it is dark, and there are two people in the corner of the room, in civilian clothes, one with a briefcase, and a naval officer with a great deal of gold braid who stands up when you open your eyes. They are very polite. They have come a long way, and they have not slept either. You get up and go with them."
+      - "It is a hangar on a runway an hour down the road, with the doors shut. In the middle of it, with a tarpaulin half over her, and four sailors on the doors and two under the wing and a man with a clipboard writing down the number of every screw, stands the Nightjar. Somebody has taken the canopy off and put it on a trestle. Somebody else has put a little folding table beside her with a cloth on it, and three cups of coffee."
+      - "There is a captain, who gives you his name and, after a pause, his rank. There is a woman from the Office of Naval Research, who gives you only a first name and a quiet, direct smile. And there is a thin, grey, bespectacled historian from the Naval History and Heritage Command, in white cotton gloves, who has not said a word since you came in, and is standing at the open canopy with one hand held out over the seat, not touching it, like a man at a grave."
+      - "They ask you, very gently, not to talk about her yet. They do not tell you why. They do not need to. You do not need to be told that an aeroplane like this, one of a kind, silent and perfect and eighty-two years out of date, is a thing that a number of people in a number of capitals would give a great deal to see, and that you are, for the moment, among the very few people on Earth who have."
+      - {text: "The captain, who has the air of a man who has been awake for thirty hours and has made up his mind about you, says: They will want to know. Who found her. Where she was. We will say you were rescued from a yacht, which is true. We will say a great deal less than that. And you, if you will, will let us.", pause: true}
+      - {text: "You say that you will. You say it without having to think. There is a very faint smile on the face of the woman from the Office of Naval Research. She says that a certain very expensive report from a very long way off, about an unidentified slow contact with no transponder east of Taiwan, now makes rather more sense than it did. You look at the coffee.", when: {flag: {entity: player, flag: tried-taiwan}}}
+    goto: epilogue-nightjar
+
+  - id: epilogue-nightjar
+    visible: false
+    say:
+      - "And they tell you, because you have a right to know, and because there is nobody else alive who can, what you could not have known."
+      - "Project Nightjar was real. It was a small Navy program, run from a hangar at Anacostia, by a few engineers, and a handful of pilots, to build a silent aircraft: a scout that could glide in at dawn and photograph what the enemy had, without being heard. It had one prototype. It was flown by one man. It was lost in October 1944, on a night mission, in a typhoon, and was never seen again, and in the first weeks of 1945 the program was cancelled on the strength of that, and its papers sealed."
+      - "They were sealed for another reason, too. In the summer and autumn of 1944, three American Superfortresses made emergency landings in the Soviet Far East, and were kept, and the Soviet Union copied one of them, rivet for rivet, as the Tupolev Tu-4, which first flew in 1947 and became the Soviet Union's first atomic bomber. The Navy had watched an ally keep three bombers that had come down in its territory, and copy them. It had no intention of letting that happen again to an aircraft that nobody in the world had a hope of building. The file went into a safe. The safe went into a basement. The basement went into a budget cut."
+      - "And she was a good idea, they tell you. The captain says it quietly. The silent propeller that you ran your finger along in the cave, the looped one with no tips, was rediscovered, from scratch, a few years ago, by a laboratory at MIT, who were trying to make drones quieter, and they thought they had invented it. The cells in her were silver-zinc, a chemistry that was brand new in 1944 and that went on, refined, to fly to the Moon in the Lunar Module's descent stage and on the wheels of the Lunar Rover. The pilot, they say, was twenty years ahead of his time, and so was his aeroplane, and nobody has ever known."
+      - "The historian says the first thing he has said. He says: The Navy always thought he had been lost in the typhoon. They put him down as missing in action. They told his wife that. I have read the letter. He wrote to her every week."
+    goto: epilogue-photographs
+
+  - id: epilogue-photographs
+    visible: false
+    say:
+      - "They develop the film that night, in a dark-room at the end of the hangar, with the lights off and the doors shut and a technician in a mask, with chemicals that have not been made for fifty years, from an old Navy recipe that someone in Washington has had faxed. It takes a long time. You stand in the dark and wait. And then, one at a time, in the red light, in the tray, in silver, they come up."
+      - "Takao. A harbour full of ships. Eighty-two years of silence, and there they are, laid out in the water like a toy box: destroyers, freighters, a long grey carrier of a ship in a floating dock, a forest of masts and cranes. And the airfields. Okayama. Heito. Rows of aircraft, wingtip to wingtip, parked in the open on the grass in the clean grey light of dawn, hundreds and hundreds, small as grains of rice, in lines so neat that you want to count them."
+      - "The morning of the twelfth of October, 1944. An hour or two before Halsey's carriers opened the great air battle over Formosa, and a few days before the fleets went into Leyte Gulf. The invasion of Formosa, Operation Causeway, had been set aside nine days before by the Joint Chiefs, who had chosen the Philippines instead, and nobody on the Nightjar's tender knew that. The planners still wanted the pictures. They would not need them. The war went on to Luzon, and then, the next spring, to Okinawa."
+      - {text: "He took them. He flew a silent aeroplane over the whole of southern Formosa at dawn, under the nose of everything they had, and photographed it, and nobody heard him, and he brought it home, as far as he could. History, in silver. The historian puts one in your hand, a print on a sheet of paper still damp. You hold it by the edge.", pause: true}
+    goto: epilogue-volcano
+
+  - id: epilogue-volcano
+    visible: false
+    say:
+      - "The news reaches you a little afterwards, in a small, quiet room in the base hospital, on the television that somebody has left on. A volcanic island in the Philippine Sea, uncharted, unnamed, seventy-five miles off the north-east tip of Luzon, has erupted. A pilot of a Navy P-8 survey flight reported it first: a column of ash ten miles high, a black pillar with a flat top and a hem of orange, and a ring of white water spreading out from its foot. When the smoke cleared there was nothing there. The cone had gone. The island had gone. A shoal, a mile across, with steam coming off it, and that was all."
+      - "The cave, the cliff, the arch, the vent, the shingle, the windmill and its chalked plank, the whole of Lazarus Rock, are gone under a hundred feet of ash and a mile of water. There is nothing left of the place that you could take anyone to. The anchorman says that it is a very lucky thing that no-one lived on it. You turn the sound off, and sit in the quiet with your hands in your lap, and the blanket across your knees."
+    goto: epilogue-duluth
+
+  - id: epilogue-duluth
+    visible: false
+    say:
+      - "Duluth, Minnesota, in January. The snow is up to the sills, and the lake is steaming: a white smoke rising off the black water of Superior in the cold, hanging in the air, in the light of the street-lamps, in a long, slow, ghostly curtain over the whole of the harbour. It is fifteen degrees below zero. You have not been so cold since a night in a squall on a black beach, and it is not the same cold at all."
+      - "June Marsh is eighty-two years old. She lives in a tall, narrow house on a steep street above the lake, with a dog, and a kitchen with a yellow table, and an electric kettle, and a window full of African violets. She taught school for forty years, like her mother did. She has her father's gaze, which she says she does not, and her mother's chin, which she says she does. She is very small. She opens the door in her stockinged feet, and looks at you, and at the man from the Navy beside you, and does not say a word, and stands aside."
+      - "You sit at the yellow table. The kettle is put on. There is a plate of something with cinnamon on it, which nobody touches. You have thought, for eight thousand miles, about what you would say, and now you do not say it. You say that you have something that belongs to her. And you put it down on the table, between the cups: a black Navy notebook, swollen with damp and salt, the cover warped and bloomed, with a name on it in pencil, in a neat upright engineer's hand."
+      - {text: "She puts out a hand and does not touch it. She says: That is his writing. It is a quiet statement of fact. She has seen it before, all her life, in a shoebox of her mother's letters: the hand of a man she never met.", pause: true}
+      - "She reads for a long time. The kettle boils and is taken off. The dog lies down against your foot. You have read it, and you know where she has got to, from the way her mouth moves, and where her breath catches, and when she puts her hand flat on the page. At the last page, the one in a different pencil, she stops, and reads it again, and shuts the book, and puts both of her hands on the cover."
+      - {text: "She says, Be loud. She laughs. It is a thin, surprised, delighted laugh, with water in it. She says, I have been told all my life that I talk too much. He knew. He said so. And she wipes her eyes with the back of a hand, and says, Thank you, in the plainest, most enormous voice you have ever heard, and then, because there is a stranger at her table and a man from the Navy and a great deal of cinnamon, goes and does something with the kettle.", pause: true}
+    goto: epilogue-honours
+
+  - id: epilogue-honours
+    visible: false
+    say:
+      - "They bury him in March, in the family plot on the hill above the lake, beside Ruth. The snow has gone, in patches, and the ground is black and soft. There are a great many more people than you expected: the old men from the Navy club in their caps, a bugler from the Naval Reserve, a delegation from the Naval History and Heritage Command with a folded sheet of paper they do not read from, and, in a long row on the grass, a Navy honour guard in dress blues, standing very straight, with their white gloves, in the thin cold sun."
+      - "There is a flag on the coffin, and a rifle volley, three and three and three, that sends every gull on the hill into the sky, and then taps, which is a good deal worse. The flag is folded thirteen times, into a tight triangle, and handed down, on one knee, by a very young petty officer, to a very old woman in a black coat. She takes it in both hands. She says something to him, and he blushes, and she pats his hand. You are standing at the back, by the gate, with a hat on, and you do not remember when you started to cry."
+      - "On the stone, when it is cut, it says: ELI JAMES MARSH. LIEUTENANT (JG) USNR. 1918 to 1945. And under it, because his daughter asked, in smaller letters: HE FLEW THE QUIETEST AEROPLANE EVER BUILT. HE WAS HEARD."
+    when: [{flag: {entity: player, flag: eli-aboard}}]
+    else: epilogue-cairn
+
+  - id: epilogue-cairn
+    visible: false
+    say:
+      - "The Navy asks, in the end, whether you can say where. You can. You give them the cave and the cliff and the arch, to a quarter of a mile, and the shelf at the back above the high-water line, and the cairn of round grey stones with a flat one on top. They say they will send a ship. They look at the television, and at their watches, and at each other."
+      - "There is no ship that gets there in time. By the end of the week, the cairn, and the cave, and the cliff, and the arch, and the whole of the island, are under a hundred feet of ash and a mile of water, and the Navy sends nothing at all. The captain tells June himself, in person, in the kitchen, with his hat in his hand. He says it was no-one's fault. He says that he is sorry. He says that there is nothing left to go to."
+      - "She is quiet for a very long time. She says: He was always cold. My mother used to say it. Eli was always cold, all his life, in that horrible, wonderful, freezing town, and he never once complained about it, and he used to say that one day he would live somewhere warm. She looks at the notebook on the table. She says: He lay in a warm place. He lay in the one warm rock in the whole of the Pacific. He liked the light, you said. Green and gold at high water."
+      - "She smiles. It is a small, clear smile, and there is not any bitterness in it. She says: It's all right. It's the right place. I'd been afraid he was somewhere nobody would look after. You take the little plates on their chain out of your pocket and put them in her hand, and she holds them, and then puts them round her own neck, inside her cardigan, where they will be warm. And that, in the end, is all of it."
+
+  - id: epilogue-last
+    visible: false
+    say:
+      - "You go out on the step in the late afternoon, in a borrowed coat and a borrowed hat, and stand in the snow, with your hands in your pockets, and your breath going up in front of you in a white feather. The lake is smoking. The street runs down the hill in a long white ramp to the water, with the harbour at the bottom, and the bridge, and a great grey ore boat sliding out under it, and the light going."
+      - "You have been to a place that is not on any chart that anyone is going to be allowed to see. You have charged a dead man's aeroplane from the breath of a mountain, and flown through a storm, and out of the hands of the people who would have kept her, and home. You have learned to find a fire, and a tide, and a star. You have read a letter, and you have delivered it. It was, you think, a very long fortnight."
+      - "The dive watch on your wrist is still on Taiwan time, and still, absurdly, running. It says it is two o'clock in the morning of tomorrow. You consider the setting knob for a moment, and then decide to leave it as it is. Some places you do not need to be reminded to come home from."
+      - {text: "Overhead, the sky has gone from grey to the dark, hard, glittering blue of a winter evening, and, a little to the west of north, about halfway up the sky, a single, middling star has come out, the one that does not move. You find the pointers in the Dipper, and follow them. Forty-six and three-quarter degrees above the horizon. You are in Duluth, Minnesota, forty-six and three-quarters degrees north. You do not need an octant to know it. For the first time in a long time you are not lost, and you are not even unsure.", pause: true}

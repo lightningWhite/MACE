@@ -368,3 +368,34 @@ why it matters
 that is enough thinking
 decide where to fly
 south-west, 214
+
+# ── Act IV, part two: The Last Flight (days 10-11) ────────────────────────────
+# Down the tube to the cave (it is dusk, day 10), wait for first light and a top
+# of the tide, climb in, check the controls, cast off. Fights run in auto mode,
+# so a takeoff that is lost (she aborts, and is back in the cave) is flown again,
+# up to three times in all. The squall and the landing are never retried: a lost
+# squall is a battered passage, a lost landing is a rough one, and both are wins.
+# The last scene of the rescue completes the quest and the epilogue plays.
+GOTO sea-cave
+?climb in and fly
+?wait for first light
+?wait for the tide
+?wait for the next tide
+?wait for first light
+?wait for the tide
+?run the pre-flight checks
+?cast off
+?climb in and fly
+?wait for first light
+?wait for the tide
+?wait for the next tide
+?wait for first light
+?wait for the tide
+?cast off
+?climb in and fly
+?wait for first light
+?wait for the tide
+?wait for the next tide
+?wait for first light
+?wait for the tide
+?cast off

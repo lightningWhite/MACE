@@ -35,10 +35,11 @@
 #   can change their mind before takeoff; every choice scene clears the other
 #   three flags first.
 #
-# SEAM for Act IV part two: the quest's onComplete (below) plays
-# `the-heading-is-set`; start `the-last-flight` there with
-# `{advanceQuest: {quest: the-last-flight}}` and move the TEMPORARY win in
-# game.yml on to `questComplete: the-last-flight`.
+# Act IV part two: the quest's onComplete (below) plays `the-heading-is-set` and
+# starts `the-last-flight` (act4b-story.yml). The heading flags are cleared by a
+# wrong heading's return (`back-in-the-cave`) so the choice is made again, and
+# `in-flight` (set at cast-off) hides the chart's decision while she is in the
+# air, so a heading cannot be changed mid-flight from the combat menu.
 quests:
 
   - id: where-in-the-world
@@ -62,10 +63,11 @@ quests:
         journal: "You know where you are. Now think about what is around you: how far each shore is, which way the wind blows, how far the plane will go on a charge, and whose hands each coast is in. Then decide where to fly. You may change your mind until you take off."
         complete:
           - {flag: {entity: player, flag: heading-chosen}}
-    # SEAM (Act IV part two): add {advanceQuest: {quest: the-last-flight}} here
-    # and move the TEMPORARY win in game.yml on to the-last-flight.
+    # Act IV part two (act4b-story.yml) starts here: the first heading chosen
+    # begins the-last-flight, whose win is the real ending (game.yml).
     onComplete:
       - {playScene: the-heading-is-set}
+      - {advanceQuest: {quest: the-last-flight}}
 
 scenes:
 
@@ -346,7 +348,9 @@ scenes:
         when: [{flag: {entity: player, flag: position-plotted}}]
         goto: think-it-through
       - prompt: "Decide where to fly"
-        when: [{flag: {entity: player, flag: position-plotted}}]
+        when:
+          - {flag: {entity: player, flag: position-plotted}}
+          - {not: {flag: {entity: player, flag: in-flight}}}
         goto: decide-heading
       - prompt: "Fold the chart away"
         effects:
@@ -455,6 +459,7 @@ scenes:
     prompt: "Sit down with the chart and decide where to fly"
     visible:
       - {flag: {entity: player, flag: position-plotted}}
+      - {not: {flag: {entity: player, flag: in-flight}}}
     say:
       - "You sit with the chart on your knee and the four pencilled lines going out from your cross."
       - "South-west, two hundred and fourteen degrees, seventy-five miles: Santa Ana, the tip of Luzon, and the monsoon on your tail. North-west, three hundred and twenty-one degrees, a hundred and eighty-five miles: Formosa, across the Bashi Channel, with an exercise running. Due west, two hundred and seventy: your own latitude, over open sea and a few islets. East, ninety: nothing, for a thousand miles."
@@ -522,4 +527,4 @@ scenes:
     visible: false
     say:
       - "The pencilled number in the margin looks very small, for what it has to carry. You have a plane that will fly, a place on the Earth, and a direction to take her. You have a mountain that grows louder every day, and a tide that will lift her out of the arch twice in a day, and not for long."
-      - {text: "All that is left is to climb in and go. (The flight itself is still being built.)", pause: true}
+      - {text: "All that is left is to climb in and go: on a top of the tide, in daylight, when the arch is deep enough to float her out.", pause: true}

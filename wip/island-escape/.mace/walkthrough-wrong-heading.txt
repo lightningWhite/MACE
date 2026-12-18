@@ -1,0 +1,429 @@
+# Island Escape, Act I: Washed Up. A good player's first night.
+# Driftwood first (twigs + limbs), then the shelf (flint, cobbles, grass, crabs),
+# the grove (husk, fronds, vines, bough), then build the camp at the cove.
+pick through the driftwood heap
+USE dive-watch
+GOTO tide-shelf
+turn over the stones
+pull up the dry grass
+hunt among the rocks
+GOTO palm-grove
+climb the knoll
+gather some coconut husks
+drag some fronds
+pull down some of the vines
+GOTO driftwood-cove
+# Roof first so the fire is out of the rain.
+CRAFT vine vine ON driftwood-limb driftwood-limb palm-frond palm-frond palm-frond
+CRAFT pocketknife flint-nodule ON dry-grass
+CRAFT dry-twig dry-twig dry-twig ON smouldering-tinder
+CRAFT driftwood-limb ON small-flame
+CRAFT crab driftwood-limb ON campfire
+USE roast-crab
+rest until morning
+CRAFT dry-twig dry-twig ON embers
+rest until morning
+CRAFT dry-twig dry-twig ON embers
+rest until morning
+
+# ── Act II, part one: The Lay of the Land (days 2-5) ──────────────────────────
+# Dawn of day two (tick 61). Low water is ticks 60-64, 85-89, 110-114, 135-139,
+# 160-164, ... so the sea is out at breakfast for the first few days.
+#
+# DAY 2: learn the tide, take oysters, eat; a cape; the stream; fuel; a night.
+GOTO tide-shelf
+set a stone at the water
+gather oysters
+gather oysters
+read the tide against
+GOTO driftwood-cove
+CRAFT oyster oyster oyster ON campfire
+CRAFT oyster oyster oyster ON embers
+USE roast-oysters
+GOTO palm-grove
+drag some fronds
+drag some fronds
+gather some coconut husks
+pull down some of the vines
+CRAFT pocketknife vine vine ON palm-frond palm-frond palm-frond palm-frond palm-frond dry-husk dry-husk
+wear palm cape
+GOTO the-freshet
+drink from the pool
+dig out some clay
+GOTO driftwood-cove
+gather what the tide has left
+gather what the tide has left
+# Dusk. A fire the quick way, banked, and a night under the lean-to.
+CRAFT pocketknife flint-nodule dry-twig dry-twig dry-twig driftwood-limb ON dry-grass
+CRAFT driftwood-limb driftwood-limb ON campfire
+rest until morning
+# DAY 3 (tick 109): the sea is out again, an hour later. Oysters, then the lagoon
+# and the swamp edge (things to be seen, not done, yet).
+GOTO tide-shelf
+WAIT 1
+gather oysters
+GOTO lagoon-beach
+watch the breakers
+GOTO swamp-edge
+study the trough
+GOTO driftwood-cove
+gather what the tide has left
+gather what the tide has left
+WAIT 5
+CRAFT pocketknife flint-nodule dry-twig dry-twig dry-twig driftwood-limb ON dry-grass
+CRAFT driftwood-limb driftwood-limb ON campfire
+CRAFT oyster oyster oyster ON banked-fire
+USE roast-oysters
+rest until morning
+# DAY 4 (tick 157): up to the windward cliffs and back before dark.
+GOTO cliff-top
+lie down and look over the edge
+try to climb down
+go over the edge
+GOTO driftwood-cove
+gather what the tide has left
+gather what the tide has left
+WAIT 3
+CRAFT pocketknife flint-nodule dry-twig dry-twig dry-twig driftwood-limb ON dry-grass
+CRAFT driftwood-limb driftwood-limb ON campfire
+rest until morning
+# DAY 5 (tick 205): the mountain.
+GOTO volcano-flank
+study the vents
+# The quest hands on to A Way Round here (day 5, early afternoon).
+
+# ── Act II, part two: A Way Round (days 5-8) ──────────────────────────────────
+# The dry grass ran out on the fourth fire; from here on tinder is husk, shredded
+# with the knife. Gather husks and fuel on the way down, then a banked fire.
+GOTO palm-grove
+gather some coconut husks
+gather some coconut husks
+GOTO driftwood-cove
+gather what the tide has left
+gather what the tide has left
+CRAFT pocketknife ON dry-husk
+CRAFT pocketknife flint-nodule dry-twig dry-twig dry-twig driftwood-limb ON tinder-bundle
+CRAFT driftwood-limb driftwood-limb ON campfire
+rest until morning
+?rest until morning
+# DAY 6. The swamp, with a knife. The python wins; that is the story. (Fights run
+# in auto mode here, and without the spear the knife cannot win.)
+gather what the tide has left
+gather what the tide has left
+GOTO swamp-edge
+wade in towards the bamboo
+# Carried out onto the swamp edge. Green poles while we are here, then home to the fire.
+cut a straight green pole
+cut a straight green pole
+GOTO driftwood-cove
+# The spear: a point cut with the knife, and hardened in the embers of a fire.
+CRAFT pocketknife ON dry-husk
+CRAFT pocketknife flint-nodule dry-twig dry-twig dry-twig driftwood-limb ON tinder-bundle
+CRAFT pocketknife green-limb ON campfire
+CRAFT driftwood-limb driftwood-limb ON campfire
+rest until morning
+?rest until morning
+# DAY 7. The spear in hand (the fight equips it). Fights run in auto mode, so if it
+# is lost (a novice's coin-toss) the python is still there: sleep it off at the
+# beach fire if need be, and go in again, up to three times in all. Once it is
+# beaten the swamp's arrival scene does not play, and the choice lines are skipped.
+gather what the tide has left
+gather what the tide has left
+GOTO swamp-edge
+wade in towards the bamboo
+?go in, spear first
+?wade in towards the bamboo
+?go in, spear first
+?wade in towards the bamboo
+?go in, spear first
+# Bamboo, rattan and resin once the python is gone.
+?cut some bamboo
+?cut some bamboo
+?cut some bamboo
+?cut some rattan
+?cut some rattan
+?scrape some resin
+GOTO lagoon-beach
+# A paddle from a driftwood limb (the knife's job), and the raft where it will launch.
+CRAFT pocketknife ON driftwood-limb
+CRAFT pocketknife rattan rattan rattan rattan ON bamboo-pole bamboo-pole bamboo-pole bamboo-pole bamboo-pole bamboo-pole
+# The surf. Watch the sets once more, rest for the stamina the day has cost, then
+# push off. Fights run in auto mode, so if the sea wins (capsized, back on the
+# beach) try again, up to three times; once it is won, the raft is not here to push.
+# Raw oysters for the hitpoints a python takes (a lost fight leaves you at 8).
+USE oyster
+USE oyster
+USE oyster
+USE oyster
+USE oyster
+USE oyster
+watch the breakers
+?rest a while
+?rest a while
+?push the raft off
+?push off, and paddle
+?rest a while
+?push the raft off
+?push off, and paddle
+?rest a while
+?push the raft off
+?push off, and paddle
+
+# ── Act III: The Nightjar (days 8-10) ─────────────────────────────────────────
+# In the sea cave. Walk round her, open the canopy, take the journal and read
+# every page (the vent page sets read-the-journal), lay him to rest, search the
+# cockpit, then the windmill (tools, motor, vanes), the drift (bamboo, rattan).
+walk slowly round the aircraft
+look closely at the propellers
+look at the floats
+look under the fuselage
+open the camera bay
+open the canopy
+take the book from his hands
+read it now
+the flyleaf
+12 october
+13 october
+october to december
+a note on the cells
+notes on navigation
+january: the tube
+the last pages
+close the journal
+lay him to rest
+look in the cockpit
+read the chalk
+open the tool crate
+unbolt the spare motor
+strip the vanes
+pick over the drift
+watch the sea at the arch
+# The tube: the back of the cave, up the warm air, the rubble (the spear is the lever).
+explore the back of the cave
+GOTO lava-tube
+clear the rubble
+lever the slab out with the spear
+GOTO vent-chamber
+study the vent
+# The wheel and the nozzle, then seat the nozzle and mount the generator.
+CRAFT tool-roll ON windmill-vanes
+CRAFT pocketknife tool-roll ON bamboo-pole
+CRAFT bamboo-nozzle clay clay ON steam-vent
+CRAFT tool-roll spare-motor turbine-wheel rattan rattan bamboo-pole bamboo-pole ON nozzled-vent
+# Melt the pitch at the vent, run down and patch the float while it is soft.
+CRAFT tree-resin parachute-silk ON steam-generator
+GOTO sea-cave
+CRAFT pitch-patch ON the-nightjar
+# The wire, which carries the player back up to the generator, and the charge.
+wire the plane's battery bus
+set the throttle
+draw it back by half
+oil the bearing
+draw the stone across a hair
+shut it down now
+
+# ── Act IV, part one: Where in the World (days 9-10) ──────────────────────────
+# The plane is charged and mended (about three in the afternoon of day 9) and
+# you do not know where on Earth you are. Latitude first: the open flank, after
+# dark, on a clear sky. Each failed shot (cloud) waits an hour by itself, so the
+# same lines repeat until a gap comes; the wrong answers are tried once each on
+# the first success to prove they teach and return, then the right one.
+USE bubble-octant
+USE dive-watch
+GOTO volcano-flank
+?wait for dark, and for the stars
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+?shoot polaris
+?70½° north
+?9¾° north
+?cannot tell without
+?19½° north
+# Longitude: through the night to the morning, a stick, and the noon shadow.
+# Any straight stick will do (the cave drift gave driftwood limbs); a beach
+# cobble is the plumb weight. Early attempts wait two ticks by themselves.
+?wait until morning
+CRAFT pocketknife beach-cobble ON driftwood-limb
+?watch the noon shadow
+?watch the noon shadow
+?watch the noon shadow
+?watch the noon shadow
+?watch the noon shadow
+?watch the noon shadow
+?117.1° e
+?125.8° e
+?120.0° e
+?122.9° e
+?watch the noon shadow
+?122.9° e
+?watch the noon shadow
+?122.9° e
+?watch the noon shadow
+?122.9° e
+# A cloudy first night (the walkthrough's own bad luck): the same again tonight,
+# only while the pole star is still unknown; none of these lines show otherwise.
+?wait for dark, and for the stars
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?shoot polaris
+?19½° north
+?wait until morning
+# The chart: plot, think it through (every page), and decide: south-west.
+USE chart-case
+plot your position
+think it through
+south-west: luzon
+north-west: taiwan
+west: along
+east: the open
+the range
+why it matters
+that is enough thinking
+decide where to fly
+north-west, 321
+
+# ── Act IV, part two, the wrong way first: Taiwan ───────────────────────────────
+# The first heading is the wrong one (north-west, 321, for Taiwan). She flies, meets the
+# squall, meets a frigate and two fighters, turns back, comes down on the sea, drifts
+# home, and is back in the cave with flat batteries and no heading. The rig is run
+# again (the quick charge), the chart is opened again from the plane, the right heading
+# is chosen, and the flight is flown and won. Takeoff retried up to three times.
+GOTO sea-cave
+?climb in and fly
+?wait for first light
+?wait for the tide
+?wait for the next tide
+?wait for first light
+?wait for the tide
+?cast off
+?climb in and fly
+?wait for first light
+?wait for the tide
+?wait for the next tide
+?wait for first light
+?wait for the tide
+?cast off
+?climb in and fly
+?wait for first light
+?wait for the tide
+?wait for the next tide
+?wait for first light
+?wait for the tide
+?cast off
+
+# Back in the cave (if the flight reached the sea): the batteries are flat. Up the
+# tube to the generator and the quick charge, then down and choose again.
+GOTO vent-chamber
+?run the generator again
+?oil the bearing, draw the stone back
+GOTO sea-cave
+?sit down with the chart and decide
+?south-west, 214
+?climb in and fly
+?wait for first light
+?wait for the tide
+?wait for the next tide
+?wait for first light
+?wait for the tide
+?cast off
+?climb in and fly
+?wait for first light
+?wait for the tide
+?wait for the next tide
+?wait for first light
+?wait for the tide
+?cast off
+?climb in and fly
+?wait for first light
+?wait for the tide
+?wait for the next tide
+?wait for first light
+?wait for the tide
+?cast off

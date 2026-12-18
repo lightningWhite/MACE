@@ -52,17 +52,16 @@ game:
   # Every later act begins the next quest from the one before (`advanceQuest`
   # in an `onComplete`), so the journal fills as the story does.
   winConditions:
-    # TEMPORARY until Act IV part two: the-last-flight
-    # (the real win is {questComplete: the-last-flight}; change onWin too).
-    # Act IIb moved it on to a-way-round; Act III moved it on to
-    # fire-in-the-mountain; Act IV part one moved it on to where-in-the-world;
-    # the flight moves it on again.
-    - {questComplete: where-in-the-world}
+    - {questComplete: the-last-flight}
 
   loseConditions:
     - {expr: "player.pools.hitpoints.current <= 0"}
     - {flag: {entity: player, flag: volcano-erupted}}
 
-  # TEMPORARY until Act IV: the real ending is the rescue and the epilogue.
-  onWin: to-be-continued
+  # The ending: landed and rescued (act4b-story.yml) completes the-last-flight,
+  # whose onComplete plays the epilogue (the hangar, the story of Project
+  # Nightjar, the photographs, the mountain, a kitchen in Duluth, a grave or a
+  # drowned island); the last scene is this one: a step in the snow, and a star.
+  # (A game that has ended follows no `goto`, so the chain is the quest's.)
+  onWin: epilogue-last
   onLose: the-mountain-blows

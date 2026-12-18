@@ -581,4 +581,186 @@ changeLog:
           why: Clear spells on the heights are now common (about three hours in ten, nearly every night), so a night's wait nearly always gives a clear sky.
         - ref: scenes/to-be-continued
           why: Temporary ending text now describes the end of Act IV part one.
+    - title: Act IV part two, The Last Flight and the endings
+      summary: >
+        Boarding, three flight fights (takeoff, squall, landing), the three wrong
+        headings and the drift home with a quicker recharge, the right heading
+        to Port San Vicente, the rescue, and the epilogue.
+      changes:
+        - ref: quests/the-last-flight
+          why: Take off, fly through the storm, land, hand the Nightjar over; its onComplete plays the epilogue.
+        - ref: entities/nightjar-controls
+          why: The five flying answers (aileron left/right, ease back, nose down, hold her steady), equipped for the flight.
+        - ref: entities/the-takeoff-run
+          why: Fight 1 - the run to flying speed in the monsoon crosswind (the tutorial).
+        - ref: entities/the-squall-line
+          why: Fight 2 - the monsoon squall line, on every heading.
+        - ref: entities/the-landing
+          why: Fight 3 - the landing at Port San Vicente (Santa Ana only).
+        - ref: combatProfiles/takeoff-profile
+          why: Tells for the takeoff - gust, swell, porpoise, and the feint at forty-five knots.
+        - ref: combatProfiles/squall-profile
+          why: Tells for the squall - downdraft, updraft, gusts either side, lightning dazzle feint.
+        - ref: combatProfiles/landing-profile
+          why: Tells for the landing - drift, sinking, ballooning, glassy-water feint.
+        - ref: moves/aileron-left
+          why: A flying answer.
+        - ref: moves/aileron-right
+          why: A flying answer.
+        - ref: moves/ease-back
+          why: A flying answer.
+        - ref: moves/nose-down
+          why: A flying answer.
+        - ref: moves/hold-her-steady
+          why: A flying answer.
+        - ref: moves/crosswind-lifts-left-wing
+          why: A tell the air or the sea makes.
+        - ref: moves/nose-digs-into-a-swell
+          why: A tell the air or the sea makes.
+        - ref: moves/porpoising
+          why: A tell the air or the sea makes.
+        - ref: moves/feels-light
+          why: A tell the air or the sea makes.
+        - ref: moves/downdraft
+          why: A tell the air or the sea makes.
+        - ref: moves/updraft
+          why: A tell the air or the sea makes.
+        - ref: moves/gust-lifts-right-wing
+          why: A tell the air or the sea makes.
+        - ref: moves/gust-lifts-left-wing
+          why: A tell the air or the sea makes.
+        - ref: moves/lightning-dazzle
+          why: A tell the air or the sea makes.
+        - ref: moves/crosswind-drift
+          why: A tell the air or the sea makes.
+        - ref: moves/eddy-off-the-hill
+          why: A tell the air or the sea makes.
+        - ref: moves/sinking-fast
+          why: A tell the air or the sea makes.
+        - ref: moves/ballooning
+          why: A tell the air or the sea makes.
+        - ref: moves/glassy-water
+          why: A tell the air or the sea makes.
+        - ref: scenes/climb-in-and-fly
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/eli-in-the-seat
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/take-him-home
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/flight-check
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/flight-wait
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/preflight
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/preflight-checks
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/preflight-ready
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/cast-off
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/takeoff-fight
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/takeoff-aborted
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/takeoff-won
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/cruise-santa-ana
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/cruise-taiwan
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/cruise-west
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/cruise-east
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/squall-arm
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/squall-won
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/squall-lost
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/after-storm
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/landing-arm
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/landing-fight
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/landing-won
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/landing-rough
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/after-storm-taiwan
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/taiwan-fighters
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/taiwan-break-away
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/after-storm-west
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/after-storm-east
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/turn-back
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/down-on-the-sea
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/night-adrift
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/night-chill
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/drift-home
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/drift-home-high
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/drift-home-a
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/drift-home-b
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/drift-home-c
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/drift-home-d
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/back-in-the-cave
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/recharge-the-cells
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/recharge-run
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/recharge-done
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/arrival-bangka
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/arrival-navy
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/arrival-handover
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/epilogue-hangar
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/epilogue-nightjar
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/epilogue-photographs
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/epilogue-volcano
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/epilogue-duluth
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/epilogue-honours
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/epilogue-cairn
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/epilogue-last
+          why: Part of the last flight, the way home, or the ending.
+        - ref: scenes/to-be-continued
+          why: Removed - the game now has a real ending.
+        - ref: scenes/where-in-the-world
+          why: (quest) onComplete now also advances the-last-flight.
+        - ref: scenes/decide-heading
+          why: Hidden while in flight.
+        - ref: scenes/set-the-throttle
+          why: Hidden while the cells need a recharge (recharge-the-cells takes over).
+        - ref: entities/the-nightjar
+          why: Gained the climb-in-and-fly scene in its menu.
+        - ref: entities/steam-generator
+          why: Gained recharge-the-cells - a quicker second charge after a wrong heading.
+        - ref: game.yml
+          why: winConditions is questComplete the-last-flight; onWin is epilogue-last; TEMPORARY comments removed.
   rejected: []

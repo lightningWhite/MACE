@@ -590,6 +590,7 @@ scenes:
     visible:
       - {flag: {entity: player, flag: bus-wired}}
       - {not: {flag: {entity: player, flag: batteries-charged}}}
+      - {not: {flag: {entity: player, flag: needs-recharge}}}
     say:
       - "The throttle is a flat slab of basalt on a rattan bridle, hanging in front of the nozzle's mouth: slide it across and the jet is cut, slide it back and it comes at the wheel full-bore. You grip the bridle. The charge panel hangs at your shoulder, and the ammeter has a red line on it at twenty-five. A needle on its stop, a hair above nothing. The pilot's note, in pencil, on the front of the box: DO NOT EXCEED."
       - "How far you draw the stone is a decision, and everything about the next day hangs on it."

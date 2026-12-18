@@ -1,0 +1,63 @@
+# ── Act IV, part two: the things the flights need ────────────────────────────
+# The cockpit's controls (the item that grants the five answers) and the three
+# opponents, which are not creatures: the takeoff run, the squall line and the
+# landing. Their hitpoints are how far you have to go.
+entities:
+
+  # ── The controls ──────────────────────────────────────────────────────────
+  # Given and equipped when you climb in, taken away when you climb out. Held,
+  # they are the five answers (act4b-combat.yml). The damage is progress, not
+  # harm: speed built, storm crossed, height shed.
+  - id: nightjar-controls
+    kind: item
+    name: "The Nightjar's Controls"
+    description: "A control column with a leather-wrapped grip, a throttle quadrant, and a pair of rudder pedals that work the water rudders on the floats. Stick left, and the left aileron rises, the right falls, and the left wing goes down. Stick right, and the reverse. Back, and the nose comes up; forward, and it goes down. And between them, the one thing that is harder than it sounds: leaving everything alone."
+    tags: [controls, aircraft]
+    item:
+      baseValue: 0
+      equipSlot: mainHand
+      damage: {min: 3, max: 5, type: speed}
+      range: {min: 0, max: 14, sweetMin: 0, sweetMax: 14}
+      moves: [aileron-left, aileron-right, ease-back, nose-down, hold-her-steady]
+
+  # ── The flights ───────────────────────────────────────────────────────────
+  # None of these is placed anywhere. The scenes in act4b-story.yml start the
+  # fights, and the engine spawns them.
+  - id: the-takeoff-run
+    kind: actor
+    name: "The Takeoff Run"
+    description: "A mile of open water south-east of the arch, in the lee of the cliffs and not out of the monsoon: a short, steep sea, a crosswind from your left, and about fifty-five knots of speed to find before she will leave it."
+    tags: [sea, air]
+    disposition: hostile
+    combat: {profile: takeoff-profile}
+    stats:
+      hitpoints: {base: 26, max: 26}
+      stamina:   {base: 60, max: 60}
+      strength:  {base: 45}
+      speed:     {base: 50}
+
+  - id: the-squall-line
+    kind: actor
+    name: "The Squall Line"
+    description: "A squall line across the monsoon, as they come in the amihan: a black shelf cloud, rain in grey ropes, a downdraft and an updraft either side of every cell, and lightning in the cloud. It is fifteen miles through, and there is no way round."
+    tags: [air, storm]
+    disposition: hostile
+    combat: {profile: squall-profile}
+    stats:
+      hitpoints: {base: 52, max: 52}
+      stamina:   {base: 60, max: 60}
+      strength:  {base: 50}
+      speed:     {base: 50}
+
+  - id: the-landing
+    kind: actor
+    name: "The Landing"
+    description: "A sheltered reach of water inside Palaui Island, with the monsoon coming over the hill: a crosswind from the left, eddies in the lee, and four hundred feet of height to lose in the right way."
+    tags: [sea, air]
+    disposition: hostile
+    combat: {profile: landing-profile}
+    stats:
+      hitpoints: {base: 42, max: 42}
+      stamina:   {base: 60, max: 60}
+      strength:  {base: 50}
+      speed:     {base: 50}
