@@ -251,7 +251,7 @@ windmill with the spare motor), `rubble-choke`, `steam-vent`,
 `the-takeoff-run`, `the-squall-line`, `the-landing` (actors, the flight
 fights).
 
-Quests (each `onComplete` starts the next with `advanceQuest`): 
+Quests (each `onComplete` starts the next with `advanceQuest`):
 `the-first-night` (I) → `the-lay-of-the-land` (II) → `a-way-round` (II) →
 `the-nightjar` (III) → `fire-in-the-mountain` (III) → `where-in-the-world`
 (IV) → `the-last-flight` (IV). Win: `{questComplete: the-last-flight}`.

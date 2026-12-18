@@ -139,7 +139,7 @@ changeLog:
           why: "Now hands on to The Lay of the Land at dawn."
         - ref: scenes/gather-drift
           why: "Gives two limbs, not one, so banking a fire each night is affordable."
-  
+
     - title: Act II part two, A Way Round
       summary: "The python in the swamp (lose with a knife, win with a spear), the bamboo and rattan, a paddle and a raft, and the breakers that guard the way round to the sea cave, over days five to seven."
       objects:
@@ -480,41 +480,41 @@ changeLog:
         - ref: quests/where-in-the-world
           why: The four stages of the puzzle (latitude, longitude, plot, heading), each with its own journal text; started by fire-in-the-mountain and ending the game for now.
         - ref: entities/shadow-stick
-          why: The one thing made in this act: an upright stick with a plumb, for watching the noon shadow.
+          why: "The one thing made in this act: an upright stick with a plumb, for watching the noon shadow."
         - ref: recipes/shadow-stick
           why: Knife, a cobble for a plumb weight, and a straight stick make the shadow stick; near misses teach the plumb.
         - ref: scenes/shoot-polaris
-          why: The menu entry at the open places after dark: Polaris with the bubble octant, on a clear sky.
+          why: "The menu entry at the open places after dark: Polaris with the bubble octant, on a clear sky."
         - ref: scenes/polaris-gap
           why: Cloud with a gap now and then (one chance in six) so a cloudy night is not a dead end.
         - ref: scenes/polaris-reading
           why: Finding the pole star by Cassiopeia or the Dipper, Orion and the Southern Cross by the hour, and reading 19 and a half degrees.
         - ref: scenes/polaris-not-yet
-          why: Dusk: not dark enough, wait a tick.
+          why: "Dusk: not dark enough, wait a tick."
         - ref: scenes/polaris-cloud
-          why: Cloud over the pole: an hour passes, try again.
+          why: "Cloud over the pole: an hour passes, try again."
         - ref: scenes/latitude-ask
           why: The question after the reading, with four answers.
         - ref: scenes/latitude-70
-          why: Wrong answer (90 minus the reading), and why it cannot be: the Arctic, not palm trees.
+          why: "Wrong answer (90 minus the reading), and why it cannot be: the Arctic, not palm trees."
         - ref: scenes/latitude-9
           why: Wrong answer (half the reading), and why it cannot be.
         - ref: scenes/latitude-date
-          why: Wrong answer (cannot tell without the date): Polaris barely moves.
+          why: "Wrong answer (cannot tell without the date): Polaris barely moves."
         - ref: scenes/latitude-found
-          why: Right answer: 19 and a half north; sets knows-latitude.
+          why: "Right answer: 19 and a half north; sets knows-latitude."
         - ref: scenes/noon-shadow
           why: The menu entry at the flank and the lagoon beach by day; checks for the stick and starts the watch.
         - ref: scenes/noon-no-stick
           why: What to say without a stick.
         - ref: scenes/noon-watch
-          why: The noon shadow: mid-morning to past noon, the midpoint of two equal shadows by the watch, the equation of time; takes eight ticks.
+          why: "The noon shadow: mid-morning to past noon, the midpoint of two equal shadows by the watch, the equation of time; takes eight ticks."
         - ref: scenes/noon-no-sun
-          why: Cloud or rain at the right hour: an hour passes.
+          why: "Cloud or rain at the right hour: an hour passes."
         - ref: scenes/noon-too-early
-          why: Before mid-morning: wait an hour and try again.
+          why: "Before mid-morning: wait an hour and try again."
         - ref: scenes/noon-too-late
-          why: Noon has gone: come back tomorrow.
+          why: "Noon has gone: come back tomorrow."
         - ref: scenes/longitude-ask
           why: The question after the observation, with four answers.
         - ref: scenes/longitude-117
@@ -524,9 +524,9 @@ changeLog:
         - ref: scenes/longitude-120
           why: Wrong answer (ignoring the measurement).
         - ref: scenes/longitude-found
-          why: Right answer: 122.9 east; sets knows-longitude.
+          why: "Right answer: 122.9 east; sets knows-longitude."
         - ref: scenes/study-the-chart
-          why: The chart case's use: the 1944 chart, its war annotations and the pilot's pencil; leads to the hub.
+          why: "The chart case's use: the 1944 chart, its war annotations and the pilot's pencil; leads to the hub."
         - ref: scenes/chart-hub
           why: Plot, think it through, decide, or fold it away.
         - ref: scenes/plot-needs-both
@@ -540,9 +540,9 @@ changeLog:
         - ref: scenes/think-south-west
           why: Santa Ana, Camilo Osias Naval Base and EDCA, the friendly coast.
         - ref: scenes/think-north-west
-          why: Taiwan: the PLA exercise, the crosswind, and nearly twice the range.
+          why: "Taiwan: the PLA exercise, the crosswind, and nearly twice the range."
         - ref: scenes/think-west
-          why: Along the latitude: Babuyan Claro and the Babuyans, then the open sea.
+          why: "Along the latitude: Babuyan Claro and the Babuyans, then the open sea."
         - ref: scenes/think-east
           why: The open Philippine Sea.
         - ref: scenes/think-range
@@ -572,11 +572,11 @@ changeLog:
         - ref: quests/fire-in-the-mountain
           why: onComplete now starts where-in-the-world (the SEAM).
         - ref: locations/volcano-flank
-          why: Open level ground: gained shoot-polaris, noon-shadow and the waits.
+          why: "Open level ground: gained shoot-polaris, noon-shadow and the waits."
         - ref: locations/lagoon-beach
-          why: Open beach: gained shoot-polaris, noon-shadow and the waits.
+          why: "Open beach: gained shoot-polaris, noon-shadow and the waits."
         - ref: locations/cliff-top
-          why: The pilot's own place for Polaris: gained shoot-polaris and the waits.
+          why: "The pilot's own place for Polaris: gained shoot-polaris and the waits."
         - ref: climates/amihan-heights
           why: Clear spells on the heights are now common (about three hours in ten, nearly every night), so a night's wait nearly always gives a clear sky.
         - ref: scenes/to-be-continued
@@ -785,7 +785,7 @@ changeLog:
         - ref: scenes/tube-first-climb
           why: Chalk arrows under the new rubble - the roof fell after him.
         - ref: scenes/charge-trickle
-          why: 'Four days and nights' instead of weeks.
+          why: "'Four days and nights' instead of weeks."
         - ref: scenes/the-nightjar-is-ready
           why: 13- vs 14-cell variants; location-neutral wording.
         - ref: scenes/walk-round-the-nightjar
@@ -807,7 +807,7 @@ changeLog:
         - ref: scenes/flank-omens-late
           why: Barefoot.
         - ref: recipes/strike-a-fire
-          why: 'A week ago' was wrong on day 2 and repeats nightly.
+          why: "'A week ago' was wrong on day 2 and repeats nightly."
         - ref: recipes/cloth-strips
           why: Neutral text - recipe can cut cape or silk too.
         - ref: recipes/bamboo-paddle
