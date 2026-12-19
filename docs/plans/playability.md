@@ -339,23 +339,22 @@ matter more:
 
 ## Resuming from a fresh session
 
-Where things stand (2026-12-19): chunks A, B and C are on `main` (the
-owner is playing them). **Chunk D is designed, not built:** docs/05 §
-Exposure and rest › Hunger and thirst is the spec (written by Opus, reviewed),
-with notes in docs/13 q4 and docs/15. In short: `EntityState.needs`
-(0–100, protagonist only, only for needs in `rules.survival`), rising per
-tick in `environment.apply` by `rules.<need>.perDay`; bands [25, 50, 80]
-with `modify` from band 2 and `harm` (share of the vital max per day) from
-band 3; the `adjustNeed` effect relieves it from items' `use` and scenes;
-`need.changed` on band changes only; `sheet.needs` in the view-model;
-`rest.interrupted` reasons `hunger` / `thirst`; words in front-ends. Games
-without the needs are unchanged byte for byte.
+Where things stand (2026-12-19, evening): chunks A–D are on `main`, shipped
+together for the owner to play the first days of Island Escape. Besides D
+(hunger and thirst, D1b things done from the Pack), that ship carried owner
+findings 14 and 15 and a few more from the same play: a phone install tip on
+the opening page, the Workbench tray keeping Try on screen, "Who you face"
+folding after the first exchange, Island Escape's spear in two steps (cut,
+then harden; knife on pole used to fall through to Act IV's shadow stick),
+and How to Play rewritten in chapters covering the whole game.
 
-**Next: D1**, a Sonnet agent building the engine, model, schema, view and
-front-ends from that section (as the crafting plan's "How the work is run"),
-with unit tests and a golden replay with hunger on; then an Opus review;
-then D2 (turn it on and tune with scripts). Open for the owner while
-tuning D2: whether starving or dying of thirst can kill (the default, like
-exposure) or only hurts (`harm` tuned so it doesn't). B's leftovers: front
-omens repeat across multi-week time skips. H (a faster start) is noted for
-later.
+Decided by the owner along the way: starving and thirst can kill, but weaken
+first and linger (`effortCap`, `lingerBelow`, `linger` in docs/05); eating
+and using things moved to the Pack, with the hunger mark as the shortcut.
+
+**Next:** the owner's playtest (the ⏸ under D). Then E (The Lost Heir
+content pass), then part two. Open, small: starting `equipment` is not taken
+out of `inventory` (D1b's note); an encounter cutting a `holdNeeds` skip has
+no test; The Lost Heir's walkthrough without `--god` stops at Qal-Serith (a
+fight, as before D). B's leftovers: front omens repeat across multi-week time
+skips. H (a faster start) is noted for later.
