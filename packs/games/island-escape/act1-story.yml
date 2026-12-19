@@ -83,7 +83,7 @@ scenes:
       - {text: "Another nut comes down, and goes the way of the first: a hole at the eye, a long cool drink, and a scraping of jelly for afterwards. It is not water from a spring, but it will do.", when: {flag: {entity: player, flag: drank-a-coconut}}}
     effects:
       - {setFlag: {entity: player, flag: drank-a-coconut}}
-      - {adjustNeed: {need: thirst, delta: -40, reason: "coconut water"}}
+      - {adjustNeed: {need: thirst, delta: -60, reason: "coconut water"}}
       - {adjustNeed: {need: hunger, delta: -8, reason: "coconut jelly"}}
       - {advanceTime: {ticks: 2}}
 

@@ -1805,4 +1805,6 @@ changeLog:
       why: The thwarted landing reads differently for each way Sedge was ended (burned, sunk by Old Coil, or left).
     - ref: scenes/deal-with-sedge
       why: Not offered until the player has found the bait-barrels or watched the crossing, so Sedge has a name first. Only its visibility changed, so saves still load.
+    - ref: entities/dunstan-at-liberty
+      why: Dunstan comes up with the miners and sits on the hall steps in the square; sitting with him remembers the cradle-song if you hummed it to him.
   rejected: []

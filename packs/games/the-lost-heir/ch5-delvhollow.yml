@@ -211,6 +211,13 @@ entities:
     description: "The oldest miner in Delvhollow, a vast bent grey-bearded man with hands like shovels, chained by one ankle to a ring in the floor. He is humming under his breath, a tuneless old hymn, and he has plainly been doing it for weeks."
     scenes: [speak-with-dunstan]
 
+  # Dunstan out of the dark: set down in the square by `the-march-out`.
+  - id: dunstan-at-liberty
+    extends: fantasy.core:villager
+    name: "Dunstan Pike"
+    description: "The oldest miner in Delvhollow, a vast bent grey-bearded man with hands like shovels, sitting on the steps of the miners' hall with his bad ankle up on a keg. There is a raw gall where the chain was. He is humming under his breath, and he looks as if he might go on doing it for weeks."
+    scenes: [sit-with-dunstan]
+
   - id: skrell-the-many-toothed
     kind: actor
     name: "Skrell the Many-Toothed"
@@ -730,6 +737,14 @@ scenes:
       - {giveItem: {actor: player, item: sand-glass-lamp}}
       - {setFlag: {entity: player, flag: remembered-the-sand-city}}
 
+  - id: sit-with-dunstan
+    prompt: "Sit with Dunstan Pike"
+    say:
+      - "Half of Delvhollow wants to shake Dunstan's hand, and he lets them, with a mug in his other great fist. When he sees you he shifts along the step. \"Delving since I was ten,\" he says, \"and I'll own I never thought to see the sky again. Sit down. You're making the place look untidy.\""
+      - {text: "After a while, under the noise of the square, he begins to hum: five notes going up and four coming down, and the little turn at the end. He does not look at you while he does it. When he is done he drinks, and wipes his beard, and says nothing at all.", when: {flag: {entity: player, flag: hummed-for-dunstan}}}
+      - {text: "\"I keep thinking of that lad,\" he says, to the mug. \"The one in the velvet coat. Funny, what comes back to you, down in the dark.\"", when: [{flag: {entity: player, flag: heard-of-the-lost-boy}}, {not: {flag: {entity: player, flag: hummed-for-dunstan}}}]}
+      - {text: "You sit with him while the torches burn down, and neither of you says much. It is the best company you have had in a month.", when: {not: {flag: {entity: player, flag: heard-of-the-lost-boy}}}}
+
   - id: speak-with-dunstan
     prompt: "Speak with Dunstan Pike"
     visible: [{not: {flag: {entity: player, flag: miners-led-out}}}]
@@ -876,6 +891,7 @@ scenes:
       - {setFlag: {entity: player, flag: miners-led-out}}
       - {setFlag: {entity: player, flag: heard-the-miners}}
       - {removeEntity: dunstan-pike}
+      - {spawnEntity: {entity: dunstan-at-liberty, at: delvhollow, transient: false}}
       - {move: {to: delvhollow}}
       - {advanceTime: {ticks: 10}}
     goto: the-square-gathers
