@@ -5,7 +5,7 @@ quests:
     summary: "Be warm, and awake, and still here when the sun comes up."
     stages:
       - id: make-fire
-        journal: "The sun is going down, and a wet shirt in a twenty-knot wind is no way to meet the dark. You need a fire, and there is nothing to make one from but what you can find and what you can think of. Small things first: a spark, then a flame, then a fire."
+        journal: "The sun is going down, and a wet shirt in a twenty-knot wind is no way to meet the dark. You need a fire, and there is nothing to make one from but what you can find and what you can think of. Small things first: a spark, then a flame, then a fire. The knife is steel, but a spark wants a hard stone to strike it on, and something fine and dry to catch it. Look for the stone where the sea leaves its stones, among the rocks along the shore."
         aims: [campfire]
         complete:
           - any:
@@ -38,6 +38,7 @@ scenes:
       - "You lie on your face for some time, letting the world stop turning."
       - "Timber is scattered up the sand, a wreck's worth of it, and no wreck. Palms behind. Black rock to the east. No smoke, no footprints, no sail. The wind is going over the top of the cove, and you are not in it, which may be the only reason you are still alive."
       - "The watch on your wrist is still running, still on a time that has nothing to do with where you are. Whatever the hour, the light is going, and you are soaked to the bone. You will want a fire, and a roof, before dark."
+      - "You turn the pocketknife over in your hand. The back of the blade is good steel, and steel struck down a hard, glassy stone throws a spark: you have seen it done. There is no such stone on this sand. But the sea sorts its stones among the rocks, and there are rocks along the shore to the east."
       - {text: "You will have to work out how.", pause: true}
 
   # A look-out, near the start, that seeds the rest of the game: the island's

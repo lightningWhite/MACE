@@ -228,7 +228,7 @@ entities:
   - id: pool-stones
     kind: fixture
     name: "Pool Stones"
-    description: "A scatter of rounded stones along the edge of the pools, most of them grey and plain."
+    description: "A scatter of rounded stones along the edge of the pools, most of them grey and plain. Here and there one catches the light like glass."
     scenes: [turn-over-stones]
 
   - id: tidal-rocks

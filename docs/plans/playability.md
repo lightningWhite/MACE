@@ -84,6 +84,13 @@ found. "Cause" lines are leads to confirm, not settled facts.
     does not zoom. See C2.
 13. **Text size.** "My wife's [phone] makes the text really small, while it
     seems just right on my phone." See C1.
+14. **Island Escape: where's the flint?** (2026-12-19, the first minutes of
+    Island Escape) The player loses health soon and needs a hint that a fire
+    wants a flint and where to find one. Think already names tinder first and
+    then "something hard to strike a spark from", but nothing said *where*.
+    Done in content: `wake-on-the-sand` and the `make-fire` journal say the
+    knife is steel and a spark wants a hard stone from the rocks along the
+    shore, and the pool stones show one that "catches the light like glass".
 
 ---
 
