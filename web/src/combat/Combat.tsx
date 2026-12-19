@@ -37,13 +37,14 @@ import type {
   Action,
   CombatBegan,
   CombatResolved,
+  CombatRouted,
   CombatTell,
   Counter,
   Foe,
   Gauge,
   ResponsesOffered,
 } from "../protocol";
-import { amount } from "../transcript";
+import { amount, routLine } from "../transcript";
 import { HowToPlay } from "../panels/HowToPlay";
 import { Foes } from "./Intro";
 import { keysFor } from "./keys";
@@ -76,6 +77,10 @@ export interface Fight {
   lastTell?: CombatTell | null;
   /** What the player had to spend when they gave that answer. */
   lastHad?: number | null;
+  /** Foes that have broken and left the fight, by actor. */
+  fled?: string[];
+  /** The routs this frame announced, for the line shown in the fight. */
+  routs?: CombatRouted[];
 }
 
 /** Below this share of the pool, the begin gate says so (before a fight). */
@@ -119,6 +124,7 @@ function Side({
   tone,
   hit = 0,
   wind,
+  fled = false,
   children,
 }: {
   who: string;
@@ -130,11 +136,15 @@ function Side({
   hit?: number;
   /** How this side's wind is holding up, for a foe: shown beside its name. */
   wind?: Foe | undefined;
+  /** This foe has broken and left the fight. */
+  fled?: boolean;
   children?: ReactNode;
 }) {
   const cap = gauge.maximum ?? gauge.value;
   return (
-    <li className={hit > 0 ? `side side-${tone} side-hit` : `side side-${tone}`}>
+    <li
+      className={`side side-${tone}${hit > 0 ? " side-hit" : ""}${fled ? " side-fled" : ""}`}
+    >
       {hit > 0 && (
         <span className="side-chip" aria-label={`${who} took ${Math.round(hit * 10) / 10}`}>
           −{Math.round(hit * 10) / 10}
@@ -143,8 +153,9 @@ function Side({
       <div className="side-head">
         <span className="side-who">
           {who}
-          {wind?.winded === true && <span className="side-wind side-wind-out">winded</span>}
-          {wind?.winded !== true && wind?.tired === true && (
+          {fled && <span className="side-wind side-wind-fled">fled</span>}
+          {!fled && wind?.winded === true && <span className="side-wind side-wind-out">winded</span>}
+          {!fled && wind?.winded !== true && wind?.tired === true && (
             <span className="side-wind side-wind-tired">tiring</span>
           )}
         </span>
@@ -531,6 +542,7 @@ export function Combat({
             tone="foe"
             hit={hitOn(one.actor)}
             wind={fight.responses.foes.find((foe) => foe.actor === one.actor)}
+            fled={fight.fled?.includes(one.actor) === true}
           >
             {one.reads.length > 0 && <p className="side-read">{one.reads.join(" ")}</p>}
           </Side>
@@ -566,6 +578,12 @@ export function Combat({
               : "Winded — answers marked too tired will fail."}{" "}
             <strong>Recover</strong> — catch your breath (+{amount(regain)} stamina, you take the
             blow).
+          </p>
+        )}
+
+        {(fight.routs ?? []).length > 0 && !paused && (
+          <p className="fight-routed" role="status">
+            {(fight.routs ?? []).map((one) => routLine(one)).join(" ")}
           </p>
         )}
 

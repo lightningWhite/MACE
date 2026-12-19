@@ -300,6 +300,7 @@ combatProfiles:
     tellClarity: 0.8
     fleeThreshold: 0.1
     windedText: "Sedge steps back against a bollard, breathing through his teeth, and his eyes never leave your hands."
+    routText: "Sedge looks at the blood on his sleeve, and at you, and lets the cutlass fall. \"Not worth it,\" he says, quite calmly, and backs to the rail with his hands open."
     tiredText: "The cutlass is not quite so ready as it was."
     patterns:
       - {sequence: [sedge-hook-sweep, sedge-cutlass-chop], weight: 40}
@@ -314,6 +315,7 @@ combatProfiles:
     tellClarity: 0.9
     fleeThreshold: 0.15
     windedText: "The serpent sinks until only its eyes are above the water, and breathes, slow and cold."
+    routText: "The great serpent has had enough. It slides under with barely a ripple, and the water closes over the place where it was."
     tiredText: "The great coils are slower than they were."
     patterns:
       - {sequence: [coil-tail-sweep, coil-lunge], weight: 40}
@@ -631,8 +633,8 @@ scenes:
   - id: sentry-down
     visible: false
     say:
-      - "He goes down without much noise. You drag him into the reeds, and take what is useful."
-      - "A purse. And in the lining of his cloak, sewn flat and waxed, a strip of paper: a tally of boats, nights and cargoes, and at the bottom, in a hand you do not know, the words *the Overseer at the Hollow is a prompt payer.*"
+      - "It ends without much noise: he is down in the reeds, or he has run and left what he dropped in the trampled mud. You take what is useful."
+      - "A purse. And in the lining of a cloak, sewn flat and waxed, a strip of paper: a tally of boats, nights and cargoes, and at the bottom, in a hand you do not know, the words *the Overseer at the Hollow is a prompt payer.*"
     effects:
       - {giveItem: {actor: player, item: fantasy.core:gold, qty: 8}}
       - {setFlag: {entity: player, flag: sentry-beaten}}
@@ -748,8 +750,8 @@ scenes:
   - id: sedge-falls
     visible: false
     say:
-      - "Sedge goes down on one knee on the planks, and his cutlass skitters out into the dark and splashes. For a moment he looks up at you with the same perfect calm, and then he coughs, and the calm cracks, and for the first time he looks like a man."
-      - "\"The Hand,\" he says, in a voice like paper. \"You think this is the end of it? You think we are the only ones —\" He laughs, and it hurts him, and he does not finish. A moment later the dry voice is quiet for good."
+      - "Sedge's cutlass skitters out into the dark and splashes. Whether he is down on one knee on the planks or already at the rail, you have his last look: the same perfect calm, and then he coughs, and the calm cracks, and for the first time he looks like a man."
+      - "\"The Hand,\" he says, in a voice like paper. \"You think this is the end of it? You think we are the only ones —\" He laughs, and it hurts him, and he does not finish. After that the dry voice is quiet, and you do not hear it again."
       - "The rest of the crew have taken to the reeds. By the light of the burning, or the stars, you go in through the hut door."
     effects:
       - {setFlag: {entity: player, flag: sedge-fought}}
@@ -859,7 +861,7 @@ scenes:
   - id: coil-is-slain
     visible: false
     say:
-      - "It takes a long time. When it is over the serpent lies along the water in a vast slack curve, and the lake is very quiet, and the brass eye is dulled."
+      - "It takes a long time. When it is over the lake is very quiet. The serpent lies along the water in a vast slack curve, or has sunk away out of sight, wounded past mending, and the brass eye is dulled."
       - "Something in you says that this was a mistake. But the thing is done. In the swirl of its dying, the water throws up sunk treasures: coin and brass and the glitter of old boats, swallowed over the centuries and passed through. You gather what you can."
       - "The Deepmere will be safe to fish again. It will also be empty of something it will never have again."
     effects:

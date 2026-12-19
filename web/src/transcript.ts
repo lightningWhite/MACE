@@ -178,6 +178,18 @@ export function tiredFor(event: CombatResolved, had: number | null = null): stri
   return had === null ? needs : `${needs}; you had ${amount(had)}`;
 }
 
+/** Names with repeats collapsed to counts: "Goblin ×2, Troll". */
+export function withCounts(names: string[]): string {
+  const counts = new Map<string, number>();
+  for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
+  return [...counts].map(([name, n]) => (n > 1 ? `${name} ×${n}` : name)).join(", ");
+}
+
+/** What a foe breaking and running looks like: the author's line, or this. */
+export function routLine(event: { name: string; text: string | null }): string {
+  return event.text ?? `${event.name} breaks and runs.`;
+}
+
 /** How a fight ended, in the terminal's own words. */
 export const FINISHED: Record<string, string> = {
   won: "You are still standing.",
@@ -351,8 +363,13 @@ function describe(event: GameEvent, names: Names, vital: string | null = null): 
   if (isKind(event, "combat.state")) {
     return line("exchange", stateLine(event));
   }
+  if (isKind(event, "combat.routed")) {
+    return line("exchange", routLine(event));
+  }
   if (isKind(event, "combat.end")) {
-    return line("exchange", FINISHED[event.outcome] ?? event.outcome);
+    const said = FINISHED[event.outcome] ?? event.outcome;
+    const fled = (event.fates ?? []).filter((one) => one.fate === "fled").map((one) => one.name);
+    return line("exchange", fled.length > 0 ? `${said} ${withCounts(fled)} fled.` : said);
   }
   if (isKind(event, "engine.rule-failed")) {
     return line("warning", event.message);

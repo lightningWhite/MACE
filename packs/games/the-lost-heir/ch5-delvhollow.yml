@@ -291,6 +291,7 @@ combatProfiles:
     tellClarity: 0.8
     fleeThreshold: 0.1
     windedText: "Skrell squats on his heels, tongue lolling between all those teeth, and for a moment looks very old."
+    routText: "Skrell clutches his crown to his head, spits something in the old tongue, and drags himself toward a crack in the rock."
     tiredText: "The crown slips; Skrell shoves it back with a clawed hand, and is slower than he was."
     patterns:
       - {sequence: [skrell-bone-spear, skrell-bone-spear, skrell-gnash], weight: 40}
@@ -499,10 +500,10 @@ scenes:
   - id: harrow-gives-in
     visible: false
     say:
-      - "The steward goes down across the Turkey carpet with a sound like a dropped sack. In the silence Harrow looks at him, and at you, and takes a long breath through his nose."
+      - "The steward goes down across the Turkey carpet with a sound like a dropped sack, or out of the door and away down the stair, leaving his cutlass behind. In the silence Harrow looks at the place where he was, and at you, and takes a long breath through his nose."
       - "\"Well,\" he says, and for the first time his voice is not pleasant. \"Well. I did think you were something. A man gets so used to being safe.\" He goes to the desk, quite steadily, and unlocks the bottom drawer, and takes out a squat green book wrapped in oilskin, and holds it out. \"There. Take it. I should like you to know that it will do you no good. There is no court in Aldmere that would hear a miner's tale against the Regent's Overseer. The Regent himself would see to that.\""
       - "\"Perhaps,\" you say. \"But I'm not asking a court.\""
-      - "He sits, then, and does not speak again. The tall steward has stopped breathing. You take the book."
+      - "He sits, then, and does not speak again. The tall steward is not coming back. You take the book."
     effects:
       - {giveItem: {actor: player, item: sigil-delvhollow}}
       - {setFlag: {entity: player, flag: found-the-ledger}}
@@ -566,7 +567,7 @@ scenes:
   - id: the-watch-falls
     visible: false
     say:
-      - "They go down in a welter of green blood and shrieks. The scream echoes away down the tunnels, and for a moment you stand with your blade in your hand, breathing hard, waiting for the whole hive to come. Nothing does. Somewhere far below, the drum beats three strokes and a pause, as it has beaten all along."
+      - "It ends in a welter of green blood and shrieks. The scream echoes away down the tunnels, and for a moment you stand with your blade in your hand, breathing hard, waiting for the whole hive to come. Nothing does. Somewhere far below, the drum beats three strokes and a pause, as it has beaten all along."
       - "Beyond the fork two ways go on: one down a steep stair toward the sound of the drum, and one along a sloping tunnel where the floor is scored with the marks of dragged feet."
     effects:
       - {setFlag: {entity: player, flag: watch-passed}}
@@ -654,7 +655,7 @@ scenes:
   - id: the-jailers-fall
     visible: false
     say:
-      - "When it is done there are three green bodies in the straw and your forearm is bleeding from a dozen small bites. No one has come. No one has stirred in any cell. They are all watching you. The keys are on a bone at the mouth of the cavern."
+      - "When it is done the jailers are dead or fled, and your forearm is bleeding from a dozen small bites. No one has come. No one has stirred in any cell. They are all watching you. The keys are on a bone at the mouth of the cavern."
     effects:
       - {setFlag: {entity: player, flag: cells-clear}}
 
@@ -786,8 +787,8 @@ scenes:
   - id: skrell-falls
     visible: false
     say:
-      - "Skrell goes down on his knees in the middle of his own hall with the iron crown rolling away across the stone and a look of enormous surprise on his face. He opens his mouth, and a thousand teeth gleam, and what comes out is not a threat."
-      - "\"Not like this,\" he says. \"I was going to — they were going to give me all the iron —\" And then the great head drops."
+      - "Skrell is broken in the middle of his own hall, with the iron crown rolling away across the stone and a look of enormous surprise on his face; whether he is on his knees there or already crawling for some crack in the rock, you hear him. He opens his mouth, and a thousand teeth gleam, and what comes out is not a threat."
+      - "\"Not like this,\" he says. \"I was going to — they were going to give me all the iron —\" And then the great head drops, and he is not heard from again."
       - "Silence, in a place that has not been silent for a thousand years. One by one, in the dark between the pillars, the little lamps go out. They are running. You can hear them, a tide of small feet going away through the tunnels, and the drum, with no one to beat it, fails on its last stroke."
       - "In the hoard behind the throne, you find what you can carry: coin, and a stoppered bottle of something that might be a healing draught."
     effects:

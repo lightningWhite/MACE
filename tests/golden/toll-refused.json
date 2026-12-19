@@ -1232,7 +1232,14 @@
           "combat": "combat#1",
           "outcome": "lost",
           "exchanges": 4,
-          "spoils": []
+          "spoils": [],
+          "fates": [
+            {
+              "actor": "peasants-quest:gorm",
+              "name": "Gorm",
+              "fate": "standing"
+            }
+          ]
         },
         {
           "kind": "scene.entered",

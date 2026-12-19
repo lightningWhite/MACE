@@ -64,6 +64,7 @@ const ended: CombatEnded = {
   outcome: "won",
   exchanges: 5,
   spoils: [{ item: "fantasy.core:coin", qty: 14 }],
+  fates: [],
 };
 
 const exchanges = [
@@ -114,6 +115,24 @@ describe("the summary", () => {
       "Last exchange: Clean counter, you dealt 5.",
     );
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Continue" }));
+  });
+
+  it("says who fell and who fled, so a routed foe is not taken for dead", () => {
+    const mixed: Fought = {
+      began,
+      ended: {
+        ...ended,
+        fates: [
+          { actor: "a", name: "Goblin", fate: "fell" },
+          { actor: "b", name: "Goblin Skulker", fate: "fled" },
+        ],
+      },
+      exchanges,
+    };
+    render(<Aftermath fought={mixed} onContinue={vi.fn()} />);
+    const said = document.querySelector(".aftermath-fates")?.textContent;
+    expect(said).toContain("Fell: Goblin.");
+    expect(said).toContain("Fled: Goblin Skulker.");
   });
 
   it("lists what was won", () => {

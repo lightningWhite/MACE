@@ -860,6 +860,36 @@ def test_play_shows_a_winded_enemys_opening_and_what_pressing_did() -> None:
     assert "You catch your breath, and nothing comes." in said
 
 
+def test_play_says_when_a_foe_breaks_and_runs() -> None:
+    import io
+
+    from mace.cli.play import Renderer
+    from mace.engine.events import CombatEnded, CombatRouted
+
+    out = io.StringIO()
+    renderer = Renderer(out, interactive=False, player="hero")
+    renderer.show(
+        [
+            CombatRouted(combat="c#1", actor="g1", name="Goblin Skulker"),
+            CombatRouted(combat="c#1", actor="g2", name="Goblin", text="It bolts."),
+            CombatEnded(
+                combat="c#1",
+                outcome="won",
+                fates=(
+                    ("g1", "Goblin Skulker", "fled"),
+                    ("g2", "Goblin", "fled"),
+                    ("g4", "Goblin", "fled"),
+                    ("g3", "Goblin Brute", "fell"),
+                ),
+            ),
+        ]
+    )
+    said = out.getvalue()
+    assert "Goblin Skulker breaks and runs." in said
+    assert "It bolts." in said
+    assert "Goblin Skulker, Goblin ×2 fled." in said
+
+
 def test_play_explains_how_to_fight_on_request(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

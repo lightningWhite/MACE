@@ -676,6 +676,163 @@ def test_the_winning_scene_plays_afterwards(tmp_path: Path) -> None:
     ]
 
 
+def routing_pack(root: Path, *, rout_text: str | None) -> Library:
+    """Two foes: a skulker that runs when hurt, and a thug that never does.
+
+    Parameters
+    ----------
+    root : Path
+        Where to write it.
+    rout_text : str or None
+        The skulker's `routText`.
+
+    Returns
+    -------
+    Library
+        The loaded library.
+    """
+    stats = {
+        "hitpoints": {"base": 30, "max": 30},
+        "stamina": {"base": 30, "max": 30},
+        "strength": {"base": 50},
+        "speed": {"base": 50},
+    }
+    skulker_style: dict[str, Any] = {
+        "id": "skulker-style",
+        "moves": ["guard", "swing"],
+        "patterns": [{"sequence": ["swing"]}],
+        "fleeThreshold": 0.99,
+    }
+    if rout_text is not None:
+        skulker_style["routText"] = rout_text
+    return brawl_pack(
+        root,
+        combatProfiles=[
+            {"id": "hero-style", "moves": ["guard", "duck"]},
+            {
+                "id": "thug-style",
+                "moves": ["guard", "swing"],
+                "patterns": [{"sequence": ["swing"]}],
+            },
+            skulker_style,
+        ],
+        entities=[
+            {
+                "id": "hero",
+                "kind": "actor",
+                "name": "Hero",
+                "playable": True,
+                "stats": {**stats, "hitpoints": {"base": 400, "max": 400}},
+                "combat": {"profile": "hero-style"},
+                "equipment": {"mainHand": "club"},
+            },
+            {
+                "id": "thug",
+                "kind": "actor",
+                "name": "Thug",
+                "stats": stats,
+                "combat": {"profile": "thug-style"},
+            },
+            {
+                "id": "skulker",
+                "kind": "actor",
+                "name": "Skulker",
+                "stats": stats,
+                "combat": {"profile": "skulker-style"},
+            },
+            {
+                "id": "club",
+                "kind": "item",
+                "name": "Club",
+                "item": {"equipSlot": "mainHand", "damage": {"min": 4, "max": 4}},
+            },
+        ],
+        locations=[
+            {
+                "id": "yard",
+                "name": "The Yard",
+                "scenes": ["pick-a-fight"],
+                "entities": ["thug", "skulker"],
+                "exits": [],
+            }
+        ],
+        scenes=[
+            {
+                "id": "pick-a-fight",
+                "prompt": "Start something",
+                "effects": [
+                    {
+                        "startCombat": {
+                            "against": ["skulker", "thug"],
+                            "onWin": "you-won",
+                        }
+                    }
+                ],
+            },
+            {"id": "you-won", "visible": False, "say": "Done."},
+        ],
+    )
+
+
+def fight_out(library: Library) -> list[Any]:
+    """Block every blow until the fight is over; return every event."""
+    result = start(library)
+    seen = list(result.events)
+    for _ in range(200):
+        if result.state.combat is None:
+            break
+        result = answer(result.state, library, "block")
+        seen.extend(result.events)
+    return seen
+
+
+def test_a_foe_that_breaks_is_announced_once_with_the_authors_line(
+    tmp_path: Path,
+) -> None:
+    library = routing_pack(tmp_path, rout_text="The skulker bolts.")
+    seen = fight_out(library)
+    routs = [e.payload() for e in seen if e.kind == "combat.routed"]
+    assert len(routs) == 1
+    assert routs[0]["name"] == "Skulker"
+    assert routs[0]["text"] == "The skulker bolts."
+
+
+def test_a_rout_without_text_carries_null(tmp_path: Path) -> None:
+    seen = fight_out(routing_pack(tmp_path, rout_text=None))
+    routs = [e.payload() for e in seen if e.kind == "combat.routed"]
+    assert len(routs) == 1 and routs[0]["text"] is None
+
+
+def test_an_empty_rout_text_is_the_same_as_none(tmp_path: Path) -> None:
+    seen = fight_out(routing_pack(tmp_path, rout_text=""))
+    routs = [e.payload() for e in seen if e.kind == "combat.routed"]
+    assert len(routs) == 1 and routs[0]["text"] is None
+
+
+def test_opponent_skips_a_foe_that_has_fled(tmp_path: Path) -> None:
+    library = routing_pack(tmp_path, rout_text=None)
+    result = start(library)
+    for _ in range(200):
+        fight = result.state.combat
+        assert fight is not None
+        if any(c.routed for c in fight.combatants):
+            break
+        result = answer(result.state, library, "block")
+    assert fight is not None
+    fled = next(c for c in fight.combatants if c.routed)
+    foe = context_for(library, result.state).opponent()
+    assert foe is not None
+    assert foe is not result.state.entities.get(fled.actor)
+
+
+def test_the_end_of_a_fight_says_who_fell_and_who_fled(tmp_path: Path) -> None:
+    seen = fight_out(routing_pack(tmp_path, rout_text=None))
+    ended = next(e for e in seen if e.kind == "combat.end").payload()
+    assert ended["outcome"] == "won"
+    fates = {one["name"]: one["fate"] for one in ended["fates"]}
+    assert fates == {"Skulker": "fled", "Thug": "fell"}
+
+
 def test_a_players_time_pressure_widens_every_window(tmp_path: Path) -> None:
     library = brawl_pack(tmp_path)
 

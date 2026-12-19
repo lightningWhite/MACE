@@ -163,10 +163,15 @@ class RuleContext:
                 attacker is not None
                 and attacker.side == "enemy"
                 and not attacker.defeated
+                and not attacker.routed
             ):
                 return self.state.entities.get(attacker.actor)
         for combatant in fight.combatants:
-            if combatant.side == "enemy" and not combatant.defeated:
+            if (
+                combatant.side == "enemy"
+                and not combatant.defeated
+                and not combatant.routed
+            ):
                 return self.state.entities.get(combatant.actor)
         return None
 

@@ -14,7 +14,7 @@
 
 import type { CombatBegan, CombatEnded, CombatResolved, CombatTell } from "../protocol";
 import { Foes } from "./Intro";
-import { amount, FINISHED, local, RESULTS } from "../transcript";
+import { amount, FINISHED, local, RESULTS, withCounts } from "../transcript";
 
 /** One exchange, and the tell it answered (null if the panel never saw it). */
 export interface Exchange {
@@ -111,6 +111,10 @@ export function Aftermath({ fought, onContinue }: { fought: Fought; onContinue: 
     .map((one) => one.name)
     .join(", ");
 
+  const fates = ended.fates ?? [];
+  const fell = fates.filter((one) => one.fate === "fell").map((one) => one.name);
+  const fled = fates.filter((one) => one.fate === "fled").map((one) => one.name);
+
   return (
     <section className="aftermath" aria-labelledby="aftermath-heading">
       <p className="aftermath-eyebrow">
@@ -123,6 +127,13 @@ export function Aftermath({ fought, onContinue }: { fought: Fought; onContinue: 
       {/* An auto fight is over inside one frame, so this is the only place
           the player is told who they faced. */}
       {began.mode === "auto" && <Foes began={began} />}
+
+      {(fell.length > 0 || fled.length > 0) && (
+        <p className="aftermath-fates">
+          {fell.length > 0 && <>Fell: {withCounts(fell)}. </>}
+          {fled.length > 0 && <>Fled: {withCounts(fled)}.</>}
+        </p>
+      )}
 
       {last !== null && (
         <p className="aftermath-last">

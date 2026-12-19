@@ -38,6 +38,7 @@ import { StatusLine } from "./panels/StatusLine";
 import type {
   Action,
   CombatBegan,
+  CombatRouted,
   CombatTell,
   Frame,
   Gauge,
@@ -304,6 +305,13 @@ export function App({
         // fresh fight has neither: whatever the last fight ended on is not
         // this fight's news.
         const fresh = opened !== null;
+        const routs = next.events.filter((event): event is CombatRouted =>
+          isKind(event, "combat.routed"),
+        );
+        const fled = [
+          ...(fresh ? [] : (current?.fled ?? [])),
+          ...routs.map((one) => one.actor),
+        ];
         const last = fresh ? null : resolvedOf(next.events);
         const lastTell = fresh ? null : (current?.tell ?? null);
         // What the player had to spend when they answered: the new tell's
@@ -321,6 +329,8 @@ export function App({
           last,
           lastTell,
           lastHad,
+          fled,
+          routs,
         };
       });
     } else if (fightEnded(next.events)) {

@@ -196,6 +196,11 @@ class CombatProfile(ContentModel):
         breath." Without one the engine says "<name> stops to catch its
         breath." Attacks cost the attacker effort, so this is the line a
         tiring fighter earns (docs/07-combat.md § Resources).
+    rout_text : str or None
+        What to say when it breaks and runs — "The goblin shrieks, flings
+        down its knife and bolts into the dark." Without one the front-end
+        says "<name> breaks and runs." Only meaningful with a
+        `fleeThreshold`.
     tired_text : str or None
         A hint shown alongside the tell once it is running low — "Its
         swings are getting heavier." Optional; without one a tired fighter
@@ -217,6 +222,7 @@ class CombatProfile(ContentModel):
     flee_threshold: float = Field(default=0.0, ge=0.0, le=1.0)
 
     winded_text: str | None = None
+    rout_text: str | None = None
     tired_text: str | None = None
 
     tags: tuple[Tag, ...] = ()

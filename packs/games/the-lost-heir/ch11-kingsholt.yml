@@ -660,7 +660,7 @@ scenes:
   - id: the-knights-fall
     visible: false
     say:
-      - "The second knight goes down on the steps, and his shield rings like a bell on the paving. The others, behind, look at one another, at the sword, at their fallen fellows. They lay their arms in the sun, one by one, and walk away down the yard. Not one of them says a word."
+      - "The second knight goes down on the steps, or reels back from them, and his shield rings like a bell on the paving. The others, behind, look at one another, at the sword, at their fellows. They lay their arms in the sun, one by one, and walk away down the yard. Not one of them says a word."
       - "The great bronze doors stand open."
     effects:
       - {setFlag: {entity: player, flag: yard-cleared}}

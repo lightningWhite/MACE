@@ -227,6 +227,7 @@ combatProfiles:
     # Every swing costs it breath, and a troll that has spent itself stops to
     # get it back — which is the player's opening.
     windedText: "The troll leans on its club, heaving for breath."
+    routText: "The troll lowers its club and sits down heavily, done."
     tiredText: "Its swings are getting heavier."
     # It likes to swing twice high and then go low. That is the sentence a
     # player should be able to say out loud after three fights.

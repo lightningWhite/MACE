@@ -636,7 +636,7 @@ scenes:
   - id: tower-guards-down
     visible: false
     say:
-      - "The second one goes into the water with a weary, bubbling sigh. The door is open. Behind it a stone passage, lit by a dull green glow, and the smell coming out of it like heat from an oven."
+      - "The second one goes into the water with a weary, bubbling sigh, or away along the wall at a dead run. The door is open. Behind it a stone passage, lit by a dull green glow, and the smell coming out of it like heat from an oven."
     effects:
       - {setFlag: {entity: player, flag: qt-inside}}
       - {advanceTime: {ticks: 1}}

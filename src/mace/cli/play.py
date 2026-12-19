@@ -445,6 +445,10 @@ class Renderer:
             self.line(f"  {self.state_line(payload)}")
             return
 
+        if event.kind == "combat.routed":
+            self.line(f"  {payload['text'] or payload['name'] + ' breaks and runs.'}")
+            return
+
         if event.kind == "combat.end":
             self.fighting = False
             self.finish(payload)
@@ -584,6 +588,11 @@ class Renderer:
         }
         self.line("")
         self.line(f"  {told.get(str(payload['outcome']), str(payload['outcome']))}")
+        fled = [str(one["name"]) for one in payload["fates"] if one["fate"] == "fled"]
+        if fled:
+            seen = {name: fled.count(name) for name in fled}
+            said = ", ".join(f"{n} ×{c}" if c > 1 else n for n, c in seen.items())
+            self.line(f"  {said} fled.")
         for taken in payload["spoils"]:
             self.line(f"    +{taken['qty']} {_local(str(taken['item']))}")
         if self.staggered:

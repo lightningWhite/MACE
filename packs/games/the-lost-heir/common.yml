@@ -296,6 +296,7 @@ combatProfiles:
     tellClarity: 0.75
     fleeThreshold: 0.35
     windedText: "The goblin skips back out of reach, wheezing through its needle teeth."
+    routText: "The goblin shrieks, flings down its knife and bolts into the dark."
     tiredText: "Its darting has slowed to a scurry."
     patterns:
       - {sequence: [goblin-stab, goblin-stab, goblin-slash], weight: 45}
@@ -310,6 +311,7 @@ combatProfiles:
     tellClarity: 0.8
     fleeThreshold: 0.2
     windedText: "It sinks halfway into the sand, legs trembling."
+    routText: "The dune stalker buries itself in a hiss of sand and is gone, and the dune is only a dune."
     tiredText: "The tail rises slower now."
     patterns:
       - {sequence: [pincer-grab, stinger-strike], weight: 45}
@@ -324,6 +326,7 @@ combatProfiles:
     tellClarity: 0.9
     fleeThreshold: 0.15
     windedText: "It squats in the mud, its great sides heaving."
+    routText: "The mire-hulk bellows, hauls itself backwards into the bog, and the mud takes it."
     tiredText: "Its tongue lolls between strikes."
     patterns:
       - {sequence: [tongue-lash, tongue-lash, belly-slam], weight: 50}
@@ -338,6 +341,7 @@ combatProfiles:
     tellClarity: 0.8
     fleeThreshold: 0.2
     windedText: "Smoke dribbles from its jaws; it has no fire left in it for the moment."
+    routText: "The wyrmling breaks off, wings mantling, and hisses at you from just out of reach."
     tiredText: "The glow in its chest is slow to come."
     patterns:
       - {sequence: [claw-rake, claw-rake, fire-breath], weight: 40}
@@ -407,8 +411,8 @@ scenes:
   - id: cutthroats-beaten
     visible: false
     say:
-      - "The cutthroat goes down in the ditch and does not get up. His fellow has already fled into the dark."
-      - "In his purse: a few coins, and a scrap of grey cloth with a white hand on it."
+      - "The cutthroat goes down in the ditch and does not get up, or gets up and runs. His fellow has already fled into the dark."
+      - "In the purse he has left: a few coins, and a scrap of grey cloth with a white hand on it."
     effects:
       - {giveItem: {actor: player, item: fantasy.core:gold, qty: 6}}
 

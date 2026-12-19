@@ -136,7 +136,7 @@ the other two flee" or whatever the engine actually decided).
 
 - [x] A1 lead-in before every fight, `pause` honoured, foe introduced.
 - [x] A2 results wait for Continue, in both modes.
-- [ ] A3 the three-goblin kill explained and fixed.
+- [x] A3 the three-goblin kill explained and fixed.
 - [ ] ⏸ Ship; the owner replays the boar, Sedge and Kessrin.
 
 ### B. Journeys that read well
@@ -272,6 +272,12 @@ Step 14 (the castaway game) is Island Escape.
 
 ## Resuming from a fresh session
 
-Where things stand (2026-12-19): nothing in this plan is built yet. The
-crafting plan is done through 4g (the Workbench), shipped to `main`.
-**Next: chunk A**, starting with A1's frame check.
+Where things stand (2026-12-19): A1–A3 are built, reviewed and on the
+session branch, not yet on `main`. A3's finding: the goblins were not
+killed by one blow; foes under their `fleeThreshold` routed silently and the
+win text said they were all dead. Foes now announce a rout (`combat.routed`,
+`routText`), `combat.end` carries `fates`, and The Lost Heir's win scenes
+are true either way. **Next: the chunk A ⏸** (ship to `main` when the owner
+says so), then chunk B. B1's lead: the view-model already projects the
+journey under way (`Underway` in `src/mace/session/view.py`), so the "on the
+road" place view may be web-only.

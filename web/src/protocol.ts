@@ -576,12 +576,29 @@ export interface Spoil {
   qty: number;
 }
 
+/** What became of an enemy: `fell`, `fled` (routed) or `standing`. */
+export interface Fate {
+  actor: string;
+  name: string;
+  fate: "fell" | "fled" | "standing" | string;
+}
+
 export interface CombatEnded {
   kind: "combat.end";
   combat: string;
   outcome: "won" | "lost" | "fled" | string;
   exchanges: number;
   spoils: Spoil[];
+  fates: Fate[];
+}
+
+/** A foe broke and left the fight alive. `text` is the author's `routText`. */
+export interface CombatRouted {
+  kind: "combat.routed";
+  combat: string;
+  actor: string;
+  name: string;
+  text: string | null;
 }
 
 /** A fight-scoped state began, did something, or ended on a combatant. */
@@ -652,6 +669,7 @@ export type GameEvent =
   | ResponsesOffered
   | CombatResolved
   | CombatEnded
+  | CombatRouted
   | CombatStateChanged
   | GameOver
   | RuleFailed

@@ -46,6 +46,7 @@ from mace.engine.events import (
     CombatBegan,
     CombatEnded,
     CombatResolved,
+    CombatRouted,
     CombatStateChanged,
     CombatTell,
     Event,
@@ -498,15 +499,26 @@ def _end(context: RuleContext, outcome: str, events: list[Event]) -> None:
     fight.outcome = outcome
     fight.tell = None
     _clear_fight_scoped(context, fight, events)
+    cache: dict[str, Entity] = {}
 
     if outcome == "won":
         _take_spoils(context, fight)
 
+    fates = tuple(
+        (
+            c.actor,
+            fighter_for(c, context, cache=cache).name,
+            "fell" if c.defeated else "fled" if c.routed else "standing",
+        )
+        for c in fight.combatants
+        if c.side == "enemy"
+    )
     events.append(
         CombatEnded(
             combat=fight.id,
             outcome=outcome,
             exchanges=fight.exchange,
+            fates=fates,
             spoils=tuple(sorted(fight.spoils.items())),
         )
     )
@@ -2768,7 +2780,7 @@ def _settled(context: RuleContext, events: list[Event]) -> bool:
     state = context.state
     fight = state.combat
     assert fight is not None
-    _rout(context, fight)
+    _rout(context, fight, events)
 
     if fight.exchange >= MAX_EXCHANGES:
         # Content that cannot hurt anybody would otherwise go round for ever.
@@ -2784,8 +2796,8 @@ def _settled(context: RuleContext, events: list[Event]) -> bool:
     return False
 
 
-def _rout(context: RuleContext, fight: CombatState) -> None:
-    """Let an enemy that has had enough leave.
+def _rout(context: RuleContext, fight: CombatState, events: list[Event]) -> None:
+    """Let an enemy that has had enough leave, and say so.
 
     Parameters
     ----------
@@ -2793,6 +2805,10 @@ def _rout(context: RuleContext, fight: CombatState) -> None:
         The playthrough.
     fight : CombatState
         The fight.
+    events : list of Event
+        Accumulator. One `combat.routed` per foe that breaks, in combatant
+        order; a routed foe is skipped on every later pass, so it is said
+        exactly once.
     """
     vital = context.game.rules.vital_pool
     cache: dict[str, Entity] = {}
@@ -2804,6 +2820,16 @@ def _rout(context: RuleContext, fight: CombatState) -> None:
         ceiling = fighter.pool_max(vital)
         if threshold > 0 and ceiling > 0 and fighter.pool(vital) / ceiling < threshold:
             combatant.routed = True
+            events.append(
+                CombatRouted(
+                    combat=fight.id,
+                    actor=combatant.actor,
+                    name=fighter.name,
+                    text=(
+                        (fighter.profile.rout_text or None) if fighter.profile else None
+                    ),
+                )
+            )
 
 
 def _roster(fight: CombatState, context: RuleContext) -> dict[str, Fighter]:

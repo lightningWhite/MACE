@@ -117,7 +117,8 @@ Selected event types (the full list lives with the code):
 | `combat.responses` | `options[]`, `stamina`, `momentum`, `streak` | What the player may answer with, and the resources they are spending. Each option is a `response` and a `label` |
 | `combat.resolve` | `read`, `result`, `precision`, `damageTaken`, `damageDealt`, `momentum` | Hit feedback that says *why* |
 | `combat.state` | `actor`, `state`, `phase`, `exchanges` | A fight-scoped state (`obscured`, `warded`, `hastened`) began (`begin`), turned a blow aside (`trigger`) or lapsed (`end`) |
-| `combat.end` | `outcome`, `exchanges`, `spoils` | Return to exploration |
+| `combat.routed` | `actor`, `name`, `text` | A foe broke and left the fight alive. `text` is the profile's `routText`, or null for the front-end's own line |
+| `combat.end` | `outcome`, `exchanges`, `spoils`, `fates` (each enemy: `actor`, `name`, `fate` of `fell`, `fled` or `standing`) | Return to exploration |
 | `game.over` | `outcome`, `reason` | Win/lose sequence |
 
 The CLI renders `combat.tell` as a line of text with a keypress deadline; the PWA

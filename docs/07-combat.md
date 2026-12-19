@@ -88,7 +88,17 @@ profile has weighted **sequences**:
     - sequence: [club-sweep, club-overhead]
       weight: 20
   fleeThreshold: 0.15
+  routText: "The troll drops its club and lumbers off into the fog."
 ```
+
+When a foe's vital pool falls below `fleeThreshold` it breaks and leaves the
+fight alive (a *rout*). The engine says so with a `combat.routed` event whose
+`text` is the profile's optional `routText` (null if the author wrote none, in
+which case front-ends say "<name> breaks and runs."). When the fight ends,
+`combat.end.fates` lists every enemy as `fell`, `fled` or `standing`, so a
+front-end never has to guess whether the foes it stopped seeing are dead.
+Content that follows a fight (`onWin` scenes) must not assume every foe died:
+a routed foe is not a corpse.
 
 The engine picks a pattern, plays it out, then picks another. So a troll really
 does have habits: it likes to swing twice high then go low. A player who notices

@@ -328,6 +328,7 @@ combatProfiles:
     tellClarity: 0.7
     fleeThreshold: 0.1
     windedText: "Kessrin falls back a step, breathing through his teeth, and does not take his eyes from you."
+    routText: "Kessrin lowers his blade, and then his eyes. \"Enough,\" he says, hoarse, and steps back out of the fight, and will not come on again."
     tiredText: "His cuts come a breath slower."
     patterns:
       - {sequence: [kessrin-lunge, kessrin-flurry, kessrin-hamstring], weight: 40}
@@ -729,10 +730,10 @@ scenes:
   - id: kessrin-falls
     visible: false
     say:
-      - "The knife rings off the stone floor of the causeway and Kessrin goes down on one knee in the shallows, and does not rise. He looks up at you with a quizzical, almost professional surprise."
-      - "\"Well,\" he says. \"That is not at all what I was told.\" He sits down in the water, rather suddenly, and then lies down. The black water takes the colour of his cloak."
+      - "The knife rings off the stone floor of the causeway and Kessrin, already stepped back out of the fight, goes down on one knee in the shallows, and does not rise. He looks up at you with a quizzical, almost professional surprise."
+      - "\"Well,\" he says. \"That is not at all what I was told.\" He sits down in the water, rather suddenly, and then lies down, or only sits there, done, and watches you. The black water takes the colour of his cloak."
       - "Nothing more to be learnt from him. But the wedges are there, and nobody to stop you now. Eleven of them, grey iron bound in grey thread, driven into the joints of the Stone by a careful hand. You work them loose one by one and they come out with a high, unhappy sound, and every one that falls into the water makes the Stone's long note a little steadier, as if it had been holding its breath."
-      - "You keep one, and a scrap of grey cloth from the dead man's belt, with a white hand worked on it. Seren-Akhal will want to see them. The council will, too."
+      - "You keep one, and a scrap of grey cloth from his belt, with a white hand worked on it. Seren-Akhal will want to see them. The council will, too."
     effects:
       - {setFlag: {entity: player, flag: qs-assassin-down}}
       - {setFlag: {entity: player, flag: qs-found-wedges}}

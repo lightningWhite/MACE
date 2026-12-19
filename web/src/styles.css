@@ -5323,3 +5323,24 @@ button:disabled {
   display: grid;
   gap: 0.75rem;
 }
+
+/* ── A routed foe: greyed, marked "fled", and the line that says why ── */
+
+.side-fled {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.side-wind-fled {
+  color: var(--dim, inherit);
+  border: 1px solid currentColor;
+}
+
+.fight-routed {
+  margin: 0;
+  font-style: italic;
+}
+
+.aftermath-fates {
+  margin: 0;
+}

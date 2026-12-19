@@ -131,8 +131,10 @@ def test_a_profile_may_say_what_a_tiring_fighter_looks_like() -> None:
             "id": "troll",
             "windedText": "The troll leans on its club, heaving for breath.",
             "tiredText": "Its swings are getting heavier.",
+            "routText": "The troll sits down heavily.",
         }
     )
+    assert profile.rout_text == "The troll sits down heavily."
     assert profile.winded_text == "The troll leans on its club, heaving for breath."
     assert profile.tired_text == "Its swings are getting heavier."
 

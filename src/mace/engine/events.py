@@ -26,6 +26,7 @@ __all__ = [
     "CombatModeChanged",
     "CombatResolved",
     "CombatStateChanged",
+    "CombatRouted",
     "CombatTell",
     "CraftChoose",
     "CraftFailed",
@@ -1935,6 +1936,37 @@ class CombatStateChanged(Event):
 
 
 @dataclass(frozen=True, slots=True)
+class CombatRouted(Event):
+    """A foe has had enough and is leaving the fight alive.
+
+    Attributes
+    ----------
+    combat : str
+        The fight's session id.
+    actor : str
+        Instance id of the foe that broke.
+    name : str
+        Its display name.
+    text : str or None
+        The profile's `routText`, or None for the front-end's own wording.
+    """
+
+    kind: ClassVar[str] = "combat.routed"
+    combat: str
+    actor: str
+    name: str
+    text: str | None = None
+
+    def payload(self) -> dict[str, Any]:
+        return {
+            "combat": self.combat,
+            "actor": self.actor,
+            "name": self.name,
+            "text": self.text,
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class CombatEnded(Event):
     """The fight is over.
 
@@ -1950,6 +1982,9 @@ class CombatEnded(Event):
         twenty-five.
     spoils : tuple of tuple
         Qualified item id and quantity taken from the defeated.
+    fates : tuple of tuple
+        For each enemy, `(actor, name, fate)`: `fell` (defeated), `fled`
+        (routed) or `standing` (the fight ended with it still on its feet).
     """
 
     kind: ClassVar[str] = "combat.end"
@@ -1957,6 +1992,7 @@ class CombatEnded(Event):
     outcome: str
     exchanges: int = 0
     spoils: tuple[tuple[str, int], ...] = ()
+    fates: tuple[tuple[str, str, str], ...] = ()
 
     def payload(self) -> dict[str, Any]:
         return {
@@ -1964,6 +2000,10 @@ class CombatEnded(Event):
             "outcome": self.outcome,
             "exchanges": self.exchanges,
             "spoils": [{"item": item, "qty": qty} for item, qty in self.spoils],
+            "fates": [
+                {"actor": actor, "name": name, "fate": fate}
+                for actor, name, fate in self.fates
+            ],
         }
 
 

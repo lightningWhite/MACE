@@ -128,6 +128,39 @@ describe("a combatant's vital pool", () => {
   });
 });
 
+describe("a foe that breaks and runs", () => {
+  const routed = (text: string | null) => {
+    const base = recorded();
+    const foe = base.began.combatants.find((one) => one.side === "enemy")!;
+    return {
+      foe,
+      fight: {
+        ...base,
+        fled: [foe.actor],
+        routs: [
+          { kind: "combat.routed" as const, combat: "c", actor: foe.actor, name: foe.name, text },
+        ],
+      },
+    };
+  };
+
+  it("says what the author wrote, and marks the gauge fled", () => {
+    const { foe, fight } = routed("It bolts into the dark.");
+    show(fight);
+    expect(screen.getByText("It bolts into the dark.")).toBeTruthy();
+    expect(screen.getByText("fled")).toBeTruthy();
+    expect(screen.getByRole("meter", { name: new RegExp(foe.name) }).closest("li")?.className).toContain(
+      "side-fled",
+    );
+  });
+
+  it("falls back to a plain line when the author wrote none", () => {
+    const { foe, fight } = routed(null);
+    show(fight);
+    expect(screen.getByText(`${foe.name} breaks and runs.`)).toBeTruthy();
+  });
+});
+
 describe("what you know about the other side", () => {
   it("shows a read once there is one", () => {
     const base = recorded();

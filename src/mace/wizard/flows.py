@@ -2351,6 +2351,17 @@ COMBAT_PROFILE = Flow(
             optional=True,
         ),
         Step(
+            id="combatProfile.routText",
+            title="What do we see when it breaks and runs?",
+            binds="combatProfiles[{id}].routText",
+            field=Text(
+                placeholder="The goblin shrieks, flings down its knife and bolts.",
+                optional=True,
+            ),
+            help="Said when it drops below its flee threshold and leaves the fight.",
+            optional=True,
+        ),
+        Step(
             id="combatProfile.tiredText",
             title="How can you tell it is flagging?",
             binds="combatProfiles[{id}].tiredText",

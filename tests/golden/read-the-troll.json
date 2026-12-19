@@ -1887,11 +1887,25 @@
           "opening": false
         },
         {
+          "kind": "combat.routed",
+          "combat": "combat#1",
+          "actor": "peasants-quest:gorm",
+          "name": "Gorm",
+          "text": "The troll lowers its club and sits down heavily, done."
+        },
+        {
           "kind": "combat.end",
           "combat": "combat#1",
           "outcome": "won",
           "exchanges": 8,
-          "spoils": []
+          "spoils": [],
+          "fates": [
+            {
+              "actor": "peasants-quest:gorm",
+              "name": "Gorm",
+              "fate": "fled"
+            }
+          ]
         },
         {
           "kind": "scene.entered",
