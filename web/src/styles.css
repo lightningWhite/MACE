@@ -5425,6 +5425,41 @@ button:disabled {
   display: block;
 }
 
+/* Folded after the first exchange: one line, tap to open. */
+.foes-fold {
+  margin: 0 0 0.75rem;
+}
+
+.foes-fold > summary {
+  cursor: pointer;
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+  min-block-size: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.foes-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.foes-fold > summary::after {
+  content: "▸";
+}
+
+.foes-fold[open] > summary::after {
+  content: "▾";
+}
+
+.foes-fold-names {
+  color: var(--ink);
+}
+
+.foes-fold[open] > .foes {
+  margin-block-start: 0.25rem;
+}
+
 .fight-intro {
   display: grid;
   gap: 0.75rem;

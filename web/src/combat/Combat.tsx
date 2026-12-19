@@ -272,6 +272,9 @@ export function Combat({
   // answer button already says what it beats, so the table is for the player
   // who wants the whole picture, and it is the tallest thing on the screen.
   const [matrixOpen, setMatrixOpen] = useState(false);
+  // Who you face: whole on the first tell, folded after the first exchange,
+  // and then however the player last left it, for this fight only.
+  const [foesFold, setFoesFold] = useState<{ fight: CombatBegan; open: boolean } | null>(null);
   // Paused: the player took the blow to stop the clock (see `pause`) and the
   // fight holds, showing no tell, until they resume.
   const [paused, setPaused] = useState(false);
@@ -621,7 +624,13 @@ export function Combat({
           </div>
         )}
 
-        {last === null && !paused && !opening && <Foes began={fight.began} />}
+        {last === null && !paused && !opening && (
+          <Foes
+            began={fight.began}
+            open={foesFold?.fight === fight.began ? foesFold.open : (fight.last ?? null) === null}
+            onToggle={(open) => setFoesFold({ fight: fight.began, open })}
+          />
+        )}
 
         {last === null && !paused && !opening && (
           <div className="tell-stage">

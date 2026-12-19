@@ -15,10 +15,8 @@ export function foesOf(began: CombatBegan): Combatant[] {
   return began.combatants.filter((one) => one.side === "enemy");
 }
 
-/** Each foe's name, description and what it wields, as a short readable block. */
-export function Foes({ began }: { began: CombatBegan }) {
-  const foes = foesOf(began);
-  if (foes.every((one) => !one.description && !one.wielding)) return null;
+/** The foes as a list: name, description, and what each wields. */
+function FoeList({ foes }: { foes: Combatant[] }) {
   return (
     <ul className="foes" aria-label="Who you face">
       {foes.map((foe) => (
@@ -31,6 +29,48 @@ export function Foes({ began }: { began: CombatBegan }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * Each foe's name, description and what it wields, as a short readable block.
+ *
+ * Given `open` and `onToggle`, the block folds behind a one-line summary
+ * ("Who you face: Dune Stalker") that the player can open and close: a fight
+ * shows it whole at the start and folded after the first exchange, so the
+ * attack has the screen (the owner, 2026-12-19).
+ *
+ * @param began - the fight.
+ * @param open - whether the details are showing; omit for a block that never folds.
+ * @param onToggle - the player opened or closed it.
+ */
+export function Foes({
+  began,
+  open,
+  onToggle,
+}: {
+  began: CombatBegan;
+  open?: boolean;
+  onToggle?: (open: boolean) => void;
+}) {
+  const foes = foesOf(began);
+  if (foes.every((one) => !one.description && !one.wielding)) return null;
+  if (open === undefined) return <FoeList foes={foes} />;
+  const names = foes.map((one) => one.name).join(", ");
+  return (
+    <details
+      className="foes-fold"
+      open={open}
+      onToggle={(event) => {
+        const now = event.currentTarget.open;
+        if (now !== open) onToggle?.(now);
+      }}
+    >
+      <summary>
+        Who you face: <span className="foes-fold-names">{names}</span>
+      </summary>
+      <FoeList foes={foes} />
+    </details>
   );
 }
 

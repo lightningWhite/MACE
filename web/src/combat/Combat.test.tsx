@@ -639,39 +639,39 @@ describe("the window names its own marks", () => {
   });
 });
 
-describe("the result beat", () => {
-  /** The recorded fight, as it stands right after the player's last answer. */
-  function afterAnswer(read: "correct" | "wrong"): Fight {
-    const base = recorded();
-    const self = base.began.combatants.find((one) => one.side === "player")!;
-    const foe = base.began.combatants.find((one) => one.side === "enemy")!;
-    const last = {
-      kind: "combat.resolve" as const,
-      combat: base.tell.combat,
-      exchange: 2,
-      attacker: foe.actor,
-      defender: self.actor,
-      move: "fantasy.core:club-sweep",
-      response: read === "correct" ? "jump" : "block",
-      read,
-      result: read === "correct" ? "counter" : "clean",
-      precision: read === "correct" ? 0.92 : 0.1,
-      damageTaken: read === "correct" ? 0 : 12,
-      damageDealt: read === "correct" ? 9 : 0,
-      critical: false,
-      momentum: 1,
-      staggered: false,
-      needed: 0,
-      stamina: 30,
-      feint: false,
-      distance: 3.5,
-      moveBy: 0,
-      opening: false,
-    };
-    const lastTell = { ...base.tell, type: "sweep", text: "The club drops low." };
-    return { ...base, last, lastTell, openedAt: 1000 };
-  }
+/** The recorded fight, as it stands right after the player's last answer. */
+function afterAnswer(read: "correct" | "wrong"): Fight {
+  const base = recorded();
+  const self = base.began.combatants.find((one) => one.side === "player")!;
+  const foe = base.began.combatants.find((one) => one.side === "enemy")!;
+  const last = {
+    kind: "combat.resolve" as const,
+    combat: base.tell.combat,
+    exchange: 2,
+    attacker: foe.actor,
+    defender: self.actor,
+    move: "fantasy.core:club-sweep",
+    response: read === "correct" ? "jump" : "block",
+    read,
+    result: read === "correct" ? "counter" : "clean",
+    precision: read === "correct" ? 0.92 : 0.1,
+    damageTaken: read === "correct" ? 0 : 12,
+    damageDealt: read === "correct" ? 9 : 0,
+    critical: false,
+    momentum: 1,
+    staggered: false,
+    needed: 0,
+    stamina: 30,
+    feint: false,
+    distance: 3.5,
+    moveBy: 0,
+    opening: false,
+  };
+  const lastTell = { ...base.tell, type: "sweep", text: "The club drops low." };
+  return { ...base, last, lastTell, openedAt: 1000 };
+}
 
+describe("the result beat", () => {
   it("shows the outcome instead of the next tell, with nothing live", () => {
     show(afterAnswer("correct"));
     expect(screen.getByText("Clean counter")).toBeTruthy();
@@ -1204,5 +1204,64 @@ describe("a tiring enemy", () => {
   it("marks one that cannot afford another swing", () => {
     show(withFoe({ tired: true, winded: true }));
     expect(document.querySelector(".side-wind")?.textContent).toBe("winded");
+  });
+});
+
+// ── Who you face ─────────────────────────────────────────────────────────────
+
+describe("who you face", () => {
+  /** The recorded fight with a description on every foe, so the block shows. */
+  function described(fight: Fight): Fight {
+    return {
+      ...fight,
+      began: {
+        ...fight.began,
+        combatants: fight.began.combatants.map((one) =>
+          one.side === "enemy" ? { ...one, description: "Moss in its hair." } : one,
+        ),
+      },
+    };
+  }
+
+  const fold = () => document.querySelector("details.foes-fold") as HTMLDetailsElement;
+
+  it("is whole on the first tell", () => {
+    show(described(recorded()));
+    expect(fold().open).toBe(true);
+    expect(screen.getByText(/Moss in its hair/)).toBeTruthy();
+  });
+
+  it("folds to one line after the first exchange, and opens again on a tap", () => {
+    show(described(afterAnswer("correct")));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(fold().open).toBe(false);
+    expect(fold().querySelector("summary")!.textContent).toMatch(/^Who you face: /);
+    act(() => {
+      fold().open = true;
+      fold().dispatchEvent(new Event("toggle"));
+    });
+    expect(fold().open).toBe(true);
+  });
+
+  it("stays as the player left it", () => {
+    const first = described(recorded());
+    const onAnswer = vi.fn<(action: Action) => void>();
+    const { rerender } = render(
+      <Combat fight={first} onAnswer={onAnswer} busy={false} staminaOf={40} />,
+    );
+    pressBegin();
+    act(() => {
+      fold().open = false;
+      fold().dispatchEvent(new Event("toggle"));
+    });
+    rerender(
+      <Combat
+        fight={{ ...first, tell: { ...first.tell }, openedAt: 1 }}
+        onAnswer={onAnswer}
+        busy={false}
+        staminaOf={40}
+      />,
+    );
+    expect(fold().open).toBe(false);
   });
 });
