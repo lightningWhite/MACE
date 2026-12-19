@@ -297,7 +297,7 @@
     },
     "AdvanceTime": {
       "additionalProperties": false,
-      "description": "Push the world clock forward \u2014 resting, waiting, a long conversation.\n\nAttributes\n----------\nticks : int or None\n    A fixed number of ticks.\nuntil : WaitUntil or None\n    Or wait until a day part or season begins:\n    `until: {dayPart: [night]}`. Exactly one of `ticks` and `until`.",
+      "description": "Push the world clock forward \u2014 resting, waiting, a long conversation.\n\nAttributes\n----------\nticks : int or None\n    A fixed number of ticks.\nuntil : WaitUntil or None\n    Or wait until a day part or season begins:\n    `until: {dayPart: [night]}`. Exactly one of `ticks` and `until`.\nhold_needs : bool\n    A montage: for this skip the hero is assumed fed and watered, so\n    hunger and thirst neither rise nor harm (docs/05). Everything else\n    per tick \u2014 weather, exposure, events, quests \u2014 runs as ever.",
       "properties": {
         "ticks": {
           "anyOf": [
@@ -322,6 +322,11 @@
             }
           ],
           "default": null
+        },
+        "holdNeeds": {
+          "default": false,
+          "title": "Holdneeds",
+          "type": "boolean"
         }
       },
       "title": "AdvanceTime",

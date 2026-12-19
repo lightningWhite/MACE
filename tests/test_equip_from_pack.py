@@ -8,6 +8,7 @@ menu is unchanged by the marks.
 """
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -79,9 +80,10 @@ def test_it_matches_the_menu_path_exactly(shipped: Library) -> None:
     index = list(by_menu.offered).index("Wield Dagger")
     menu = by_menu.perform(Choose(index))
     action = by_action.perform(Equip(DAGGER))
-    narrated = lambda r: [
-        e.record() for e in r.events if e.kind == "narrate"
-    ]  # noqa: E731
+
+    def narrated(result: Any) -> list[dict[str, Any]]:
+        return [e.record() for e in result.events if e.kind == "narrate"]
+
     assert narrated(menu) == narrated(action)
     assert by_menu.state.protagonist.equipment == by_action.state.protagonist.equipment
     assert by_menu.state.protagonist.inventory == by_action.state.protagonist.inventory

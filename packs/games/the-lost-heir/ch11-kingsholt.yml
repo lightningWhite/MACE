@@ -618,6 +618,7 @@ scenes:
       - "In the courtyard, Master Ansel has set a bowl of bread and honey for you. \"Eat,\" he says. \"You will want it.\""
     effects:
       - {rest: {ticks: 14}}
+      - {adjustNeed: {need: hunger, delta: -60, reason: "bread and honey"}}
       - {setFlag: {entity: player, flag: host-at-the-walls}}
 
   # ── The palace yard ───────────────────────────────────────────────────────

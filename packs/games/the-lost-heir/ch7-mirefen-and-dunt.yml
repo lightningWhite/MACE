@@ -63,7 +63,7 @@ locations:
     description:
       - "A village on stilts, forty houses of reed and tarred timber raised on black poles above the fen, joined by walkways of split logs that sway when you cross them. Eel-traps hang from every eave, and nets, and bundles of drying marsh-mint. Everywhere the people go with their eyes on the water, and the water, here and there, is white with the bellies of dead fish."
     entities: [withy-of-reedhallow, wren-eel-catchers-boy]
-    scenes: [answer-the-shouting-at-the-water, mace.core:rest-a-while, mace.core:sleep-until-morning]
+    scenes: [answer-the-shouting-at-the-water, mace.core:rest-a-while, mace.core:sleep-until-morning, share-the-eel-pot]
     exits:
       - {to: mirefen, route: fen-to-reedhallow, label: "Walk back along the stilt-walks to the fen"}
 
@@ -333,6 +333,17 @@ combatProfiles:
 
 
 scenes:
+
+  - id: share-the-eel-pot
+    prompt: "Share the eel pot with the fen-folk"
+    once: true
+    say:
+      - "They do not ask who you are. Somebody hangs a black pot over the fire and somebody else ladles, and you are handed a bowl of smoked eel and barley and told to mind the bones. It is greasy and brown and tastes of peat-smoke, and you eat two bowls."
+    effects:
+      - {adjustNeed: {need: hunger, delta: -60, reason: "the fen-folk's eel pot"}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 8, reason: "the fen-folk's eel pot"}}
+      - {advanceTime: {ticks: 2}}
+
 
   # ── The fen, and arriving ─────────────────────────────────────────────────
   - id: mirefen-arrival

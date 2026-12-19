@@ -30,6 +30,21 @@ entities:
     inventory:
       - {item: roast-crab, qty: 2}
       - {item: water-skin, qty: 2}
+      - {item: weeks-of-plenty, qty: 1}
+
+  # A montage (`holdNeeds`): weeks pass in which the hero is assumed fed.
+  - id: weeks-of-plenty
+    kind: item
+    name: "Weeks of Plenty"
+    description: "A place at someone's table, for as long as it takes."
+    item:
+      baseValue: 0
+      use:
+        verb: Stay
+        consumed: false
+        effects:
+          - {say: "Weeks go by at a hunter's fire, and nobody lets you go hungry."}
+          - {advanceTime: {ticks: 40, holdNeeds: true}}
 
   - id: roast-crab
     kind: item

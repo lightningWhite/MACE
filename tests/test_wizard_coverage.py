@@ -67,6 +67,17 @@ KNOWN_UNBOUND: dict[tuple[str, str], str] = {
         "step 4d built `rules.exposure.hazards` in the model and engine; the "
         "wizard has no step for it yet (docs/15, left for step 6 proper)"
     ),
+    (
+        "game",
+        "rules.hunger",
+    ): (
+        "the hunger tuning knobs (docs/05 'Hunger and thirst'); the survival "
+        "checkbox is the on/off switch and there is no step for the numbers yet"
+    ),
+    (
+        "game",
+        "rules.thirst",
+    ): ("the thirst tuning knobs, as `rules.hunger`; no wizard step yet"),
 }
 
 

@@ -55,6 +55,7 @@ entities:
           - say:
               - {text: "You work the knife into the hinge, twist, and tip it back. Cold, salt, alive, gone. It is not a meal. It is, though, a start.", when: {holding: {tag: blade}}}
               - {text: "You find the hinge with a thumbnail, after some effort and some language, and tip it back. Cold, salt, alive. It is not a meal.", when: {not: {holding: {tag: blade}}}}
+          - {adjustNeed: {need: hunger, delta: -8, reason: "a raw oyster"}}
           - {adjustStat: {actor: player, stat: hitpoints, delta: 2, reason: "a raw oyster"}}
 
   # Three roasted oysters are a proper meal: clearly better than a crab, which
@@ -71,6 +72,7 @@ entities:
         consumed: true
         effects:
           - say: "You eat them straight off the shell, too hot, burning your lip, with the juice running down your wrist, and do not stop until there is nothing left but a heap of grey. You feel, for the first time since the sea gave you up, almost like a person."
+          - {adjustNeed: {need: hunger, delta: -45, reason: "a hot meal of oysters"}}
           - {adjustStat: {actor: player, stat: hitpoints, delta: 9, reason: "a hot meal of oysters"}}
           - {adjustStat: {actor: player, stat: stamina, delta: 6, reason: "a hot meal of oysters"}}
           - {applyModifier: {actor: player, stat: endurance, add: 20, ticks: 10, stacks: false, label: "a hot meal"}}

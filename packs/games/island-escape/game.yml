@@ -31,7 +31,11 @@ game:
     # `rest`: a whole night's sleep ("Rest until morning", uninterrupted) refills
     # hitpoints and stamina, so a day's bruises are mended by a night by a fire.
     # Eating mends things in the day; sleeping mends the rest.
-    survival: [exposure, rest]
+    # Hunger and thirst are on: a castaway's water is the point. Thirst is the
+    # sharper (unfed you last days, undrunk about one): the green coconuts in
+    # the palm grove are the first drink, the freshet's pool the real one (Act
+    # II), and roast crab and oysters the meals (docs/05 "Hunger and thirst").
+    survival: [exposure, rest, hunger, thirst]
     restPrompt: "Rest until morning"   # offered at dusk and at night (ADR-0023)
     # What the weather does to a person in the open, in the words the damage
     # line and the status line use. The air is not cold on a thermometer
@@ -43,6 +47,8 @@ game:
         cold:  {say: "the night chill", when: {dayPart: [night]}, weight: 0.65}
         wet:   {say: "the rain", weight: 0.5}
         windy: {say: "the wind", weight: 0.25}
+    hunger: {start: 20, perDay: 30}   # two days without a proper meal; slower than the default, since thirst is the sharper edge
+    thirst: {start: 20}      # and a mouth like a salt lick; thirsty within a couple of hours
     crafting:
       help: guided
       nothing: "You try it, and nothing comes of it. The light slips a little further."

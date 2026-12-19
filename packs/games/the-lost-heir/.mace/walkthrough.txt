@@ -54,8 +54,10 @@ Sleep, and be ready
 Ground your spear
 Speak with Oswin
 Ask how the hunt
+USE venison-pie
 Speak with Bramwell
 Ask him about the Glimmermere
+USE venison-pie
 Climb the High Path
 Look out over
 Climb on toward
@@ -69,6 +71,7 @@ I do not know. I woke
 Walk it, upright
 Only as much as I can
 Climb the White Stair
+?take supper at the long table
 Speak with Lady Saelwen
 Ask what she sees
 Ask about the Glimmermere
@@ -77,6 +80,7 @@ Speak with Corlith
 Ask him about the Elves
 Ask him to sing
 road-food
+USE calithar-honeycake
 Take your leave
 Go up to the hollow
 Go down to the water
@@ -84,11 +88,16 @@ Kneel, and drink
 Reach for it
 Go down to the water
 Look into the water
+USE calithar-honeycake
 GOTO haverford
+?buy a hot supper
+USE bread
 GOTO brackwater
 speak with reeve
 ask what has frightened
+?eat at the reeve's table
 go down to the docks
+USE bread
 search under the old pier
 take a boat out
 drift, and watch
@@ -97,6 +106,7 @@ speak the word
 pull back
 follow the drag
 lie up in the reeds
+USE calithar-honeycake
 ?lie still and wait
 ?lie still and wait
 ?lie still until
@@ -112,9 +122,11 @@ go back along the shingle
 speak with reeve
 tell him what happened
 GOTO haverford
+?buy a hot supper
 speak with goodman pell
 ?take a room
 GOTO delvhollow
+?take a supper with the miners
 speak with gaffer
 ask what ails
 speak with gaffer
@@ -157,10 +169,13 @@ follow the tunnel to the delve-cells
 see to the miners
 lead the miners out
 Let the miners judge
+?take a supper with the miners
 GOTO haverford
+?buy a hot supper
 speak with goodman pell
 ?take a room
 GOTO qal-serith
+?accept the elders' bread
 Rest a while
 Look up the Lightwell
 Speak with Ishmeri
@@ -209,6 +224,7 @@ Ask what she can teach
 GOTO mirefen
 Look closely at the black water
 Follow the stilt-walks
+?share the eel pot
 Speak with Withy
 Tell her who sent
 Speak with Withy
@@ -229,6 +245,7 @@ Watch the wisps
 Leave them be
 Wade back
 Rest a while
+USE bread
 Pick a way
 Study the sunken tower
 Slip in by the water-gate
@@ -244,6 +261,7 @@ Put the workshop
 Pick your way back
 Use Healing Draught
 Use Healing Draught
+USE bread
 Take the Witch's Path
 Look at the dead trees
 Speak with Old Morwen
@@ -258,6 +276,30 @@ Speak with Old Morwen
 Lay the four
 Speak with Old Morwen
 Ask her to teach
+# A supper and a pack of loaves at the Sheaf, before the long road west.
+GOTO haverford
+?buy a hot supper
+speak with goodman pell
+buy provisions
+a loaf of bread
+speak with goodman pell
+buy provisions
+a loaf of bread
+speak with goodman pell
+buy provisions
+a loaf of bread
+speak with goodman pell
+buy provisions
+a loaf of bread
+speak with goodman pell
+buy provisions
+a loaf of bread
+speak with goodman pell
+buy provisions
+a loaf of bread
+speak with goodman pell
+buy provisions
+a loaf of bread
 GOTO thornhold
 Rest a while
 Speak with Sergeant Harl
@@ -281,6 +323,7 @@ Speak with Maeve
 shield
 Speak with Maeve
 prince
+?sit down at lord haldor
 Speak with Lord Haldor
 Tell him why
 Speak with Lord Haldor
@@ -295,6 +338,7 @@ Speak with Lord Haldor
 dragons
 Speak with Lord Haldor
 Weeping Ledge
+USE bread
 GOTO weeping-ledge
 hermit
 Go to the brink
@@ -310,6 +354,7 @@ Look away
 Climb the goat-track
 Look at the old beacon
 Light the beacon
+USE bread
 GOTO crags-wound
 Look out over the Wound
 Follow the heat
@@ -317,6 +362,7 @@ Look at the old sluice
 Draw out the jamming
 Go back down
 Climb down to the drowned
+USE bread
 Search the hall
 Sift the silt
 Climb back up
@@ -329,6 +375,7 @@ Go to the hearth
 Lay the coal
 Climb back up
 bridge of black glass
+USE bread
 Cross to the cave
 Speak with the dragon
 Offer to answer her riddles
@@ -340,6 +387,7 @@ Offer to answer her riddles
 ?Take your leave
 Leave by the bridge
 Go back to the Wound
+USE bread
 Climb down to the drowned
 Go to the hearth
 Lay the crusted
@@ -349,6 +397,10 @@ Follow the heat
 Climb the stair
 ?Light the old beacon
 ?Come away
+USE bread
+USE bread
+GOTO haverford
+?buy a hot supper
 GOTO kingsholt
 Look at the white towers
 Speak with the sergeant

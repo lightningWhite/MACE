@@ -24,7 +24,7 @@ locations:
       - "A fishing town of tarred timber on the shore of the Deepmere, black houses on stilts and long net-sheds and boats drawn up on the shingle, their keels turned to the sky. Over the harbour mouth hangs a banner: a green serpent coiled on grey, older than the town."
       - {text: "There are boats enough, and nets enough, and hardly a fisher on the water. The whole town has the look of a place holding its breath.", when: {not: {questComplete: shadows-on-the-deepmere}}}
     entities: [reeve-hobb]
-    scenes: [look-at-the-serpent-banner, mace.core:rest-a-while]
+    scenes: [look-at-the-serpent-banner, mace.core:rest-a-while, eat-at-the-reeves-table]
     onArrive: brackwater-arrival
     exits:
       - {to: haverford, route: lakeside-road, label: "Take the lakeside road to Haverford"}
@@ -359,6 +359,18 @@ quests:
 
 
 scenes:
+
+  - id: eat-at-the-reeves-table
+    prompt: "Eat at the reeve's table"
+    once: true
+    visible: [{flag: {entity: player, flag: heard-the-fishers}}]
+    say:
+      - "Hobb has a wife, it turns out, and she has a pot. You eat pike stew at a board in the reeve's kitchen with three children watching you over the rim of the table, and mop the dish with bread, and nobody mentions the serpent."
+    effects:
+      - {adjustNeed: {need: hunger, delta: -60, reason: "the reeve's table"}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 8, reason: "the reeve's table"}}
+      - {advanceTime: {ticks: 2}}
+
 
   # ── Arrival ───────────────────────────────────────────────────────────────
   - id: brackwater-arrival

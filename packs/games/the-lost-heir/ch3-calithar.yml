@@ -138,7 +138,7 @@ entities:
     description: "She is neither young nor old. Her hair is the pale gold of winter wheat, bound with a thread of silver, and her eyes are the grey-green of water under ice. She is looking at you now the way a scholar looks at a page that is written in a hand she half knows."
     tags: [elf]
     disposition: friendly
-    scenes: [speak-with-saelwen]
+    scenes: [speak-with-saelwen, supper-in-the-hall]
 
   - id: corlith-songkeeper
     kind: actor
@@ -175,6 +175,7 @@ entities:
         effects:
           - {adjustStat: {actor: player, stat: stamina, delta: 15, reason: "honey-cake"}}
           - {adjustStat: {actor: player, stat: hitpoints, delta: 6, reason: "honey-cake"}}
+          - {adjustNeed: {need: hunger, delta: -30, reason: "honey-cake"}}
 
 
 quests:
@@ -212,6 +213,17 @@ quests:
 
 
 scenes:
+
+  - id: supper-in-the-hall
+    prompt: "Take supper at the long table in the Hall"
+    once: true
+    say:
+      - "The Elves do not make a feast of it. There is flatbread and a hard white cheese, and a dish of wild greens dressed with something sharp, and water so cold it hurts, passed hand to hand along the table without a word said about who is a guest. You eat all of it. Nobody remarks on that either."
+    effects:
+      - {adjustNeed: {need: hunger, delta: -70, reason: "supper in the Hall"}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 8, reason: "supper in the Hall"}}
+      - {advanceTime: {ticks: 2}}
+
 
   # ── The green slopes ──────────────────────────────────────────────────────
   - id: calithar-arrival

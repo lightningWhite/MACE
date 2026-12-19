@@ -1729,4 +1729,35 @@ changeLog:
       why: Sets the scene in the brake and waits for the player to take their place.
     - ref: scenes/the-boar-breaks
       why: The boar breaks cover and the fight begins.
+  - title: Hunger
+    summary: Hunger is on (not thirst). Food relieves it; the hubs feed a guest once; Oswin's weeks are montages (`holdNeeds`).
+    objects:
+    - ref: game.yml
+      why: "`survival` gains hunger (start 10, 30 a day: gentler than the default, for a long game with fights in it)."
+    - ref: entities/venison-pie
+      why: A meal (-40).
+    - ref: entities/calithar-honeycake
+      why: A day's march (-30).
+    - ref: scenes/marta-feeds-you
+      why: Marta's stew (-60).
+    - ref: scenes/take-a-room-at-the-sheaf
+      why: The supper that comes with a room (-100, before the night's rest).
+    - ref: scenes/supper-at-the-sheaf
+      why: A paid hot supper (1 gold, -70), repeatable, so a road-weary player can eat at Haverford.
+    - ref: scenes/waiting-for-the-horns
+      why: Master Ansel's bread and honey (-60).
+    - ref: scenes/supper-in-the-hall
+      why: Calithar's long table, once (-70).
+    - ref: scenes/take-the-elders-bread
+      why: Qal-Serith's guest-bread, once (-70).
+    - ref: scenes/sup-at-haldors-board
+      why: Thornhold's board, once (-70).
+    - ref: scenes/share-the-eel-pot
+      why: The fen-folk's pot, once (-60).
+    - ref: scenes/eat-at-the-reeves-table
+      why: Hobb's kitchen, once (-60).
+    - ref: scenes/take-a-miners-supper
+      why: Delvhollow's pasty, once (-60).
+    - ref: scenes/the-first-mornings
+      why: Oswin's weeks (this and the-weeks-pass, the-last-week, the-hunt-ends) are montages, `advanceTime` with `holdNeeds`, and each leaves the hunters fed.
   rejected: []

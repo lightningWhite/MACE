@@ -37,7 +37,7 @@ scenes:
     say:
       - "You lie on your face for some time, letting the world stop turning."
       - "Timber is scattered up the sand, a wreck's worth of it, and no wreck. Palms behind. Black rock to the east. No smoke, no footprints, no sail. The wind is going over the top of the cove, and you are not in it, which may be the only reason you are still alive."
-      - "The watch on your wrist is still running, still on a time that has nothing to do with where you are. Whatever the hour, the light is going, and you are soaked to the bone. You will want a fire, and a roof, before dark."
+      - "The watch on your wrist is still running, still on a time that has nothing to do with where you are. Whatever the hour, the light is going, and you are soaked to the bone. You will want a fire, and a roof, before dark. And your mouth is a salt lick: you will want something to drink, and soon. Where there are palms, there are coconuts."
       - "You turn the pocketknife over in your hand. The back of the blade is good steel, and steel struck down a hard, glassy stone throws a spark: you have seen it done. There is no such stone on this sand. But the sea sorts its stones among the rocks, and there are rocks along the shore to the east."
       - {text: "You will have to work out how.", pause: true}
 
@@ -71,6 +71,20 @@ scenes:
     effects:
       - {giveItem: {actor: player, item: dry-twig, qty: 4}}
       - {giveItem: {actor: player, item: driftwood-limb, qty: 2}}
+      - {advanceTime: {ticks: 2}}
+
+  # Repeatable: the grove is full of nuts and it costs an hour to knock one down
+  # and hack it open with the knife. Coconut water is the castaway's first
+  # drink and a mouthful of food besides (docs/05 "Hunger and thirst").
+  - id: drink-a-green-coconut
+    prompt: "Knock down a green coconut and drink it"
+    say:
+      - {text: "You throw a length of the broken bough at the cluster until one lets go, and it comes down with a thump you feel through your feet. The green husk is hard as a helmet. You work the knife in at the soft eye, prise, twist, and tip it up. It is cool, and faintly sweet, and tastes of nothing so much as relief. There is a skin of pale jelly inside, and you scrape that out with a thumb and eat it. Your mouth, which has tasted of salt for a day, tastes of something else.", when: {not: {flag: {entity: player, flag: drank-a-coconut}}}}
+      - {text: "Another nut comes down, and goes the way of the first: a hole at the eye, a long cool drink, and a scraping of jelly for afterwards. It is not water from a spring, but it will do.", when: {flag: {entity: player, flag: drank-a-coconut}}}
+    effects:
+      - {setFlag: {entity: player, flag: drank-a-coconut}}
+      - {adjustNeed: {need: thirst, delta: -40, reason: "coconut water"}}
+      - {adjustNeed: {need: hunger, delta: -8, reason: "coconut jelly"}}
       - {advanceTime: {ticks: 2}}
 
   - id: gather-husks

@@ -26,7 +26,7 @@ locations:
       - {text: "The shift-bell rings merry changes now, and there is singing in the streets, off-key, in the evenings. The Overseer's house stands shuttered, and no one goes near it.", when: [{questComplete: the-wolfs-head-mine}, {flag: {entity: player, flag: harrow-sent-below}}]}
       - {text: "There is no singing here, and no one laughs. The people go about with their eyes on the ground, and there is more black cloth in the doorways than there should be.", when: {not: {questComplete: the-wolfs-head-mine}}}
     entities: [gaffer-orrin, widow-marrane]
-    scenes: [look-at-the-black-rock, mace.core:rest-a-while]
+    scenes: [look-at-the-black-rock, mace.core:rest-a-while, take-a-miners-supper]
     onArrive: delvhollow-arrival
     exits:
       - {to: haverford, route: iron-road, label: "Take the Iron Road to Haverford"}
@@ -337,6 +337,18 @@ quests:
 
 
 scenes:
+
+  - id: take-a-miners-supper
+    prompt: "Take a supper with the miners"
+    once: true
+    visible: [{questComplete: the-wolfs-head-mine}]
+    say:
+      - "With the mine open again, Gaffer Orrin's household has more mouths than plates and does not seem to mind one more. You are fed a pasty as big as your forearm, black with pit-dust where the crimp was held, and a mug of black ale. It is, you decide, a mining town's idea of a feast."
+    effects:
+      - {adjustNeed: {need: hunger, delta: -60, reason: "a miner's supper"}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 8, reason: "a miner's supper"}}
+      - {advanceTime: {ticks: 2}}
+
 
   # ── Arrival, the town ─────────────────────────────────────────────────────
   - id: delvhollow-arrival

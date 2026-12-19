@@ -1,6 +1,6 @@
 id: island-escape
 name: "Island Escape"
-version: 0.1.0
+version: 0.1.1
 kind: game
 maceVersion: "^0.1"
 license: CC-BY-4.0

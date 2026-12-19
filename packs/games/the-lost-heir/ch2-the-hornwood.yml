@@ -816,7 +816,9 @@ scenes:
       - "By noon your legs are shaking. By evening you have carried nothing, caught nothing, and fallen twice. Oswin stands over you at the fire. \"Better than I thought,\" he says, and you cannot tell whether he means it."
       - "And so the weeks begin. They are weeks of dawn starts in the cold, and long walks in the wet, and hounds, and the smell of woodsmoke in your clothes."
     effects:
-      - {advanceTime: {ticks: 250}}
+      # Oswin's weeks are a montage: the needs sit it out and the hunters leave fed.
+      - {advanceTime: {ticks: 250, holdNeeds: true}}
+      - {adjustNeed: {need: hunger, delta: -100, reason: "Oswin's table"}}
     choices:
       - prompt: "Learn to read the wood"
         goto: the-weeks-pass
@@ -833,7 +835,9 @@ scenes:
       - "You learn that you can walk twenty miles on a bowl of porridge, and carry a roe-buck on your back for six. Oswin's men give you the name Stray, and then, one night by the fire, you notice it has stopped being a joke."
       - "Your shoulders broaden. Your hands harden, and scab, and harden again. A beard comes in, patchy and then not, and you stop shaving it because Oswin says a clean-faced man scares the game."
     effects:
-      - {advanceTime: {ticks: 250}}
+      # Oswin's weeks are a montage: the needs sit it out and the hunters leave fed.
+      - {advanceTime: {ticks: 250, holdNeeds: true}}
+      - {adjustNeed: {need: hunger, delta: -100, reason: "Oswin's table"}}
     choices:
       - prompt: "Go on with the hunt"
         goto: the-last-week
@@ -845,7 +849,8 @@ scenes:
       - "\"Tomorrow,\" says Oswin one evening, over the stew, \"we go for Old Tusk.\" The talk round the fire stops. Hob looks at his bowl."
       - "\"He's been in the alder-brake since midsummer. Killed two of my dogs and put Aldo on a crutch. Three winters I've been after him, and he's not a boar that will leave.\""
     effects:
-      - {advanceTime: {ticks: 100}}
+      - {advanceTime: {ticks: 100, holdNeeds: true}}
+      - {adjustNeed: {need: hunger, delta: -100, reason: "Oswin's table"}}
     choices:
       - prompt: "Ask how a man stands against a boar like that"
         goto: oswin-on-old-tusk
@@ -909,7 +914,8 @@ scenes:
       - {text: "You rise, and shake the water from your hands, and go to find Bramwell.", pause: true}
     effects:
       - {setFlag: {entity: player, flag: bearded}}
-      - {advanceTime: {ticks: 400}}
+      - {advanceTime: {ticks: 400, holdNeeds: true}}
+      - {adjustNeed: {need: hunger, delta: -100, reason: "the feast and the weeks after"}}
       - {giveItem: {actor: player, item: fantasy.core:gold, qty: 8}}
       - {adjustStat: {actor: player, stat: stamina, delta: 15, reason: "a month of hunting"}}
 

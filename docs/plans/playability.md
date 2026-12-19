@@ -217,8 +217,10 @@ don't enable it unchanged.
 - [x] D1 hunger and thirst in the engine, shown in the status bar and the
       character tab, with the cause and what relieves it (as exposure is).
 - [x] D1b things are done from the Pack (below).
-- [ ] D2 on in Island Escape (hunger and thirst) and The Lost Heir (hunger),
+- [x] D2 on in Island Escape (hunger and thirst) and The Lost Heir (hunger),
       tuned with scripts across seeds; the walkthroughs still win.
+      Done: numbers in docs/05 "Tuning". Oswin's weeks (ch2) are
+      montages: `advanceTime` gained `holdNeeds`.
 - [ ] ⏸ Ship; the owner plays the first days of Island Escape.
 
 **D1b. Things are done from the Pack** (the owner, 2026-12-19: "it might be

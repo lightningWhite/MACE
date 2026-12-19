@@ -585,10 +585,15 @@ class AdvanceTime(EffectPayload):
     until : WaitUntil or None
         Or wait until a day part or season begins:
         `until: {dayPart: [night]}`. Exactly one of `ticks` and `until`.
+    hold_needs : bool
+        A montage: for this skip the hero is assumed fed and watered, so
+        hunger and thirst neither rise nor harm (docs/05). Everything else
+        per tick — weather, exposure, events, quests — runs as ever.
     """
 
     ticks: int | None = Field(default=None, gt=0)
     until: WaitUntil | None = None
+    hold_needs: bool = False
 
     @model_validator(mode="after")
     def _one_length(self) -> AdvanceTime:

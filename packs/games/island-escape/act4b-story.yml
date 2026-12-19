@@ -500,7 +500,22 @@ scenes:
       - "Some time after midnight the wind drops. The monsoon, which has blown without a break since you came ashore, fails, with a long, tired sigh, in the tail of a surge, and for the first time there is a smell on the air that is not the sea. A cold front is passing, a long way to the north, over the Luzon Strait, and in front of it the wind comes round to the south-west, soft and warm, and begins to push. The Kuroshio is under you, the great warm river that runs north up this coast at a knot or two, and you feel it take you, steadily, the whole of the aeroplane, in the dark. Under the wing you are a sail. Under the floats, you are a raft."
       - "You sleep, in the end, in the cockpit, with the harness slack and the canopy shut, and the plane rocking, and the stars wheeling slowly overhead round the one that does not."
     effects:
-      - {advanceTime: {until: {dayPart: [dawn]}}}
+      # The night is a montage: asleep in a drifting cockpit, the castaway's
+      # hunger and thirst sit it out (the rain at dawn is the mercy that keeps
+      # the whole chain from killing: night-chill, below).
+      - {advanceTime: {until: {dayPart: [dawn]}, holdNeeds: true}}
+    goto: dawn-rain
+
+  # Nothing in this chain may kill (night-chill, below), and a night and a day
+  # without water would (docs/05, "Hunger and thirst"): so the front that turns
+  # the wind brings a shower, and the drift is given its water. (Hunger can
+  # wait; a day of it costs nothing.)
+  - id: dawn-rain
+    visible: false
+    say:
+      - "At first light the front's rain reaches you and wakes you: a short, cold, hissing shower out of nowhere. You crack the canopy and hold your cupped hands out into it, and tip them into your mouth, and again, and again, until it moves off to the south and takes the sound with it."
+    effects:
+      - {adjustNeed: {need: thirst, delta: -80, reason: "rain off the canopy"}}
     goto: night-chill
 
   # A cold night in a wet cockpit costs something, if there was anything to
@@ -510,7 +525,7 @@ scenes:
     when: [{statAtLeast: {stat: hitpoints, value: 12}}]
     else: drift-home
     say:
-      - "You wake stiff, and wet, and cold to the bone, with a sore neck and a taste of salt. A night in the open in a wet flying suit in a twenty-knot wind is not nothing, however warm the thermometer says it is."
+      - "You are stiff, and wet, and cold to the bone, with a sore neck and a taste of salt. A night in the open in a wet flying suit in a twenty-knot wind is not nothing, however warm the thermometer says it is."
     effects:
       - {adjustStat: {actor: player, stat: hitpoints, delta: -5, reason: "a night adrift"}}
     goto: drift-home

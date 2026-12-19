@@ -83,6 +83,34 @@ entities:
     tags: [drift]
     scenes: [pick-over-the-drift]
 
+  # The pilot's emergency ration (search-the-cockpit): the only food in Acts III
+  # and IV that needs no fire, because the days there are spent away from the
+  # shore's crabs and oysters. Four of them are four days' hunger (docs/05).
+  - id: ration-biscuit
+    kind: item
+    name: "Ration Biscuit"
+    description: "A hard, pale, sweet biscuit in waxed paper, stamped U.S. NAVY. It has survived the pilot, and the wreck, and the damp. It tastes of nothing much, which is exactly right."
+    tags: [food]
+    item:
+      baseValue: 2
+      use:
+        verb: Eat
+        consumed: true
+        effects:
+          - say: "You break it on your knee and chew it a long time. It is dry as the grave and it is, without any doubt, food, and your stomach, which had begun to talk, stops."
+          - {adjustNeed: {need: hunger, delta: -35, reason: "a ration biscuit"}}
+          - {adjustStat: {actor: player, stat: hitpoints, delta: 2, reason: "a ration biscuit"}}
+
+  # The cave's water. The player is days away from the freshet by Act III, and
+  # a thirst-taxed game must not strand them there: the cliff above the cave
+  # weeps rain through the rock into a basin by the shelf (a seep, fresh and
+  # cold, where the sea is salt).
+  - id: cave-seep
+    kind: fixture
+    name: "The Seep"
+    description: "A crack high in the back wall weeps down the rock into a hollow worn in the shelf, and the hollow is brimful. It is not the sea: the sea is salt, and this has a green taste, of ferns and rain and the inside of the mountain."
+    scenes: [drink-at-the-seep]
+
   # ═══ THE MOUNTAIN'S THROAT ══════════════════════════════════════════════
   - id: rubble-choke
     kind: fixture
@@ -102,6 +130,15 @@ entities:
       - "A chimney of black rock, round as a well-head and as wide across as your shoulders, with steam pouring out of it in a solid, hissing column that hits the roof and spreads. The air shakes with the sound. The rock at the lip is crusted with yellow sulphur and too hot to touch."
     tags: [heat, steam]
     scenes: [study-the-vent]
+
+  # Steam is distilled water: it condenses on the cold stone of the walls and
+  # runs down in threads. A slow drink, but the vent chamber is a day's work,
+  # and a castaway should not have to walk down the tube to wet their mouth.
+  - id: weeping-wall
+    kind: fixture
+    name: "The Weeping Wall"
+    description: "The wall opposite the vent runs with water, a hundred threads of it, where the steam finds cold stone and turns back into rain. It collects in a seam at the foot of the rock."
+    scenes: [drink-from-the-wall]
 
   - id: nozzled-vent
     kind: fixture

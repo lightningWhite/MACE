@@ -118,6 +118,9 @@ class EffectOutcome:
         here, because moving the clock means moving the *world* — weather,
         fronts, encounters — and that machinery lives in the step runner. An
         effect that advanced the tick counter on its own would skip all of it.
+    held : list of tuple
+        Montages (`advanceTime` with `holdNeeds`) as (offset, length) within
+        `elapsed`: needs do not rise through exactly those ticks.
     rest : Rest or None
         A rest to carry out once the time has passed. After, not before: a
         player who sits out a blizzard in the open should find it has not
@@ -139,6 +142,7 @@ class EffectOutcome:
     ended: str | None = None
     restart: bool = False
     elapsed: int = 0
+    held: list[tuple[int, int]] = field(default_factory=list)
     rest: Rest | None = None
     fire: list[str] = field(default_factory=list)
     pressure: list[tuple[str, float]] = field(default_factory=list)
@@ -402,13 +406,16 @@ def apply(
     if isinstance(payload, AdvanceTime):
         if payload.until is None:
             assert payload.ticks is not None
-            outcome.elapsed += payload.ticks
+            passing = payload.ticks
         else:
-            outcome.elapsed += context.clock.ticks_until(
+            passing = context.clock.ticks_until(
                 state.tick + outcome.elapsed,
                 day_parts=payload.until.day_part or (),
                 seasons=payload.until.season or (),
             )
+        if payload.hold_needs:
+            outcome.held.append((outcome.elapsed, passing))
+        outcome.elapsed += passing
         return
 
     if isinstance(payload, Rest):

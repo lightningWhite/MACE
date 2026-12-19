@@ -84,6 +84,24 @@ quests:
 
 scenes:
 
+  - id: drink-from-the-wall
+    prompt: "Drink from the weeping wall"
+    say:
+      - "You hold your cupped hands under the thickest thread and wait for them to fill, and then you do it again, and again. It is warm, and flat, and tastes of nothing at all: of no rock, no weed, no salt. It is the purest water you have ever drunk, and it takes the best part of half an hour to get enough of it."
+    effects:
+      - {adjustNeed: {need: thirst, delta: -60, reason: "the weeping wall"}}
+      - {advanceTime: {ticks: 1}}
+
+  - id: drink-at-the-seep
+    prompt: "Drink at the seep"
+    say:
+      - {text: "You kneel at the hollow and drink from your hands. The water is cold enough to ache in your teeth, and it tastes of rock and old rain, and you drink until your stomach tells you to stop. You had not known how dry you were until the water was there to say so.", when: {not: {flag: {entity: player, flag: drank-at-the-seep}}}}
+      - {text: "You kneel at the seep and drink again, cold and green and a little mineral. It refills while you watch, slowly, like a held breath.", when: {flag: {entity: player, flag: drank-at-the-seep}}}
+    effects:
+      - {setFlag: {entity: player, flag: drank-at-the-seep}}
+      - {adjustNeed: {need: thirst, delta: -100, reason: "the seep"}}
+      - {advanceTime: {ticks: 1}}
+
   # ═══ THE CAVE ═══════════════════════════════════════════════════════════
   # Looking at the cave: the plane, the arch, the back of the shelf.
   - id: watch-the-arch
@@ -207,11 +225,13 @@ scenes:
     say:
       - "There is more in the cockpit than you would think. A bubble octant in a bracket on the starboard side, in its fitted case, with the eyepiece pointing up through a little hatch in the canopy rail. A canvas-and-leather chart case, wedged behind the seat, with a brass buckle. A parachute pack, folded flat as a cushion, on which he had been sitting."
       - "You take the octant and the chart case, and with your knife you cut a piece of the silk from the corner of the pack, the size of a dinner napkin, and a few feet of its white shroud line, and leave the rest. Silk does not rot as cotton does. It is nothing a man will miss."
+      - "Under the seat, in a rack of its own, a flat tin lettered EMERGENCY RATION, U.S. NAVY. Four hard sweet biscuits in waxed paper, a good deal older than you would like and, when you try the corner of one, perfectly good. You put the tin in your shirt. After a week of crab and oyster, it feels like a larder."
       - "There is nothing else. Everything in the cockpit has been put away neatly, in its place: it is the cockpit of a man who expected to go on using it."
     effects:
       - {giveItem: {actor: player, item: bubble-octant, qty: 1}}
       - {giveItem: {actor: player, item: chart-case, qty: 1}}
       - {giveItem: {actor: player, item: parachute-silk, qty: 1}}
+      - {giveItem: {actor: player, item: ration-biscuit, qty: 4}}
       - {setFlag: {entity: player, flag: searched-the-cockpit}}
       - {advanceTime: {ticks: 1}}
 

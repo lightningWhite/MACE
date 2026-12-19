@@ -455,7 +455,10 @@ def say_effect(effect: Effect, names: Names) -> str:
         if until is not None:
             parts = until.day_part
             wait = until.season if parts is None else parts
-            return f"you wait until {_joined(list(wait or ()), 'or')} begins"
+            fed = ", fed and watered" if get("hold_needs") else ""
+            return f"you wait until {_joined(list(wait or ()), 'or')} begins{fed}"
+        if get("hold_needs"):
+            return f"{_ticks(get('ticks'))} pass, and you are fed and watered"
         return f"{_ticks(get('ticks'))} pass"
     if tag == "rest":
         pools = get("pools")

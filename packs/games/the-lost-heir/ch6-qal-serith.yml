@@ -41,7 +41,7 @@ locations:
       - "A city carved downward into the sand. The Lightwell is its heart: a great round shaft of fused white stone, open to the sky a hundred feet above, and ringed with terraces that spiral down into the dark. Mirrors of polished glass, set in the shaft's throat, hand the sunlight from one to the next until it reaches the floor, soft and gold, as though the sun itself had been taught manners."
       - "Streets of glass-smooth sand-stone run off from the Lightwell in every direction, lit by lamps that burn without oil. The air is cool and dry and smells of hot stone and cardamom. Somewhere below, a deep slow note sounds and fades and sounds again — the Binding-Stone, humming."
     entities: [ishmeri-lamp-bearer]
-    scenes: [look-up-the-lightwell, mace.core:rest-a-while, mace.core:sleep-until-morning]
+    scenes: [look-up-the-lightwell, mace.core:rest-a-while, mace.core:sleep-until-morning, take-the-elders-bread]
     onArrive: qal-serith-arrival
     exits:
       - {to: haverford, route: sand-road, label: "Climb to the Dune Gate and cross the Long Sand to Haverford"}
@@ -338,6 +338,17 @@ combatProfiles:
 
 
 scenes:
+
+  - id: take-the-elders-bread
+    prompt: "Accept the Elders' bread and salt"
+    once: true
+    say:
+      - "Nobody who comes in out of the Long Sand is turned away hungry. A girl brings a flat, blistered loaf still hot from the oven, and a dish of salt, and a bowl of dates and pickled lemons, and sits and watches you eat as if a stranger's appetite were the best news she had had all week. The bread is gritty. You do not care."
+    effects:
+      - {adjustNeed: {need: hunger, delta: -70, reason: "the Elders' bread and salt"}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 8, reason: "the Elders' bread and salt"}}
+      - {advanceTime: {ticks: 2}}
+
 
   # ── Arrival ───────────────────────────────────────────────────────────────
   - id: qal-serith-arrival

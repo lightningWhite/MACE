@@ -62,6 +62,7 @@ scenes:
       - {text: "You drink again, kneeling at the edge. It is a little warm, a little sulphurous, perhaps, if you let yourself think about it. You do not let yourself think about it.", when: {flag: {entity: player, flag: drank-at-the-stream}}}
     effects:
       - {setFlag: {entity: player, flag: drank-at-the-stream}}
+      - {adjustNeed: {need: thirst, delta: -100, reason: "the stream"}}
       - {adjustStat: {actor: player, stat: stamina, delta: 8, reason: "a good drink"}}
       - {adjustStat: {actor: player, stat: hitpoints, delta: 1, reason: "a good drink"}}
       - {advanceTime: {ticks: 1}}

@@ -82,7 +82,13 @@ SHELTER_RECOVERY = 0.12
 EXPOSURE_DAMAGE = 12.0
 
 
-def apply(context: RuleContext, events: list[Event], *, ticks: int = 0) -> None:
+def apply(
+    context: RuleContext,
+    events: list[Event],
+    *,
+    ticks: int = 0,
+    hold_needs: bool = False,
+) -> None:
     """Recompute what the weather is doing to everyone the player can see.
 
     Only the player and whoever is standing with them: those are the entities
@@ -100,6 +106,9 @@ def apply(context: RuleContext, events: list[Event], *, ticks: int = 0) -> None:
         How many ticks of world have just gone by. Zero rebuilds the modifiers
         without charging anybody another hour of standing out in it, which is
         what a caller wants when it is only making sure things are current.
+    hold_needs : bool
+        The ticks are a montage: exposure still charges, but hunger and
+        thirst do not rise or harm.
     """
     observed = context.weather()
     state = context.state
@@ -119,7 +128,7 @@ def apply(context: RuleContext, events: list[Event], *, ticks: int = 0) -> None:
         _exposure(context, observed, events, ticks)
     # Hunger and thirst: after exposure, and on every pass even with no ticks,
     # so a meal lifts what hunger put on in the same action.
-    needs.tick(context, events, ticks)
+    needs.tick(context, events, 0 if hold_needs else ticks)
 
 
 def _elsewhere(

@@ -17,7 +17,7 @@ locations:
       - "A broad market town of yellow stone among the wheat, with a great tithe-barn, a ford over the slow river Haver, and roads going out from it to every corner of the realm."
       - {text: "Grey-cloaked riders water their horses at the trough, and the townsfolk find business elsewhere until they are gone.", when: {dayPart: [day]}}
     entities: [goodman-pell, widow-ambry]
-    scenes: [listen-in-the-sheaf-and-sickle, mace.core:rest-a-while]
+    scenes: [listen-in-the-sheaf-and-sickle, mace.core:rest-a-while, supper-at-the-sheaf]
     onArrive: haverford-arrival
     exits:
       - {to: ferndell, route: hunters-road, label: "Take the Hunters' Road west to Ferndell"}
@@ -77,6 +77,18 @@ entities:
 
 scenes:
 
+  - id: supper-at-the-sheaf
+    prompt: "Buy a hot supper at the Sheaf and Sickle (2 gold)"
+    visible: [{hasItem: {actor: player, item: fantasy.core:gold, qty: 2}}]
+    say:
+      - "Pell's wife brings you a trencher of hot pork and cabbage, and a heel of bread to push it round with. You pay your coin on the board, and nobody looks twice, because every other man in the room is doing the same."
+    effects:
+      - {takeItem: {actor: player, item: fantasy.core:gold, qty: 2}}
+      - {adjustNeed: {need: hunger, delta: -70, reason: "supper at the Sheaf"}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 8, reason: "supper at the Sheaf"}}
+      - {advanceTime: {ticks: 2}}
+
+
   - id: haverford-arrival
     once: true
     say:
@@ -130,6 +142,7 @@ scenes:
       - "A clean room, a real bed, and a supper of new bread and old cheese. You sleep like a stone in a well."
     effects:
       - {takeItem: {actor: player, item: fantasy.core:gold, qty: 2}}
+      - {adjustNeed: {need: hunger, delta: -100, reason: "supper at the Sheaf"}}
       - {rest: {ticks: 16}}
 
   - id: buy-provisions-from-pell

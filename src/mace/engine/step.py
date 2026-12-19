@@ -2700,7 +2700,7 @@ def _settle(outcome: EffectOutcome, context: RuleContext, events: list[Event]) -
             _happened(context, happening, events)
 
     if outcome.elapsed:
-        _advance(context, outcome.elapsed, events)
+        _advance(context, outcome.elapsed, events, held=outcome.held)
     if outcome.rest is not None:
         _recover(outcome.rest, context, events)
 
@@ -3742,7 +3742,13 @@ def _clock(library: Library, pack_id: str, game: Game) -> Clock:
     )
 
 
-def _advance(context: RuleContext, ticks: int, events: list[Event]) -> None:
+def _advance(
+    context: RuleContext,
+    ticks: int,
+    events: list[Event],
+    *,
+    held: Sequence[tuple[int, int]] = (),
+) -> None:
     """Move the world clock forward, a tick at a time, and say so.
 
     A tick at a time because a place can have an encounter table too: a
@@ -3759,13 +3765,20 @@ def _advance(context: RuleContext, ticks: int, events: list[Event]) -> None:
         How far to move.
     events : list of Event
         Accumulator.
+    held : sequence of tuple
+        Montages (`advanceTime` with `holdNeeds`) as (offset, length) in
+        these ticks: hunger and thirst do not rise through exactly those.
     """
     if ticks <= 0:
         return
     state = context.state
     for passing in range(1, ticks + 1):
         state.tick += 1
-        _sync_weather(context, events)
+        _sync_weather(
+            context,
+            events,
+            hold_needs=any(start < passing <= start + length for start, length in held),
+        )
         if _encounters(context, events) or state.pending is not None:
             # Something found the player standing still. The rest of the wait
             # does not happen: an ambush is not something you sleep through.
@@ -4118,7 +4131,11 @@ def _announce_time(context: RuleContext, ticks: int, events: list[Event]) -> Non
 
 
 def _sync_weather(
-    context: RuleContext, events: list[Event], *, ending: bool = False
+    context: RuleContext,
+    events: list[Event],
+    *,
+    ending: bool = False,
+    hold_needs: bool = False,
 ) -> None:
     """Bring the whole world up to now, and report what the player can see.
 
@@ -4140,13 +4157,15 @@ def _sync_weather(
     ending : bool
         Whether this is the sync at the end of an action, which is when what
         the action put into the world starts counting against its lifespan.
+    hold_needs : bool
+        Whether the needs sit out these ticks (a montage).
     """
     state = context.state
     changes = advance(context.library, state, context.clock, state.pack)
     _world_events(context, events, changes.ticks)
     _expire_modifiers(context)
     crafting.expire(context, changes.ticks, events)
-    environment.apply(context, events, ticks=changes.ticks)
+    environment.apply(context, events, ticks=changes.ticks, hold_needs=hold_needs)
     crafting.settle(context, ending=ending)
     crafting.glimpse(context)
 

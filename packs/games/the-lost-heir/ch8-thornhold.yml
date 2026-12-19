@@ -60,7 +60,7 @@ locations:
       - {text: "The fire has burned low, and the shadows of the roof-beams hang over the long tables like the ribs of a ship.", when: {dayPart: [night]}}
       - "A grey hall of enormous beams, smoke-black and old, with a hearth you could stable a horse in. Blue banners hang from the rafters, and above the high seat, over a table spread with maps, hangs an old shield painted with an oak and seven stars."
     entities: [lord-haldor, maeve-hall-keeper]
-    scenes: [mace.core:rest-a-while]
+    scenes: [mace.core:rest-a-while, sup-at-haldors-board]
     onArrive: thornhold-hall-arrival
     exits:
       - {to: thornhold-yard, route: thornhold-yard-to-hall, label: "Go down to the yard"}
@@ -255,6 +255,17 @@ quests:
 
 
 scenes:
+
+  - id: sup-at-haldors-board
+    prompt: "Sit down at Lord Haldor's board"
+    once: true
+    say:
+      - "Maeve sets a trencher in front of you without being asked, and then a second: black bread, a slab of salt beef, onions, and a mug of small beer. The garrison eats in silence and at speed, as soldiers do. You do the same, and it is, at any rate, hot."
+    effects:
+      - {adjustNeed: {need: hunger, delta: -70, reason: "Haldor's board"}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 8, reason: "Haldor's board"}}
+      - {advanceTime: {ticks: 2}}
+
 
   # ── The thorn gate ────────────────────────────────────────────────────────
   - id: look-up-at-the-banners

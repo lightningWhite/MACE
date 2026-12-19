@@ -326,6 +326,18 @@ hunger on gives its food an `adjustNeed` too (`fantasy.core:bread` gets −25).
 `mace validate` warns when a game turns a need on and nothing in it or its
 dependencies relieves it. Expressions read `player.needs.hunger` (0 when off).
 
+**A montage.** `advanceTime: {ticks: 250, holdNeeds: true}` passes weeks in
+which the hero is assumed fed and watered: needs neither rise nor harm for
+those ticks, and every other per-tick thing (weather, exposure, events,
+quests) runs exactly as before. Without it a long skip would starve the player
+in it, because the skip's time passes after the scene's effects, so a meal
+inside the same scene cannot feed it halfway. All of a scene's effects apply
+before its time passes, so an `adjustNeed` anywhere in the scene works: put
+one in so the player leaves fed. The held ticks are exactly those of the held
+`advanceTime` (a plain skip, rest or craft in the same block still counts
+its own ticks), and `until:` works too. If an encounter cuts the skip short,
+the ticks that did pass were held. Not saved state: it is a flag on the skip.
+
 **Events.** `need.changed {need, band, from, reason?}` when a need's band
 changes, either way — never per tick. Damage is the ordinary `stat.changed`.
 
@@ -381,17 +393,40 @@ same on `character`.
 - *The character screen* (CLI and web) shows a need that is on even at band 0
   ("Hunger: fine"), so a player learns the game has them before they bite.
 
-**Tuning** (scripts across seeds, standard calendar, 48 ticks a day).
-Unfed, hunger is peckish after ~15 hours, hungry after ~30, starving after
-two days; with 30 hitpoints it then takes ~1.5 days to fall to a quarter, and
-~2.5 more to die (thirst: parched in under a day, dying of thirst after ~1.1
-days, a quarter ~0.75 days later and dead ~1.25 after that). The Lost Heir (hunger only): the
-Long Sand (22 ticks) adds ~18, so a player who sets out fed arrives at worst
-peckish; a three-day road with no food starves; the walkthrough eats what it
-finds and never takes hunger damage, and still wins. Island Escape (both,
-`thirst.start` ~30 after the wreck): thirsty soon, parched by the first
-night; the stream must be reachable on the walkthrough before thirst reaches
-band 3; oysters and crab keep hunger under band 2.
+**Tuning** (D2, measured with scratch scripts that wait tick by tick, and by
+playing each game's walkthrough with the needs logged; 48 ticks a day; the
+needs are rng-free, so seeds a, b and c gave the same timeline). Defaults,
+unfed (hunger from 0 at the dawn start): peckish after ~30 ticks, hungry
+after ~60, starving after ~96.
+
+- *Island Escape* (both on; `start: 20` each, hunger `perDay: 30` and thirst
+  the default 70). A castaway who never eats or drinks: thirsty at tick 31
+  (two hours after washing up), peckish at 35, parched at 48 (the first
+  night), dying of thirst at 69 (nine the next morning, day 2), hungry at 75,
+  starving at 123; hitpoints fall to a quarter at 113 and the player is dead
+  at 151 (day 4, small hours) with exposure ignored. Thirst alone kills at
+  166, hunger alone at 314 (day 7: starving at 123, a quarter at 209). With
+  exposure on and no fire the cold finishes the same player on the first
+  night (ticks 57, 81, 100 over seeds c, b, a), as before. The main
+  walkthrough (a good player: a coconut or two on day 1, the pool every
+  morning, crab or roast oysters each evening, the cave's seep and the pilot's
+  biscuits in Acts III and IV) wins without `--god` and never takes need
+  damage: hunger peaks at 47 (band 1), thirst at 70 (band 2, stamina capped,
+  no damage). The wrong-heading walkthrough peaks at hunger 62 and thirst 70.
+  The careless walkthrough (wait 34 ticks at the cove) is alive at tick 61,
+  thirst 70, hunger 41.
+- *The Lost Heir* (hunger only; `start: 10`, `perDay: 30`, gentler than the
+  default 40, because it is a long game with a fight in every chapter). Never
+  eating: peckish at 35, hungry at 75, starving at 123, a quarter of hitpoints
+  at 206, dead at 266 (day 6; the arrow's quest fails first, at 144, unless
+  treated). The Long Sand (22 ticks) adds ~14, so a player who sets out fed
+  arrives at worst peckish. The walkthrough eats what it finds and buys: with
+  `--god` it wins and hunger peaks at 74 (band 2), no need damage; without
+  `--god` it ends where it always did (the fight at Qal-Serith), hunger max
+  59, no need damage.
+- *What the games had to give.* Every food item and meal scene carries an
+  `adjustNeed`. Oswin's four skips (250, 250, 100, 400 ticks) are montages
+  (`holdNeeds: true`) with a meal at the end.
 
 ---
 

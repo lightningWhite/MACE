@@ -1,6 +1,6 @@
 {
   "name": "hunger-and-thirst",
-  "summary": "Hunger and thirst on (docs/05 \u00a7 Hunger and thirst): on a sunny beach, waits take hunger and thirst up through their bands (`need.changed` only on a band change; a stamina modifier appears from band 2 as `need:<need>`), a water skin is drunk (`adjustNeed` -100, thirst back to 0), and at dusk a rest until morning is cut short the tick hunger enters band 3 (`rest.interrupted` reason `hunger`, checked before `hurt`, with the first hunger damage). A roast crab is eaten and a second skin drunk (the modifiers lifted in the same action), the next rest runs to dawn (`rest.ended`), and a last wait lets both climb back into band 3: `stat.changed` on hitpoints with reasons `hunger` and `thirst`, every tick.",
+  "summary": "Hunger and thirst on (docs/05 \u00a7 Hunger and thirst): on a sunny beach, waits take hunger and thirst up through their bands (`need.changed` only on a band change; a stamina modifier appears from band 2 as `need:<need>`), a water skin is drunk (`adjustNeed` -100, thirst back to 0), and at dusk a rest until morning is cut short the tick hunger enters band 3 (`rest.interrupted` reason `hunger`, checked before `hurt`, with the first hunger damage). A roast crab is eaten and a second skin drunk (the modifiers lifted in the same action), the next rest runs to dawn (`rest.ended`), and a last wait lets both climb back into band 3: `stat.changed` on hitpoints with reasons `hunger` and `thirst`, every tick. A last `use` of a montage item (`advanceTime` 40 with `holdNeeds`) passes forty ticks with no need rising or harming, though both stand in band 3.",
   "pack": "needs-test",
   "seed": "hunger-and-thirst",
   "actions": [
@@ -43,6 +43,10 @@
     {
       "kind": "wait",
       "ticks": 40
+    },
+    {
+      "kind": "use",
+      "item": "weeks-of-plenty"
     }
   ],
   "packs": {
@@ -105,6 +109,11 @@
               "prompt": "Drink Water Skin",
               "available": true,
               "hint": null
+            },
+            {
+              "prompt": "Stay Weeks of Plenty",
+              "available": true,
+              "hint": null
             }
           ]
         },
@@ -160,6 +169,11 @@
             },
             {
               "prompt": "Drink Water Skin",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Stay Weeks of Plenty",
               "available": true,
               "hint": null
             }
@@ -227,6 +241,11 @@
               "prompt": "Drink Water Skin",
               "available": true,
               "hint": null
+            },
+            {
+              "prompt": "Stay Weeks of Plenty",
+              "available": true,
+              "hint": null
             }
           ]
         },
@@ -281,6 +300,11 @@
             },
             {
               "prompt": "Drink Water Skin",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Stay Weeks of Plenty",
               "available": true,
               "hint": null
             }
@@ -346,6 +370,11 @@
               "prompt": "Drink Water Skin",
               "available": true,
               "hint": null
+            },
+            {
+              "prompt": "Stay Weeks of Plenty",
+              "available": true,
+              "hint": null
             }
           ]
         },
@@ -406,6 +435,11 @@
             },
             {
               "prompt": "Drink Water Skin",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Stay Weeks of Plenty",
               "available": true,
               "hint": null
             }
@@ -493,6 +527,11 @@
               "prompt": "Drink Water Skin",
               "available": true,
               "hint": null
+            },
+            {
+              "prompt": "Stay Weeks of Plenty",
+              "available": true,
+              "hint": null
             }
           ]
         },
@@ -562,6 +601,11 @@
               "prompt": "Drink Water Skin",
               "available": true,
               "hint": null
+            },
+            {
+              "prompt": "Stay Weeks of Plenty",
+              "available": true,
+              "hint": null
             }
           ]
         },
@@ -616,6 +660,11 @@
             },
             {
               "prompt": "Eat Roast Crab",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Stay Weeks of Plenty",
               "available": true,
               "hint": null
             }
@@ -696,6 +745,11 @@
           "options": [
             {
               "prompt": "Eat Roast Crab",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Stay Weeks of Plenty",
               "available": true,
               "hint": null
             }
@@ -959,6 +1013,11 @@
               "prompt": "Eat Roast Crab",
               "available": true,
               "hint": null
+            },
+            {
+              "prompt": "Stay Weeks of Plenty",
+              "available": true,
+              "hint": null
             }
           ]
         },
@@ -969,6 +1028,68 @@
           "dayPart": "night",
           "season": "spring",
           "time": "01:00",
+          "location": "needs-test:beach",
+          "place": "The Beach",
+          "region": "needs-test:coast",
+          "weather": "needs-test:fair",
+          "sky": "fair weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "use",
+        "item": "weeks-of-plenty"
+      },
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "Weeks go by at a hunter's fire, and nobody lets you go hungry.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "world.time",
+          "tick": 186,
+          "day": 4,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 40,
+          "minutes": 1200
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Rest until morning",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Eat Roast Crab",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Stay Weeks of Plenty",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 186,
+          "day": 4,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "21:00",
           "location": "needs-test:beach",
           "place": "The Beach",
           "region": "needs-test:coast",

@@ -225,6 +225,7 @@ entities:
         effects:
           - {adjustStat: {actor: player, stat: stamina, delta: 12, reason: "venison pie"}}
           - {adjustStat: {actor: player, stat: hitpoints, delta: 4, reason: "venison pie"}}
+          - {adjustNeed: {need: hunger, delta: -40, reason: "venison pie"}}
 
   - id: driftwood-staff
     kind: item
@@ -455,7 +456,7 @@ scenes:
     # The two days of fever pass here, between the knife and the waking, so
     # whatever the sky did meanwhile is told before the old man speaks.
     effects:
-      - {advanceTime: {ticks: 40}}
+      - {advanceTime: {ticks: 40, holdNeeds: true}}   # the old man keeps a fever patient fed on broth
     goto: bramwell-at-your-bedside
 
   - id: bramwell-at-your-bedside
@@ -520,6 +521,7 @@ scenes:
       - "\"Haverford's half a day east by the Hunters' Road, if you're wanting news of the wide world. All roads in Aldmere go through Haverford, they say, and all the gossip with them.\""
     effects:
       - {adjustStat: {actor: player, stat: stamina, delta: 15, reason: "Marta's stew"}}
+      - {adjustNeed: {need: hunger, delta: -60, reason: "Marta's stew"}}
       - {giveItem: {actor: player, item: venison-pie, qty: 2}}
       - {setFlag: {entity: player, flag: met-marta}}
 

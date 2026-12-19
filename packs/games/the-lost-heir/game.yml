@@ -29,6 +29,12 @@ game:
     combatMode: reflex
     deathIsPermanent: false
     economy: simple
+    # Hunger only: a prince on the road eats, but nobody carries a canteen
+    # in Aldmere's rain. The Long Sand is the long dry road, and still only
+    # a hungry day's walk (docs/05 "Hunger and thirst"). Bread and pies and the
+    # inns' suppers relieve it; the weeks at Oswin's (ch2) are fed in the scene.
+    survival: [exposure, rest, hunger]
+    hunger: {start: 10, perDay: 30}   # gentler than the default 40: a road of eleven chapters, and the player is also fighting
     currency: fantasy.core:gold
     # Any fight lost without an `onLose` of its own (a road ambush, a wolf in
     # the dark) knocks the stranger down instead of ending the tale.

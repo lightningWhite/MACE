@@ -12,6 +12,8 @@ climb the knoll
 gather some coconut husks
 drag some fronds
 pull down some of the vines
+# Thirst: a green coconut, knocked down in the grove (the first drink there is).
+knock down a green coconut
 GOTO driftwood-cove
 # Roof first so the fire is out of the rain.
 CRAFT vine vine ON driftwood-limb driftwood-limb palm-frond palm-frond palm-frond
@@ -41,6 +43,7 @@ CRAFT oyster oyster oyster ON campfire
 CRAFT oyster oyster oyster ON embers
 USE roast-oysters
 GOTO palm-grove
+knock down a green coconut
 drag some fronds
 drag some fronds
 gather some coconut husks
@@ -48,6 +51,7 @@ pull down some of the vines
 CRAFT pocketknife vine vine ON palm-frond palm-frond palm-frond palm-frond palm-frond dry-husk dry-husk
 wear palm cape
 GOTO the-freshet
+drink from the pool
 drink from the pool
 dig out some clay
 GOTO driftwood-cove
@@ -62,6 +66,8 @@ rest until morning
 GOTO tide-shelf
 WAIT 1
 gather oysters
+GOTO the-freshet
+drink from the pool
 GOTO lagoon-beach
 watch the breakers
 GOTO swamp-edge
@@ -76,18 +82,28 @@ CRAFT oyster oyster oyster ON banked-fire
 USE roast-oysters
 rest until morning
 # DAY 4 (tick 157): up to the windward cliffs and back before dark.
+GOTO the-freshet
+drink from the pool
 GOTO cliff-top
 lie down and look over the edge
 try to climb down
 go over the edge
+GOTO tide-shelf
+hunt among the rocks
 GOTO driftwood-cove
 gather what the tide has left
 gather what the tide has left
 WAIT 3
 CRAFT pocketknife flint-nodule dry-twig dry-twig dry-twig driftwood-limb ON dry-grass
+CRAFT crab driftwood-limb ON campfire
+CRAFT crab driftwood-limb ON campfire
+USE roast-crab
+USE roast-crab
 CRAFT driftwood-limb driftwood-limb ON campfire
 rest until morning
 # DAY 5 (tick 205): the mountain.
+GOTO the-freshet
+drink from the pool
 GOTO volcano-flank
 study the vents
 # The quest hands on to A Way Round here (day 5, early afternoon).
@@ -96,18 +112,30 @@ study the vents
 # The dry grass ran out on the fourth fire; from here on tinder is husk, shredded
 # with the knife. Gather husks and fuel on the way down, then a banked fire.
 GOTO palm-grove
+knock down a green coconut
 gather some coconut husks
 gather some coconut husks
+GOTO tide-shelf
+hunt among the rocks
 GOTO driftwood-cove
 gather what the tide has left
 gather what the tide has left
 CRAFT pocketknife ON dry-husk
 CRAFT pocketknife flint-nodule dry-twig dry-twig dry-twig driftwood-limb ON tinder-bundle
+CRAFT crab driftwood-limb ON campfire
+CRAFT crab driftwood-limb ON campfire
+USE roast-crab
+USE roast-crab
 CRAFT driftwood-limb driftwood-limb ON campfire
 rest until morning
 ?rest until morning
 # DAY 6. The swamp, with a knife. The python wins; that is the story. (Fights run
 # in auto mode here, and without the spear the knife cannot win.)
+GOTO the-freshet
+drink from the pool
+GOTO tide-shelf
+hunt among the rocks
+GOTO driftwood-cove
 gather what the tide has left
 gather what the tide has left
 GOTO swamp-edge
@@ -121,6 +149,10 @@ CRAFT pocketknife ON dry-husk
 CRAFT pocketknife flint-nodule dry-twig dry-twig dry-twig driftwood-limb ON tinder-bundle
 CRAFT pocketknife ON green-limb
 CRAFT sharpened-pole ON campfire
+CRAFT crab driftwood-limb ON campfire
+CRAFT crab driftwood-limb ON campfire
+USE roast-crab
+USE roast-crab
 CRAFT driftwood-limb driftwood-limb ON campfire
 rest until morning
 ?rest until morning
@@ -128,6 +160,9 @@ rest until morning
 # is lost (a novice's coin-toss) the python is still there: sleep it off at the
 # beach fire if need be, and go in again, up to three times in all. Once it is
 # beaten the swamp's arrival scene does not play, and the choice lines are skipped.
+GOTO the-freshet
+drink from the pool
+GOTO driftwood-cove
 gather what the tide has left
 gather what the tide has left
 GOTO swamp-edge
@@ -174,6 +209,7 @@ watch the breakers
 # In the sea cave. Walk round her, open the canopy, take the journal and read
 # every page (the vent page sets read-the-journal), lay him to rest, search the
 # cockpit, then the windmill (tools, motor, vanes), the drift (bamboo, rattan).
+drink at the seep
 walk slowly round the aircraft
 look closely at the propellers
 look at the floats
@@ -193,24 +229,29 @@ the last pages
 close the journal
 lay him to rest
 look in the cockpit
+USE ration-biscuit
 read the chalk
 open the tool crate
 unbolt the spare motor
 strip the vanes
 pick over the drift
 watch the sea at the arch
+drink at the seep
 # The tube: the back of the cave, up the warm air, the rubble (the spear is the lever).
 explore the back of the cave
+drink at the seep
 GOTO lava-tube
 clear the rubble
 lever the slab out with the spear
 GOTO vent-chamber
 study the vent
+drink from the weeping wall
 # The wheel and the nozzle, then seat the nozzle and mount the generator.
 CRAFT tool-roll ON windmill-vanes
 CRAFT pocketknife tool-roll ON bamboo-pole
 CRAFT bamboo-nozzle clay clay ON steam-vent
 CRAFT tool-roll spare-motor turbine-wheel rattan rattan bamboo-pole bamboo-pole ON nozzled-vent
+drink from the weeping wall
 # Melt the pitch at the vent, run down and patch the float while it is soft.
 CRAFT tree-resin parachute-silk ON steam-generator
 GOTO sea-cave
@@ -229,6 +270,9 @@ shut it down now
 # dark, on a clear sky. Each failed shot (cloud) waits an hour by itself, so the
 # same lines repeat until a gap comes; the wrong answers are tried once each on
 # the first success to prove they teach and return, then the right one.
+GOTO sea-cave
+drink at the seep
+USE ration-biscuit
 USE bubble-octant
 USE dive-watch
 GOTO volcano-flank
@@ -324,6 +368,11 @@ CRAFT pocketknife beach-cobble ON driftwood-limb
 ?122.9° e
 ?watch the noon shadow
 ?122.9° e
+# Water and a biscuit at the freshet while the noon is past.
+GOTO the-freshet
+drink from the pool
+USE ration-biscuit
+GOTO volcano-flank
 # A cloudy first night (the walkthrough's own bad luck): the same again tonight,
 # only while the pole star is still unknown; none of these lines show otherwise.
 ?wait for dark, and for the stars
@@ -377,6 +426,9 @@ north-west, 321
 # again (the quick charge), the chart is opened again from the plane, the right heading
 # is chosen, and the flight is flown and won. Takeoff retried up to three times.
 GOTO sea-cave
+# Water, and the last biscuit, before the flight.
+drink at the seep
+USE ration-biscuit
 ?climb in and fly
 ?wait for first light
 ?wait for the tide
@@ -405,6 +457,7 @@ GOTO vent-chamber
 ?run the generator again
 ?oil the bearing, draw the stone back
 GOTO sea-cave
+drink at the seep
 ?sit down with the chart and decide
 ?south-west, 214
 ?climb in and fly

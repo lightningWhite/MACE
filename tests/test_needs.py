@@ -636,3 +636,93 @@ def test_the_effect_reads_back_in_words_for_odd_deltas() -> None:
     assert said(5) == "hunger worsens"
     assert said(0) == "the player's hunger does not change"
     assert said("a lot") == "the player's hunger changes"
+
+
+def _with_skips(game: dict[str, Any], doc: dict[str, Any]) -> None:
+    """Two scrolls: one skips 20 ticks held, the other 20 plain."""
+    castaway = next(e for e in doc["entities"] if e["id"] == "castaway")
+    castaway["inventory"] += [
+        {"item": name} for name in ("montage", "plain-skip", "until-held", "mixed")
+    ]
+    skips: dict[str, list[dict[str, Any]]] = {
+        "montage": [{"ticks": 20, "holdNeeds": True}],
+        "plain-skip": [{"ticks": 20}],
+        "until-held": [{"until": {"dayPart": ["night"]}, "holdNeeds": True}],
+        # ten plain ticks, then ten held ones
+        "mixed": [{"ticks": 10}, {"ticks": 10, "holdNeeds": True}],
+    }
+    for name, advances in skips.items():
+        doc["entities"].append(
+            {
+                "id": name,
+                "kind": "item",
+                "name": name,
+                "description": "a skip of time",
+                "item": {
+                    "baseValue": 0,
+                    "use": {
+                        "consumed": False,
+                        "effects": [{"advanceTime": one} for one in advances],
+                    },
+                },
+            }
+        )
+
+
+START_TICK = 14
+
+
+def _skip(tmp_path: Path, item: str, start: float = 20.0) -> GameState:
+    library = build(tmp_path / item, _with_skips)
+    state = begun(library)
+    state.protagonist.needs.update(hunger=start, thirst=start)
+    return step(state, Use(item), library).state
+
+
+def test_a_held_skip_passes_the_time_but_not_the_needs(tmp_path: Path) -> None:
+    state = _skip(tmp_path, "montage")
+    assert state.tick == START_TICK + 20
+    assert state.protagonist.needs == {"hunger": 20.0, "thirst": 20.0}
+
+
+def test_a_plain_skip_still_raises_them(tmp_path: Path) -> None:
+    state = _skip(tmp_path, "plain-skip")
+    assert state.tick == START_TICK + 20
+    assert state.protagonist.needs["hunger"] > 20.0
+    assert state.protagonist.needs["thirst"] > 20.0
+
+
+def test_a_held_skip_does_no_harm_even_in_band_three(tmp_path: Path) -> None:
+    held = _skip(tmp_path, "montage", start=95.0)
+    plain = _skip(tmp_path, "plain-skip", start=95.0)
+    assert held.protagonist.pools["hitpoints"] == 30
+    assert plain.protagonist.pools["hitpoints"] < 30
+
+
+def test_a_held_skip_leaves_no_trace_on_the_next_wait(tmp_path: Path) -> None:
+    library = build(tmp_path, _with_skips)
+    state = begun(library)
+    state = step(state, Use("montage"), library).state
+    assert state.protagonist.needs["hunger"] == 20.0
+    state = step(state, Wait(10), library).state
+    assert round(state.protagonist.needs["hunger"], 4) == round(
+        20 + 40 * 30 / 1440 * 10, 4
+    )
+
+
+def test_an_until_skip_can_be_held(tmp_path: Path) -> None:
+    state = _skip(tmp_path, "until-held", start=60.0)
+    assert state.tick > START_TICK + 1
+    assert state.protagonist.needs == {"hunger": 60.0, "thirst": 60.0}
+    assert state.protagonist.pools["hitpoints"] == 30
+
+
+def test_a_plain_then_held_block_holds_exactly_the_held_ticks(
+    tmp_path: Path,
+) -> None:
+    state = _skip(tmp_path, "mixed")
+    assert state.tick == START_TICK + 20
+    # Only the first ten ticks (the plain ones) raised hunger.
+    assert round(state.protagonist.needs["hunger"], 4) == round(
+        20 + 40 * 30 / 1440 * 10, 4
+    )

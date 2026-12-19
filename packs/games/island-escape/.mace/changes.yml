@@ -884,4 +884,37 @@ changeLog:
           why: Duluth/Taiwan time difference; Polaris due north.
         - ref: world.yml
           why: Tide comment - real tides slip about fifty minutes a day.
+    - title: Hunger and thirst
+      summary: A castaway's water is the point. Hunger and thirst are on; green coconuts, the stream, the cave's seep and the vent chamber's weeping wall answer thirst; crabs, oysters and the pilot's ration answer hunger.
+      objects:
+        - ref: game.yml
+          why: "`survival` gains hunger and thirst (start 20 each; hunger 30 a day, thirst the default 70)."
+        - ref: scenes/wake-on-the-sand
+          why: A line that the mouth is a salt lick, and that where there are palms there are coconuts (the first hint that water is a want).
+        - ref: entities/young-coconuts
+          why: The palm grove's coconuts, the first drink in Act I.
+        - ref: scenes/drink-a-green-coconut
+          why: Thirst -40 and a mouthful of hunger, repeatable at the cost of an hour.
+        - ref: entities/roast-crab
+          why: Eating it relieves hunger (-35).
+        - ref: entities/oyster
+          why: Eaten raw it relieves hunger a little (-8).
+        - ref: entities/roast-oysters
+          why: A proper meal (-45).
+        - ref: scenes/drink-at-the-stream
+          why: The pool relieves thirst fully.
+        - ref: entities/cave-seep
+          why: Fresh water in the sea cave, so Act III is not a march back to the stream.
+        - ref: scenes/drink-at-the-seep
+          why: Thirst fully relieved.
+        - ref: entities/weeping-wall
+          why: Steam condensing on the vent chamber's wall.
+        - ref: scenes/drink-from-the-wall
+          why: A slow drink (-60) while working at the vent.
+        - ref: entities/ration-biscuit
+          why: The pilot's emergency ration (four, in the cockpit), food that needs no fire in Acts III and IV.
+        - ref: scenes/search-the-cockpit
+          why: Finds the ration tin.
+        - ref: scenes/dawn-rain
+          why: A shower on the drift home after the wrong heading, so the chain that may not kill is given water.
   rejected: []
