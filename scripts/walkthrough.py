@@ -18,6 +18,8 @@ Lines:
 - ``CRAFT knife flint ON tinder`` — try the things before ``ON`` on the things
   after it at the Workbench (ids, bare or qualified); either side may be empty.
 - ``USE roast-crab`` — use something from the pack: eat it, read it, wear it.
+  ``CRAFT`` and ``USE`` count only in capitals, so a menu line such as
+  ``Use Healing Draught`` is still a menu choice.
 - ``# ...`` — a comment.
 
 Random encounters that interrupt a step get a cautious answer (back away,
@@ -171,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
         if line.upper().startswith("WAIT "):
             show(session.perform(Wait(int(line.split()[1]))).events)
             continue
-        if line.upper().startswith("CRAFT "):
+        if line.startswith("CRAFT "):
             words = line.split()[1:]
             split = next(
                 (i for i, word in enumerate(words) if word.upper() == "ON"),
@@ -181,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"> craft {' '.join(using)} on {' '.join(targets)}")
             show(session.perform(Craft(using=using, targets=targets)).events)
             continue
-        if line.upper().startswith("USE "):
+        if line.startswith("USE "):
             item = line.split()[1]
             print(f"> use {item}")
             show(session.perform(Use(item)).events)
