@@ -30,7 +30,7 @@
  * reflex, so there is no bar, no footwork and no pause.
  */
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import type {
@@ -416,6 +416,12 @@ export function Combat({
     if (beating) passBeat();
   }, [busy, beating, passBeat]);
 
+  // A new result beat starts at its headline, which is what happened.
+  const middle = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (beating && middle.current !== null) middle.current.scrollTop = 0;
+  }, [beating]);
+
   // A fight is played with the hands on the keys, and on the same keys the
   // terminal binds: a player should not have to learn them twice.
   const bound = keysFor(fight.responses.options);
@@ -552,7 +558,7 @@ export function Combat({
   );
 
   return (
-    <section className="fight" aria-labelledby="fight-heading">
+    <section className={beating ? "fight fight-beating" : "fight"} aria-labelledby="fight-heading">
       <h2 id="fight-heading" className="visually-hidden">
         Fighting {enemies}
       </h2>
@@ -561,7 +567,7 @@ export function Combat({
 
       {/* The middle takes whatever height the pinned dock below leaves, and
           scrolls inside itself if a long tell needs more. */}
-      <div className="fight-middle">
+      <div className="fight-middle" ref={middle}>
         <p className="fight-chips">
           {fight.responses.streak > 1 && (
             <span className="chip chip-warm">{fight.responses.streak} read in a row</span>

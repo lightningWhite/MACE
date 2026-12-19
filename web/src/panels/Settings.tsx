@@ -19,6 +19,7 @@
 import { useEffect, useState } from "react";
 
 import { COMBAT_MODES, CRAFTING_HELP } from "../protocol";
+import { applyTextSize, keptTextSize, TEXT_SIZES } from "../textSize";
 
 export function Settings({
   speed,
@@ -42,6 +43,7 @@ export function Settings({
   onChangeCraftingHelp?: (level: string | null) => void;
 }) {
   const [speedText, setSpeedText] = useState(String(speed));
+  const [textSize, setTextSize] = useState(keptTextSize);
 
   // The view's own number, whenever it moves — a resumed save or a fresh
   // reconnect lands here, same as the panel's other fields. Never fires
@@ -99,6 +101,27 @@ export function Settings({
               aria-pressed={option.value === combatMode}
               disabled={locked}
               onClick={() => onChangeCombatMode(option.value)}
+            >
+              <span className="game-name">{option.label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <h3>Text size</h3>
+      <p className="dim aside">
+        On top of your phone's own text size. Kept on this device.
+      </p>
+      <ul className="pressures">
+        {TEXT_SIZES.map((option) => (
+          <li key={option.id}>
+            <button
+              type="button"
+              className={option.id === textSize ? "game chosen" : "game"}
+              aria-pressed={option.id === textSize}
+              onClick={() => {
+                setTextSize(option.id);
+                applyTextSize(option.id);
+              }}
             >
               <span className="game-name">{option.label}</span>
             </button>

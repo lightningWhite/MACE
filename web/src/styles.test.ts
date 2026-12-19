@@ -35,4 +35,14 @@ describe("styles.css", () => {
     }
     expect(depth).toBe(0);
   });
+
+  it("never lets the fight's middle shrink to nothing", () => {
+    // With large text the dock can fill a small screen; a middle squeezed to
+    // zero hides the tell and the result's Continue.
+    const rule = /(?:^|\})\s*\.fight-middle\s*\{([^}]*)\}/.exec(css);
+    expect(rule).not.toBeNull();
+    const floor = /min-block-size:\s*([\d.]+)rem/.exec(rule![1]!);
+    expect(floor).not.toBeNull();
+    expect(Number(floor![1])).toBeGreaterThanOrEqual(6);
+  });
 });

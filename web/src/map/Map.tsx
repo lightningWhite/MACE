@@ -37,7 +37,7 @@
 import { useRef, useState } from "react";
 
 import type { Atlas, Carried, Feature, Place } from "../protocol";
-import { useSvgPanZoom } from "../panzoom";
+import { useSvgPanZoom, ZOOM_STEP } from "../panzoom";
 import { counted, listed, onTheRoad } from "../words";
 import { fit, isAuthored, layout, type Positions } from "./layout";
 
@@ -255,11 +255,29 @@ export function MapView({
   return (
     <section className="panel map-panel" aria-labelledby={headingId}>
       <h2 id={headingId}>{heading}</h2>
-      {pan.zoomed ? (
-        <button type="button" className="link-button map-reset" onClick={pan.reset}>
-          reset view
+      <div className="map-controls">
+        <button
+          type="button"
+          className="map-zoom"
+          aria-label="Zoom in"
+          onClick={() => pan.zoomBy(1 / ZOOM_STEP)}
+        >
+          +
         </button>
-      ) : null}
+        <button
+          type="button"
+          className="map-zoom"
+          aria-label="Zoom out"
+          onClick={() => pan.zoomBy(ZOOM_STEP)}
+        >
+          −
+        </button>
+        {pan.zoomed ? (
+          <button type="button" className="link-button" onClick={pan.reset}>
+            reset view
+          </button>
+        ) : null}
+      </div>
       <svg
         ref={surface}
         className="map"

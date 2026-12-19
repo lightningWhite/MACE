@@ -224,6 +224,9 @@ export function MapEditor({
   const [dragging, setDragging] = useState<{ id: string; x: number; y: number } | null>(
     null,
   );
+  // The pointer that is holding the place being dragged; a second finger
+  // is a pinch, never a second hand on the place.
+  const dragPointer = useRef<number | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [scope, setScope] = useState<string | null>(null);
   const [roomName, setRoomName] = useState("");
@@ -375,11 +378,16 @@ export function MapEditor({
             : `The small map inside ${hub?.name ?? scope}, with ${visible.length - 1} places`
         }
         onPointerDown={(event) => {
+          if (dragPointer.current !== null && dragPointer.current !== event.pointerId) {
+            // A second pointer: cancel the drag where it is, without dropping.
+            dragPointer.current = null;
+            setDragging(null);
+          }
           tapFrom.current = { x: event.clientX, y: event.clientY };
           pan.background.onPointerDown(event);
         }}
         onPointerMove={(event) => {
-          if (dragging !== null) {
+          if (dragging !== null && event.pointerId === dragPointer.current) {
             const point = pointAt(event);
             if (point !== null) setDragging({ id: dragging.id, ...point });
             return;
@@ -387,6 +395,9 @@ export function MapEditor({
           pan.background.onPointerMove(event);
         }}
         onPointerUp={(event) => {
+          // First, always: the hook has to forget this pointer however the
+          // rest of this handler goes, or it would count it as still down.
+          pan.background.onPointerUp(event);
           // Drawing a feature: a tap (not a pan) adds a point, mouse or touch.
           const down = tapFrom.current;
           tapFrom.current = null;
@@ -399,13 +410,23 @@ export function MapEditor({
             if (point !== null) setSketch([...sketch, point]);
             return;
           }
-          if (dragging !== null) {
+          if (dragging !== null && event.pointerId === dragPointer.current) {
+            dragPointer.current = null;
             drop(dragging.id);
-            return;
           }
-          pan.background.onPointerUp(event);
         }}
-        onPointerLeave={() => setDragging(null)}
+        onPointerCancel={(event) => {
+          pan.background.onPointerCancel(event);
+          if (event.pointerId === dragPointer.current) {
+            dragPointer.current = null;
+            setDragging(null);
+          }
+        }}
+        onLostPointerCapture={pan.background.onLostPointerCapture}
+        onPointerLeave={() => {
+          dragPointer.current = null;
+          setDragging(null);
+        }}
       >
         {scope === null &&
           atlas.features.map((one) => {
@@ -510,6 +531,7 @@ export function MapEditor({
               onPointerDown={(event) => {
                 if (busy || sketch !== null) return;
                 (event.target as Element).setPointerCapture?.(event.pointerId);
+                dragPointer.current = event.pointerId;
                 setDragging({ id: one.place.id, x: held.x, y: held.y });
               }}
               onClick={() => {

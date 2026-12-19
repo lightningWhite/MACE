@@ -40,6 +40,16 @@
   }
 }
 
+/* The root is a percentage of the browser's own base size, never pixels, so
+   the phone's text-size setting reaches every `rem` below; `textSize.ts`
+   scales it further when the player asks. `text-size-adjust: 100%` stops iOS
+   inflating text unpredictably when the phone turns. */
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -49,7 +59,7 @@ body {
   background: var(--ground);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.5;
 }
 
@@ -175,6 +185,10 @@ h2 {
   gap: 1.25rem;
   flex: 0 1 24rem;
   min-inline-size: min(100%, 16rem);
+  gap: 0.15rem 1.25rem;
+  /* At the larger text sizes two gauges no longer fit side by side on a
+     phone; the second drops under the first. */
+  flex-wrap: wrap;
 }
 
 .topbar-pool {
@@ -1560,9 +1574,18 @@ h2 {
   cursor: grabbing;
 }
 
-.map-reset {
-  display: block;
+.map-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin-block-end: 0.4rem;
+}
+
+.map-zoom {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  font-size: 1.25rem;
+  line-height: 1;
 }
 
 /* `pointer-events: none` throughout this block and the two below: these are
@@ -1811,6 +1834,8 @@ h2 {
   align-items: center;
   gap: 0.4rem;
   white-space: nowrap;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   font-size: 0.85rem;
   color: var(--ink-dim);
   line-height: 1.5rem;
@@ -3533,7 +3558,10 @@ button:disabled {
 
 .fight-middle {
   flex: 1 1 auto;
-  min-block-size: 0;
+  /* A floor, not zero: with large text the dock can fill the screen, and a
+     middle squeezed to nothing hides the tell and the result's Continue.
+     `.story-fighting` scrolls instead. */
+  min-block-size: 8rem;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -3642,6 +3670,16 @@ button:disabled {
 
   .fight-middle .beat-continue {
     min-block-size: 2.5rem;
+  }
+}
+
+/* On a phone, while the result beat is up every answer is disabled anyway,
+   so the answers and footwork give their room to it: the headline, what
+   happened, is the first thing seen. They are back with the next tell. */
+@media (max-width: 52rem) {
+  .fight-beating .fight-dock .range-row,
+  .fight-beating .fight-dock .answers {
+    display: none;
   }
 }
 
@@ -4344,7 +4382,10 @@ button:disabled {
   .fight-dock .answer-cost {
     grid-area: cost;
     align-self: center;
-    white-space: nowrap;
+    /* Wraps under itself rather than clipping when the card is narrow. */
+    min-inline-size: 0;
+    text-align: end;
+    font-size: 0.85em;
   }
 }
 
@@ -4529,6 +4570,7 @@ button:disabled {
 
 .bench-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
@@ -5027,6 +5069,10 @@ button:disabled {
   background: var(--ground-raised);
   border-block-start: 1px solid var(--edge);
   box-shadow: 0 -0.4rem 0.9rem rgb(0 0 0 / 0.12);
+  /* On a short screen, or with large text, the tray must leave the list
+     room to show and tap; it scrolls inside itself past this. */
+  max-block-size: 30dvh;
+  overflow-y: auto;
 }
 
 .bench-tray-said {
@@ -5201,6 +5247,13 @@ button:disabled {
   gap: 0.75rem;
   align-items: center;
   margin-block-end: 0.9rem;
+}
+
+@media (max-width: 26rem) {
+  .bench-help-step {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+  }
 }
 
 .bench-help-step p {

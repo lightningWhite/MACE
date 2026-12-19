@@ -83,6 +83,10 @@ building at all.
   current weather and the waypoints you'd pass.
 - Layout from authored `mapPosition` when present, force-directed otherwise, so
   authors get a decent map for free and a beautiful one if they care.
+- On a phone, pinch to zoom and drag with two fingers to pan (one finger on
+  the empty map still drags); **+** and **−** buttons beside the map zoom
+  about its centre for anyone who can't pinch. The same hook, so the map
+  editor and scene graph pinch too.
 - Scroll to zoom, drag the empty map to pan, with a "reset view" link once
   you've moved away from the fitted view (`useSvgPanZoom`, `web/src/panzoom.ts`) —
   the same mechanism the map editor and scene graph use for the same reason:
@@ -597,6 +601,13 @@ thing that excludes people by default.
   the window and nothing else — precision is still measured against the
   window the player was actually given, so a slower clock is a longer door and
   not an easier one to aim at.
+- Text size: Settings has Smaller, Normal, Larger and Largest (87.5%, 100%,
+  112.5% and 125%), kept on the device and applied before first paint. The
+  root size is a percentage of the browser's own base, never pixels, so the
+  phone's own text-size setting is respected and the choice scales on top of
+  it; `text-size-adjust: 100%` stops iOS inflating text on rotation. Text is
+  `rem` throughout; the few `px` font sizes left are SVG text in map and graph
+  units, which scale with their drawing.
 - Full keyboard navigation; the terminal client is inherently screen-reader
   friendly and the web client must be too — combat tells are announced in an ARIA
   live region, and the fight's answers are bound to the same keys the terminal

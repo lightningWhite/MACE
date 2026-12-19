@@ -102,7 +102,10 @@ it("disables every control while locked, and says why", () => {
   );
 
   expect(screen.getByLabelText("Speed")).toHaveProperty("disabled", true);
+  // Text size is the player's own, and never waits for a fight.
+  const sizes = ["Smaller", "Normal", "Larger", "Largest"];
   for (const button of screen.getAllByRole("button")) {
+    if (sizes.includes(button.textContent ?? "")) continue;
     expect(button).toHaveProperty("disabled", true);
   }
   expect(screen.getByText(/wait for the fight to end/)).toBeTruthy();
@@ -163,4 +166,24 @@ it("hands crafting help back to the game with null", async () => {
   const buttons = screen.getAllByRole("button", { name: /As the game sets it/ });
   await user.click(buttons[1] as HTMLElement);
   expect(onChangeCraftingHelp).toHaveBeenCalledWith(null);
+});
+
+it("sets the text size on the page and keeps it on the device", async () => {
+  const user = userEvent.setup();
+  window.localStorage.clear();
+  render(
+    <Settings
+      speed={1}
+      combatMode={null}
+      locked={true}
+      onChangeSpeed={vi.fn()}
+      onChangeCombatMode={vi.fn()}
+    />,
+  );
+  await user.click(screen.getByRole("button", { name: "Largest" }));
+  expect(document.documentElement.style.fontSize).toBe("125%");
+  expect(window.localStorage.getItem("mace.textSize")).toBe("largest");
+  expect(screen.getByRole("button", { name: "Largest" }).getAttribute("aria-pressed")).toBe("true");
+  await user.click(screen.getByRole("button", { name: "Normal" }));
+  expect(document.documentElement.style.fontSize).toBe("100%");
 });

@@ -10,7 +10,10 @@ import { arrival } from "./frontEnds";
 import { returningFromGitHub } from "./author/github/auth";
 import { githubConfig } from "./author/github/config";
 import { watchForUpdates } from "./updateBanner";
+import { applyKeptTextSize } from "./textSize";
 import "./styles.css";
+
+applyKeptTextSize();
 
 const root = document.getElementById("root");
 if (root === null) throw new Error("no #root to mount on");

@@ -185,8 +185,8 @@ device profiles (Playwright `iPhone 13` and a small Android, e.g.
 buttons beside the existing "reset view", for anyone who can't pinch. Tests
 for the pinch arithmetic like the existing wheel ones.
 
-- [ ] C1 text size setting, and the phone's own text size respected.
-- [ ] C2 pinch zoom and zoom buttons on the map.
+- [x] C1 text size setting, and the phone's own text size respected.
+- [x] C2 pinch zoom and zoom buttons on the map.
 
 ### D. Hunger and thirst (crafting step 8)
 
@@ -298,14 +298,13 @@ matter more:
 
 ## Resuming from a fresh session
 
-Where things stand (2026-12-19): chunk A is on `main` (the owner is
-replaying the boar, Sedge and Kessrin). Chunk B is built, reviewed and on
-the session branch, not yet on `main`: an interrupted journey reads "On the
-Long Sand, a little way out of Haverford" (docs/06 § Being stopped on the
-open road); B2 needed only a test (A1 made the route's description visible);
-B3's repeats were leg lines drawn with replacement (engine), a sky
-flip-flopping within one step (folded in both front-ends), and a winded foe's
-line said every winded beat (now once per tired stretch). The first-leg
-encounter-free rule was judged unnecessary. Not fixed: front omens repeat
-across multi-week time skips. **Next: the chunk B ⏸** (ship when the owner
-says so), then chunk C (text size, map pinch-zoom).
+Where things stand (2026-12-19): chunks A and B are on `main`. Chunk C
+is built, reviewed and on the session branch: a Text size setting (87.5–125%
+of the browser's base, which now follows the phone's own setting), a fight
+middle that can't collapse (`.fight-middle` floor; the answers hide during a
+result beat so the result is seen whole), a compact top bar and Workbench on
+small phones, and pinch-zoom and + / − on every map. B's notes: an
+interrupted journey reads "On the Long Sand, a little way out of Haverford"
+(docs/06 § Being stopped on the open road); not fixed, front omens repeat
+across multi-week time skips. **Next: ship C when the owner says so, then
+chunk D (hunger and thirst).** H (a faster start) is noted for later.
