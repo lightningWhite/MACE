@@ -859,7 +859,7 @@ describe("combat", () => {
     expect(document.querySelector(".timing[role=timer]")).toBeNull();
     expect(screen.getByRole("button", { name: /dodge/ }).hasAttribute("disabled")).toBe(true);
 
-    await user.click(screen.getByRole("button", { name: /tap to go now/ }));
+    await user.click(screen.getByRole("button", { name: /^Continue$/ }));
     expect(await screen.findByText(/heaves its club high over its head/)).toBeTruthy();
     expect(screen.getByRole("button", { name: /dodge/ }).hasAttribute("disabled")).toBe(false);
   });
@@ -870,7 +870,7 @@ describe("combat", () => {
     await screen.findByText(/The troll drops its weight low/);
 
     await user.click(screen.getByRole("button", { name: /dodge/ }));
-    await user.click(await screen.findByRole("button", { name: /tap to go now/ }));
+    await user.click(await screen.findByRole("button", { name: /^Continue$/ }));
     // The next tell arrives without another `combat.begin`.
     await screen.findByText(/heaves its club high over its head/);
     expect(document.querySelector(".timing")).toBeTruthy();

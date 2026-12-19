@@ -670,43 +670,81 @@ describe("the result beat", () => {
     expect(document.querySelector(".beat-lesson")).toBeNull();
   });
 
-  it("opens the next window only when the beat ends, so it buys no time", async () => {
+  it("opens the next window only on Continue, so reading buys no time", async () => {
     vi.useFakeTimers({ toFake: ["performance", "requestAnimationFrame"] });
     const onAnswer = show(afterAnswer("correct"));
-    // A good long look at the result — most of the beat — then on.
+    // A very long look at the result: the tell is not shown and no clock runs.
     act(() => {
-      vi.advanceTimersByTime(1200);
+      vi.advanceTimersByTime(60_000);
     });
-    fireEvent.click(screen.getByRole("button", { name: /tap to go now/ }));
+    expect(screen.queryByText(recorded().tell.text)).toBeNull();
+    expect(document.querySelector(".timing[role=timer]")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     act(() => {
       vi.advanceTimersByTime(500);
     });
     fireEvent.click(screen.getByRole("button", { name: /dodge/ }));
     const sent = onAnswer.mock.calls[0]?.[0];
     expect(sent).toMatchObject({ kind: "combat.input", response: "dodge" });
-    // Only the half second since the tell appeared counts, not the 1.2s
-    // spent reading the result.
+    // Only the half second since the tell appeared counts.
     const elapsed = sent && "elapsedMs" in sent ? (sent.elapsedMs ?? -1) : -1;
     expect(elapsed).toBeGreaterThanOrEqual(500);
     expect(elapsed).toBeLessThan(700);
   });
 
-  it("ends by itself, and does not wait to be dismissed", () => {
+  it("stays until Continue, however long, and focuses the button", () => {
     vi.useFakeTimers({ toFake: ["performance", "requestAnimationFrame"] });
-    show(afterAnswer("correct"));
+    show(afterAnswer("wrong"));
     act(() => {
-      vi.advanceTimersByTime(3000);
+      vi.advanceTimersByTime(60_000);
     });
+    expect(screen.getByText("Misread")).toBeTruthy();
+    expect(screen.queryByText(recorded().tell.text)).toBeNull();
+    const button = screen.getByRole("button", { name: "Continue" });
+    expect(document.activeElement).toBe(button);
+    fireEvent.click(button);
     expect(screen.getByText(recorded().tell.text)).toBeTruthy();
   });
 
-  it("is skipped with space, but ignores answer keys it cannot be an answer to", async () => {
+  it("holds an untimed result the same way, then shows the next tell", () => {
+    show(tactical(afterAnswer("correct")));
+    expect(screen.getByText("Clean counter")).toBeTruthy();
+    expect(screen.queryByText(recorded().tell.text)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText(recorded().tell.text)).toBeTruthy();
+    expect(screen.queryByText("Clean counter")).toBeNull();
+  });
+
+  it("continues with Enter", async () => {
+    const user = userEvent.setup();
+    show(afterAnswer("correct"));
+    await user.keyboard("{Enter}");
+    expect(screen.getByText(recorded().tell.text)).toBeTruthy();
+  });
+
+  it("continues with space, once, and ignores answer keys it cannot be an answer to", async () => {
     const user = userEvent.setup();
     const onAnswer = show(afterAnswer("correct"));
     await user.keyboard("d");
     expect(onAnswer).not.toHaveBeenCalled();
+    expect(screen.getByText("Clean counter")).toBeTruthy();
+    // Space on the focused button both clicks it and reaches the window; the
+    // tell must appear and the next window must not be opened twice over.
     await user.keyboard(" ");
     expect(screen.getByText(recorded().tell.text)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+    expect(onAnswer).not.toHaveBeenCalled();
+  });
+
+  it("does not pass the beat by repeating", () => {
+    show(afterAnswer("correct"));
+    for (const key of ["Enter", " "]) {
+      const event = new KeyboardEvent("keydown", { key, repeat: true, cancelable: true });
+      window.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    }
+    expect(screen.getByText("Clean counter")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
   });
 });
 

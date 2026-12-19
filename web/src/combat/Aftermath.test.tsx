@@ -108,6 +108,14 @@ describe("the summary", () => {
     expect(screen.getByText("Read every time.")).toBeTruthy();
   });
 
+  it("says how the final exchange went, since no result beat can follow it", () => {
+    render(<Aftermath fought={won} onContinue={vi.fn()} />);
+    expect(document.querySelector(".aftermath-last")?.textContent).toBe(
+      "Last exchange: Clean counter, you dealt 5.",
+    );
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Continue" }));
+  });
+
   it("lists what was won", () => {
     render(<Aftermath fought={won} onContinue={vi.fn()} />);
     expect(screen.getByText(/14 coin/)).toBeTruthy();

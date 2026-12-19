@@ -48,7 +48,7 @@ import { HowToPlay } from "../panels/HowToPlay";
 import { Foes } from "./Intro";
 import { keysFor } from "./keys";
 import { RangeBar } from "./RangeBar";
-import { BEAT_MS, ResultBeat } from "./ResultBeat";
+import { ResultBeat } from "./ResultBeat";
 import { TimingBar } from "./TimingBar";
 
 /** Feet per press — clamped server-side by the mover's own speed regardless
@@ -287,9 +287,10 @@ export function Combat({
   // belongs to a fight the player is plainly in the middle of.
   const gated = timed && fight.began !== startedFight && !fight.last;
 
-  // The result beat: the outcome of the last answer, held in the panel for a
-  // moment before the next tell. Keyed by `fight.openedAt` — fresh for every
-  // tell — so passing one beat never passes the next. `pressedAt` is where in
+  // The result beat: the outcome of the last answer, held in the panel until
+  // the player presses Continue, before the next tell. Keyed by
+  // `fight.openedAt` — fresh for every tell — so passing one beat never
+  // passes the next. `pressedAt` is where in
   // its window the last answer went in, which only this side of the wire
   // knows: the engine reports precision, not whether it was early or late.
   const [beatPassed, setBeatPassed] = useState<number | null>(null);
@@ -577,7 +578,6 @@ export function Combat({
             had={fight.lastHad ?? null}
             pressedAt={timed ? pressedAt : null}
             matrix={fight.began.matrix}
-            holdMs={last.read === "correct" ? BEAT_MS.read : BEAT_MS.misread}
             onDone={passBeat}
           />
         )}

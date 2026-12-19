@@ -258,6 +258,18 @@ gate on the first tell. This is deliberate. The gate exists so reading the
 tell and finding the answer never costs time; starting the clock on the intro
 tap would start it on a tell the player has not read.
 
+The result of each move waits for the player too. After an answer the fight
+panel shows the result beat (the read, the damage both ways, where the answer
+landed in the window) and keeps it until the player presses **Continue**
+(Enter or Space also work; the button takes focus). This is the same in timed
+and untimed fights. Only then does the next tell appear, and a timed fight's
+window opens at that moment, so the time spent reading never counts against
+it and `elapsedMs` is measured from when the tell is shown. Auto-mode fights
+have no beats. The last exchange of a fight has no next tell for a beat to
+precede: the Aftermath, which also waits for Continue, states it ("Last
+exchange: ..."). If timed fights should one day flow on their own, that
+belongs in a setting, default off; there is none today.
+
 ### The CLI
 
 Not a fallback — a real client, and the one that keeps the project honest, since

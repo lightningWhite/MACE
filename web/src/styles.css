@@ -1150,44 +1150,9 @@ h2 {
   text-transform: capitalize;
 }
 
-.beat-skip {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
+.beat-continue {
   inline-size: 100%;
   min-block-size: 2.75rem;
-  background: transparent;
-  border: none;
-  padding: 0.25rem 0;
-  font-size: 0.8rem;
-  color: var(--ink-dim);
-  text-align: start;
-  cursor: pointer;
-}
-
-.beat-skip-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.beat-skip-go {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.beat-progress {
-  display: block;
-  block-size: 4px;
-  border-radius: 2px;
-  background: var(--edge);
-  overflow: hidden;
-}
-
-.beat-progress span {
-  display: block;
-  block-size: 100%;
-  background: var(--ink-dim);
 }
 
 .beat-note {
@@ -3675,8 +3640,8 @@ button:disabled {
     display: none;
   }
 
-  .fight-middle .beat-skip {
-    min-block-size: 0;
+  .fight-middle .beat-continue {
+    min-block-size: 2.5rem;
   }
 }
 

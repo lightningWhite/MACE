@@ -2,10 +2,10 @@
  * The fight, looked back on.
  *
  * Shown once a fight ends and held until the player moves on, because the
- * last exchange of a fight never gets a result beat of its own (there is no
- * next tell for it to stand in front of) and because a fight is where the
- * player learns the game: which tells they read, which they kept missing,
- * and what would have beaten those.
+ * last exchange of a fight never gets a result beat of its own — there is no
+ * next tell for it to stand in front of, so this states it — and because a
+ * fight is where the player learns the game: which tells they read, which
+ * they kept missing, and what would have beaten those.
  *
  * Nothing here is new information. It is the fight's own `combat.resolve`
  * events, tallied — and, as in the beat, a move is only named where its tell
