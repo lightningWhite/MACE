@@ -50,6 +50,15 @@ entities:
     tags: [resin, sealant]
     item: {baseValue: 2}
 
+  # The spear's first step: a point cut on a green pole, not yet hardened.
+  # Not a `straight-stick` or a `weapon`: it is a part, on its way to the fire.
+  - id: sharpened-pole
+    kind: item
+    name: "Sharpened Pole"
+    description: "A green pole with a long point cut on it. The tip is pale and wet with sap, and gives under your thumb. It wants hardening in the embers before it is any use."
+    tags: [spear-blank]
+    item: {baseValue: 1}
+
   # ── The spear ─────────────────────────────────────────────────────────────
   # A green pole with a point cut on it and hardened in the embers: the oldest
   # weapon there is, and for this fight the right one. Held, it grants a dodge,

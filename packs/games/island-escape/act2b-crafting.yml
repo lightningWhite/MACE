@@ -1,38 +1,57 @@
 # ── Act II, part two: what the swamp and the sea ask of your hands ────────────
-# "Use THESE on THOSE", as before. Three makes: a spear (a green pole, a point
-# cut with the knife, hardened in the fire), a paddle (the knife on a pole),
+# "Use THESE on THOSE", as before. Three makes: a spear (a point cut on a green
+# pole with the knife, then hardened in the fire), a paddle (the knife on a pole),
 # and a raft (rattan on bamboo, at the water's edge). The spear has a worse,
 # luckier twin that works from dry driftwood, because the player may have
 # burned the green limbs on a lean-to (and the swamp edge grows more).
 recipes:
 
   # ── The spear ─────────────────────────────────────────────────────────────
-  # Fire-hardening is the oldest trick in the book: green wood, sap driven out
-  # and the fibres dried and set, in the embers (not the flame: char is not
-  # hardness). The fire is stood beside, never used up; the pole is.
+  # Two steps, as a person would do it (the owner, 2026-12-19: "sharpening the
+  # pole should be a single step, and use the sharpened pole on the fire to
+  # harden it"). First the knife cuts a point on a green pole; then the point
+  # is turned in the embers. Fire-hardening is the oldest trick in the book:
+  # green wood, sap driven out and the fibres dried and set, in the embers (not
+  # the flame: char is not hardness). The fire is stood beside, never used up.
+  - id: sharpened-pole
+    name: "Sharpened Pole"
+    verb: cut
+    using:
+      - {tag: blade, label: "something with an edge, to cut a point"}
+    targets:
+      - {tag: green-wood, label: "a green pole, straight and living"}
+    minutes: 15
+    output: [{item: sharpened-pole}]
+    hint: "You could cut a point on it."
+    say: "You cut the pole to a long taper and pare the point to a needle, long and clean. It is a sharp green stick, and no more yet: the tip is soft with sap and would bend on anything tougher than mud. It wants the sap driven out of it. Fire does that."
+    nearMisses:
+      - missing: [blade]
+        extraUsing: [{tag: sharp-stone}, {tag: cordage}]
+        say: "You lash the chip of stone to the end of the pole with a turn of cordage. It looks the part. It would come off at the first thrust. The point of the wood itself, cut clean and hardened, is a better point than a chip tied on."
+      - missing: [blade]
+        extraUsing: [{tag: sharp-stone}]
+        say: "You scratch at the end of the pole with the chip of stone, and in a quarter of an hour you have a ragged, splintered end and a sore thumb. Something with a proper edge would put a clean point on it."
+
   - id: fire-hardened-spear
     name: "Fire-Hardened Spear"
     verb: heat
     using:
-      - {tag: blade, label: "something with an edge, to cut a point"}
-      - {tag: green-wood, label: "a green pole, straight and living", consumed: true}
+      - {item: sharpened-pole, label: "a sharpened green pole", consumed: true}
     targets:
       - {anyOf: [heat, embers], label: "a fire to harden the point in", consumed: false}
-    minutes: 60
+    minutes: 45
     output: [{item: fire-hardened-spear}]
     tags: [weapon]
-    hint: "You could cut a point on it, and turn the point in the embers."
-    say: "You cut the pole to a long taper and pare the point to a needle, and then you sit beside the fire and turn the tip in the embers, patiently, a hand's breadth from the flame, until the sap hisses out of it and the green goes honey-brown, then dark. It takes an hour. It is the oldest weapon there is, and when you rap the point on a stone it rings. Seven feet of reach. You feel, for the first time since you went into the swamp, that you might be something other than food."
+    hint: "You could turn the point in the embers, and harden it."
+    say: "You sit beside the fire and turn the tip in the embers, patiently, a hand's breadth from the flame, until the sap hisses out of it and the green goes honey-brown, then dark. It takes the better part of an hour. It is the oldest weapon there is, and when you rap the point on a stone it rings. Seven feet of reach. You feel, for the first time since you went into the swamp, that you might be something other than food."
     nearMisses:
-      - missing: [heat]
-        say: "You cut a point on the pole, long and clean. It is a sharp green stick, and no more: the tip is soft with sap and would bend on anything tougher than mud. It wants the sap driven out of it. Fire does that."
-      - missing: [blade]
-        extraUsing: [{tag: sharp-stone}]
-        say: "You scratch at the end of the pole with the chip of stone, and in a quarter of an hour you have a ragged, splintered end and a sore thumb. Something with a proper edge would put a clean point on it."
-      - missing: [blade]
+      # The old way, all at once: say what the two steps are.
+      - missing: [sharpened-pole]
+        extraUsing: [{tag: blade}, {tag: green-wood}]
+        say: "You try to cut and harden at once, with the pole in the embers and the knife at the tip, and only singe your fingers. One thing at a time: cut a point on the pole first, then turn the point in the embers."
+      - missing: [sharpened-pole]
+        extraUsing: [{tag: green-wood}]
         say: "You hold the end of the pole in the embers. It hisses and steams and chars into a black stub, and has no point to harden. The point has to be cut first, with something sharp."
-      - extraUsing: [{tag: sharp-stone}, {tag: cordage}]
-        say: "You lash the chip of stone to the end of the pole with a turn of cordage. It looks the part. It would come off at the first thrust. The point of the wood itself, hardened, is a better point than a chip tied on."
 
   # The same, from dry wood: driftwood is already hard, and brittle, and it
   # burns where a green pole would harden. It can be done, if you are patient

@@ -119,7 +119,8 @@ GOTO driftwood-cove
 # The spear: a point cut with the knife, and hardened in the embers of a fire.
 CRAFT pocketknife ON dry-husk
 CRAFT pocketknife flint-nodule dry-twig dry-twig dry-twig driftwood-limb ON tinder-bundle
-CRAFT pocketknife green-limb ON campfire
+CRAFT pocketknife ON green-limb
+CRAFT sharpened-pole ON campfire
 CRAFT driftwood-limb driftwood-limb ON campfire
 rest until morning
 ?rest until morning
