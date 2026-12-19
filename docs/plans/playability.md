@@ -268,6 +268,32 @@ From [crafting.md](crafting.md), still open (2026-12-19):
 
 Step 14 (the castaway game) is Island Escape.
 
+### H. A faster start (the owner's question, 2026-12-19)
+
+"Do we do some sort of lazy loading of the worlds and games? … would the
+client come up faster if it just displayed the available games but didn't
+download them until they are selected?" Measure before building. A first
+look (2026-12-19): of what the static site downloads, the games are small
+(`mace-bundle.zip` is 1.2 MB, of which the packs are ~1.4 MB unzipped
+against ~6.5 MB of engine code) and Pyodide is most of it (~15 MB, the
+9 MB `pyodide.asm.wasm` above all), cached by the service worker after the
+first visit. So downloading games lazily would save little; what may
+matter more:
+
+- **Time to the game list:** time each phase in the worker on a phone
+  profile (Pyodide boot, unpacking the bundle, importing `mace`, loading and
+  validating *every* pack) on a first and a repeat visit.
+- **Load only what is played:** list the games from their `pack.yml`
+  headers without loading and validating every pack, then load the chosen
+  game and its dependencies (`load_library` per game).
+- **Show the list before the engine is ready:** the game list could come
+  from a small JSON beside the bundle, so the opening screen appears while
+  Pyodide boots behind it.
+- Whatever is chosen, a second visit should be near-instant: check the
+  service worker caches all of it.
+
+- [ ] H Measure the start, then the cheapest fix that makes it feel quick.
+
 ---
 
 ## Resuming from a fresh session
