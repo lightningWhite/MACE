@@ -18,6 +18,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import type { Service } from "../api";
 import type { Progress } from "../local/engine";
 import { useOffline } from "../offline";
+import { InstallTip } from "./InstallTip";
 import { HowToPlay } from "./HowToPlay";
 import type { CreationOffer, GameSummary, Made, SaveRecord } from "../protocol";
 import { COMBAT_MODES, SPEED_DEFAULT, SPEED_MAX, SPEED_MIN } from "../protocol";
@@ -179,6 +180,8 @@ export function Opening({
       {help && <HowToPlay onClose={() => setHelp(false)} />}
 
       {banner}
+
+      {pack === null && <InstallTip />}
 
       {offline && (
         <p className="trouble" role="status">

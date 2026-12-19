@@ -2094,6 +2094,25 @@ button:focus-visible {
   margin: 0;
 }
 
+/* The opening page's tip to install on a phone (InstallTip.tsx). */
+.install-tip {
+  border: 1px solid var(--edge);
+  border-radius: 0.35rem;
+  padding: 0.8rem 1rem;
+  background: var(--ground-raised);
+}
+
+.install-tip p {
+  margin: 0 0 0.5rem;
+}
+
+.install-tip .install-tip-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+}
+
 .progress {
   margin: 0;
   color: var(--warm);
