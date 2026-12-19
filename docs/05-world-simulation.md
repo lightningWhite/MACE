@@ -238,17 +238,113 @@ day instead of hanging. `until: {season: [winter]}` works the same way against
 seasons, capped at one year. The time passes tick by tick like any wait, so an
 encounter can still cut it short.
 
-Hunger and thirst use the same machinery but are **optional**, enabled per game:
+#### Hunger and thirst
+
+Optional, and off unless a game lists them in `rules.survival`. Not every world
+wants to be about rations; a castaway who needn't eat or drink isn't really a
+castaway. The aim: a player who eats on a long road is fine, one who never eats
+suffers, and nobody does arithmetic.
 
 ```yaml
 rules:
-  survival: [exposure, rest]                    # default
-  # survival: [exposure, rest, hunger, thirst]  # a survival game
-  # survival: []                                # disabled entirely
+  survival: [exposure, rest, hunger, thirst]   # default is [exposure, rest]
+  hunger:                  # every field optional; these are the defaults
+    perDay: 40             # rise per 24 hours of world time, on a 0..100 scale
+    start: 0               # where it stands when the game opens
+    bands: [25, 50, 80]    # where bands 1, 2 and 3 begin
+    modify: []             # StatModifiers applied from band 2 on
+    harm: 0.5              # from band 3 on: share of the vital pool's max lost per day
+    say: "hunger"          # what the damage line names
+  thirst:                  # the same fields; defaults differ only here:
+    perDay: 70
+    harm: 1.0
+    say: "thirst"
 ```
 
-Not every world wants to be about rations. Exposure and rest are in by default
-because they're what give the weather model teeth; the rest is a choice.
+**State.** Each need is a number 0–100 in `EntityState.needs` (`{"hunger":
+37.5}`), on the protagonist only, as exposure is: it exists for the player's
+decision, not for every NPC. Set to `start` when the protagonist is created,
+for each need that is on; a need that is off has no key and is never touched.
+Not a content pool, although docs/13 first said so: pools are gauges that
+`rest` refills and that every player entity would have to declare, and a need
+runs the other way. Content decides *whether, how fast and how bad*; the value
+is the engine's, like exposure. No RNG.
+
+**Rising.** In `environment.apply`, after exposure, each tick of world time
+adds `perDay × minutesPerTick / 1440` (0.83 a tick at 30 minutes), clamped
+to 100. Every passing tick counts — walking, waiting, `advanceTime`, a `rest`
+effect, resting until morning — because they all go through the same per-tick
+sync, so a long road costs what it is long. Sleep, travel and weather don't
+change the rate: one rule a player can learn. (Thirst in heat waits for the
+`hot` hazard, docs/15 step 6; then a `faster: {hot: 0.5}` field.)
+
+**Bands.** 0 below `bands[0]`, then 1, 2, 3. From band 2 the `modify` list
+applies as modifiers with `source: need:<need>` (label: the need's `say`),
+dropped and rebuilt on every `environment.apply`, ticks or not — so eating
+lifts them in the same action. From band 3 each tick takes `harm × max ÷ ticks
+per day` from the vital pool (a `stat.changed` with `reason` = `say`), so
+starving hurts and can kill, through the game's own lose conditions or
+`onDefeat`, as exposure can. `harm: 0` makes it a misery without a death.
+
+**Relief** is an effect, usable in an item's `use` and in any scene:
+
+```yaml
+# an item (the Pack's Eat button sends `use`)
+  - id: roast-crab
+    item:
+      use:
+        verb: Eat
+        consumed: true
+        effects:
+          - {adjustNeed: {need: hunger, delta: -35}}
+          - {adjustStat: {actor: player, stat: hitpoints, delta: 4, reason: "a hot meal"}}
+# a scene: drinking from a spring, supper at an inn
+  - id: drink-at-the-stream
+    effects: [{adjustNeed: {need: thirst, delta: -100, reason: "the stream"}}]
+```
+
+`adjustNeed: {need: hunger | thirst, delta, reason?}`: negative relieves,
+positive worsens (the hookworm's `every` adds hunger). Clamped 0–100. On a
+need the game hasn't turned on it does nothing and emits nothing, so a shared
+library's bread can carry it and games without hunger stay byte-identical.
+Rough sizes: a mouthful −10, a meal −35, a full supper or a long drink −100.
+Existing food keeps its stamina and hitpoint effects; each game that turns
+hunger on gives its food an `adjustNeed` too (`fantasy.core:bread` gets −25).
+`mace validate` warns when a game turns a need on and nothing in it or its
+dependencies relieves it. Expressions read `player.needs.hunger` (0 when off).
+
+**Events.** `need.changed {need, band, from, reason?}` when a need's band
+changes, either way — never per tick. Damage is the ordinary `stat.changed`.
+
+**Rest.** A need doesn't stop a night's rest refilling pools. Resting until
+morning gains a reason code per need: `rest.interrupted` with `hunger` or
+`thirst` when that need enters band 3 during the rest (checked before `hurt`,
+which its damage would otherwise report). Band 1 or 2 never wakes a sleeper.
+Once in band 3 every tick hurts, so the sleeper is woken and the night's refill
+is lost: eat before you sleep.
+
+**What the player sees.** `sheet.needs`, present only when a need is on (so
+existing goldens and `frames.json` are unchanged): `[{need, value, band, say,
+relievedBy}]` in the order hunger, thirst. `relievedBy` names the carried items
+whose `use` effects relieve that need (a top-level `adjustNeed` with negative
+delta), in inventory order. No trend: a need only ever rises with time and
+falls by an act. Front-ends word the bands (web `src/needs.ts`, CLI
+`cli/character.py`): hunger "", "peckish", "hungry", "starving"; thirst "",
+"thirsty", "parched", "dying of thirst". The status line shows a mark per need
+from band 2 ("Hungry: you have Roast Crab"; "Parched: nothing to drink"), and
+tapping it opens the Character tab, which shows each need that is on with its
+word and what relieves it. The CLI prints one line on `need.changed` and the
+same on `character`.
+
+**Tuning** (scripts across seeds, standard calendar, 48 ticks a day).
+Unfed, hunger is peckish after ~15 hours, hungry after ~30, starving after
+two days, and kills about two days later. The Lost Heir (hunger only): the
+Long Sand (22 ticks) adds ~18, so a player who sets out fed arrives at worst
+peckish; a three-day road with no food starves; the walkthrough eats what it
+finds and never takes hunger damage, and still wins. Island Escape (both,
+`thirst.start` ~30 after the wreck): thirsty soon, parched by the first
+night; the stream must be reachable on the walkthrough before thirst reaches
+band 3; oysters and crab keep hunger under band 2.
 
 ---
 

@@ -1531,7 +1531,7 @@ A **status** is a named, lasting thing on a character:
   modify: [{stat: strength, add: -5}]
   every:
     ticks: 48
-    effects: [{adjustStat: {stat: hunger, delta: 10, reason: "the worms"}}]
+    effects: [{adjustNeed: {need: hunger, delta: 10, reason: "the worms"}}]
 
 - id: sunburned
   name: "Sunburned"
@@ -1769,7 +1769,7 @@ An item that goes off says how fast:
     spoils: {ticks: 24, becomes: rotten-clam, warn: 6}
     use:
       consumed: true
-      effects: [{adjustStat: {stat: hunger, delta: -4, reason: "a clam"}}]
+      effects: [{adjustNeed: {need: hunger, delta: -10, reason: "a clam"}}]
 ```
 
 | Field | Type | Notes |

@@ -99,6 +99,9 @@ quest would be wrong.
   deadlines, weather fronts, and event pressure. That's the point.
 - `game.rules.survival: [exposure, rest]` by default; `[exposure, rest, hunger,
   thirst]` for a survival game; `[]` to disable.
+- Built (2026-12) as engine-held values like exposure rather than content
+  pools: content sets whether, how fast and how bad (`rules.hunger`,
+  `rules.thirst`, the `adjustNeed` effect). See docs/05 § Hunger and thirst.
 
 ---
 

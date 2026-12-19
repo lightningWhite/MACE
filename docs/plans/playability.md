@@ -298,13 +298,23 @@ matter more:
 
 ## Resuming from a fresh session
 
-Where things stand (2026-12-19): chunks A and B are on `main`. Chunk C
-is built, reviewed and on the session branch: a Text size setting (87.5–125%
-of the browser's base, which now follows the phone's own setting), a fight
-middle that can't collapse (`.fight-middle` floor; the answers hide during a
-result beat so the result is seen whole), a compact top bar and Workbench on
-small phones, and pinch-zoom and + / − on every map. B's notes: an
-interrupted journey reads "On the Long Sand, a little way out of Haverford"
-(docs/06 § Being stopped on the open road); not fixed, front omens repeat
-across multi-week time skips. **Next: ship C when the owner says so, then
-chunk D (hunger and thirst).** H (a faster start) is noted for later.
+Where things stand (2026-12-19): chunks A, B and C are on `main` (the
+owner is playing them). **Chunk D is designed, not built:** docs/05 §
+Exposure and rest › Hunger and thirst is the spec (written by Opus, reviewed),
+with notes in docs/13 q4 and docs/15. In short: `EntityState.needs`
+(0–100, protagonist only, only for needs in `rules.survival`), rising per
+tick in `environment.apply` by `rules.<need>.perDay`; bands [25, 50, 80]
+with `modify` from band 2 and `harm` (share of the vital max per day) from
+band 3; the `adjustNeed` effect relieves it from items' `use` and scenes;
+`need.changed` on band changes only; `sheet.needs` in the view-model;
+`rest.interrupted` reasons `hunger` / `thirst`; words in front-ends. Games
+without the needs are unchanged byte for byte.
+
+**Next: D1**, a Sonnet agent building the engine, model, schema, view and
+front-ends from that section (as the crafting plan's "How the work is run"),
+with unit tests and a golden replay with hunger on; then an Opus review;
+then D2 (turn it on and tune with scripts). Open for the owner while
+tuning D2: whether starving or dying of thirst can kill (the default, like
+exposure) or only hurts (`harm` tuned so it doesn't). B's leftovers: front
+omens repeat across multi-week time skips. H (a faster start) is noted for
+later.
