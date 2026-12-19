@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from mace.content import ContentError
-from mace.engine import economy, gear
+from mace.engine import economy, gear, needs
 from mace.engine.conditions import RuleError, all_hold
 from mace.engine.context import RuleContext
 from mace.engine.events import (
@@ -52,6 +52,7 @@ from mace.engine.state import (
 from mace.engine.stats import pool_bounds
 from mace.model import Effect, Quest
 from mace.model.effects import (
+    AdjustNeed,
     AdjustStat,
     AdvanceQuest,
     AdvanceTime,
@@ -215,6 +216,11 @@ def apply(
         actor = _actor(payload.actor, context)
         delta = _number(payload.delta, context, "adjustStat.delta")
         _write_stat(actor, payload.stat, delta, context, outcome, payload.reason)
+        return
+
+    if isinstance(payload, AdjustNeed):
+        delta = _number(payload.delta, context, "adjustNeed.delta")
+        needs.adjust(context, outcome.events, payload.need, delta, payload.reason)
         return
 
     if isinstance(payload, SetStat):
@@ -598,6 +604,12 @@ def _write_stat(
     low, high = pool_bounds(definition, actor, stat)
     before = actor.pools.get(stat, 0.0)
     after = min(max(before + delta, low), high)
+    if delta > 0:
+        # A gain stops at what hunger or thirst lets the effort pool stand at,
+        # but never lowers it: that is the clamp's job (`needs._cap_effort`).
+        after = min(
+            after, max(before, needs.effort_ceiling(context, stat, high, actor))
+        )
     actor.pools[stat] = after
     if after != before:
         outcome.events.append(

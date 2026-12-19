@@ -11,14 +11,21 @@ See docs/15-crafting.md § Decisions made building step 4d.
 
 from __future__ import annotations
 
-from mace.session.view import Sheet
+from collections.abc import Mapping
+from typing import Any
+
+from mace.session.view import NeedNow, Sheet
 
 __all__ = [
     "BAND_WORDS",
+    "NEED_WORDS",
     "STATUS_WORDS",
     "against_the_weather",
     "character_screen",
     "exposure_phrase",
+    "need_line",
+    "need_word",
+    "needs_block",
 ]
 
 #: What each exposure band is called, hazard-neutral. The engine decides the
@@ -38,6 +45,14 @@ STATUS_WORDS = {
     "recovering": "recovering",
     "exposed": "exposed",
     "hurting": "HURTING",
+}
+
+#: What each band of each need is called; band 0 has no word. The engine
+#: decides the band (`needs.band_of`); the web client has the same table in
+#: `web/src/needs.ts`.
+NEED_WORDS = {
+    "hunger": ("", "peckish", "hungry", "starving"),
+    "thirst": ("", "thirsty", "parched", "dying of thirst"),
 }
 
 #: What the trend adds to the phrase. Steady says nothing.
@@ -133,6 +148,92 @@ def against_the_weather(sheet: Sheet) -> list[str]:
     return lines
 
 
+def need_word(need: str, band: int) -> str:
+    """Word a need's band.
+
+    Parameters
+    ----------
+    need : str
+        `hunger` or `thirst`.
+    band : int
+        0 to 3.
+
+    Returns
+    -------
+    str
+        `hungry`, `dying of thirst` and so on; empty at band 0.
+    """
+    words = NEED_WORDS.get(need, ("",))
+    return words[max(0, min(band, len(words) - 1))]
+
+
+def need_line(payload: Mapping[str, Any]) -> str:
+    """The line a `need.changed` event makes.
+
+    Parameters
+    ----------
+    payload : mapping
+        The event's payload: `need`, `band`, `from`.
+
+    Returns
+    -------
+    str
+        For example `You are starving.`, `You are only peckish now.`, or
+        `Your thirst is gone.`
+    """
+    need = str(payload["need"])
+    band = int(payload["band"])
+    word = need_word(need, band)
+    if band > int(payload["from"]):
+        return f"You are {word}."
+    if band == 0:
+        return f"Your {need} is gone."
+    return f"You are only {word} now."
+
+
+def _relief(one: NeedNow) -> str:
+    """What relieves a need, in a phrase.
+
+    Parameters
+    ----------
+    one : NeedNow
+        The need.
+
+    Returns
+    -------
+    str
+        `you have Roast Crab`, or `nothing to eat` / `nothing to drink`.
+    """
+    names = list(one.relieved_by)
+    if names:
+        tail = (
+            names[-1] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+        )
+        return f"you have {tail}"
+    return "nothing to drink" if one.need == "thirst" else "nothing to eat"
+
+
+def needs_block(sheet: Sheet) -> list[str]:
+    """The hunger and thirst lines of the character screen.
+
+    Parameters
+    ----------
+    sheet : Sheet
+        The projection.
+
+    Returns
+    -------
+    list of str
+        One line per need the game has on; empty for a game with none.
+    """
+    lines = []
+    for one in sheet.needs:
+        word = need_word(one.need, one.band) or "fine"
+        tail = f" ({_relief(one)})" if one.band >= 1 else ""
+        lines.append(f"    {one.need.capitalize()}: {word}{tail}")
+    return lines
+
+
 def character_screen(sheet: Sheet) -> list[str]:
     """The whole character screen: pools, then the weather.
 
@@ -153,5 +254,10 @@ def character_screen(sheet: Sheet) -> list[str]:
         cap = "" if gauge.maximum is None else f"/{round(gauge.maximum)}"
         shown = max(1, round(gauge.value)) if gauge.value > 0 else 0
         lines.append(f"    {gauge.stat}: {shown}{cap}")
-    lines.extend(against_the_weather(sheet) or ["  Nothing is weighing on you."])
+    lines.extend(needs_block(sheet))
+    weather = against_the_weather(sheet)
+    if weather or any(one.band >= 1 for one in sheet.needs):
+        lines.extend(weather)
+    else:
+        lines.append("  Nothing is weighing on you.")
     return lines

@@ -63,6 +63,7 @@ __all__ = [
     "TravelLeg",
     "StatChanged",
     "MaxRaised",
+    "NeedChanged",
     "SpeedChanged",
     "TimePassed",
     "Unsupported",
@@ -349,7 +350,8 @@ class RestInterrupted(Event):
         Why. `hurt` (the vital pool took damage), `exposure` (exposure began to
         bite), `protection` (a fire or roof here stopped keeping the weather
         off), `weather` (a hazard now gets through with at least half its weight),
-        `encounter`, `scene` (something is asking the player a question), or
+        `hunger` or `thirst` (that need entered band 3, where it starts to
+        hurt), `encounter`, `scene` (something is asking the player a question), or
         `ended` (the game is over). A world event wakes the sleeper only
         through what it does, never by announcing itself.
     tick : int
@@ -693,6 +695,43 @@ class StatChanged(Event):
             "value": self.value,
             "reason": self.reason,
         }
+
+
+@dataclass(frozen=True, slots=True)
+class NeedChanged(Event):
+    """Hunger or thirst crossed into another band, either way.
+
+    Never per tick: a need that is climbing inside one band is not news. The
+    engine says which band as a number; the words ("peckish", "starving") are
+    a front-end's.
+
+    Attributes
+    ----------
+    need : str
+        `hunger` or `thirst`.
+    band : int
+        The band it is in now, 0 to 3.
+    from_band : int
+        The band it was in.
+    reason : str or None
+        What moved it, when an `adjustNeed` effect named a reason.
+    """
+
+    kind: ClassVar[str] = "need.changed"
+    need: str
+    band: int
+    from_band: int
+    reason: str | None = None
+
+    def payload(self) -> dict[str, Any]:
+        shown: dict[str, Any] = {
+            "need": self.need,
+            "band": self.band,
+            "from": self.from_band,
+        }
+        if self.reason is not None:
+            shown["reason"] = self.reason
+        return shown
 
 
 @dataclass(frozen=True, slots=True)

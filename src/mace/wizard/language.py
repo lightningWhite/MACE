@@ -339,6 +339,19 @@ def say_effect(effect: Effect, names: Names) -> str:
     tag = effect.tag
     get = _getter(body)
 
+    if tag == "adjustNeed":
+        delta = get("delta")
+        need = get("need")
+        because = _because(get("reason"))
+        if isinstance(delta, Expression):
+            return f"the player's {need} changes by `{delta.source}`{because}"
+        try:
+            number = float(delta)
+        except (TypeError, ValueError):
+            return f"the player's {need} changes{because}"
+        if number == 0:
+            return f"the player's {need} does not change{because}"
+        return f"{need} {'eases' if number < 0 else 'worsens'}{because}"
     if tag == "adjustStat":
         delta = get("delta")
         whose = names.possessive(get("actor"))

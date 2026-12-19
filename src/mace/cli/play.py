@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TextIO
 
-from mace.cli.character import STATUS_WORDS, character_screen
+from mace.cli.character import STATUS_WORDS, character_screen, need_line
 from mace.cli.create import ask
 from mace.cli.howto import how_to_play
 from mace.cli.map import draw
@@ -106,6 +106,8 @@ REST_WAKINGS: dict[str, tuple[str, str] | None] = {
         "You wake as the {} comes in.",
         "You wake: the weather has turned.",
     ),
+    "hunger": ("You wake, starving.", "You wake, starving."),
+    "thirst": ("You wake, dying of thirst.", "You wake, dying of thirst."),
     "encounter": ("Something wakes you.", "Something wakes you."),
     "scene": ("You wake with a start.", "You wake with a start."),
     "ended": None,
@@ -344,6 +346,20 @@ class Renderer:
         looped = _weather_loops(batch)
         marker_at, dropped = _time_plan(batch, looped)
         dropped = dropped | looped
+        # A rest woken by a need says so itself ("You wake, starving."), so the
+        # `need.changed` that woke it is not said first.
+        woken = {
+            str(event.payload()["reason"])
+            for event in batch
+            if event.kind == "rest.interrupted"
+        }
+        dropped = dropped | {
+            index
+            for index, event in enumerate(batch)
+            if event.kind == "need.changed"
+            and event.payload()["need"] in woken
+            and event.payload()["band"] == 3
+        }
         for index, event in enumerate(batch):
             if index == marker_at:
                 self.line("")
@@ -414,6 +430,10 @@ class Renderer:
             if words is not None:
                 self.line("")
                 self.line(words)
+            return
+
+        if event.kind == "need.changed":
+            self.line(f"  {need_line(payload)}")
             return
 
         if event.kind == "weather.changed":

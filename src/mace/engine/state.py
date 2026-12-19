@@ -183,6 +183,12 @@ class EntityState:
         player accumulates it — it exists for the decision a player makes, and
         a wandering NPC's cold-weather death spiral is simulation for its own
         sake.
+    needs : dict
+        Hunger and thirst, each 0 to 100, for the protagonist only and only
+        for the needs the game turns on (`rules.survival`); a need that is off
+        has no key. Like exposure it exists for the player's decision. The
+        engine's own number: content decides whether, how fast and how bad
+        (docs/05 § Hunger and thirst).
     skills : dict
         Qualified item id to skill, 0 to 100, raised by using the thing. What
         a character has learned to do with a particular weapon.
@@ -261,6 +267,7 @@ class EntityState:
     modifiers: list[Modifier] = field(default_factory=list)
     disposition: str | None = None
     exposure: float = 0.0
+    needs: dict[str, float] = field(default_factory=dict)
     skills: dict[str, float] = field(default_factory=dict)
     familiarity: dict[str, int] = field(default_factory=dict)
     ammo: dict[str, int] = field(default_factory=dict)

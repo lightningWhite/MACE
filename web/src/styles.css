@@ -613,6 +613,25 @@ h2 {
   gap: 0.75rem;
 }
 
+/* Hunger and thirst: the status-line mark and the Character tab (needs.ts). */
+.status-mark-need.status-mark-band-2 {
+  color: var(--warm);
+}
+
+.status-mark-need.status-mark-band-3 {
+  color: var(--loss);
+}
+
+.needs {
+  list-style: none;
+  margin-block: 0.75rem 0;
+  padding: 0;
+}
+
+.need-band-3 strong {
+  color: var(--loss);
+}
+
 /* Read by a screen reader as the fight's heading; the side cards below
    already name everyone visibly. */
 .visually-hidden {

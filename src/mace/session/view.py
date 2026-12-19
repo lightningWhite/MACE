@@ -43,12 +43,14 @@ from mace.engine.environment import (
     exposure_trend,
     present_hazards,
 )
+from mace.engine.needs import NEEDS, band_of, rule_for
 from mace.engine.protection import protection
 from mace.engine.state import EntityState, GameState, Outcome, QuestStatus
 from mace.engine.stats import effective, pool_bounds
 from mace.engine.step import context_for
 from mace.engine.world import climate_of, observe
 from mace.model import Entity, Location, MapFeature, Quest, Route
+from mace.model.effects import AdjustNeed
 from mace.model.entity import use_verb
 
 __all__ = [
@@ -642,6 +644,48 @@ class Shelter:
 
 
 @dataclass(frozen=True, slots=True)
+class NeedNow:
+    """One need the game has turned on (hunger or thirst), as it stands.
+
+    Attributes
+    ----------
+    need : str
+        `hunger` or `thirst`.
+    value : float
+        0 to 100. Front-ends word the band; the number is not for the player.
+    band : int
+        0 to 3, the rule's bands. From 2 it costs stats; from 3 it costs the
+        vital pool.
+    say : str
+        What the rule calls itself in damage lines.
+    relieved_by : tuple of str
+        The names of carried items whose `use` relieves it, by item id.
+    """
+
+    need: str
+    value: float
+    band: int
+    say: str
+    relieved_by: tuple[str, ...] = ()
+
+    def record(self) -> dict[str, Any]:
+        """The need, JSON-safe.
+
+        Returns
+        -------
+        dict
+            camelCase fields.
+        """
+        return {
+            "need": self.need,
+            "value": round(self.value, 2),
+            "band": self.band,
+            "say": self.say,
+            "relievedBy": list(self.relieved_by),
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class Sheet:
     """The character panel.
 
@@ -676,6 +720,9 @@ class Sheet:
         How the player stands, decided beside the band so no front-end has to.
     hazard_say : dict of str to str or None
         Every hazard's words, so a source can name what it keeps off.
+    needs : tuple of NeedNow
+        Hunger then thirst, for each the game turns on. Empty (and the key
+        absent from `record()`) when neither is.
     """
 
     entity: str
@@ -690,6 +737,7 @@ class Sheet:
     exposure_band: int | None = None
     exposure_status: str | None = None
     hazard_say: dict[str, str] | None = None
+    needs: tuple[NeedNow, ...] = ()
 
     def record(self) -> dict[str, Any]:
         """The sheet, JSON-safe.
@@ -716,6 +764,8 @@ class Sheet:
             shown["exposureBand"] = self.exposure_band
             shown["exposureStatus"] = self.exposure_status
             shown["hazardSay"] = dict(self.hazard_say or {})
+        if self.needs:
+            shown["needs"] = [one.record() for one in self.needs]
         return shown
 
 
@@ -991,6 +1041,7 @@ def _sheet(context: RuleContext) -> Sheet:
         background=context.state.background,
         stats=tuple(gauges),
         exposure=player.exposure,
+        needs=_needs(context),
     )
     if "exposure" not in rules.survival:
         return sheet
@@ -1036,6 +1087,77 @@ def _sheet(context: RuleContext) -> Sheet:
             tag: hazard.say or tag for tag, hazard in rules.exposure.hazards.items()
         },
     )
+
+
+def _needs(context: RuleContext) -> tuple[NeedNow, ...]:
+    """Project hunger and thirst, for the needs the game has turned on.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    tuple of NeedNow
+        Hunger then thirst; empty when the game turns neither on.
+    """
+    player = context.state.protagonist
+    shown = []
+    for need in NEEDS:
+        if need not in player.needs:
+            continue
+        rule = rule_for(context.game.rules, need)
+        value = player.needs[need]
+        shown.append(
+            NeedNow(
+                need=need,
+                value=value,
+                band=band_of(rule, value),
+                say=rule.say,
+                relieved_by=_relievers(context, need),
+            )
+        )
+    return tuple(shown)
+
+
+def _relievers(context: RuleContext, need: str) -> tuple[str, ...]:
+    """Name the carried items whose `use` relieves a need.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+    need : str
+        `hunger` or `thirst`.
+
+    Returns
+    -------
+    tuple of str
+        The names, by item id. Only a
+        top-level `adjustNeed` with a negative delta counts.
+    """
+    inventory = context.state.protagonist.inventory
+    names = []
+    for item in sorted(inventory):
+        if inventory[item] <= 0:
+            continue
+        found = _entity(context, item)
+        props = None if found is None else found.item
+        if props is None or props.use is None:
+            continue
+        for effect in props.use.effects:
+            body = effect.payload
+            if (
+                isinstance(body, AdjustNeed)
+                and body.need == need
+                and isinstance(body.delta, int | float)
+                and body.delta < 0
+            ):
+                assert found is not None
+                names.append(found.name)
+                break
+    return tuple(names)
 
 
 def _cap(definition: Entity, state: EntityState, stat: str) -> float | None:

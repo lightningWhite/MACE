@@ -611,6 +611,20 @@ EFFECTS: tuple[Recipe, ...] = (
         ),
     ),
     Recipe(
+        label="Relieve or worsen hunger or thirst",
+        tag="adjustNeed",
+        group="Bodies and stats",
+        asks=(
+            Ask("need", "Which need?", Select(options=Fixed.of("hunger", "thirst"))),
+            Ask(
+                "delta",
+                "By how much? (negative relieves it)",
+                Number(integer=False),
+            ),
+            Ask("reason", "Because of what?", Text(optional=True)),
+        ),
+    ),
+    Recipe(
         label="Set a stat outright",
         tag="setStat",
         group="Bodies and stats",

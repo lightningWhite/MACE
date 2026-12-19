@@ -1,0 +1,986 @@
+{
+  "name": "hunger-and-thirst",
+  "summary": "Hunger and thirst on (docs/05 \u00a7 Hunger and thirst): on a sunny beach, waits take hunger and thirst up through their bands (`need.changed` only on a band change; a stamina modifier appears from band 2 as `need:<need>`), a water skin is drunk (`adjustNeed` -100, thirst back to 0), and at dusk a rest until morning is cut short the tick hunger enters band 3 (`rest.interrupted` reason `hunger`, checked before `hurt`, with the first hunger damage). A roast crab is eaten and a second skin drunk (the modifiers lifted in the same action), the next rest runs to dawn (`rest.ended`), and a last wait lets both climb back into band 3: `stat.changed` on hitpoints with reasons `hunger` and `thirst`, every tick.",
+  "pack": "needs-test",
+  "seed": "hunger-and-thirst",
+  "actions": [
+    {
+      "kind": "wait",
+      "ticks": 10
+    },
+    {
+      "kind": "wait",
+      "ticks": 10
+    },
+    {
+      "kind": "use",
+      "item": "water-skin"
+    },
+    {
+      "kind": "wait",
+      "ticks": 30
+    },
+    {
+      "kind": "wait",
+      "ticks": 20
+    },
+    {
+      "kind": "choose",
+      "prompt": "Rest until morning"
+    },
+    {
+      "kind": "use",
+      "item": "roast-crab"
+    },
+    {
+      "kind": "use",
+      "item": "water-skin"
+    },
+    {
+      "kind": "choose",
+      "prompt": "Rest until morning"
+    },
+    {
+      "kind": "wait",
+      "ticks": 40
+    }
+  ],
+  "packs": {
+    "mace.core": "0.1.0",
+    "needs-test": "0.1.0"
+  },
+  "stream": [
+    {
+      "action": null,
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "The sun is high and nothing has been eaten since the wreck.",
+          "pause": false,
+          "role": "introduction"
+        },
+        {
+          "kind": "moved",
+          "from": null,
+          "to": "needs-test:beach",
+          "route": null,
+          "ticks": 0
+        },
+        {
+          "kind": "weather.changed",
+          "region": "needs-test:coast",
+          "condition": "needs-test:fair",
+          "name": "fair weather",
+          "intensity": 0.2,
+          "tags": [
+            "clear"
+          ],
+          "visibility": 1.0,
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "text": null
+        },
+        {
+          "kind": "narrate",
+          "text": "The Beach",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "White sand, a line of kelp, and a great deal of sea.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Eat Roast Crab",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Drink Water Skin",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 14,
+          "day": 1,
+          "dayPart": "day",
+          "season": "spring",
+          "time": "07:00",
+          "location": "needs-test:beach",
+          "place": "The Beach",
+          "region": "needs-test:coast",
+          "weather": "needs-test:fair",
+          "sky": "fair weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 1.0,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 10
+      },
+      "events": [
+        {
+          "kind": "need.changed",
+          "need": "hunger",
+          "band": 1,
+          "from": 0
+        },
+        {
+          "kind": "world.time",
+          "tick": 24,
+          "day": 1,
+          "dayPart": "day",
+          "season": "spring",
+          "elapsed": 10,
+          "minutes": 300
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Eat Roast Crab",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Drink Water Skin",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 24,
+          "day": 1,
+          "dayPart": "day",
+          "season": "spring",
+          "time": "12:00",
+          "location": "needs-test:beach",
+          "place": "The Beach",
+          "region": "needs-test:coast",
+          "weather": "needs-test:fair",
+          "sky": "fair weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 1.0,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 10
+      },
+      "events": [
+        {
+          "kind": "need.changed",
+          "need": "thirst",
+          "band": 2,
+          "from": 1
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "stamina",
+          "delta": -5.0,
+          "value": 5.0,
+          "reason": "thirst"
+        },
+        {
+          "kind": "world.time",
+          "tick": 34,
+          "day": 1,
+          "dayPart": "day",
+          "season": "spring",
+          "elapsed": 10,
+          "minutes": 300
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Eat Roast Crab",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Drink Water Skin",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 34,
+          "day": 1,
+          "dayPart": "day",
+          "season": "spring",
+          "time": "17:00",
+          "location": "needs-test:beach",
+          "place": "The Beach",
+          "region": "needs-test:coast",
+          "weather": "needs-test:fair",
+          "sky": "fair weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 1.0,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "use",
+        "item": "water-skin"
+      },
+      "events": [
+        {
+          "kind": "need.changed",
+          "need": "thirst",
+          "band": 0,
+          "from": 2,
+          "reason": "the water skin"
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "needs-test:castaway",
+          "item": "needs-test:water-skin",
+          "delta": -1,
+          "quantity": 1
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Eat Roast Crab",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Drink Water Skin",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 34,
+          "day": 1,
+          "dayPart": "day",
+          "season": "spring",
+          "time": "17:00",
+          "location": "needs-test:beach",
+          "place": "The Beach",
+          "region": "needs-test:coast",
+          "weather": "needs-test:fair",
+          "sky": "fair weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 1.0,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 30
+      },
+      "events": [
+        {
+          "kind": "need.changed",
+          "need": "hunger",
+          "band": 2,
+          "from": 1
+        },
+        {
+          "kind": "need.changed",
+          "need": "thirst",
+          "band": 1,
+          "from": 0
+        },
+        {
+          "kind": "world.time",
+          "tick": 64,
+          "day": 2,
+          "dayPart": "day",
+          "season": "spring",
+          "elapsed": 30,
+          "minutes": 900
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Eat Roast Crab",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Drink Water Skin",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 64,
+          "day": 2,
+          "dayPart": "day",
+          "season": "spring",
+          "time": "08:00",
+          "location": "needs-test:beach",
+          "place": "The Beach",
+          "region": "needs-test:coast",
+          "weather": "needs-test:fair",
+          "sky": "fair weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 1.0,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 20
+      },
+      "events": [
+        {
+          "kind": "need.changed",
+          "need": "thirst",
+          "band": 2,
+          "from": 1
+        },
+        {
+          "kind": "world.time",
+          "tick": 84,
+          "day": 2,
+          "dayPart": "dusk",
+          "season": "spring",
+          "elapsed": 20,
+          "minutes": 600
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Rest until morning",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Eat Roast Crab",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Drink Water Skin",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 84,
+          "day": 2,
+          "dayPart": "dusk",
+          "season": "spring",
+          "time": "18:00",
+          "location": "needs-test:beach",
+          "place": "The Beach",
+          "region": "needs-test:coast",
+          "weather": "needs-test:fair",
+          "sky": "fair weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.5,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Rest until morning"
+      },
+      "events": [
+        {
+          "kind": "need.changed",
+          "need": "hunger",
+          "band": 3,
+          "from": 2
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "stamina",
+          "delta": -5.0,
+          "value": 0.0,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 29.688,
+          "reason": "hunger"
+        },
+        {
+          "kind": "world.time",
+          "tick": 87,
+          "day": 2,
+          "dayPart": "dusk",
+          "season": "spring",
+          "elapsed": 3,
+          "minutes": 90
+        },
+        {
+          "kind": "rest.interrupted",
+          "reason": "hunger",
+          "tick": 87,
+          "slept": 3,
+          "detail": null
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Rest until morning",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Eat Roast Crab",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Drink Water Skin",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 87,
+          "day": 2,
+          "dayPart": "dusk",
+          "season": "spring",
+          "time": "19:30",
+          "location": "needs-test:beach",
+          "place": "The Beach",
+          "region": "needs-test:coast",
+          "weather": "needs-test:fair",
+          "sky": "fair weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.5,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "use",
+        "item": "roast-crab"
+      },
+      "events": [
+        {
+          "kind": "need.changed",
+          "need": "hunger",
+          "band": 1,
+          "from": 3,
+          "reason": "a hot meal"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "stamina",
+          "delta": 2.0,
+          "value": 2.0,
+          "reason": "a hot meal"
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "needs-test:castaway",
+          "item": "needs-test:roast-crab",
+          "delta": -1,
+          "quantity": 1
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Rest until morning",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Eat Roast Crab",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Drink Water Skin",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 87,
+          "day": 2,
+          "dayPart": "dusk",
+          "season": "spring",
+          "time": "19:30",
+          "location": "needs-test:beach",
+          "place": "The Beach",
+          "region": "needs-test:coast",
+          "weather": "needs-test:fair",
+          "sky": "fair weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.5,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "use",
+        "item": "water-skin"
+      },
+      "events": [
+        {
+          "kind": "need.changed",
+          "need": "thirst",
+          "band": 0,
+          "from": 2,
+          "reason": "the water skin"
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "needs-test:castaway",
+          "item": "needs-test:water-skin",
+          "delta": -1,
+          "quantity": 0
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Rest until morning",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Eat Roast Crab",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 87,
+          "day": 2,
+          "dayPart": "dusk",
+          "season": "spring",
+          "time": "19:30",
+          "location": "needs-test:beach",
+          "place": "The Beach",
+          "region": "needs-test:coast",
+          "weather": "needs-test:fair",
+          "sky": "fair weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.5,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Rest until morning"
+      },
+      "events": [
+        {
+          "kind": "need.changed",
+          "need": "hunger",
+          "band": 2,
+          "from": 1
+        },
+        {
+          "kind": "need.changed",
+          "need": "thirst",
+          "band": 1,
+          "from": 0
+        },
+        {
+          "kind": "world.time",
+          "tick": 106,
+          "day": 3,
+          "dayPart": "dawn",
+          "season": "spring",
+          "elapsed": 19,
+          "minutes": 570
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": 0.312,
+          "value": 30.0,
+          "reason": "rest"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "stamina",
+          "delta": 3.0,
+          "value": 5.0,
+          "reason": "rest"
+        },
+        {
+          "kind": "rest.ended",
+          "reason": "dawn",
+          "tick": 106,
+          "slept": 19
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Eat Roast Crab",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 106,
+          "day": 3,
+          "dayPart": "dawn",
+          "season": "spring",
+          "time": "05:00",
+          "location": "needs-test:beach",
+          "place": "The Beach",
+          "region": "needs-test:coast",
+          "weather": "needs-test:fair",
+          "sky": "fair weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.5,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "wait",
+        "ticks": 40
+      },
+      "events": [
+        {
+          "kind": "need.changed",
+          "need": "thirst",
+          "band": 2,
+          "from": 1
+        },
+        {
+          "kind": "need.changed",
+          "need": "hunger",
+          "band": 3,
+          "from": 2
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "stamina",
+          "delta": -5.0,
+          "value": 0.0,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 29.688,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 29.375,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 29.062,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 28.75,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 28.438,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 28.125,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 27.812,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 27.5,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 27.188,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 26.875,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 26.562,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 26.25,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 25.938,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 25.625,
+          "reason": "hunger"
+        },
+        {
+          "kind": "need.changed",
+          "need": "thirst",
+          "band": 3,
+          "from": 2
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.625,
+          "value": 25.0,
+          "reason": "thirst"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 24.688,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.625,
+          "value": 24.062,
+          "reason": "thirst"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 23.75,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.625,
+          "value": 23.125,
+          "reason": "thirst"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 22.812,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.625,
+          "value": 22.188,
+          "reason": "thirst"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.312,
+          "value": 21.875,
+          "reason": "hunger"
+        },
+        {
+          "kind": "stat.changed",
+          "actor": "needs-test:castaway",
+          "stat": "hitpoints",
+          "delta": -0.625,
+          "value": 21.25,
+          "reason": "thirst"
+        },
+        {
+          "kind": "world.time",
+          "tick": 146,
+          "day": 4,
+          "dayPart": "night",
+          "season": "spring",
+          "elapsed": 40,
+          "minutes": 1200
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Rest until morning",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Eat Roast Crab",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 146,
+          "day": 4,
+          "dayPart": "night",
+          "season": "spring",
+          "time": "01:00",
+          "location": "needs-test:beach",
+          "place": "The Beach",
+          "region": "needs-test:coast",
+          "weather": "needs-test:fair",
+          "sky": "fair weather",
+          "temperature": 0.0,
+          "temperatureUnit": "celsius",
+          "light": 0.15,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    }
+  ]
+}

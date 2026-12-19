@@ -52,6 +52,7 @@ def fixture_library() -> Library:
         HERE / "choice-test",
         HERE / "shelter-test",
         HERE / "rest-test",
+        HERE / "needs-test",
     )
 
 

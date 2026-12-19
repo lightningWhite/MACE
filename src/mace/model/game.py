@@ -7,9 +7,11 @@ structural, and what winning and losing mean.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Annotated, Any, Literal
 
-from pydantic import BeforeValidator, Field, WithJsonSchema
+from pydantic import BeforeValidator, Field, WithJsonSchema, model_validator
+from pydantic.alias_generators import to_camel
 
 from mace.model.base import (
     BackgroundRef,
@@ -25,6 +27,7 @@ from mace.model.base import (
     Tag,
 )
 from mace.model.conditions import Conditions
+from mace.model.entity import StatModifier
 from mace.model.text import Say
 
 __all__ = [
@@ -35,6 +38,7 @@ __all__ = [
     "Game",
     "GameRules",
     "Hazard",
+    "NeedRule",
     "PlayerSetup",
     "WorldSetup",
 ]
@@ -112,6 +116,103 @@ class ExposureRules(ContentModel):
     """
 
     hazards: dict[Tag, Hazard] = Field(default_factory=_default_hazards)
+
+
+#: A point on a need's 0 to 100 scale, and a share of a pool: bounded in the
+#: schema as well as the model.
+Percent = Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)]
+Share = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
+
+
+class NeedRule(ContentModel):
+    """How one need (hunger or thirst) behaves in a game that turns it on.
+
+    Off unless the game lists the need in `rules.survival`. Every field is
+    optional; the defaults are those of hunger, and `GameRules.thirst`
+    overrides a few (docs/05 § Hunger and thirst).
+
+    Attributes
+    ----------
+    per_day : float
+        How far the need rises in 24 hours of world time, on a 0 to 100 scale.
+    start : float
+        Where it stands when the game opens.
+    bands : tuple of float
+        Where bands 1, 2 and 3 begin, ascending.
+    modify : tuple of StatModifier
+        Applied to the player from band 2 on, and dropped when it falls back.
+    harm : float
+        From band 3 on: the share of the vital pool's max lost per day.
+        0 makes the need a misery without a death.
+    effort_cap : tuple of float
+        The share of the effort pool's max it cannot stand above: the first
+        from band 2, the second from band 3. `[0.5, 0]` leaves a starving
+        player with no stamina at all.
+    linger_below : float
+        Harm runs at full rate while the vital pool is above this share of its
+        max.
+    linger : float
+        At or below `linger_below`, harm is multiplied by this, so the last
+        little bit takes longer to kill: time to find food.
+    say : str
+        What the damage line names ("hunger").
+    """
+
+    per_day: float = Field(default=40.0, ge=0, le=1000, allow_inf_nan=False)
+    start: float = Field(default=0.0, ge=0, le=100, allow_inf_nan=False)
+    bands: tuple[Percent, Percent, Percent] = (25.0, 50.0, 80.0)
+    modify: tuple[StatModifier, ...] = ()
+    harm: float = Field(default=0.5, ge=0, le=100, allow_inf_nan=False)
+    effort_cap: tuple[Share, Share] = (0.5, 0.0)
+    linger_below: float = Field(default=0.25, ge=0, le=1, allow_inf_nan=False)
+    linger: float = Field(default=0.2, ge=0, le=1, allow_inf_nan=False)
+    say: str = Field(default="hunger", min_length=1)
+
+    @model_validator(mode="after")
+    def _ascending(self) -> NeedRule:
+        """The bands must climb: 0 < band 1 < band 2 < band 3 <= 100."""
+        low, mid, high = self.bands
+        if not 0 < low < mid < high <= 100:
+            raise ValueError("`bands` must be ascending, within 0 to 100")
+        return self
+
+
+def _thirst_rule() -> NeedRule:
+    """The thirst defaults: it rises and bites faster than hunger.
+
+    Returns
+    -------
+    NeedRule
+        `perDay` 70, `harm` 1.0, `say` "thirst".
+    """
+    return NeedRule(per_day=70.0, harm=1.0, say="thirst")
+
+
+def _thirst_defaults(value: Any) -> Any:
+    """Let an authored `thirst` block name only what it changes.
+
+    A `thirst:` that sets `start` still gets thirst's own `perDay`, `harm` and
+    `say`, not hunger's.
+
+    Parameters
+    ----------
+    value : object
+        The raw YAML value.
+
+    Returns
+    -------
+    object
+        A mapping with the thirst defaults under what the author wrote, or the
+        value as it came for the model to reject.
+    """
+    if not isinstance(value, Mapping):
+        return value
+    named = {to_camel(key) if isinstance(key, str) else key for key in value}
+    merged = dict(value)
+    for key, default in (("perDay", 70.0), ("harm", 1.0), ("say", "thirst")):
+        if key not in named:
+            merged[key] = default
+    return merged
 
 
 def _crafting_switch(value: Any) -> Any:
@@ -239,6 +340,11 @@ class GameRules(ContentModel):
     exposure : ExposureRules
         Which weather tags exposure counts, and how much each weighs
         (docs/15-crafting.md § Protection).
+    hunger : NeedRule
+        How hunger behaves when `hunger` is in `survival`.
+    thirst : NeedRule
+        How thirst behaves when `thirst` is in `survival`; faster and harsher
+        than hunger by default.
     rest_prompt : str or None
         The words of the menu option that rests until morning, offered at dusk
         and at night out of a fight (ADR-0023). Absent means the game does not
@@ -257,6 +363,10 @@ class GameRules(ContentModel):
     on_defeat: SceneRef | None = None
     crafting: CraftingSwitch = None
     exposure: ExposureRules = ExposureRules()
+    hunger: NeedRule = NeedRule()
+    thirst: Annotated[NeedRule, BeforeValidator(_thirst_defaults)] = Field(
+        default_factory=_thirst_rule
+    )
     rest_prompt: str | None = Field(default=None, min_length=1)
 
 

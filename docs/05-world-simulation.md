@@ -218,8 +218,8 @@ exposure hurting or newly biting, a fixture here that was keeping the weather
 off ending or being replaced by something with less (the fire sinking to
 embers), the weather turning to one whose hazard bites, an encounter, a scene
 asking a question, the game ending (a world event wakes you only through what it does). The
-engine emits `rest.interrupted` with a reason code (`hurt`, `exposure`,
-`protection`, `weather`, `encounter`, `scene`, `ended`) and, for
+engine emits `rest.interrupted` with a reason code (`hunger`, `thirst`, `hurt`,
+`exposure`, `protection`, `weather`, `encounter`, `scene`, `ended`) and, for
 `protection` and `weather`, the name of what changed; front-ends say it in
 words. Reaching the day part emits `rest.ended`, and with `survival: [rest]` a
 a real night's rest (offered, from dusk or night, to dawn, uninterrupted, no damage on the last tick) refills pools in proportion to the time slept; any other `Wait(until)` is a plain wait. It stops at
@@ -254,6 +254,9 @@ rules:
     bands: [25, 50, 80]    # where bands 1, 2 and 3 begin
     modify: []             # StatModifiers applied from band 2 on
     harm: 0.5              # from band 3 on: share of the vital pool's max lost per day
+    effortCap: [0.5, 0]    # effort pool held to this share of its max: from band 2, from band 3
+    lingerBelow: 0.25      # harm slows once the vital pool is at or below this share of its max
+    linger: 0.2            # ...to this fraction of its rate
     say: "hunger"          # what the damage line names
   thirst:                  # the same fields; defaults differ only here:
     perDay: 70
@@ -281,10 +284,20 @@ change the rate: one rule a player can learn. (Thirst in heat waits for the
 **Bands.** 0 below `bands[0]`, then 1, 2, 3. From band 2 the `modify` list
 applies as modifiers with `source: need:<need>` (label: the need's `say`),
 dropped and rebuilt on every `environment.apply`, ticks or not — so eating
-lifts them in the same action. From band 3 each tick takes `harm × max ÷ ticks
-per day` from the vital pool (a `stat.changed` with `reason` = `say`), so
-starving hurts and can kill, through the game's own lose conditions or
-`onDefeat`, as exposure can. `harm: 0` makes it a misery without a death.
+lifts them in the same action. From band 2 the effort pool
+(`rules.effortPool`, stamina) also cannot stand above `effortCap[0]` × its max,
+and from band 3 above `effortCap[1]` × its max (default `[0.5, 0]`: half, then
+none), so a hungry player tires fast and a starving one has nothing left. The
+cap is a clamp on the current value on every `environment.apply`, ticks or not,
+with a `stat.changed` (reason = `say`) only when it actually lowers the pool;
+eating that drops the band lifts it at once, and the pool then refills only the
+usual ways (rest, items). A game with no effort pool has nothing to cap. From
+band 3 each tick takes `harm × max ÷ ticks per day` from the vital pool (a
+`stat.changed` with `reason` = `say`) at full rate while the pool is above
+`lingerBelow` × max, and at `linger` times that rate at or below it: it weakens
+you fast, and the last little bit takes longer to kill you, leaving time to
+find food. It still reaches 0 and kills, through the game's own lose conditions
+or `onDefeat`, as exposure can. `harm: 0` makes it a misery without a death.
 
 **Relief** is an effect, usable in an item's `use` and in any scene:
 
@@ -319,7 +332,7 @@ changes, either way — never per tick. Damage is the ordinary `stat.changed`.
 **Rest.** A need doesn't stop a night's rest refilling pools. Resting until
 morning gains a reason code per need: `rest.interrupted` with `hunger` or
 `thirst` when that need enters band 3 during the rest (checked before `hurt`,
-which its damage would otherwise report). Band 1 or 2 never wakes a sleeper.
+which its damage would otherwise report). Band 1 or 2 never wakes a sleeper (the effort cap in band 2 is not damage), though a night's rest cannot refill stamina past it.
 Once in band 3 every tick hurts, so the sleeper is woken and the night's refill
 is lost: eat before you sleep.
 
@@ -327,7 +340,7 @@ is lost: eat before you sleep.
 existing goldens and `frames.json` are unchanged): `[{need, value, band, say,
 relievedBy}]` in the order hunger, thirst. `relievedBy` names the carried items
 whose `use` effects relieve that need (a top-level `adjustNeed` with negative
-delta), in inventory order. No trend: a need only ever rises with time and
+delta), by item id. No trend: a need only ever rises with time and
 falls by an act. Front-ends word the bands (web `src/needs.ts`, CLI
 `cli/character.py`): hunger "", "peckish", "hungry", "starving"; thirst "",
 "thirsty", "parched", "dying of thirst". The status line shows a mark per need
@@ -336,9 +349,43 @@ tapping it opens the Character tab, which shows each need that is on with its
 word and what relieves it. The CLI prints one line on `need.changed` and the
 same on `character`.
 
+**Decisions made building D1** (what the section above left open).
+
+- *Band edges.* A need is in band *n* when its value is `>= bands[n-1]`, so
+  `bands: [25, 50, 80]` puts 25.0 exactly in band 1. `bands` must be strictly
+  ascending: the model checks the order, the schema bounds each edge to 0-100
+  (and each `effortCap` share to 0-1).
+- *A partial `thirst:` block keeps thirst's own defaults.* `thirst: {start:
+  30}` is still `perDay: 70`, `harm: 1.0`, `say: "thirst"`; only the fields the
+  author names change. (`hunger:` has the plain defaults.)
+- *Harm and the cap use the pools' effective max* (`pool_bounds`, so a raised
+  ceiling raises the toll), is charged for each tick spent in band 3 (judged
+  after that tick's rise) and stops at 0; losing is the game's own lose
+  conditions or `onDefeat`, as for exposure.
+- *Modifiers* carry `label` = the rule's `say`, so a debug overlay reads
+  "hunger", and are rebuilt on every `environment.apply`, ticks or not.
+- *`need.changed.reason`* is the `adjustNeed`'s `reason`, when it had one. A
+  band crossed by time carries none, and the key is then absent, not null.
+- *Waits and rests run tick by tick*, so a long wait that crosses two bands
+  says two `need.changed` events, in the order they happened. Should any call
+  hand `environment.apply` several ticks at once, it rises by all of them and
+  is judged once, from the band it started in to the band it ended in.
+- *`relievedBy` counts only a literal negative `delta`.* An expression delta
+  cannot be known to relieve, so the view does not promise it; the validator,
+  which only asks whether anything *could*, accepts it.
+- *Food that is not carried* (a stream, an inn's supper) is relief a scene
+  gives; it does not appear in `relievedBy`, which is about the pack.
+- *No wizard step yet* for `rules.hunger` / `rules.thirst` (the tuning
+  knobs); the survival checkbox is the on/off switch. They are written in
+  YAML like `rules.exposure.hazards`, until a step is worth building.
+- *The character screen* (CLI and web) shows a need that is on even at band 0
+  ("Hunger: fine"), so a player learns the game has them before they bite.
+
 **Tuning** (scripts across seeds, standard calendar, 48 ticks a day).
 Unfed, hunger is peckish after ~15 hours, hungry after ~30, starving after
-two days, and kills about two days later. The Lost Heir (hunger only): the
+two days; with 30 hitpoints it then takes ~1.5 days to fall to a quarter, and
+~2.5 more to die (thirst: parched in under a day, dying of thirst after ~1.1
+days, a quarter ~0.75 days later and dead ~1.25 after that). The Lost Heir (hunger only): the
 Long Sand (22 ticks) adds ~18, so a player who sets out fed arrives at worst
 peckish; a three-day road with no food starves; the walkthrough eats what it
 finds and never takes hunger damage, and still wins. Island Escape (both,

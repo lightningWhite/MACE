@@ -21,6 +21,7 @@ import type {
 } from "./protocol";
 import { isKind } from "./protocol";
 import { thought, warmth } from "./crafting";
+import { needLine } from "./needs";
 
 /** How a line reads, which is all a stylesheet needs to know about it. */
 export type Tone =
@@ -236,6 +237,8 @@ const WAKINGS: Record<string, (detail: string | null) => string | null> = {
     detail === null
       ? "You wake: the weather has turned."
       : `You wake as the ${detail} comes in.`,
+  hunger: () => "You wake, starving.",
+  thirst: () => "You wake, dying of thirst.",
   encounter: () => "Something wakes you.",
   scene: () => "You wake with a start.",
   ended: () => null,
@@ -303,6 +306,10 @@ function describe(event: GameEvent, names: Names, vital: string | null = null): 
     // it is how a slow death announces itself.
     const loss = event.stat === vital && event.delta < 0;
     return line(loss ? "warning" : "aside", `${signed(event.delta)} ${event.stat}${reason}`);
+  }
+  if (isKind(event, "need.changed")) {
+    const rising = event.band > event.from;
+    return line(rising && event.band >= 3 ? "warning" : "aside", needLine(event));
   }
   if (isKind(event, "settings.speed-changed")) {
     const speed = amount(event.timePressure);
@@ -463,9 +470,15 @@ export function transcribe(
   let repeatOf: string | null = null;
   let repeats = 1;
   const circled = weatherLoops(events);
+  // A rest woken by a need says so itself ("You wake, starving."), so the
+  // `need.changed` that woke it is not said first.
+  const woken = new Set(
+    events.flatMap((event) => (isKind(event, "rest.interrupted") ? [event.reason] : [])),
+  );
 
   for (const [index, event] of events.entries()) {
     if (circled.has(index)) continue;
+    if (isKind(event, "need.changed") && event.band === 3 && woken.has(event.need)) continue;
     if (isKind(event, "combat.begin")) fighting.current = true;
     else if (isKind(event, "combat.end")) fighting.current = false;
 

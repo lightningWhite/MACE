@@ -22,6 +22,7 @@ entities:
         consumed: true
         effects:
           - {adjustStat: {actor: player, stat: stamina, delta: 6, reason: "bread"}}
+          - {adjustNeed: {need: hunger, delta: -25, reason: "bread"}}
 
   - id: rope
     kind: item

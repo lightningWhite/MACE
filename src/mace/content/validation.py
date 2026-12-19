@@ -51,6 +51,7 @@ from mace.model.base import (
 from mace.model.calendar import STANDARD_YEAR
 from mace.model.conditions import DayPartIs
 from mace.model.effects import (
+    AdjustNeed,
     AdvanceQuest,
     Effect,
     FireEvent,
@@ -457,6 +458,7 @@ def validate_library(library: Library) -> Report:
         problems.extend(_check_trying(library, pack))
         problems.extend(_check_alike(library, pack))
         problems.extend(_check_protection(pack))
+        problems.extend(_check_needs(library, pack))
         problems.extend(_check_world_effects(library, pack))
         problems.extend(_check_notes(library, pack))
         problems.extend(_check_dependencies(library, pack))
@@ -814,6 +816,58 @@ def _check_protection(pack: LoadedPack) -> Iterator[Problem]:
                 collection="locations",
                 object_id=location_id,
                 field="shelter",
+            )
+
+
+def _check_needs(library: Library, pack: LoadedPack) -> Iterator[Problem]:
+    """A need the game turns on should have something that relieves it.
+
+    Hunger and thirst only rise; without an `adjustNeed` with a negative delta
+    somewhere in the game or what it depends on (an item's `use`, a scene), the
+    player's only way out is the game ending.
+
+    Parameters
+    ----------
+    library : Library
+        The loaded packs, for the game's dependencies.
+    pack : LoadedPack
+        The pack to check. A library has no `game.yml` and is skipped.
+
+    Yields
+    ------
+    Problem
+        A warning per need that is on and relieved by nothing.
+    """
+    game = pack.game
+    if game is None:
+        return
+    wanted = [need for need in ("hunger", "thirst") if need in game.rules.survival]
+    if not wanted:
+        return
+    relieved: set[str] = set()
+    for one in library.reachable(pack.id).packs:
+        for _collection, _local_id, definition in _each_definition(one):
+            for effect, _path, _env in _effects_in(definition, ""):
+                body = effect.payload
+                if not isinstance(body, AdjustNeed):
+                    continue
+                delta = body.delta
+                if isinstance(delta, int | float) and delta < 0:
+                    relieved.add(body.need)
+                elif not isinstance(delta, int | float):
+                    relieved.add(body.need)  # an expression: assume it can
+    for need in wanted:
+        if need not in relieved:
+            yield Problem(
+                severity=Severity.WARNING,
+                message=(
+                    f"`{need}` is a survival system, but nothing in this game or "
+                    f"what it depends on relieves it (an `adjustNeed: {{need: "
+                    f"{need}, delta: -N}}` in an item's `use` or a scene), so the "
+                    "player can only get worse"
+                ),
+                pack=pack.id,
+                field="rules.survival",
             )
 
 

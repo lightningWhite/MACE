@@ -1,0 +1,12 @@
+id: needs-test
+name: "Needs Test"
+version: 0.1.0
+kind: game
+maceVersion: "^0.1"
+license: CC-BY-4.0
+description: >
+  A sunny beach, a crab and a water skin. A fixture for the hunger and thirst
+  golden replay and its tests (docs/05 § Hunger and thirst); it is not a game
+  anyone is meant to play.
+requires:
+  - {id: mace.core, version: "^0.1"}

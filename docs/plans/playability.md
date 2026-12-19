@@ -91,6 +91,10 @@ found. "Cause" lines are leads to confirm, not settled facts.
     Done in content: `wake-on-the-sand` and the `make-fire` journal say the
     knife is steel and a spark wants a hard stone from the rocks along the
     shore, and the pool stones show one that "catches the light like glass".
+15. **Wear, wield and eat from the Pack.** (2026-12-19) The story page
+    offers "Wear Palm Frond Cape", "Wield Pocketknife", "Eat Roast Crab"
+    beside the places to go, while the Pack lists the same things with no
+    button to wear them. See D1b.
 
 ---
 
@@ -210,11 +214,35 @@ player who eats on long journeys is fine and one who never eats suffers. Write
 anything docs/05 leaves open into docs/05 first. Golden replay; games that
 don't enable it unchanged.
 
-- [ ] D1 hunger and thirst in the engine, shown in the status bar and the
+- [x] D1 hunger and thirst in the engine, shown in the status bar and the
       character tab, with the cause and what relieves it (as exposure is).
+- [ ] D1b things are done from the Pack (below).
 - [ ] D2 on in Island Escape (hunger and thirst) and The Lost Heir (hunger),
       tuned with scripts across seeds; the walkthroughs still win.
 - [ ] ⏸ Ship; the owner plays the first days of Island Escape.
+
+**D1b. Things are done from the Pack** (the owner, 2026-12-19: "it might be
+more intuitive and clean up the options in the story page if we didn't
+display the wear or wield options in the story page and left that to the
+pack page"; then "move eating to the Pack too, with the hungry shortcut").
+Decided:
+
+- The engine gains `equip` and `unequip` actions beside `use`, so a front-end
+  can wear, wield and take off without a menu option.
+- The engine keeps offering item options (use, wear/wield, take off) in the
+  menu, because the terminal has nowhere else to show them, but marks each
+  option with what it is, so the web can leave them out of the story page.
+  The web story page shows only the place: scenes, roads, rest.
+- The Pack has a button on every stack it can act on: the `use` verb ("Eat",
+  "Check the watch"), Wear or Wield, and Take off for what is worn, which is
+  shown as worn.
+- The status line's hunger/thirst mark opens the Pack (it names what you
+  have to eat); the Character tab still shows the needs.
+- The Character tab lists what is worn and wielded (just names; what each
+  does is F).
+- Changes the wire: regenerate `frames.json`, run `check:pyodide`, say so.
+  Existing golden files should not change; if marking menu options cannot
+  avoid it, say so in the commit.
 
 ### E. The Lost Heir: a content pass
 

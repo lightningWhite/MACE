@@ -149,6 +149,63 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "AdjustNeed": {
+      "additionalProperties": false,
+      "description": "Relieve or worsen hunger or thirst (docs/05 \u00a7 Hunger and thirst).\n\nNegative `delta` relieves, positive worsens; the need is clamped to 0 to\n100. On a need the game has not turned on it does nothing, so a shared\nlibrary's bread can carry it.\n\nAttributes\n----------\nneed : {'hunger', 'thirst'}\n    Which need.\ndelta : float or Expr\n    How far to move it. A mouthful is about -10, a meal -35, a full supper\n    or a long drink -100.\nreason : str or None\n    What did it, carried on the `need.changed` event.",
+      "properties": {
+        "need": {
+          "enum": [
+            "hunger",
+            "thirst"
+          ],
+          "title": "Need",
+          "type": "string"
+        },
+        "delta": {
+          "oneOf": [
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "expr": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "expr"
+              ],
+              "type": "object"
+            }
+          ],
+          "title": "Delta"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "need",
+        "delta"
+      ],
+      "title": "AdjustNeed",
+      "type": "object"
+    },
     "AdjustStat": {
       "additionalProperties": false,
       "description": "Move a stat or pool by a relative amount.",
@@ -2200,6 +2257,18 @@
         {
           "type": "object",
           "properties": {
+            "adjustNeed": {
+              "$ref": "#/$defs/AdjustNeed"
+            }
+          },
+          "required": [
+            "adjustNeed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "adjustStat": {
               "$ref": "#/$defs/AdjustStat"
             }
@@ -3812,7 +3881,7 @@
     },
     "GameRules": {
       "additionalProperties": false,
-      "description": "The structural choices a game makes about its own simulation.\n\nAttributes\n----------\nvital_pool : str\n    The pool whose exhaustion means death.\neffort_pool : str\n    The pool combat actions are paid from.\ncombat_mode : {'reflex', 'tactical', 'auto'}\n    The default combat presentation. The player may override it.\ndeath_is_permanent : bool\n    Whether death ends the playthrough or returns to a scene.\nsurvival : tuple of str\n    Which survival systems are on: `exposure`, `rest`, `hunger`, `thirst`.\n    Exposure and rest are on by default because they are what give the\n    weather model teeth; hunger and thirst are not, because not every\n    world wants to be about rations. `[]` disables them all.\neconomy : {'simple', 'market'}\n    `simple` prices from each item's `value`; `market` runs the full\n    supply-and-demand model.\non_defeat : str or None\n    A scene played after any lost fight that has no `onLose` of its own,\n    including a road encounter's `combat:`. The game is still lost when a\n    lose condition holds \u2014 usually the vital pool at zero \u2014 so this scene\n    has to restore it (`setStat`/`adjustStat` on the vital pool, or\n    `rest`) for a beaten player to carry on; `mace validate` warns when it\n    does not. Without it a lost fight leaves the player at zero.\ncurrency : str or None\n    The item trade is settled in. A `market` economy needs one, because a\n    price the engine works out has to be paid in something the player can\n    carry; a `simple` economy prices in whatever its scenes say it does\n    and never asks. Genre-neutral: gold here, ration chits somewhere else.\ncrafting : CraftingRules or None\n    Whether the game has a Workbench. Absent or `false` is off \u2014 so no\n    existing game grows one it does not need, even one that requires a\n    library shipping recipes. `true` is on with the defaults; a mapping\n    is on with those settings (docs/15-crafting.md \u00a7 Engine shape).\nexposure : ExposureRules\n    Which weather tags exposure counts, and how much each weighs\n    (docs/15-crafting.md \u00a7 Protection).\nrest_prompt : str or None\n    The words of the menu option that rests until morning, offered at dusk\n    and at night out of a fight (ADR-0023). Absent means the game does not\n    offer it: existing games' menus stay as they were, and a game that\n    wants the night passed for it writes the prompt (\"Rest until\n    morning\").",
+      "description": "The structural choices a game makes about its own simulation.\n\nAttributes\n----------\nvital_pool : str\n    The pool whose exhaustion means death.\neffort_pool : str\n    The pool combat actions are paid from.\ncombat_mode : {'reflex', 'tactical', 'auto'}\n    The default combat presentation. The player may override it.\ndeath_is_permanent : bool\n    Whether death ends the playthrough or returns to a scene.\nsurvival : tuple of str\n    Which survival systems are on: `exposure`, `rest`, `hunger`, `thirst`.\n    Exposure and rest are on by default because they are what give the\n    weather model teeth; hunger and thirst are not, because not every\n    world wants to be about rations. `[]` disables them all.\neconomy : {'simple', 'market'}\n    `simple` prices from each item's `value`; `market` runs the full\n    supply-and-demand model.\non_defeat : str or None\n    A scene played after any lost fight that has no `onLose` of its own,\n    including a road encounter's `combat:`. The game is still lost when a\n    lose condition holds \u2014 usually the vital pool at zero \u2014 so this scene\n    has to restore it (`setStat`/`adjustStat` on the vital pool, or\n    `rest`) for a beaten player to carry on; `mace validate` warns when it\n    does not. Without it a lost fight leaves the player at zero.\ncurrency : str or None\n    The item trade is settled in. A `market` economy needs one, because a\n    price the engine works out has to be paid in something the player can\n    carry; a `simple` economy prices in whatever its scenes say it does\n    and never asks. Genre-neutral: gold here, ration chits somewhere else.\ncrafting : CraftingRules or None\n    Whether the game has a Workbench. Absent or `false` is off \u2014 so no\n    existing game grows one it does not need, even one that requires a\n    library shipping recipes. `true` is on with the defaults; a mapping\n    is on with those settings (docs/15-crafting.md \u00a7 Engine shape).\nexposure : ExposureRules\n    Which weather tags exposure counts, and how much each weighs\n    (docs/15-crafting.md \u00a7 Protection).\nhunger : NeedRule\n    How hunger behaves when `hunger` is in `survival`.\nthirst : NeedRule\n    How thirst behaves when `thirst` is in `survival`; faster and harsher\n    than hunger by default.\nrest_prompt : str or None\n    The words of the menu option that rests until morning, offered at dusk\n    and at night out of a fight (ADR-0023). Absent means the game does not\n    offer it: existing games' menus stay as they were, and a game that\n    wants the night passed for it writes the prompt (\"Rest until\n    morning\").",
       "properties": {
         "vitalPool": {
           "default": "hitpoints",
@@ -3903,6 +3972,13 @@
         "exposure": {
           "$ref": "#/$defs/ExposureRules",
           "default": {}
+        },
+        "hunger": {
+          "$ref": "#/$defs/NeedRule",
+          "default": {}
+        },
+        "thirst": {
+          "$ref": "#/$defs/NeedRule"
         },
         "restPrompt": {
           "anyOf": [
@@ -5548,6 +5624,113 @@
         }
       },
       "title": "Nearby",
+      "type": "object"
+    },
+    "NeedRule": {
+      "additionalProperties": false,
+      "description": "How one need (hunger or thirst) behaves in a game that turns it on.\n\nOff unless the game lists the need in `rules.survival`. Every field is\noptional; the defaults are those of hunger, and `GameRules.thirst`\noverrides a few (docs/05 \u00a7 Hunger and thirst).\n\nAttributes\n----------\nper_day : float\n    How far the need rises in 24 hours of world time, on a 0 to 100 scale.\nstart : float\n    Where it stands when the game opens.\nbands : tuple of float\n    Where bands 1, 2 and 3 begin, ascending.\nmodify : tuple of StatModifier\n    Applied to the player from band 2 on, and dropped when it falls back.\nharm : float\n    From band 3 on: the share of the vital pool's max lost per day.\n    0 makes the need a misery without a death.\neffort_cap : tuple of float\n    The share of the effort pool's max it cannot stand above: the first\n    from band 2, the second from band 3. `[0.5, 0]` leaves a starving\n    player with no stamina at all.\nlinger_below : float\n    Harm runs at full rate while the vital pool is above this share of its\n    max.\nlinger : float\n    At or below `linger_below`, harm is multiplied by this, so the last\n    little bit takes longer to kill: time to find food.\nsay : str\n    What the damage line names (\"hunger\").",
+      "properties": {
+        "perDay": {
+          "default": 40.0,
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Perday",
+          "type": "number"
+        },
+        "start": {
+          "default": 0.0,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Start",
+          "type": "number"
+        },
+        "bands": {
+          "default": [
+            25.0,
+            50.0,
+            80.0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Bands",
+          "type": "array"
+        },
+        "modify": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StatModifier"
+          },
+          "title": "Modify",
+          "type": "array"
+        },
+        "harm": {
+          "default": 0.5,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Harm",
+          "type": "number"
+        },
+        "effortCap": {
+          "default": [
+            0.5,
+            0.0
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Effortcap",
+          "type": "array"
+        },
+        "lingerBelow": {
+          "default": 0.25,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Lingerbelow",
+          "type": "number"
+        },
+        "linger": {
+          "default": 0.2,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Linger",
+          "type": "number"
+        },
+        "say": {
+          "default": "hunger",
+          "minLength": 1,
+          "title": "Say",
+          "type": "string"
+        }
+      },
+      "title": "NeedRule",
       "type": "object"
     },
     "NoArguments": {

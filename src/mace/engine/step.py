@@ -20,7 +20,7 @@ from typing import Any, get_args
 
 from mace.content import ContentError, Library
 from mace.engine import craft as crafting
-from mace.engine import environment, gear
+from mace.engine import environment, gear, needs
 from mace.engine.actions import (
     Action,
     ChangeCombatMode,
@@ -63,6 +63,7 @@ from mace.engine.events import (
     InventoryChanged,
     Moved,
     Narrated,
+    NeedChanged,
     QuestUpdated,
     RestEnded,
     RestInterrupted,
@@ -2649,6 +2650,9 @@ def _recover(rest: Rest, context: RuleContext, events: list[Event]) -> None:
         if high is None:
             continue
         current = player.pools.get(name)
+        # What hunger or thirst lets the effort pool stand at: the refill stops
+        # there rather than landing and being taken back as a second line.
+        high = needs.effort_ceiling(context, name, high)
         if current is None or current >= high:
             continue
         restored = min(high, current + (high - low) * rest.fraction)
@@ -3197,6 +3201,7 @@ def _initial_state(
             stage_entered_tick=state.tick,
         )
     state.known_recipes = crafting.starting_recipes(library, pack_id)
+    player.needs.update(needs.starting(game.rules))
     return state
 
 
@@ -3821,6 +3826,9 @@ def _why_rest_stopped(
         return "scene", None
     if final:
         return None
+    for entered in fresh:
+        if isinstance(entered, NeedChanged) and entered.band == 3 > entered.from_band:
+            return entered.need, None
     if (
         before.vital is not None
         and after.vital is not None

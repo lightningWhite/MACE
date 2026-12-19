@@ -45,6 +45,7 @@ EFFECT_EXAMPLES: dict[str, dict[str, Any]] = {
     "unequip": {"item": "ring-of-shadows"},
     "transferContents": {"from": "gorm"},
     "setDisposition": {"actor": "gorm", "to": "friendly"},
+    "adjustNeed": {"need": "hunger", "delta": -35},
     "adjustStat": {"stat": "hitpoints", "delta": -8},
     "setStat": {"stat": "hitpoints", "value": 20},
     "raiseMax": {"stat": "stamina", "amount": 5},

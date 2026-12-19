@@ -8,6 +8,7 @@
  */
 
 import { exposureCause, exposurePhrase, percent, statusWord } from "../exposure";
+import { needWord, relief } from "../needs";
 import type { Gauge, Sheet } from "../protocol";
 
 /**
@@ -97,6 +98,23 @@ function AgainstTheWeather({ sheet }: { sheet: Sheet }) {
   );
 }
 
+/** Hunger and thirst, for a game that has them: each with its word and what relieves it. */
+function Needs({ sheet }: { sheet: Sheet }) {
+  const needs = sheet.needs ?? [];
+  if (needs.length === 0) return null;
+  return (
+    <ul className="needs" aria-label="Needs">
+      {needs.map((one) => (
+        <li key={one.need} className={`need need-band-${one.band}`} data-need={one.need}>
+          <span className="need-name">{one.need === "hunger" ? "Hunger" : "Thirst"}: </span>
+          <strong>{one.band === 0 ? "fine" : needWord(one.need, one.band)}</strong>
+          {one.band >= 1 && <span className="dim"> · {relief(one)}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function Character({ sheet }: { sheet: Sheet }) {
   const pools = sheet.stats.filter((gauge) => gauge.role !== "ability");
   const abilities = sheet.stats.filter((gauge) => gauge.role === "ability");
@@ -118,6 +136,7 @@ export function Character({ sheet }: { sheet: Sheet }) {
           </div>
         ))}
       </dl>
+      <Needs sheet={sheet} />
       <AgainstTheWeather sheet={sheet} />
     </section>
   );

@@ -54,6 +54,7 @@ CONDITIONS: dict[str, Any] = {
 
 #: One authored example per effect tag, for the same reason.
 EFFECTS: dict[str, Any] = {
+    "adjustNeed": {"adjustNeed": {"need": "hunger", "delta": -35}},
     "adjustStat": {"adjustStat": {"stat": "hitpoints", "delta": -8}},
     "advanceQuest": {"advanceQuest": {"quest": "the-kings-summons"}},
     "advanceTime": {"advanceTime": {"ticks": 4}},

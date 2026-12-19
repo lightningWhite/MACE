@@ -127,3 +127,25 @@ it("says recovering when nothing is sheltering you and it is easing", () => {
   );
   expect(screen.getByLabelText("Against the weather").firstElementChild?.textContent).toMatch(/^Recovering/);
 });
+
+it("shows each need that is on, with its word and what relieves it", () => {
+  render(
+    <Character
+      sheet={{
+        ...sheet([]),
+        needs: [
+          { need: "hunger", value: 60, band: 2, say: "hunger", relievedBy: ["Roast Crab"] },
+          { need: "thirst", value: 10, band: 0, say: "thirst", relievedBy: [] },
+        ],
+      }}
+    />,
+  );
+  const hunger = document.querySelector("[data-need='hunger']");
+  expect(hunger?.textContent).toBe("Hunger: hungry · you have Roast Crab");
+  expect(document.querySelector("[data-need='thirst']")?.textContent).toBe("Thirst: fine");
+});
+
+it("shows no needs for a game without them", () => {
+  render(<Character sheet={sheet([])} />);
+  expect(document.querySelector(".needs")).toBeNull();
+});

@@ -356,6 +356,9 @@ class RuleContext:
             "tags": list(definition.tags),
             "flags": sorted(entity.flags),
             "exposure": entity.exposure,
+            "needs": {
+                need: entity.needs.get(need, 0.0) for need in ("hunger", "thirst")
+            },
             "disposition": entity.disposition,
             "location": _local(entity.location),
             "stats": {name: effective(definition, entity, name) for name in declared},

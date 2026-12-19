@@ -30,6 +30,7 @@ See docs/05-world-simulation.md § Layer 4.
 
 from __future__ import annotations
 
+from mace.engine import needs
 from mace.engine.conditions import all_hold
 from mace.engine.context import RuleContext
 from mace.engine.events import Event, StatChanged
@@ -116,6 +117,9 @@ def apply(context: RuleContext, events: list[Event], *, ticks: int = 0) -> None:
 
     if ticks and "exposure" in context.game.rules.survival:
         _exposure(context, observed, events, ticks)
+    # Hunger and thirst: after exposure, and on every pass even with no ticks,
+    # so a meal lifts what hunger put on in the same action.
+    needs.tick(context, events, ticks)
 
 
 def _elsewhere(

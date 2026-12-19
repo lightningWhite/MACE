@@ -103,6 +103,7 @@ CONDITION_ROLES: dict[str, str] = {
 #: - `item`, `flag`, `place`, `quest`, `scene`: **provides** that kind of key.
 #: - `none`: changes the world but gives no key.
 EFFECT_ROLES: dict[str, str] = {
+    "adjustNeed": "none",
     "adjustStat": "none",
     "advanceQuest": "quest",
     "advanceTime": "none",

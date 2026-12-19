@@ -10,7 +10,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { StatusLine } from "./StatusLine";
-import type { Sheet, Underway, WorldStatus } from "../protocol";
+import type { NeedNow, Sheet, Underway, WorldStatus } from "../protocol";
 
 const status: WorldStatus = {
   kind: "world.status",
@@ -160,4 +160,51 @@ it("calls a nameless road the road", () => {
   expect(document.querySelector(".status-text")?.textContent).toContain(
     "On the road, a little way out of Haverford",
   );
+});
+
+it("marks a need from band 2, with what relieves it, and not before", () => {
+  const hungry: NeedNow = {
+    need: "hunger",
+    value: 60,
+    band: 2,
+    say: "hunger",
+    relievedBy: ["Roast Crab"],
+  };
+  const onOpen = vi.fn();
+  const { rerender } = render(
+    <StatusLine status={status} sheet={sheet({ needs: [hungry] })} onExposure={onOpen} />,
+  );
+  const mark = document.querySelector("[data-need='hunger']") as HTMLElement;
+  expect(mark.textContent).toBe("Hungry: you have Roast Crab");
+  expect(mark.getAttribute("title")).toBe("Hungry: you have Roast Crab");
+
+  rerender(<StatusLine status={status} sheet={sheet({ needs: [{ ...hungry, band: 1 }] })} />);
+  expect(document.querySelector("[data-need]")).toBeNull();
+
+  rerender(
+    <StatusLine
+      status={status}
+      sheet={sheet({
+        needs: [{ need: "thirst", value: 70, band: 2, say: "thirst", relievedBy: [] }],
+      })}
+    />,
+  );
+  expect(document.querySelector("[data-need='thirst']")?.textContent).toBe(
+    "Parched: nothing to drink",
+  );
+});
+
+it("opens the Character panel when a need mark is tapped", async () => {
+  const onOpen = vi.fn();
+  render(
+    <StatusLine
+      status={status}
+      sheet={sheet({
+        needs: [{ need: "hunger", value: 60, band: 2, say: "hunger", relievedBy: [] }],
+      })}
+      onExposure={onOpen}
+    />,
+  );
+  await userEvent.click(document.querySelector("[data-need='hunger']") as HTMLElement);
+  expect(onOpen).toHaveBeenCalledOnce();
 });

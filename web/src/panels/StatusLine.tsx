@@ -9,6 +9,7 @@
 import { useState } from "react";
 
 import { statusLabel } from "../exposure";
+import { needLabel, needsShown } from "../needs";
 import type { ExposureStatus, Sheet, Underway, WorldStatus } from "../protocol";
 import { formatTemperature, setUnitPreference, unitPreference } from "../units";
 import { onTheRoad } from "../words";
@@ -22,6 +23,12 @@ const MARKS: Partial<Record<ExposureStatus, string>> = {
   exposed: "M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0zM12 9v7",
   hurting: "M12 4 2.5 20h19L12 4zM12 10v5M12 17.5v.5",
 };
+
+/** A fork and a droplet: the marks for hunger and thirst, distinct by shape as well as colour. */
+const NEED_MARKS = {
+  hunger: "M7 3v7a2 2 0 0 0 4 0V3M9 3v18M17 3c-2 2-3 5-3 8h3v10",
+  thirst: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z",
+} as const;
 
 export function StatusLine({
   status,
@@ -81,6 +88,30 @@ export function StatusLine({
           </button>
         </>
       )}
+      {(sheet === null ? [] : needsShown(sheet)).map((one) => (
+        <button
+          key={one.need}
+          type="button"
+          className={`status-mark status-mark-need status-mark-${one.need} status-mark-band-${one.band}`}
+          data-need={one.need}
+          data-band={one.band}
+          title={needLabel(one)}
+          onClick={onExposure}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d={NEED_MARKS[one.need]} />
+          </svg>
+          <span className="visually-hidden">{needLabel(one)}</span>
+        </button>
+      ))}
       {status.temperature !== null && (
         <>
           <span className="status-dot" aria-hidden="true">

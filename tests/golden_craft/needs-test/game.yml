@@ -1,0 +1,82 @@
+game:
+  name: "Needs Test"
+  introduction:
+    - "The sun is high and nothing has been eaten since the wreck."
+  player:
+    entity: castaway
+    startLocation: beach
+  world:
+    startRegion: coast
+    startTick: 14          # the middle of the morning
+  rules:
+    restPrompt: "Rest until morning"
+    survival: [rest, hunger, thirst]
+    hunger:
+      start: 20
+      modify:
+        - {stat: stamina, add: -3}
+    thirst:
+      start: 30
+      modify:
+        - {stat: stamina, mult: 0.5}
+entities:
+  - id: castaway
+    kind: actor
+    name: "Castaway"
+    playable: true
+    stats:
+      hitpoints: {base: 30, max: 30}
+      stamina: {base: 10, max: 10}
+    inventory:
+      - {item: roast-crab, qty: 2}
+      - {item: water-skin, qty: 2}
+
+  - id: roast-crab
+    kind: item
+    name: "Roast Crab"
+    description: "Still warm, and the first real meal in a day."
+    tags: [food]
+    item:
+      baseValue: 2
+      use:
+        verb: Eat
+        consumed: true
+        effects:
+          - {adjustNeed: {need: hunger, delta: -35, reason: "a hot meal"}}
+          - {adjustStat: {actor: player, stat: stamina, delta: 2, reason: "a hot meal"}}
+
+  - id: water-skin
+    kind: item
+    name: "Water Skin"
+    description: "Sweet water, and plenty of it."
+    tags: [drink]
+    item:
+      baseValue: 1
+      use:
+        verb: Drink
+        consumed: true
+        effects:
+          - {adjustNeed: {need: thirst, delta: -100, reason: "the water skin"}}
+
+locations:
+  - id: beach
+    name: "The Beach"
+    region: coast
+    description: "White sand, a line of kelp, and a great deal of sea."
+
+regions:
+  - {id: coast, climate: mild}
+
+climates:
+  - id: mild
+    seasons:
+      - id: spring
+        weights: [{condition: fair, weight: 1}]
+    transitions:
+      - {source: fair, target: fair, weight: 1}
+
+weatherConditions:
+  - id: fair
+    name: "fair weather"
+    intensityRange: {min: 0.2, max: 0.2}
+    tags: [clear]

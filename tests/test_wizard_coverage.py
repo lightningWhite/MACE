@@ -279,6 +279,8 @@ def test_every_game_manifest_field_is_bound() -> None:
         ("rules", "exposure"): (
             "`rules.exposure.hazards`: its wizard step comes with docs/15 step 6"
         ),
+        ("rules", "hunger"): "tuning knobs, written in YAML; no wizard step yet",
+        ("rules", "thirst"): "tuning knobs, written in YAML; no wizard step yet",
     }
     bound = {tuple(step.binding.path) for step in GAME.steps}
     gaps: list[str] = []

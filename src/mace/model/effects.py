@@ -52,6 +52,7 @@ __all__ = [
 ]
 
 EffectTag = Literal[
+    "adjustNeed",
     "adjustStat",
     "advanceQuest",
     "advanceTime",
@@ -107,6 +108,29 @@ class AdjustStat(EffectPayload):
 
     actor: EntityRef = "player"
     stat: Name
+    delta: AuthoredValue
+    reason: str | None = None
+
+
+class AdjustNeed(EffectPayload):
+    """Relieve or worsen hunger or thirst (docs/05 § Hunger and thirst).
+
+    Negative `delta` relieves, positive worsens; the need is clamped to 0 to
+    100. On a need the game has not turned on it does nothing, so a shared
+    library's bread can carry it.
+
+    Attributes
+    ----------
+    need : {'hunger', 'thirst'}
+        Which need.
+    delta : float or Expr
+        How far to move it. A mouthful is about -10, a meal -35, a full supper
+        or a long drink -100.
+    reason : str or None
+        What did it, carried on the `need.changed` event.
+    """
+
+    need: Literal["hunger", "thirst"]
     delta: AuthoredValue
     reason: str | None = None
 
@@ -870,6 +894,7 @@ class NoArguments(EffectPayload):
 
 #: The typed body each effect tag expects.
 EFFECT_PAYLOADS: dict[EffectTag, type[EffectPayload]] = {
+    "adjustNeed": AdjustNeed,
     "adjustStat": AdjustStat,
     "advanceQuest": AdvanceQuest,
     "advanceTime": AdvanceTime,

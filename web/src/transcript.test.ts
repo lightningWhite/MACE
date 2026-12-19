@@ -497,3 +497,39 @@ describe("a skip whose sky goes round", () => {
     ]);
   });
 });
+
+describe("needs", () => {
+  it("says a need changing band, as a warning once it hurts", () => {
+    const [worse] = transcribe([{ kind: "need.changed", need: "hunger", band: 2, from: 1 }]);
+    expect(worse?.text).toBe("You are hungry.");
+    expect(worse?.tone).toBe("aside");
+    const [dire] = transcribe([{ kind: "need.changed", need: "thirst", band: 3, from: 2 }]);
+    expect(dire?.text).toBe("You are dying of thirst.");
+    expect(dire?.tone).toBe("warning");
+  });
+
+  it("says a rest woken by one", () => {
+    const [woke] = transcribe([
+      { kind: "rest.interrupted", reason: "hunger", tick: 5, slept: 2, detail: null },
+    ]);
+    expect(woke?.text).toBe("You wake, starving.");
+  });
+});
+
+describe("a rest woken by a need", () => {
+  it("says the waking, not the band change that caused it", () => {
+    const lines = transcribe([
+      { kind: "need.changed", need: "hunger", band: 3, from: 2 },
+      { kind: "rest.interrupted", reason: "hunger", tick: 5, slept: 2, detail: null },
+    ]);
+    expect(lines.map((one) => one.text)).toEqual(["You wake, starving."]);
+  });
+
+  it("still says a band change the rest did not stop for", () => {
+    const lines = transcribe([
+      { kind: "need.changed", need: "thirst", band: 2, from: 1 },
+      { kind: "rest.interrupted", reason: "hunger", tick: 5, slept: 2, detail: null },
+    ]);
+    expect(lines.map((one) => one.text)).toEqual(["You are parched.", "You wake, starving."]);
+  });
+});

@@ -253,6 +253,15 @@ export interface StatChanged {
   reason: string | null;
 }
 
+/** Hunger or thirst crossed into another band. Words are the client's (`needs.ts`). */
+export interface NeedChanged {
+  kind: "need.changed";
+  need: "hunger" | "thirst";
+  band: number;
+  from: number;
+  reason?: string;
+}
+
 export interface SpeedChanged {
   kind: "settings.speed-changed";
   timePressure: number;
@@ -647,6 +656,7 @@ export type GameEvent =
   | WeatherChanged
   | Moved
   | StatChanged
+  | NeedChanged
   | SpeedChanged
   | CombatModeChanged
   | CraftingHelpChanged
@@ -852,6 +862,24 @@ export interface Sheet {
   exposureStatus?: ExposureStatus;
   /** Every hazard's words, so a source can name what it keeps off. */
   hazardSay?: Record<string, string>;
+  /**
+   * Hunger then thirst, for each the game turns on. Absent when neither is:
+   * show nothing. `needs.ts` words the band.
+   */
+  needs?: NeedNow[];
+}
+
+/** One need the game has turned on. */
+export interface NeedNow {
+  need: "hunger" | "thirst";
+  /** 0 to 100; the player never sees the number. */
+  value: number;
+  /** 0 to 3. From 2 it costs stats; from 3 it hurts. */
+  band: number;
+  /** What the game calls it in damage lines. */
+  say: string;
+  /** Names of carried items whose use relieves it, by item id. */
+  relievedBy: string[];
 }
 
 /**
