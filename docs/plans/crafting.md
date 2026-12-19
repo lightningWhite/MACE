@@ -193,7 +193,7 @@ docs/15 § What the first playtest taught; ADR-0021.
       scrolled into view; a *new* marker; hitpoints never shown as 0 while
       alive; a test that death at the bench ends the game.
 - [x] Golden replay `tests/golden_craft/feedback-warmer-colder-and-minute-lifespans.json`.
-- [ ] **Content rework and a second playtest.** Rework First Night with
+- [x] **Content rework and a second playtest.** (Done across 4c–4e.) Rework First Night with
       staged recipes, `aims`, labelled parts and no wasteful near misses, then
       ask the owner to play it again.
 
@@ -551,7 +551,7 @@ boxes below.
 - [x] 4f-1 `only_targets_left` / `onlyTargetsLeft`, shared cases.
 - [x] 4f-2 Workbench rebuilt to the prototype; phone screenshots checked.
 - [x] 4f-3 docs/15 updated.
-- [ ] A sixth playtest. ⏸ Ship to `main` only when the owner says so.
+- [x] A sixth playtest (2026-12-10, build 15a03a6). Findings in 4g.
 
 ### 4g. Sixth playtest: room to see the things
 
@@ -571,9 +571,16 @@ findings from the owner, on a phone:
 
 - [x] Tray handle, shrunk state, remembered; result cap lowered (1).
 - [x] Help sheet wording generic (2).
-- [ ] Any further sixth-playtest findings.
+- [x] Any further sixth-playtest findings (none; shipped 1912009, and the owner
+      signed the bench off: "this looks awesome").
 
 ### Resuming from a fresh session
+
+**Superseded for ordering (2026-12-19):** what to do next is in
+[playability.md](playability.md), which puts the playtest fixes for The Lost
+Heir and Island Escape first and then the rest of this plan (its part two,
+"G"). The notes below on running the gate, shipping and driving First Night
+still apply.
 
 Where things stand (2026-12-10): steps 1–3 and 4–4e are done, reviewed,
 committed and on `main` (the fifth playtest ran on 4e). The fifth playtest's
@@ -714,7 +721,7 @@ docs/15 § Things that don't keep, § Heat and cold.
 
 ### 14. ⏸ The castaway game
 
-- [ ] Grow the step 4 slice into the full game: wash up, fire, shelter, a
+- [x] *(Island Escape, `packs/games/island-escape`, is this game.)* Grow the step 4 slice into the full game: wash up, fire, shelter, a
       spear, the python, outlast the hurricane. Tune the first-guess numbers in
       docs/15 (practice, grades, Think cost, spoilage rates) from play, and
       record what changed. Move it to `packs/games/` once it validates. Ask the

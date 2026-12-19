@@ -1,0 +1,270 @@
+# Plan: playability before family and friends
+
+The owner wants to start family and friends on **Island Escape** and **The Lost
+Heir**. This plan collects what got in the way when the owner played most of
+The Lost Heir (2026-12-19), plus what is left of
+[the crafting plan](crafting.md), and puts it in order: first what makes the
+two games pleasant to play on a phone, then what deepens them.
+
+It is written so a fresh session can pick it up. Tick the boxes as steps land,
+in the same commit as the step.
+
+**Read first:** `CLAUDE.md`; [the crafting plan's "How the work is run"](crafting.md#how-the-work-is-run)
+(it applies here unchanged: Opus orchestrates, Sonnet agents implement one at
+a time, Opus reviews, the same gate before every commit, ⏸ means stop for the
+owner); then the docs each chunk names.
+
+**Shipping.** The owner plays through Pages, which deploys `main`. Work on the
+session branch; at the end of each chunk, gate, then ask the owner before
+fast-forwarding `main` (crafting plan, "Resuming", for the steps and how to
+watch the Pages and Checks runs).
+
+---
+
+## What the owner found (The Lost Heir, 2026-12-19)
+
+In the owner's words where it matters, with what a first look at the code
+found. "Cause" lines are leads to confirm, not settled facts.
+
+1. **Fights start abruptly.** The boar "just was there"; at the lake "I went
+   to set things on fire … and suddenly I was in a fight with Sedge … I didn't
+   know who he was, what I did to make him appear, or what he was wielding";
+   Kessrin "didn't have an intro either"; the dune stalker the same.
+   *Cause:* the content **does** have lead-ins (`the-boar-breaks`,
+   `fire-the-boats`, `kessrin-springs` with `pause: true`, `the-dune-stirs`),
+   but the web client never honours `pause` (only the CLI does) and opens the
+   fight screen in the same frame, so the lead-in is lost behind it. Mostly a
+   front-end fix; see A1.
+2. **Sedge and the serpent.** "Later it talks of a fire and Sedge baiting the
+   serpent. I think there's a gap explaining that part before I fought
+   Sedge." *Cause:* `face-sedge-open` names the serpent-baiting, but the
+   `fire-the-boats` route does not, and nothing before it may either. Content;
+   see D.
+3. **Kessrin and the wedges.** "Seems like I was supposed to learn something
+   from him about the wedges." The wedges are described in `kessrin-springs`'
+   lead-in (lost, as in 1). Check `kessrin-falls` makes the wedges and what
+   to do with them plain. Content; see D.
+4. **The result of a move vanishes.** "When fighting in untimed mode, the
+   result of the move should stick around and the player should push a
+   button to continue … maybe the same even in a timed fight?" *Cause:*
+   `web/src/combat/ResultBeat.tsx` shows the result for a fixed `BEAT_MS`.
+   See A2.
+5. **Three goblins, one blow.** "It hit one, then hit the next, and then the
+   last attack killed all three at the same time, but the first two I hit
+   weren't dead yet?" Unknown: an engine bug (damage applied to every foe),
+   or the end-of-fight message reading as if it did. See A3.
+6. **The Long Sand from Haverford.** "I immediately end up in a fight with a
+   dune stalker — no lead-in, no intro to taking that path … Then after I
+   finish the fight, I'm still sitting in Haverford. Should this encounter
+   happen in the sand area?" *Cause:* the lead-in is lost as in 1. The route
+   has a `description` ("The last fields end at a line of white stones…") that
+   may not be shown on setting out. An encounter interrupts the journey in
+   `_travel` (`src/mace/engine/step.py`) before `_arrive`, and the player's
+   location stays the origin until arrival, so the place view says Haverford.
+   See B1 and B2.
+7. **Weather lines repeat while travelling** "in a couple of places". Leg
+   lines and `weather.changed` per tick; needs a reproduction. See B3.
+8. **The character tab** should show "what you're wearing and wielding and
+   how it impacts your attack or defense". This is crafting step 5 (the
+   "what's affecting you" sheet). See E.
+9. **Eating on the road.** "Can this game work so you have to periodically
+   eat food as you travel the long distances? … the only time I really use it
+   is after a battle." This is crafting step 8 (hunger and thirst), designed
+   in docs/05 and never built; the `survival` toggles exist and do nothing.
+   See F.
+10. **The miners, after the rescue.** "If I go back down, there are still
+    some options pertaining to the miners no longer there" (ch5-delvhollow,
+    around "See to the miners in the cells"). Content; see D.
+11. **The widow and the tag.** "After rescuing the Marrane guy, I can give the
+    tag to the widow even though he's safe now, and she cries. Maybe take a
+    pass through the options after things are done so they get properly
+    disabled." (`widow-marrane`, ch5-delvhollow.) Content; see D.
+12. **The map should zoom.** `web/src/panzoom.ts` zooms with a mouse wheel and
+    pans by dragging; there is no pinch and no zoom buttons, so on a phone it
+    does not zoom. See C2.
+13. **Text size.** "My wife's [phone] makes the text really small, while it
+    seems just right on my phone." See C1.
+
+---
+
+## Part one: before family and friends
+
+Chunks are in order. Each ends with a ⏸ ship-and-play check.
+
+### A. Fights that make sense
+
+The biggest complaint, and mostly one fix.
+
+**A1. Every fight has its lead-in, and the player starts it.**
+
+- Confirm the cause with a frame: play to `the-boar-breaks` through
+  `mace.session.Session` and look at the frame that carries `combat.begin`.
+  Expect `narrate` lines (the lead-in) before it in the same frame.
+- Web: when a frame's `combat.begin` follows narration, show the narration
+  first (in the story column, as any scene), then a single button to begin
+  the fight ("Face it", or the scene's own words if we add a field). The
+  fight screen, and a timed fight's clock, only start on that tap. Honour
+  `pause: true` generally in the web transcript the way the CLI does (a
+  "Continue" before the lines after it), since authors already use it.
+- The fight screen opens with **who you face**: each foe's name and its
+  entity `description` (the dune stalker has a good one: "A sand-coloured
+  thing like a scorpion the size of a pony, that comes up out of the dune you
+  were standing on."), and what it carries if anything. If `combat.begin`
+  does not carry the description, add it: **changes the wire** (regenerate
+  `frames.json`, run `check:pyodide`, say so in the commit).
+- The CLI already waits on `pause`; check it also shows the foe's
+  description at the start of a fight.
+- Tests: a frame with narration then `combat.begin` shows the narration and
+  the button and no fight screen until the tap; `pause` in the transcript;
+  the foe description on the fight screen.
+
+**A2. The result of a move waits for the player.** Decision (the owner
+leaned this way): in **untimed** fights the result stays with a **Continue**
+button; in **timed** fights the result also waits, and the next tell's clock
+starts only on Continue, so reading never costs time. The existing
+"gated"/opening logic in `web/src/combat/Combat.tsx` is where the clock is
+already held back. Keyboard: Enter or Space continues. If the owner later
+wants timed fights to flow on their own, make it a setting, default off.
+
+**A3. Three goblins, one blow.** Reproduce with a script against
+`ch5-delvhollow`'s goblin fight (or `goblins-from-the-rocks`) with three
+foes: does one attack reduce every foe's pool, or does the end of the fight
+announce every remaining foe as dead? If it is an engine bug, fix it with a
+unit test and a **golden replay**, and say so in the commit. If it is
+wording, make the end of a fight say what happened ("The last goblin falls;
+the other two flee" or whatever the engine actually decided).
+
+- [ ] A1 lead-in before every fight, `pause` honoured, foe introduced.
+- [ ] A2 results wait for Continue, in both modes.
+- [ ] A3 the three-goblin kill explained and fixed.
+- [ ] ⏸ Ship; the owner replays the boar, Sedge and Kessrin.
+
+### B. Journeys that read well
+
+**B1. Where you are when the road is interrupted.** After an encounter on a
+route the player is still at the origin in state, so the place view says
+"Haverford". Decide and document (docs/ or an ADR) what an interrupted
+journey looks like: most likely the place view says "On the Long Sand, a
+little way out of Haverford" with **Go on** and **Turn back**, from the
+pending journey in state. Check what `_interrupt` leaves in state and what
+the view-model already projects about a journey; the fix may be view-only.
+If an encounter fires on the very first leg, consider whether the first leg
+should be encounter-free so the player is visibly *on* the road first (an
+engine rule: unit test and golden replay if so).
+
+**B2. Setting out says where you're going.** Show a route's `description`
+when the journey starts (it is the "intro to taking that path" the owner
+missed), before any leg line or encounter.
+
+**B3. Weather lines don't repeat on the road.** Reproduce: travel the Long
+Sand and a long road in The Lost Heir and Island Escape, print the frames'
+narration, and find the repeats (a `weather.changed` per tick with the same
+words, or a leg line and a weather line that say the same). Fix in the
+presentation (fold repeats, say a change once) unless the engine is emitting
+changes that are not changes.
+
+- [ ] B1 an interrupted journey shows you on the road, with Go on / Turn back.
+- [ ] B2 the route's description when setting out.
+- [ ] B3 no repeated weather lines on the road.
+- [ ] ⏸ Ship; the owner crosses the Long Sand.
+
+### C. Readable on every phone
+
+**C1. Text size.** A setting in Settings: Smaller, Normal, Larger, Largest,
+setting the root font size (styles.css sets `font-size: 16px` on the root;
+most of the rest is `rem`, so check what isn't). Saved on the device in
+localStorage (try/catch, as `storage.ts`). Also respect the phone's own
+setting: if the root size is fixed in `px`, Android and iOS text-size
+settings are ignored, which may be exactly why the wife's phone looks small.
+Check `<meta name="viewport">` and `text-size-adjust` too. Screenshots on two
+device profiles (Playwright `iPhone 13` and a small Android, e.g.
+`Galaxy S9+`).
+
+**C2. The map zooms on a phone.** Pinch to zoom and two-finger pan in
+`web/src/panzoom.ts` (pointer events, two active pointers), plus **+ / −**
+buttons beside the existing "reset view", for anyone who can't pinch. Tests
+for the pinch arithmetic like the existing wheel ones.
+
+- [ ] C1 text size setting, and the phone's own text size respected.
+- [ ] C2 pinch zoom and zoom buttons on the map.
+
+### D. The Lost Heir: a content pass
+
+One pass through the game's choices, for things that no longer make sense
+after the story has moved on. Use the `draft-mace-story` skill's tools and the
+game's walkthroughs where they help.
+
+- **The miners** (ch5-delvhollow): once they are out, the cell and miner
+  options go or change.
+- **Widow Marrane** (ch5-delvhollow): once her son is safe, giving her the tag
+  goes, or becomes a different, happy scene.
+- **Sedge** (ch4-brackwater): the player learns before the fight, on every
+  route into it, who Sedge is and that he has been baiting the serpent; the
+  `fire-the-boats` route gets the same information as `face-sedge-open`.
+- **Kessrin** (ch6-qal-serith): after the fight, `kessrin-falls` says plainly
+  what the wedges are and what to do with them.
+- **A sweep**: for every choice gated by a story flag, check it has a `when`
+  that turns it off after the thing is done. A script that lists choices
+  whose scene mentions a character or item that a later flag resolves, with
+  no `not:` condition on that flag, gives a list to read by hand.
+- Re-run `mace validate packs/` and the game's walkthroughs.
+
+- [ ] D The Lost Heir content pass.
+- [ ] Island Escape played end to end by a script (its walkthroughs) and by
+      the owner once on a phone, looking for the same kinds of problem.
+- [ ] ⏸ Ship. **Family and friends can start here.**
+
+---
+
+## Part two: deeper games
+
+### E. What you're wearing and wielding (crafting step 5, first part)
+
+The character tab shows equipment and what it does: weapon damage, reach and
+moves, armour and what it protects, worn states, and labelled modifiers with
+time left, with a `breakdown` on each stat (base, from gear, from effects).
+docs/15 § What's affecting you is the spec. **Changes the wire.**
+
+- [ ] E Character tab: equipment and its effect on attack and defence.
+
+### F. Eating on the road (crafting step 8)
+
+Hunger (and thirst, for Island Escape) as docs/05 § Exposure and rest
+designed: pools rising with time, costing the vital pool past a threshold,
+relieved by `use` effects (the pack's Eat button already exists). Then turn
+it on in The Lost Heir (long roads make you hungry; food found on the way
+matters) and Island Escape (water and oysters), and tune with scripts so a
+player who eats on long journeys is fine and one who never eats suffers. Write
+anything docs/05 leaves open into docs/05 first. Golden replay; games that
+don't enable it unchanged.
+
+- [ ] F1 hunger and thirst in the engine.
+- [ ] F2 on in The Lost Heir and Island Escape, tuned.
+
+### G. The rest of the crafting plan
+
+From [crafting.md](crafting.md), still open (2026-12-19):
+
+- **ADR-0023 follow-up:** move quest stepping into `_advance`, so waiting,
+  `advanceTime` and travel see every day part they pass through, as a rest
+  does.
+- **Gathering** (step 9): forage tables, stock and regrowth, snares. Island
+  Escape fakes gathering with scenes (`gather-drift`, `gather-husks`,
+  `gather-fronds`, `gather-oysters`); move it over once built.
+- **Statuses** and the rest of protection (step 6): sunburn, sickness,
+  parasites; `hot` and `freezing`.
+- **The rest of the sheet** (step 5): influences and protection in full.
+- **Wizard forms** for forage tables and statuses, and a "make something
+  craftable" how-to (step 13).
+- **Practice** (step 7), **lots** (10), **quality and wear** (11),
+  **spoilage** (12): only when a game wants them.
+
+Step 14 (the castaway game) is Island Escape.
+
+---
+
+## Resuming from a fresh session
+
+Where things stand (2026-12-19): nothing in this plan is built yet. The
+crafting plan is done through 4g (the Workbench), shipped to `main`.
+**Next: chunk A**, starting with A1's frame check.
