@@ -527,7 +527,7 @@ describe("the panels", () => {
     await user.click(screen.getByRole("tab", { name: "Pack" }));
     const pack = screen.getByRole("region", { name: "Pack" });
     for (const stack of opening.view.carried) {
-      expect(within(pack).getByText(stack.name)).toBeTruthy();
+      expect(within(pack).getAllByText(stack.name).length).toBeGreaterThan(0);
     }
   });
 
@@ -545,6 +545,47 @@ describe("the panels", () => {
     expect(sent?.body).toEqual({ kind: "use", item: "fantasy.core:bread" });
     // The sheet is down, so the story (where the result is told) shows.
     expect(document.querySelector(".shell")!.classList.contains("sheet-open")).toBe(false);
+  });
+
+  it("keeps item options out of the story menu, and takes things off from the Pack", async () => {
+    const user = userEvent.setup();
+    const service = fakeService();
+    stub(service);
+    render(<App />);
+    await play(user);
+
+    // The engine offered them (the terminal needs that), the story leaves them out.
+    const offered = (opening.events.filter((e) => e.kind === "choices").at(-1) as {
+      options: { prompt: string; item?: unknown }[];
+    }).options;
+    expect(offered.some((o) => o.prompt === "Take off Reaping Hook" && o.item !== undefined)).toBe(true);
+    expect(screen.queryByRole("button", { name: "Take off Reaping Hook" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Use Bread" })).toBeNull();
+    // The place stays, and sends the engine's own index.
+    await user.click(screen.getByRole("button", { name: "Take the north road" }));
+    const first = service.calls.find((call) => call.path.endsWith("/actions"));
+    expect(first?.body).toEqual({
+      kind: "choose",
+      option: offered.findIndex((o) => o.prompt === "Take the north road"),
+    });
+  });
+
+  it("lists what is worn in the Pack and on the Character tab, and the Pack takes it off", async () => {
+    const user = userEvent.setup();
+    const service = fakeService();
+    stub(service);
+    render(<App />);
+    await play(user);
+
+    await user.click(screen.getByRole("tab", { name: "Character" }));
+    expect(
+      within(screen.getByRole("region", { name: "Worn and wielded" })).getByText("Reaping Hook"),
+    ).toBeTruthy();
+    await user.click(screen.getByRole("tab", { name: "Pack" }));
+    const pack = screen.getByRole("region", { name: "Pack" });
+    await user.click(within(pack).getByRole("button", { name: "Take off Reaping Hook" }));
+    const sent = service.calls.find((call) => call.path.endsWith("/actions"));
+    expect(sent?.body).toEqual({ kind: "unequip", item: "peasants-quest:reaping-hook" });
   });
 
   it("reads the journal's current stage", async () => {

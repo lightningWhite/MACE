@@ -2468,9 +2468,12 @@ finding 3 below).
   null) and `wear` (the equip slot, or null). The Pack panel groups from those
   alone: **To eat and use** (anything with `use`, each with a button that sends
   the existing `use` action, disabled while busy), **To wear or wield** (a
-  `wear` and no `use`, listed only: equipping is a menu option in the story, not
-  an action, so the pack offers no button yet) and **Other things**; an empty
-  group is hidden. Eating on a phone closes the sheet to show the story, where
+  `wear` and no `use`) and **Other things**; an empty group is hidden. A stack
+  also carries `equip` ("Wear", "Wield" or null), which is the engine saying
+  whether the `equip` action would work now; the button sends it. What is worn
+  or wielded is `view.worn` and is listed first, each with a **Take off**
+  button that sends `unequip`. The story menu leaves item options out (see
+  `ChoiceOffered.item`); the terminal keeps them. Eating on a phone closes the sheet to show the story, where
   the result is told, like a journey from the map. First Night's roast crab is
   `use: {verb: Eat, consumed: true}` for warmth and a little health. Cooking
   gives nothing; eating gives it. A use made while a scene or encounter question

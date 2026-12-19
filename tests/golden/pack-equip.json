@@ -1,0 +1,774 @@
+{
+  "name": "pack-equip",
+  "summary": "Equip, unequip and use from the pack without the menu. With a dagger in hand from the start, meet the troll and, while its scene's question stands, wield the dagger (the hook goes back to the pack), take the dagger off, take the hook up again, and eat bread; the question is still there to answer.",
+  "pack": "peasants-quest",
+  "seed": "autumn",
+  "setup": [
+    {
+      "giveItem": {
+        "item": "fantasy.core:dagger"
+      }
+    }
+  ],
+  "packs": {
+    "mace.core": "0.1.0",
+    "fantasy.core": "0.1.0",
+    "peasants-quest": "0.1.0"
+  },
+  "actions": [
+    {
+      "kind": "choose",
+      "prompt": "Take the north road"
+    },
+    {
+      "kind": "choose",
+      "prompt": "Speak to the troll"
+    },
+    {
+      "kind": "equip",
+      "item": "fantasy.core:dagger"
+    },
+    {
+      "kind": "unequip",
+      "item": "fantasy.core:dagger"
+    },
+    {
+      "kind": "equip",
+      "item": "peasants-quest:reaping-hook"
+    },
+    {
+      "kind": "use",
+      "item": "fantasy.core:bread"
+    },
+    {
+      "kind": "choose",
+      "prompt": "Ask about the road north"
+    }
+  ],
+  "stream": [
+    {
+      "action": null,
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "You are a peasant. You have worked your old friend's farm for twenty-five years.",
+          "pause": false,
+          "role": "introduction"
+        },
+        {
+          "kind": "narrate",
+          "text": "One morning, as you cut barley in the low field, a host of the king's guard rides through the standing crop as though it were water.",
+          "pause": false,
+          "role": "introduction"
+        },
+        {
+          "kind": "narrate",
+          "text": "They tell you the king has called every man between twenty-two and thirty-five to the Dark Mountain. You have seven days to reach Hagan's Castle.",
+          "pause": true,
+          "role": "introduction"
+        },
+        {
+          "kind": "moved",
+          "from": null,
+          "to": "peasants-quest:fenmoor",
+          "route": null,
+          "ticks": 0
+        },
+        {
+          "kind": "weather.changed",
+          "region": "peasants-quest:the-lowlands",
+          "condition": "fantasy.core:clear",
+          "name": "clear",
+          "intensity": 0.5119,
+          "tags": [],
+          "visibility": 1.0,
+          "temperature": 15.6,
+          "temperatureUnit": "celsius",
+          "text": "The cloud breaks up and the sky comes through behind it."
+        },
+        {
+          "kind": "narrate",
+          "text": "Fenmoor",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "Six houses, a well, and more geese than people. The barley stands unfinished in the low field.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "scene.entered",
+          "scene": "peasants-quest:fenmoor-arrival"
+        },
+        {
+          "kind": "narrate",
+          "text": "The geese scatter. Nobody else looks up.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Deal with Mereth over the barley",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Say goodbye to Hallam",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Travel to Trader's Post",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take the north road",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Use Bread",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Wield Dagger",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Reaping Hook",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 20,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "10:00",
+          "location": "peasants-quest:fenmoor",
+          "place": "Fenmoor",
+          "region": "peasants-quest:the-lowlands",
+          "weather": "fantasy.core:clear",
+          "sky": "clear",
+          "temperature": 15.6,
+          "temperatureUnit": "celsius",
+          "light": 1.0,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Take the north road"
+      },
+      "events": [
+        {
+          "kind": "narrate",
+          "text": "You set out on the rutted track north, under oaks that have given up their leaves.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "travel.leg",
+          "route": "peasants-quest:north-road",
+          "leg": 1,
+          "of": 6,
+          "waypoint": null,
+          "text": "The road climbs, and the barley country falls away behind you.",
+          "time": "11:00"
+        },
+        {
+          "kind": "travel.leg",
+          "route": "peasants-quest:north-road",
+          "leg": 2,
+          "of": 6,
+          "waypoint": null,
+          "text": "Crows argue in the branches overhead.",
+          "time": "12:00"
+        },
+        {
+          "kind": "encounter",
+          "table": "peasants-quest:forest-road",
+          "entry": "a-caravan",
+          "chance": 0.34,
+          "where": "peasants-quest:north-road"
+        },
+        {
+          "kind": "scene.entered",
+          "scene": "fantasy.core:a-caravan-on-the-road"
+        },
+        {
+          "kind": "narrate",
+          "text": "Mules, coming the other way, and men walking beside them who have been walking a long time.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "travel.leg",
+          "route": "peasants-quest:north-road",
+          "leg": 3,
+          "of": 6,
+          "waypoint": "peasants-quest:troll-bridge",
+          "text": "The road climbs, and the barley country falls away behind you.",
+          "time": "12:30"
+        },
+        {
+          "kind": "narrate",
+          "text": "The Old Bridge",
+          "pause": false,
+          "role": "location"
+        },
+        {
+          "kind": "narrate",
+          "text": "A stone span over black water, older than the road it carries.",
+          "pause": false,
+          "role": "description"
+        },
+        {
+          "kind": "narrate",
+          "text": "A troll is sitting in the middle of the span with a club across his knees, and he gets up when he sees you. He fills the bridge from rail to rail.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "travel.interrupted",
+          "route": "peasants-quest:north-road",
+          "at": "peasants-quest:troll-bridge",
+          "destination": "peasants-quest:hagans-castle",
+          "remaining": 2.938,
+          "reason": "Gorm bars the way"
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Rest a while",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Sleep until morning",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Speak to the troll",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Carry on to Hagan's Castle",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Turn back to Fenmoor",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Use Bread",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Wield Dagger",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Reaping Hook",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.55,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Speak to the troll"
+      },
+      "events": [
+        {
+          "kind": "scene.entered",
+          "scene": "peasants-quest:talk-to-gorm"
+        },
+        {
+          "kind": "narrate",
+          "text": "The troll unfolds itself from beneath the bridge, and the bridge seems glad to be rid of the weight.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "narrate",
+          "text": "\"Toll,\" it says. \"Ten gold, or swim.\"",
+          "pause": true,
+          "role": "say"
+        },
+        {
+          "kind": "flag.changed",
+          "entity": "peasants-quest:gorm",
+          "flag": "has-spoken",
+          "value": true
+        },
+        {
+          "kind": "choices",
+          "scene": "peasants-quest:talk-to-gorm",
+          "options": [
+            {
+              "prompt": "Pay the toll (10 gold)",
+              "available": false,
+              "hint": "You don't have ten gold."
+            },
+            {
+              "prompt": "Try to talk it down",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Offer it your bread (4 loaves)",
+              "available": false,
+              "hint": "You have nothing like four loaves."
+            },
+            {
+              "prompt": "Ask about the road north",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Refuse, and put a hand on your hook",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.55,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "equip",
+        "item": "fantasy.core:dagger"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "peasants-quest:letholin",
+          "item": "fantasy.core:dagger",
+          "delta": -1,
+          "quantity": 0
+        },
+        {
+          "kind": "inventory.changed",
+          "actor": "peasants-quest:letholin",
+          "item": "peasants-quest:reaping-hook",
+          "delta": 1,
+          "quantity": 2
+        },
+        {
+          "kind": "narrate",
+          "text": "You wield the Dagger.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "choices",
+          "scene": "peasants-quest:talk-to-gorm",
+          "options": [
+            {
+              "prompt": "Pay the toll (10 gold)",
+              "available": false,
+              "hint": "You don't have ten gold."
+            },
+            {
+              "prompt": "Try to talk it down",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Offer it your bread (4 loaves)",
+              "available": false,
+              "hint": "You have nothing like four loaves."
+            },
+            {
+              "prompt": "Ask about the road north",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Refuse, and put a hand on your hook",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.55,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "unequip",
+        "item": "fantasy.core:dagger"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "peasants-quest:letholin",
+          "item": "fantasy.core:dagger",
+          "delta": 1,
+          "quantity": 1
+        },
+        {
+          "kind": "narrate",
+          "text": "You take off the Dagger.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "choices",
+          "scene": "peasants-quest:talk-to-gorm",
+          "options": [
+            {
+              "prompt": "Pay the toll (10 gold)",
+              "available": false,
+              "hint": "You don't have ten gold."
+            },
+            {
+              "prompt": "Try to talk it down",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Offer it your bread (4 loaves)",
+              "available": false,
+              "hint": "You have nothing like four loaves."
+            },
+            {
+              "prompt": "Ask about the road north",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Refuse, and put a hand on your hook",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.55,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "equip",
+        "item": "peasants-quest:reaping-hook"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "peasants-quest:letholin",
+          "item": "peasants-quest:reaping-hook",
+          "delta": -1,
+          "quantity": 1
+        },
+        {
+          "kind": "narrate",
+          "text": "You wield the Reaping Hook.",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "choices",
+          "scene": "peasants-quest:talk-to-gorm",
+          "options": [
+            {
+              "prompt": "Pay the toll (10 gold)",
+              "available": false,
+              "hint": "You don't have ten gold."
+            },
+            {
+              "prompt": "Try to talk it down",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Offer it your bread (4 loaves)",
+              "available": false,
+              "hint": "You have nothing like four loaves."
+            },
+            {
+              "prompt": "Ask about the road north",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Refuse, and put a hand on your hook",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.55,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "use",
+        "item": "fantasy.core:bread"
+      },
+      "events": [
+        {
+          "kind": "inventory.changed",
+          "actor": "peasants-quest:letholin",
+          "item": "fantasy.core:bread",
+          "delta": -1,
+          "quantity": 1
+        },
+        {
+          "kind": "choices",
+          "scene": "peasants-quest:talk-to-gorm",
+          "options": [
+            {
+              "prompt": "Pay the toll (10 gold)",
+              "available": false,
+              "hint": "You don't have ten gold."
+            },
+            {
+              "prompt": "Try to talk it down",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Offer it your bread (4 loaves)",
+              "available": false,
+              "hint": "You have nothing like four loaves."
+            },
+            {
+              "prompt": "Ask about the road north",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Refuse, and put a hand on your hook",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.55,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "choose",
+        "prompt": "Ask about the road north"
+      },
+      "events": [
+        {
+          "kind": "scene.entered",
+          "scene": "peasants-quest:gorm-on-the-road"
+        },
+        {
+          "kind": "narrate",
+          "text": "\"Bad,\" says the troll, with feeling. \"Worse at night.\"",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "narrate",
+          "text": "\"Something is out in the wood. Not mine.\"",
+          "pause": false,
+          "role": "say"
+        },
+        {
+          "kind": "var.changed",
+          "name": "warnedAboutWood",
+          "value": true
+        },
+        {
+          "kind": "choices",
+          "scene": "",
+          "options": [
+            {
+              "prompt": "Rest a while",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Sleep until morning",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Speak to the troll",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Carry on to Hagan's Castle",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Turn back to Fenmoor",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Use Bread",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Wield Dagger",
+              "available": true,
+              "hint": null
+            },
+            {
+              "prompt": "Take off Reaping Hook",
+              "available": true,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "kind": "world.status",
+          "tick": 25,
+          "day": 1,
+          "dayPart": "day",
+          "season": "autumn",
+          "time": "12:30",
+          "location": "peasants-quest:troll-bridge",
+          "place": "The Old Bridge",
+          "region": "peasants-quest:the-northwood",
+          "weather": "fantasy.core:overcast",
+          "sky": "overcast",
+          "temperature": 12.55,
+          "temperatureUnit": "celsius",
+          "light": 0.85,
+          "indoors": false,
+          "exposure": 0.0
+        }
+      ]
+    }
+  ]
+}

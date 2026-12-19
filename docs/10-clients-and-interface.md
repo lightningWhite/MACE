@@ -520,6 +520,14 @@ happened, `view` is what stands, and `choices` is what may be done next, named
 the way a save names it. A reconnecting client is handed the last step's
 events again rather than being told to work out what it missed.
 
+A frame's `events` are each `Event.wire()`: the event's `record()` plus
+presentation-only marks that golden files leave out. Today that is one,
+`choices.options[].item` (`{kind: use|equip|unequip, id}`, on menu options
+about something carried, so a front-end with a Pack can leave them out of the
+story and offer them there). `web/src/test/frames.json` pins the wire form. A
+new presentation-only field goes in `wire()`; anything that is simulation goes
+in `record()`, where the golden replays will catch a change.
+
 The socket carries exactly the same frames, and exists because combat has a
 clock in it: a `combat.tell` opens a window measured in milliseconds, and
 spending a chunk of it on connection setup would make the fight unfair in a

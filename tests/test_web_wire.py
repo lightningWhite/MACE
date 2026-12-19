@@ -36,18 +36,28 @@ GOLDEN = Path(__file__).resolve().parent / "golden"
 
 #: The playthrough that gets recorded. Chosen to reach a fight: opening prose,
 #: a menu, a journey with legs, an interruption, and a troll.
-SCRIPT: tuple[dict[str, Any], ...] = (
+ROAD: tuple[dict[str, Any], ...] = (
     {"kind": "choose", "prompt": "Take the north road"},
     {"kind": "choose", "prompt": "Speak to the troll"},
     {"kind": "choose", "prompt": "Refuse, and put a hand on your hook"},
 )
+
+#: Put the hook away and take it up again, from the Pack, before setting out:
+#: the recording's `equip` and `unequip` frames, so the browser's engine is
+#: held to them too. The web's fake service replays only `ROAD`.
+PACK: tuple[dict[str, Any], ...] = (
+    {"kind": "unequip", "item": "peasants-quest:reaping-hook"},
+    {"kind": "equip", "item": "peasants-quest:reaping-hook"},
+)
+
+SCRIPT: tuple[dict[str, Any], ...] = (*PACK, *ROAD)
 
 #: The same road, fought on the clock. `reflex` is the mode with a window in
 #: it, so it is the one the timing bar has to be written against — and the two
 #: answers carry an `elapsedMs`, because a front-end that leaves it out is
 #: asking for the untimed precision and would never exercise the bar.
 FIGHT: tuple[dict[str, Any], ...] = (
-    *SCRIPT,
+    *ROAD,
     {"kind": "combat.input", "response": "dodge", "elapsedMs": 3200},
     {"kind": "combat.input", "response": "block", "elapsedMs": 1500},
 )
@@ -283,3 +293,38 @@ def test_the_recording_reaches_a_winded_troll_and_takes_the_opening() -> None:
         if event["kind"] == "combat.resolve"
     )
     assert resolved["opening"] is True and resolved["response"] == "press"
+
+
+def test_the_wire_adds_marks_to_the_record_and_changes_nothing_else() -> None:
+    """`wire()` is `record()` plus presentation-only keys, never a rewrite.
+
+    Golden files pin `record()`; frames pin `wire()`. If the two disagree on
+    anything but a mark, a front-end is being told something the conformance
+    recordings do not check.
+    """
+    library = load_library(Path("packs"))
+    session = Session.begin(
+        library,
+        "peasants-quest",
+        seed="mace",
+        combat_mode="tactical",
+        character=Character(background="peasants-quest:farmhand", spend={}),
+    )
+    marked = 0
+    streams = [list(session.events)]
+    for action in (*SCRIPT, {"kind": "look"}):
+        session.perform(decode(dict(action), offered=session.offered))
+        streams.append(list(session.events))
+    for events in streams:
+        for event in events:
+            wire, record = event.wire(), event.record()
+            if event.kind != "choices":
+                assert wire == record
+                continue
+            assert {k: v for k, v in wire.items() if k != "options"} == {
+                k: v for k, v in record.items() if k != "options"
+            }
+            for got, want in zip(wire["options"], record["options"], strict=True):
+                assert {k: v for k, v in got.items() if k != "item"} == want
+                marked += "item" in got
+    assert marked, "the walk should have met an option about an item"

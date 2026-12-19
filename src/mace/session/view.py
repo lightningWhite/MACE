@@ -47,7 +47,7 @@ from mace.engine.needs import NEEDS, band_of, rule_for
 from mace.engine.protection import protection
 from mace.engine.state import EntityState, GameState, Outcome, QuestStatus
 from mace.engine.stats import effective, pool_bounds
-from mace.engine.step import context_for
+from mace.engine.step import context_for, equippable, is_weapon, worn
 from mace.engine.world import climate_of, observe
 from mace.model import Entity, Location, MapFeature, Quest, Route
 from mace.model.effects import AdjustNeed
@@ -71,6 +71,7 @@ __all__ = [
     "Underway",
     "View",
     "Workbench",
+    "Worn",
     "view",
 ]
 
@@ -139,8 +140,11 @@ class Carried:
         reads content to find out whether it may.
     wear : str or None
         The equipment slot it goes in, or None when it cannot be put on or
-        wielded. Equipping is a menu option today, not an action, so the web
-        only groups by this.
+        wielded. The web groups by this.
+    equip : str or None
+        The word for putting it on ("Wear", or "Wield" for a weapon), or None
+        when it cannot be put on right now (no slot, or it is already the one
+        in its slot). A front-end offers the `equip` action under that word.
     """
 
     item: str
@@ -149,6 +153,7 @@ class Carried:
     value: float | None
     use: str | None = None
     wear: str | None = None
+    equip: str | None = None
 
     def record(self) -> dict[str, Any]:
         """The stack, JSON-safe.
@@ -165,6 +170,45 @@ class Carried:
             "value": self.value,
             "use": self.use,
             "wear": self.wear,
+            "equip": self.equip,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class Worn:
+    """One thing the player has on or in hand.
+
+    Attributes
+    ----------
+    item : str
+        Qualified content id. What an `unequip` action names.
+    name : str
+        What to call it.
+    slot : str
+        The equipment slot it fills.
+    wielded : bool
+        Whether it is a weapon held rather than clothing worn, so a front-end
+        can say "wielded" or "worn" without reading content.
+    """
+
+    item: str
+    name: str
+    slot: str
+    wielded: bool
+
+    def record(self) -> dict[str, Any]:
+        """The worn thing, JSON-safe.
+
+        Returns
+        -------
+        dict
+            camelCase fields.
+        """
+        return {
+            "item": self.item,
+            "name": self.name,
+            "slot": self.slot,
+            "wielded": self.wielded,
         }
 
 
@@ -787,6 +831,9 @@ class View:
         The character panel.
     carried : tuple of Carried
         The pack, in item-id order.
+    worn : tuple of Worn
+        What the player has on or in hand, in slot order. Not part of the
+        pack: an item moves from one to the other when it is put on.
     journal : tuple of Entry
         Quests the player knows about, active ones first.
     atlas : Atlas
@@ -827,6 +874,7 @@ class View:
     atlas: Atlas
     time_pressure: float
     combat_mode: str | None
+    worn: tuple[Worn, ...] = ()
     submap: Atlas | None = None
     stall: Stall | None = None
     workbench: Workbench | None = None
@@ -848,6 +896,7 @@ class View:
             "endedBecause": self.ended_because,
             "sheet": self.sheet.record(),
             "carried": [stack.record() for stack in self.carried],
+            "worn": [one.record() for one in self.worn],
             "journal": [entry.record() for entry in self.journal],
             "atlas": self.atlas.record(),
             "submap": None if self.submap is None else self.submap.record(),
@@ -885,6 +934,7 @@ def view(library: Library, state: GameState) -> View:
         ended_because=state.ended_because,
         sheet=_sheet(context),
         carried=_carried(context),
+        worn=_worn(context),
         journal=_journal(context),
         atlas=_atlas(context, made),
         submap=_submap(context, made),
@@ -1208,6 +1258,7 @@ def _carried(context: RuleContext) -> tuple[Carried, ...]:
         One stack per item, in id order.
     """
     inventory = context.state.protagonist.inventory
+    puttable = {item_id: found for item_id, found in equippable(context)}
     stacks = []
     for item in sorted(inventory):
         if inventory[item] <= 0:
@@ -1224,9 +1275,41 @@ def _carried(context: RuleContext) -> tuple[Carried, ...]:
                     None if props is None or props.use is None else use_verb(props.use)
                 ),
                 wear=None if props is None else props.equip_slot,
+                equip=(
+                    None
+                    if item not in puttable
+                    else "Wield" if is_weapon(puttable[item]) else "Wear"
+                ),
             )
         )
     return tuple(stacks)
+
+
+def _worn(context: RuleContext) -> tuple[Worn, ...]:
+    """Project what the player has on or in hand.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    tuple of Worn
+        One entry per filled slot, in slot order.
+    """
+    slots = {
+        item_id: slot for slot, item_id in context.state.protagonist.equipment.items()
+    }
+    return tuple(
+        Worn(
+            item=item_id,
+            name=definition.name,
+            slot=slots[item_id],
+            wielded=is_weapon(definition),
+        )
+        for item_id, definition in worn(context)
+    )
 
 
 # ── The Workbench ─────────────────────────────────────────────────────────────

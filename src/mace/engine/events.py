@@ -102,6 +102,17 @@ class Event:
         """
         return {"kind": self.kind, **self.payload()}
 
+    def wire(self) -> dict[str, Any]:
+        """The event as a front-end receives it.
+
+        Returns
+        -------
+        dict
+            The same as `record` unless an event has presentation-only fields
+            the golden files should not pin (see `ChoiceOffered.item`).
+        """
+        return self.record()
+
 
 @dataclass(frozen=True, slots=True)
 class CharacterCreated(Event):
@@ -171,11 +182,17 @@ class ChoiceOffered:
         Whether it can be taken.
     hint : str or None
         Why not, when it cannot.
+    item : tuple of str, or None
+        `(kind, item id)` when the option is about something carried: kind is
+        `use`, `equip` or `unequip`. A front-end with a pack leaves these out
+        of its story menu and offers them there; the engine keeps offering
+        them because a terminal has no pack.
     """
 
     prompt: str
     available: bool = True
     hint: str | None = None
+    item: tuple[str, str] | None = None
 
     def record(self) -> dict[str, Any]:
         """The option as it appears in a golden file.
@@ -183,9 +200,24 @@ class ChoiceOffered:
         Returns
         -------
         dict
-            JSON-safe values.
+            JSON-safe values. The item mark is presentation, not simulation,
+            and is left out; `wire` carries it.
         """
         return {"prompt": self.prompt, "available": self.available, "hint": self.hint}
+
+    def wire(self) -> dict[str, Any]:
+        """The option as a front-end receives it.
+
+        Returns
+        -------
+        dict
+            `record`, plus `item: {kind, id}` when the option is about
+            something carried.
+        """
+        found = self.record()
+        if self.item is not None:
+            found["item"] = {"kind": self.item[0], "id": self.item[1]}
+        return found
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,6 +241,20 @@ class ChoicesOffered(Event):
         return {
             "scene": self.scene,
             "options": [option.record() for option in self.options],
+        }
+
+    def wire(self) -> dict[str, Any]:
+        """The event as a front-end receives it.
+
+        Returns
+        -------
+        dict
+            `record`, with each option's item mark added where it has one.
+        """
+        return {
+            "kind": self.kind,
+            "scene": self.scene,
+            "options": [option.wire() for option in self.options],
         }
 
 

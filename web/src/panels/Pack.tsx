@@ -1,15 +1,18 @@
 /**
- * What the player is carrying, grouped by what can be done with it.
+ * What the player is carrying and wearing, with the things to do about it.
  *
  * Names, prices and the groups all come from the projection. Only the engine
- * knows that `fantasy.core:bread` is called Bread, that it is eaten, or that
- * it cannot be worn; a client that worked any of that out from the id would be
- * reading content. A stack with a `use` verb gets a button saying it ("Eat"),
- * which sends the engine's `use` action. Equipping is a menu option in the
- * story rather than an action, so things to wear are listed without a button.
+ * knows that `fantasy.core:bread` is called Bread, that it is eaten, that a
+ * knife is wielded rather than worn, or that it cannot be put on at all; a
+ * client that worked any of that out from the id would be reading content. A
+ * stack gets a button for each thing the engine says it offers: its `use` verb
+ * ("Eat"), and "Wear" or "Wield" (`equip`). What is worn or wielded is listed
+ * first, with "Take off". Each button sends the engine's own `use`, `equip` or
+ * `unequip` action; the story menu leaves these options out, because this is
+ * where they are done.
  */
 
-import type { Carried } from "../protocol";
+import type { Action, Carried, Worn } from "../protocol";
 
 export interface PackGroup {
   id: "use" | "wear" | "other";
@@ -41,52 +44,90 @@ export function packGroups(carried: Carried[]): PackGroup[] {
 
 export function Pack({
   carried,
+  worn = [],
   busy = false,
-  onUse,
+  onAct,
 }: {
   carried: Carried[];
+  worn?: Worn[];
   busy?: boolean;
-  onUse?: (item: string) => void;
+  onAct?: (action: Action) => void;
 }) {
   const groups = packGroups(carried);
   return (
     <section className="panel" aria-labelledby="pack-heading">
       <h2 id="pack-heading">Pack</h2>
-      {groups.length === 0 ? (
+      {groups.length === 0 && worn.length === 0 && (
         <p className="empty">Nothing but your hands.</p>
-      ) : (
-        groups.map((group) => (
-          <section
-            key={group.id}
-            className="pack-group"
-            data-group={group.id}
-            aria-labelledby={`pack-group-${group.id}`}
-          >
-            <h3 id={`pack-group-${group.id}`} className="pack-group-heading">
-              {group.heading}
-            </h3>
-            <ul className="stacks">
-              {group.stacks.map((stack) => (
-                <li key={stack.item}>
-                  <span>{stack.name}</span>
-                  {stack.qty > 1 && <span className="dim"> ×{stack.qty}</span>}
-                  {stack.use !== null && onUse !== undefined && (
-                    <button
-                      type="button"
-                      className="pack-use"
-                      aria-label={`${stack.use} ${stack.name}`}
-                      disabled={busy}
-                      onClick={() => onUse(stack.item)}
-                    >
-                      {stack.use}
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
       )}
+      {worn.length > 0 && (
+        <section className="pack-group" data-group="worn" aria-labelledby="pack-group-worn">
+          <h3 id="pack-group-worn" className="pack-group-heading">
+            Worn and wielded
+          </h3>
+          <ul className="stacks">
+            {worn.map((one) => (
+              <li key={one.item}>
+                <span>{one.name}</span>
+                <span className="dim"> {one.wielded ? "wielded" : "worn"}</span>
+                {onAct !== undefined && (
+                  <button
+                    type="button"
+                    className="pack-use"
+                    aria-label={`Take off ${one.name}`}
+                    disabled={busy}
+                    onClick={() => onAct({ kind: "unequip", item: one.item })}
+                  >
+                    Take off
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {groups.map((group) => (
+        <section
+          key={group.id}
+          className="pack-group"
+          data-group={group.id}
+          aria-labelledby={`pack-group-${group.id}`}
+        >
+          <h3 id={`pack-group-${group.id}`} className="pack-group-heading">
+            {group.heading}
+          </h3>
+          <ul className="stacks">
+            {group.stacks.map((stack) => (
+              <li key={stack.item}>
+                <span>{stack.name}</span>
+                {stack.qty > 1 && <span className="dim"> ×{stack.qty}</span>}
+                {stack.use !== null && onAct !== undefined && (
+                  <button
+                    type="button"
+                    className="pack-use"
+                    aria-label={`${stack.use} ${stack.name}`}
+                    disabled={busy}
+                    onClick={() => onAct({ kind: "use", item: stack.item })}
+                  >
+                    {stack.use}
+                  </button>
+                )}
+                {stack.equip !== null && onAct !== undefined && (
+                  <button
+                    type="button"
+                    className="pack-use"
+                    aria-label={`${stack.equip} ${stack.name}`}
+                    disabled={busy}
+                    onClick={() => onAct({ kind: "equip", item: stack.item })}
+                  >
+                    {stack.equip}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </section>
   );
 }

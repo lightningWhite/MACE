@@ -136,6 +136,12 @@ export interface Option {
   available: boolean;
   /** Why it is unavailable, when the author wrote a reason. */
   hint: string | null;
+  /**
+   * Set when the option is about something carried: the engine keeps offering
+   * these in the menu for a terminal, but the Pack is where this front-end
+   * does them, so the story menu leaves them out.
+   */
+  item?: { kind: "use" | "equip" | "unequip"; id: string };
 }
 
 export interface Narrated {
@@ -716,6 +722,17 @@ export interface Carried {
   use: string | null;
   /** The equipment slot it goes in, or null: it cannot be worn or wielded. */
   wear: string | null;
+  /** "Wear" or "Wield" when it can be put on right now, else null. */
+  equip: string | null;
+}
+
+/** Something the player has on or in hand. */
+export interface Worn {
+  item: string;
+  name: string;
+  slot: string;
+  /** A weapon held rather than clothing worn. */
+  wielded: boolean;
 }
 
 export interface Entry {
@@ -1013,6 +1030,8 @@ export interface View {
   endedBecause: string | null;
   sheet: Sheet;
   carried: Carried[];
+  /** What is on or in hand; not part of the pack. */
+  worn: Worn[];
   journal: Entry[];
   atlas: Atlas;
   /**
@@ -1079,6 +1098,8 @@ export type Action =
   | { kind: "settings.crafting-help"; level: string | null }
   | { kind: "think" }
   | { kind: "use"; item: string }
+  | { kind: "equip"; item: string }
+  | { kind: "unequip"; item: string }
   | { kind: "craft"; using: string[]; targets: string[]; choice?: number }
   | { kind: "make"; recipe: string; using?: Record<string, string> };
 

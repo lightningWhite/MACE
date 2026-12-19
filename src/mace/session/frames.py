@@ -41,7 +41,7 @@ def frame(session_id: str, session: Session) -> dict[str, Any]:
     return {
         "session": session_id,
         "playing": session.playing,
-        "events": [event.record() for event in session.events],
+        "events": [event.wire() for event in session.events],
         "choices": list(session.offered),
         "view": session.view().record(),
     }

@@ -191,7 +191,7 @@ describe("prices the player has seen", () => {
       <MapView
         atlas={quoted()}
         carried={[
-          { item: "fantasy.core:grain", name: "Grain", qty: 0, value: 4, use: null, wear: null },
+          { item: "fantasy.core:grain", name: "Grain", qty: 0, value: 4, use: null, wear: null, equip: null },
         ]}
         onTravel={vi.fn()}
         busy={false}

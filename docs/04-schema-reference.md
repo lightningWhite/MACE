@@ -735,7 +735,12 @@ again. (From the general menu the menu is simply rebuilt.) In a fight it is
 refused, as every non-fight action is.
 
 The engine offers every usable thing in the player's pack as a menu option, and
-as a `use:<item>` response inside a fight. Using something costs no tick by
+as a `use:<item>` response inside a fight. Wearing, wielding and taking off are
+the same: menu options for a terminal, and the `equip` / `unequip` actions
+(`{"kind": "equip", "item": "<id>"}`) for a front-end with a pack. Each menu
+option about an item carries `item: {kind: use|equip|unequip, id}` on the wire
+(not in golden files), so a web story page can leave it out and let the Pack
+do it. Using something costs no tick by
 default, the way looking around does; a bandage that takes ten minutes says so
 with `advanceTime` among its own effects. Mid-fight it costs the *exchange* —
 the move that was coming lands unanswered — which is what makes a healing

@@ -9,7 +9,7 @@
 
 import { exposureCause, exposurePhrase, percent, statusWord } from "../exposure";
 import { needWord, relief } from "../needs";
-import type { Gauge, Sheet } from "../protocol";
+import type { Gauge, Sheet, Worn } from "../protocol";
 
 /**
  * A pool as a whole number that is zero only when it is. The engine ends the
@@ -115,7 +115,22 @@ function Needs({ sheet }: { sheet: Sheet }) {
   );
 }
 
-export function Character({ sheet }: { sheet: Sheet }) {
+/** What is on or in hand, by name. What each does is the pack's business. */
+function WornList({ worn }: { worn: Worn[] }) {
+  if (worn.length === 0) return null;
+  return (
+    <section className="worn" aria-label="Worn and wielded">
+      <h3 className="pack-group-heading">Worn and wielded</h3>
+      <ul className="stacks">
+        {worn.map((one) => (
+          <li key={one.item}>{one.name}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function Character({ sheet, worn = [] }: { sheet: Sheet; worn?: Worn[] }) {
   const pools = sheet.stats.filter((gauge) => gauge.role !== "ability");
   const abilities = sheet.stats.filter((gauge) => gauge.role === "ability");
 
@@ -136,6 +151,7 @@ export function Character({ sheet }: { sheet: Sheet }) {
           </div>
         ))}
       </dl>
+      <WornList worn={worn} />
       <Needs sheet={sheet} />
       <AgainstTheWeather sheet={sheet} />
     </section>

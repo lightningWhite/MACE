@@ -194,17 +194,20 @@ it("marks a need from band 2, with what relieves it, and not before", () => {
   );
 });
 
-it("opens the Character panel when a need mark is tapped", async () => {
+it("opens the Pack, not the Character panel, when a need mark is tapped", async () => {
   const onOpen = vi.fn();
+  const onExposure = vi.fn();
   render(
     <StatusLine
       status={status}
       sheet={sheet({
         needs: [{ need: "hunger", value: 60, band: 2, say: "hunger", relievedBy: [] }],
       })}
-      onExposure={onOpen}
+      onExposure={onExposure}
+      onNeed={onOpen}
     />,
   );
   await userEvent.click(document.querySelector("[data-need='hunger']") as HTMLElement);
   expect(onOpen).toHaveBeenCalledOnce();
+  expect(onExposure).not.toHaveBeenCalled();
 });

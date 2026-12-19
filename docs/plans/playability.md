@@ -216,7 +216,7 @@ don't enable it unchanged.
 
 - [x] D1 hunger and thirst in the engine, shown in the status bar and the
       character tab, with the cause and what relieves it (as exposure is).
-- [ ] D1b things are done from the Pack (below).
+- [x] D1b things are done from the Pack (below).
 - [ ] D2 on in Island Escape (hunger and thirst) and The Lost Heir (hunger),
       tuned with scripts across seeds; the walkthroughs still win.
 - [ ] ⏸ Ship; the owner plays the first days of Island Escape.
@@ -240,6 +240,10 @@ Decided:
   have to eat); the Character tab still shows the needs.
 - The Character tab lists what is worn and wielded (just names; what each
   does is F).
+- Open: starting `equipment` is not taken out of `inventory` (peasants-quest's
+  hook, dead-air's baton), so the Pack shows the wielded hook again with no
+  button; decide what starting equipment means (docs/07 or 04) in its own
+  step. It changes goldens.
 - Changes the wire: regenerate `frames.json`, run `check:pyodide`, say so.
   Existing golden files should not change; if marking menu options cannot
   avoid it, say so in the commit.

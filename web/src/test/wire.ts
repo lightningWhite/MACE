@@ -29,7 +29,10 @@ interface Recording {
 const wire = recording as unknown as Recording;
 
 export const opening: Frame = wire.opening;
-export const steps = wire.steps;
+/** The road to the troll. The pack's own steps come first in the recording. */
+export const steps = wire.steps.filter((one) => one.action.kind === "choose");
+/** Putting the hook away and taking it up again, from the Pack. */
+export const packSteps = wire.steps.filter((one) => one.action.kind !== "choose");
 export const fight = wire.fight;
 export const terminalKeys = wire.keys;
 export const winded = wire.winded;

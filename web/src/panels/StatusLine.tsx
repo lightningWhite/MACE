@@ -35,6 +35,7 @@ export function StatusLine({
   sheet = null,
   journey = null,
   onExposure,
+  onNeed,
 }: {
   status: WorldStatus | null;
   sheet?: Sheet | null;
@@ -42,6 +43,8 @@ export function StatusLine({
   journey?: Underway | null;
   /** Called when the exposure mark is tapped; App opens the Character panel. */
   onExposure?: () => void;
+  /** Called when a hunger or thirst mark is tapped; App opens the Pack. */
+  onNeed?: () => void;
 }) {
   const [unit, setUnit] = useState(unitPreference);
 
@@ -96,7 +99,7 @@ export function StatusLine({
           data-need={one.need}
           data-band={one.band}
           title={needLabel(one)}
-          onClick={onExposure}
+          onClick={onNeed}
         >
           <svg
             viewBox="0 0 24 24"

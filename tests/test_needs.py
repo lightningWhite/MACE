@@ -141,7 +141,9 @@ def test_modifiers_come_from_band_two_and_go_in_the_action_that_eats(
     ]
     assert ("stamina", "need:hunger", -3.0, "hunger") in held
     # Thirst's modifier is the multiplier the fixture wrote; its add stays 0.
-    thirst = [m for m in result.state.protagonist.modifiers if m.source == "need:thirst"]
+    thirst = [
+        m for m in result.state.protagonist.modifiers if m.source == "need:thirst"
+    ]
     assert [(m.stat, m.add, m.mult, m.label) for m in thirst] == [
         ("stamina", 0.0, 0.5, "thirst")
     ]
@@ -232,8 +234,8 @@ def test_library_bread_relieves_hunger_and_is_harmless_without_it() -> None:
     effects = bread.item.use.effects  # type: ignore[attr-defined]
     adjust = [e for e in effects if e.tag == "adjustNeed"]
     assert len(adjust) == 1
-    assert adjust[0].payload.need == "hunger"  # type: ignore[attr-defined]
-    assert adjust[0].payload.delta == -25  # type: ignore[attr-defined]
+    assert adjust[0].payload.need == "hunger"
+    assert adjust[0].payload.delta == -25
 
 
 def test_expressions_read_player_needs_and_zero_when_off(tmp_path: Path) -> None:
@@ -417,7 +419,8 @@ def test_the_terminal_words_a_change_and_shows_needs_on_the_character_screen(
 
     assert need_line({"need": "hunger", "band": 3, "from": 2}) == "You are starving."
     assert (
-        need_line({"need": "thirst", "band": 1, "from": 2}) == "You are only thirsty now."
+        need_line({"need": "thirst", "band": 1, "from": 2})
+        == "You are only thirsty now."
     )
     assert need_line({"need": "thirst", "band": 0, "from": 1}) == "Your thirst is gone."
 
@@ -559,9 +562,7 @@ def test_adjust_stat_on_effort_stops_at_the_cap_but_never_lowers(
     tmp_path: Path,
 ) -> None:
     def hungry(game: dict[str, Any], _doc: dict[str, Any]) -> None:
-        game["rules"].update(
-            survival=["hunger"], hunger={"start": 60, "perDay": 0}
-        )
+        game["rules"].update(survival=["hunger"], hunger={"start": 60, "perDay": 0})
 
     library = build(tmp_path, hungry)
     state = begun(library)

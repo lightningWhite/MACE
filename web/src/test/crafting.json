@@ -198,7 +198,8 @@
                 "qty": 2,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:driftwood-limb",
@@ -206,7 +207,8 @@
                 "qty": 2,
                 "value": 1.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:dry-grass",
@@ -214,7 +216,8 @@
                 "qty": 4,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:dry-twig",
@@ -222,7 +225,8 @@
                 "qty": 10,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:flint-nodule",
@@ -230,7 +234,8 @@
                 "qty": 1,
                 "value": 2.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:palm-frond",
@@ -238,7 +243,8 @@
                 "qty": 1,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:pocketknife",
@@ -246,7 +252,8 @@
                 "qty": 1,
                 "value": 3.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:wet-shirt",
@@ -254,9 +261,11 @@
                 "qty": 1,
                 "value": 1.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               }
             ],
+            "worn": [],
             "journal": [
               {
                 "quest": "first-night:through-the-first-night",
@@ -666,7 +675,8 @@
                 "qty": 2,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:driftwood-limb",
@@ -674,7 +684,8 @@
                 "qty": 2,
                 "value": 1.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:dry-grass",
@@ -682,7 +693,8 @@
                 "qty": 3,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:dry-twig",
@@ -690,7 +702,8 @@
                 "qty": 10,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:flint-nodule",
@@ -698,7 +711,8 @@
                 "qty": 1,
                 "value": 2.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:palm-frond",
@@ -706,7 +720,8 @@
                 "qty": 1,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:pocketknife",
@@ -714,7 +729,8 @@
                 "qty": 1,
                 "value": 3.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:wet-shirt",
@@ -722,9 +738,11 @@
                 "qty": 1,
                 "value": 1.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               }
             ],
+            "worn": [],
             "journal": [
               {
                 "quest": "first-night:through-the-first-night",
@@ -1214,7 +1232,8 @@
                 "qty": 2,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:driftwood-limb",
@@ -1222,7 +1241,8 @@
                 "qty": 2,
                 "value": 1.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:dry-grass",
@@ -1230,7 +1250,8 @@
                 "qty": 3,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:dry-twig",
@@ -1238,7 +1259,8 @@
                 "qty": 7,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:flint-nodule",
@@ -1246,7 +1268,8 @@
                 "qty": 1,
                 "value": 2.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:palm-frond",
@@ -1254,7 +1277,8 @@
                 "qty": 1,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:pocketknife",
@@ -1262,7 +1286,8 @@
                 "qty": 1,
                 "value": 3.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:wet-shirt",
@@ -1270,9 +1295,11 @@
                 "qty": 1,
                 "value": 1.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               }
             ],
+            "worn": [],
             "journal": [
               {
                 "quest": "first-night:through-the-first-night",
@@ -1816,7 +1843,8 @@
                 "qty": 2,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:driftwood-limb",
@@ -1824,7 +1852,8 @@
                 "qty": 1,
                 "value": 1.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:dry-grass",
@@ -1832,7 +1861,8 @@
                 "qty": 3,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:dry-twig",
@@ -1840,7 +1870,8 @@
                 "qty": 7,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:flint-nodule",
@@ -1848,7 +1879,8 @@
                 "qty": 1,
                 "value": 2.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:palm-frond",
@@ -1856,7 +1888,8 @@
                 "qty": 1,
                 "value": 0.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:pocketknife",
@@ -1864,7 +1897,8 @@
                 "qty": 1,
                 "value": 3.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               },
               {
                 "item": "first-night:wet-shirt",
@@ -1872,9 +1906,11 @@
                 "qty": 1,
                 "value": 1.0,
                 "use": null,
-                "wear": null
+                "wear": null,
+                "equip": null
               }
             ],
+            "worn": [],
             "journal": [
               {
                 "quest": "first-night:through-the-first-night",
@@ -2357,7 +2393,8 @@
           "qty": 3,
           "value": 2.0,
           "use": null,
-          "wear": null
+          "wear": null,
+          "equip": null
         },
         {
           "item": "spear-test:obsidian-blade",
@@ -2365,7 +2402,8 @@
           "qty": 2,
           "value": 40.0,
           "use": null,
-          "wear": null
+          "wear": null,
+          "equip": null
         },
         {
           "item": "spear-test:pebble",
@@ -2373,7 +2411,8 @@
           "qty": 1,
           "value": 0.0,
           "use": null,
-          "wear": null
+          "wear": null,
+          "equip": null
         },
         {
           "item": "spear-test:stick",
@@ -2381,7 +2420,8 @@
           "qty": 3,
           "value": 1.0,
           "use": null,
-          "wear": null
+          "wear": null,
+          "equip": null
         },
         {
           "item": "spear-test:vine",
@@ -2389,9 +2429,11 @@
           "qty": 3,
           "value": 1.0,
           "use": null,
-          "wear": null
+          "wear": null,
+          "equip": null
         }
       ],
+      "worn": [],
       "journal": [],
       "atlas": {
         "here": "spear-test:beach",
@@ -2572,7 +2614,8 @@
               "qty": 3,
               "value": 2.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:obsidian-blade",
@@ -2580,7 +2623,8 @@
               "qty": 2,
               "value": 40.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:pebble",
@@ -2588,7 +2632,8 @@
               "qty": 1,
               "value": 0.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:stick",
@@ -2596,7 +2641,8 @@
               "qty": 3,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:vine",
@@ -2604,9 +2650,11 @@
               "qty": 3,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             }
           ],
+          "worn": [],
           "journal": [],
           "atlas": {
             "here": "spear-test:beach",
@@ -2790,7 +2838,8 @@
               "qty": 3,
               "value": 2.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:obsidian-blade",
@@ -2798,7 +2847,8 @@
               "qty": 2,
               "value": 40.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:pebble",
@@ -2806,7 +2856,8 @@
               "qty": 1,
               "value": 0.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:stick",
@@ -2814,7 +2865,8 @@
               "qty": 3,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:vine",
@@ -2822,9 +2874,11 @@
               "qty": 3,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             }
           ],
+          "worn": [],
           "journal": [],
           "atlas": {
             "here": "spear-test:beach",
@@ -3019,7 +3073,8 @@
               "qty": 3,
               "value": 2.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:obsidian-blade",
@@ -3027,7 +3082,8 @@
               "qty": 2,
               "value": 40.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:pebble",
@@ -3035,7 +3091,8 @@
               "qty": 1,
               "value": 0.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:stick",
@@ -3043,7 +3100,8 @@
               "qty": 3,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:vine",
@@ -3051,9 +3109,11 @@
               "qty": 3,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             }
           ],
+          "worn": [],
           "journal": [],
           "atlas": {
             "here": "spear-test:beach",
@@ -3250,7 +3310,8 @@
               "qty": 3,
               "value": 2.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:obsidian-blade",
@@ -3258,7 +3319,8 @@
               "qty": 2,
               "value": 40.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:pebble",
@@ -3266,7 +3328,8 @@
               "qty": 1,
               "value": 0.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:stick",
@@ -3274,7 +3337,8 @@
               "qty": 3,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:vine",
@@ -3282,9 +3346,11 @@
               "qty": 3,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             }
           ],
+          "worn": [],
           "journal": [],
           "atlas": {
             "here": "spear-test:beach",
@@ -3483,7 +3549,8 @@
               "qty": 3,
               "value": 2.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:obsidian-blade",
@@ -3491,7 +3558,8 @@
               "qty": 2,
               "value": 40.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:pebble",
@@ -3499,7 +3567,8 @@
               "qty": 1,
               "value": 0.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:stick",
@@ -3507,7 +3576,8 @@
               "qty": 3,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:vine",
@@ -3515,9 +3585,11 @@
               "qty": 3,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             }
           ],
+          "worn": [],
           "journal": [],
           "atlas": {
             "here": "spear-test:beach",
@@ -3710,7 +3782,11 @@
               {
                 "prompt": "Wield Crude Spear",
                 "available": true,
-                "hint": null
+                "hint": null,
+                "item": {
+                  "kind": "equip",
+                  "id": "spear-test:crude-spear"
+                }
               }
             ]
           },
@@ -3783,7 +3859,8 @@
               "qty": 1,
               "value": 5.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": "Wield"
             },
             {
               "item": "spear-test:flint-shard",
@@ -3791,7 +3868,8 @@
               "qty": 3,
               "value": 2.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:obsidian-blade",
@@ -3799,7 +3877,8 @@
               "qty": 1,
               "value": 40.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:pebble",
@@ -3807,7 +3886,8 @@
               "qty": 1,
               "value": 0.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:stick",
@@ -3815,7 +3895,8 @@
               "qty": 2,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:vine",
@@ -3823,9 +3904,11 @@
               "qty": 2,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             }
           ],
+          "worn": [],
           "journal": [],
           "atlas": {
             "here": "spear-test:beach",
@@ -4066,7 +4149,11 @@
               {
                 "prompt": "Wield Crude Spear",
                 "available": true,
-                "hint": null
+                "hint": null,
+                "item": {
+                  "kind": "equip",
+                  "id": "spear-test:crude-spear"
+                }
               }
             ]
           },
@@ -4139,7 +4226,8 @@
               "qty": 2,
               "value": 5.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": "Wield"
             },
             {
               "item": "spear-test:flint-shard",
@@ -4147,7 +4235,8 @@
               "qty": 3,
               "value": 2.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:pebble",
@@ -4155,7 +4244,8 @@
               "qty": 1,
               "value": 0.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:stick",
@@ -4163,7 +4253,8 @@
               "qty": 1,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:vine",
@@ -4171,9 +4262,11 @@
               "qty": 1,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             }
           ],
+          "worn": [],
           "journal": [],
           "atlas": {
             "here": "spear-test:beach",
@@ -4337,7 +4430,11 @@
               {
                 "prompt": "Wield Crude Spear",
                 "available": true,
-                "hint": null
+                "hint": null,
+                "item": {
+                  "kind": "equip",
+                  "id": "spear-test:crude-spear"
+                }
               }
             ]
           },
@@ -4410,7 +4507,8 @@
               "qty": 2,
               "value": 5.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": "Wield"
             },
             {
               "item": "spear-test:flint-shard",
@@ -4418,7 +4516,8 @@
               "qty": 3,
               "value": 2.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:pebble",
@@ -4426,7 +4525,8 @@
               "qty": 1,
               "value": 0.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:stick",
@@ -4434,7 +4534,8 @@
               "qty": 1,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:vine",
@@ -4442,9 +4543,11 @@
               "qty": 1,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             }
           ],
+          "worn": [],
           "journal": [],
           "atlas": {
             "here": "spear-test:beach",
@@ -4619,7 +4722,11 @@
               {
                 "prompt": "Wield Crude Spear",
                 "available": true,
-                "hint": null
+                "hint": null,
+                "item": {
+                  "kind": "equip",
+                  "id": "spear-test:crude-spear"
+                }
               }
             ]
           },
@@ -4692,7 +4799,8 @@
               "qty": 2,
               "value": 5.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": "Wield"
             },
             {
               "item": "spear-test:flint-shard",
@@ -4700,7 +4808,8 @@
               "qty": 3,
               "value": 2.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:pebble",
@@ -4708,7 +4817,8 @@
               "qty": 1,
               "value": 0.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:stick",
@@ -4716,7 +4826,8 @@
               "qty": 1,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:vine",
@@ -4724,9 +4835,11 @@
               "qty": 1,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             }
           ],
+          "worn": [],
           "journal": [],
           "atlas": {
             "here": "spear-test:beach",
@@ -4950,7 +5063,11 @@
               {
                 "prompt": "Wield Crude Spear",
                 "available": true,
-                "hint": null
+                "hint": null,
+                "item": {
+                  "kind": "equip",
+                  "id": "spear-test:crude-spear"
+                }
               }
             ]
           },
@@ -5023,7 +5140,8 @@
               "qty": 3,
               "value": 5.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": "Wield"
             },
             {
               "item": "spear-test:flint-shard",
@@ -5031,7 +5149,8 @@
               "qty": 3,
               "value": 2.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:stick",
@@ -5039,9 +5158,11 @@
               "qty": 1,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             }
           ],
+          "worn": [],
           "journal": [],
           "atlas": {
             "here": "spear-test:beach",
@@ -5276,7 +5397,8 @@
               "qty": 3,
               "value": 5.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": "Wield"
             },
             {
               "item": "spear-test:flint-shard",
@@ -5284,7 +5406,8 @@
               "qty": 3,
               "value": 2.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:stick",
@@ -5292,9 +5415,11 @@
               "qty": 1,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             }
           ],
+          "worn": [],
           "journal": [],
           "atlas": {
             "here": "spear-test:beach",
@@ -5599,7 +5724,8 @@
               "qty": 3,
               "value": 5.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": "Wield"
             },
             {
               "item": "spear-test:flint-shard",
@@ -5607,7 +5733,8 @@
               "qty": 3,
               "value": 2.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:stick",
@@ -5615,9 +5742,11 @@
               "qty": 1,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             }
           ],
+          "worn": [],
           "journal": [],
           "atlas": {
             "here": "spear-test:beach",
@@ -5794,7 +5923,11 @@
               {
                 "prompt": "Wield Crude Spear",
                 "available": true,
-                "hint": null
+                "hint": null,
+                "item": {
+                  "kind": "equip",
+                  "id": "spear-test:crude-spear"
+                }
               }
             ]
           },
@@ -5867,7 +6000,8 @@
               "qty": 3,
               "value": 5.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": "Wield"
             },
             {
               "item": "spear-test:flint-shard",
@@ -5875,7 +6009,8 @@
               "qty": 3,
               "value": 2.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:stick",
@@ -5883,9 +6018,11 @@
               "qty": 1,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             }
           ],
+          "worn": [],
           "journal": [],
           "atlas": {
             "here": "spear-test:beach",
@@ -6059,7 +6196,11 @@
               {
                 "prompt": "Wield Crude Spear",
                 "available": true,
-                "hint": null
+                "hint": null,
+                "item": {
+                  "kind": "equip",
+                  "id": "spear-test:crude-spear"
+                }
               }
             ]
           },
@@ -6132,7 +6273,8 @@
               "qty": 3,
               "value": 5.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": "Wield"
             },
             {
               "item": "spear-test:flint-shard",
@@ -6140,7 +6282,8 @@
               "qty": 3,
               "value": 2.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "spear-test:stick",
@@ -6148,9 +6291,11 @@
               "qty": 1,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             }
           ],
+          "worn": [],
           "journal": [],
           "atlas": {
             "here": "spear-test:beach",

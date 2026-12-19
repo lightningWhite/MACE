@@ -149,3 +149,20 @@ it("shows no needs for a game without them", () => {
   render(<Character sheet={sheet([])} />);
   expect(document.querySelector(".needs")).toBeNull();
 });
+
+it("lists what is worn and wielded by name, and nothing when there is none", () => {
+  const { rerender } = render(
+    <Character
+      sheet={sheet([])}
+      worn={[
+        { item: "fn:knife", name: "Pocketknife", slot: "mainHand", wielded: true },
+        { item: "fn:cape", name: "Palm Cape", slot: "back", wielded: false },
+      ]}
+    />,
+  );
+  const list = screen.getByRole("region", { name: "Worn and wielded" });
+  expect(list.textContent).toContain("Pocketknife");
+  expect(list.textContent).toContain("Palm Cape");
+  rerender(<Character sheet={sheet([])} worn={[]} />);
+  expect(screen.queryByRole("region", { name: "Worn and wielded" })).toBeNull();
+});

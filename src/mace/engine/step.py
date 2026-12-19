@@ -28,6 +28,7 @@ from mace.engine.actions import (
     ChangeSpeed,
     Choose,
     Craft,
+    Equip,
     Haggle,
     Interact,
     Look,
@@ -36,6 +37,7 @@ from mace.engine.actions import (
     Think,
     Trade,
     Travel,
+    Unequip,
     Use,
     Wait,
 )
@@ -452,6 +454,9 @@ def _perform(action: Action, context: RuleContext, events: list[Event]) -> bool:
         state.pending = None
         return _run_scene(context.qualify(action.scene, "scenes"), context, events)
 
+    if isinstance(action, Equip | Unequip):
+        return _from_pack(action, context, events)
+
     if isinstance(action, Use):
         # A question a scene or an encounter has asked is still the question
         # after you have eaten something: the pack can be opened at any time,
@@ -472,10 +477,7 @@ def _perform(action: Action, context: RuleContext, events: list[Event]) -> bool:
             events.append(
                 ChoicesOffered(
                     kept.scene,
-                    tuple(
-                        ChoiceOffered(option.prompt, option.available, option.hint)
-                        for option in kept.options
-                    ),
+                    tuple(_offered(option) for option in kept.options),
                 )
             )
         return restart
@@ -658,14 +660,11 @@ def _choose(action: Choose, context: RuleContext, events: list[Event]) -> bool:
         return _use(option.use, context, events)
 
     if option.equip is not None:
-        drawn = equip_item(option.equip, context, events)
-        verb = "wield" if is_weapon(drawn) else "put on"
-        events.append(Narrated(f"You {verb} the {drawn.name}.", pause=False))
+        _equip(option.equip, context, events)
         return False
 
     if option.unequip is not None:
-        removed = unequip_worn(option.unequip, context, events)
-        events.append(Narrated(f"You take off the {removed.name}.", pause=False))
+        _unequip(option.unequip, context, events)
         return False
 
     if option.rest is not None:
@@ -859,6 +858,126 @@ def _fled(fight: CombatState, context: RuleContext, events: list[Event]) -> bool
             reason="you ran back the way you came",
         )
     )
+    return False
+
+
+def _offered(option: PendingChoice) -> ChoiceOffered:
+    """Describe one pending option for a `choices` event.
+
+    Parameters
+    ----------
+    option : PendingChoice
+        The option.
+
+    Returns
+    -------
+    ChoiceOffered
+        What a front-end is told, including whether it is about an item.
+    """
+    mark: tuple[str, str] | None = None
+    if option.use is not None:
+        mark = ("use", option.use)
+    elif option.equip is not None:
+        mark = ("equip", option.equip)
+    elif option.unequip is not None:
+        mark = ("unequip", option.unequip)
+    return ChoiceOffered(option.prompt, option.available, option.hint, mark)
+
+
+def _equip(item_id: str, context: RuleContext, events: list[Event]) -> None:
+    """Put something on or wield it, and say so.
+
+    The one place the menu's "Wear" and the `Equip` action both end up, so
+    they cannot disagree.
+
+    Parameters
+    ----------
+    item_id : str
+        Qualified entity id of the item.
+    context : RuleContext
+        The playthrough.
+    events : list of Event
+        Accumulator.
+    """
+    drawn = equip_item(item_id, context, events)
+    verb = "wield" if is_weapon(drawn) else "put on"
+    events.append(Narrated(f"You {verb} the {drawn.name}.", pause=False))
+
+
+def _unequip(item_id: str, context: RuleContext, events: list[Event]) -> None:
+    """Take something off, and say so.
+
+    Parameters
+    ----------
+    item_id : str
+        Qualified entity id of the item.
+    context : RuleContext
+        The playthrough.
+    events : list of Event
+        Accumulator.
+    """
+    removed = unequip_worn(item_id, context, events)
+    events.append(Narrated(f"You take off the {removed.name}.", pause=False))
+
+
+def _from_pack(
+    action: Equip | Unequip, context: RuleContext, events: list[Event]
+) -> bool:
+    """Wear, wield or take off something, as asked from the pack.
+
+    Checks what the menu would have offered: an item can be put on only if it
+    is carried, has a slot and is not already the one in it, and taken off
+    only if it is worn. A question a scene or an encounter has asked is kept,
+    as for `Use`: it is offered again with each option's availability as it
+    was computed before the equip, not recomputed.
+
+    Parameters
+    ----------
+    action : Equip or Unequip
+        What the player did.
+    context : RuleContext
+        The playthrough.
+    events : list of Event
+        Accumulator.
+
+    Returns
+    -------
+    bool
+        Whether the game should restart (never).
+
+    Raises
+    ------
+    RuleError
+        If it is not something the menu would have offered.
+    """
+    state = context.state
+    item_id = context.qualify(action.item, "entities")
+    if isinstance(action, Equip):
+        if item_id not in {found for found, _ in equippable(context)}:
+            definition = _item(item_id, context)
+            if definition.item is None or definition.item.equip_slot is None:
+                raise RuleError(
+                    f"`{definition.name}` is not something you can wear or wield"
+                )
+            if state.protagonist.inventory.get(item_id, 0) < 1:
+                raise RuleError(f"you have no {definition.name}")
+            raise RuleError(f"you already have the {definition.name} on")
+    elif item_id not in {found for found, _ in worn(context)}:
+        raise RuleError(f"you are not wearing `{_item(item_id, context).name}`")
+
+    kept = state.pending
+    if kept is not None and kept.scene == OPTIONS_MENU:
+        kept = None
+    state.pending = None
+    if isinstance(action, Equip):
+        _equip(item_id, context, events)
+    else:
+        _unequip(item_id, context, events)
+    if kept is not None and state.pending is None:
+        state.pending = kept
+        events.append(
+            ChoicesOffered(kept.scene, tuple(_offered(o) for o in kept.options))
+        )
     return False
 
 
@@ -2711,10 +2830,7 @@ def _offer_scene_choices(
     events.append(
         ChoicesOffered(
             scene_id,
-            tuple(
-                ChoiceOffered(option.prompt, option.available, option.hint)
-                for option in options
-            ),
+            tuple(_offered(option) for option in options),
         )
     )
 
@@ -3016,10 +3132,7 @@ def _offer_options(context: RuleContext, events: list[Event]) -> None:
     events.append(
         ChoicesOffered(
             OPTIONS_MENU,
-            tuple(
-                ChoiceOffered(option.prompt, option.available, option.hint)
-                for option in options
-            ),
+            tuple(_offered(option) for option in options),
         )
     )
 

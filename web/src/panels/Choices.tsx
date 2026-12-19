@@ -6,6 +6,9 @@
  * would hide the hint, which is the part that tells the player what to go and
  * do about it.
  *
+ * Options about something carried (`item`) are left out: the Pack does those.
+ * The ones left keep the engine's own index, so nothing is renumbered.
+ *
  * Options are sent by index. A live client has the menu it is looking at, and
  * the index is what a `choices` event's ordering means. Prompts are for
  * things written down to outlive their content, which a click is not.
@@ -22,13 +25,22 @@ export function Choices({
   onChoose: (index: number) => void;
   busy: boolean;
 }) {
-  if (options.length === 0) {
-    return <p className="empty">There is nothing to do here.</p>;
+  const shown = options.flatMap((option, index) =>
+    option.item === undefined ? [{ option, index }] : [],
+  );
+  if (shown.length === 0) {
+    return (
+      <p className="empty">
+        {options.length === 0
+          ? "There is nothing to do here."
+          : "Nothing to do here but what's in your Pack."}
+      </p>
+    );
   }
 
   return (
     <ul className="choices">
-      {options.map((option, index) => (
+      {shown.map(({ option, index }) => (
         <li key={`${index}-${option.prompt}`}>
           <button
             type="button"

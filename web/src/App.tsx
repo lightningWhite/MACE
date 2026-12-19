@@ -691,6 +691,7 @@ export function App({
             sheet={frame.view.sheet}
             journey={frame.view.atlas.journey}
             onExposure={() => open("character")}
+            onNeed={() => open("pack")}
           />
         )}
         {/* A connection that isn't right is worth knowing about on any tab;
@@ -881,16 +882,19 @@ export function App({
             )}
           </div>
         )}
-        {panel === "character" && <Character sheet={frame.view.sheet} />}
+        {panel === "character" && (
+          <Character sheet={frame.view.sheet} worn={frame.view.worn} />
+        )}
         {panel === "pack" && (
           <Pack
             carried={frame.view.carried}
+            worn={frame.view.worn}
             busy={busy || fight !== null || holding}
-            onUse={(item) => {
+            onAct={(action) => {
               // The result is told in the story, so a phone's sheet comes
               // down to show it, the way a journey from the map does.
               setSheet(false);
-              answer({ kind: "use", item });
+              answer(action);
             }}
           />
         )}

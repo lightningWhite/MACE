@@ -97,12 +97,20 @@
           {
             "prompt": "Use Bread",
             "available": true,
-            "hint": null
+            "hint": null,
+            "item": {
+              "kind": "use",
+              "id": "fantasy.core:bread"
+            }
           },
           {
             "prompt": "Take off Reaping Hook",
             "available": true,
-            "hint": null
+            "hint": null,
+            "item": {
+              "kind": "unequip",
+              "id": "peasants-quest:reaping-hook"
+            }
           }
         ]
       },
@@ -217,7 +225,8 @@
           "qty": 4,
           "value": 2.0,
           "use": "Use",
-          "wear": null
+          "wear": null,
+          "equip": null
         },
         {
           "item": "fantasy.core:gold",
@@ -225,7 +234,8 @@
           "qty": 4,
           "value": 1.0,
           "use": null,
-          "wear": null
+          "wear": null,
+          "equip": null
         },
         {
           "item": "peasants-quest:reaping-hook",
@@ -233,7 +243,16 @@
           "qty": 1,
           "value": 3.0,
           "use": null,
-          "wear": "mainHand"
+          "wear": "mainHand",
+          "equip": null
+        }
+      ],
+      "worn": [
+        {
+          "item": "peasants-quest:reaping-hook",
+          "name": "Reaping Hook",
+          "slot": "mainHand",
+          "wielded": true
         }
       ],
       "journal": [
@@ -360,6 +379,657 @@
   "steps": [
     {
       "action": {
+        "kind": "unequip",
+        "item": "peasants-quest:reaping-hook"
+      },
+      "frame": {
+        "session": "fixture",
+        "playing": true,
+        "events": [
+          {
+            "kind": "inventory.changed",
+            "actor": "peasants-quest:letholin",
+            "item": "peasants-quest:reaping-hook",
+            "delta": 1,
+            "quantity": 2
+          },
+          {
+            "kind": "narrate",
+            "text": "You take off the Reaping Hook.",
+            "pause": false,
+            "role": "say"
+          },
+          {
+            "kind": "choices",
+            "scene": "",
+            "options": [
+              {
+                "prompt": "Deal with Mereth over the barley",
+                "available": true,
+                "hint": null
+              },
+              {
+                "prompt": "Say goodbye to Hallam",
+                "available": true,
+                "hint": null
+              },
+              {
+                "prompt": "Travel to Trader's Post",
+                "available": true,
+                "hint": null
+              },
+              {
+                "prompt": "Take the north road",
+                "available": true,
+                "hint": null
+              },
+              {
+                "prompt": "Use Bread",
+                "available": true,
+                "hint": null,
+                "item": {
+                  "kind": "use",
+                  "id": "fantasy.core:bread"
+                }
+              },
+              {
+                "prompt": "Wield Reaping Hook",
+                "available": true,
+                "hint": null,
+                "item": {
+                  "kind": "equip",
+                  "id": "peasants-quest:reaping-hook"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "world.status",
+            "tick": 20,
+            "day": 1,
+            "dayPart": "day",
+            "season": "autumn",
+            "time": "10:00",
+            "location": "peasants-quest:fenmoor",
+            "place": "Fenmoor",
+            "region": "peasants-quest:the-lowlands",
+            "weather": "fantasy.core:drizzle",
+            "sky": "drizzle",
+            "temperature": 5.94,
+            "temperatureUnit": "celsius",
+            "light": 0.8,
+            "indoors": false,
+            "exposure": 0.0
+          }
+        ],
+        "choices": [
+          "Deal with Mereth over the barley",
+          "Say goodbye to Hallam",
+          "Travel to Trader's Post",
+          "Take the north road",
+          "Use Bread",
+          "Wield Reaping Hook"
+        ],
+        "view": {
+          "pack": "peasants-quest",
+          "tick": 20,
+          "outcome": "playing",
+          "endedBecause": null,
+          "sheet": {
+            "entity": "peasants-quest:letholin",
+            "name": "Letholin",
+            "background": "peasants-quest:farmhand",
+            "stats": [
+              {
+                "stat": "hitpoints",
+                "value": 50.0,
+                "maximum": 50.0,
+                "role": "vital"
+              },
+              {
+                "stat": "stamina",
+                "value": 40.0,
+                "maximum": 40.0,
+                "role": "effort"
+              },
+              {
+                "stat": "charisma",
+                "value": 19.0,
+                "maximum": null,
+                "role": "ability"
+              },
+              {
+                "stat": "endurance",
+                "value": 36.0,
+                "maximum": null,
+                "role": "ability"
+              },
+              {
+                "stat": "speed",
+                "value": 41.0,
+                "maximum": null,
+                "role": "ability"
+              },
+              {
+                "stat": "stealth",
+                "value": 18.0,
+                "maximum": null,
+                "role": "ability"
+              },
+              {
+                "stat": "strength",
+                "value": 40.0,
+                "maximum": null,
+                "role": "ability"
+              }
+            ],
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [
+              {
+                "tag": "wet",
+                "say": "wet",
+                "keptOff": 0.0,
+                "biting": true
+              }
+            ],
+            "shelteredBy": [],
+            "exposureTrend": "rising",
+            "exposureBand": 0,
+            "exposureStatus": "exposed",
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
+          },
+          "carried": [
+            {
+              "item": "fantasy.core:bread",
+              "name": "Bread",
+              "qty": 4,
+              "value": 2.0,
+              "use": "Use",
+              "wear": null,
+              "equip": null
+            },
+            {
+              "item": "fantasy.core:gold",
+              "name": "Gold",
+              "qty": 4,
+              "value": 1.0,
+              "use": null,
+              "wear": null,
+              "equip": null
+            },
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "qty": 2,
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand",
+              "equip": "Wield"
+            }
+          ],
+          "worn": [],
+          "journal": [
+            {
+              "quest": "peasants-quest:the-kings-summons",
+              "name": "The King's Summons",
+              "summary": "Reach Hagan's Castle within seven days.",
+              "status": "active",
+              "stage": "travel",
+              "journal": "Get to Hagan's Castle. You have seven days, and you have already used one.",
+              "startedAtTick": 20
+            }
+          ],
+          "atlas": {
+            "here": "peasants-quest:fenmoor",
+            "places": [
+              {
+                "location": "peasants-quest:fenmoor",
+                "name": "Fenmoor",
+                "standing": "here",
+                "region": "peasants-quest:the-lowlands",
+                "weather": "fantasy.core:drizzle",
+                "sky": "drizzle",
+                "indoors": false,
+                "choice": null,
+                "prices": {},
+                "x": 0.0,
+                "y": 120.0,
+                "elevation": 40.0,
+                "madeHere": []
+              },
+              {
+                "location": "peasants-quest:hagans-castle",
+                "name": "Hagan's Castle",
+                "standing": "known",
+                "region": "peasants-quest:the-marches",
+                "weather": "fantasy.core:light-snow",
+                "sky": "light snow",
+                "indoors": false,
+                "choice": 3,
+                "prices": {},
+                "x": 20.0,
+                "y": 0.0,
+                "elevation": 460.0,
+                "madeHere": []
+              },
+              {
+                "location": "peasants-quest:traders-post",
+                "name": "Trader's Post",
+                "standing": "known",
+                "region": "peasants-quest:the-lowlands",
+                "weather": "fantasy.core:drizzle",
+                "sky": "drizzle",
+                "indoors": true,
+                "choice": 2,
+                "prices": {},
+                "x": -60.0,
+                "y": 160.0,
+                "elevation": 40.0,
+                "madeHere": []
+              }
+            ],
+            "roads": [
+              {
+                "route": "peasants-quest:north-road",
+                "name": "The North Road",
+                "from": "peasants-quest:fenmoor",
+                "to": "peasants-quest:hagans-castle",
+                "bidirectional": true,
+                "ticks": 6,
+                "closed": false,
+                "reason": null
+              },
+              {
+                "route": "peasants-quest:south-track",
+                "name": "The Trader's Track",
+                "from": "peasants-quest:fenmoor",
+                "to": "peasants-quest:traders-post",
+                "bidirectional": true,
+                "ticks": 2,
+                "closed": false,
+                "reason": null
+              }
+            ],
+            "journey": null,
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              }
+            ]
+          },
+          "submap": null,
+          "stall": null,
+          "timePressure": 1.0,
+          "combatMode": "tactical",
+          "here": []
+        }
+      }
+    },
+    {
+      "action": {
+        "kind": "equip",
+        "item": "peasants-quest:reaping-hook"
+      },
+      "frame": {
+        "session": "fixture",
+        "playing": true,
+        "events": [
+          {
+            "kind": "inventory.changed",
+            "actor": "peasants-quest:letholin",
+            "item": "peasants-quest:reaping-hook",
+            "delta": -1,
+            "quantity": 1
+          },
+          {
+            "kind": "narrate",
+            "text": "You wield the Reaping Hook.",
+            "pause": false,
+            "role": "say"
+          },
+          {
+            "kind": "choices",
+            "scene": "",
+            "options": [
+              {
+                "prompt": "Deal with Mereth over the barley",
+                "available": true,
+                "hint": null
+              },
+              {
+                "prompt": "Say goodbye to Hallam",
+                "available": true,
+                "hint": null
+              },
+              {
+                "prompt": "Travel to Trader's Post",
+                "available": true,
+                "hint": null
+              },
+              {
+                "prompt": "Take the north road",
+                "available": true,
+                "hint": null
+              },
+              {
+                "prompt": "Use Bread",
+                "available": true,
+                "hint": null,
+                "item": {
+                  "kind": "use",
+                  "id": "fantasy.core:bread"
+                }
+              },
+              {
+                "prompt": "Take off Reaping Hook",
+                "available": true,
+                "hint": null,
+                "item": {
+                  "kind": "unequip",
+                  "id": "peasants-quest:reaping-hook"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "world.status",
+            "tick": 20,
+            "day": 1,
+            "dayPart": "day",
+            "season": "autumn",
+            "time": "10:00",
+            "location": "peasants-quest:fenmoor",
+            "place": "Fenmoor",
+            "region": "peasants-quest:the-lowlands",
+            "weather": "fantasy.core:drizzle",
+            "sky": "drizzle",
+            "temperature": 5.94,
+            "temperatureUnit": "celsius",
+            "light": 0.8,
+            "indoors": false,
+            "exposure": 0.0
+          }
+        ],
+        "choices": [
+          "Deal with Mereth over the barley",
+          "Say goodbye to Hallam",
+          "Travel to Trader's Post",
+          "Take the north road",
+          "Use Bread",
+          "Take off Reaping Hook"
+        ],
+        "view": {
+          "pack": "peasants-quest",
+          "tick": 20,
+          "outcome": "playing",
+          "endedBecause": null,
+          "sheet": {
+            "entity": "peasants-quest:letholin",
+            "name": "Letholin",
+            "background": "peasants-quest:farmhand",
+            "stats": [
+              {
+                "stat": "hitpoints",
+                "value": 50.0,
+                "maximum": 50.0,
+                "role": "vital"
+              },
+              {
+                "stat": "stamina",
+                "value": 40.0,
+                "maximum": 40.0,
+                "role": "effort"
+              },
+              {
+                "stat": "charisma",
+                "value": 19.0,
+                "maximum": null,
+                "role": "ability"
+              },
+              {
+                "stat": "endurance",
+                "value": 36.0,
+                "maximum": null,
+                "role": "ability"
+              },
+              {
+                "stat": "speed",
+                "value": 41.0,
+                "maximum": null,
+                "role": "ability"
+              },
+              {
+                "stat": "stealth",
+                "value": 18.0,
+                "maximum": null,
+                "role": "ability"
+              },
+              {
+                "stat": "strength",
+                "value": 40.0,
+                "maximum": null,
+                "role": "ability"
+              }
+            ],
+            "exposure": 0.0,
+            "protection": {
+              "cold": 0.0,
+              "wet": 0.0,
+              "severe": 0.0
+            },
+            "hazards": [
+              {
+                "tag": "wet",
+                "say": "wet",
+                "keptOff": 0.0,
+                "biting": true
+              }
+            ],
+            "shelteredBy": [],
+            "exposureTrend": "rising",
+            "exposureBand": 0,
+            "exposureStatus": "exposed",
+            "hazardSay": {
+              "cold": "cold",
+              "wet": "wet",
+              "severe": "severe"
+            }
+          },
+          "carried": [
+            {
+              "item": "fantasy.core:bread",
+              "name": "Bread",
+              "qty": 4,
+              "value": 2.0,
+              "use": "Use",
+              "wear": null,
+              "equip": null
+            },
+            {
+              "item": "fantasy.core:gold",
+              "name": "Gold",
+              "qty": 4,
+              "value": 1.0,
+              "use": null,
+              "wear": null,
+              "equip": null
+            },
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "qty": 1,
+              "value": 3.0,
+              "use": null,
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
+            }
+          ],
+          "journal": [
+            {
+              "quest": "peasants-quest:the-kings-summons",
+              "name": "The King's Summons",
+              "summary": "Reach Hagan's Castle within seven days.",
+              "status": "active",
+              "stage": "travel",
+              "journal": "Get to Hagan's Castle. You have seven days, and you have already used one.",
+              "startedAtTick": 20
+            }
+          ],
+          "atlas": {
+            "here": "peasants-quest:fenmoor",
+            "places": [
+              {
+                "location": "peasants-quest:fenmoor",
+                "name": "Fenmoor",
+                "standing": "here",
+                "region": "peasants-quest:the-lowlands",
+                "weather": "fantasy.core:drizzle",
+                "sky": "drizzle",
+                "indoors": false,
+                "choice": null,
+                "prices": {},
+                "x": 0.0,
+                "y": 120.0,
+                "elevation": 40.0,
+                "madeHere": []
+              },
+              {
+                "location": "peasants-quest:hagans-castle",
+                "name": "Hagan's Castle",
+                "standing": "known",
+                "region": "peasants-quest:the-marches",
+                "weather": "fantasy.core:light-snow",
+                "sky": "light snow",
+                "indoors": false,
+                "choice": 3,
+                "prices": {},
+                "x": 20.0,
+                "y": 0.0,
+                "elevation": 460.0,
+                "madeHere": []
+              },
+              {
+                "location": "peasants-quest:traders-post",
+                "name": "Trader's Post",
+                "standing": "known",
+                "region": "peasants-quest:the-lowlands",
+                "weather": "fantasy.core:drizzle",
+                "sky": "drizzle",
+                "indoors": true,
+                "choice": 2,
+                "prices": {},
+                "x": -60.0,
+                "y": 160.0,
+                "elevation": 40.0,
+                "madeHere": []
+              }
+            ],
+            "roads": [
+              {
+                "route": "peasants-quest:north-road",
+                "name": "The North Road",
+                "from": "peasants-quest:fenmoor",
+                "to": "peasants-quest:hagans-castle",
+                "bidirectional": true,
+                "ticks": 6,
+                "closed": false,
+                "reason": null
+              },
+              {
+                "route": "peasants-quest:south-track",
+                "name": "The Trader's Track",
+                "from": "peasants-quest:fenmoor",
+                "to": "peasants-quest:traders-post",
+                "bidirectional": true,
+                "ticks": 2,
+                "closed": false,
+                "reason": null
+              }
+            ],
+            "journey": null,
+            "features": [
+              {
+                "feature": "peasants-quest:the-northwood",
+                "name": "The Northwood",
+                "kind": "forest",
+                "shape": "area",
+                "points": [
+                  [
+                    -70.0,
+                    22.0
+                  ],
+                  [
+                    45.0,
+                    12.0
+                  ],
+                  [
+                    80.0,
+                    85.0
+                  ],
+                  [
+                    20.0,
+                    100.0
+                  ],
+                  [
+                    -60.0,
+                    90.0
+                  ]
+                ]
+              }
+            ]
+          },
+          "submap": null,
+          "stall": null,
+          "timePressure": 1.0,
+          "combatMode": "tactical",
+          "here": []
+        }
+      }
+    },
+    {
+      "action": {
         "kind": "choose",
         "prompt": "Take the north road"
       },
@@ -458,12 +1128,20 @@
               {
                 "prompt": "Use Bread",
                 "available": true,
-                "hint": null
+                "hint": null,
+                "item": {
+                  "kind": "use",
+                  "id": "fantasy.core:bread"
+                }
               },
               {
                 "prompt": "Take off Reaping Hook",
                 "available": true,
-                "hint": null
+                "hint": null,
+                "item": {
+                  "kind": "unequip",
+                  "id": "peasants-quest:reaping-hook"
+                }
               }
             ]
           },
@@ -572,7 +1250,8 @@
               "qty": 4,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -580,7 +1259,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -588,7 +1268,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -933,7 +1622,8 @@
               "qty": 4,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -941,7 +1631,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -949,7 +1640,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -1425,7 +2125,8 @@
               "qty": 4,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -1433,7 +2134,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -1441,7 +2143,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -1723,12 +2434,20 @@
               {
                 "prompt": "Use Bread",
                 "available": true,
-                "hint": null
+                "hint": null,
+                "item": {
+                  "kind": "use",
+                  "id": "fantasy.core:bread"
+                }
               },
               {
                 "prompt": "Take off Reaping Hook",
                 "available": true,
-                "hint": null
+                "hint": null,
+                "item": {
+                  "kind": "unequip",
+                  "id": "peasants-quest:reaping-hook"
+                }
               }
             ]
           },
@@ -1837,7 +2556,8 @@
               "qty": 4,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -1845,7 +2565,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -1853,7 +2574,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -2198,7 +2928,8 @@
               "qty": 4,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -2206,7 +2937,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -2214,7 +2946,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -2690,7 +3431,8 @@
               "qty": 4,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -2698,7 +3440,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -2706,7 +3449,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -3141,7 +3893,8 @@
               "qty": 4,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -3149,7 +3902,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -3157,7 +3911,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -3592,7 +4355,8 @@
               "qty": 4,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -3600,7 +4364,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -3608,7 +4373,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -3927,12 +4701,20 @@
               {
                 "prompt": "Use Bread",
                 "available": true,
-                "hint": null
+                "hint": null,
+                "item": {
+                  "kind": "use",
+                  "id": "fantasy.core:bread"
+                }
               },
               {
                 "prompt": "Take off Reaping Hook",
                 "available": true,
-                "hint": null
+                "hint": null,
+                "item": {
+                  "kind": "unequip",
+                  "id": "peasants-quest:reaping-hook"
+                }
               }
             ]
           },
@@ -4041,7 +4823,8 @@
               "qty": 2,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -4049,7 +4832,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -4057,7 +4841,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -4402,7 +5195,8 @@
               "qty": 2,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -4410,7 +5204,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -4418,7 +5213,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -4894,7 +5698,8 @@
               "qty": 2,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -4902,7 +5707,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -4910,7 +5716,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -5345,7 +6160,8 @@
               "qty": 2,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -5353,7 +6169,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -5361,7 +6178,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -5796,7 +6622,8 @@
               "qty": 2,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -5804,7 +6631,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -5812,7 +6640,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -6247,7 +7084,8 @@
               "qty": 2,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -6255,7 +7093,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -6263,7 +7102,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -6698,7 +7546,8 @@
               "qty": 2,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -6706,7 +7555,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -6714,7 +7564,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -7149,7 +8008,8 @@
               "qty": 2,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -7157,7 +8017,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -7165,7 +8026,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -7600,7 +8470,8 @@
               "qty": 2,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -7608,7 +8479,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -7616,7 +8488,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -8043,7 +8924,8 @@
               "qty": 2,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -8051,7 +8933,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -8059,7 +8942,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -8486,7 +9378,8 @@
               "qty": 2,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -8494,7 +9387,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -8502,7 +9396,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -8937,7 +9840,8 @@
               "qty": 2,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -8945,7 +9849,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -8953,7 +9858,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -9388,7 +10302,8 @@
               "qty": 2,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -9396,7 +10311,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -9404,7 +10320,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -9790,7 +10715,8 @@
               "qty": 2,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -9798,7 +10724,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -9806,7 +10733,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [
@@ -10232,7 +11168,8 @@
               "qty": 2,
               "value": 2.0,
               "use": "Use",
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "fantasy.core:gold",
@@ -10240,7 +11177,8 @@
               "qty": 4,
               "value": 1.0,
               "use": null,
-              "wear": null
+              "wear": null,
+              "equip": null
             },
             {
               "item": "peasants-quest:reaping-hook",
@@ -10248,7 +11186,16 @@
               "qty": 1,
               "value": 3.0,
               "use": null,
-              "wear": "mainHand"
+              "wear": "mainHand",
+              "equip": null
+            }
+          ],
+          "worn": [
+            {
+              "item": "peasants-quest:reaping-hook",
+              "name": "Reaping Hook",
+              "slot": "mainHand",
+              "wielded": true
             }
           ],
           "journal": [

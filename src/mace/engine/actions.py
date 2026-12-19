@@ -29,6 +29,7 @@ __all__ = [
     "ChangeSpeed",
     "Choose",
     "Craft",
+    "Equip",
     "Haggle",
     "Interact",
     "Look",
@@ -36,6 +37,7 @@ __all__ = [
     "Respond",
     "Trade",
     "Travel",
+    "Unequip",
     "Use",
     "Wait",
     "decode",
@@ -167,6 +169,43 @@ class Use(BaseAction):
     """
 
     kind: ClassVar[str] = "use"
+    item: str
+
+    def payload(self) -> dict[str, Any]:
+        return {"item": self.item}
+
+
+@dataclass(frozen=True, slots=True)
+class Equip(BaseAction):
+    """Put on or wield something you are carrying.
+
+    The same thing the menu's "Wear" and "Wield" options do, without needing
+    the menu: a front-end with a pack panel offers it from there.
+
+    Attributes
+    ----------
+    item : str
+        The item reference, bare or qualified.
+    """
+
+    kind: ClassVar[str] = "equip"
+    item: str
+
+    def payload(self) -> dict[str, Any]:
+        return {"item": self.item}
+
+
+@dataclass(frozen=True, slots=True)
+class Unequip(BaseAction):
+    """Take off or put away something you are wearing or wielding.
+
+    Attributes
+    ----------
+    item : str
+        The item reference, bare or qualified.
+    """
+
+    kind: ClassVar[str] = "unequip"
     item: str
 
     def payload(self) -> dict[str, Any]:
@@ -415,6 +454,7 @@ Action = (
     | ChangeSpeed
     | Choose
     | Craft
+    | Equip
     | Haggle
     | Interact
     | Look
@@ -423,6 +463,7 @@ Action = (
     | Think
     | Trade
     | Travel
+    | Unequip
     | Use
     | Wait
 )
@@ -436,6 +477,7 @@ ACTIONS: dict[str, type[BaseAction]] = {
         ChangeSpeed,
         Choose,
         Craft,
+        Equip,
         Haggle,
         Interact,
         Look,
@@ -444,6 +486,7 @@ ACTIONS: dict[str, type[BaseAction]] = {
         Think,
         Trade,
         Travel,
+        Unequip,
         Use,
         Wait,
     )
@@ -514,6 +557,7 @@ def decode(record: dict[str, Any], *, offered: Sequence[str] | None = None) -> A
         | ChangeSpeed
         | Choose
         | Craft
+        | Equip
         | Haggle
         | Interact
         | Look
@@ -522,6 +566,7 @@ def decode(record: dict[str, Any], *, offered: Sequence[str] | None = None) -> A
         | Think
         | Trade
         | Travel
+        | Unequip
         | Use
         | Wait,
     )
