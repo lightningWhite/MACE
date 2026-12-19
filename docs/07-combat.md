@@ -116,6 +116,10 @@ irrelevant** — and it's why stats can never be enough on their own.
 profile forty times gets a window 20% wider, which is the character learning
 trolls alongside the player.
 
+`combat.begin` also introduces each combatant: its entity `description` and
+the display name of the weapon it wields (`wielding`), both read from content
+and null when there is none, so a front-end can say who the player faces.
+
 The same familiarity gates what `combat.begin` says about an opponent's
 stats, so a player learns an enemy's numbers the same way they learn its
 patterns. A stranger's `strength`/`speed` are never shown, the same as

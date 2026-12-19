@@ -13,6 +13,7 @@
  */
 
 import type { CombatBegan, CombatEnded, CombatResolved, CombatTell } from "../protocol";
+import { Foes } from "./Intro";
 import { amount, FINISHED, local, RESULTS } from "../transcript";
 
 /** One exchange, and the tell it answered (null if the panel never saw it). */
@@ -119,6 +120,9 @@ export function Aftermath({ fought, onContinue }: { fought: Fought; onContinue: 
         {HEADLINES[ended.outcome] ?? ended.outcome}
       </h2>
       <p className="aftermath-said">{FINISHED[ended.outcome] ?? ""}</p>
+      {/* An auto fight is over inside one frame, so this is the only place
+          the player is told who they faced. */}
+      {began.mode === "auto" && <Foes began={began} />}
 
       {last !== null && (
         <p className="aftermath-last">

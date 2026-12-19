@@ -33,6 +33,49 @@ async function play(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole("button", { name: /Farmhand/ }));
   await user.click(screen.getByRole("button", { name: "Begin" }));
   await screen.findByText(/You are a peasant/);
+  await pastPauses(user);
+}
+
+/**
+ * Click a choice, tapping Continue first for however long the story holds it
+ * back (an author's `pause`).
+ */
+async function pick(user: ReturnType<typeof userEvent.setup>, name: RegExp | string) {
+  for (let held = 0; held < 6; held += 1) {
+    const found = await waitFor(() => {
+      const option = screen.queryByRole("button", { name });
+      const more = screen.queryByRole("button", { name: "Continue" });
+      if (option === null && more === null) throw new Error("nothing to click yet");
+      return option ?? more!;
+    });
+    await user.click(found);
+    if (found.textContent !== "Continue") return;
+  }
+}
+
+/** Tap Continue until the named button is on the page, leaving it unclicked. */
+async function pickUntil(user: ReturnType<typeof userEvent.setup>, name: RegExp | string) {
+  for (let held = 0; held < 6; held += 1) {
+    await waitFor(() => {
+      if (
+        screen.queryByRole("button", { name }) === null &&
+        screen.queryByRole("button", { name: "Continue" }) === null
+      ) {
+        throw new Error("nothing to click yet");
+      }
+    });
+    if (screen.queryByRole("button", { name }) !== null) return;
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+  }
+}
+
+/** Tap Continue for as long as the story is holding something back. */
+async function pastPauses(user: ReturnType<typeof userEvent.setup>) {
+  for (let held = 0; held < 5; held += 1) {
+    const more = screen.queryByRole("button", { name: "Continue" });
+    if (more === null) return;
+    await user.click(more);
+  }
 }
 
 beforeEach(() => {
@@ -262,7 +305,8 @@ describe("the game", () => {
     await play(user);
 
     await user.click(screen.getByRole("button", { name: /Take the north road/ }));
-    await user.click(await screen.findByRole("button", { name: /Speak to the troll/ }));
+    await pick(user, /Speak to the troll/);
+    await pickUntil(user, /Pay the toll/);
 
     const toll = await screen.findByRole("button", { name: /Pay the toll/ });
     expect(toll).toHaveProperty("disabled", true);
@@ -424,7 +468,9 @@ describe("keyboard play", () => {
     const user = userEvent.setup();
     stub(fakeService());
     render(<App />);
-    await play(user);
+    await user.click(await screen.findByRole("button", { name: /Farmhand/ }));
+    await user.click(screen.getByRole("button", { name: "Begin" }));
+    await screen.findByText(/You are a peasant/);
 
     // The player is reading. Nothing has stolen the caret.
     expect(document.activeElement?.className).not.toContain("choice");
@@ -593,6 +639,84 @@ describe("the layout", () => {
   });
 });
 
+/** The recorded opening with its narration replaced by the given lines. */
+function told(lines: Array<[string, boolean]>, over: Partial<typeof opening> = {}) {
+  const events = opening.events.filter((event) => event.kind !== "narrate");
+  const said = lines.map(([text, pause]) => ({
+    kind: "narrate" as const,
+    text,
+    pause,
+    role: "say" as const,
+  }));
+  return { ...opening, ...over, events: [...said, ...events] };
+}
+
+describe("pause", () => {
+  it("steps through two pauses in one frame, one tap each, with focus after", async () => {
+    const user = userEvent.setup();
+    stub(
+      fakeService({
+        opening: told([
+          ["First beat.", true],
+          ["Second beat.", true],
+          ["Third beat.", false],
+        ]),
+      }),
+    );
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: /Farmhand/ }));
+    await user.click(screen.getByRole("button", { name: "Begin" }));
+    await screen.findByText("First beat.");
+    expect(screen.queryByText("Second beat.")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await screen.findByText("Second beat.");
+    expect(screen.queryByText("Third beat.")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Take the north road/ })).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await screen.findByText("Third beat.");
+    expect(screen.getByRole("button", { name: /Take the north road/ })).toBeTruthy();
+    expect(document.activeElement?.tagName).toBe("BUTTON");
+  });
+
+  it("does not hold the ending behind a pause", async () => {
+    const user = userEvent.setup();
+    stub(
+      fakeService({
+        opening: told([["It is over.", true]], {
+          playing: false,
+          view: { ...opening.view, outcome: "won", endedBecause: null },
+        }),
+      }),
+    );
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: /Farmhand/ }));
+    await user.click(screen.getByRole("button", { name: "Begin" }));
+    await screen.findByText("It is over.");
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Again" })).toBeTruthy();
+  });
+
+  it("holds the menu behind Continue, and shows nothing held back twice", async () => {
+    const user = userEvent.setup();
+    stub(fakeService());
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: /Farmhand/ }));
+    await user.click(screen.getByRole("button", { name: "Begin" }));
+    await screen.findByText(/They tell you the king has called/);
+
+    // Lines after the pause, and the choices, wait.
+    expect(screen.queryByText(/The geese scatter/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Take the north road/ })).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(await screen.findByText(/The geese scatter/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Take the north road/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+  });
+});
+
 // ── A fight takes over the pane ───────────────────────────────────────────────
 
 describe("combat", () => {
@@ -602,10 +726,10 @@ describe("combat", () => {
     render(<App />);
     await play(user);
     await user.click(screen.getByRole("button", { name: /Take the north road/ }));
-    await user.click(await screen.findByRole("button", { name: /Speak to the troll/ }));
-    await user.click(
-      await screen.findByRole("button", { name: /Refuse, and put a hand/ }),
-    );
+    await pick(user, /Speak to the troll/);
+    await pick(user, /Refuse, and put a hand/);
+    // The scene's lead-in, then the one tap that starts the fight.
+    await pick(user, "Face it");
     // A fresh fight's first tell waits on this before its window starts —
     // see the note beside `gated` in `Combat.tsx`. Not what these tests are
     // about, so `reach` clears it the same way `Combat.test.tsx`'s own
@@ -623,16 +747,43 @@ describe("combat", () => {
     expect(screen.queryByRole("button", { name: /Turn back to Fenmoor/ })).toBeNull();
   });
 
+  it("shows the lead-in and one button, and no fight until it is tapped", async () => {
+    const user = userEvent.setup();
+    stub(fakeService({ script: fight }));
+    render(<App />);
+    await play(user);
+    await user.click(screen.getByRole("button", { name: /Take the north road/ }));
+    await pick(user, /Speak to the troll/);
+    await pick(user, /Refuse, and put a hand/);
+    await pickUntil(user, "Face it");
+
+    // The scene's narration is on the page, the foe is introduced, and the
+    // fight (and so any clock) has not opened.
+    expect(screen.getByRole("button", { name: "Face it" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Who you face" }).textContent).toMatch(
+      /moss in its hair/,
+    );
+    expect(screen.queryByRole("button", { name: /dodge/ })).toBeNull();
+    // The tab bar is away while the fight is pending, so nothing skips it.
+    expect(document.querySelector(".shell")!.classList.contains("shell-fighting")).toBe(true);
+
+    await user.click(screen.getByRole("button", { name: "Face it" }));
+    // Focus follows the tap onto a button, not the page.
+    expect(document.activeElement?.tagName).toBe("BUTTON");
+    expect(await screen.findByText(/The troll drops its weight low/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Face it" })).toBeNull();
+  });
+
   it("holds the window until the reader clicks past the fight's first tell", async () => {
     const user = userEvent.setup();
     stub(fakeService({ script: fight }));
     render(<App />);
     await play(user);
     await user.click(screen.getByRole("button", { name: /Take the north road/ }));
-    await user.click(await screen.findByRole("button", { name: /Speak to the troll/ }));
-    await user.click(
-      await screen.findByRole("button", { name: /Refuse, and put a hand/ }),
-    );
+    await pick(user, /Speak to the troll/);
+    await pick(user, /Refuse, and put a hand/);
+    // The scene's lead-in, then the one tap that starts the fight.
+    await pick(user, "Face it");
 
     expect(await screen.findByText(/The troll drops its weight low/)).toBeTruthy();
     expect(screen.queryByRole("timer")).toBeNull();
@@ -869,6 +1020,8 @@ describe("memory across a resume", () => {
 
     await user.click(await screen.findByRole("button", { name: "Continue" }));
     await screen.findByText(/You are a peasant/);
+    // A room the player has read before does not pause again.
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Memory" }));
     expect(screen.getByText(/the miller warned you/)).toBeTruthy();
   });
@@ -938,9 +1091,11 @@ describe("a playtest the wizard opened", () => {
     const back = vi.fn();
     render(<App playtest="handed" onBack={back} />);
     await screen.findByText(/You are a peasant/);
+    await pastPauses(user);
     await user.click(screen.getByRole("button", { name: /Take the north road/ }));
-    await user.click(await screen.findByRole("button", { name: /Speak to the troll/ }));
-    await user.click(await screen.findByRole("button", { name: /Refuse, and put a hand/ }));
+    await pick(user, /Speak to the troll/);
+    await pick(user, /Refuse, and put a hand/);
+    await pick(user, "Face it");
     await user.click(await screen.findByRole("button", { name: "Begin the fight" }));
     await screen.findByText(/The troll drops its weight low/);
 

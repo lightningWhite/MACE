@@ -41,6 +41,12 @@ export interface Line {
   id: number;
   tone: Tone;
   text: string;
+  /**
+   * The author asked for a beat after this line: the client holds whatever
+   * follows it in the same frame until the player taps Continue. Never kept
+   * in storage, so a restored transcript is not paused again.
+   */
+  pause?: boolean;
 }
 
 /** A running number, so React has a key that never repeats. */
@@ -254,9 +260,14 @@ function describe(event: GameEvent, names: Names, vital: string | null = null): 
     // way — nothing else at that point could be confused with it — so it
     // gets no tone of its own; `location` and `description` are the pair a
     // reader actually needs to tell apart from what someone says.
-    if (event.role === "location") return line("location", event.text);
-    if (event.role === "description") return line("description", event.text);
-    return line("prose", event.text);
+    const said =
+      event.role === "location"
+        ? line("location", event.text)
+        : event.role === "description"
+          ? line("description", event.text)
+          : line("prose", event.text);
+    if (event.pause) said.pause = true;
+    return said;
   }
   if (isKind(event, "travel.leg")) {
     if (event.text === null) return null;

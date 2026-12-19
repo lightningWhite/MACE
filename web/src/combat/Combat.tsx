@@ -45,6 +45,7 @@ import type {
 } from "../protocol";
 import { amount } from "../transcript";
 import { HowToPlay } from "../panels/HowToPlay";
+import { Foes } from "./Intro";
 import { keysFor } from "./keys";
 import { RangeBar } from "./RangeBar";
 import { BEAT_MS, ResultBeat } from "./ResultBeat";
@@ -595,6 +596,8 @@ export function Combat({
             </p>
           </div>
         )}
+
+        {last === null && !paused && !opening && <Foes began={fight.began} />}
 
         {last === null && !paused && !opening && (
           <div className="tell-stage">

@@ -408,3 +408,13 @@ describe("rest until morning", () => {
     expect(line?.text).toBe("You sleep until first light.");
   });
 });
+
+describe("pause", () => {
+  it("marks a narrate line the author asked to hold after", () => {
+    const lines = transcribe([
+      { kind: "narrate", text: "The ground shudders.", pause: true, role: "say" },
+      { kind: "narrate", text: "Something breaks cover.", pause: false, role: "say" },
+    ]);
+    expect(lines.map((one) => one.pause === true)).toEqual([true, false]);
+  });
+});

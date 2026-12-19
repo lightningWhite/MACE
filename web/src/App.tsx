@@ -21,6 +21,7 @@ import {
   type Transport,
 } from "./api";
 import { local, type Progress } from "./local/engine";
+import { Intro } from "./combat/Intro";
 import { Aftermath, type Exchange, type Fought } from "./combat/Aftermath";
 import { Combat, type Fight } from "./combat/Combat";
 import { Character } from "./panels/Character";
@@ -180,6 +181,11 @@ export function App({
   // The top bar's slot for the fight's pools; `Combat` draws into it.
   const [barSlot, setBarSlot] = useState<HTMLElement | null>(null);
   const [fought, setFought] = useState<Fought | null>(null);
+  // The fight a frame started but the player has not yet agreed to: its
+  // lead-in is on the page, and the fight (and any clock) waits for a tap.
+  const [intro, setIntro] = useState<CombatBegan | null>(null);
+  // How many of the latest frame's `pause` lines the player has passed.
+  const [passed, setPassed] = useState(0);
   // Which panel the side shows (desktop) or the sheet holds (phone), and
   // whether that sheet is up. On a desktop the side is always there, so
   // `sheet` only matters on a phone — see `.sheet-open` in styles.css.
@@ -209,6 +215,9 @@ export function App({
   // tell standing, and every exchange with the tell it answered.
   const tally = useRef<Tally>({ began: null, tell: null, exchanges: [] });
   const split = useSplitGrid(shell);
+  // A fight a frame started waits behind its lead-in until it is faced.
+  const waiting = fight !== null && fight.began === intro;
+  const live = waiting ? null : fight;
 
   /**
    * Take in a frame: append what happened, replace what stands.
@@ -232,6 +241,8 @@ export function App({
     }
     // Last tick's "latest" is now history — it happened before this one —
     // and this tick's own lines take its place as what is always on show.
+    setPassed(0);
+    setIntro(fightOf(next.events));
     setThread((current) => ({
       history: [...current.history, ...current.latest],
       latest: transcribe(
@@ -428,7 +439,7 @@ export function App({
   // it was scrolled otherwise, and the new lines arrive below the fold. Also
   // when a fight ends or its summary is dismissed, since the panel that
   // leaves changes how tall everything above the new lines is.
-  useStartInView(story, latest, thread.latest, [fight === null, fought === null]);
+  useStartInView(story, latest, thread.latest, [live === null, fought === null]);
 
   // The page itself, not just a pane inside it — narrow screens give `.shell`
   // no scroll box of its own (see `styles.css`'s `@media (max-width: 52rem)`),
@@ -454,7 +465,7 @@ export function App({
     pane.current
       ?.querySelector<HTMLButtonElement>("button:not(:disabled)")
       ?.focus();
-  }, [frame]);
+  }, [frame, passed, intro]);
 
   useEffect(() => () => connection.current?.close(), []);
 
@@ -487,6 +498,8 @@ export function App({
         // playthrough is not resuming it: what the player wants back is the
         // room they were standing in, which is the last step's events.
         attach(opened, service);
+        // What the player is shown is a room they have read before.
+        setPassed(Number.POSITIVE_INFINITY);
         // The silent replay brings back the room but not the story that led
         // to it, so the transcript kept beside the save goes in front.
         const memory = keptMemory(save.pack, save.actions.length, slot);
@@ -619,7 +632,16 @@ export function App({
   // out, the exchanges so far — would only push the tell and the answers
   // down the screen, and the fight panel's result beat already says what
   // happened. They are left out of the column (they stay in memory).
-  const shown = fight === null ? thread.latest : [];
+  // `pause` lines hold what follows them: the rest of the frame, the menu,
+  // the fight. The line itself is read; the button is what's held back.
+  const stops = thread.latest.flatMap((entry, at) => (entry.pause ? [at] : []));
+  const stopAt = stops[passed];
+  // Not mid-fight: a fight's own frames have no lead-in to hold.
+  const blocked = frame.playing && live === null && stopAt !== undefined;
+  const visible = blocked ? thread.latest.slice(0, stopAt + 1) : thread.latest;
+  const shown = live === null ? visible : [];
+  // Nothing else may skip a pause or an unfaced fight.
+  const holding = blocked || waiting;
   const bench = frame.view.workbench;
   // The Bench tab exists only where the engine projected a Workbench.
   const panels = PANELS.filter((one) => one.id !== "bench" || bench !== undefined);
@@ -630,21 +652,21 @@ export function App({
 
   return (
     <div
-      className={["shell", sheet && "sheet-open", fight !== null && "shell-fighting"]
+      className={["shell", sheet && "sheet-open", (live !== null || waiting) && "shell-fighting"]
         .filter(Boolean)
         .join(" ")}
       ref={shell}
       style={{ "--col-split": `${split.colPercent}%` } as React.CSSProperties}
     >
       {/* Where, when and how you are — always in view, on every screen. */}
-      <div className={fight !== null ? "topbar topbar-fight" : "topbar"}>
+      <div className={live !== null ? "topbar topbar-fight" : "topbar"}>
         {/* Mid-fight the tab bar is away, so this is the only way out; it is
             a compact link so the fight still fits the screen unscrolled. */}
         {onBack !== undefined && (
           <button
             type="button"
             className={
-              fight === null
+              live === null
                 ? "link-button playtest-back"
                 : "link-button playtest-back playtest-back-fight"
             }
@@ -653,7 +675,7 @@ export function App({
             ‹ Back to the wizard
           </button>
         )}
-        {fight === null && (
+        {live === null && (
           <StatusLine
             status={status}
             sheet={frame.view.sheet}
@@ -669,8 +691,8 @@ export function App({
         )}
         {/* In a fight the pools are the fight's own — both sides, with the
             damage chips — drawn here by `Combat` so they stay in view. */}
-        {fight !== null && <div className="fightbar" ref={setBarSlot} />}
-        {fight === null && <div className="topbar-pools" aria-hidden="true">
+        {live !== null && <div className="fightbar" ref={setBarSlot} />}
+        {live === null && <div className="topbar-pools" aria-hidden="true">
           {[vital, effort].map((gauge) =>
             gauge === null ? null : (
               <span key={gauge.stat} className={`topbar-pool topbar-pool-${gauge.role}`}>
@@ -696,8 +718,8 @@ export function App({
 
       {/* The story and what you may do about it, as one column: the choices
           sit right under the lines that led to them. */}
-      <main className={fight !== null ? "story story-fighting" : "story"} ref={story}>
-        {fight === null && (
+      <main className={live !== null ? "story story-fighting" : "story"} ref={story}>
+        {live === null && (
           <section className={memoryOpen ? "memory memory-open" : "memory"}>
             <button
               type="button"
@@ -730,16 +752,33 @@ export function App({
           ))}
         </div>
 
-        {fight === null && frame.playing && (
+        {live === null && frame.playing && (
           <HereLine fixtures={frame.view.here} />
         )}
 
         <div className="action" ref={pane} aria-busy={busy}>
           {refusal !== null && <p className="trouble">{refusal}</p>}
 
-          {frame.playing && fight !== null ? (
+          {frame.playing && blocked ? (
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                acted.current = true;
+                setPassed((count) => count + 1);
+              }}
+              autoFocus
+            >
+              Continue
+            </button>
+          ) : frame.playing && waiting && fight !== null ? (
+            <Intro began={fight.began} onFace={() => {
+                acted.current = true;
+                setIntro(null);
+              }} />
+          ) : frame.playing && live !== null ? (
             <Combat
-              fight={fight}
+              fight={live}
               onAnswer={answer}
               busy={busy}
               staminaOf={effort?.maximum ?? null}
@@ -815,7 +854,7 @@ export function App({
                 setSheet(false);
                 choose(option);
               }}
-              busy={busy}
+              busy={busy || holding}
             />
             {frame.view.submap != null && (
               <MapView
@@ -825,7 +864,7 @@ export function App({
                   setSheet(false);
                   choose(option);
                 }}
-                busy={busy}
+                busy={busy || holding}
                 heading="Close by"
               />
             )}
@@ -835,7 +874,7 @@ export function App({
         {panel === "pack" && (
           <Pack
             carried={frame.view.carried}
-            busy={busy || fight !== null}
+            busy={busy || fight !== null || holding}
             onUse={(item) => {
               // The result is told in the story, so a phone's sheet comes
               // down to show it, the way a journey from the map does.
@@ -848,8 +887,8 @@ export function App({
         {panel === "bench" && bench !== undefined && (
           <Workbench
             bench={bench}
-            busy={busy}
-            latest={atBench ? thread.latest : []}
+            busy={busy || holding}
+            latest={atBench ? visible : []}
             choose={atBench ? asked(frame.events) : null}
             answered={answered}
             picks={benchPicks}

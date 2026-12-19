@@ -1160,7 +1160,9 @@
                   "maximum": 50.0,
                   "role": "vital"
                 },
-                "reads": []
+                "reads": [],
+                "description": "Twenty-five years of barley have left you stronger than you look.",
+                "wielding": "Reaping Hook"
               },
               {
                 "actor": "peasants-quest:gorm",
@@ -1173,7 +1175,9 @@
                   "maximum": 80.0,
                   "role": "vital"
                 },
-                "reads": []
+                "reads": [],
+                "description": "It has moss in its hair and the patient look of something that gets paid eventually.",
+                "wielding": null
               }
             ],
             "canFlee": true,
@@ -2406,7 +2410,9 @@
                   "maximum": 50.0,
                   "role": "vital"
                 },
-                "reads": []
+                "reads": [],
+                "description": "Twenty-five years of barley have left you stronger than you look.",
+                "wielding": "Reaping Hook"
               },
               {
                 "actor": "peasants-quest:gorm",
@@ -2419,7 +2425,9 @@
                   "maximum": 80.0,
                   "role": "vital"
                 },
-                "reads": []
+                "reads": [],
+                "description": "It has moss in its hair and the patient look of something that gets paid eventually.",
+                "wielding": null
               }
             ],
             "canFlee": true,
@@ -4581,7 +4589,9 @@
                   "maximum": 50.0,
                   "role": "vital"
                 },
-                "reads": []
+                "reads": [],
+                "description": "Twenty-five years of barley have left you stronger than you look.",
+                "wielding": "Reaping Hook"
               },
               {
                 "actor": "peasants-quest:gorm",
@@ -4594,7 +4604,9 @@
                   "maximum": 80.0,
                   "role": "vital"
                 },
-                "reads": []
+                "reads": [],
+                "description": "It has moss in its hair and the patient look of something that gets paid eventually.",
+                "wielding": null
               }
             ],
             "canFlee": true,

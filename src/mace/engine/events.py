@@ -1583,7 +1583,7 @@ class CombatBegan(Event):
     combat: str
     mode: str = "tactical"
     combatants: tuple[
-        tuple[str, str, str, str, float, float, tuple[str, ...]], ...
+        tuple[str, str, str, str, float, float, tuple[str, ...], str, str], ...
     ] = ()
     can_flee: bool = True
     matrix: tuple[tuple[str, tuple[str, ...]], ...] = ()
@@ -1606,8 +1606,20 @@ class CombatBegan(Event):
                         "role": "vital",
                     },
                     "reads": list(reads),
+                    "description": description or None,
+                    "wielding": wielding or None,
                 }
-                for actor, name, side, profile, value, maximum, reads in self.combatants
+                for (
+                    actor,
+                    name,
+                    side,
+                    profile,
+                    value,
+                    maximum,
+                    reads,
+                    description,
+                    wielding,
+                ) in self.combatants
             ],
             "canFlee": self.can_flee,
             "matrix": [

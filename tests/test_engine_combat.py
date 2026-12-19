@@ -215,6 +215,7 @@ def brawl_pack(root: Path, *, mode: str = "reflex", **overrides: Any) -> Library
                 "id": "thug",
                 "kind": "actor",
                 "name": "Thug",
+                "description": "A big man with a split lip and nowhere to be.",
                 "stats": {
                     "hitpoints": {"base": 30, "max": 30},
                     "stamina": {"base": 30, "max": 30},
@@ -398,6 +399,18 @@ def reads_for(result: StepResult, actor: str) -> list[str]:
     combatant = next(c for c in began(result)["combatants"] if c["actor"] == actor)
     reads: list[str] = combatant["reads"]
     return reads
+
+
+def test_combat_begin_says_who_you_face_and_what_they_wield(tmp_path: Path) -> None:
+    library = brawl_pack(tmp_path)
+    combatants = {c["name"]: c for c in began(start(library))["combatants"]}
+
+    thug = combatants["Thug"]
+    assert thug["description"] == "A big man with a split lip and nowhere to be."
+    assert thug["wielding"] is None  # bare-handed
+    hero = combatants["Hero"]
+    assert hero["description"] is None
+    assert hero["wielding"] == "Club"
 
 
 def test_a_fight_telegraphs_before_it_asks(tmp_path: Path) -> None:

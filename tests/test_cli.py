@@ -817,8 +817,8 @@ def test_play_shows_a_winded_enemys_opening_and_what_pressing_did() -> None:
             CombatBegan(
                 combat="c#1",
                 combatants=(
-                    ("hero", "You", "player", "", 40.0, 40.0, ()),
-                    ("troll", "The troll", "enemy", "", 80.0, 80.0, ()),
+                    ("hero", "You", "player", "", 40.0, 40.0, (), "", ""),
+                    ("troll", "The troll", "enemy", "", 80.0, 80.0, (), "", ""),
                 ),
             ),
             CombatTell(
@@ -937,3 +937,37 @@ def test_the_cli_words_a_rest_that_ended_or_was_cut_short() -> None:
     # The game over says it; the waking says nothing.
     assert _rest_line(RestInterrupted("ended", 43, 7)) is None
     assert _rest_line(RestInterrupted("something-new", 43, 7)) == "You wake."
+
+
+def test_play_introduces_each_foe_when_a_fight_begins() -> None:
+    import io
+
+    from mace.cli.play import Renderer
+    from mace.engine.events import CombatBegan
+
+    out = io.StringIO()
+    renderer = Renderer(out, interactive=False, player="hero")
+    renderer.show(
+        [
+            CombatBegan(
+                combat="c#1",
+                combatants=(
+                    ("hero", "You", "player", "", 40.0, 40.0, (), "", ""),
+                    (
+                        "boar",
+                        "The boar",
+                        "enemy",
+                        "",
+                        30.0,
+                        30.0,
+                        (),
+                        "Tusked and furious.",
+                        "Tusks",
+                    ),
+                ),
+            )
+        ]
+    )
+    text = out.getvalue()
+    assert "The boar: Tusked and furious." in text
+    assert "Armed with: Tusks" in text

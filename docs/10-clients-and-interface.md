@@ -236,6 +236,28 @@ Momentum is shown as the multiplier `combat.responses` carries, in words,
 rather than as a bar: the wire states the value and not its ceiling, and a bar
 would have to invent one.
 
+### Before the fight, and the beat after a line
+
+A scene's `say` line may carry `pause: true`: the author wants a beat before
+what follows. The CLI waits for Enter; the web client shows a **Continue**
+button, holding the rest of the frame (later lines, the menu, a fight) until
+it is tapped, one pause at a time. A resumed save and a stored transcript do
+not pause again, and a frame that ends the game is not held.
+
+A fight is never sprung on the player. When a frame carries `combat.begin`
+after narration, the client shows the narration as it would any scene and then
+one **Face it** button; the fight screen, and any clock, open only on the tap.
+Under the narration it shows who is faced, from `combat.begin`: each foe's
+name, `description`, and `wielding` ("Armed with: Club") when it holds a
+weapon. Auto-mode fights end in one frame, so their foes are shown on the
+summary instead. While the intro or a pause is pending, the map, pack and
+Workbench do nothing and the tab bar is away.
+
+Timed fights take **two taps**: "Face it", then the existing "Begin the fight"
+gate on the first tell. This is deliberate. The gate exists so reading the
+tell and finding the answer never costs time; starting the clock on the intro
+tap would start it on a tell the player has not read.
+
 ### The CLI
 
 Not a fallback — a real client, and the one that keeps the project honest, since

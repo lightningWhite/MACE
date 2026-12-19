@@ -134,7 +134,7 @@ unit test and a **golden replay**, and say so in the commit. If it is
 wording, make the end of a fight say what happened ("The last goblin falls;
 the other two flee" or whatever the engine actually decided).
 
-- [ ] A1 lead-in before every fight, `pause` honoured, foe introduced.
+- [x] A1 lead-in before every fight, `pause` honoured, foe introduced.
 - [ ] A2 results wait for Continue, in both modes.
 - [ ] A3 the three-goblin kill explained and fixed.
 - [ ] ⏸ Ship; the owner replays the boar, Sedge and Kessrin.

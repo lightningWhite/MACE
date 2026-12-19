@@ -335,6 +335,8 @@ def begin(
                     fighter.pool(vital),
                     fighter.pool_max(vital),
                     _reads(fighter, reader),
+                    _introduction(fighter, context),
+                    _wielding(fighter, context),
                 )
                 for fighter in roster.values()
             ),
@@ -355,6 +357,56 @@ def begin(
         _run_auto(context, events)
         return
     _next_tell(context, events)
+
+
+def _introduction(fighter: Fighter, context: RuleContext) -> str:
+    """What a front-end tells the player about a foe as the fight opens.
+
+    Read from the entity's content each time, never copied into state.
+
+    Parameters
+    ----------
+    fighter : Fighter
+        The combatant.
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    str
+        The first description line whose conditions hold, or empty.
+    """
+    for line in fighter.definition.description or ():
+        if all_hold(line.when, context):
+            return line.text
+    return ""
+
+
+def _wielding(fighter: Fighter, context: RuleContext) -> str:
+    """The name of the weapon a combatant fights with, if it holds one.
+
+    Parameters
+    ----------
+    fighter : Fighter
+        The combatant.
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    str
+        The weapon item's display name, or empty when bare-handed.
+    """
+    if fighter.weapon is None:
+        return ""
+    pack_id, local_id = split(fighter.weapon)
+    if pack_id is None:  # pragma: no cover — state ids are always qualified
+        return ""
+    try:
+        item = context.library.pack(pack_id).entities.get(local_id)
+    except ContentError:  # pragma: no cover
+        return ""
+    return item.name if item is not None else ""
 
 
 def _matrix(roster: dict[str, Fighter]) -> tuple[tuple[str, tuple[str, ...]], ...]:

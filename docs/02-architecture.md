@@ -112,7 +112,7 @@ Selected event types (the full list lives with the code):
 | `stat.changed` | `actor`, `stat`, `delta`, `reason` | Health bar animation, "(-8 hp)" |
 | `inventory.changed` | `actor`, `item`, `delta` | Inventory panel |
 | `quest.updated` | `questId`, `stage`, `status` | Journal entry |
-| `combat.begin` | `combatants`, `mode`, `canFlee`, `matrix` | Switch to combat view; the matrix is the training wheels |
+| `combat.begin` | `combatants` (each with `description` and `wielding`, null when none), `mode`, `canFlee`, `matrix` | Switch to combat view; the matrix is the training wheels |
 | `combat.tell` | `move`, `type`, `text`, `windowMs`, `clear` | The telegraph the player reacts to. `type` is empty when the tell was not legible |
 | `combat.responses` | `options[]`, `stamina`, `momentum`, `streak` | What the player may answer with, and the resources they are spending. Each option is a `response` and a `label` |
 | `combat.resolve` | `read`, `result`, `precision`, `damageTaken`, `damageDealt`, `momentum` | Hit feedback that says *why* |

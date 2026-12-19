@@ -410,6 +410,13 @@ class Renderer:
                 c["name"] for c in payload["combatants"] if c["side"] == "enemy"
             )
             self.line(f"  Fighting: {against}")
+            for c in payload["combatants"]:
+                if c["side"] != "enemy":
+                    continue
+                if c.get("description"):
+                    self.line(f"  {c['name']}: {c['description']}")
+                if c.get("wielding"):
+                    self.line(f"    Armed with: {c['wielding']}")
             for entry in payload["matrix"]:
                 answers = " or ".join(entry["beatenBy"]) or "nothing you have"
                 self.line(f"    {entry['type']:<10} beaten by {answers}")

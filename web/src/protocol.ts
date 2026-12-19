@@ -441,6 +441,10 @@ export interface Combatant {
    * known. Never populated for the player's own entry.
    */
   reads: string[];
+  /** The foe's own description from its content, or null when it has none. */
+  description: string | null;
+  /** The display name of the weapon it fights with, or null when bare-handed. */
+  wielding: string | null;
 }
 
 /** One row of the counter matrix: what beats a move of this type. */

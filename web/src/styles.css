@@ -5336,3 +5336,25 @@ button:disabled {
   font-size: inherit;
   line-height: inherit;
 }
+
+/* Who you face: the foes, before the first tell and on the intro beat. */
+.foes {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.foe-name {
+  display: block;
+}
+
+.foe-wielding {
+  display: block;
+}
+
+.fight-intro {
+  display: grid;
+  gap: 0.75rem;
+}

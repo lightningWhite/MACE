@@ -102,6 +102,8 @@ describe("a playtest in the tab", () => {
     // The game, in this tab: no second window.
     expect(window.open).not.toHaveBeenCalled();
     await screen.findByText(/You are a peasant/);
+    // The opening ends on an author's `pause`: the menu waits for a tap.
+    await user.click(await screen.findByRole("button", { name: "Continue" }));
 
     await user.click((await screen.findAllByRole("button", { name: /\S/ })).find(
       (button) => button.closest(".action") !== null,
