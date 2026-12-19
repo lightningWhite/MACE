@@ -4217,6 +4217,34 @@ button:disabled {
   line-height: 1.4;
 }
 
+.howto-chapter {
+  border-block-start: 1px solid var(--edge);
+  padding-block-start: 0.25rem;
+}
+
+.howto-chapter > summary {
+  cursor: pointer;
+  min-block-size: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
+
+.howto-chapter > summary::-webkit-details-marker {
+  display: none;
+}
+
+.howto-chapter > summary::after {
+  content: "▸";
+  color: var(--ink-dim);
+}
+
+.howto-chapter[open] > summary::after {
+  content: "▾";
+}
+
 .howto-link {
   align-self: center;
 }

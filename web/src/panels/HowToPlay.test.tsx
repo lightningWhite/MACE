@@ -9,7 +9,7 @@ import { Combat, type Fight } from "../combat/Combat";
 import { fight as recordedFight } from "../test/wire";
 import type { Action, CombatBegan, CombatTell, ResponsesOffered } from "../protocol";
 import { isKind } from "../protocol";
-import { HOW_TO_PLAY } from "../howToPlay";
+import { HOW_TO_PLAY, HOW_TO_PLAY_CHAPTERS } from "../howToPlay";
 import { Opening } from "./Opening";
 
 afterEach(() => {
@@ -63,6 +63,41 @@ describe("the how-to-play sheet", () => {
     fireEvent.click(screen.getByRole("button", { name: "How to play" }));
     fireEvent.keyDown(window, { key: "Escape" });
     expect(sheet()).toBeNull();
+  });
+
+  it("covers the whole game in chapters, and the fight is one of them", () => {
+    const headings = HOW_TO_PLAY_CHAPTERS.map((one) => one.heading).join(" | ");
+    expect(headings).toMatch(/Getting started.*pages.*way.*Weather.*hurt.*pack.*Building.*Fighting/is);
+    const fight = HOW_TO_PLAY_CHAPTERS.find((one) => one.id === "fight")!;
+    for (const one of HOW_TO_PLAY) expect(fight.sections).toContain(one);
+  });
+
+  /** Which chapters are open, by heading. */
+  const opened = () =>
+    Array.from(document.querySelectorAll<HTMLDetailsElement>("details.howto-chapter"))
+      .filter((one) => one.open)
+      .map((one) => one.querySelector("summary")!.textContent);
+
+  it("opens at Getting started from the main menu, every other chapter folded", () => {
+    render(
+      <Opening
+        service={null}
+        progress={null}
+        saves={{}}
+        onBegin={vi.fn()}
+        onResume={vi.fn()}
+        onForget={vi.fn()}
+        failure={null}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "How to play" }));
+    expect(opened()).toEqual(["Getting started"]);
+  });
+
+  it("opens at Fighting from a fight", () => {
+    render(<Combat fight={recorded()} onAnswer={vi.fn()} busy={false} staminaOf={40} />);
+    fireEvent.click(screen.getByRole("button", { name: "Help" }));
+    expect(opened()).toEqual(["Fighting"]);
   });
 
   it("opens from a fight, and Escape closes it", () => {

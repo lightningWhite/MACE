@@ -781,7 +781,7 @@ export function Combat({
           )}
         </ul>
       </div>
-      {help && <HowToPlay onClose={() => setHelp(false)} />}
+      {help && <HowToPlay chapter="fight" onClose={() => setHelp(false)} />}
     </section>
   );
 }
