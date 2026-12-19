@@ -5070,8 +5070,23 @@ button:disabled {
   border-block-start: 1px solid var(--edge);
   box-shadow: 0 -0.4rem 0.9rem rgb(0 0 0 / 0.12);
   /* On a short screen, or with large text, the tray must leave the list
-     room to show and tap; it scrolls inside itself past this. */
-  max-block-size: 30dvh;
+     room to show and tap. Past this cap the middle of it (the result, the
+     boxes, a question) scrolls inside itself; the handle, the sentence and
+     Try never do, so Try is always on screen. */
+  max-block-size: 40dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bench > .bench-tray > * {
+  flex: none;
+}
+
+.bench > .bench-tray > .bench-tray-body,
+.bench > .bench-tray > .bench-tray-which {
+  flex: 0 1 auto;
+  min-block-size: 0;
   overflow-y: auto;
 }
 
