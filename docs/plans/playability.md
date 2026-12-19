@@ -43,7 +43,7 @@ found. "Cause" lines are leads to confirm, not settled facts.
 3. **Kessrin and the wedges.** "Seems like I was supposed to learn something
    from him about the wedges." The wedges are described in `kessrin-springs`'
    lead-in (lost, as in 1). Check `kessrin-falls` makes the wedges and what
-   to do with them plain. Content; see D.
+   to do with them plain. Content; see E.
 4. **The result of a move vanishes.** "When fighting in untimed mode, the
    result of the move should stick around and the player should push a
    button to continue … maybe the same even in a timed fight?" *Cause:*
@@ -66,19 +66,19 @@ found. "Cause" lines are leads to confirm, not settled facts.
    lines and `weather.changed` per tick; needs a reproduction. See B3.
 8. **The character tab** should show "what you're wearing and wielding and
    how it impacts your attack or defense". This is crafting step 5 (the
-   "what's affecting you" sheet). See E.
+   "what's affecting you" sheet). See F.
 9. **Eating on the road.** "Can this game work so you have to periodically
    eat food as you travel the long distances? … the only time I really use it
    is after a battle." This is crafting step 8 (hunger and thirst), designed
    in docs/05 and never built; the `survival` toggles exist and do nothing.
-   See F.
+   The owner rates this important for Island Escape. See D.
 10. **The miners, after the rescue.** "If I go back down, there are still
     some options pertaining to the miners no longer there" (ch5-delvhollow,
-    around "See to the miners in the cells"). Content; see D.
+    around "See to the miners in the cells"). Content; see E.
 11. **The widow and the tag.** "After rescuing the Marrane guy, I can give the
     tag to the widow even though he's safe now, and she cries. Maybe take a
     pass through the options after things are done so they get properly
-    disabled." (`widow-marrane`, ch5-delvhollow.) Content; see D.
+    disabled." (`widow-marrane`, ch5-delvhollow.) Content; see E.
 12. **The map should zoom.** `web/src/panzoom.ts` zooms with a mouse wheel and
     pans by dragging; there is no pinch and no zoom buttons, so on a phone it
     does not zoom. See C2.
@@ -188,7 +188,28 @@ for the pinch arithmetic like the existing wheel ones.
 - [ ] C1 text size setting, and the phone's own text size respected.
 - [ ] C2 pinch zoom and zoom buttons on the map.
 
-### D. The Lost Heir: a content pass
+### D. Hunger and thirst (crafting step 8)
+
+**Important for Island Escape** (the owner, 2026-12-19): a castaway who
+needn't eat or drink isn't really a castaway. Also the owner's Lost Heir
+finding 9: food should matter on long journeys, not only after a fight.
+
+Hunger (and thirst, for Island Escape) as docs/05 § Exposure and rest
+designed: pools rising with time, costing the vital pool past a threshold,
+relieved by `use` effects (the pack's Eat button already exists). Then turn
+it on in The Lost Heir (long roads make you hungry; food found on the way
+matters) and Island Escape (water and oysters), and tune with scripts so a
+player who eats on long journeys is fine and one who never eats suffers. Write
+anything docs/05 leaves open into docs/05 first. Golden replay; games that
+don't enable it unchanged.
+
+- [ ] D1 hunger and thirst in the engine, shown in the status bar and the
+      character tab, with the cause and what relieves it (as exposure is).
+- [ ] D2 on in Island Escape (hunger and thirst) and The Lost Heir (hunger),
+      tuned with scripts across seeds; the walkthroughs still win.
+- [ ] ⏸ Ship; the owner plays the first days of Island Escape.
+
+### E. The Lost Heir: a content pass
 
 One pass through the game's choices, for things that no longer make sense
 after the story has moved on. Use the `draft-mace-story` skill's tools and the
@@ -209,7 +230,7 @@ game's walkthroughs where they help.
   no `not:` condition on that flag, gives a list to read by hand.
 - Re-run `mace validate packs/` and the game's walkthroughs.
 
-- [ ] D The Lost Heir content pass.
+- [ ] E The Lost Heir content pass.
 - [ ] Island Escape played end to end by a script (its walkthroughs) and by
       the owner once on a phone, looking for the same kinds of problem.
 - [ ] ⏸ Ship. **Family and friends can start here.**
@@ -218,28 +239,14 @@ game's walkthroughs where they help.
 
 ## Part two: deeper games
 
-### E. What you're wearing and wielding (crafting step 5, first part)
+### F. What you're wearing and wielding (crafting step 5, first part)
 
 The character tab shows equipment and what it does: weapon damage, reach and
 moves, armour and what it protects, worn states, and labelled modifiers with
 time left, with a `breakdown` on each stat (base, from gear, from effects).
 docs/15 § What's affecting you is the spec. **Changes the wire.**
 
-- [ ] E Character tab: equipment and its effect on attack and defence.
-
-### F. Eating on the road (crafting step 8)
-
-Hunger (and thirst, for Island Escape) as docs/05 § Exposure and rest
-designed: pools rising with time, costing the vital pool past a threshold,
-relieved by `use` effects (the pack's Eat button already exists). Then turn
-it on in The Lost Heir (long roads make you hungry; food found on the way
-matters) and Island Escape (water and oysters), and tune with scripts so a
-player who eats on long journeys is fine and one who never eats suffers. Write
-anything docs/05 leaves open into docs/05 first. Golden replay; games that
-don't enable it unchanged.
-
-- [ ] F1 hunger and thirst in the engine.
-- [ ] F2 on in The Lost Heir and Island Escape, tuned.
+- [ ] F Character tab: equipment and its effect on attack and defence.
 
 ### G. The rest of the crafting plan
 
