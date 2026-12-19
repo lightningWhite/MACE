@@ -97,7 +97,9 @@ locations:
     indoors: true
     climate: {dayPart: night, locked: true}
     description:
-      - "A long low cavern, divided by walls of stacked stone into cells no bigger than dog-kennels. A single goblin lamp of green glass hangs from a hook, and in its light you see them: men, grey with dust, with chains about their ankles that run to rings let into the floor. Some are asleep. Some are not men, quite, any more."
+      - {text: "A long low cavern, divided by walls of stacked stone into cells no bigger than dog-kennels. A single goblin lamp of green glass hangs from a hook, and in its light you see them: men, grey with dust, with chains about their ankles that run to rings let into the floor. Some are asleep. Some are not men, quite, any more.", when: {not: {flag: {entity: player, flag: miners-freed}}}}
+      - {text: "A long low cavern, divided by walls of stacked stone into cells no bigger than dog-kennels. The doors hang open, and the green lamp is gone from its hook. Rings in the floor, a litter of dropped chains, and the stamped marks of forty pairs of boots all going the same way: up.", when: {flag: {entity: player, flag: miners-led-out}}}
+      - {text: "A long low cavern, divided by walls of stacked stone into cells no bigger than dog-kennels. The doors hang open now. The miners sit in the passage between them with their backs to the stone and their chains in heaps at their feet, and the green lamp is gone from its hook: it swings at your belt.", when: [{flag: {entity: player, flag: miners-freed}}, {not: {flag: {entity: player, flag: miners-led-out}}}]}
       - "A pile of picks and hammers stands in one corner, and beside it a heap of broken tallies: the round numbered tags that every Delvhollow miner wears on a string about his neck."
     entities: [dunstan-pike]
     scenes: [at-the-delve-cells]
@@ -184,13 +186,17 @@ entities:
   - id: gaffer-orrin
     extends: fantasy.core:villager
     name: "Gaffer Orrin"
-    description: "Foreman of the miners' hall: a squat, grey, bull-necked man with a pick-scarred forehead and a manner like a shut door. Suspicion has aged him ten years since the spring."
+    description:
+      - {text: "Foreman of the miners' hall: a squat, grey, bull-necked man with a pick-scarred forehead and a manner like a shut door. Suspicion has aged him ten years since the spring.", when: {not: {flag: {entity: player, flag: miners-led-out}}}}
+      - {text: "Foreman of the miners' hall: a squat, grey, bull-necked man with a pick-scarred forehead, who has taken to laughing again, loudly and without warning, as if surprised by it.", when: {flag: {entity: player, flag: miners-led-out}}}
     scenes: [speak-with-orrin]
 
   - id: widow-marrane
     extends: fantasy.core:villager
     name: "Widow Marrane"
-    description: "A thin woman in black who sits on the step of the miners' hall every evening and watches the hill. She has not yet put away her husband's second pair of boots."
+    description:
+      - {text: "A thin woman in black who sits on the step of the miners' hall every evening and watches the hill. She has not yet put away her husband's second pair of boots.", when: {not: {flag: {entity: player, flag: miners-led-out}}}}
+      - {text: "A thin woman, still in black from habit, who no longer watches the hill. Her husband is wearing the second pair of boots.", when: {flag: {entity: player, flag: miners-led-out}}}
     scenes: [speak-with-marrane]
 
   - id: overseer-harrow
@@ -369,21 +375,26 @@ scenes:
   - id: speak-with-orrin
     prompt: "Speak with Gaffer Orrin"
     say:
-      - {text: "The miners' hall is long and low and smells of coal-smoke and wet wool. Orrin sits at the end of it with his back to the fire, and watches you come the whole length of the room.", when: {not: {flag: {entity: player, flag: heard-the-miners}}}}
-      - {text: "\"Well?\" says Orrin.", when: {flag: {entity: player, flag: heard-the-miners}}}
+      - {text: "The miners' hall is long and low and smells of coal-smoke and wet wool. Orrin sits at the end of it with his back to the fire, and watches you come the whole length of the room.", when: [{not: {flag: {entity: player, flag: heard-the-miners}}}, {not: {flag: {entity: player, flag: miners-led-out}}}]}
+      - {text: "\"Well?\" says Orrin.", when: [{flag: {entity: player, flag: heard-the-miners}}, {not: {flag: {entity: player, flag: miners-led-out}}}]}
+      - {text: "The hall is full, and loud, and warm. Orrin sits at the end of it with his back to the fire, as ever, but the shut-door look is gone from his face, and there is a mug already poured on the board in front of the empty place beside him. \"Sit, if you're sitting,\" he says. \"There's nothing in Delvhollow wants doing today that can't wait.\"", when: {flag: {entity: player, flag: miners-led-out}}}
     choices:
       - prompt: "Ask what ails the town"
-        when: [{not: {flag: {entity: player, flag: heard-the-miners}}}]
+        when:
+          - {not: {flag: {entity: player, flag: heard-the-miners}}}
+          - {not: {flag: {entity: player, flag: miners-led-out}}}
         goto: orrin-tells-of-the-dead
       - prompt: "Ask what the miners suspect"
         when:
           - {flag: {entity: player, flag: heard-the-miners}}
           - {not: {flag: {entity: player, flag: orrin-told-his-fears}}}
+          - {not: {flag: {entity: player, flag: miners-led-out}}}
         goto: orrin-tells-his-fears
       - prompt: "Show him the Overseer's ledger"
         when:
           - {hasItem: {actor: player, item: sigil-delvhollow}}
           - {not: {flag: {entity: player, flag: orrin-read-the-ledger}}}
+          - {not: {flag: {entity: player, flag: miners-led-out}}}
         goto: orrin-reads-the-ledger
       - prompt: "Take your leave"
         effects:
@@ -422,20 +433,29 @@ scenes:
   - id: speak-with-marrane
     prompt: "Speak with Widow Marrane"
     say:
-      - {text: "She does not look round from the hill. \"If you've come to say you're sorry, save it. I've had enough of it.\"", when: {not: {flag: {entity: player, flag: heard-marranes-grief}}}}
-      - {text: "\"Back again,\" she says. Her eyes have not left the hillside.", when: {flag: {entity: player, flag: heard-marranes-grief}}}
+      - {text: "She does not look round from the hill. \"If you've come to say you're sorry, save it. I've had enough of it.\"", when: [{not: {flag: {entity: player, flag: heard-marranes-grief}}}, {not: {flag: {entity: player, flag: miners-led-out}}}]}
+      - {text: "\"Back again,\" she says. Her eyes have not left the hillside.", when: [{flag: {entity: player, flag: heard-marranes-grief}}, {not: {flag: {entity: player, flag: miners-led-out}}}]}
+      - {text: "Marrane sits on the step of the miners' hall with her shawl round both their shoulders, and Joss Marrane sits beside her, thin as a rake and not letting go of her hand. The second pair of boots is on his feet.", when: {flag: {entity: player, flag: miners-led-out}}}
     choices:
       - prompt: "Ask about her husband"
-        when: [{not: {flag: {entity: player, flag: heard-marranes-grief}}}]
+        when:
+          - {not: {flag: {entity: player, flag: heard-marranes-grief}}}
+          - {not: {flag: {entity: player, flag: miners-led-out}}}
         goto: marrane-tells-of-joss
       - prompt: "Show her the bent tally-tag"
         when:
           - {hasItem: {actor: player, item: tally-tag-of-joss}}
           - {not: {flag: {entity: player, flag: marrane-has-hope}}}
+          - {not: {flag: {entity: player, flag: miners-led-out}}}
         goto: marrane-sees-the-tag
+      - prompt: "Give Joss his tally-tag"
+        when:
+          - {hasItem: {actor: player, item: tally-tag-of-joss}}
+          - {flag: {entity: player, flag: miners-led-out}}
+        goto: marrane-gives-it-back
       - prompt: "Take your leave"
         effects:
-          - {say: ["She nods, and does not turn."]}
+          - {say: [{text: "She nods, and does not turn.", when: {not: {flag: {entity: player, flag: miners-led-out}}}}, {text: "Joss lifts a hand to you. Marrane does not look up from him.", when: {flag: {entity: player, flag: miners-led-out}}}]}
 
   - id: marrane-tells-of-joss
     visible: false
@@ -456,9 +476,20 @@ scenes:
     effects:
       - {setFlag: {entity: player, flag: marrane-has-hope}}
 
+  - id: marrane-gives-it-back
+    visible: false
+    say:
+      - "Joss takes it in a hand that is all knuckle, and turns it over, and finds the bent place and the tooth-marks. He laughs, a cracked, disbelieving bark of a laugh, and hangs it round his neck on its greasy string, where it lies against his chest as if it had never been away."
+      - "\"A hundred and fourteen,\" he says. \"I told them I'd not give it up. Well. They took it, and you've brought it back.\" Marrane says nothing at all. She only takes your hand in both of hers, and holds it, and when she lets go there is a heel of bread in your palm, still warm."
+    effects:
+      - {takeItem: {actor: player, item: tally-tag-of-joss}}
+      - {adjustNeed: {need: hunger, delta: -15, reason: "a heel of warm bread"}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 4, reason: "the Marranes' thanks"}}
+
   # ── Harrow's house: ledger by stealth or steel ────────────────────────────
   - id: deal-with-harrow
     prompt: "Deal with Overseer Harrow"
+    visible: [{not: {flag: {entity: player, flag: harrow-judged}}}]
     say:
       - {text: "The Overseer is entirely at his ease. He sits behind a desk the size of a barn door, pen in hand, and looks up with pleasant surprise. \"A visitor. How nice. Corvin Harrow, Overseer of Delvhollow. And you are —?\"", when: [{not: {hasItem: {actor: player, item: sigil-delvhollow}}}, {dayPart: [dawn, day, dusk]}]}
       - {text: "The house is dark and silent. A single lamp burns in the window of the study, and under the door of the bedchamber comes the rhythmic sound of a man asleep and entirely without a conscience.", when: [{not: {hasItem: {actor: player, item: sigil-delvhollow}}}, {dayPart: [night]}]}
@@ -492,6 +523,7 @@ scenes:
     effects:
       - {giveItem: {actor: player, item: sigil-delvhollow}}
       - {setFlag: {entity: player, flag: found-the-ledger}}
+      - {setFlag: {entity: player, flag: heard-the-miners}}
       - {advanceTime: {ticks: 2}}
 
   - id: confront-harrow
@@ -519,6 +551,7 @@ scenes:
     effects:
       - {giveItem: {actor: player, item: sigil-delvhollow}}
       - {setFlag: {entity: player, flag: found-the-ledger}}
+      - {setFlag: {entity: player, flag: heard-the-miners}}
 
   - id: harrow-wins
     visible: false
@@ -614,7 +647,8 @@ scenes:
     once: true
     say:
       - "It is as unpleasant as it sounds. The heap is bones and gristle and shed rags, and the stench is such that your eyes water. But goblins are magpies, and under a dead dog and a broken lamp you find what they have been unable to eat: a handful of coin, and a round iron tag on a greasy string."
-      - "Stamped on the tag, a number: 114. It has been bitten. Somewhere above, on a step with her eyes on the hill, a woman is waiting for exactly this."
+      - {text: "Stamped on the tag, a number: 114. It has been bitten. Somewhere above, on a step with her eyes on the hill, a woman is waiting for exactly this.", when: {not: {flag: {entity: player, flag: miners-led-out}}}}
+      - {text: "Stamped on the tag, a number: 114. It has been bitten. Joss Marrane has a bare string about his neck these days, and a wife who would want to see this, you think.", when: {flag: {entity: player, flag: miners-led-out}}}
     effects:
       - {giveItem: {actor: player, item: fantasy.core:gold, qty: 14}}
       - {giveItem: {actor: player, item: tally-tag-of-joss}}
@@ -622,10 +656,11 @@ scenes:
   # ── The delve-cells ───────────────────────────────────────────────────────
   - id: at-the-delve-cells
     prompt: "See to the miners in the cells"
+    visible: [{not: {flag: {entity: player, flag: miners-led-out}}}]
     say:
       - {text: "Three goblin jailers squat at the end of the cavern over a bucket of something steaming. They look up, all together, with the faces of children caught at a theft, and reach for their knives.", when: {not: {flag: {entity: player, flag: cells-clear}}}}
       - {text: "The jailers are dead, and their keys hang on a bone at the mouth of the cavern. In the cells the men have woken, and stand holding the bars, and say nothing at all.", when: [{flag: {entity: player, flag: cells-clear}}, {not: {flag: {entity: player, flag: miners-freed}}}]}
-      - {text: "The cells stand open and empty, and the green lamp swings on its hook.", when: {flag: {entity: player, flag: miners-freed}}}
+      - {text: "The cells stand open. The men sit in the passage and wait, and every face turns to you when you come in.", when: {flag: {entity: player, flag: miners-freed}}}
     choices:
       - prompt: "Cut down the goblin jailers"
         when: [{not: {flag: {entity: player, flag: cells-clear}}}]
@@ -697,6 +732,7 @@ scenes:
 
   - id: speak-with-dunstan
     prompt: "Speak with Dunstan Pike"
+    visible: [{not: {flag: {entity: player, flag: miners-led-out}}}]
     say:
       - {text: "The old man looks up. \"I'd stand for a visitor, if I could. Dunstan Pike. Delving since I was ten, and I never thought to finish in a goblin's kennel.\"", when: {not: {flag: {entity: player, flag: met-dunstan}}}}
       - {text: "\"Aye, lad?\" says Dunstan. His eyes keep going to the green lamp.", when: {flag: {entity: player, flag: met-dunstan}}}
@@ -838,6 +874,8 @@ scenes:
       - "The Widow Marrane is standing on the road below the mine. She has been there, they say, since the morning, and nobody could move her. When the big man with the bare string about his neck comes out of the arch, she makes a sound that is not a word, and does not run, and does not run, and then runs."
     effects:
       - {setFlag: {entity: player, flag: miners-led-out}}
+      - {setFlag: {entity: player, flag: heard-the-miners}}
+      - {removeEntity: dunstan-pike}
       - {move: {to: delvhollow}}
       - {advanceTime: {ticks: 10}}
     goto: the-square-gathers
@@ -866,6 +904,7 @@ scenes:
     effects:
       - {setFlag: {entity: player, flag: harrow-judged}}
       - {setFlag: {entity: player, flag: harrow-sent-below}}
+      - {removeEntity: overseer-harrow}
       - {giveItem: {actor: player, item: fantasy.core:gold, qty: 50}}
     goto: dunstan-names-the-city
 
@@ -879,6 +918,7 @@ scenes:
     effects:
       - {setFlag: {entity: player, flag: harrow-judged}}
       - {setFlag: {entity: player, flag: harrow-spared}}
+      - {removeEntity: overseer-harrow}
       - {setFlag: {entity: player, flag: knows-of-thessaly-varn}}
     goto: dunstan-names-the-city
 

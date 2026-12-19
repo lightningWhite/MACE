@@ -77,9 +77,12 @@ locations:
     discovered: false
     mapPosition: {x: 158, y: 112}
     description:
-      - {text: "The reeds hiss and bow in the wind, and somewhere in them a lantern is shuttered. A jetty of new timber runs out into the dark water, and three long low boats lie against it, riding deep.", when: {dayPart: [dusk, night]}}
-      - {text: "The reeds stand tall and still in the light, and the landing sleeps. Three long boats lie against a jetty of fresh-sawn timber, covered with tarred sailcloth. A thread of smoke rises from a hut in the rushes.", when: {dayPart: [dawn, day]}}
-      - "A hidden cove behind a screen of reeds, where an old smugglers' landing has been made new. Tracks of iron-shod wheels run down to it through the mud, and the shingle is black with spilled tar."
+      - {text: "The reeds hiss and bow in the wind, and somewhere in them a lantern is shuttered. A jetty of new timber runs out into the dark water, and three long low boats lie against it, riding deep.", when: [{dayPart: [dusk, night]}, {not: {flag: {entity: player, flag: sedge-thwarted}}}]}
+      - {text: "The reeds stand tall and still in the light, and the landing sleeps. Three long boats lie against a jetty of fresh-sawn timber, covered with tarred sailcloth. A thread of smoke rises from a hut in the rushes.", when: [{dayPart: [dawn, day]}, {not: {flag: {entity: player, flag: sedge-thwarted}}}]}
+      - {text: "A hidden cove behind a screen of reeds, where an old smugglers' landing has been made new. Tracks of iron-shod wheels run down to it through the mud, and the shingle is black with spilled tar.", when: {not: {flag: {entity: player, flag: sedge-thwarted}}}}
+      - {text: "A hidden cove behind a screen of reeds. Of the landing there is only black pilings, a smear of ash on the shingle, and the ruts of iron-shod wheels that run down to the water and stop. The reeds have already begun to lean back over it.", when: [{flag: {entity: player, flag: sedge-thwarted}}, {flag: {entity: player, flag: boats-burned}}]}
+      - {text: "A hidden cove behind a screen of reeds. The jetty is gone. Broken timbers ride in the shallows, and somewhere under the brown water lie three boats and their iron. The ruts of iron-shod wheels run down to the shore and stop.", when: [{flag: {entity: player, flag: sedge-thwarted}}, {not: {flag: {entity: player, flag: boats-burned}}}, {flag: {entity: player, flag: serpent-called}}]}
+      - {text: "A hidden cove behind a screen of reeds. Three long boats still lie at the jetty under their sailcloth, with no one to row them. The hut door stands open on an empty room, and the tar-pots have gone cold.", when: [{flag: {entity: player, flag: sedge-thwarted}}, {not: {flag: {entity: player, flag: boats-burned}}}, {not: {flag: {entity: player, flag: serpent-called}}}]}
     scenes: [watch-the-landing, deal-with-sedge]
     exits:
       - {to: brackwater-docks, route: reed-path, label: "Creep back along the shore to the docks"}
@@ -403,6 +406,7 @@ scenes:
         when:
           - {hasItem: {actor: player, item: coil-hook}}
           - {not: {flag: {entity: player, flag: hobb-saw-the-hook}}}
+          - {not: {flag: {entity: player, flag: sedge-thwarted}}}
         goto: hobb-sees-the-hook
       - prompt: "Tell him what happened at the Reed Landing"
         when:
@@ -505,7 +509,9 @@ scenes:
         when: [{not: {flag: {entity: player, flag: nettle-saw-the-knot}}}]
         goto: nettle-and-the-knot
       - prompt: "Ask about Old Coil"
-        when: [{not: {flag: {entity: player, flag: nettle-told-of-coil}}}]
+        when:
+          - {not: {flag: {entity: player, flag: nettle-told-of-coil}}}
+          - {not: {flag: {entity: player, flag: sedge-thwarted}}}
         goto: nettle-on-old-coil
       - prompt: "Show her the barbed hook"
         when:
@@ -582,6 +588,7 @@ scenes:
   # ── The Reed Landing ──────────────────────────────────────────────────────
   - id: watch-the-landing
     prompt: "Lie up in the reeds and watch the landing"
+    visible: [{not: {flag: {entity: player, flag: sedge-thwarted}}}]
     say:
       - {text: "The sun is well up, and the landing sleeps. Two men lounge on the jetty with their feet in the water and a dice-cup between them, grey cloaks thrown carelessly over the bollards. Nothing will happen until dark.", when: {dayPart: [dawn, day]}}
       - {text: "The light is going. Down on the jetty a lantern is hung, then shuttered. Men come out of the hut and begin to uncover the boats.", when: {dayPart: [dusk]}}
@@ -624,7 +631,7 @@ scenes:
       - "\"And the lake?\" says the dry voice. \"Is it empty?\""
       - "\"Empty as a drum, Captain Sedge,\" says another. \"We fed the serpent at dusk, and he's been in a rage all night. No fisher'd go out on the water now if you paid him double.\""
       - "\"Good,\" says Sedge. \"Then feed him again before dawn. We have four more crossings before the dark of the moon, and I will not have a rowing-boat in my way.\""
-      - "And from the reeds, with the stink of the bait still thick in your nose, you understand."
+      - "And from the reeds, with the stink of the bait still thick in your nose, you understand. The dry voice is Captain Sedge's, and Sedge is the Grey Hand's man on the Deepmere. He is the one who has been baiting Old Coil with blood, to drive the serpent mad and the fishers off the water, so that his boats can run the lake in the dark with the Regent's iron and nobody to see."
     effects:
       - {setFlag: {entity: player, flag: watched-the-crossing}}
       - {advanceTime: {ticks: 1}}
@@ -668,6 +675,7 @@ scenes:
   # ── Sedge, and the three ways to end him ──────────────────────────────────
   - id: deal-with-sedge
     prompt: "Move against Sedge's smugglers"
+    visible: [{not: {flag: {entity: player, flag: sedge-thwarted}}}, {any: [{flag: {entity: player, flag: found-bait-barrels}}, {flag: {entity: player, flag: watched-the-crossing}}]}]
     say:
       - {text: "You have heard enough to hang them, and seen too little to prove it to anyone who matters. A stranger with a beard walking into Brackwater and accusing the Regent's men of treason would be in the lake by morning. You need the proof first: the bait, and the crossing.", when: [{not: {flag: {entity: player, flag: found-bait-barrels}}}]}
       - {text: "You have the barrels, and the grey-wax hand on the lid. What you lack is the crossing: Sedge and his iron, with your own eyes.", when: [{flag: {entity: player, flag: found-bait-barrels}}, {not: {flag: {entity: player, flag: watched-the-crossing}}}]}
@@ -721,7 +729,8 @@ scenes:
       - "The tar-pots stand by the hut door, and the lamp-oil beside them, and Sedge's men have been careless: a guard asleep on a coil of rope, another gone round the back to relieve himself, the jetty bare."
       - "You go out along it on the balls of your feet, and the first boat takes the flame like a love-letter. Tar and tarred sailcloth and a keel full of lamp-oil and iron pigs — it goes up with a soft huff, and the second goes after it, and the third. Red light floods the reeds, and the lake lies like a sheet of beaten copper, and the whole landing is suddenly awake and shouting."
       - "\"My boats!\" Someone is screaming it. \"My boats —\""
-      - "The door of the hut bangs open. Out of it, cutlass already drawn, comes a lean grey man in a tarred coat, and in the firelight his face is perfectly calm. \"A stranger,\" says Captain Sedge, with something like interest. \"And he's burned my boats. I did so hope there would be somebody.\""
+      - "The door of the hut bangs open, and you know the dry voice from the crossing before he speaks: Captain Sedge, whose bait has kept the lake empty for these boats. He is lean and grey, in a tarred coat, with a cutlass already drawn and a boathook in his off hand, and in the firelight his face is perfectly calm."
+      - "\"A stranger,\" he says, with something like interest. \"And he's burned my boats. I did so hope there would be somebody.\""
     effects:
       - {setFlag: {entity: player, flag: boats-burned}}
       - startCombat:
@@ -734,7 +743,7 @@ scenes:
   - id: sedge-on-the-burning-landing
     visible: false
     say:
-      - "The boats are blackened ribs on the shingle, still smoking, and the iron lies in the shallows where it fell, red with rust. Captain Sedge stands among the wreck, in the grey of the dawn, and does not look in the least distressed."
+      - "The boats are blackened ribs on the shingle, still smoking, and the iron lies in the shallows where it fell, red with rust. Captain Sedge stands among the wreck, in the grey of the dawn, and does not look in the least distressed. You have burned the boats he fed the serpent for."
       - "\"Back,\" he says. \"I thought you might be.\" The cutlass comes up. \"Take your time. I'm not going anywhere.\""
     effects:
       - startCombat:
@@ -749,7 +758,7 @@ scenes:
     say:
       - "You walk out of the reeds with your hands open and your blade sheathed, down the jetty past the men with the dice-cup, who stare, and fumble for their weapons too late."
       - "\"Captain Sedge,\" you say. It comes out quiet, without your having meant it to. \"You've been baiting the serpent. You've been running iron for the Regent. It stops tonight.\""
-      - "The door of the hut opens. The man who comes out is lean and grey and unhurried, and he looks you up and down, once, and smiles. \"I do hope you've brought friends,\" says Sedge pleasantly. \"Otherwise this will be very dull.\""
+      - "The door of the hut opens. The man who comes out is lean and grey and unhurried, a cutlass at his hip and a boathook in his hand, and he looks you up and down, once, and smiles. \"I do hope you've brought friends,\" says Sedge pleasantly. \"Otherwise this will be very dull.\""
       - "At his signal a cutthroat steps out of the dark on either side of him."
     effects:
       - startCombat:

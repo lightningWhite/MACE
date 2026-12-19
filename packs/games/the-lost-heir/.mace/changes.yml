@@ -1760,4 +1760,49 @@ changeLog:
       why: Delvhollow's pasty, once (-60).
     - ref: scenes/the-first-mornings
       why: Oswin's weeks (this and the-weeks-pass, the-last-week, the-hunt-ends) are montages, `advanceTime` with `holdNeeds`, and each leaves the hunters fed.
+  - title: Content pass (playability E)
+    summary: After the story moves on, the options go with it; every route into the Sedge fight says who he is; Kessrin's wedges are named for what they are.
+    objects:
+    - ref: scenes/at-the-delve-cells
+      why: Hidden once the miners are led out (`miners-led-out`); the cells location text changes once they are freed.
+    - ref: scenes/speak-with-dunstan
+      why: Hidden once the miners are led out; `the-march-out` removes Dunstan from the cells.
+    - ref: scenes/search-the-midden
+      why: The closing line no longer says the widow is waiting once Joss is home.
+    - ref: scenes/speak-with-orrin
+      why: The ask-about-the-dead, suspicions and ledger options go after the rescue; Orrin greets you in a full hall.
+    - ref: scenes/speak-with-marrane
+      why: After the rescue she and Joss sit together; the grief and hope options go.
+    - ref: scenes/marrane-gives-it-back
+      why: New and happy. With the miners out, the tag goes back to Joss, who hangs it round his neck.
+    - ref: scenes/deal-with-harrow
+      why: Hidden once the town has judged him (`harrow-judged`); he leaves the house in either judgement.
+    - ref: scenes/the-night-crossing
+      why: Says in plain words who Sedge is and that he has been baiting the serpent.
+    - ref: scenes/fire-the-boats
+      why: Lead-in names Sedge, the baiting and what he carries, before the fight.
+    - ref: scenes/sedge-on-the-burning-landing
+      why: Same, for the return to the burnt landing.
+    - ref: scenes/face-sedge-open
+      why: Names what Sedge carries.
+    - ref: scenes/watch-the-landing
+      why: Hidden once Sedge is thwarted (`sedge-thwarted`), as is `deal-with-sedge`; the landing's description shows what is left of it.
+    - ref: scenes/speak-with-hobb
+      why: The hook is no longer offered once Sedge is thwarted.
+    - ref: scenes/speak-with-nettle
+      why: The "Ask about Old Coil" choice goes once Sedge is thwarted.
+    - ref: scenes/kessrin-falls
+      why: Says what the wedges are (iron driven into the Stone to kill its note), that they are proof, and that Seren-Akhal and the council are where to take them, with a nudge to bring everything.
+    - ref: scenes/the-march-out
+      why: Also marks the miners' grief as heard, so the mine quest can finish for a player who never spoke to Orrin or Marrane (the same for taking the ledger).
+    - ref: locations/delve-cells
+      why: A third description for the freed miners still waiting in the passage.
+    - ref: entities/gaffer-orrin
+      why: A description for after the miners come home.
+    - ref: entities/widow-marrane
+      why: A description for after the miners come home; her first-meeting line and her farewell no longer show once Joss is back. The bread she gives now eases hunger.
+    - ref: locations/the-reed-landing
+      why: The thwarted landing reads differently for each way Sedge was ended (burned, sunk by Old Coil, or left).
+    - ref: scenes/deal-with-sedge
+      why: Not offered until the player has found the bait-barrels or watched the crossing, so Sedge has a name first. Only its visibility changed, so saves still load.
   rejected: []

@@ -744,7 +744,8 @@ scenes:
       - "The knife rings off the stone floor of the causeway and Kessrin, already stepped back out of the fight, goes down on one knee in the shallows, and does not rise. He looks up at you with a quizzical, almost professional surprise."
       - "\"Well,\" he says. \"That is not at all what I was told.\" He sits down in the water, rather suddenly, and then lies down, or only sits there, done, and watches you. The black water takes the colour of his cloak."
       - "Nothing more to be learnt from him. But the wedges are there, and nobody to stop you now. Eleven of them, grey iron bound in grey thread, driven into the joints of the Stone by a careful hand. You work them loose one by one and they come out with a high, unhappy sound, and every one that falls into the water makes the Stone's long note a little steadier, as if it had been holding its breath."
-      - "You keep one, and a scrap of grey cloth from his belt, with a white hand worked on it. Seren-Akhal will want to see them. The council will, too."
+      - "You keep one, and a scrap of grey cloth from his belt, with a white hand worked on it. You turn the wedge over in your fingers. A Binding-Stone sings because its joints are whole; iron driven into them would flatten that long note a little more each day, until the water it holds went slack and the city went with it. Someone has been killing the Stone on purpose, and they set a knife to keep it quiet. That is not a forgery that a clever tongue can explain away. It is a thing you can hold up."
+      - "Seren-Akhal, the Sandbinder in the Hall of Binding, will want to see it, and the council of Qal-Serith is hers to call. But the envoy will have an answer for one proof, and for two, you think. You will want everything you can carry in front of the Elders."
     effects:
       - {setFlag: {entity: player, flag: qs-assassin-down}}
       - {setFlag: {entity: player, flag: qs-found-wedges}}

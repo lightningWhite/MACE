@@ -271,7 +271,24 @@ game's walkthroughs where they help.
   no `not:` condition on that flag, gives a list to read by hand.
 - Re-run `mace validate packs/` and the game's walkthroughs.
 
-- [ ] E The Lost Heir content pass.
+**Done (E).** Miners: `at-the-delve-cells` and `speak-with-dunstan` are
+`visible: not miners-led-out`, and `the-march-out` removes Dunstan; the cells
+text changes on `miners-freed`. Orrin loses the ask/suspect/ledger options and
+greets you in a full hall after the rescue. Marrane: the hope and grief options
+go on `miners-led-out`; a new happy scene, `marrane-gives-it-back`, returns
+the tag to Joss. Sedge: `the-night-crossing` now states who he is and the
+baiting; `fire-the-boats`, `sedge-on-the-burning-landing` and
+`face-sedge-open` name him and what he carries before the fight; the landing's
+scenes and description go on `sedge-thwarted`. Kessrin: `kessrin-falls` says
+what the wedges are, that they are proof, and where to take them. The sweep
+also gated Harrow's house on `harrow-judged` (he is removed), the barbed hook
+with Hobb and Nettle's "Ask about Old Coil" on `sedge-thwarted`. Judged fine:
+the Thornhold, Calithar, Hornwood, Mirefen, Qal-Serith and Kingsholt hubs (each
+choice already turns off on its own flag), Cindermaw, the forge and the
+beacon (handled by their own say-text), `seren-on-the-envoy` (lore after the
+fact), Nettle's hook hint (still useful until Old Coil is calmed).
+
+- [x] E The Lost Heir content pass.
 - [ ] Island Escape played end to end by a script (its walkthroughs) and by
       the owner once on a phone, looking for the same kinds of problem.
 - [ ] ⏸ Ship. **Family and friends can start here.**
