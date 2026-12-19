@@ -10,7 +10,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { StatusLine } from "./StatusLine";
-import type { Sheet, WorldStatus } from "../protocol";
+import type { Sheet, Underway, WorldStatus } from "../protocol";
 
 const status: WorldStatus = {
   kind: "world.status",
@@ -118,4 +118,46 @@ it("opens the Character panel when tapped", async () => {
   render(<StatusLine status={status} sheet={sheet()} onExposure={open} />);
   await userEvent.click(screen.getByRole("button", { name: /Exposed/ }));
   expect(open).toHaveBeenCalledOnce();
+});
+
+const road: Underway = {
+  route: "game:sand-road",
+  from: "game:haverford",
+  to: "game:qal-serith",
+  walked: 1,
+  ticks: 22,
+  blockedAt: null,
+  name: "The Long Sand",
+  fromName: "Haverford",
+  toName: "Qal-Serith",
+  onRoad: true,
+  stage: "setting-out",
+};
+
+it.each([
+  ["setting-out", "On the Long Sand, a little way out of Haverford"],
+  ["midway", "On the Long Sand, halfway to Qal-Serith"],
+  ["nearly", "On the Long Sand, nearly at Qal-Serith"],
+] as const)("says the road, not the place you left, at %s", (stage, words) => {
+  render(<StatusLine status={{ ...status, place: "Haverford" }} journey={{ ...road, stage }} />);
+  const line = document.querySelector(".status-text")?.textContent ?? "";
+  expect(line).toContain(words);
+  expect(line).not.toContain(" · Haverford ·");
+});
+
+it("says the place when the player is standing at a waypoint on the road", () => {
+  render(
+    <StatusLine
+      status={{ ...status, place: "The Ford" }}
+      journey={{ ...road, onRoad: false }}
+    />,
+  );
+  expect(document.querySelector(".status-text")?.textContent).toContain("The Ford");
+});
+
+it("calls a nameless road the road", () => {
+  render(<StatusLine status={status} journey={{ ...road, name: null }} />);
+  expect(document.querySelector(".status-text")?.textContent).toContain(
+    "On the road, a little way out of Haverford",
+  );
 });

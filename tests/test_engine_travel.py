@@ -40,6 +40,7 @@ def road_pack(
     regions: list[dict[str, Any]] | None = None,
     weather: str | None = None,
     extra_entities: list[dict[str, Any]] | None = None,
+    extra_world: dict[str, Any] | None = None,
 ) -> Any:
     """A pack with one road worth walking.
 
@@ -57,6 +58,8 @@ def road_pack(
         A condition to pin over the starting location.
     extra_entities : list or None
         Entities to add alongside the default protagonist and coin.
+    extra_world : dict or None
+        More top-level world content (tables, scenes) to merge in.
 
     Returns
     -------
@@ -130,6 +133,7 @@ def road_pack(
                 {"id": "castle", "name": "The Castle", "region": "valley"},
                 {"id": "bridge", "name": "The Bridge", "region": "valley"},
             ],
+            **(extra_world or {}),
         },
     )
     return load_library(root)
@@ -652,3 +656,181 @@ def test_only_the_worst_weather_tag_counts(tmp_path: Path) -> None:
     surface = library.pack("tiny").terrains["track"]
     assert surface.cost(("wet", "cold")) == 3.0
     assert surface.cost(()) == 1.0
+
+
+# ── Legs that say something new ──────────────────────────────────────────────
+
+
+def test_a_leg_never_says_what_the_last_leg_said(tmp_path: Path) -> None:
+    """Drawn with replacement, two lines on a road repeat about half the time."""
+    library = road_pack(
+        tmp_path,
+        route={
+            "ticks": 40,
+            "legDescriptions": ["Stones.", "Mud.", "Bracken."],
+        },
+    )
+    result = step(begin(library, "tiny").state, Choose(0), library)
+    told = [leg["text"] for leg in legs(result)]
+    assert len(told) == 40
+    assert all(a != b for a, b in zip(told, told[1:], strict=False))
+    assert set(told) == {"Stones.", "Mud.", "Bracken."}
+
+
+def test_a_road_with_one_line_has_no_choice_but_to_repeat_it(tmp_path: Path) -> None:
+    library = road_pack(tmp_path)
+    result = step(begin(library, "tiny").state, Choose(0), library)
+    assert {leg["text"] for leg in legs(result)} == {"The road goes on."}
+
+
+# ── Setting out, and being stopped on the road ───────────────────────────────
+
+
+def on_the_road(tmp_path: Path) -> Any:
+    """A road with a description whose first leg meets someone who asks a question.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Where to write the pack.
+
+    Returns
+    -------
+    Library
+        The loaded library.
+    """
+    return road_pack(
+        tmp_path,
+        route={
+            "description": ["The last fields end at a line of white stones."],
+            "encounters": "ambush",
+        },
+        extra_world={
+            "encounterTables": [
+                {
+                    "id": "ambush",
+                    "chance": 1.0,
+                    "entries": [{"id": "asks", "weight": 1, "scene": "asks"}],
+                }
+            ],
+            "scenes": [
+                {
+                    "id": "asks",
+                    "visible": False,
+                    "say": ["Someone blocks the way."],
+                    "choices": [{"prompt": "Push past", "goto": "quiet"}],
+                },
+                {"id": "quiet", "visible": False, "say": ["It lets you by."]},
+            ],
+        },
+    )
+
+
+def test_the_road_is_described_before_anything_happens_on_it(tmp_path: Path) -> None:
+    library = on_the_road(tmp_path)
+    result = step(begin(library, "tiny").state, Choose(0), library)
+    said = [
+        event.payload()["text"] for event in result.events if event.kind == "narrate"
+    ]
+    assert said[:2] == [
+        "The last fields end at a line of white stones.",
+        "Someone blocks the way.",
+    ]
+    order = kinds(result)
+    assert order.index("travel.leg") < order.index("encounter")
+
+
+def test_a_player_stopped_by_an_encounter_is_on_the_road(tmp_path: Path) -> None:
+    from mace.session import Session
+
+    library = on_the_road(tmp_path)
+    session = Session.begin(library, "tiny")
+    session.perform(Choose(0))
+
+    assert session.state.location == "tiny:home"
+    view = session.view()
+    journey = view.atlas.journey
+    assert journey is not None
+    assert (journey.name, journey.origin_name, journey.destination_name) == (
+        "The Road",
+        "Home",
+        "The Castle",
+    )
+    assert journey.on_road
+    assert journey.stage == "setting-out"
+    # The map does not also say they are standing at the place they left.
+    assert view.atlas.here is None
+    assert [p.standing for p in view.atlas.places if p.location == "tiny:home"] == [
+        "visited"
+    ]
+    session.perform(Choose(session.offered.index("Push past")))
+    prompts = session.offered
+    assert "Carry on to The Castle" in prompts
+    assert "Turn back to Home" in prompts
+
+
+def test_a_player_stopped_at_a_waypoint_is_at_the_waypoint(tmp_path: Path) -> None:
+    from mace.session import Session
+
+    library = barred(tmp_path)
+    session = Session.begin(library, "tiny")
+    session.perform(Choose(0))
+
+    view = session.view()
+    assert view.atlas.journey is not None
+    assert not view.atlas.journey.on_road
+    assert view.atlas.here == "tiny:bridge"
+
+
+def test_past_a_waypoint_an_encounter_finds_you_on_the_road(tmp_path: Path) -> None:
+    from mace.session import Session
+
+    library = road_pack(
+        tmp_path,
+        route={
+            "waypoints": [{"location": "bridge", "atTick": 2}],
+            "encounters": "ambush",
+        },
+        extra_world={
+            "encounterTables": [
+                {
+                    "id": "ambush",
+                    "chance": 1.0,
+                    # Only once the bridge is behind: the first legs are quiet.
+                    "entries": [
+                        {
+                            "id": "asks",
+                            "weight": 1,
+                            "scene": "asks",
+                            "when": [{"atLocation": {"location": "bridge"}}],
+                        }
+                    ],
+                }
+            ],
+            "scenes": [
+                {
+                    "id": "asks",
+                    "visible": False,
+                    "say": ["Someone blocks the way."],
+                    "choices": [{"prompt": "Push past", "goto": "quiet"}],
+                },
+                {"id": "quiet", "visible": False, "say": ["It lets you by."]},
+            ],
+        },
+    )
+    session = Session.begin(library, "tiny")
+    session.perform(Choose(0))
+    for _ in range(12):
+        journey = session.state.journey
+        if journey is not None and "tiny:bridge" in journey.passed:
+            break
+        for prompt in ("Push past", "Carry on to The Castle"):
+            if prompt in session.offered:
+                session.perform(Choose(session.offered.index(prompt)))
+                break
+    journey = session.state.journey
+    assert journey is not None and "tiny:bridge" in journey.passed
+    assert session.state.location == "tiny:bridge"
+    under = session.view().atlas.journey
+    assert under is not None and under.on_road
+    assert session.view().atlas.here is None

@@ -689,6 +689,7 @@ export function App({
           <StatusLine
             status={status}
             sheet={frame.view.sheet}
+            journey={frame.view.atlas.journey}
             onExposure={() => open("character")}
           />
         )}

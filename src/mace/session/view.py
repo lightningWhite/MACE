@@ -417,6 +417,18 @@ class Underway:
         How long the road is.
     blocked_at : str or None
         A waypoint still stopping the player.
+    name : str or None
+        The road's own name ("The Long Sand"), when it has one.
+    origin_name, destination_name : str
+        What to call the two ends.
+    on_road : bool
+        Whether the player is out on the open road. False while they are
+        standing at a waypoint — a bridge, a ford — which is a place with a
+        name of its own and is where the place view says they are.
+    stage : {'setting-out', 'midway', 'nearly'}
+        How far along, in thirds, as a code: the front-end says "a little
+        way out of Haverford", "halfway to Qal-Serith", "nearly at
+        Qal-Serith".
     """
 
     route: str
@@ -425,6 +437,11 @@ class Underway:
     walked: float
     ticks: int
     blocked_at: str | None
+    name: str | None = None
+    origin_name: str = ""
+    destination_name: str = ""
+    on_road: bool = True
+    stage: str = "setting-out"
 
     def record(self) -> dict[str, Any]:
         """The journey, JSON-safe.
@@ -441,6 +458,11 @@ class Underway:
             "walked": self.walked,
             "ticks": self.ticks,
             "blockedAt": self.blocked_at,
+            "name": self.name,
+            "fromName": self.origin_name,
+            "toName": self.destination_name,
+            "onRoad": self.on_road,
+            "stage": self.stage,
         }
 
 
@@ -508,7 +530,8 @@ class Atlas:
     Attributes
     ----------
     here : str or None
-        Where the player is standing. None while they are on a road.
+        Where the player is standing. None while they are out on a road
+        (`Underway.on_road`), though not at a waypoint on one.
     places : tuple of Place
         Every location they know about, in id order.
     roads : tuple of Road
@@ -1494,11 +1517,12 @@ def _atlas(context: RuleContext, made: dict[str, tuple[Made, ...]]) -> Atlas:
         )
         if road is not None and road.origin in known and road.destination in known
     )
+    journey = _underway(context)
     return Atlas(
-        here=state.location,
+        here=None if journey is not None and journey.on_road else state.location,
         places=places,
         roads=roads,
-        journey=_underway(context),
+        journey=journey,
         features=_features(context, places),
     )
 
@@ -1726,11 +1750,12 @@ def _submap(context: RuleContext, made: dict[str, tuple[Made, ...]]) -> Atlas | 
         )
         if road is not None and road.origin in known and road.destination in known
     )
+    journey = _underway(context)
     return Atlas(
-        here=state.location,
+        here=None if journey is not None and journey.on_road else state.location,
         places=places,
         roads=roads,
-        journey=_underway(context),
+        journey=journey,
     )
 
 
@@ -1847,7 +1872,7 @@ def _place(
         The node.
     """
     state = context.state
-    if qualified == state.location:
+    if qualified == state.location and not _on_the_road(context):
         standing = "here"
     elif qualified in state.visited:
         standing = "visited"
@@ -1946,6 +1971,13 @@ def _underway(context: RuleContext) -> Underway | None:
     ticks = 0 if found is None else found.ticks
     if happened is not None and happened.ticks is not None:
         ticks = happened.ticks
+    along = 0.0 if ticks <= 0 else journey.progress / ticks
+    locations = _locations(context)
+
+    def called(qualified: str) -> str:
+        known = locations.get(qualified)
+        return qualified if known is None else known.name
+
     return Underway(
         route=journey.route,
         origin=journey.origin,
@@ -1953,7 +1985,36 @@ def _underway(context: RuleContext) -> Underway | None:
         walked=journey.progress,
         ticks=ticks,
         blocked_at=journey.blocked_at,
+        name=None if found is None else found.name,
+        origin_name=called(journey.origin),
+        destination_name=called(journey.destination),
+        on_road=_on_the_road(context),
+        stage=(
+            "setting-out" if along < 1 / 3 else "midway" if along < 2 / 3 else "nearly"
+        ),
     )
+
+
+def _on_the_road(context: RuleContext) -> bool:
+    """Whether the player is out on the open road rather than standing somewhere.
+
+    An encounter on the road leaves the player's location wherever it was
+    last set (an end, or a waypoint already passed), so the location cannot
+    say. The journey does: `at` and `blocked_at` are set only while the
+    player is stopped at a waypoint.
+
+    Parameters
+    ----------
+    context : RuleContext
+        The playthrough.
+
+    Returns
+    -------
+    bool
+        True when there is a journey and the player is not at a waypoint.
+    """
+    journey = context.state.journey
+    return journey is not None and journey.blocked_at is None and journey.at is None
 
 
 # ── Reaching into content ─────────────────────────────────────────────────────

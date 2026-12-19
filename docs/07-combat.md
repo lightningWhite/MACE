@@ -543,6 +543,13 @@ spent catching its breath (`RECOVER_REGEN` of its pool, the same beat
 `_close_in` spends when it cannot afford to move). The line saying so comes from
 the profile's optional `windedText` (*"The troll leans on its club, heaving for
 breath."*); without one the engine says *"<name> stops to catch its breath."*.
+The line is told **once per winded stretch**, on the beat the fighter runs out of
+wind. A foe that needs two or three breathers is still winded on each, but the
+news is not repeated. The mark clears when the foe swings while back above
+`TIRED_BELOW` (the same line the tired hint uses), so a second stretch after a
+real recovery says it again; a foe that never climbs back above it says the
+line once per fight. In a tactical-mode opening the tell is a prompt, so it
+keeps the authored line.
 
 When it was an **enemy that was going to hit the player**, that pause is the
 player's opening. They are offered a beat with two answers and **no clock, in

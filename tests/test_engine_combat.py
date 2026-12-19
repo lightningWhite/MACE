@@ -3276,6 +3276,83 @@ def test_a_winded_attacker_stays_winded_until_it_can_pay(tmp_path: Path) -> None
     assert True in seen and False in seen
 
 
+def test_a_winded_foe_says_so_once_per_winded_stretch_in_auto(
+    tmp_path: Path,
+) -> None:
+    """Five beats of "legs trembling" in one fight read like a stuck record."""
+    library = wheezy_pack(tmp_path, stamina=9, mode="auto")
+    result = start(library)
+    swung_since = True
+    wheezes = 0
+    for event in result.events:
+        payload = event.payload()
+        if event.kind == "narrate" and payload["text"] == "He wheezes.":
+            assert swung_since, "said again with no swing between"
+            swung_since = False
+            wheezes += 1
+        elif event.kind == "combat.tell" and not payload["opening"]:
+            swung_since = True
+    assert wheezes >= 1
+
+
+def test_a_foe_that_stays_winded_is_not_told_twice_in_tactical(
+    tmp_path: Path,
+) -> None:
+    library = wheezy_pack(tmp_path, stamina=9)
+    result = start(library)
+    said: list[tuple[bool, str]] = []
+    for _ in range(14):
+        tell = fight_in(result).tell if result.state.combat is not None else None
+        if tell is None:
+            break
+        for event in result.events:
+            if event.kind == "combat.tell":
+                payload = event.payload()
+                said.append((payload["opening"], payload["text"]))
+        if tell.opening:
+            result = step(result.state, Respond("recover"), library)
+        else:
+            right = "block" if tell.move.endswith("swing") else "dodge"
+            result = answer(result.state, library, right)
+    openings = [text for opening, text in said if opening]
+    assert openings[0] == "He wheezes."
+    # Back to back openings are one winded stretch; the opening's tell is a
+    # prompt, so it keeps the authored line.
+    run = []
+    previous_was_opening = False
+    for opening, text in said:
+        if opening and previous_was_opening:
+            run.append(text)
+        previous_was_opening = opening
+    assert run, "the thug should have needed two breathers in a row"
+    assert set(run) == {"He wheezes."}
+
+
+def test_a_second_winded_stretch_after_real_recovery_is_news_again(
+    tmp_path: Path,
+) -> None:
+    library = wheezy_pack(tmp_path)
+    opened = until_opening(library)
+
+    def thug() -> Any:
+        return next(c for c in fight_in(result).combatants if c.actor == "brawl:thug")
+
+    result = opened
+    assert thug().winded_said
+    # It gets its wind back and swings again: the mark clears.
+    result.state.entities["brawl:thug"].pools["stamina"] = 12.0
+    result = step(result.state, Respond("recover"), library)
+    assert not thug().winded_said
+    # Winded again: said again.
+    result.state.entities["brawl:thug"].pools["stamina"] = 0.0
+    tell = fight_in(result).tell
+    assert tell is not None and not tell.opening
+    result = answer(
+        result.state, library, "block" if tell.move.endswith("swing") else "dodge"
+    )
+    assert thug().winded_said
+
+
 def test_auto_mode_plays_the_opening_for_the_player(tmp_path: Path) -> None:
     library = wheezy_pack(tmp_path, mode="auto")
     result = start(library)

@@ -50,6 +50,39 @@ being stopped three ticks down a road you already committed to is a punishment.
 Weather met mid-journey slows you instead, which a blizzard's `travelMultiplier`
 does hard enough to hurt.
 
+### Being stopped on the open road
+
+An encounter, a fight or a scene can interrupt a journey between waypoints. The
+engine leaves the player's `location` at the end they last set out from (a
+road is not a place), and keeps the journey in state. The **view-model** is
+what says where they are: `atlas.journey` (`Underway`) carries the route's
+name, the names of both ends, `stage` (`setting-out` under a third of the way,
+`midway` under two thirds, `nearly` after) and `onRoad` (false when the player
+is standing at a waypoint, which *is* a place and is named as one).
+
+While `onRoad`, every front-end says the road, not the place left behind:
+
+- the standing line: *"On the Long Sand, a little way out of Haverford"*,
+  *"..., halfway to Qal-Serith"* or *"..., nearly at Qal-Serith"* (a road with
+  no name is *"the road"*);
+- `atlas.here` is null and the origin is drawn `visited`, so the map shows the
+  marker on the road instead of a player standing at the town;
+- the menu, once the encounter is dealt with, is *Carry on to X* and *Turn
+  back to Y*.
+
+The words live in the front-ends (`mace.cli.words.on_the_road`,
+`web/src/words.ts`) and are the same; the engine sends only the code. No rule
+says an encounter may not fire on the first leg: with the player visibly on the
+road, a fight a little way out of town reads as one. The route's `description`
+is narrated when setting out, before any leg line or encounter.
+
+Two things keep a road from repeating itself. A leg never says the line the
+leg before it said (when the road has more than one that fits; `Journey.last_line`
+remembers it). And a stretch of weather that goes round — overcast, clear,
+overcast, clear within one step — is shown without the loop: the first line
+for each condition stands, and the line for the sky it ends in is always
+there.
+
 ### Terrain and elevation multiply on top
 
 A road's own `terrain` (docs/07's neighbor, `mace.model.terrain.Terrain`) adds

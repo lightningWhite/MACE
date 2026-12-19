@@ -38,7 +38,7 @@ import { useRef, useState } from "react";
 
 import type { Atlas, Carried, Feature, Place } from "../protocol";
 import { useSvgPanZoom } from "../panzoom";
-import { counted, listed } from "../words";
+import { counted, listed, onTheRoad } from "../words";
 import { fit, isAuthored, layout, type Positions } from "./layout";
 
 /** Room around the outermost node, for its label. */
@@ -239,7 +239,11 @@ export function MapView({
   const made = atlas.places.filter((place) => place.madeHere.length > 0);
   const label =
     `A map of ${atlas.places.length} places. ` +
-    (here === undefined ? "" : `You are at ${here.name}. `) +
+    (here === undefined
+      ? atlas.journey !== null && atlas.journey.onRoad
+        ? `${onTheRoad(atlas.journey)}. `
+        : ""
+      : `You are at ${here.name}. `) +
     (known === 0 ? "" : `${known} you have only heard of. `) +
     made
       .map(

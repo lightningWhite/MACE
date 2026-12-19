@@ -9,8 +9,9 @@
 import { useState } from "react";
 
 import { statusLabel } from "../exposure";
-import type { ExposureStatus, Sheet, WorldStatus } from "../protocol";
+import type { ExposureStatus, Sheet, Underway, WorldStatus } from "../protocol";
 import { formatTemperature, setUnitPreference, unitPreference } from "../units";
+import { onTheRoad } from "../words";
 
 /**
  * Stroke marks in the tab bar's style: a shield, a thermometer (neutral:
@@ -25,10 +26,13 @@ const MARKS: Partial<Record<ExposureStatus, string>> = {
 export function StatusLine({
   status,
   sheet = null,
+  journey = null,
   onExposure,
 }: {
   status: WorldStatus | null;
   sheet?: Sheet | null;
+  /** The road being walked: when the player is out on it, it is the place. */
+  journey?: Underway | null;
   /** Called when the exposure mark is tapped; App opens the Character panel. */
   onExposure?: () => void;
 }) {
@@ -41,7 +45,7 @@ export function StatusLine({
   const parts = [
     `Day ${status.day}`,
     status.dayPart,
-    status.place,
+    journey !== null && journey.onRoad ? onTheRoad(journey) : status.place,
     status.sky || (status.indoors ? "indoors" : "clear"),
   ];
   // The cause of a death should be on screen where the player is looking, not

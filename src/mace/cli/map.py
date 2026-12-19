@@ -19,7 +19,7 @@ that can hold a node anywhere, and this one has 64 columns.
 
 from __future__ import annotations
 
-from mace.cli.words import counted, listed
+from mace.cli.words import counted, listed, on_the_road
 from mace.session.view import Atlas, Place, Road
 
 __all__ = ["GLYPHS", "draw"]
@@ -262,10 +262,12 @@ def _listing(atlas: Atlas) -> list[str]:
 
     if atlas.journey is not None:
         walked = atlas.journey.walked
-        lines.append(
-            f"  On the road to {_name(named, atlas.journey.destination)} — "
-            f"{walked:.0f} of {atlas.journey.ticks} ticks walked."
+        where = (
+            on_the_road(atlas.journey)
+            if atlas.journey.on_road
+            else f"On the road to {_name(named, atlas.journey.destination)}"
         )
+        lines.append(f"  {where} — {walked:.0f} of {atlas.journey.ticks} ticks walked.")
         lines.append("")
 
     reachable: set[str] = set()

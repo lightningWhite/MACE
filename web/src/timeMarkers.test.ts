@@ -6,7 +6,7 @@ import { transcribe } from "./transcript";
 const rain = (text: string): GameEvent => ({
   kind: "weather.changed",
   region: "r",
-  condition: "c",
+  condition: text,
   text,
 });
 

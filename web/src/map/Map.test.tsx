@@ -141,6 +141,11 @@ describe("roads worth a second look", () => {
         walked: 3,
         ticks: 6,
         blockedAt: null,
+        name: null,
+        fromName: from!.name,
+        toName: to!.name,
+        onRoad: true,
+        stage: "midway",
       },
     });
 

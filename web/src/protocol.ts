@@ -794,6 +794,17 @@ export interface Underway {
   walked: number;
   ticks: number;
   blockedAt: string | null;
+  /** The road's own name ("The Long Sand"), when it has one. */
+  name: string | null;
+  fromName: string;
+  toName: string;
+  /**
+   * Out on the open road, as opposed to standing at a waypoint on it. Only
+   * then is "where you are" the road rather than a place.
+   */
+  onRoad: boolean;
+  /** How far along, in thirds. A code: the client says the words. */
+  stage: "setting-out" | "midway" | "nearly";
 }
 
 /**

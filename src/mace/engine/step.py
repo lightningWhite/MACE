@@ -1703,6 +1703,7 @@ def _walk(route: Route, context: RuleContext, events: list[Event]) -> bool:
     climb = _climb_cost(route, context)
 
     while journey.progress < length:
+        journey.at = None
         leg_before = int(journey.progress)
         _tick(context, events)
         observed = context.weather()
@@ -1753,10 +1754,12 @@ def _walk(route: Route, context: RuleContext, events: list[Event]) -> bool:
         barred = bool(stop_if) and all_hold(stop_if, context)
         if barred:
             journey.blocked_at = where
+            journey.at = where
             _interrupt(route, context, events, _barred(route, context, events))
             return False
 
         journey.passed = (*journey.passed, where)
+        journey.at = where
         if state.combat is not None:
             _interrupt(route, context, events, "something here wants a fight")
             return False
@@ -2058,6 +2061,7 @@ def _resume(context: RuleContext, events: list[Event], *, onward: bool) -> bool:
             destination=journey.origin,
             progress=_length(route, context) - journey.progress,
             passed=behind,
+            last_line=journey.last_line,
         )
     return _walk(route, context, events)
 
@@ -2282,7 +2286,9 @@ def _leg_line(route: Route, context: RuleContext) -> str | None:
     Unlike a location's description, which takes the *first* line that fits so
     an author can order their variants by specificity, a leg line is drawn at
     random from all of them. A place should read the same way twice; a road
-    should not, or six legs of it is the same sentence six times.
+    should not, or six legs of it is the same sentence six times. For the same
+    reason a leg never repeats the line before it, unless the road has only
+    that one to say.
 
     Parameters
     ----------
@@ -2301,8 +2307,14 @@ def _leg_line(route: Route, context: RuleContext) -> str | None:
     ]
     if not eligible:
         return None
+    journey = context.state.journey
+    last = None if journey is None else journey.last_line
+    fresh = [line for line in eligible if line.text != last]
     stream = context.state.rng.stream(f"travel.{route.id}")
-    return stream.choice(eligible).text
+    chosen = stream.choice(fresh or eligible).text
+    if journey is not None:
+        journey.last_line = chosen
+    return chosen
 
 
 def _find_exit(

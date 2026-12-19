@@ -330,6 +330,9 @@ def test_the_cli_status_prints_one_here_line_from_one_view() -> None:
         class sheet:  # noqa: N801 — a stand-in for the sheet
             exposure_status = None
 
+        class atlas:  # noqa: N801 — a stand-in for the map
+            journey = None
+
     def looking() -> Any:
         calls.append(1)
         return Seen

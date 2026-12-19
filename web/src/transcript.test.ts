@@ -418,3 +418,82 @@ describe("pause", () => {
     expect(lines.map((one) => one.pause === true)).toEqual([true, false]);
   });
 });
+
+describe("a sky that goes round in a circle on the road", () => {
+  const sky = (condition: string, text: string): GameEvent => ({
+    kind: "weather.changed",
+    region: "r",
+    condition,
+    name: condition,
+    intensity: 0.5,
+    tags: [],
+    visibility: 1,
+    temperature: null,
+    temperatureUnit: "celsius",
+    text,
+  });
+  const said = (events: GameEvent[]) => transcribe(events).map((line) => line.text);
+
+  it("says overcast, clear, overcast, clear as two sentences", () => {
+    expect(
+      said([
+        sky("overcast", "The sky closes over."),
+        sky("clear", "The cloud breaks up."),
+        sky("overcast", "The sky closes over."),
+        sky("clear", "The cloud breaks up."),
+      ]),
+    ).toEqual(["The sky closes over.", "The cloud breaks up."]);
+  });
+
+  it("still says where the sky ended up", () => {
+    expect(
+      said([
+        sky("drizzle", "A thin rain starts."),
+        sky("overcast", "The sky closes over."),
+        sky("drizzle", "A thin rain starts."),
+        sky("rain", "The rain sets in."),
+      ]),
+    ).toEqual(["A thin rain starts.", "The rain sets in."]);
+  });
+
+  it("leaves a sky that only moves on alone", () => {
+    expect(
+      said([sky("overcast", "Grey."), sky("drizzle", "Wet."), sky("rain", "Rain.")]),
+    ).toEqual(["Grey.", "Wet.", "Rain."]);
+  });
+});
+
+describe("a skip whose sky goes round", () => {
+  it("still says where the sky ended, after the marker", () => {
+    const sky = (condition: string, text: string): GameEvent => ({
+      kind: "weather.changed",
+      region: "r",
+      condition,
+      name: condition,
+      intensity: 0.5,
+      tags: [],
+      visibility: 1,
+      temperature: null,
+      temperatureUnit: "celsius",
+      text,
+    });
+    const lines = transcribe([
+      sky("overcast", "The sky closes over."),
+      sky("clear", "The cloud breaks up."),
+      sky("overcast", "The sky closes over again."),
+      {
+        kind: "world.time",
+        tick: 40,
+        day: 2,
+        dayPart: "dawn",
+        season: "spring",
+        elapsed: 60,
+        minutes: 1800,
+      },
+    ]);
+    expect(lines.map((one) => one.text)).toEqual([
+      "— 30 hours pass · Day 2, dawn —",
+      "The sky closes over again.",
+    ]);
+  });
+});

@@ -286,7 +286,7 @@
           "leg": 3,
           "of": 6,
           "waypoint": "peasants-quest:troll-bridge",
-          "text": "Crows argue in the branches overhead.",
+          "text": "The road climbs, and the barley country falls away behind you.",
           "time": "12:30"
         },
         {
@@ -3334,7 +3334,7 @@
           "leg": 4,
           "of": 6,
           "waypoint": null,
-          "text": "The road climbs, and the barley country falls away behind you.",
+          "text": "Crows argue in the branches overhead.",
           "time": "13:30"
         },
         {
@@ -3372,7 +3372,7 @@
           "leg": 5,
           "of": 6,
           "waypoint": null,
-          "text": "Crows argue in the branches overhead.",
+          "text": "The road climbs, and the barley country falls away behind you.",
           "time": "14:30"
         },
         {

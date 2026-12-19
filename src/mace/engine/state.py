@@ -644,6 +644,14 @@ class Journey:
         deliberately *not* in `passed`: a bridge with a troll on it is not
         somewhere you have been past, it is somewhere you have been stopped,
         and carrying on has to meet it again.
+    at : str or None
+        The waypoint the player is standing at because the journey stopped
+        there (barred, or its own scene or fight is under way). Cleared on the
+        next leg: past a waypoint the player is out on the road again, even
+        though `location` stays at the waypoint they passed.
+    last_line : str or None
+        The leg line last told, so the next leg does not say the same thing
+        when the road has anything else to say.
     """
 
     route: str
@@ -652,6 +660,8 @@ class Journey:
     progress: float = 0.0
     passed: tuple[str, ...] = ()
     blocked_at: str | None = None
+    at: str | None = None
+    last_line: str | None = None
 
 
 @dataclass(slots=True)
@@ -705,6 +715,11 @@ class Combatant:
         Whether its profile's `tiredText` has been told this tired stretch.
         The hint is news once; on every tell after that it is noise. Cleared
         when it gets its breath back, so a second stretch says it again.
+    winded_said : bool
+        Whether its `windedText` has been told this winded stretch. It is
+        news once, when it runs out of wind. Cleared when it swings while
+        back above `TIRED_BELOW`; a foe that never climbs back above it says
+        the line once per fight.
     states : dict
         Fight-scoped states (`obscured`, `warded`, `hastened`) to the
         fight's exchange count at which each lapses. Lives here rather than
@@ -725,6 +740,7 @@ class Combatant:
     defeated: bool = False
     spawned: bool = False
     tired_said: bool = False
+    winded_said: bool = False
     states: dict[str, int] = field(default_factory=dict)
 
 

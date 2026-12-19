@@ -462,8 +462,10 @@ export function transcribe(
   // beat) is still two things that happened, not one thing said loudly.
   let repeatOf: string | null = null;
   let repeats = 1;
+  const circled = weatherLoops(events);
 
   for (const [index, event] of events.entries()) {
+    if (circled.has(index)) continue;
     if (isKind(event, "combat.begin")) fighting.current = true;
     else if (isKind(event, "combat.end")) fighting.current = false;
 
@@ -513,6 +515,33 @@ export function transcribe(
     repeats = 1;
   }
   return foldTime(events, written);
+}
+
+/**
+ * Find the weather lines that only go round in a circle.
+ *
+ * On a long road the sky can close over, break up and close over again in
+ * one step, and said line by line that is the same sentences twice over. A
+ * sky that comes back to a condition it already had in this step says
+ * nothing of the way round: the latest line for that condition stands (its
+ * words and intensity are current), and the loop before it is left unsaid. Where the sky ended up is still where the
+ * last line says it did. The same rule as `_weather_loops` in
+ * `mace/cli/play.py`.
+ *
+ * @returns the indices of the `weather.changed` events to leave unsaid.
+ */
+export function weatherLoops(events: GameEvent[]): Set<number> {
+  const kept: Array<{ index: number; condition: string }> = [];
+  const dropped = new Set<number>();
+  events.forEach((event, index) => {
+    if (!isKind(event, "weather.changed")) return;
+    const seen = kept.findIndex((one) => one.condition === event.condition);
+    if (seen >= 0) {
+      for (const one of kept.splice(seen)) dropped.add(one.index);
+    }
+    kept.push({ index, condition: event.condition });
+  });
+  return dropped;
 }
 
 /**

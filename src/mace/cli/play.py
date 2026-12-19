@@ -19,7 +19,7 @@ from mace.cli.create import ask
 from mace.cli.howto import how_to_play
 from mace.cli.map import draw
 from mace.cli.timing import Keypress, raw_terminal_available, read_key
-from mace.cli.words import STAND_WORDS, counted
+from mace.cli.words import STAND_WORDS, counted, on_the_road
 from mace.cli.workbench import workbench
 from mace.content import ContentError, load_best_effort
 from mace.engine.actions import (
@@ -194,7 +194,47 @@ def _time_marker(batch: list[Event]) -> str:
     return f"— {how} · Day {stamp['day']}, {stamp['dayPart']} —"
 
 
-def _time_plan(batch: list[Event]) -> tuple[int | None, set[int]]:
+def _weather_loops(batch: list[Event]) -> set[int]:
+    """Find the weather lines that only go round in a circle.
+
+    On a long road the sky can close over, break up and close over again in
+    one step, and said line by line that is the same sentences twice over. A
+    sky that comes back to a condition it already had in this step says
+    nothing of the way round: the latest line for that condition stands (its
+    words and intensity are current), and the loop before it is left unsaid.
+    Where the sky ended up is still where the last line says it did.
+
+    Parameters
+    ----------
+    batch : list of Event
+        One step's events.
+
+    Returns
+    -------
+    set of int
+        The indices of the `weather.changed` events to leave unsaid.
+    """
+    kept: list[tuple[int, str]] = []
+    dropped: set[int] = set()
+    for index, event in enumerate(batch):
+        if event.kind != "weather.changed":
+            continue
+        condition = str(event.payload()["condition"])
+        seen = next(
+            (at for at, (_, held) in enumerate(kept) if held == condition), None
+        )
+        if seen is None:
+            kept.append((index, condition))
+            continue
+        dropped.update(held for held, _ in kept[seen:])
+        del kept[seen:]
+        kept.append((index, condition))
+    return dropped
+
+
+def _time_plan(
+    batch: list[Event], looped: frozenset[int] | set[int] = frozenset()
+) -> tuple[int | None, set[int]]:
     """Decide where the time marker goes and which weather lines it replaces.
 
     A skip (a rest, a long scene) runs the weather tick by tick, and said line
@@ -206,6 +246,9 @@ def _time_plan(batch: list[Event]) -> tuple[int | None, set[int]]:
     ----------
     batch : list of Event
         One step's events.
+    looped : set of int
+        Weather lines `_weather_loops` already dropped; the skip folds what
+        survives, so it can never fold the last line away.
 
     Returns
     -------
@@ -226,7 +269,7 @@ def _time_plan(batch: list[Event]) -> tuple[int | None, set[int]]:
     weather = [
         i
         for i, e in enumerate(batch)
-        if e.kind == "weather.changed" and e.payload()["text"]
+        if e.kind == "weather.changed" and e.payload()["text"] and i not in looped
     ]
     if not weather:
         return stamp_at, set()
@@ -298,7 +341,9 @@ class Renderer:
         # A deal at a stall says what it was in one line of its own, so the
         # two pack changes it is made of would only say it again in pieces.
         traded = any(event.kind == "trade.done" for event in batch)
-        marker_at, dropped = _time_plan(batch)
+        looped = _weather_loops(batch)
+        marker_at, dropped = _time_plan(batch, looped)
+        dropped = dropped | looped
         for index, event in enumerate(batch):
             if index == marker_at:
                 self.line("")
@@ -617,8 +662,12 @@ class Renderer:
         payload : dict
             The fields of a `world.status` event.
         """
+        seen = self.looking() if self.looking is not None else None
+        road = seen.atlas.journey if seen is not None else None
         parts = [f"Day {payload['day']}", str(payload["dayPart"])]
-        if payload["place"]:
+        if road is not None and road.on_road:
+            parts.append(on_the_road(road))
+        elif payload["place"]:
             parts.append(str(payload["place"]))
         if payload["sky"]:
             sky = str(payload["sky"])
@@ -632,7 +681,6 @@ class Renderer:
         )
         if temperature is not None:
             parts.append(temperature)
-        seen = self.looking() if self.looking is not None else None
         if seen is not None:
             standing = seen.sheet.exposure_status
         elif self.exposure_status is not None:

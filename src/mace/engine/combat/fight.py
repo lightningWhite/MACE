@@ -1630,17 +1630,26 @@ def _next_tell(context: RuleContext, events: list[Event]) -> None:
             # player's opening.
             _put_back(attacker, before_pattern, before_step)
             _catch_breath(context, attacker, events)
-            line = _winded_line(attacker)
+            line = _news_of_wind(attacker)
             if attacker.combatant.side == "enemy" and target.actor == state.player:
                 if fight.mode != "auto":
-                    _offer_opening(context, fight, attacker, target, line, events)
+                    _offer_opening(
+                        context,
+                        fight,
+                        attacker,
+                        target,
+                        line or _winded_line(attacker),
+                        events,
+                    )
                     return
-                events.append(Narrated(line, pause=False))
+                if line is not None:
+                    events.append(Narrated(line, pause=False))
                 _auto_opening(context, fight, roster, attacker, target, events)
                 if _settled(context, events):
                     return
                 continue
-            events.append(Narrated(line, pause=False))
+            if line is not None:
+                events.append(Narrated(line, pause=False))
             continue
 
         _pay_for_attack(context, attacker, chosen[1], events)
@@ -1989,7 +1998,37 @@ def _stop_for_breath(
         Accumulator.
     """
     _catch_breath(context, fighter, events)
-    events.append(Narrated(_winded_line(fighter), pause=False))
+    line = _news_of_wind(fighter)
+    if line is not None:
+        events.append(Narrated(line, pause=False))
+
+
+def _news_of_wind(fighter: Fighter) -> str | None:
+    """What to say about a fighter that has run out of wind, once a stretch.
+
+    Running out of wind is news the first beat it happens and noise on every
+    beat the fighter then spends recovering, so the line is told once.
+    The mark is cleared in `_pay_for_attack`, when the fighter swings while
+    back above `TIRED_BELOW`; the next winded stretch says it again. A foe
+    that scrapes together a swing while still tired and is winded again has
+    not recovered, so it is not news a second time, and one that never
+    climbs back above the line says it once per fight.
+
+    Parameters
+    ----------
+    fighter : Fighter
+        Who has run out of wind. Its combatant's `winded_said` is updated.
+
+    Returns
+    -------
+    str or None
+        `_winded_line`, or None when it has already been told this stretch.
+    """
+    combatant = fighter.combatant
+    if combatant.winded_said:
+        return None
+    combatant.winded_said = True
+    return _winded_line(fighter)
 
 
 def _winded_line(fighter: Fighter) -> str:
@@ -2076,6 +2115,9 @@ def _pay_for_attack(
     events : list of Event
         Accumulator.
     """
+    if not _is_tired(context, attacker):
+        # It has got its wind back, not merely scraped together one swing.
+        attacker.combatant.winded_said = False
     effort = context.game.rules.effort_pool
     if attacker.pool_max(effort) <= 0:
         return

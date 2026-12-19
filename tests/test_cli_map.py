@@ -117,7 +117,7 @@ def test_a_road_part_walked_says_how_far(session: Session) -> None:
     session.state.journey = Journey(
         route="tiny:road", origin="tiny:home", destination="tiny:castle", progress=2.0
     )
-    assert "On the road to The Castle — 2 of 6 ticks walked." in drawn(session)
+    assert "On the road, halfway to The Castle — 2 of 6 ticks walked." in drawn(session)
 
 
 # ── Maps that cannot be plotted ───────────────────────────────────────────────
@@ -140,3 +140,63 @@ def test_knowing_nowhere_at_all_says_so() -> None:
 def test_the_plot_never_runs_past_its_own_width(session: Session) -> None:
     for line in draw(session.view().atlas):
         assert len(line) <= 70
+
+
+def test_the_road_is_where_a_stopped_player_is_said_to_be() -> None:
+    from mace.cli.words import on_the_road
+    from mace.session.view import Underway
+
+    road = Underway(
+        route="g:sand",
+        origin="g:haverford",
+        destination="g:qal-serith",
+        walked=1.0,
+        ticks=22,
+        blocked_at=None,
+        name="The Long Sand",
+        origin_name="Haverford",
+        destination_name="Qal-Serith",
+        stage="setting-out",
+    )
+    assert on_the_road(road) == "On the Long Sand, a little way out of Haverford"
+    from dataclasses import replace
+
+    assert on_the_road(replace(road, stage="midway")) == (
+        "On the Long Sand, halfway to Qal-Serith"
+    )
+    assert on_the_road(replace(road, stage="nearly")) == (
+        "On the Long Sand, nearly at Qal-Serith"
+    )
+    assert on_the_road(replace(road, name=None, stage="nearly")) == (
+        "On the road, nearly at Qal-Serith"
+    )
+
+
+def test_the_standing_line_says_the_road_not_the_place_left(session: Session) -> None:
+    import io
+
+    from mace.cli.play import Renderer
+
+    status = {
+        "day": 1,
+        "dayPart": "dawn",
+        "place": "Home",
+        "sky": "clear",
+        "indoors": False,
+        "temperature": None,
+    }
+    out = io.StringIO()
+    renderer = Renderer(out=out, interactive=False)
+    renderer.looking = session.view
+    renderer.status(status)
+    assert "Home" in out.getvalue()
+
+    session.state.journey = Journey(
+        route="tiny:road", origin="tiny:home", destination="tiny:castle", progress=1.0
+    )
+    out = io.StringIO()
+    renderer = Renderer(out=out, interactive=False)
+    renderer.looking = session.view
+    renderer.status(status)
+    assert "On the road, a little way out of Home" in out.getvalue()
+    assert " · Home ·" not in out.getvalue()

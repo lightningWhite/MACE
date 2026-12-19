@@ -163,9 +163,9 @@ words, or a leg line and a weather line that say the same). Fix in the
 presentation (fold repeats, say a change once) unless the engine is emitting
 changes that are not changes.
 
-- [ ] B1 an interrupted journey shows you on the road, with Go on / Turn back.
-- [ ] B2 the route's description when setting out.
-- [ ] B3 no repeated weather lines on the road.
+- [x] B1 an interrupted journey shows you on the road, with Go on / Turn back.
+- [x] B2 the route's description when setting out.
+- [x] B3 no repeated weather lines on the road.
 - [ ] ⏸ Ship; the owner crosses the Long Sand.
 
 ### C. Readable on every phone
@@ -272,12 +272,14 @@ Step 14 (the castaway game) is Island Escape.
 
 ## Resuming from a fresh session
 
-Where things stand (2026-12-19): A1–A3 are built, reviewed and on the
-session branch, not yet on `main`. A3's finding: the goblins were not
-killed by one blow; foes under their `fleeThreshold` routed silently and the
-win text said they were all dead. Foes now announce a rout (`combat.routed`,
-`routText`), `combat.end` carries `fates`, and The Lost Heir's win scenes
-are true either way. **Next: the chunk A ⏸** (ship to `main` when the owner
-says so), then chunk B. B1's lead: the view-model already projects the
-journey under way (`Underway` in `src/mace/session/view.py`), so the "on the
-road" place view may be web-only.
+Where things stand (2026-12-19): chunk A is on `main` (the owner is
+replaying the boar, Sedge and Kessrin). Chunk B is built, reviewed and on
+the session branch, not yet on `main`: an interrupted journey reads "On the
+Long Sand, a little way out of Haverford" (docs/06 § Being stopped on the
+open road); B2 needed only a test (A1 made the route's description visible);
+B3's repeats were leg lines drawn with replacement (engine), a sky
+flip-flopping within one step (folded in both front-ends), and a winded foe's
+line said every winded beat (now once per tired stretch). The first-leg
+encounter-free rule was judged unnecessary. Not fixed: front omens repeat
+across multi-week time skips. **Next: the chunk B ⏸** (ship when the owner
+says so), then chunk C (text size, map pinch-zoom).
