@@ -1872,4 +1872,13 @@ changeLog:
         why: 'Content guidelines: the flasks are Haldor''s "own recipe", not his "own brewing".'
       - ref: scenes/speak-with-pell
         why: 'Content guidelines: Pell asks "Room, board, or just a seat by the fire?", not "or bottle".'
+  - title: No killing the helpless
+    summary: 'The two choices that killed a beaten, unarmed man are capture and exile now (the owner, 2026-12-20). Both prompts changed, so a save that took either stops loading there; the version goes up.'
+    objects:
+      - ref: scenes/quell-falls
+        why: 'Content guidelines: "Bind him and give him to the fen-folk" replaces cutting him down. He is held in the reed-prison for the lords; with no bargain struck, the poison stays in the water, as before.'
+      - ref: scenes/withy-hears-of-the-tower
+        why: 'Withy hears that the fen-folk hold Quell, not that he is dead.'
+      - ref: scenes/vesk-is-slain
+        why: 'Content guidelines: "Disarm him and send him into exile" replaces ending it. He goes east over the passes; his men see him beaten and scatter, and the Regent still learns something happened.'
   rejected: []

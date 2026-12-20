@@ -384,10 +384,13 @@ of the Rings* or *Star Wars* as the bar. Both games were swept against it.
 - [ ] A `mace validate` warning for words the guide leaves out (drink,
       tobacco, oaths), from one word-list file that is the only place in the
       repo the oaths are spelled out.
-- [ ] Owner to decide: The Lost Heir offers to kill Quell (ch7, bound) and
-      Vesk (ch9, kneeling) after they yield, which the guide rules out; Old
-      Coil can be killed in pain (ch4); the sand-folk of Qal-Serith look close
-      to real desert peoples.
+- [x] Quell (ch7) and Vesk (ch9), offered to be killed after they yield, are
+      captured and exiled instead (owner, 2026-12-20; Lost Heir 0.1.2, a save
+      that took either old choice stops there). Old Coil and the sand-folk of
+      Qal-Serith stay as they are (owner's call).
+- [x] Island Escape: Eli's letter asks not to be left in the cave. The cairn
+      now says it is for now, and "Lift the stones and take him home" brings
+      him home once she can fly (owner, 2026-12-20).
 
 ## Resuming from a fresh session
 

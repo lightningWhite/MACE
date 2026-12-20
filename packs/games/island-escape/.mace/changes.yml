@@ -975,4 +975,13 @@ changeLog:
           why: 'Content guidelines: the fisherman in Mindoro no longer shows you the lashing over a beer.'
         - ref: scenes/arrival-navy
           why: 'Content guidelines: the sergeant''s "What in the h*** is that" is now "What on earth is that".'
+    - title: Eli's last wish
+      summary: 'His letter asks not to be left in the cave. The cairn now says it is for now, and once she can fly he can be taken home from it. No prompt changed.'
+      objects:
+        - ref: scenes/lay-him-to-rest
+          why: 'The burial no longer contradicts the letter: you cannot carry him out through the breakers, so the stones are for now, and someone will come back for him (the owner, 2026-12-20).'
+        - ref: scenes/stand-by-the-cairn
+          why: 'No longer "a good place": it is not where he wanted to stay.'
+        - ref: scenes/bring-him-from-the-cairn
+          why: 'New. Once the batteries are charged and the float patched, "Lift the stones and take him home" wraps him in the parachute silk and brings him home, so a player who buried him in Act III can still keep the letter. The main walkthrough now takes it.'
   rejected: []

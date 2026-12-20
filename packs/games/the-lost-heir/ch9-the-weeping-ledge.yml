@@ -538,7 +538,7 @@ scenes:
     choices:
       - prompt: "Spare him, and bid him tell Malgrath that the heir is dead"
         goto: vesk-is-spared
-      - prompt: "End it. He shot you down, and he will not be trusted"
+      - prompt: "Disarm him and send him into exile. He shot you down, and he will not be trusted"
         goto: vesk-is-slain
 
   - id: vesk-is-spared
@@ -555,9 +555,9 @@ scenes:
   - id: vesk-is-slain
     visible: false
     say:
-      - "You do not speak. There is nothing more to say. He bows his head, and you finish it quickly."
-      - "He goes over without a sound, and the river takes him as it took you. You stand over the thorn with your sword in your hand, shaking."
-      - "Above, a man cries out. There is a clatter of rope, and boots. The Hand's men have seen their captain fall, and they do not stay to see who killed him. In a very little while the ledge is silent."
+      - "\"Get up,\" you say. \"You will not go back to Malgrath, and you will not carry a sword in this kingdom again. Go east, over the passes, and keep going. If I see your face this side of the mountains, I will not be so kind.\""
+      - "He gets to his feet, slowly, with a hand to his ribs. He does not argue. He takes the knife from his belt and drops it at your feet, and the grey cloak after it, and goes away along the shelf toward the goat-track without once looking back. You stand over the thorn with your sword in your hand, shaking."
+      - "Above, a man cries out. There is a clatter of rope, and boots. The Hand's men have seen their captain beaten and walking away, and they do not stay to see who beat him. In a very little while the ledge is silent."
       - "When Vesk does not return, the Regent will know that something has happened on the Weeping Ledge. It cannot be helped."
     effects:
       - {setFlag: {entity: player, flag: slew-vesk}}

@@ -427,9 +427,11 @@ south-west, 214
 # squall is a battered passage, a lost landing is a rough one, and both are wins.
 # The last scene of the rescue completes the quest and the epilogue plays.
 GOTO sea-cave
-# Water, and the last biscuit, before the flight.
+# Water, and the last biscuit, before the flight. Then the stones come off the
+# cairn and he goes home with her, as his letter asked.
 drink at the seep
 USE ration-biscuit
+lift the stones and take him home
 ?climb in and fly
 ?wait for first light
 ?wait for the tide

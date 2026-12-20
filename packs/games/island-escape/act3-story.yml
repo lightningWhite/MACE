@@ -272,6 +272,7 @@ scenes:
       - "At the back of the shelf, above the line of the highest tide, the shingle is deep. You dig with a driftwood limb, and the stones slide in on themselves and have to be dug twice. It takes you a long time. You put him in on his side, with his knees drawn up a little, the way a man lies when he is tired. The silver bar has come off the collar, and you put it in his hand. You cover him with stones, round, grey, hand-sized, one at a time, and put the biggest flat one on top."
       - "The only words you can find are the Navy hymn's, which you remember from somewhere, from a school assembly, in a gymnasium, a long time ago: Eternal Father, strong to save. For those in peril on the sea. You say as many of them as you remember. It is not many. It is enough."
       - "In your hand are the things he was wearing round his neck: a pair of thin plates on a chain. His name is stamped on them. You keep them, to take home."
+      - "It is not where he asked to be. You know that. But you cannot carry him out the way you came, through the breakers, and you will not leave him sitting in the dark. The stones are for now. One way or another, someone will come back for him."
     effects:
       - {giveItem: {actor: player, item: dog-tags, qty: 1}}
       - {setFlag: {entity: player, flag: laid-eli-to-rest}}
@@ -280,10 +281,29 @@ scenes:
       - {adjustStat: {actor: player, stat: stamina, delta: -6, reason: "the digging"}}
       - {advanceTime: {ticks: 3}}
 
+  # The letter asks not to be left in this cave. Once she can fly, he can go
+  # with her: the stones come off and he goes home in the parachute silk.
+  - id: bring-him-from-the-cairn
+    prompt: "Lift the stones and take him home"
+    visible:
+      - {flag: {entity: player, flag: batteries-charged}}
+      - {flag: {entity: player, flag: float-patched}}
+      - {not: {flag: {entity: player, flag: eli-aboard}}}
+    say:
+      - "She can fly now. That changes it. You kneel at the head of the cairn and take the stones off one at a time, the flat one first, and lay them aside in a row, as carefully as you put them on."
+      - "What is left of the parachute pack is still in the cockpit, a great swathe of white silk folded flat as a cushion. You shake it out in the green light, and the whole cave seems to fill with a soft, shifting whiteness. You wrap him in it, jacket and all, and bind it with the white shroud lines, round and round, the way sailors used to bind one of their own for the sea, except that you are binding him for the air."
+      - "There is a narrow compartment behind the seat, where the chart case was wedged. You lay him in, and strap him down. The silver bar is still in his hand."
+      - "He is coming home. That was what he asked for, in the end. It was not much to ask."
+    effects:
+      - {setFlag: {entity: player, flag: eli-aboard}}
+      - {removeEntity: {entity: cairn}}
+      - {adjustStat: {actor: player, stat: stamina, delta: -3, reason: "lifting him"}}
+      - {advanceTime: {ticks: 2}}
+
   - id: stand-by-the-cairn
     prompt: "Stand by the cairn a moment"
     say:
-      - "You stand at the head of the stones with your hands at your sides. The cave breathes in and out behind you, and the green light moves on the ceiling, and somewhere deep in the mountain, very faintly, something grumbles. It is a good place. He had good company, in the end: the sea, and the light, and, eventually, you."
+      - "You stand at the head of the stones with your hands at your sides. The cave breathes in and out behind you, and the green light moves on the ceiling, and somewhere deep in the mountain, very faintly, something grumbles. It is not where he wanted to stay, and he will not stay here if you can help it. For now it is warm and dry, and he has good company: the sea, and the light, and, eventually, you."
 
   # ═══ WHAT HE LEFT BEHIND ════════════════════════════════════════════════
   - id: read-the-chalk

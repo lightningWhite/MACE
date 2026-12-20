@@ -63,7 +63,7 @@ entities:
     name: "The Cairn"
     description:
       - "A low mound of shingle at the back of the shelf, above the line of the highest tide, with a flat slab on top. The slab has been laid with care."
-    scenes: [stand-by-the-cairn]
+    scenes: [stand-by-the-cairn, bring-him-from-the-cairn]
 
   # ═══ WHAT HE LEFT LYING ABOUT ═══════════════════════════════════════════
   # Fixture and what comes off it. The motor, the vanes and the tool roll were

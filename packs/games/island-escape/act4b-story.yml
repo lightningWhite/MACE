@@ -76,10 +76,12 @@ scenes:
     else: eli-in-the-seat
     goto: flight-check
 
-  # He is in the seat, and she cannot fly with him in it. Two ways to keep both
-  # of the things the letter asked: take the aeroplane home, and do not leave him
-  # in this cave. One is the cairn already built (lay-him-to-rest, act3-story.yml);
-  # the other is to bring him.
+  # He is in the seat, and she cannot fly with him in it. The letter asked two
+  # things: take the aeroplane home, and do not leave him in this cave. Taking
+  # him home keeps both. The cairn (lay-him-to-rest, act3-story.yml) keeps only
+  # the first, and says so; a cairn built earlier can still be lifted once she
+  # can fly (bring-him-from-the-cairn). If he stays, epilogue-cairn tells how
+  # the promise to send for him was lost to the mountain.
   - id: eli-in-the-seat
     visible: false
     say:

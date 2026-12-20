@@ -20,7 +20,7 @@
 #   qt-horror-down       Quell's Masterwork beaten
 #   qt-quell-dealt       Quell's fate decided
 #   qt-fen-cured         (choice) he brewed the antidote
-#   qt-quell-dead        (choice) he was killed
+#   qt-quell-dead        (choice) bound and handed to the fen-folk, no antidote
 #   qt-quell-fled        (choice) he was let run
 #   qt-workshop-burned   the workshop is ash
 #   morwen-met           met Old Morwen
@@ -439,7 +439,7 @@ scenes:
     visible: false
     say:
       - {text: "She hears you out with her eyes shut. When you have finished, she opens them. \"The water'll clear,\" she says. \"Quell brewed an antidote, you say, and had to pour it in the fen himself, with the fen-folk's boys standing round with hooks. Well. I'd have watched that.\" She is very nearly smiling.", when: {flag: {entity: player, flag: qt-fen-cured}}}
-      - {text: "She hears you out with her eyes shut. When you have finished, she opens them. \"So the man is dead, and the poison with him,\" she says, heavily. \"Not the poison. It'll sit in the fen a generation, now, and the children will cough. But it'll stop getting worse.\" She nods slowly. \"That's something. That's more than we had.\"", when: {flag: {entity: player, flag: qt-quell-dead}}}
+      - {text: "She hears you out with her eyes shut. When you have finished, she opens them. \"So the fen-folk have him in the reed-prison,\" she says, heavily. \"Good. But not the poison. It'll sit in the fen a generation, now, and the children will cough. But it'll stop getting worse.\" She nods slowly. \"That's something. That's more than we had.\"", when: {flag: {entity: player, flag: qt-quell-dead}}}
       - {text: "She hears you out with her eyes shut. When you have finished, she opens them, and they are cold. \"You let him go,\" she says. \"The man who made it.\" She says nothing for a long while. \"Well. It was yours to do. But he'll be at it again, in another fen, and you'll hear of it. Or somebody will.\"", when: {flag: {entity: player, flag: qt-quell-fled}}}
       - "\"We saw the smoke,\" she adds. \"The whole fen did. It went up like a pyre, and the wisps came out of the mere in their hundreds and went round it three times, and then they went out one by one, like candles. I had never seen that before. I should not like to see it again.\""
 
@@ -727,7 +727,7 @@ scenes:
     choices:
       - prompt: "Make him brew the antidote, then bind him for the fen-folk's judgement"
         goto: quell-brews
-      - prompt: "Cut him down; there is no bargain with the maker of such things"
+      - prompt: "Bind him and give him to the fen-folk; there is no bargain with the maker of such things"
         goto: quell-falls
       - prompt: "Take the writ and let him go into the fen"
         goto: quell-flees
@@ -748,9 +748,9 @@ scenes:
   - id: quell-falls
     visible: false
     say:
-      - "\"No,\" you say, and you say it so quietly that he does not at first understand what you mean."
-      - "You have never before killed a man who was not trying to kill you. It does not take long, and it is not at all like the stories. He looks, at the end, merely surprised."
-      - "There is nobody left to answer your questions, and nobody who will unmake the poison. You search the desk. The writ lies under its glass paperweight, a heavy sheet stamped with a grey hand: *By the Regent's will.* You fold it into your shirt. Behind you, the Masterwork's clear flesh has begun to sag, as if a spell were wearing off."
+      - "\"No,\" you say, and you say it so quietly that he does not at first understand what you mean. \"No bargains. Not with you.\""
+      - "He makes a dash for the stair, and you are faster. You bind his wrists with the cord from his own apron and walk him up into the grey daylight, where the fen-folk are waiting at the landing with their hooks and their long, silent faces. You give him to them. They will keep him in the reed-prison on the mere until the lords can judge him. He goes without a word, looking, at the end, merely surprised."
+      - "Nobody is left in the tower who could unmake the poison, and the man who could will not lift a finger for you now. You search the desk. The writ lies under its glass paperweight, a heavy sheet stamped with a grey hand: *By the Regent's will.* You fold it into your shirt. Behind you, the Masterwork's clear flesh has begun to sag, as if a spell were wearing off."
     effects:
       - {setFlag: {entity: player, flag: qt-quell-dead}}
       - {setFlag: {entity: player, flag: qt-quell-dealt}}
