@@ -98,7 +98,7 @@ export const HOW_TO_PLAY_CHAPTERS: HowToChapter[] = [
     sections: [
       {
         heading: "The map",
-        text: "Places you know of, and the roads between them. The solid dot is where you are. A place one road away can be tapped to set out for it, the same as its choice on the Story page. Longer roads take longer. Places fill in as you learn them, and new ones appear as you hear of them.",
+        text: "Places you know of, and the roads between them. The solid dot is where you are. A place one road away can be tapped to set out for it, the same as its choice on the Story page. The map stays open, with where you arrived above it, so you can take the next road; it goes back to the story only when something on the way needs you. Longer roads take longer. Places fill in as you learn them, and new ones appear as you hear of them.",
       },
       {
         heading: "Moving the map",
@@ -156,7 +156,7 @@ export const HOW_TO_PLAY_CHAPTERS: HowToChapter[] = [
     sections: [
       {
         heading: "Using things",
-        text: "Everything you carry is in the Pack, with a button for what it can do: Eat, Drink, Read, Check the watch, whatever it is. Things to wear say Wear, weapons say Wield, and what you have on is listed under “Worn and wielded” with Take off. Clothing keeps the weather off; a better weapon changes a fight.",
+        text: "Everything you carry is in the Pack, with a button for what it can do: Eat, Drink, Read, Check the watch, whatever it is. Things to wear say Wear, weapons say Wield, and what you have on is listed under “Worn and wielded” with Take off. Clothing keeps the weather off; a better weapon changes a fight. The Pack stays open after you use something and says what happened, so you can eat or drink again without leaving it.",
       },
       {
         heading: "Character",

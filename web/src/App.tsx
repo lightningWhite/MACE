@@ -172,9 +172,15 @@ export function App({
   // Whether the last thing done was done at the Workbench, so the bench shows
   // its result and not the last step's story from somewhere else.
   const [atBench, setAtBench] = useState(false);
-  // The last action came from the Pack: its result is shown there, and the
-  // sheet stays up so a player can eat three oysters without leaving it.
-  const [atPack, setAtPack] = useState(false);
+  // The last action came from the Pack or the map: its result is shown
+  // there, and a phone's sheet stays up, so a player can eat three oysters or
+  // walk three roads without leaving it. A ref as well, for `absorb`.
+  const [atSheet, setAtSheetState] = useState<"pack" | "map" | null>(null);
+  const atSheetRef = useRef<"pack" | "map" | null>(null);
+  const setAtSheet = (where: "pack" | "map" | null) => {
+    atSheetRef.current = where;
+    setAtSheetState(where);
+  };
   // What was tapped at the Workbench and not yet sent. Kept here so it
   // survives looking at another panel, and dropped with the game.
   const [benchPicks, setBenchPicks] = useState<BenchPicks>(NO_PICKS);
@@ -247,16 +253,33 @@ export function App({
     // and this tick's own lines take its place as what is always on show.
     setPassed(0);
     setIntro(fightOf(next.events));
+    const latest = transcribe(
+      next.events,
+      fighting.current,
+      next.view.sheet.entity,
+      itemNames.current,
+      next.view.sheet.stats.find((gauge) => gauge.role === "vital")?.stat ?? null,
+    );
     setThread((current) => ({
       history: [...current.history, ...current.latest],
-      latest: transcribe(
-        next.events,
-        fighting.current,
-        next.view.sheet.entity,
-        itemNames.current,
-        next.view.sheet.stats.find((gauge) => gauge.role === "vital")?.stat ?? null,
-      ),
+      latest,
     }));
+    // An action from the Pack or the map keeps the sheet up, unless what came
+    // of it is something only the story can show: a lead-in that waits for
+    // Continue, a fight, a journey stopped on the road, the end of the game.
+    if (atSheetRef.current !== null) {
+      const story =
+        !next.playing ||
+        next.view.atlas.journey !== null ||
+        latest.some((line) => line.pause === true) ||
+        next.events.some(
+          (event) => isKind(event, "combat.begin") || isKind(event, "travel.interrupted"),
+        );
+      if (story) {
+        setSheet(false);
+        setAtSheet(null);
+      }
+    }
     const standing = statusOf(next.events);
     if (standing !== null) setStatus(standing);
     const options = menuOf(next.events);
@@ -553,6 +576,7 @@ export function App({
   function choose(option: number): void {
     pendingCraft.current = false;
     setAtBench(false);
+    setAtSheet(null);
     setBusy(true);
     acted.current = true;
     void connection.current?.send({ kind: "choose", option });
@@ -561,7 +585,7 @@ export function App({
   function answer(action: Action): void {
     pendingCraft.current = false;
     setAtBench(false);
-    setAtPack(false);
+    setAtSheet(null);
     setBusy(true);
     acted.current = true;
     void connection.current?.send(action);
@@ -575,9 +599,18 @@ export function App({
   function work(action: Action): void {
     pendingCraft.current = action.kind === "craft";
     setAtBench(true);
-    setAtPack(false);
+    setAtSheet(null);
     setBusy(true);
     void connection.current?.send(action);
+  }
+
+  /** A journey begun on the map: like `fromPack`, the player stays on it. */
+  function fromMap(option: number): void {
+    pendingCraft.current = false;
+    setAtBench(false);
+    setAtSheet("map");
+    setBusy(true);
+    void connection.current?.send({ kind: "choose", option });
   }
 
   /**
@@ -588,7 +621,7 @@ export function App({
   function fromPack(action: Action): void {
     pendingCraft.current = false;
     setAtBench(false);
-    setAtPack(true);
+    setAtSheet("pack");
     setBusy(true);
     void connection.current?.send(action);
   }
@@ -686,10 +719,6 @@ export function App({
   const bench = frame.view.workbench;
   // The Bench tab exists only where the engine projected a Workbench.
   const panels = PANELS.filter((one) => one.id !== "bench" || bench !== undefined);
-  // Something the story must show (a held lead-in, a fight) came out of a
-  // Pack action: bring the sheet down to it, as a journey from the map does.
-  const packInterrupted = atPack && (holding || live !== null);
-  if (packInterrupted && sheet) setSheet(false);
   const open = (id: PanelId) => {
     setPanel(id);
     setSheet(true);
@@ -894,23 +923,26 @@ export function App({
         </button>
         {panel === "map" && (
           <div className="sidebar-map">
+            {atSheet === "map" && visible.length > 0 && (
+              <div className="map-latest transcript" role="status" aria-live="polite">
+                {visible.map((entry) => (
+                  <p key={entry.id} className={`line line-${entry.tone}`}>
+                    {entry.text}
+                  </p>
+                ))}
+              </div>
+            )}
             <MapView
               atlas={frame.view.atlas}
               carried={frame.view.carried}
-              onTravel={(option) => {
-                setSheet(false);
-                choose(option);
-              }}
+              onTravel={fromMap}
               busy={busy || holding}
             />
             {frame.view.submap != null && (
               <MapView
                 atlas={frame.view.submap}
                 carried={frame.view.carried}
-                onTravel={(option) => {
-                  setSheet(false);
-                  choose(option);
-                }}
+                onTravel={fromMap}
                 busy={busy || holding}
                 heading="Close by"
               />
@@ -925,7 +957,7 @@ export function App({
             carried={frame.view.carried}
             worn={frame.view.worn}
             busy={busy || fight !== null || holding}
-            latest={atPack ? visible : []}
+            latest={atSheet === "pack" ? visible : []}
             onAct={fromPack}
           />
         )}

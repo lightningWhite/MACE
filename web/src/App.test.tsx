@@ -21,6 +21,7 @@ import {
   fakeService,
   fight,
   opening,
+  packSteps,
 } from "./test/wire";
 
 function stub(service: ReturnType<typeof fakeService>) {
@@ -566,7 +567,8 @@ describe("the panels", () => {
 
   it("sends a use action for a stack with a use, and stays in the Pack to show what it did", async () => {
     const user = userEvent.setup();
-    const service = fakeService();
+    // A reply with nothing the story must show (the recording's own Pack step).
+    const service = fakeService({ script: packSteps });
     stub(service);
     render(<App />);
     await play(user);
@@ -581,6 +583,37 @@ describe("the panels", () => {
     expect(document.querySelector(".shell")!.classList.contains("sheet-open")).toBe(true);
     const result = await within(pack).findByRole("status");
     expect(result.textContent?.length ?? 0).toBeGreaterThan(0);
+  });
+
+  it("stays on the map after a journey from it, with where it led above the map", async () => {
+    const user = userEvent.setup();
+    // A reply with nothing the story must show: no lead-in, fight or stop.
+    const service = fakeService({ script: packSteps });
+    stub(service);
+    render(<App />);
+    await play(user);
+
+    await user.click(screen.getByRole("tab", { name: "Map" }));
+    const node = document.querySelector<SVGGElement>(".place-reachable");
+    expect(node).not.toBeNull();
+    await user.click(node!);
+    const sent = service.calls.find((call) => call.path.endsWith("/actions"));
+    expect(sent?.body).toMatchObject({ kind: "choose" });
+    expect(document.querySelector(".shell")!.classList.contains("sheet-open")).toBe(true);
+    await waitFor(() => expect(document.querySelector(".map-latest")).not.toBeNull());
+  });
+
+  it("brings the story back when a journey from the map is stopped on the road", async () => {
+    const user = userEvent.setup();
+    // The recording's north road ends on the road, at the troll.
+    stub(fakeService());
+    render(<App />);
+    await play(user);
+
+    await user.click(screen.getByRole("tab", { name: "Map" }));
+    await user.click(document.querySelector<SVGGElement>(".place-reachable")!);
+    await screen.findByText(/The journey stops:/);
+    expect(document.querySelector(".shell")!.classList.contains("sheet-open")).toBe(false);
   });
 
   it("keeps item options out of the story menu, and takes things off from the Pack", async () => {

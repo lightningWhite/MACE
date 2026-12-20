@@ -4704,6 +4704,23 @@ button:disabled {
   margin: 0.2rem 0;
 }
 
+/* Where a journey begun on the map led, above the map, so the next road can
+   be taken from here. Capped, so a long arrival does not push the map off a
+   phone's screen. */
+.map-latest {
+  padding: 0.6rem 0.8rem;
+  margin-block-end: 0.8rem;
+  max-block-size: 30dvh;
+  overflow-y: auto;
+  background: var(--ground-raised);
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+}
+
+.map-latest .line {
+  margin: 0.2rem 0;
+}
+
 /* Everything on the bench is a button a thumb can hit. */
 .bench-know,
 .bench-thing,
