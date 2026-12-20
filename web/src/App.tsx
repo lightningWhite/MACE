@@ -444,6 +444,19 @@ export function App({
     if (box !== null) box.scrollTop = box.scrollHeight;
   }, [thread.history]);
 
+  // Open memory at its foot, too: the box is made fresh each time it opens,
+  // and a reader opening it wants what happened just before, not the
+  // beginning of the game. At once, not smoothly: nothing is arriving.
+  useEffect(() => {
+    const box = scroller.current;
+    if (!memoryOpen || box === null) return;
+    if (typeof box.scrollTo === "function") {
+      box.scrollTo({ top: box.scrollHeight, behavior: "instant" });
+    } else {
+      box.scrollTop = box.scrollHeight;
+    }
+  }, [memoryOpen]);
+
   // Bring what just happened to the top of the story column, with the
   // choices it led to right under it. Every time: a long column stays wherever
   // it was scrolled otherwise, and the new lines arrive below the fold. Also

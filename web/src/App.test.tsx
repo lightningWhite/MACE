@@ -384,6 +384,39 @@ describe("memory", () => {
 
     expect(screen.getByText(/You are a peasant/)).toBeTruthy();
   });
+
+  it("opens scrolled to its foot, at what happened last", async () => {
+    const user = userEvent.setup();
+    stub(fakeService());
+    render(<App />);
+    await play(user);
+    await user.click(screen.getByRole("button", { name: /Take the north road/ }));
+    await screen.findByText(/The journey stops:/);
+
+    // jsdom lays nothing out, so give the box a height to scroll through and
+    // watch where it is sent.
+    const sent: number[] = [];
+    const height = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
+    Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
+      configurable: true,
+      get: () => 900,
+    });
+    const scrollTo = HTMLElement.prototype.scrollTo;
+    HTMLElement.prototype.scrollTo = function (options?: ScrollToOptions | number) {
+      if (typeof options === "object" && options.top !== undefined) sent.push(options.top);
+    } as typeof HTMLElement.prototype.scrollTo;
+    try {
+      await user.click(screen.getByRole("button", { name: "Memory" }));
+      expect(sent).toContain(900);
+    } finally {
+      HTMLElement.prototype.scrollTo = scrollTo;
+      if (height !== undefined) {
+        Object.defineProperty(HTMLElement.prototype, "scrollHeight", height);
+      } else {
+        delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight;
+      }
+    }
+  });
 });
 
 // ── Where the game runs ───────────────────────────────────────────────────────
