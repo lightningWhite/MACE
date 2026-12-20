@@ -111,6 +111,10 @@ recipes:
     when:
       - {atLocation: {location: lagoon-beach}}
     cannot: "A raft this size cannot be carried: you want to build it at the water's edge where you will launch it. The lagoon beach is calm water, and sand."
+    # The right try at the wrong place or moment says why (docs/15).
+    failsWhen:
+      - when: [{not: {atLocation: {location: lagoon-beach}}}]
+        say: "A raft this size cannot be carried: you want to build it at the water's edge where you will launch it. The lagoon beach is calm water, and sand."
     minutes: 150
     output: [{place: raft}]
     effects:

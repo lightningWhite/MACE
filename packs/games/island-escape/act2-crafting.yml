@@ -30,6 +30,10 @@ recipes:
           - {not: {weatherTag: [wet]}}
           - {nearby: {tag: roof}}
     cannot: "Too wet out here to catch a spark. A roof, perhaps."
+    # The right try at the wrong place or moment says why (docs/15).
+    failsWhen:
+      - when: [{weatherTag: [wet]}, {not: {nearby: {tag: roof}}}]
+        say: "Too wet out here to catch a spark. A roof, perhaps."
     minutes: 15
     output: [{place: campfire}]
     tags: [fire]

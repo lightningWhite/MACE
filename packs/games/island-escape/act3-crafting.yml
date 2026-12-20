@@ -104,6 +104,10 @@ recipes:
     when:
       - {atLocation: {location: vent-chamber}}
     cannot: "The vent is in the chamber at the top of the tube, and that is where the nozzle must go."
+    # The right try at the wrong place or moment says why (docs/15).
+    failsWhen:
+      - when: [{not: {atLocation: {location: vent-chamber}}}]
+        say: "The vent is in the chamber at the top of the tube, and that is where the nozzle must go."
     minutes: 60
     output: [{place: nozzled-vent}]
     effects:
@@ -147,6 +151,10 @@ recipes:
     when:
       - {atLocation: {location: vent-chamber}}
     cannot: "The generator has to stand over the vent, and the vent is in the chamber at the top of the tube."
+    # The right try at the wrong place or moment says why (docs/15).
+    failsWhen:
+      - when: [{not: {atLocation: {location: vent-chamber}}}]
+        say: "The generator has to stand over the vent, and the vent is in the chamber at the top of the tube."
     minutes: 180
     output: [{place: steam-generator}]
     effects:
@@ -204,6 +212,10 @@ recipes:
     when:
       - {atLocation: {location: sea-cave}}
     cannot: "The float is on the shingle in the sea cave. The patch is only soft for an hour; take it there."
+    # The right try at the wrong place or moment says why (docs/15).
+    failsWhen:
+      - when: [{not: {atLocation: {location: sea-cave}}}]
+        say: "The float is on the shingle in the sea cave. The patch is only soft for an hour; take it there."
     minutes: 45
     output: [{place: float-patch}]
     effects:
