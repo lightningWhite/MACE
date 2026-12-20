@@ -958,4 +958,6 @@ changeLog:
           why: After the breakers, the Nightjar and her pilot are only named once the canopy is open; before that the cave holds something pale.
         - ref: fixtures/windmill-rig
           why: Descriptions for the motor taken and the rotor taken on their own (the tools always come first).
+        - ref: locations/the-freshet
+          why: With the lagoon beach, the swamp, the bamboo, the saddle, the cliff top and the volcano's flank, no longer known at the start; each goes on the map when the player first walks there. Only the cove, the tide pools and the palm grove can be seen from the beach (the owner, 2026-12-20).
   rejected: []

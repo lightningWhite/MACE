@@ -267,6 +267,11 @@ pressureEvents:
 # adds the exit from the volcano's flank down to the skylight. They are
 # `visible: false` and `discovered: false` until then so the validator does not
 # call them unreachable; the act that opens them reveals them.
+#
+# The castaway knows only what can be seen from the beach: the cove, the tide
+# pools along the shore and the palms behind it. Every other place is
+# `discovered: false` and goes on the map when the player first walks there,
+# as a castaway would learn the island.
 locations:
 
   # ── Act I ─────────────────────────────────────────────────────────────────
@@ -319,6 +324,7 @@ locations:
   # ── Act II: the lee and the windward side ─────────────────────────────────
   - id: the-freshet
     name: "The Freshet"
+    discovered: false
     type: wilderness
     region: the-shore
     description:
@@ -331,6 +337,7 @@ locations:
 
   - id: lagoon-beach
     name: "Lagoon Beach"
+    discovered: false
     type: wilderness
     region: the-shore
     description:
@@ -349,6 +356,7 @@ locations:
 
   - id: swamp-edge
     name: "The Swamp Edge"
+    discovered: false
     type: wilderness
     region: the-shore
     description:
@@ -362,6 +370,7 @@ locations:
 
   - id: bamboo-swamp
     name: "The Bamboo Swamp"
+    discovered: false
     type: wilderness
     region: the-shore
     description:
@@ -377,6 +386,7 @@ locations:
 
   - id: the-saddle
     name: "The Saddle"
+    discovered: false
     type: wilderness
     region: the-heights
     description:
@@ -392,6 +402,7 @@ locations:
 
   - id: cliff-top
     name: "The Cliff Top"
+    discovered: false
     type: wilderness
     region: the-heights
     description:
@@ -409,6 +420,7 @@ locations:
 
   - id: volcano-flank
     name: "The Volcano's Flank"
+    discovered: false
     type: wilderness
     region: the-heights
     description:
