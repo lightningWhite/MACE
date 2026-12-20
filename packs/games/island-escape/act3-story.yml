@@ -167,7 +167,9 @@ scenes:
 
   - id: look-at-the-floats
     prompt: "Look at the floats"
-    visible: [{flag: {entity: player, flag: saw-the-nightjar}}]
+    visible:
+      - {flag: {entity: player, flag: saw-the-nightjar}}
+      - {not: {flag: {entity: player, flag: float-patched}}}
     say:
       - "The starboard float is sound: a long narrow hull of riveted aluminium, black with grease at the keel and spotted with salt. The port float is not. It lies a little lower on its struts, canted on a ledge of rock like a shoe on a stair, and in the side of it, just forward of the step, a hole has been torn in the metal the size of two hands, the rim bent inward in petals. The water inside slops when you thump it. It has been half full since the thirteenth of October, 1944."
       - "He did that. He came in on the last of his charge, on a high tide, to a cave he had never seen, and he got her under the roof and on to the shingle with nothing worse than that. A float is a boat. A boat with a hole in it is a thing that fills with water and sinks, and the Nightjar will want two sound floats to take the sea."
@@ -286,6 +288,9 @@ scenes:
   # ═══ WHAT HE LEFT BEHIND ════════════════════════════════════════════════
   - id: read-the-chalk
     prompt: "Read the chalk on the windmill"
+    # The plank comes away with the motor (and is a thing in the pack, with a
+    # Read button, from then on).
+    visible: [{not: {flag: {entity: player, flag: took-the-motor}}}]
     say:
       - "On a plank lashed to one leg of the tripod, in a block hand that was written in a hurry and with a cold hand, a few lines of chalk have survived the damp of eighty years by the grace of the dry, salt air."
       - "MOTOR TO DYNAMO. SPIN IT CLOCKWISE FROM THE COMMUTATOR END. ABOUT 1800 TURNS A MINUTE. BRUSHES OUT TO THE BUS: RED BRUSH TO BUS PLUS, BLACK TO BUS MINUS. MAX CHARGE TO THE CELLS 25 AMPS. KEEP THE CONNECTIONS DRY."

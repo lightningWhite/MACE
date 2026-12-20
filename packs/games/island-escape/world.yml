@@ -220,7 +220,7 @@ pressureEvents:
       - {id: plume, atPressure: 0.35, weight: 30, regions: [the-shore, the-heights],
          text: "Above the ridge, a thin plume of white vapour stands up from the mountain and leans away on the wind. It was not there yesterday."}
       - {id: ash-on-the-leaves, atPressure: 0.45, weight: 30, regions: [the-shore],
-         text: "A fine grey dust lies on the palm fronds and on the backs of your hands. Not sand: it is too soft, and too light."}
+         text: "A fine grey dust lies on every ledge and leaf, and on the backs of your hands. Not sand: it is too soft, and too light."}
       - {id: dead-fish, atPressure: 0.5, weight: 25, regions: [the-heights],
          text: "Far below the cliff, the sea has gone a milky green, and the water is dotted with the pale bellies of dead fish."}
       - {id: birds-leave, atPressure: 0.6, weight: 40, regions: [the-shore, the-heights],
@@ -352,6 +352,7 @@ locations:
     type: wilderness
     region: the-shore
     description:
+      - {text: "The beach gives up and a belt of mangrove begins, roots arching out of black mud like the legs of something wading. The air is thick, warm and rank, and the mud holds a good many tracks, none of them human, and one trough wider than your thigh that runs straight in among the bamboo. Whatever made it is in there still.", when: [{flag: {entity: player, flag: saw-the-track}}, {not: {flag: {entity: player, flag: python-beaten}}}]}
       - "The beach gives up and a belt of mangrove begins, roots arching out of black mud like the legs of something wading. The air is thick, warm and rank, and the mud holds a good many tracks, none of them human. Beyond the first rank of trees, tall green poles stand against the sky: bamboo."
     scenes: [study-the-track, cut-mangrove-pole, mace.core:rest-a-while]
     mapPosition: {x: 150, y: -55}
@@ -394,6 +395,8 @@ locations:
     type: wilderness
     region: the-heights
     description:
+      - {text: "The windward cliffs: a sheer black wall, a hundred metres down to a sea that heaves and bursts white along the foot of it. The wind pushes at your chest. Far below, at the waterline, is the dark mouth of the arch, and you have been in it: the Nightjar lies on her shelf in there, out of sight, where a pilot waited for eighty-two years.", when: {flag: {entity: player, flag: canopy-open}}}
+      - {text: "The windward cliffs: a sheer black wall, a hundred metres down to a sea that heaves and bursts white along the foot of it. The wind pushes at your chest. Far below, at the waterline, is the dark mouth of the arch, and you have been in it. Whatever lies pale on the shelf in there is waiting for you still.", when: [{flag: {entity: player, flag: breakers-beaten}}, {not: {flag: {entity: player, flag: canopy-open}}}]}
       - {text: "The windward cliffs: a sheer black wall, a hundred metres down to a sea that heaves and bursts white along the foot of it. The wind pushes at your chest. Far below, at the waterline, there is a darker mouth in the rock, a cave, and in the mouth of the cave something once caught the light with a flat metallic glint. There is no way down that you can see.", when: {flag: {entity: player, flag: saw-the-cave}}}
       - "The windward cliffs: a sheer black wall, a hundred metres down to a sea that heaves and bursts white along the foot of it. The wind pushes at your chest, and the edge is not a place to stand. It would be a good place to lie down and look."
     # `look-over-the-edge` sets `saw-the-cave` (act2-story.yml).

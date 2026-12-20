@@ -289,8 +289,28 @@ beacon (handled by their own say-text), `seren-on-the-envoy` (lore after the
 fact), Nettle's hook hint (still useful until Old Coil is calmed).
 
 - [x] E The Lost Heir content pass.
-- [ ] Island Escape played end to end by a script (its walkthroughs) and by
-      the owner once on a phone, looking for the same kinds of problem.
+- [x] Island Escape played end to end by a script (its walkthroughs).
+      Done: a sweep of every scene tied to a story flag plus a read of both
+      winning transcripts. Retired once the story has moved on: the cliff's
+      "look over the edge" and "try the climb" (once you have been in the
+      cave), "watch the breakers" (once through), "study the trough" (once the
+      python is beaten), "look at the floats" (once patched) and "read the
+      chalk" (once the motor and plank are taken); the Nightjar, the windmill,
+      the drift, the cliff top and the swamp edge describe what is true now
+      (open canopy, a stripped windmill, an empty drift). Text fixed: the
+      coconut crab and the ash omen named palms where they can fire on rock
+      and in caves; the handover said "And Eli." when he lay under the cairn.
+      Hints: the make-fire journal names the coconuts as the first drink, the
+      longitude journal says where and when to watch the shadow, the swamp
+      edge warns once you have seen the track. Every fight already had its
+      lead-in. Never-drinks run (`walkthrough-never-drinks.txt`): thirsty 31,
+      parched 48, dying 69, hungry 78, starving about 125, dead at 151 (ticks
+      as the run prints them, at the end of each step; the rates are
+      unchanged); the winning walkthroughs peak at thirst
+      band 2 and never take need damage. `scripts/walkthrough.py` gained
+      `--show KIND` and prints the tick.
+- [ ] Island Escape played once on a phone by the owner, looking for the
+      same kinds of problem.
 - [ ] ⏸ Ship. **Family and friends can start here.**
 
 ---

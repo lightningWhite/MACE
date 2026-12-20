@@ -1,0 +1,92 @@
+# Island Escape, hunger and thirst: a player who plays sensibly and never eats
+# or drinks. Same first night as the main walkthrough (driftwood, flint, roof,
+# fire, three rests), then a day of Act II work (the tide, a cape, the stream,
+# the heights) with every green coconut, crab, oyster and mouthful of the pool
+# left alone, then waiting out the end at the cove beside the fire.
+# Run with --show need.changed --show stat.changed to read the
+# timeline (ticks are half hours; the walk starts at tick 27, mid-afternoon):
+# thirsty at 31, peckish at 36, parched at 48, dying of thirst at 69 (damage
+# starts), hungry at 78, starving at about 125, the player dead at 151 (day 4, small
+# hours). It is meant to LOSE, like walkthrough-careless.txt. The end waits in
+# steps of five so the ticks it prints are close to the real ones.
+pick through the driftwood heap
+GOTO tide-shelf
+turn over the stones
+pull up the dry grass
+hunt among the rocks
+GOTO palm-grove
+gather some coconut husks
+drag some fronds
+pull down some of the vines
+GOTO driftwood-cove
+CRAFT vine vine ON driftwood-limb driftwood-limb palm-frond palm-frond palm-frond
+CRAFT pocketknife flint-nodule ON dry-grass
+CRAFT dry-twig dry-twig dry-twig ON smouldering-tinder
+CRAFT driftwood-limb ON small-flame
+CRAFT crab driftwood-limb ON campfire
+rest until morning
+CRAFT dry-twig dry-twig ON embers
+rest until morning
+CRAFT dry-twig dry-twig ON embers
+rest until morning
+# Day two: the tide, a cape, the stream (looked at, not drunk from), the heights.
+GOTO tide-shelf
+set a stone at the water
+GOTO palm-grove
+drag some fronds
+drag some fronds
+gather some coconut husks
+pull down some of the vines
+CRAFT pocketknife vine vine ON palm-frond palm-frond palm-frond palm-frond palm-frond dry-husk dry-husk
+wear palm cape
+GOTO the-freshet
+dig out some clay
+GOTO the-saddle
+GOTO cliff-top
+lie down and look over the edge
+GOTO driftwood-cove
+gather what the tide has left
+gather what the tide has left
+CRAFT pocketknife flint-nodule dry-twig dry-twig dry-twig driftwood-limb ON dry-grass
+CRAFT driftwood-limb driftwood-limb ON campfire
+# Waiting it out in small steps so the --show ticks are close to the real ones.
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5
+WAIT 5

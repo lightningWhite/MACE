@@ -51,7 +51,7 @@ quests:
         complete:
           - {flag: {entity: player, flag: knows-latitude}}
       - id: longitude
-        journal: "That is how far north. How far east is a matter of time: the sun is highest at your noon, and your watch is set to Taiwan. A straight stick on level ground, and a patient morning, will find the sun's highest moment by the watch. The Air Almanac in the chart case gives the small correction for the week."
+        journal: "That is how far north. How far east is a matter of time: the sun is highest at your noon, and your watch is set to Taiwan. A straight stick on level, open ground (the lagoon beach, or the shelf of lava on the volcano's flank) and a patient morning, with a clear sky and from about the middle of the morning to well past noon, will find the sun's highest moment by the watch. The Air Almanac in the chart case gives the small correction for the week."
         aims: [shadow-stick]
         complete:
           - {flag: {entity: player, flag: knows-longitude}}

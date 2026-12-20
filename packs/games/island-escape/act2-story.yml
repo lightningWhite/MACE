@@ -32,20 +32,22 @@ quests:
         journal: "Crabs will not do for ever: they are a great deal of fight for very little meat. The shelf by the cove goes under the sea and comes out again, and out on the lip of it grows something grey and ridged that you could reach only when the water is out. Find out when that is. Watch the tide, mark it; it comes in and goes out on a rhythm, and rhythms can be learned. Then fill your pockets."
         aims: [roast-oysters]
         complete:
-          - {flag: {entity: player, flag: gathered-oysters}}
+          - any: [{flag: {entity: player, flag: gathered-oysters}}, {flag: {entity: player, flag: breakers-beaten}}]
       - id: warm-enough
         journal: "The nights are cold enough down here for a person in a wet shirt. Higher up, in a wind that never stops, it will be a great deal worse. You need something to wear: fronds, husk, vine, and a knife. The people of the northern islands made capes of leaf that shed the monsoon off a fisherman's shoulders, and nothing about the idea needs a loom. Make one, and put it on."
         aims: [palm-cape]
         complete:
-          - {flag: {entity: player, flag: made-the-cape}}
+          - any: [{flag: {entity: player, flag: made-the-cape}}, {flag: {entity: player, flag: breakers-beaten}}]
       - id: the-heights
         journal: "The stream comes down off a saddle in the mountain, and beyond the saddle the ridge runs out to the windward side of the island, which you have not seen. Climb up and look. Dress for it. The wind up there does not stop."
         complete:
-          - {flag: {entity: player, flag: saw-the-cave}}
+          - any: [{flag: {entity: player, flag: saw-the-cave}}, {flag: {entity: player, flag: breakers-beaten}}]
       - id: the-mountain
         journal: "There is something in a cave at the foot of the cliff, and there is no way down to it. That is a problem for tomorrow. The mountain, though, is a problem for today: the thread of smoke you saw from the knoll is a plume now, and the ground is warm. Go up on the flank and look at it properly. Find out how long you have."
         complete:
-          - {flag: {entity: player, flag: saw-the-volcano}}
+          - any: [{flag: {entity: player, flag: saw-the-volcano}}, {flag: {entity: player, flag: breakers-beaten}}]
+    # A player who reaches the sea cave by raft before finishing these is past
+    # them: beating the breakers completes each, so the chain is not stuck.
     # Act IIb (act2b-story.yml): a-way-round is the swamp (bamboo, rattan, the
     # python), the spear, the raft and the breakers.
     onComplete:
@@ -207,6 +209,9 @@ scenes:
   # ── The cliff: the cave you cannot reach ─────────────────────────────────
   - id: look-over-the-edge
     prompt: "Lie down and look over the edge"
+    # Once you have been in the cave the glint is no mystery (and beating the
+    # breakers completes `the-heights` on its own).
+    visible: [{not: {flag: {entity: player, flag: breakers-beaten}}}]
     say:
       - {text: "You get down on your belly and crawl the last few metres, because the wind will not let you stand, and look over.", when: {not: {flag: {entity: player, flag: saw-the-cave}}}}
       - {text: "You get down on your belly again and crawl to the edge.", when: {flag: {entity: player, flag: saw-the-cave}}}
@@ -222,6 +227,7 @@ scenes:
     prompt: "Try to climb down to the cave"
     visible:
       - {flag: {entity: player, flag: saw-the-cave}}
+      - {not: {flag: {entity: player, flag: breakers-beaten}}}
     say:
       - "You walk the edge, looking for a way. You find a crack, a chimney in the face, with holds in it, or what look like holds."
     choices:
@@ -261,6 +267,8 @@ scenes:
   # lull. The swamp's track is the python's.
   - id: watch-the-sets
     prompt: "Watch the breakers beyond the reef"
+    visible:
+      - {not: {flag: {entity: player, flag: breakers-beaten}}}
     say:
       - {text: "You sit and watch the reef again. It has not changed its habits: a set, a lull, a set.", when: {flag: {entity: player, flag: watched-the-sets}}}
       - {text: "You sit on the white sand and watch the sea come in on the reef. It does not come evenly. There are three waves, or four, each one bigger than the last, standing up high and green and bursting white along the whole length of the reef, and then a lull: a long, slow quiet, in which the swell is only swell and the reef is only a line of black rock with the water lapping over it. And then a set again.", when: {not: {flag: {entity: player, flag: watched-the-sets}}}}
@@ -272,6 +280,8 @@ scenes:
 
   - id: study-the-track
     prompt: "Study the trough in the mud"
+    visible:
+      - {not: {flag: {entity: player, flag: python-beaten}}}
     say:
       - {text: "You look at the trough again. It has not got any smaller. A little more of it is dry, at the edges, and a little more of it has been used.", when: {flag: {entity: player, flag: saw-the-track}}}
       - {text: "You crouch at the edge of the mangroves and look at the mud. It is tracked all over, with the prints of small birds and a crab or two, and, across all of it, a trough: a smooth, shallow groove as wide as your thigh, running from the reeds on your left to the reeds on your right, with the mud pushed up on each side of it. Something heavy has dragged itself along here, without legs.", when: {not: {flag: {entity: player, flag: saw-the-track}}}}
@@ -285,8 +295,9 @@ scenes:
   # What the player now knows. Played when the quest ends.
   - id: what-you-know-now
     say:
-      - "You sit on the warm black ground, out of the wind, and put it together. There is a cave at the foot of the windward cliff, and in the cave there is something that a person made. You cannot get down to it, and you cannot get at it from the sea on the windward side. You could from the lagoon, though: from the east, round the point, past the surf, on something that floats. For that you will need something to build with, long straight things, and something to bind them. You have seen bamboo, in the swamp, and rattan hanging from the trees. And you have seen the track in the mud."
-      - "And behind you, the mountain. A week, maybe two."
+      - text: "You sit on the warm black ground, out of the wind, and put it together. There is a cave at the foot of the windward cliff, and in the cave there is something that a person made. You cannot get down to it, and you cannot get at it from the sea on the windward side. You could from the lagoon, though: from the east, round the point, past the surf, on something that floats. For that you will need something to build with, long straight things, and something to bind them. You have seen bamboo, in the swamp, and rattan hanging from the trees. And you have seen the track in the mud."
+        when: {not: {flag: {entity: player, flag: breakers-beaten}}}
+      - {text: "And behind you, the mountain. A week, maybe two.", when: {not: {flag: {entity: player, flag: breakers-beaten}}}}
 
   # ── A little of the island's own life (flavour, rolled by the tables below) ──
 
@@ -305,7 +316,7 @@ scenes:
 
   - id: a-coconut-crab
     say:
-      - "Something moves in the roots of the palms: a body the size of a dinner plate, in a mail of blue and orange, on legs that raise it clear of the sand. A coconut crab. It has a claw as big as your hand and is carrying a nut as if it had won it. It stops. It regards you, with its eye-stalks, in no hurry at all."
+      - "Something moves at the edge of the path, in the stones and the shadows: a body the size of a dinner plate, in a mail of blue and orange, on legs that raise it clear of the ground. A coconut crab. It has a claw as big as your hand and is carrying a nut as if it had won it. It stops. It regards you, with its eye-stalks, in no hurry at all."
     choices:
       - prompt: "Back away slowly"
         goto: the-crab-is-left-alone

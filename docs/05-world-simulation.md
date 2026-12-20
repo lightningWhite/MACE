@@ -415,6 +415,9 @@ after ~60, starving after ~96.
   no damage). The wrong-heading walkthrough peaks at hunger 62 and thirst 70.
   The careless walkthrough (wait 34 ticks at the cove) is alive at tick 61,
   thirst 70, hunger 41.
+  `walkthrough-never-drinks.txt` plays a sensible two days and never eats or
+  drinks, to read the timeline above off a real run (`scripts/walkthrough.py
+  --show need.changed --show stat.changed`): it dies at tick 151.
 - *The Lost Heir* (hunger only; `start: 10`, `perDay: 30`, gentler than the
   default 40, because it is a long game with a fight in every chapter). Never
   eating: peckish at 35, hungry at 75, starving at 123, a quarter of hitpoints

@@ -22,6 +22,12 @@ Lines:
   ``Use Healing Draught`` is still a menu choice.
 - ``# ...`` — a comment.
 
+``--show KIND`` (repeatable) prints events of that kind as well as the usual
+few: ``--show need.changed --show stat.changed`` is how to watch hunger and
+thirst move through a playthrough. Every event line ends ``[tick N]``: the
+tick when that step finished, not the moment the event fired, so a long
+``WAIT`` stamps all its events with its last tick.
+
 Random encounters that interrupt a step get a cautious answer (back away,
 look away, carry on) and the step is retried. Fights run in `auto` mode;
 ``--god`` keeps the player's hitpoints topped up so the walk tests the story,
@@ -74,6 +80,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", default="walk")
     parser.add_argument("--god", action="store_true", help="keep hitpoints full")
     parser.add_argument("--quiet", action="store_true", help="hide narration")
+    parser.add_argument(
+        "--show",
+        action="append",
+        default=[],
+        metavar="KIND",
+        help="also print events of this kind, e.g. need.changed (repeatable)",
+    )
     options = parser.parse_args(argv)
 
     library = load_library(*(options.packs or [Path("packs")]))
@@ -88,8 +101,9 @@ def main(argv: list[str] | None = None) -> int:
             kind = record.get("kind")
             if kind == "narrate" and not options.quiet:
                 print("   ", record.get("text"))
-            elif kind in SHOWN:
-                print("  *", kind, {k: v for k, v in record.items() if k != "kind"})
+            elif kind in SHOWN or kind in options.show:
+                body = {k: v for k, v in record.items() if k != "kind"}
+                print("  *", kind, body, f"[tick {session.state.tick}]")
 
     def topped_up() -> None:
         player = session.state.protagonist

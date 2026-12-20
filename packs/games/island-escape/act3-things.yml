@@ -22,6 +22,7 @@ entities:
     kind: fixture
     name: "The XN-1 Nightjar"
     description:
+      - {text: "A single-seat float plane, sea blue above and white below, with two slim nacelles on a straight high wing and not an exhaust stack, flame-hider or cooling scoop anywhere on her. Her propellers are long, looped ribbons of black wood that curve round and rejoin themselves. Stencilled on the fuselage in plain black block letters: XN-1, NAVY, NIGHTJAR. The canopy is open, and the cockpit is dry and dim and smells of old leather.", when: {flag: {entity: player, flag: canopy-open}}}
       - "A single-seat float plane, sea blue above and white below, with two slim nacelles on a straight high wing and not an exhaust stack, flame-hider or cooling scoop anywhere on her. Her propellers are long, looped ribbons of black wood that curve round and rejoin themselves. Stencilled on the fuselage in plain black block letters: XN-1, NAVY, NIGHTJAR. The canopy is shut."
     tags: [aircraft, vehicle]
     scenes:
@@ -71,6 +72,10 @@ entities:
     kind: fixture
     name: "The Pilot's Windmill"
     description:
+      - {text: "A tripod of aluminium tube, toppled and dragged against the cave wall, stripped of its motor, its rotor and its chalked plank: only the bare frame, and a scatter of rivets on the shingle. Beside it, a wooden crate with its lid off and nothing left inside but straw.", when: {all: [{flag: {entity: player, flag: took-the-motor}}, {flag: {entity: player, flag: took-the-vanes}}, {flag: {entity: player, flag: took-the-tools}}]}}
+      - {text: "A tripod of aluminium tube, toppled and dragged against the cave wall, with the pilot's motor and his chalked plank gone from it. What is left of the rotor hangs on one leg of it, bent. Beside it, a wooden crate with its lid off and nothing left in it but straw.", when: {all: [{flag: {entity: player, flag: took-the-motor}}, {not: {flag: {entity: player, flag: took-the-vanes}}}]}}
+      - {text: "A tripod of aluminium tube, toppled and dragged against the cave wall, with its rotor stripped down to the hub. A heavy cylindrical machine is still bolted there, its shaft bare. Beside it, a wooden crate with its lid off and nothing left in it but straw. Chalked on a plank lashed to one leg, in letters a hand's height, a few lines of writing.", when: {all: [{flag: {entity: player, flag: took-the-vanes}}, {not: {flag: {entity: player, flag: took-the-motor}}}]}}
+      - {text: "A tripod of aluminium tube, toppled and dragged against the cave wall, with a six-bladed rotor on one leg of it, bent. A heavy cylindrical machine is still bolted to the hub: the shaft goes straight through the rotor. Beside it, a wooden crate with its lid off and nothing left in it but straw. Chalked on a plank lashed to one leg, in letters a hand's height, a few lines of writing.", when: {flag: {entity: player, flag: took-the-tools}}}
       - "A tripod of aluminium tube, toppled and dragged against the cave wall, with a six-bladed rotor on one leg of it, bent. A heavy cylindrical machine is still bolted to the hub: the shaft goes straight through the rotor. Beside it, a wooden crate stencilled TOOLS, SPECIAL, NIGHTJAR. Chalked on a plank lashed to one leg, in letters a hand's height, a few lines of writing."
     tags: [wreck]
     scenes: [read-the-chalk, open-the-tool-crate, unbolt-the-spare-motor, strip-the-rotor]
@@ -79,6 +84,7 @@ entities:
     kind: fixture
     name: "The Drift"
     description:
+      - {text: "The swell has been piling things in at the back of the cave since before there were ships to lose them: weed, a tangle of stranded timber, a broken crate, and nothing now that you want. You have had the bamboo and the rattan out of it.", when: {flag: {entity: player, flag: picked-the-drift}}}
       - "The swell has been piling things in at the back of the cave since before there were ships to lose them: weed, a tangle of stranded timber, coconuts, and, jammed in the crotch of the shingle, a few poles of bamboo and a coil of rattan, silvered by salt."
     tags: [drift]
     scenes: [pick-over-the-drift]

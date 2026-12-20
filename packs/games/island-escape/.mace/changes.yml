@@ -917,4 +917,45 @@ changeLog:
           why: Finds the ration tin.
         - ref: scenes/dawn-rain
           why: A shower on the drift home after the wrong heading, so the chain that may not kill is given water.
+    - title: Content pass for the first players (playability step E2)
+      summary: A scripted end-to-end read of both winning walkthroughs and a sweep of every scene tied to a story flag, to retire choices and text the story has moved past, and to add the nudges a first-time player needed.
+      objects:
+        - ref: scenes/look-over-the-edge
+          why: Hidden once the breakers are beaten. Beating them also completes the-heights (and the other Act II stages after the stream), so a player who reaches the sea cave by raft before ever looking over the cliff is not left with a stuck quest.
+        - ref: scenes/try-the-climb
+          why: Hidden once the sea cave has been reached; the raft is the way down.
+        - ref: locations/cliff-top
+          why: Once you have been in the arch, the description says so instead of a mysterious glint and no way down.
+        - ref: scenes/watch-the-sets
+          why: Hidden once the breakers are beaten (it is foreshadowing of a crossing you have made).
+        - ref: scenes/study-the-track
+          why: Hidden once the python is beaten ("something heavy has dragged itself along here").
+        - ref: locations/swamp-edge
+          why: After the track has been studied and until the python is beaten, the description says whatever made it is still in there (the bamboo ambush has no choice before it).
+        - ref: scenes/a-coconut-crab
+          why: It said the crab was in the roots of the palms, but the encounter also rolls on the rocks of the shelf and the lagoon road; the place is now neutral.
+        - ref: pressureEvents/the-mountain-wakes
+          why: The ash-on-the-leaves omen text lay on palm fronds, and it also fires in the sea cave and the lava tube; now "every ledge and leaf".
+        - ref: scenes/look-at-the-floats
+          why: Hidden once the float is patched ("the port float is holed").
+        - ref: scenes/read-the-chalk
+          why: Hidden once the motor is taken (the chalked plank comes with it, and is a Read button in the pack).
+        - ref: entities/the-nightjar
+          why: '"The canopy is shut" no longer shows once it is open.'
+        - ref: entities/windmill-rig
+          why: The description follows what has been taken (motor and plank, vanes, tools) instead of showing a full windmill after it is stripped.
+        - ref: entities/flotsam-heap
+          why: Once the drift has been picked over, it no longer promises bamboo and rattan.
+        - ref: scenes/arrival-handover
+          why: "\"And Eli.\" was said even when he lay under the cairn (the main walkthrough's ending); it now follows only the lines that carry him aboard."
+        - ref: quests/the-first-night
+          why: The make-fire journal also says the green coconuts in the palm grove are the first drink (the nudge to water was only in the opening scene).
+        - ref: quests/where-in-the-world
+          why: The longitude journal names the places where the shadow stick works (the lagoon beach, the flank) and the hour, since the option is offered nowhere else.
+        - ref: quests/the-lay-of-the-land
+          why: The oysters, cape, heights and mountain stages also complete once the breakers are beaten, so reaching the sea cave first cannot strand the quest chain; what-you-know-now says nothing in that case, since its news is old.
+        - ref: locations/cliff-top
+          why: After the breakers, the Nightjar and her pilot are only named once the canopy is open; before that the cave holds something pale.
+        - ref: fixtures/windmill-rig
+          why: Descriptions for the motor taken and the rotor taken on their own (the tools always come first).
   rejected: []

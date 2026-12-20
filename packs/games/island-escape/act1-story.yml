@@ -5,7 +5,7 @@ quests:
     summary: "Be warm, and awake, and still here when the sun comes up."
     stages:
       - id: make-fire
-        journal: "The sun is going down, and a wet shirt in a twenty-knot wind is no way to meet the dark. You need a fire, and there is nothing to make one from but what you can find and what you can think of. Small things first: a spark, then a flame, then a fire. The knife is steel, but a spark wants a hard stone to strike it on, and something fine and dry to catch it. Look for the stone where the sea leaves its stones, among the rocks along the shore."
+        journal: "The sun is going down, and a wet shirt in a twenty-knot wind is no way to meet the dark. You need a fire, and there is nothing to make one from but what you can find and what you can think of. Small things first: a spark, then a flame, then a fire. The knife is steel, but a spark wants a hard stone to strike it on, and something fine and dry to catch it. Look for the stone where the sea leaves its stones, among the rocks along the shore. And do not forget your mouth: the green coconuts in the palm grove are the first drink on the island."
         aims: [campfire]
         complete:
           - any:
