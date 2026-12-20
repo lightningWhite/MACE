@@ -200,7 +200,7 @@ entities:
   - id: withy-of-reedhallow
     extends: fantasy.core:villager
     name: "Withy of Reedhallow"
-    description: "The eldest of the fen-folk: a tiny, bent woman in a coat of eel-skin, with a face like a dried apple and a pipe she is not smoking because there is no dry tobacco in the whole fen. She has the quick, bright eye of a heron. She looks at everything as if she were pricing it."
+    description: "The eldest of the fen-folk: a tiny, bent woman in a coat of eel-skin, with a face like a dried apple and a chewed reed-stem in the corner of her mouth. She has the quick, bright eye of a heron. She looks at everything as if she were pricing it."
     scenes: [speak-with-withy]
 
   - id: wren-eel-catchers-boy
@@ -408,7 +408,7 @@ scenes:
   - id: withy-on-the-sickness
     visible: false
     say:
-      - "\"The tower,\" says Withy. She takes the unlit pipe out of her mouth and points with it, north-east, into the fog. \"A day's wade. It was a watchtower once, in the old king's grandfather's time. Drowned when the fen rose. Two seasons ago grey men came with barges and oakum and built a landing on it. Since then, the colour of the water.\""
+      - "\"The tower,\" says Withy. She takes the reed-stem out of her mouth and points with it, north-east, into the fog. \"A day's wade. It was a watchtower once, in the old king's grandfather's time. Drowned when the fen rose. Two seasons ago grey men came with barges and oakum and built a landing on it. Since then, the colour of the water.\""
       - "\"There's an alchemist,\" she says. \"A thin man who goes about in smoked glass and a rubber apron and never gets his boots wet. The boatmen have seen him. He has a name — Quell. And there are things in his tower that scream at night.\""
       - "She spits, accurately, over the edge of the walk. \"I'd not go there. But I'm an old woman and you've the look of a man who goes places. Follow the stilt-walks to the fen road and go north-east; there's a track of trampled reed. They keep it open. They don't know we watch.\""
     effects:
@@ -417,7 +417,7 @@ scenes:
   - id: withy-on-the-witch
     visible: false
     say:
-      - "Her face does something complicated. \"Morwen,\" she says. \"Aye. Everyone in the fen knows Morwen, and nobody goes to her until the third time they'd rather die. She's — \" She makes a small gesture with the pipe. \"She was old when my grandmother's grandmother was young.\""
+      - "Her face does something complicated. \"Morwen,\" she says. \"Aye. Everyone in the fen knows Morwen, and nobody goes to her until the third time they'd rather die. She's — \" She makes a small gesture with the reed. \"She was old when my grandmother's grandmother was young.\""
       - "\"You want the Witch's Path. It starts at the standing stone on the north edge of the fen, where the reeds stop. A stone like a tooth, with a ring of grey moss. Beyond the stone the trees are dead, and you keep to the path, and you do not touch the trees, and you do not call out, and you do not take anything from the wood, not so much as a twig.\" She looks at you hard. \"And you do not lie to her. She knows.\""
       - "\"Will it do you good, going?\" she says. \"I could not tell you. But I'd go.\""
     effects:
@@ -552,7 +552,7 @@ scenes:
   - id: study-the-tower
     prompt: "Study the sunken tower"
     say:
-      - {text: "The tower leans over the water like a drunk. A barge is moored at its flank, piled with sealed barrels, and a grey-cloaked man sits on the plank-door's step, sharpening a knife and not looking at the fen.", when: {not: {flag: {entity: player, flag: qt-inside}}}}
+      - {text: "The tower leans over the water, crooked as a bent nail. A barge is moored at its flank, piled with sealed barrels, and a grey-cloaked man sits on the plank-door's step, sharpening a knife and not looking at the fen.", when: {not: {flag: {entity: player, flag: qt-inside}}}}
       - {text: "The tower is a black shell, roofless, and the last of the smoke goes up from it like a prayer. The fen's water, where it flows out of the old arch, is running clear.", when: {flag: {entity: player, flag: qt-workshop-burned}}}
       - {text: "You are inside the tower, in the stink and green glow of the workshop.", when: [{flag: {entity: player, flag: qt-inside}}, {not: {flag: {entity: player, flag: qt-workshop-burned}}}]}
     choices:

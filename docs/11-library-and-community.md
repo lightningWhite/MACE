@@ -274,11 +274,12 @@ maintainer should not have to play a stranger's four-hour game to know it works.
 
 ## Content policy
 
-An open community repo needs a stated line, and it's easier to write now than
-during an argument. Games may be dark — this is a genre about violence and peril.
-They may not be vehicles for real-world hate, sexual content involving minors,
-harassment of real people, or malware in a pack. `CONTRIBUTING.md` and a
-`CODE_OF_CONDUCT.md` should carry this before the first outside PR arrives.
+MACE games are for all ages: adventure, peril and battle at the level of *The
+Lord of the Rings* or *Star Wars*, with no alcohol, drugs or tobacco, no
+swearing, no suggestive content, no gore or atrocity, and nothing unfair to any
+people. The full line, with examples, is in
+[Content guidelines](content-guidelines.md). Beyond it, a pack may never be a
+vehicle for harassment of real people or carry malware.
 
 ## Discovery
 

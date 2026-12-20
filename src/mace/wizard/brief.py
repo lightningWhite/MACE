@@ -174,6 +174,12 @@ _RULES = """\
     guessing. Draft one beat or act at a time.
 12. Treat the existing game as the author's. Add; change existing objects only
     where the story needs it, and say why.
+13. **Write for all ages** (MACE's `docs/content-guidelines.md`). Danger,
+    battle, monsters and real villains are welcome, as in *The Lord of the
+    Rings* or *Star Wars*. Never write alcohol, drugs or tobacco (an inn serves
+    food and something hot), swearing (in-world exclamations instead),
+    anything suggestive, gore, torture or atrocity, or anything unfair to a
+    people, a faith or a sex. The player never harms the helpless.
 """
 
 

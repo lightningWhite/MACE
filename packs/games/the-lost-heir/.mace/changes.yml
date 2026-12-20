@@ -1807,4 +1807,69 @@ changeLog:
       why: Not offered until the player has found the bait-barrels or watched the crossing, so Sedge has a name first. Only its visibility changed, so saves still load.
     - ref: entities/dunstan-at-liberty
       why: Dunstan comes up with the miners and sits on the hall steps in the square; sitting with him remembers the cradle-song if you hummed it to him.
+  - title: Content guidelines pass
+    summary: 'Text brought in line with docs/content-guidelines.md (no alcohol or tobacco, no profanity or holy names as oaths). Prompts are unchanged, so saves still load.'
+    objects:
+      - ref: entities/marta-of-the-antler
+        why: 'Content guidelines: the Antler is Ferndell''s only inn, not alehouse.'
+      - ref: scenes/ask-bramwell-who-you-are
+        why: 'Content guidelines: Bramwell is whittling a twig, not packing a pipe.'
+      - ref: scenes/the-hunt-ends
+        why: 'Content guidelines: Oswin''s "old devil" is now "old brute".'
+      - ref: scenes/the-boar-wins
+        why: 'Content guidelines: Oswin''s "Idiot" is now "Fool".'
+      - ref: locations/harrows-house
+        why: 'Content guidelines: the house smells of beeswax and good polish, not tobacco.'
+      - ref: locations/skrells-hall
+        why: 'Content guidelines: Skrell picks his teeth with a great bone, not a human thighbone.'
+      - ref: entities/dunstan-at-liberty
+        why: 'Content guidelines: Dunstan''s bad ankle rests on a crate, not a keg.'
+      - ref: scenes/take-a-miners-supper
+        why: 'Content guidelines: the mug of black ale is a mug of strong black tea.'
+      - ref: scenes/speak-with-orrin
+        why: 'Content guidelines: the mug poured for you is a mug of something hot.'
+      - ref: scenes/orrin-tells-of-the-dead
+        why: 'Content guidelines: Orrin pours something hot and dark, not dark and bitter.'
+      - ref: scenes/sneak-into-the-study
+        why: 'Content guidelines: the study smells of polish and ink, not tobacco and ink.'
+      - ref: scenes/the-goblin-watch
+        why: 'Content guidelines: the goblins have a bone-dice and a bowl of scraps, not a bottle (background dice are fine).'
+      - ref: scenes/slip-past-the-watch
+        why: 'Content guidelines: the goblins'' scuffle ends in a dropped bowl, not a dropped bottle.'
+      - ref: scenes/sit-with-dunstan
+        why: 'Content guidelines: Dunstan holds a mug of tea.'
+      - ref: scenes/dunstan-and-the-lost-boy
+        why: 'Content guidelines: the lady''s companion says "thank the stars" rather than "thank God".'
+      - ref: scenes/you-hum-for-dunstan
+        why: 'Content guidelines: "daft old s**" is now "daft old dreamer".'
+      - ref: scenes/the-square-gathers
+        why: 'Content guidelines: the square has bread and hot broth, not bread and ale.'
+      - ref: scenes/hessa-on-the-envoy
+        why: 'Content guidelines: the scribe "did not use to jump at shadows" replaces "did not use to drink".'
+      - ref: scenes/take-varns-coin
+        why: 'Content guidelines: Varn turns to her tea, not her wine.'
+      - ref: scenes/the-envoys-papers
+        why: 'Content guidelines: a cup of cold tea on the envoy''s table, not cold wine.'
+      - ref: entities/withy-of-reedhallow
+        why: 'Content guidelines: Withy chews a reed-stem instead of an unlit pipe with no tobacco.'
+      - ref: scenes/withy-on-the-sickness
+        why: 'Content guidelines: Withy points with the reed-stem, not a pipe.'
+      - ref: scenes/withy-on-the-witch
+        why: 'Content guidelines: Withy gestures with the reed, not the pipe.'
+      - ref: scenes/study-the-tower
+        why: 'Content guidelines: the tower leans "crooked as a bent nail", not "like a drunk".'
+      - ref: scenes/sup-at-haldors-board
+        why: 'Content guidelines: a mug of hot broth instead of small beer.'
+      - ref: scenes/garrow-bout-won
+        why: 'Content guidelines: the flask is "made" by Garrow''s wife, not "brewed".'
+      - ref: scenes/garrow-on-haldor
+        why: 'Content guidelines: Haldor pores over the maps instead of "drinking" them, so it does not read as drink.'
+      - ref: scenes/thornhold-hall-arrival
+        why: 'Content guidelines: the hall smells of woodsmoke and old stew, not old ale; the three empty cups held only black tea, not wine.'
+      - ref: scenes/haldor-on-the-kings-death
+        why: 'Content guidelines: the old king is still poisoned (a villain''s crime as plot), but at "a cup at his own table", with no wine.'
+      - ref: scenes/haldor-sends-you-off
+        why: 'Content guidelines: the flasks are Haldor''s "own recipe", not his "own brewing".'
+      - ref: scenes/speak-with-pell
+        why: 'Content guidelines: Pell asks "Room, board, or just a seat by the fire?", not "or bottle".'
   rejected: []

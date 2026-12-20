@@ -374,6 +374,21 @@ matter more:
 
 ---
 
+### Content guidelines (the owner, 2026-12-20)
+
+`docs/content-guidelines.md` is the line for every game: all ages, *The Lord
+of the Rings* or *Star Wars* as the bar. Both games were swept against it.
+
+- [x] The guide, linked from CONTRIBUTING, the code of conduct, docs/11,
+      CLAUDE.md and the drafting brief; both games cleaned.
+- [ ] A `mace validate` warning for words the guide leaves out (drink,
+      tobacco, oaths), from one word-list file that is the only place in the
+      repo the oaths are spelled out.
+- [ ] Owner to decide: The Lost Heir offers to kill Quell (ch7, bound) and
+      Vesk (ch9, kneeling) after they yield, which the guide rules out; Old
+      Coil can be killed in pain (ch4); the sand-folk of Qal-Serith look close
+      to real desert peoples.
+
 ## Resuming from a fresh session
 
 Where things stand (2026-12-19, evening): chunks A–D are on `main`, shipped

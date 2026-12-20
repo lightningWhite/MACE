@@ -121,7 +121,7 @@ recipes:
       - {setFlag: {entity: player, flag: raft-built}}
     tags: [vessel]
     hint: "You could lash them together, side by side."
-    say: "You lay six poles side by side on the sand with a hand's breadth between them, lay two cross-spars over them, and lash every crossing, rattan wound tight in a diagonal and a half-hitch at the end, the way a fisherman in Mindoro once showed you, over a beer, on a delivery years ago. It takes the better part of the afternoon. The rattan will tighten as it dries. You wade it down to the water and it rides high and stiff, and does not take a drop on the deck. It is a raft."
+    say: "You lay six poles side by side on the sand with a hand's breadth between them, lay two cross-spars over them, and lash every crossing, rattan wound tight in a diagonal and a half-hitch at the end, the way a fisherman in Mindoro once showed you, on a delivery years ago. It takes the better part of the afternoon. The rattan will tighten as it dries. You wade it down to the water and it rides high and stiff, and does not take a drop on the deck. It is a raft."
     nearMisses:
       - missing: [rattan]
         extraUsing: [{tag: cordage}]

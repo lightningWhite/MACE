@@ -260,7 +260,7 @@ scenes:
     prompt: "Sit down at Lord Haldor's board"
     once: true
     say:
-      - "Maeve sets a trencher in front of you without being asked, and then a second: black bread, a slab of salt beef, onions, and a mug of small beer. The garrison eats in silence and at speed, as soldiers do. You do the same, and it is, at any rate, hot."
+      - "Maeve sets a trencher in front of you without being asked, and then a second: black bread, a slab of salt beef, onions, and a mug of hot broth. The garrison eats in silence and at speed, as soldiers do. You do the same, and it is, at any rate, hot."
     effects:
       - {adjustNeed: {need: hunger, delta: -70, reason: "Haldor's board"}}
       - {adjustStat: {actor: player, stat: stamina, delta: 8, reason: "Haldor's board"}}
@@ -403,7 +403,7 @@ scenes:
       - {setFlag: {entity: player, flag: admitted-to-thornhold}}
       - {setFlag: {entity: player, flag: won-garrows-bout}}
       - {giveItem: {actor: player, item: fantasy.core:healing-draught}}
-      - {say: ["Garrow presses a stoppered flask into your hand. \"For the bruises. Brewed by my own wife. Don't say I never gave you anything.\""]}
+      - {say: ["Garrow presses a stoppered flask into your hand. \"For the bruises. Made by my own wife. Don't say I never gave you anything.\""]}
 
   - id: garrow-bout-lost-at-the-gate
     visible: false
@@ -478,7 +478,7 @@ scenes:
   - id: garrow-on-haldor
     visible: false
     say:
-      - "\"Haldor? Best lord that ever hung a sword on this wall.\" Garrow squints out over the drilling recruits. \"He's no stomach for his own grief, so he drinks the maps instead. Reads them half the night, working out where the king's son went.\""
+      - "\"Haldor? Best lord that ever hung a sword on this wall.\" Garrow squints out over the drilling recruits. \"He's no stomach for his own grief, so he pores over the maps instead. Reads them half the night, working out where the king's son went.\""
       - "\"You know he had the boy here every summer for years? The prince, I mean. Little thing, he was, white as milk and afraid of horses. My lord taught him to ride himself. Had him up at dawn every day, patient as a post, till he could sit anything with hooves.\" He grunts. \"Never saw a boy work so hard to be braver than he was.\""
 
   # ── The stables ───────────────────────────────────────────────────────────
@@ -532,8 +532,8 @@ scenes:
   - id: thornhold-hall-arrival
     once: true
     say:
-      - "The hall is warm and vast and smells of woodsmoke and old ale. At the high table, bent over a spread of maps, sits a big grey man with a beard to his belt and his chin in his hand."
-      - "He does not look up. He has not slept, by the look of him. There are three empty cups beside his elbow, and none of them has had wine in it."
+      - "The hall is warm and vast and smells of woodsmoke and old stew. At the high table, bent over a spread of maps, sits a big grey man with a beard to his belt and his chin in his hand."
+      - "He does not look up. He has not slept, by the look of him. There are three empty cups beside his elbow, and every one of them held only black tea."
 
   - id: speak-with-maeve
     prompt: "Speak with Maeve the hall-keeper"
@@ -632,7 +632,7 @@ scenes:
   - id: haldor-on-the-kings-death
     visible: false
     say:
-      - "\"Murder.\" The word comes out of him like a stone out of a sling. \"He was hale as a bull the week before. Fifty-four, broad as that door, rode to hounds every dawn. Then a cup of wine at his own table, with Malgrath at his elbow, and by morning he was cold.\""
+      - "\"Murder.\" The word comes out of him like a stone out of a sling. \"He was hale as a bull the week before. Fifty-four, broad as that door, rode to hounds every dawn. Then a cup at his own table, with Malgrath at his elbow, and by morning he was cold.\""
       - "\"The court physicians said it was his heart. Malgrath's physicians. I've buried a hundred men, stranger, and I know what a poisoned man looks like. The lips. The nails.\" His hand closes on the table-edge. \"I was not at Kingsholt. I was here, counting the grain. I should have been at his side.\""
       - "\"Malgrath wept at the funeral.\" He says it almost gently. \"Did you know that? Wept real tears. And smiled, once, behind the veil, when the bier went by him. A boy saw it. A page. He's dead now, of a fall.\""
 
@@ -671,7 +671,7 @@ scenes:
     visible: false
     say:
       - "\"The Ledge. Yes.\" Haldor stands, and for the first time you see how tall he is, and how hard it is for him to stand. \"You'd go alone, up the Spine Road, with the Hand about and wyrms in the pass. A stranger who owes me nothing.\" He shakes his head. \"I would give you a hundred riders, if I dared. They would not live a mile.\""
-      - "He rummages in a chest at the foot of the high seat, and comes back with two stoppered flasks. \"Drink these when you can't stand. My own brewing.\""
+      - "He rummages in a chest at the foot of the high seat, and comes back with two stoppered flasks. \"Drink these when you can't stand. My own recipe.\""
       - "\"One thing more. There is an old beacon-cairn on the headland above the Weeping Ledge, one of the chain. I keep a boy at the next ridge-top, watching it day and night, though it has been cold since midsummer. If ever you find him — if ever you find anything — light it. I will see the smoke, and I will ride.\""
       - "He clasps your arm, a rider's clasp, wrist to wrist. His hand is vast and shaking. \"Find the boy,\" he says, and his voice breaks like a rotten branch. \"Find him, in the name of the king who loved us. Or bring me proof he's gone, and I'll know what to do.\""
       - {text: "\"I will,\" you say. And you do not know why those two words feel like an oath you have already sworn.", pause: true}

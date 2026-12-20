@@ -123,7 +123,7 @@ scenes:
   - id: speak-with-pell
     prompt: "Speak with Goodman Pell"
     say:
-      - "\"Room, board, or bottle?\" says Pell, polishing a mug that does not need it."
+      - "\"Room, board, or just a seat by the fire?\" says Pell, polishing a mug that does not need it."
     choices:
       - prompt: "Take a room for the night (2 gold)"
         when: [{hasItem: {actor: player, item: fantasy.core:gold, qty: 2}}]

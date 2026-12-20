@@ -545,7 +545,7 @@ scenes:
     visible: false
     say:
       - "\"Hm.\" She turns the rod. \"I make glass. I know when a thing has been blown too fast. The envoy is blown too fast. Everything about her is exactly the right shape, and there is not a single flaw in it, and glass that has no flaw is glass that has been *cooled wrong* and will crack the first time anyone leans on it.\""
-      - "\"Doshen the scribe, two stalls down,\" she adds, to the vase. \"Ask him who writes the envoy's letters. He has not slept in a week. He did not use to drink.\""
+      - "\"Doshen the scribe, two stalls down,\" she adds, to the vase. \"Ask him who writes the envoy's letters. He has not slept in a week. He did not use to jump at shadows.\""
 
   - id: speak-with-doshen
     prompt: "Speak with Doshen the scribe"
@@ -639,7 +639,7 @@ scenes:
   - id: take-varns-coin
     visible: false
     say:
-      - "You take it. Her smile comes back, warm and entirely satisfied. \"A sensible man,\" she says. \"I shall mention you, kindly, to the people I report to.\" She turns to her wine. You have been dismissed, and filed, and — for the moment — forgotten."
+      - "You take it. Her smile comes back, warm and entirely satisfied. \"A sensible man,\" she says. \"I shall mention you, kindly, to the people I report to.\" She turns to her tea. You have been dismissed, and filed, and — for the moment — forgotten."
       - "The guard at the inner door has heard every word. He nods at you as you pass, in the way of one hired hand to another."
     effects:
       - {giveItem: {actor: player, item: fantasy.core:gold, qty: 40}}
@@ -689,7 +689,7 @@ scenes:
   - id: the-envoys-papers
     visible: false
     say:
-      - "On the table, under the lamp: a leather writing-case, a cup of cold wine, and a dozen sheets of vellum weighted with a glass paperweight. You turn them over with your fingertips."
+      - "On the table, under the lamp: a leather writing-case, a cup of cold tea, and a dozen sheets of vellum weighted with a glass paperweight. You turn them over with your fingertips."
       - "Practice sheets. The old king's titles, written out twice, three times, a dozen times — each a little more flowing than the last, none of them *quite* right. A pattern-page of the old king's chancery hand, torn from a book, with a small neat note in the margin: *Aldric never lifts. Teach the copyist.*"
       - "And at the bottom, under the vellum, a half-sheet in a close cipher that you read almost without trying: a report to *the one who sits behind the Regent's throne*. *The Stone is weakened by a third. K. will see to the rest. The council meets at the new moon; they will not hold.*"
       - "You fold the cipher small and put it inside your shirt, and go, leaving everything as it lay. You think you will have to explain to Seren-Akhal how a stranger comes to read a cipher of the Grey Hand as easily as a list of fish."

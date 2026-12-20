@@ -905,7 +905,7 @@ scenes:
     visible: false
     say:
       - "The old boar comes down in the ferns in a long slow slide, or is run down in them a little after, when the hounds find the blood trail; either way he lies on his side, his flanks going in and out, and then not. The mist drifts over him. The hounds stand round, whining, with their tails low."
-      - "There is a silence. Then Oswin's great hand comes down on your shoulder, nearly knocking you flat. \"That,\" he says, and for once he lacks the word. \"That's three winters I've been after that old devil.\""
+      - "There is a silence. Then Oswin's great hand comes down on your shoulder, nearly knocking you flat. \"That,\" he says, and for once he lacks the word. \"That's three winters I've been after that old brute.\""
       - "There is a feast that night, and your share of the meat, and a song you do not know the words of, which you find you know the tune of. And the next day, and the next, there is more of the same, until the hunt is done, and you have been in Ferndell the better part of a month."
       - "On the last morning you go down alone to the brook below the village to wash, and kneel on the stones, and see, in a still pool under a leaning alder, a face."
       - "It is not the face of the man at the Still Pool. That man was young, fine-boned, clean-shaven, with a crust of blood on his brow. That man might have been anybody's son."
@@ -923,7 +923,7 @@ scenes:
     visible: false
     say:
       - "The world goes round and sideways, and a great grey weight is on your chest, and then the hounds are on him, and he is gone."
-      - "You wake on a litter, rocking, with Oswin's hand on your wrist. \"Idiot,\" he says, without heat. \"He'd have been dead by Thursday if you'd let the dogs have him. A man who lunges is a man who gets gored.\" A long pause. \"You'll go again, I take it.\""
+      - "You wake on a litter, rocking, with Oswin's hand on your wrist. \"Fool,\" he says, without heat. \"He'd have been dead by Thursday if you'd let the dogs have him. A man who lunges is a man who gets gored.\" A long pause. \"You'll go again, I take it.\""
     effects:
       - {setStat: {actor: player, stat: hitpoints, value: 15}}
       - {move: {to: ferndell}}

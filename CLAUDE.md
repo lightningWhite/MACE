@@ -136,3 +136,8 @@ change to the contract every front-end is written against.
 - Flavor matters. Prompts, dialog, and generated text should feel like an
   adventure, not a form. But keep flavor in content and presentation layers, not
   baked into engine logic.
+- Every word of game content follows `docs/content-guidelines.md`: all ages,
+  no alcohol, drugs or tobacco, no swearing, nothing suggestive, no gore or
+  atrocity, nothing unfair to any people. Battle, peril and real villains are
+  welcome. This applies to text you draft for a game as much as to games
+  others submit.

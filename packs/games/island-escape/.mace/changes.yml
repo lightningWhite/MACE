@@ -968,4 +968,11 @@ changeLog:
           why: Tried anywhere but the lagoon beach, the raft said only "nothing comes of it"; its `cannot` line is now said as a `failsWhen`, so the player hears to build it at the water's edge (the owner, 2026-12-20). The same for strike-a-fire in the wet, seat-the-nozzle, mount-the-generator and patch-the-float.
         - ref: recipes/rekindle-with-tinder
           why: Dry grass or a tinder bundle on live embers flares into a small flame, and with twigs brings the fire back at once (rekindle-with-tinder-and-twigs). A limb, green wood or coarse husk on embers now says why it does not catch, instead of "nothing comes of it" (the owner, 2026-12-20).
+    - title: Content guidelines pass
+      summary: 'Text brought in line with docs/content-guidelines.md (no alcohol or tobacco, no profanity or holy names as oaths). Prompts are unchanged, so saves still load.'
+      objects:
+        - ref: recipes/raft
+          why: 'Content guidelines: the fisherman in Mindoro no longer shows you the lashing over a beer.'
+        - ref: scenes/arrival-navy
+          why: 'Content guidelines: the sergeant''s "What in the h*** is that" is now "What on earth is that".'
   rejected: []

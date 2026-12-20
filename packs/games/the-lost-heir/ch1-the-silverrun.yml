@@ -208,7 +208,7 @@ entities:
   - id: marta-of-the-antler
     extends: fantasy.core:villager
     name: "Marta of the Antler"
-    description: "Keeper of the Antler, Ferndell's only alehouse, who feeds hunters by the dozen and has never yet been argued with successfully."
+    description: "Keeper of the Antler, Ferndell's only inn, who feeds hunters by the dozen and has never yet been argued with successfully."
     scenes: [speak-with-marta]
 
   - id: venison-pie
@@ -479,7 +479,7 @@ scenes:
     visible: false
     say:
       - "\"Your memory?\" He snorts. \"Lad, I can sew a wound and break a fever and set a bone so you'd never know it broke. I can't put back what a knock on the head has shaken loose. No herb grows that does that.\""
-      - "He is quiet a while, packing his pipe. \"No herb,\" he says again, more slowly. \"But there's a tale — an old one, mind — of a pool up in Calithar, in the Elven highlands. The Glimmermere. They say whoever drinks of it is given back what they have lost.\""
+      - "He is quiet a while, whittling a twig. \"No herb,\" he says again, more slowly. \"But there's a tale — an old one, mind — of a pool up in Calithar, in the Elven highlands. The Glimmermere. They say whoever drinks of it is given back what they have lost.\""
       - "\"The Fair Folk guard it, and they don't let just anyone come knocking. And you're in no state for the High Path, not with that arm. Get your strength back first.\""
     effects:
       - {setFlag: {entity: player, flag: heard-of-the-glimmermere}}

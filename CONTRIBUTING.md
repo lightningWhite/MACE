@@ -21,7 +21,7 @@ belongs in `wip/` (see [`wip/README.md`](wip/README.md)), not `packs/`,
 because everything under `packs/` has to validate.
 
 Either way, your game must fit the
-[content policy](docs/11-library-and-community.md#content-policy) and carry a
+[content guidelines](docs/content-guidelines.md) and carry a
 license in its `pack.yml`.
 
 ## Bringing code

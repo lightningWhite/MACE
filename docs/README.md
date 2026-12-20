@@ -23,6 +23,7 @@ Read in order if you're new:
 | 13 | [Open Questions](13-open-questions.md) | Decisions deliberately still open |
 | 14 | [How-Tos](14-how-tos.md) | Task-oriented recipes: which field, and wizard or hand-YAML |
 | 15 | [Crafting](15-crafting.md) | Making things by discovery: recipes, use these on those, the Workbench, know-how, practice, gathering, quality, spoilage, protection from the weather, statuses, what's affecting you |
+| — | [Content guidelines](content-guidelines.md) | What belongs in a MACE game: all ages, adventure without the garbage |
 
 Decision records live in [`decisions/`](decisions/) — one file per fork in the
 road, with the alternatives that were rejected and why.

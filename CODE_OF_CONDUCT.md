@@ -8,7 +8,7 @@ requests, discussions, gallery submissions, and the games in this repository.
 In short: be kind, assume good faith, and remember there's a person on the
 other end. Harassment, personal attacks and discriminatory language aren't
 welcome. Neither is content in a submitted game that breaks the
-[content policy](docs/11-library-and-community.md#content-policy).
+[content guidelines](docs/content-guidelines.md).
 
 ## Reporting
 
