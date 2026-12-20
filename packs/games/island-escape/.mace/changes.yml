@@ -984,4 +984,9 @@ changeLog:
           why: 'No longer "a good place": it is not where he wanted to stay.'
         - ref: scenes/bring-him-from-the-cairn
           why: 'New. Once the batteries are charged and the float patched, "Lift the stones and take him home" wraps him in the parachute silk and brings him home, so a player who buried him in Act III can still keep the letter. The main walkthrough now takes it.'
+    - title: Where the chart is
+      summary: 'The plot-it journal step says where to open the chart.'
+      objects:
+        - ref: quests/where-in-the-world
+          why: '"Open the chart" now says how: the Chart Case in the Pack, Study the chart, and where to find the case if you do not have it (the owner, 2026-12-20).'
   rejected: []

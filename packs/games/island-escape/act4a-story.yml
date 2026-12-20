@@ -56,7 +56,7 @@ quests:
         complete:
           - {flag: {entity: player, flag: knows-longitude}}
       - id: plot
-        journal: "Latitude and longitude: you have the two numbers that name a place on Earth. Open the chart and put them on it."
+        journal: "Latitude and longitude: you have the two numbers that name a place on Earth. Open the chart and put them on it: the Chart Case in your Pack, Study the chart. (No chart case? It is in the Nightjar's cockpit, with his instruments.)"
         complete:
           - {flag: {entity: player, flag: position-plotted}}
       - id: heading
