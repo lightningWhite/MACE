@@ -960,4 +960,8 @@ changeLog:
           why: Descriptions for the motor taken and the rotor taken on their own (the tools always come first).
         - ref: locations/the-freshet
           why: With the lagoon beach, the swamp, the bamboo, the saddle, the cliff top and the volcano's flank, no longer known at the start; each goes on the map when the player first walks there. Only the cove, the tide pools and the palm grove can be seen from the beach (the owner, 2026-12-20).
+        - ref: locations/driftwood-cove
+          why: Rest a while is offered at the cove and the palm grove, so Act I has a way to get stamina back by day (the owner, 2026-12-20).
+        - ref: items/roast-crab
+          why: A hot crab gives back 4 stamina, and a green coconut 3, so eating and drinking help at once and not only by lifting the hunger and thirst caps.
   rejected: []

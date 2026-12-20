@@ -85,6 +85,7 @@ scenes:
       - {setFlag: {entity: player, flag: drank-a-coconut}}
       - {adjustNeed: {need: thirst, delta: -60, reason: "coconut water"}}
       - {adjustNeed: {need: hunger, delta: -8, reason: "coconut jelly"}}
+      - {adjustStat: {actor: player, stat: stamina, delta: 3, reason: "a cool drink"}}
       - {advanceTime: {ticks: 2}}
 
   - id: gather-husks

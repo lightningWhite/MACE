@@ -174,6 +174,7 @@ entities:
           - say: "You crack it open and eat it with your fingers, hot, and burn your mouth, and do not care. It is the best thing you have eaten in three days. The warmth goes all the way down."
           - {adjustNeed: {need: hunger, delta: -35, reason: "a hot meal"}}
           - {adjustStat: {actor: player, stat: hitpoints, delta: 4, reason: "a hot meal"}}
+          - {adjustStat: {actor: player, stat: stamina, delta: 4, reason: "a hot meal"}}
           - {applyModifier: {actor: player, stat: endurance, add: 20, ticks: 6, stacks: false, label: "a hot meal"}}
 
   - id: charred-mess

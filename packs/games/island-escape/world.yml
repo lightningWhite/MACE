@@ -284,6 +284,9 @@ locations:
       - {text: "The sand has gone the colour of ash and the sea the colour of lead. The timber along the tideline is a black tangle against the last of the light, and the wind has found the cove after all.", when: {dayPart: [dusk]}}
       - {text: "Black surf, blacker sand, and a wind that goes through whatever you are wearing as if it were not there. Somewhere out in the dark the sea is working at the reef.", when: {dayPart: [night]}}
     entities: [driftwood-heap, drift-line]
+    # A tired castaway can sit in the lee of the headland for an hour: the
+    # only stamina by day in Act I besides food (the owner, 2026-12-20).
+    scenes: [mace.core:rest-a-while]
     onArrive: wake-on-the-sand
     mapPosition: {x: 0, y: 0}
     exits:
@@ -315,7 +318,7 @@ locations:
     description:
       - "Palms lean over a floor of old husks and fallen fronds. It is dim and still under them, and the surf sounds like something in another room. The wind is a roar in the crowns, and none of it reaches the ground."
     entities: [husk-litter, fallen-fronds, hanging-vines, broken-bough, young-coconuts]
-    scenes: [look-from-the-knoll]
+    scenes: [look-from-the-knoll, mace.core:rest-a-while]
     mapPosition: {x: -35, y: -55}
     exits:
       - {to: driftwood-cove, route: cove-to-palm-grove, label: "Down to the cove"}
