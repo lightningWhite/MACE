@@ -233,6 +233,47 @@ recipes:
     output: [{place: campfire}]
     hint: "You could lay them on the embers."
     say: "You lay the twigs on the glow and breathe on it, and it remembers what it was."
+    nearMisses:
+      - missing: [kindling]
+        extraUsing: [{tag: fuel}]
+        say: "You lay the limb on the embers and it sits there and smokes. It might catch in an hour, or put them out. Something small and dry has to go first."
+      - missing: [kindling]
+        extraUsing: [{tag: green-wood}]
+        say: "The green wood hisses on the embers and the glow shrinks from it. Something thin and dry, first."
+      - swapped: true
+        say: "It is the glow that wants feeding: lay the twigs on the embers."
+
+  # Dry grass, or a tinder bundle, on live embers: it flares, and gives back a
+  # small flame to feed up the usual way (the owner, 2026-12-20).
+  - id: rekindle-with-tinder
+    name: "Rekindle with Tinder"
+    verb: feed
+    using:
+      - {tag: tinder, label: "something dry and fine", consumed: true}
+    targets:
+      - {item: embers, label: "the embers"}
+    minutes: 5
+    output: [{place: small-flame}]
+    hint: "You could lay it on the embers."
+    say: "You lay the dry stuff on the glow and blow, gently, and it smokes, and browns, and then flares all at once. A small flame. It will want twigs, and then something bigger."
+    nearMisses:
+      - missing: [tinder]
+        extraUsing: [{tag: dry-fibre}]
+        say: "The coarse husk lies on the embers and smoulders without catching. Shredded fine, it would go up."
+
+  # Tinder and twigs together on the embers: the fire, back in one go.
+  - id: rekindle-with-tinder-and-twigs
+    name: "Rekindle with Tinder and Twigs"
+    verb: feed
+    using:
+      - {tag: tinder, label: "something dry and fine", consumed: true}
+      - {tag: kindling, qty: 2, label: "thin dry twigs", consumed: true}
+    targets:
+      - {item: embers, label: "the embers"}
+    minutes: 10
+    output: [{place: campfire}]
+    hint: "You could lay them all on the embers."
+    say: "The dry stuff flares on the glow and the twigs catch from it, and in a minute the fire is back, cracking and alive."
 
   # ── A roof ────────────────────────────────────────────────────────────────
   - id: lean-to

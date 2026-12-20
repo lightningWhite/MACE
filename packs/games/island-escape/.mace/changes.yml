@@ -966,4 +966,6 @@ changeLog:
           why: A hot crab gives back 4 stamina, and a green coconut 3, so eating and drinking help at once and not only by lifting the hunger and thirst caps.
         - ref: recipes/raft
           why: Tried anywhere but the lagoon beach, the raft said only "nothing comes of it"; its `cannot` line is now said as a `failsWhen`, so the player hears to build it at the water's edge (the owner, 2026-12-20). The same for strike-a-fire in the wet, seat-the-nozzle, mount-the-generator and patch-the-float.
+        - ref: recipes/rekindle-with-tinder
+          why: Dry grass or a tinder bundle on live embers flares into a small flame, and with twigs brings the fire back at once (rekindle-with-tinder-and-twigs). A limb, green wood or coarse husk on embers now says why it does not catch, instead of "nothing comes of it" (the owner, 2026-12-20).
   rejected: []
