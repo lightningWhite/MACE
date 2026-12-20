@@ -80,7 +80,11 @@ export const HOW_TO_PLAY_CHAPTERS: HowToChapter[] = [
     sections: [
       {
         heading: "Along the bottom",
-        text: "Story is where you play. The rest open over it, and “Back to the story” (or Story) closes them. Map: where you know of, and how to get there. Character: how you are, what is affecting you and what you have on. Pack: what you carry, and what you can do with it. Journal: what you are trying to do, and the story so far of each task. Bench: making things, in games that have it. Settings: how the game plays.",
+        text: "Story is where you play. The rest open over it, and “Back to the story” (or Story) closes them. Map: where you know of, and how to get there. Character: how you are, what is affecting you and what you have on. Pack: what you carry, and what you can do with it. Journal: what you are trying to do. Bench: making things, in games that have it. Settings: how the game plays.",
+      },
+      {
+        heading: "The journal",
+        text: "Every task you have taken on, by name, with a few lines on what to do next: where to go, what to look for, what you might need. When a task moves on, the story says “Journal:” and the entry changes to the next step; finished and failed tasks stay in the list, marked. Stuck? Read the journal first. It is the game's own hint, and it is often more exact than it looks: a place, a time of day, a thing to find.",
       },
       {
         heading: "Settings",
