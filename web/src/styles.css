@@ -4690,6 +4690,20 @@ button:disabled {
   margin: 0.2rem 0;
 }
 
+/* What the last Pack action did, at the top of the Pack, so a player can eat
+   again without going back to the story. */
+.pack-latest {
+  padding: 0.6rem 0.8rem;
+  margin-block-end: 0.8rem;
+  background: var(--ground-raised);
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+}
+
+.pack-latest .line {
+  margin: 0.2rem 0;
+}
+
 /* Everything on the bench is a button a thumb can hit. */
 .bench-know,
 .bench-thing,

@@ -172,6 +172,9 @@ export function App({
   // Whether the last thing done was done at the Workbench, so the bench shows
   // its result and not the last step's story from somewhere else.
   const [atBench, setAtBench] = useState(false);
+  // The last action came from the Pack: its result is shown there, and the
+  // sheet stays up so a player can eat three oysters without leaving it.
+  const [atPack, setAtPack] = useState(false);
   // What was tapped at the Workbench and not yet sent. Kept here so it
   // survives looking at another panel, and dropped with the game.
   const [benchPicks, setBenchPicks] = useState<BenchPicks>(NO_PICKS);
@@ -558,6 +561,7 @@ export function App({
   function answer(action: Action): void {
     pendingCraft.current = false;
     setAtBench(false);
+    setAtPack(false);
     setBusy(true);
     acted.current = true;
     void connection.current?.send(action);
@@ -571,6 +575,20 @@ export function App({
   function work(action: Action): void {
     pendingCraft.current = action.kind === "craft";
     setAtBench(true);
+    setAtPack(false);
+    setBusy(true);
+    void connection.current?.send(action);
+  }
+
+  /**
+   * An action from the Pack: eat, wear, take off. Like `work`, it leaves the
+   * player where they are and focus where it was; the result is drawn in the
+   * Pack itself.
+   */
+  function fromPack(action: Action): void {
+    pendingCraft.current = false;
+    setAtBench(false);
+    setAtPack(true);
     setBusy(true);
     void connection.current?.send(action);
   }
@@ -668,6 +686,10 @@ export function App({
   const bench = frame.view.workbench;
   // The Bench tab exists only where the engine projected a Workbench.
   const panels = PANELS.filter((one) => one.id !== "bench" || bench !== undefined);
+  // Something the story must show (a held lead-in, a fight) came out of a
+  // Pack action: bring the sheet down to it, as a journey from the map does.
+  const packInterrupted = atPack && (holding || live !== null);
+  if (packInterrupted && sheet) setSheet(false);
   const open = (id: PanelId) => {
     setPanel(id);
     setSheet(true);
@@ -903,12 +925,8 @@ export function App({
             carried={frame.view.carried}
             worn={frame.view.worn}
             busy={busy || fight !== null || holding}
-            onAct={(action) => {
-              // The result is told in the story, so a phone's sheet comes
-              // down to show it, the way a journey from the map does.
-              setSheet(false);
-              answer(action);
-            }}
+            latest={atPack ? visible : []}
+            onAct={fromPack}
           />
         )}
         {panel === "journal" && <Journal journal={frame.view.journal} />}

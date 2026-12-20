@@ -12,7 +12,10 @@
  * where they are done.
  */
 
+import { useEffect, useRef } from "react";
+
 import type { Action, Carried, Worn } from "../protocol";
+import type { Line } from "../transcript";
 
 export interface PackGroup {
   id: "use" | "wear" | "other";
@@ -46,17 +49,36 @@ export function Pack({
   carried,
   worn = [],
   busy = false,
+  latest = [],
   onAct,
 }: {
   carried: Carried[];
   worn?: Worn[];
   busy?: boolean;
+  /** What the player's last Pack action did, shown here so they can stay. */
+  latest?: Line[];
   onAct?: (action: Action) => void;
 }) {
   const groups = packGroups(carried);
+  const here = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const element = here.current;
+    if (element !== null && typeof element.scrollIntoView === "function") {
+      element.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [latest]);
   return (
     <section className="panel" aria-labelledby="pack-heading">
       <h2 id="pack-heading">Pack</h2>
+      {latest.length > 0 && (
+        <div ref={here} className="pack-latest transcript" role="status" aria-live="polite">
+          {latest.map((entry) => (
+            <p key={entry.id} className={`line line-${entry.tone}`}>
+              {entry.text}
+            </p>
+          ))}
+        </div>
+      )}
       {groups.length === 0 && worn.length === 0 && (
         <p className="empty">Nothing but your hands.</p>
       )}

@@ -564,7 +564,7 @@ describe("the panels", () => {
     }
   });
 
-  it("sends a use action for a stack with a use, and puts the sheet away for the story", async () => {
+  it("sends a use action for a stack with a use, and stays in the Pack to show what it did", async () => {
     const user = userEvent.setup();
     const service = fakeService();
     stub(service);
@@ -576,8 +576,11 @@ describe("the panels", () => {
     await user.click(within(pack).getByRole("button", { name: "Use Bread" }));
     const sent = service.calls.find((call) => call.path.endsWith("/actions"));
     expect(sent?.body).toEqual({ kind: "use", item: "fantasy.core:bread" });
-    // The sheet is down, so the story (where the result is told) shows.
-    expect(document.querySelector(".shell")!.classList.contains("sheet-open")).toBe(false);
+    // The sheet stays up, so a player can eat again without leaving the Pack,
+    // and what happened is told at the top of it.
+    expect(document.querySelector(".shell")!.classList.contains("sheet-open")).toBe(true);
+    const result = await within(pack).findByRole("status");
+    expect(result.textContent?.length ?? 0).toBeGreaterThan(0);
   });
 
   it("keeps item options out of the story menu, and takes things off from the Pack", async () => {
