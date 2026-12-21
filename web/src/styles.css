@@ -3501,6 +3501,11 @@ button:disabled {
   color: var(--ink);
 }
 
+.update-banner .update-text {
+  flex: 1 1 100%;
+  text-align: center;
+}
+
 
 /* ── The fight, fitted to the screen ─────────────────────────────────────────
    A fight has to be playable without scrolling: the pools in the top bar, the

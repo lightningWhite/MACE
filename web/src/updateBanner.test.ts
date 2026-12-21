@@ -88,3 +88,16 @@ it("tells the waiting worker to take over, and reloads once it does", async () =
   container.dispatchEvent(new Event("controllerchange"));
   expect(reload).toHaveBeenCalledTimes(1);
 });
+
+it("can be put off: Not now takes the banner away and leaves the worker waiting", async () => {
+  const { watchForUpdates } = await import("./updateBanner");
+  container.controller = {};
+  const registration = new FakeRegistration();
+  registration.waiting = new FakeWorker();
+  watchForUpdates(registration as unknown as ServiceWorkerRegistration);
+
+  expect(document.querySelector(".update-banner")?.textContent).toContain("your game is saved");
+  document.querySelector<HTMLButtonElement>(".update-later")?.click();
+  expect(document.querySelector(".update-banner")).toBeNull();
+  expect(registration.waiting.postMessage).not.toHaveBeenCalled();
+});

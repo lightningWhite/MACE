@@ -8,7 +8,9 @@
  * nothing to do with which screen `App` is showing — it can turn up whether
  * the player is at the picker or mid-playthrough, and reloading is the same
  * action either way. It never touches `localStorage`, where the save lives,
- * so clicking it costs a reload and nothing else.
+ * so clicking it costs a reload and nothing else. "Not now" only takes the
+ * banner away for this visit: the new version still waits, and takes over
+ * by itself once every MACE tab or the installed app has been closed.
  */
 
 let shown = false;
@@ -19,7 +21,9 @@ function banner(onUpdate: () => void): HTMLElement {
   bar.setAttribute("role", "status");
 
   const text = document.createElement("span");
-  text.textContent = "A new version is ready.";
+  text.className = "update-text";
+  text.textContent =
+    "A new version is ready. Reloading keeps your place: your game is saved. Or carry on, and it updates next time MACE is closed and opened again.";
   bar.append(text);
 
   const button = document.createElement("button");
@@ -27,6 +31,13 @@ function banner(onUpdate: () => void): HTMLElement {
   button.textContent = "Reload";
   button.addEventListener("click", onUpdate);
   bar.append(button);
+
+  const later = document.createElement("button");
+  later.type = "button";
+  later.className = "update-later";
+  later.textContent = "Not now";
+  later.addEventListener("click", () => bar.remove());
+  bar.append(later);
 
   document.body.append(bar);
   return bar;
