@@ -11,6 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "./App";
+import { GAP } from "./scroll";
 import {
   DeadSocket,
   LiveSocket,
@@ -788,6 +789,45 @@ describe("pause", () => {
     await screen.findByText("Third beat.");
     expect(screen.getByRole("button", { name: /Take the north road/ })).toBeTruthy();
     expect(document.activeElement?.tagName).toBe("BUTTON");
+  });
+
+  it("leads with the lines a Continue lets through, not the foot of the column", async () => {
+    const user = userEvent.setup();
+    stub(
+      fakeService({
+        opening: told([
+          ["First beat.", true],
+          ["Second beat.", false],
+        ]),
+      }),
+    );
+    // jsdom has no layout: the revealed line sits far down the column, below
+    // the line already read, and everything else sits at its top.
+    const measure = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        const top = this.textContent === "Second beat." ? 900 : 0;
+        return { top, bottom: top + 10 } as DOMRect;
+      });
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+    try {
+      render(<App />);
+      await user.click(await screen.findByRole("button", { name: /Farmhand/ }));
+      await user.click(screen.getByRole("button", { name: "Begin" }));
+      await screen.findByText("First beat.");
+      const column = document.querySelector<HTMLElement>("main.story")!;
+      column.scrollTop = 0;
+
+      await user.click(screen.getByRole("button", { name: "Continue" }));
+      await screen.findByText("Second beat.");
+      await waitFor(() => expect(column.scrollTop).toBe(900 - GAP));
+      // Focus moved to the choices without scrolling the column to them.
+      expect(document.activeElement?.tagName).toBe("BUTTON");
+      expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+    } finally {
+      measure.mockRestore();
+      focus.mockRestore();
+    }
   });
 
   it("does not hold the ending behind a pause", async () => {

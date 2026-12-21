@@ -214,6 +214,8 @@ export function App({
   const scroller = useRef<HTMLDivElement | null>(null);
   const story = useRef<HTMLElement | null>(null);
   const latest = useRef<HTMLDivElement | null>(null);
+  // The first line a Continue just revealed, when it revealed any.
+  const revealed = useRef<HTMLParagraphElement | null>(null);
   const pane = useRef<HTMLDivElement | null>(null);
   const shell = useRef<HTMLDivElement | null>(null);
   const acted = useRef(false);
@@ -488,7 +490,19 @@ export function App({
   // it was scrolled otherwise, and the new lines arrive below the fold. Also
   // when a fight ends or its summary is dismissed, since the panel that
   // leaves changes how tall everything above the new lines is.
-  useStartInView(story, latest, thread.latest, [live === null, fought === null]);
+  //
+  // A Continue is a new batch too, though it adds to the tick already on show
+  // rather than replacing it: the lines it lets through lead, not the lines
+  // read before it. Left keyed on the tick alone, nothing re-aimed after a
+  // Continue, and focus going to the first choice below the new lines pulled
+  // the column to its foot, past them.
+  const lastPause = thread.latest.flatMap((entry, at) => (entry.pause ? [at] : []))[passed - 1];
+  const revealedAt = lastPause === undefined ? 0 : lastPause + 1;
+  useStartInView(story, passed > 0 ? revealed : latest, thread.latest, [
+    live === null,
+    fought === null,
+    passed,
+  ]);
 
   // The page itself, not just a pane inside it — narrow screens give `.shell`
   // no scroll box of its own (see `styles.css`'s `@media (max-width: 52rem)`),
@@ -513,7 +527,10 @@ export function App({
     acted.current = false;
     pane.current
       ?.querySelector<HTMLButtonElement>("button:not(:disabled)")
-      ?.focus();
+      // Without scrolling to it: where the column rests is `useStartInView`'s
+      // business, and a button at the foot of a long passage would otherwise
+      // drag the column down past the start of what just happened.
+      ?.focus({ preventScroll: true });
   }, [frame, passed, intro]);
 
   useEffect(() => () => connection.current?.close(), []);
@@ -821,8 +838,12 @@ export function App({
             closed — the collapsed state has to still be a game, not just a
             toggle. */}
         <div className="current-tick transcript" role="log" aria-live="polite" ref={latest}>
-          {shown.map((entry) => (
-            <p key={entry.id} className={`line line-${entry.tone}`}>
+          {shown.map((entry, at) => (
+            <p
+              key={entry.id}
+              className={`line line-${entry.tone}`}
+              ref={at === revealedAt ? revealed : undefined}
+            >
               {entry.text}
             </p>
           ))}
