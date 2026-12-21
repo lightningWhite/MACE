@@ -309,9 +309,19 @@ fact), Nettle's hook hint (still useful until Old Coil is calmed).
       unchanged); the winning walkthroughs peak at thirst
       band 2 and never take need damage. `scripts/walkthrough.py` gained
       `--show KIND` and prints the tick.
-- [ ] Island Escape played once on a phone by the owner, looking for the
-      same kinds of problem.
-- [ ] ⏸ Ship. **Family and friends can start here.**
+- [x] Island Escape played once on a phone by the owner, start to finish:
+      won, leaving the island on day 13 (2026-12-21). Fixed from it: the
+      flint hint, the two-step spear, the coconut and daytime stamina, the
+      map known from the start, the Pack and the map staying open, the raft
+      and four other recipes saying where they must be made, rekindling
+      embers with grass, "over a beer", Eli's last wish, and the journal
+      saying where the chart is.
+- [x] Ship (everything above is on `main`). **Family and friends can start
+      here.**
+- [ ] Pack hint: when the current journal step needs an item in the Pack
+      (the octant, the watch, the chart case), the Story page shows a nudge
+      such as "✦ Something in your Pack could help here". The owner found
+      the chart only by looking through the Pack (2026-12-20).
 
 ---
 
