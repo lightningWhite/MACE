@@ -186,9 +186,11 @@ weatherConditions:
 #
 # Timing (checked against the engine, src/mace/engine/world/events.py):
 #  - The accumulator rises from the very first tick, 0.00113 a tick with
-#    +-30% jitter. Over seeds it reaches the `imminent` rung (0.9) on day
-#    17 or 18 and erupts (1.0) on day 19 or 20, so a careful player who
-#    reaches the cave around day 8 has room to get a heading wrong once.
+#    +-30% jitter. Over seeds it reaches the `imminent` rung (0.85) on day
+#    16 or 17 and erupts (1.0) on day 19 or 20, so a careful player who
+#    reaches the cave around day 8 has room to get a heading wrong once, and
+#    the last warning comes about two and a half days ahead: long enough to
+#    act on, plainly worded so nobody dawdles (the owner, 2026-12-21).
 #  - `latestDay: 20` forces the last rungs on the first tick of day 20
 #    (imminent, then onset the tick after), so it WILL fire by day 20.
 #  - `earliestDay` is deliberately NOT used: the engine does not accumulate
@@ -230,12 +232,13 @@ pressureEvents:
          text: "The underside of the cloud over the mountain is stained a dull red. It is not sunset, and it is not in the right place for one."}
       - {id: ground-jumps, atPressure: 0.8, weight: 70, regions: [the-shore, the-heights],
          text: "The ground gives one hard jump, like a struck drum, and every loose stone on the slope answers it. A long way off, something large slides and falls."}
-      - {id: dry-thunder, atPressure: 0.88, weight: 90, regions: [the-shore, the-heights],
+      - {id: dry-thunder, atPressure: 0.83, weight: 90, regions: [the-shore, the-heights],
          text: "A long low rumble rolls down from the mountain, thunder with no cloud to make it, and does not quite stop."}
-    imminentAtPressure: 0.9
+    imminentAtPressure: 0.85
     imminent:
       announce:
-        - "The mountain draws a long breath. Every bird is gone, the sea at the foot of the cliffs is steaming, and the ground has not been still for an hour. You have very little time left."
+        - "The mountain draws a long breath. Every bird is gone, the sea at the foot of the cliffs is steaming, and the ground has not been still for an hour. Then the whole of the north-eastern slope bulges, slowly, like something leaning on a door from the inside, and a crack you could lose a house in opens across it with a sound you feel in your teeth."
+        - "There is no mistaking it now. This mountain is going to blow itself apart, and it will not be weeks. It will be days: two, perhaps three, and perhaps less. If there is any way off this island, it has to be taken now."
     onset:
       announce:
         - "The mountain opens."

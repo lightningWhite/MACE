@@ -989,4 +989,9 @@ changeLog:
       objects:
         - ref: quests/where-in-the-world
           why: '"Open the chart" now says how: the Chart Case in the Pack, Study the chart, and where to find the case if you do not have it (the owner, 2026-12-20).'
+    - title: A last warning you cannot miss
+      summary: 'The mountain''s final warning comes about two and a half days before it blows, and says so plainly.'
+      objects:
+        - ref: pressureEvents/the-mountain-wakes
+          why: 'The imminent rung moves from 0.9 to 0.85, so over seeds it comes on day 16 (about 2.75 days before the eruption, not 1.5), and it now says in so many words: days, two or perhaps three, get off now. The dry-thunder omen moves to 0.83 so it still comes before it (the owner, 2026-12-21).'
   rejected: []
